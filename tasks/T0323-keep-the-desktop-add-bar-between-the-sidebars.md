@@ -1,7 +1,7 @@
 ---
 id: T0323
-owner: "@codex"
-session: codex-20261130-d69d82
+owner: "@claude"
+session: claude-20261130-f22cd1
 needs: []
 branch: task/T0323-keep-the-desktop-add-bar-between-the-sidebars
 worktree: .plan/work/T0323-keep-the-desktop-add-bar-between-the-sidebars
@@ -11,6 +11,10 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 132.7}
+work_duration: 142.7
+contributors: "@codex"
 ---
 # T0323: Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now
 
@@ -24,12 +28,43 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Read]**      Read technical-spec.md and the proposal page screens All tasks and Sync log.
 - [x] **[Implement]** Author failing unit and browser tests for the add bar column and the Sync log status box.
 - [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Override the wide shell areas in views.css and build the Sync log status box.
-- [ ] **[Verify]**    Run the affected unit tests, shell.spec.js, settings-sync.spec.js, and wireframes.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, visual-style-guide.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Implement]** Override the wide shell areas in views.css and build the Sync log status box.
+- [x] **[Verify]**    Run the affected unit tests, shell.spec.js, settings-sync.spec.js, and wireframes.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update ui-design.md, visual-style-guide.md, the wireframe page, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Implement]**
+  Overrode the wide shell areas in views.css and built the Sync log status box from the sync indicator's strings.
+  - Decided: Local only disables Sync now, as nothing can sync.
+  - Decided: Sync now keeps its label while disabled, per the spec.
+
+- [2026-11-30] **[Verify]**
+  Unit, shell, settings-sync, and wireframe tests pass; lint is clean; see validation-proof.md.
+  - Full unit suite: 2209 tests passed.
+  - Affected browser specs: 58 tests passed.
+
+- [2026-11-30] **[Visual]**
+  Captured before and after shots of a list and the Sync log, light and dark, at 390 and 1280 px.
+  - Links: validation-proof.md, Visual Verification table.
+  - Example: [after-list-1280-light.png](T0323-keep-the-desktop-add-bar-between-the-sidebars/after-list-1280-light.png).
+
+- [2026-11-30] **[Doc]**
+  Updated ui-design.md, visual-style-guide.md with the shell deviation, the Sync log wireframe, and CHANGELOG.md.
+
+- [2026-11-30] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 7.
+  - Lines touched: 212.
+  - Reopenings: 0.
+
+- [2026-11-30] **[Read]**
+  An earlier turn read technical-spec.md and the proposal screens All tasks and Sync log.
+
+- [2026-11-30] **[Implement]**
+  An earlier turn authored the failing Sync log status unit test and the add bar shell test; their red output is in validation-proof.md.
+
