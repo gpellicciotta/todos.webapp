@@ -1,11 +1,11 @@
 ---
 id: T0324
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0324-split-list-sharing-into-inviting-and-people-with
+worktree: .plan/work/T0324-split-list-sharing-into-inviting-and-people-with
+status: active
+started_at: "2026-11-30T18:06:06Z"
 ended_at: —
 review: agent
 preview: none
