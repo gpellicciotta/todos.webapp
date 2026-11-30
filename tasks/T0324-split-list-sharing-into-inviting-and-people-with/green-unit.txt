@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0324-split-list-sharing-into-inviting-and-people-with
+
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  20:28:45
+   Duration  1.89s (environment 63%, tests 21%, transform 8%, import 7%, setup 1%, worker 1%)
+

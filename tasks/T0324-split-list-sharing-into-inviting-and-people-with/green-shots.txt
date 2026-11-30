@@ -1,0 +1,31 @@
+[WebServer] (node:10656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 8 tests using 4 workers
+
+(node:29176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 1280 light (3.6s)
+  ✓  3 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 390 light (5.5s)
+  ✓  1 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 1280 light (5.9s)
+  ✓  2 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 390 light (6.0s)
+  ✓  5 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 390 dark (5.3s)
+  ✓  8 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 1280 dark (2.9s)
+  ✓  6 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 390 dark (3.4s)
+  ✓  7 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 1280 dark (3.2s)
+
+  8 passed (10.9s)

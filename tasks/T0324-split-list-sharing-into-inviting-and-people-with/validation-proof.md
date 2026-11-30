@@ -51,3 +51,46 @@ AssertionError: expected [] to deeply equal [ 'owner' ]
   3 failed
   30 passed (28.1s)
 ```
+
+## Passing verification
+
+npx vitest run tests/unit/sharing.test.js tests/unit/list-editor.test.js (exit code 0)
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0324-split-list-sharing-into-inviting-and-people-with
+
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  20:28:45
+   Duration  1.89s (environment 63%, tests 21%, transform 8%, import 7%, setup 1%, worker 1%)
+
+```
+
+npx playwright test tests/e2e/sharing.spec.js tests/e2e/list.spec.js tests/e2e/wireframes.spec.js (exit code 0)
+
+```text
+  ✓  19 [chromium] › tests\e2e\list.spec.js:476:3 › List screen › a list of 300 tasks renders the rows in view, and moves and drags reach rows past them (TEC-16) (29.7s)
+  ✓  54 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (1.5s)
+
+  54 passed (47.8s)
+```
+
+npx playwright test tests/e2e/zz-shots.spec.js (exit code 0)
+
+```text
+(node:27436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  4 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 1280 light (3.6s)
+  ✓  3 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 390 light (5.5s)
+  ✓  1 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 1280 light (5.9s)
+  ✓  2 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 390 light (6.0s)
+  ✓  5 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 390 dark (5.3s)
+  ✓  8 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 1280 dark (2.9s)
+  ✓  6 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot unshared 390 dark (3.4s)
+  ✓  7 [chromium] › tests\e2e\zz-shots.spec.js:110:7 › shot shared 1280 dark (3.2s)
+
+  8 passed (10.9s)
+```
+

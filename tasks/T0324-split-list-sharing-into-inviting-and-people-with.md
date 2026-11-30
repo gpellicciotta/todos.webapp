@@ -12,8 +12,8 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 437.2, input: 112, output: 35845, cache_read: 5577476, cache_write: 130241}
-work_duration: 448.6
+  worker: {turns: 2, duration_s: 455.7, input: 24396, output: 36375, cache_read: 5644164, cache_write: 130241}
+work_duration: 4917.4
 contributors: "@claude"
 ---
 # T0324: Split list sharing into inviting and people with access, and move Delete list into a Danger zone
@@ -30,10 +30,10 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Read]**      Read technical-spec.md, the proposal page's List editor screen, and sharing.js.
 - [x] **[Implement]** Author failing unit and browser tests for the two sharing parts, Stop sharing, and the Danger zone.
 - [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Rebuild the Sharing section and the Danger zone, and move their draft styles into src/css.
-- [ ] **[Verify]**    Run the affected unit tests, sharing.spec.js, list.spec.js, and wireframes.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Implement]** Rebuild the Sharing section and the Danger zone, and move their draft styles into src/css.
+- [x] **[Verify]**    Run the affected unit tests, sharing.spec.js, list.spec.js, and wireframes.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -45,4 +45,23 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Verify]**
   Red phase: 10 unit tests and 3 browser tests failed before the change; output is in validation-proof.md.
+
+- [2026-11-30] **[Verify]**
+  Unit tests passed 36; browser suites passed 54; screenshot checks passed 8. ESLint passed. Markdown lint reported existing changelog issues and HTTP 429.
+
+- [2026-11-30] **[Visual]**
+  Captured shared and unshared list editors before and after, in light and dark at 390 and 1280 pixels.
+  - [After shared phone](T0324-split-list-sharing-into-inviting-and-people-with/after-list-editor-shared-390-dark.png).
+  - [After unshared desktop](T0324-split-list-sharing-into-inviting-and-people-with/after-list-editor-unshared-1280-light.png).
+  - [Before shared phone](T0324-split-list-sharing-into-inviting-and-people-with/before-list-editor-shared-390-dark.png).
+  - [Before unshared desktop](T0324-split-list-sharing-into-inviting-and-people-with/before-list-editor-unshared-1280-light.png).
+
+- [2026-11-30] **[Implement]**
+  Rebuilt the sharing controls and moved list deletion into the final Danger zone.
+
+- [2026-11-30] **[Doc]**
+  Updated the design specification, wireframe, and changelog.
+
+- [2026-11-30] **[Verify]**
+  Recorded command output in validation-proof.md; screenshot checks found no console or network errors.
 
