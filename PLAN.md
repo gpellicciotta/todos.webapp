@@ -5,7 +5,8 @@ An overview of all tasks and their planning, possibly split by milestone.
 *(Currently no tasks)*
 
 ## Backlog
-- [!] T0325 [reason: Awaiting todos.server routes to list and cancel open sharing requests] [needs: T0324] List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it.
+- [!] T0326 [reason: Awaiting todos.server T0321, which raises the label limit to 500] [needs: T0321] Let a log entry comment hold up to 500 characters over several lines.
+- [!] T0325 [reason: Awaiting todos.server T0320 routes to list and cancel open sharing requests] [needs: T0324] List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it.
 - [ ] T0324 Split list sharing into inviting and people with access, and move Delete list into a Danger zone.
 - [ ] T0323 Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now.
 - [ ] T0322 [needs: T0320] Redesign the task editor History tab with a summary table, filters, and two-line occurrences and events.

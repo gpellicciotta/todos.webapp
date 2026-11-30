@@ -9,7 +9,8 @@
 - The form always shows Amount, Time spent, Check, and Comment, then Log; the goal's own measure comes first.
   An amount goal shows "Amount ({{unit}})", Time spent, Check; a time goal shows Time spent, Amount, Check.
 - Drop the "+ Time spent", "+ Amount", and "+ Check" buttons and their reveal state.
-- Rename "Label (optional)" to "Comment"; it keeps its limit of 100 characters (`TSK-21`).
+- Rename "Label (optional)" to "Comment"; it stays a single-line field of 100 characters here (`TSK-21`).
+  T0326 later turns it into a multi-line field of 500 characters, once the service accepts that.
 - One entry still holds any mix of the fields, and the confirm above 12 hours stays.
 
 ### Duration Field

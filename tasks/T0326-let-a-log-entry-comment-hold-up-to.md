@@ -1,0 +1,35 @@
+---
+id: T0326
+owner: ~
+needs: [T0321]
+branch: —
+worktree: —
+status: suspended
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0326: Let a log entry comment hold up to 500 characters over several lines
+
+## Goals
+Turn the Log form's Comment into a multi-line text area that holds up to 500 characters, keeping line breaks.
+Raise the same limit from 100 to 500 in the store, the backup format, and the quick log.
+Show comments with their line breaks in Status entries and History events.
+Update TSK-21 in requirements.md and the specs that state 100 characters.
+This needs todos.server T0321, which raises the service limit; until then the service would refuse longer comments.
+
+## Task Execution Steps
+- [ ] **[Read]**      Confirm todos.server accepts 500-character labels, then read technical-spec.md.
+- [ ] **[Implement]** Author failing tests for 500 and 501 characters and for line breaks in the store, backup, and form.
+- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [ ] **[Implement]** Raise the limits, make Comment a text area, and keep line breaks where comments show.
+- [ ] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and backup.spec.js until they pass.
+- [ ] **[Visual]**    Capture before and after screenshots of the Log form and an entry with a long comment.
+- [ ] **[Doc]**       Update requirements.md, ui-design.md, backup-format.md, and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-11-30] **[Doc]**
+  Companion task file scaffolded at task creation.
