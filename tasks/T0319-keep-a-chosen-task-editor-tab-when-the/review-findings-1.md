@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-11-30T17:37:45Z
+reviewed_at: 2026-11-30T17:40:32Z
 reviewed_commit: "f471ab5"
 base_commit: "cb61e24"
 branch: task/T0319-keep-a-chosen-task-editor-tab-when-the
+session: claude-20261130-110018
+session_agent: claude-code
+session_created_at: 2026-11-30T17:37:45Z
 ---
 # Review Findings: Task T0319 (Round 1)
 

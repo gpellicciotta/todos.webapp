@@ -5,17 +5,22 @@ session: codex-20261130-984250
 needs: []
 branch: task/T0319-keep-a-chosen-task-editor-tab-when-the
 worktree: .plan/work/T0319-keep-a-chosen-task-editor-tab-when-the
-status: active
+status: completed
 started_at: "2026-11-30T17:33:18Z"
-ended_at: —
+ended_at: "2026-11-30T17:40:34Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 254.2, input: 43450, output: 6977, cache_read: 1796992, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 162.7, input: 22, output: 5543, cache_read: 438852, cache_write: 33619}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-11-30T17:37:44Z"
+reviewed_by: "@claude"
+review_session: claude-20261130-110018
+work_duration: 435.4
+completion-commit: 7b359388b4b681c9e0d83f4f072c4c7a42b222a2
 ---
 # T0319: Keep a chosen task editor tab when the editor's first read finishes later
 
@@ -40,7 +45,7 @@ A browser test that delays the first read and selects History ends with History 
 - [x] **[Implement]** Implement required changes for T0319.
 - [x] **[Verify]**    Verify implementation with automated test suites.
 - [x] **[Doc]**       Update documentation and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-29] **[Doc]**
@@ -60,4 +65,11 @@ A browser test that delays the first read and selects History ends with History 
 
 - [2026-11-30] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-11-30] **[Review]**
+  Round 1 approved by @claude: Approved.
+  - Findings: [review-findings-1.md](T0319-keep-a-chosen-task-editor-tab-when-the/review-findings-1.md).
+
+- [2026-11-30] **[Complete]**
+  Task completed successfully.
 
