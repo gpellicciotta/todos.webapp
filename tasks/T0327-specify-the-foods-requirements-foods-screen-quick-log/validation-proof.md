@@ -1,5 +1,43 @@
 ## Walkthrough & Validation
 
+`python scripts/devops.py check` — exit 1, after rebasing onto the manifest fix.
+```text
+[... earlier output omitted ...]
+  1) [chromium] › tests\e2e\all-tasks.spec.js:284:3 › a row shows a description of at most 2 lines and a meta line with orange overdue text at 360 px (OVD-2)
+    Error: expect(received).toBeGreaterThan(expected)
+    Expected: > 223.625
+    Received:   72
+      344 |     expect(long.dueWeight).toBe('400');
+      345 |     expect(Math.abs(long.lists.right - long.meta.right)).toBeLessThanOrEqual(1);
+    > 346 |     expect(long.lists.left).toBeGreaterThan(long.due.right);
+          |                             ^
+      347 |     if (width < 768) {
+      348 |       expect(long.listGround).toBe('rgba(0, 0, 0, 0)');
+      349 |     }
+[... trace details omitted ...]
+  2) [chromium] › tests\e2e\focus.spec.js:118:1 › the separators draw only their focus line, between the top bar and the action bar
+    Error: Resize lists sidebar
+    expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 822
+    Received:    900
+      137 |     const box = await separator.boundingBox();
+      138 |     expect(box.y, name).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+    > 139 |     expect(box.y + box.height, name).toBeLessThanOrEqual(action.y + 1);
+          |                                      ^
+      140 |     await page.keyboard.press('Shift');
+      141 |     await separator.focus();
+      142 |     expect(await separator.evaluate((element) => getComputedStyle(element).boxShadow), name).toBe('none');
+[... trace details omitted ...]
+  2 failed
+    [chromium] › tests\e2e\all-tasks.spec.js:284:3 › a row shows a description of at most 2 lines and a meta line with orange overdue text at 360 px (OVD-2)
+    [chromium] › tests\e2e\focus.spec.js:118:1 › the separators draw only their focus line, between the top bar and the action bar
+  340 passed (4.8m)
+**[ERROR]** Finished devops check in 320.3s with status: failed
+```
+
+The Foods editor preview was inspected in [foods-after.png](foods-after.png).
+The pre-change screenshot was not captured before the new screen was added.
+
 `python scripts/devops.py check` — exit 1.
 ```text
 Command: "C:\Program Files\nodejs\node.EXE" scripts/check-sw-version.mjs

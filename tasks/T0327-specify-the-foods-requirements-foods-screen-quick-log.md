@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 174.0, input: 41736, output: 6087, cache_read: 1296896, cache_write: 0}
+work_duration: 182.5
 ---
 # T0327: Specify the Foods requirements, Foods screen, quick log food picker, and foods file format, with wireframes
 
@@ -50,4 +53,16 @@ Completion check: `python scripts/devops.py check` passes, including the Markdow
 
 - [2026-11-30] **[Verify]**
   The full check stops on a pre-existing service-worker manifest mismatch. Focused wireframe tests pass; visual screenshot inspection remains outstanding.
+
+- [2026-12-01] **[Blocked]**
+  Unblocked: T0332 on main fixed the service worker manifest mismatch. Merge main into this branch before rerunning the full check.
+
+- [2026-12-01] **[Verify]**
+  Running python scripts/devops.py check synchronously; spawned check processes report their PIDs in terminal output.
+
+- [2026-12-01] **[Read]**
+  Read the agreed design, existing navigation and quick log specifications, and wireframe patterns.
+
+- [2026-12-01] **[Verify]**
+  Rebased onto main and reran the full check: 2,214 unit tests and 340 browser tests passed; two unrelated layout tests failed. Inspected foods-after.png.
 
