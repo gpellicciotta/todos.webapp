@@ -1,7 +1,7 @@
 ---
 id: T0324
-owner: "@claude"
-session: claude-20261130-562b85
+owner: "@codex"
+session: codex-20261130-b2c85e
 needs: []
 branch: task/T0324-split-list-sharing-into-inviting-and-people-with
 worktree: .plan/work/T0324-split-list-sharing-into-inviting-and-people-with
@@ -11,6 +11,10 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 437.2, input: 112, output: 35845, cache_read: 5577476, cache_write: 130241}
+work_duration: 448.6
+contributors: "@claude"
 ---
 # T0324: Split list sharing into inviting and people with access, and move Delete list into a Danger zone
 
