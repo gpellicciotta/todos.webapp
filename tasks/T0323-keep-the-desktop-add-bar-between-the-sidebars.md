@@ -12,14 +12,13 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 838.6, input: 132, output: 27985, cache_read: 5839352, cache_write: 110708}
+  worker: {turns: 3, duration_s: 975.5, input: 158, output: 32605, cache_read: 7629995, cache_write: 124558}
   review: {turns: 1, duration_s: 181.6, input: 42, output: 7378, cache_read: 1161213, cache_write: 56067}
 work_duration: 1060.6
 contributors: "@codex"
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-11-30T17:58:09Z"
-reviewed_by: "@claude"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-11-30T18:03:58Z"
 review_session: claude-20261130-87d54f
 ---
 # T0323: Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now
@@ -90,4 +89,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [2026-11-30] **[Verify]**
   npm run check:sw and the full unit suite pass; output is in validation-proof.md.
   - Full unit suite: 2209 tests passed.
+
+- [2026-11-30] **[Review]**
+  Round 2 requested (mode: agent).
 
