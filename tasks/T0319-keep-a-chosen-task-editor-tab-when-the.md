@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 254.2, input: 43450, output: 6977, cache_read: 1796992, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-11-30T17:37:44Z"
 ---
 # T0319: Keep a chosen task editor tab when the editor's first read finishes later
 
@@ -52,4 +57,7 @@ A browser test that delays the first read and selects History ends with History 
 
 - [2026-11-30] **[Doc]**
   Updated the tab requirement and changelog.
+
+- [2026-11-30] **[Review]**
+  Round 1 requested (mode: agent).
 
