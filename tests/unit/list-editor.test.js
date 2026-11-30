@@ -114,7 +114,7 @@ describe('mountListEditor', () => {
     expect(panel.title()).toBe('New list');
     expect(document.activeElement).toBe(name);
     expect(panel.body.querySelector('[data-section="details"]').hidden).toBe(true);
-    expect(panel.body.querySelector('.editor-panel__danger').hidden).toBe(true);
+    expect(panel.body.querySelector('[data-section="danger"]').hidden).toBe(true);
     const create = [...panel.body.querySelectorAll('button')].find((button) => button.textContent === 'Create');
     expect(create).toBeDefined();
     expect(create.disabled).toBe(true);
@@ -138,7 +138,7 @@ describe('mountListEditor', () => {
     const lists = await store.listLists();
     expect(lists.map((list) => [list.name, list.description])).toEqual([['Garden', 'Flowers, herbs, and vegetables'], ['Work', '']]);
     expect(panel.body.querySelector('[data-section="details"]').hidden).toBe(false);
-    expect(panel.body.querySelector('.editor-panel__danger').hidden).toBe(false);
+    expect(panel.body.querySelector('[data-section="danger"]').hidden).toBe(false);
   });
 
   it('creates nothing when a new list closes before its name is valid', async () => {
@@ -247,6 +247,18 @@ describe('mountListEditor', () => {
     const link = sharing.querySelector('a');
     expect(link.textContent).toBe('Connect to share this list');
     expect(link.getAttribute('href')).toBe('#/connect');
+  });
+
+  it('ends with a Danger zone whose note precedes Delete list', async () => {
+    const home = await store.createList({ name: 'Home' });
+    await mount({ name: 'list-edit', params: { listId: home.id } });
+    const zone = panel.body.querySelector('.list-editor').lastElementChild;
+    expect(zone.dataset.section).toBe('danger');
+    expect(zone.classList.contains('editor-panel__section')).toBe(true);
+    expect([...zone.children].map((child) => child.className)).toEqual(['editor-panel__section-title', 'editor-panel__details', 'editor-panel__danger']);
+    expect(zone.querySelector('h3').textContent).toBe('Danger zone');
+    expect(zone.querySelector('.editor-panel__details').textContent).toBe('Deleting a list never deletes its tasks.');
+    expect(zone.querySelector('.editor-panel__danger').textContent).toBe('Delete list');
   });
 
   it('deletes a list after a confirmation stating its tasks stay, then opens All tasks with Undo (LST-6, LST-7)', async () => {

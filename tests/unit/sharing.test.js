@@ -125,17 +125,49 @@ describe('mountSharing', () => {
     };
   });
 
-  it('shows the owner to the owner with a role select and Remove per person, then the invite row', async () => {
+  it('shows the owner Invite someone on a card, then People with access with the owner first', async () => {
     await mount(ownedList());
-    expect($('[data-sharing="owner"]').textContent).toContain('Jane Doe');
-    const people = $$('[data-sharing="person"]');
-    expect(people.map((row) => row.textContent)).toEqual([expect.stringContaining('partner@example.com'), expect.stringContaining('kid@example.com')]);
-    expect(people[0].querySelector('select').value).toBe('task-editor');
-    expect(people[1].querySelector('select').value).toBe('viewer');
-    expect(people[0].querySelector('button').textContent).toBe('Remove');
-    expect($('input[name="email"]')).not.toBeNull();
-    expect($('select[name="invite-role"]').value).toBe('task-editor');
-    expect($('button[data-sharing="invite"]').textContent).toBe('Invite');
+    const parts = $$('.sharing > .sharing__part');
+    expect(parts.map((part) => part.querySelector('h4.sharing__part-title').textContent)).toEqual(['Invite someone', 'People with access']);
+    expect(parts[0].classList.contains('sharing__part--invite')).toBe(true);
+    expect(parts[0].querySelector('input[name="email"]')).not.toBeNull();
+    expect(parts[0].querySelector('select[name="invite-role"]').value).toBe('task-editor');
+    expect(parts[0].querySelector('button[data-sharing="invite"]').textContent).toBe('Invite');
+    expect(parts[0].querySelector('[data-sharing="status"]')).not.toBeNull();
+    const rows = [...parts[1].querySelectorAll('.sharing__people > li')];
+    expect(rows[0].dataset.sharing).toBe('owner');
+    expect(rows[0].querySelector('.sharing__email').textContent).toBe('Jane Doe (you)');
+    expect(rows[0].querySelector('.sharing__role').textContent).toBe('Owner');
+    expect(rows[0].querySelectorAll('button, select, input')).toHaveLength(0);
+    expect(rows.slice(1).map((row) => row.dataset.sharing)).toEqual(['person', 'person']);
+    expect(rows.slice(1).map((row) => row.querySelector('.sharing__email').textContent)).toEqual(['partner@example.com', 'kid@example.com']);
+    expect($('[data-sharing="empty"]').hidden).toBe(true);
+  });
+
+  it('gives each person a labeled role drop-down with its explanation as a tooltip, and Stop sharing', async () => {
+    await mount(ownedList());
+    const [partner, kid] = $$('[data-sharing="person"]');
+    const select = partner.querySelector('select');
+    expect(select.value).toBe('task-editor');
+    expect(select.classList.contains('sharing__role-select')).toBe(true);
+    expect(select.getAttribute('aria-label')).toBe('Role of partner@example.com');
+    expect([...select.options].map((option) => option.textContent)).toEqual(['Viewer', 'Task editor', 'Editor']);
+    expect(select.title).toBe('Can add, edit, and reorder tasks');
+    expect(kid.querySelector('select').value).toBe('viewer');
+    const button = partner.querySelector('button');
+    expect(button.textContent).toBe('Stop sharing');
+    expect(button.getAttribute('aria-label')).toBe('Stop sharing with partner@example.com');
+    expect($$('button').map((control) => control.textContent)).not.toContain('Remove');
+  });
+
+  it('says "Not shared with anyone yet." when only the owner has access', async () => {
+    api = fakeApi([]);
+    await mount(ownedList({ sharing: [] }));
+    expect($$('.sharing__people > li').map((row) => row.dataset.sharing)).toEqual(['owner']);
+    const empty = $('[data-sharing="empty"]');
+    expect(empty.hidden).toBe(false);
+    expect(empty.textContent).toBe('Not shared with anyone yet.');
+    expect(empty.closest('.sharing__part').querySelector('h4').textContent).toBe('People with access');
   });
 
   it('explains each role in one line', async () => {
@@ -167,7 +199,7 @@ describe('mountSharing', () => {
       body: { 'list-id': LIST, 'target-user-email': 'new@example.com', 'target-user-role': 'viewer' },
     });
     expect(email.value).toBe('');
-    expect($('[data-sharing="status"]').textContent).toContain('new@example.com');
+    expect($('.sharing__part--invite [data-sharing="status"]').textContent).toContain('new@example.com');
   });
 
   it('refuses an invalid email without a request', async () => {
@@ -193,6 +225,7 @@ describe('mountSharing', () => {
       { method: 'POST', path: `/api/lists/${LIST}/sharing`, body: { 'target-user-email': 'kid@example.com', 'target-user-role': 'editor' } },
     ]);
     expect($$('[data-sharing="person"]').map((row) => row.querySelector('select').value)).toEqual(['task-editor', 'editor']);
+    expect($('[data-sharing="access-status"]').textContent).toBe('kid@example.com is now editor.');
     expect(sync.kick).toHaveBeenCalled();
   });
 
@@ -209,10 +242,11 @@ describe('mountSharing', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
     await sharing.idle();
     expect($$('[data-sharing="person"]').map((row) => row.querySelector('select').value)).toEqual(['task-editor', 'viewer']);
-    expect($('[data-sharing="status"]').textContent).toContain('Not allowed');
+    expect($('[data-sharing="access-status"]').textContent).toContain('Not allowed');
+    expect($('[data-sharing="status"]').textContent).toBe('');
   });
 
-  it('removes a person', async () => {
+  it('stops sharing with a person, saying so under People with access', async () => {
     await mount(ownedList());
     $$('[data-sharing="person"]')[0].querySelector('button').click();
     await sharing.idle();
@@ -220,6 +254,14 @@ describe('mountSharing', () => {
       { method: 'DELETE', path: `/api/lists/${LIST}/sharing/1`, body: undefined },
     ]);
     expect($$('[data-sharing="person"]')).toHaveLength(1);
+    const status = $('[data-sharing="access-status"]');
+    expect(status.textContent).toBe('partner@example.com no longer has access.');
+    expect(status.closest('.sharing__part').querySelector('h4').textContent).toBe('People with access');
+    expect($('[data-sharing="empty"]').hidden).toBe(true);
+    $$('[data-sharing="person"]')[0].querySelector('button').click();
+    await sharing.idle();
+    expect($$('[data-sharing="person"]')).toHaveLength(0);
+    expect($('[data-sharing="empty"]').hidden).toBe(false);
   });
 
   it('shows another user the owner and their own role, read-only', async () => {
@@ -256,7 +298,7 @@ describe('mountSharing', () => {
     api.failNext(new SyncStop('retry', { offline: true }));
     $$('[data-sharing="person"]')[0].querySelector('button').click();
     await sharing.idle();
-    expect($('[data-sharing="status"]').textContent).toBe('Sharing needs a connection.');
+    expect($('[data-sharing="access-status"]').textContent).toBe('Sharing needs a connection.');
     expect($$('[data-sharing="person"]')).toHaveLength(2);
   });
 

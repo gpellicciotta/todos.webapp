@@ -624,8 +624,7 @@
   border-block-end: var(--border-width) solid var(--color-border);
 }
 
-.editor-panel__section:last-child,
-.editor-panel__section:has(+ .editor-panel__danger) {
+.editor-panel__section:last-child {
   border-block-end: 0;
 }
 
@@ -666,8 +665,11 @@
   border-block-start: var(--border-width) solid var(--color-border);
 }
 
-.editor-panel__danger > .editor-panel__details {
-  inline-size: 100%;
+/* A Danger zone section already has its heading and rule, so its buttons drop their own and align right. */
+.editor-panel__section[data-section='danger'] > .editor-panel__danger {
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 /* Chip list: a wrapping row of chips, such as a task's lists with their remove buttons. */

@@ -5,7 +5,8 @@
  * nothing (`LST-3`). On `#/lists/new`, Create or Enter in the name field creates the list; closing discards
  * the draft. Details show the creation time and, when connected, the owner. The Sharing section is in sharing.js.
  * A role below editor sees the fields read-only under a banner naming the owner, and only the owner may delete (`SHR-4`).
- * Delete list asks first, stating that the tasks stay, then opens All tasks with Undo (`LST-6`, `LST-7`).
+ * Delete list sits last, in a Danger zone under its note. It asks first, stating that the tasks stay, then opens All
+ * tasks with Undo (`LST-6`, `LST-7`).
  */
 
 import { can, listRole } from '../core/permissions.js';
@@ -22,7 +23,7 @@ const STRINGS = Object.freeze({
   create: 'Create',
   counter: (count) => `${count} / ${DESCRIPTION_MAX}`, details: 'Details', created: 'Created ',
   sharing: 'Sharing', owner: ' · Owner: ', readOnly: (owner) => `You cannot edit this list${owner ? `. Its owner is ${owner}` : ''}.`,
-  delete: 'Delete list',
+  danger: 'Danger zone', delete: 'Delete list',
   deleteHint: 'Deleting a list never deletes its tasks.', deleteTitle: (name) => `Delete the list ${name}?`,
   deleteText: 'The list moves to the recycle bin. Its tasks stay in your other lists.', keep: 'Keep',
   deleted: 'List moved to the recycle bin.', failed: 'That change could not be saved.',
@@ -160,13 +161,15 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   root.prepend(banner);
   const sharingSection = section('sharing', STRINGS.sharing);
   let sharing = null;
-  const danger = el(doc, 'div', 'editor-panel__danger');
+  // The Danger zone comes last: its note, then Delete list at the right.
+  const danger = section('danger', STRINGS.danger);
+  const actions = el(doc, 'div', 'editor-panel__danger');
   const remove = el(doc, 'button', 'button button--danger');
   remove.type = 'button';
   remove.append(spriteIcon(doc, 'bin'), STRINGS.delete);
-  danger.append(remove, el(doc, 'p', 'editor-panel__details', STRINGS.deleteHint));
-  root.append(danger);
-  // Details, Sharing, and Delete list appear once the list exists.
+  actions.append(remove);
+  danger.append(el(doc, 'p', 'editor-panel__details', STRINGS.deleteHint), actions);
+  // Details, Sharing, and the Danger zone appear once the list exists.
   const later = [detailsSection, sharingSection, danger];
   panel.body.append(root);
   put(name.control, '');

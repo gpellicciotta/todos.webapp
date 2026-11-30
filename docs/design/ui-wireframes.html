@@ -754,19 +754,30 @@ function quickLogForm(o) {
     + '</form>';
 }
 
+/** Sharing starts with Invite someone on a card, then People with access: the owner, then each person with a role drop-down and Stop sharing. */
 function listEditor(o) {
+  const connected = o.state !== 'local';
   const shared = o.state === 'shared';
-  const person = (email, role) => `<li class="sharing__person"><span class="sharing__email">${email}</span><select class="field__control" aria-label="Role of ${email}"><option>${role}</option></select>${button('Remove', 'button--secondary', `aria-label="Remove ${email}"`)}</li>`;
-  const sharing = shared
-    ? `<div class="sharing"><p class="sharing__owner">Owner: Jane Doe (you)</p><ul class="sharing__people">${person('sam@example.com', 'Task editor')}${person('ann@example.com', 'Viewer')}</ul>`
-      + `<div class="sharing__invite">${field('Email address', '', { type: 'email' })}${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: ['Viewer: Can view the list and its tasks', 'Task editor: Can add, edit, and reorder tasks', 'Editor: Can also rename and describe the list'] })}${button('Invite')}</div></div>`
+  const hints = { Viewer: 'Can view the list and its tasks', 'Task editor': 'Can add, edit, and reorder tasks', Editor: 'Can also rename and describe the list' };
+  const roleSelect = (email, role) => `<select class="field__control sharing__role-select" aria-label="Role of ${email}" title="${hints[role]}">`
+    + Object.keys(hints).map((name) => `<option${name === role ? ' selected' : ''}>${name}</option>`).join('') + '</select>';
+  const person = (email, role) => `<li class="sharing__person"><span class="sharing__email">${email}</span>${roleSelect(email, role)}${button('Stop sharing', 'button--secondary', `aria-label="Stop sharing with ${email}"`)}</li>`;
+  const owner = '<li class="sharing__person"><span class="sharing__email">Jane Doe (you)</span><span class="sharing__role">Owner</span></li>';
+  const invite = `<div class="sharing__part sharing__part--invite"><h4 class="sharing__part-title">Invite someone</h4><div class="sharing__invite">${field('Email address', '', { type: 'email' })}`
+    + `${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: Object.entries(hints).map(([name, hint]) => `${name}: ${hint}`) })}${button('Invite')}</div>`
+    + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com. Access starts when they accept.</p>' : ''}</div>`;
+  const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${shared ? person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') : ''}</ul>`
+    + `${shared ? '' : '<p class="sharing__status">Not shared with anyone yet.</p>'}</div>`;
+  const sharing = connected
+    ? `<div class="sharing">${invite}${access}</div>`
     : '<div class="sharing"><a class="sharing__connect" href="#/connect">Connect to share this list</a></div>';
+  const danger = `${sectionTitle('Danger zone')}${details('Deleting a list never deletes its tasks.')}<div class="editor-panel__danger">${button(`${icon('bin')}Delete list`, 'button--danger')}</div>`;
   const body = '<div class="list-editor">'
     + section(`${field('Name', 'Home')}${field('Description', 'Chores and repairs around the house', { control: 'textarea', counter: '35 / 1000' })}`, 'fields')
     + section(`${sectionTitle('Details')}${details('Created 2 Nov, 19:12')}`, 'details')
     + section(`${sectionTitle('Sharing')}${sharing}`, 'sharing')
-    + `<div class="editor-panel__danger">${button(`${icon('bin')}Delete list`, 'button--danger')}${details('Deleting a list never deletes its tasks.')}</div></div>`;
-  return homeList({ ...o, state: '' }, { connected: shared, panel: editorPanel('List', body, { close: 'list' }) });
+    + section(danger, 'danger') + '</div>';
+  return homeList({ ...o, state: '' }, { connected, panel: editorPanel('List', body, { close: 'list' }) });
 }
 
 function viewOptions(o) {
@@ -944,7 +955,7 @@ const SCREENS = [
     id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value')],
     render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o) })) }),
   },
-  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change.', states: [state('local', 'Local'), state('shared', 'Shared')], render: listEditor },
+  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing starts with Invite someone, then People with access, each with a role drop-down and Stop sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'settings', caption: 'Appearance, adding tasks, reminders, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },

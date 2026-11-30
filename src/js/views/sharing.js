@@ -1,12 +1,13 @@
 /**
- * Sharing section of the list editor: invite people, change their role, and remove them (`SHR-1` to `SHR-3`).
+ * Sharing section of the list editor: invite people, change their role, and stop sharing (`SHR-1` to `SHR-3`).
  *
- * The owner sees every person with access, each with a role select and Remove, and an invite row. Other users see
- * the owner and their own role, read-only. Offline, every control is disabled and a banner says sharing needs a
- * connection (`SHR-6`). In local mode the section only links to the connect flow.
+ * The owner sees two parts: Invite someone, on a sunken card, then People with access. That list names the owner
+ * first, then each person with a role drop-down and Stop sharing, or says the list is not shared with anyone yet.
+ * Other users see the owner and their own role, read-only. Offline, every control is disabled and a banner says
+ * sharing needs a connection (`SHR-6`). In local mode the section only links to the connect flow.
  * Calls: the service's REST API, List Sharing & Collaboration. An invitation is a sharing request, which also
  * reaches an address without an account; the person gets access once they accept it. The service has no call
- * that changes a role, so a change replaces the rule: Remove, then add it back with the new role.
+ * that changes a role, so a change replaces the rule: delete it, then add it back with the new role.
  */
 
 import { can, listRole, ROLE_HINTS, ROLE_LABELS, ROLES } from '../core/permissions.js';
@@ -22,8 +23,10 @@ const STRINGS = Object.freeze({
   upgrade: 'Update the app to change sharing.',
   unreachable: 'The service could not be reached. Try again.',
   refused: 'The service refused that change.',
-  owner: 'Owner: ', you: ' (you)', ownRole: 'Your role: ',
-  email: 'Email address', role: 'Role', invite: 'Invite', remove: 'Remove', roleOf: 'Role of ', removeLabel: 'Remove ',
+  owner: 'Owner: ', you: ' (you)', ownRole: 'Your role: ', ownerRole: 'Owner',
+  invitePart: 'Invite someone', accessPart: 'People with access', notShared: 'Not shared with anyone yet.',
+  email: 'Email address', role: 'Role', invite: 'Invite', roleOf: 'Role of ',
+  stop: 'Stop sharing', stopLabel: (email) => `Stop sharing with ${email}`,
   invalidEmail: 'Enter a valid email address.',
   invited: (email) => `Invitation sent to ${email}. Access starts when they accept.`,
   removed: (email) => `${email} no longer has access.`,
@@ -118,7 +121,8 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
   let revision = initial.revision;
   let people = (initial.sharing ?? []).map(toPerson);
   let mode = null;
-  let message = '';
+  // The status line of the part where the last change ran: `status` under Invite, `access` under People with access.
+  let message = { text: '', part: 'status' };
   let busy = false;
   let chain = Promise.resolve();
   let destroyed = false;
@@ -129,13 +133,28 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
   /** @returns {boolean} true while the device is connected to the service */
   const online = () => win?.navigator?.onLine !== false && sync?.state?.().status !== 'offline';
 
-  /** Show the status line. */
-  function setMessage(text) {
-    message = text;
-    if (parts) {
-      parts.status.textContent = text;
-      parts.status.hidden = !text;
+  /** Show the message in the status line of its part, clearing the other one. */
+  function showMessage() {
+    if (!parts) {
+      return;
     }
+    const target = parts[message.part] ?? parts.status;
+    for (const line of [parts.status, parts.access]) {
+      if (line) {
+        line.textContent = line === target ? message.text : '';
+        line.hidden = !line.textContent;
+      }
+    }
+  }
+
+  /**
+   * Set the status line of a part.
+   * @param {string} text the sentence
+   * @param {'status'|'access'} part the part where the change ran
+   */
+  function setMessage(text, part) {
+    message = { text, part };
+    showMessage();
   }
 
   /** Disable every control while offline or while a change runs, and show the offline banner. */
@@ -151,11 +170,12 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
   }
 
   /**
-   * Run one change after the earlier ones, with the controls locked; a failure goes to the status line.
+   * Run one change after the earlier ones, with the controls locked; a failure goes to the status line of its part.
    * @param {() => Promise<void>} task the change
+   * @param {'status'|'access'} [part] the part where the change runs
    * @returns {Promise<void>} resolves once it ran
    */
-  function run(task) {
+  function run(task, part = 'access') {
     chain = chain.then(async () => {
       if (destroyed) {
         return;
@@ -166,7 +186,7 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
         await task();
       }
       catch (error) {
-        setMessage(explain(error));
+        setMessage(explain(error), part);
       }
       finally {
         busy = false;
@@ -201,11 +221,11 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       await call(api, 'DELETE', `/api/lists/${list.id}/sharing/${person.id}`);
       try {
         await grant(role);
-        setMessage(STRINGS.changed(person.email, role));
+        setMessage(STRINGS.changed(person.email, role), 'access');
       }
       catch (error) {
         await grant(person.role).catch(() => {});
-        setMessage(explain(error));
+        setMessage(explain(error), 'access');
       }
       await reload();
       sync?.kick?.();
@@ -213,13 +233,13 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
   }
 
   /**
-   * Remove a person.
+   * Stop sharing the list with a person.
    * @param {{id: number, email: string}} person the person
    */
-  function remove(person) {
+  function stopSharing(person) {
     return run(async () => {
       await call(api, 'DELETE', `/api/lists/${list.id}/sharing/${person.id}`);
-      setMessage(STRINGS.removed(person.email));
+      setMessage(STRINGS.removed(person.email), 'access');
       await reload();
       sync?.kick?.();
     });
@@ -237,8 +257,8 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     return run(async () => {
       await call(api, 'POST', '/api/sharing-requests', { 'list-id': list.id, 'target-user-email': address, 'target-user-role': role.value });
       email.control.value = '';
-      setMessage(STRINGS.invited(address));
-    });
+      setMessage(STRINGS.invited(address), 'status');
+    }, 'status');
   }
 
   /**
@@ -250,23 +270,36 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     const row = el(doc, 'li', 'sharing__person');
     row.dataset.sharing = 'person';
     const select = roleSelect(doc, 'role', person.role, { short: true });
+    select.classList.add('sharing__role-select');
     select.title = ROLE_HINTS[person.role] ?? '';
     select.setAttribute('aria-label', `${STRINGS.roleOf}${person.email}`);
     select.addEventListener('change', () => change(person, select.value));
-    const button = el(doc, 'button', 'button button--secondary', STRINGS.remove);
+    const button = el(doc, 'button', 'button button--secondary', STRINGS.stop);
     button.type = 'button';
-    button.setAttribute('aria-label', `${STRINGS.removeLabel}${person.email}`);
-    button.addEventListener('click', () => remove(person));
+    button.setAttribute('aria-label', STRINGS.stopLabel(person.email));
+    button.addEventListener('click', () => stopSharing(person));
     row.append(el(doc, 'span', 'sharing__email', person.email), select, button);
     return row;
   }
 
   /**
-   * Build the controls of a connected list; `draw` fills them. Only the owner gets the people and the invite row.
+   * Create one part of the owner's section, under its title.
+   * @param {string} title the part title
+   * @param {string} [modifier] the part modifier class
+   * @returns {HTMLDivElement} the part
+   */
+  function part(title, modifier) {
+    const element = el(doc, 'div', modifier ? `sharing__part ${modifier}` : 'sharing__part');
+    element.append(el(doc, 'h4', 'sharing__part-title', title));
+    return element;
+  }
+
+  /**
+   * Build the controls of a connected list; `draw` fills them. Only the owner gets the invite card and the people.
    * @param {boolean} owns whether the user owns the list
    */
   function build(owns) {
-    const owner = el(doc, 'p', 'sharing__owner');
+    const owner = owns ? el(doc, 'li', 'sharing__person') : el(doc, 'p', 'sharing__owner');
     owner.dataset.sharing = 'owner';
     const ownRole = el(doc, 'p', 'sharing__role');
     ownRole.dataset.sharing = 'own-role';
@@ -284,7 +317,15 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       root.replaceChildren(offline, owner, ownRole, status);
       return;
     }
+    const ownerName = el(doc, 'span', 'sharing__email');
+    owner.append(ownerName, el(doc, 'span', 'sharing__role', STRINGS.ownerRole));
     const rows = el(doc, 'ul', 'sharing__people');
+    const notShared = el(doc, 'p', 'sharing__status', STRINGS.notShared);
+    notShared.dataset.sharing = 'empty';
+    const access = el(doc, 'p', 'sharing__status');
+    access.dataset.sharing = 'access-status';
+    access.setAttribute('role', 'status');
+    access.hidden = true;
     const form = el(doc, 'div', 'sharing__invite');
     const email = createEditorField(doc, { label: STRINGS.email, name: 'email', type: 'email', messages: { typeMismatch: STRINGS.invalidEmail } });
     email.control.autocomplete = 'off';
@@ -305,8 +346,12 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       }
     });
     form.append(email.element, roleField, button);
-    root.replaceChildren(offline, owner, rows, form, status);
-    Object.assign(parts, { rows, form, email, role });
+    const invitePart = part(STRINGS.invitePart, 'sharing__part--invite');
+    invitePart.append(form, status);
+    const accessPart = part(STRINGS.accessPart);
+    accessPart.append(rows, notShared, access);
+    root.replaceChildren(offline, invitePart, accessPart);
+    Object.assign(parts, { ownerName, rows, notShared, access, form, email, role });
   }
 
   /** Show the section for the current list, session, and connection. */
@@ -332,21 +377,22 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       mode = owns ? 'owner' : 'member';
     }
     const name = list.owner?.name || list.owner?.email || session.account?.()?.name || session.account?.()?.email || '';
-    parts.owner.textContent = `${STRINGS.owner}${name}${owns ? STRINGS.you : ''}`;
     parts.owner.hidden = !name;
     if (owns) {
+      parts.ownerName.textContent = `${name}${STRINGS.you}`;
       // Rows change only with the people: a row that a sync state change replaced would drop a click in flight.
       const shownPeople = JSON.stringify(people);
       if (parts.shownPeople !== shownPeople) {
         parts.shownPeople = shownPeople;
-        parts.rows.replaceChildren(...people.map(personRow));
+        parts.rows.replaceChildren(parts.owner, ...people.map(personRow));
       }
+      parts.notShared.hidden = people.length > 0;
     }
     else {
+      parts.owner.textContent = `${STRINGS.owner}${name}`;
       parts.ownRole.textContent = `${STRINGS.ownRole}${ROLE_LABELS[role] ?? role}${ROLE_HINTS[role] ? `. ${ROLE_HINTS[role]}.` : ''}`;
     }
-    parts.status.textContent = message;
-    parts.status.hidden = !message;
+    showMessage();
     lock();
   }
 

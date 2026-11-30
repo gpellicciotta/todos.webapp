@@ -421,13 +421,6 @@
   border-block-start: var(--border-width) solid var(--color-border);
 }
 
-/* The Danger zone holds Cancel task and Delete task side by side, under its heading, at the right. */
-.task-editor__panel .editor-panel__danger {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 /* The fields of Status, Notes, and Configuration sit in fieldsets, which disable them all for a deleted task or a viewer. */
 .task-editor__fields {
   min-inline-size: 0;
@@ -1244,13 +1237,17 @@
   white-space: nowrap;
 }
 
-/* The Sharing section of the list editor: the people, each with a role and Remove, then the invite row. */
+/*
+ * The Sharing section of the list editor: Invite someone on a sunken card, then People with access.
+ * People with access lists the owner first, then each person with a role drop-down and Stop sharing, between rules.
+ */
 .sharing {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.sharing > * {
+.sharing > *,
+.sharing__part > * {
   margin: 0;
 }
 
@@ -1262,14 +1259,33 @@
   color: var(--color-link);
 }
 
+.sharing__part {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sharing__part-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.sharing__part--invite {
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+}
+
 .sharing__role,
 .sharing__status {
   color: var(--color-text-muted);
 }
 
+.sharing__status {
+  font-size: var(--text-sm);
+}
+
 .sharing__people {
   display: grid;
-  gap: var(--space-2);
   padding: 0;
   list-style: none;
 }
@@ -1279,6 +1295,21 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2) var(--space-3);
   align-items: center;
+  padding-block: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.sharing__person:last-child {
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.sharing__person > .sharing__role {
+  font-size: var(--text-sm);
+}
+
+.sharing__role-select.field__control {
+  inline-size: auto;
+  justify-self: start;
 }
 
 .sharing__email {

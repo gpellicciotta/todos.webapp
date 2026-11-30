@@ -990,9 +990,8 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - Details show the creation time and, when connected, the owner.
 - A role below editor sees the name and description read-only under a banner naming the owner (`SHR-4`).
 - A Sharing section follows the details; see below.
-- Delete list sits at the bottom, after a divider, like Delete task.
+- The final Danger zone places "Deleting a list never deletes its tasks." above the right-aligned Delete list button.
 - Deleting a list asks for confirmation and states that its tasks stay (`LST-6`, `LST-7`).
-  A line under Delete list reads "Deleting a list never deletes its tasks."
 - The description shows a counter, such as "36 / 1000" (`LST-2`); `aria-describedby` links it to the field.
 - **[Decided]** A created new list keeps the editor on `#/lists/new`, so typing goes on without a reload of the panel.
 - Details, Sharing, and Delete list appear once the new list exists.
@@ -1003,8 +1002,10 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 ### Sharing Section
 - **[Decided]** Sharing is a section of the list editor, not a separate dialog.
 - It shows the owner and every person with access (`SHR-1`, `SHR-2`).
-- For the owner, each person has a role select and a Remove button, and an invite row follows.
-- The invite row has an email field, a role select defaulting to Task editor, and an Invite button.
+- For the owner, Invite someone comes first on a sunken card, followed by People with access.
+- The invite card has an email field, a role select defaulting to Task editor, an Invite button, and its status line.
+- People with access lists the owner first, then each person with a role select and Stop sharing button.
+- When only the owner has access, it says "Not shared with anyone yet."
 - Each role option of the invite row has a one-line explanation, such as "Can add, edit, and reorder tasks".
   The role selects of the people show the role name only, with the explanation as a tooltip, to fit narrow panels.
 - **[Decided]** Invite sends a sharing request (`POST /api/sharing-requests`), which also reaches an address without an account.

@@ -101,10 +101,13 @@ const OWNED = {
 
 const RULES = [{ id: 51, 'shared-list-id': FAMILY, 'shared-with-email': 'partner@example.com', 'shared-role': 'viewer' }];
 
-test('an owner invites an email with a role, changes a role, and removes a person (SHR-1, SHR-2)', async ({ page }) => {
+test('an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2)', async ({ page }) => {
   const service = await connect(page, { ...OWNED, lists: [{ ...OWNED.lists[0], sharing: RULES }] }, RULES);
   await open(page, `#/lists/${FAMILY}/edit`);
   const section = page.locator('[data-section="sharing"]');
+  await expect(section.getByRole('heading', { level: 4 })).toHaveText(['Invite someone', 'People with access']);
+  const access = section.locator('.sharing__part').filter({ has: page.getByRole('heading', { name: 'People with access' }) });
+  await expect(access.getByRole('listitem')).toHaveText([/^Jane Doe \(you\)\s*Owner$/u, /^partner@example\.com/u]);
   await expect(section.getByText('partner@example.com')).toBeVisible();
   await expect(section.getByRole('combobox', { name: 'Role of partner@example.com' })).toHaveValue('viewer');
   await expect(section.getByLabel('Role', { exact: true })).toHaveValue('task-editor');
@@ -118,10 +121,25 @@ test('an owner invites an email with a role, changes a role, and removes a perso
   await expect(section.getByRole('status').filter({ hasText: 'partner@example.com is now editor.' })).toBeVisible();
   await expect(section.getByRole('combobox', { name: 'Role of partner@example.com' })).toHaveValue('editor');
   expect(service.rules.map((rule) => [rule['shared-with-email'], rule['shared-role']])).toEqual([['partner@example.com', 'editor']]);
-  await section.getByRole('button', { name: 'Remove partner@example.com' }).click();
-  await expect(section.getByRole('status').filter({ hasText: 'partner@example.com no longer has access.' })).toBeVisible();
+  await expect(access.getByText('Not shared with anyone yet.')).toBeHidden();
+  await section.getByRole('button', { name: 'Stop sharing with partner@example.com' }).click();
+  await expect(access.getByRole('status').filter({ hasText: 'partner@example.com no longer has access.' })).toBeVisible();
   await expect(section.getByText('partner@example.com', { exact: true })).toHaveCount(0);
+  await expect(access.getByText('Not shared with anyone yet.')).toBeVisible();
   expect(service.rules).toEqual([]);
+});
+
+test('the list editor ends with a Danger zone: its note above Delete list, which aligns right (LST-6)', async ({ page }) => {
+  await connect(page, OWNED);
+  await open(page, `#/lists/${FAMILY}/edit`);
+  const zone = page.locator('.list-editor > [data-section="danger"]');
+  await expect(zone.getByRole('heading', { name: 'Danger zone' })).toBeVisible();
+  await expect(page.locator('.list-editor > :last-child')).toHaveAttribute('data-section', 'danger');
+  const note = await zone.getByText('Deleting a list never deletes its tasks.').boundingBox();
+  const button = await zone.getByRole('button', { name: 'Delete list' }).boundingBox();
+  const box = await zone.boundingBox();
+  expect(note.y + note.height).toBeLessThanOrEqual(button.y);
+  expect(Math.abs(button.x + button.width - (box.x + box.width))).toBeLessThan(1);
 });
 
 test('Share list opens the list editor at its Sharing section (SHR-1)', async ({ page }) => {
