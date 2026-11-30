@@ -1,10 +1,11 @@
 ---
 id: T0325
 owner: "@codex"
+session: codex-20261130-74b286
 needs: []
 branch: task/T0325-list-pending-sharing-invitations-in-the-list-editor
 worktree: .plan/work/T0325-list-pending-sharing-invitations-in-the-list-editor
-status: active
+status: suspended
 started_at: "2026-11-30T19:33:55Z"
 ended_at: —
 review: agent
@@ -22,7 +23,7 @@ This needs service routes to list and cancel a list's open sharing requests; tod
 The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Confirm the service routes exist, then read technical-spec.md and the proposal page's List editor screen.
+- [x] **[Read]**      Confirm the service routes exist, then read technical-spec.md and the proposal page's List editor screen.
 - [ ] **[Implement]** Author failing unit and browser tests for listing, adding, and cancelling pending invitations.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Build the Pending invitations part in sharing.js against the new routes and the fake service.
@@ -34,3 +35,10 @@ The design is in T0320's proposal page; see technical-spec.md.
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Verify]**
+  Unit tests passed (17 tests); sharing and wireframe browser tests passed (33 tests). Contract and visual verification remain incomplete.
+
+- [2026-11-30] **[Blocked]**
+  Contract harness recursively deletes its temporary directory outside the workspace; safe execution requires adapting the harness. Visual evidence and remaining coverage are incomplete.
+
