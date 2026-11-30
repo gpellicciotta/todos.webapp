@@ -1,11 +1,11 @@
 ---
 id: T0320
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0320-head-the-task-editor-with-a-status-icon
+worktree: .plan/work/T0320-head-the-task-editor-with-a-status-icon
+status: active
+started_at: "2026-11-30T17:40:53Z"
 ended_at: —
 review: agent
 preview: none
