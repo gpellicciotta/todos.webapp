@@ -1,10 +1,11 @@
 ---
 id: T0320
 owner: "@codex"
+session: codex-20261130-a07987
 needs: []
 branch: task/T0320-head-the-task-editor-with-a-status-icon
 worktree: .plan/work/T0320-head-the-task-editor-with-a-status-icon
-status: active
+status: suspended
 started_at: "2026-11-30T17:40:53Z"
 ended_at: —
 review: agent
@@ -34,3 +35,7 @@ The approved design is the proposal page in this task's folder; see technical-sp
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Verify]**
+  The heading unit and browser checks failed as expected. Date tests, implementation, visual captures, and final verification remain incomplete.
+
