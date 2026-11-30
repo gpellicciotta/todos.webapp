@@ -1,11 +1,11 @@
 ---
 id: T0323
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0323-keep-the-desktop-add-bar-between-the-sidebars
+worktree: .plan/work/T0323-keep-the-desktop-add-bar-between-the-sidebars
+status: active
+started_at: "2026-11-30T17:43:36Z"
 ended_at: —
 review: agent
 preview: none
