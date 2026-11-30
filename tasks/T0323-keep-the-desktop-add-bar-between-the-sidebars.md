@@ -12,9 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 132.7}
+  worker: {turns: 2, duration_s: 838.6, input: 132, output: 27985, cache_read: 5839352, cache_write: 110708}
 work_duration: 142.7
 contributors: "@codex"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-11-30T17:58:09Z"
 ---
 # T0323: Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now
 
@@ -67,4 +70,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Implement]**
   An earlier turn authored the failing Sync log status unit test and the add bar shell test; their red output is in validation-proof.md.
+
+- [2026-11-30] **[Review]**
+  Round 1 requested (mode: agent).
 
