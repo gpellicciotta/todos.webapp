@@ -283,6 +283,8 @@ test('a click ticks a completed target-3 task to 4 of 3, and one Undo sets it ba
 for (const width of [360, 1440]) {
   test(`a row shows a description of at most 2 lines and a meta line with orange overdue text at ${width} px (OVD-2)`, async ({ page }) => {
     const problems = watch(page);
+    // Local noon keeps the overdue time on today: after midnight it reads "Yesterday 10:45 PM" and pushes the lists down.
+    await page.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
     await page.setViewportSize({ width, height: 900 });
     await openApp(page);
     await page.evaluate(async () => {

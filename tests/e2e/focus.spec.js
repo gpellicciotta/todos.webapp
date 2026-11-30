@@ -115,7 +115,7 @@ test('in forced colors mode a focused task row draws its outline in Highlight, a
   expect(colors.row).toBe(colors.highlight);
 });
 
-test('the separators draw only their focus line, between the top bar and the action bar', async ({ page }) => {
+test('the separators draw only their focus line, from the top bar to the bottom of the window', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#/tasks');
   await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
@@ -130,13 +130,14 @@ test('the separators draw only their focus line, between the top bar and the act
   await page.goto(route);
   await expect(page.locator('.editor-panel')).toBeVisible();
   const bar = await page.locator('.app__top-bar').boundingBox();
-  const action = await page.locator('.app > .app__action-bar').boundingBox();
+  // The add bar sits in the main column on wide layouts, so the sidebar and the panel reach the window bottom.
+  const bottom = page.viewportSize().height;
   for (const name of ['Resize lists sidebar', 'Resize task editor']) {
     const separator = page.getByRole('separator', { name });
     await expect(separator).toBeVisible();
     const box = await separator.boundingBox();
     expect(box.y, name).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
-    expect(box.y + box.height, name).toBeLessThanOrEqual(action.y + 1);
+    expect(box.y + box.height, name).toBeLessThanOrEqual(bottom + 1);
     await page.keyboard.press('Shift');
     await separator.focus();
     expect(await separator.evaluate((element) => getComputedStyle(element).boxShadow), name).toBe('none');
