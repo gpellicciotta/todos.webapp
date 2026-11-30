@@ -5,21 +5,23 @@ session: claude-20261130-f22cd1
 needs: []
 branch: task/T0323-keep-the-desktop-add-bar-between-the-sidebars
 worktree: .plan/work/T0323-keep-the-desktop-add-bar-between-the-sidebars
-status: active
+status: completed
 started_at: "2026-11-30T17:43:36Z"
-ended_at: —
+ended_at: "2026-11-30T18:05:47Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 975.5, input: 158, output: 32605, cache_read: 7629995, cache_write: 124558}
-  review: {turns: 1, duration_s: 181.6, input: 42, output: 7378, cache_read: 1161213, cache_write: 56067}
-work_duration: 1060.6
+  review: {turns: 2, duration_s: 283.1, input: 58, output: 9677, cache_read: 1450614, cache_write: 81121}
+work_duration: 1330.4
 contributors: "@codex"
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-11-30T18:03:58Z"
-review_session: claude-20261130-87d54f
+review_session: claude-20261130-30e9b8
+reviewed_by: "@claude"
+completion-commit: 9e88ac55c566dc8eed4e8ca2ac66e63c6de31deb
 ---
 # T0323: Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now
 
@@ -38,7 +40,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, visual-style-guide.md, the wireframe page, and CHANGELOG.md.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -92,4 +94,11 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-11-30] **[Review]**
+  Round 2 approved by @claude: The round 1 rework is complete: `VERSION` moved to `2026-11-30.1`, and the precache hashes match.
+  - Findings: [review-findings-2.md](T0323-keep-the-desktop-add-bar-between-the-sidebars/review-findings-2.md).
+
+- [2026-11-30] **[Complete]**
+  Task completed successfully.
 
