@@ -1,6 +1,7 @@
 ---
 id: T0324
 owner: "@claude"
+session: claude-20261130-562b85
 needs: []
 branch: task/T0324-split-list-sharing-into-inviting-and-people-with
 worktree: .plan/work/T0324-split-list-sharing-into-inviting-and-people-with
@@ -22,9 +23,9 @@ Leave pending invitations to T0325, which needs new service routes.
 The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md, the proposal page's List editor screen, and sharing.js.
-- [ ] **[Implement]** Author failing unit and browser tests for the two sharing parts, Stop sharing, and the Danger zone.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Read]**      Read technical-spec.md, the proposal page's List editor screen, and sharing.js.
+- [x] **[Implement]** Author failing unit and browser tests for the two sharing parts, Stop sharing, and the Danger zone.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Rebuild the Sharing section and the Danger zone, and move their draft styles into src/css.
 - [ ] **[Verify]**    Run the affected unit tests, sharing.spec.js, list.spec.js, and wireframes.spec.js until they pass.
 - [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
@@ -34,3 +35,10 @@ The design is in T0320's proposal page; see technical-spec.md.
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Visual]**
+  Captured before shots of the list editor, shared and unshared, light and dark, at 390 and 1280 px.
+
+- [2026-11-30] **[Verify]**
+  Red phase: 10 unit tests and 3 browser tests failed before the change; output is in validation-proof.md.
+
