@@ -75,8 +75,11 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
   Rejected: a More menu in the top bar that held only New list, which hid the one action of the screen.
 - **[Decided]** The vendored shell.css positions the sidebar, the bottom bar, the floating button, and the editor panel.
   App styles hold no fixed or sticky positions, which the vendored check enforces, so the gallery shows them in place.
-- **[Decided]** From support.webapp 0.2.0, the top bar and the action bar span every wide column.
-  The sidebar and the editor panel sit between them; the panel separators take their columns' grid areas.
+- **[Decided]** From support.webapp 0.2.0, the top bar spans every wide column.
+  The sidebar and the editor panel reach from it to the bottom of the window; the panel separators take their columns' grid areas.
+- **[Decided]** Deviation from the vendored shell.css: from 64rem the action bar fills only the main column.
+  The vendored action row spans all columns; views.css overrides the wide grid areas and leaves the vendored file untouched.
+  So the add bar sits between the sidebar and the editor panel, under the rows it adds to.
   The sidebar starts with All tasks, without a logo or app name, which would not be clickable.
   The top bar starts with the `app__nav-toggle` and the route title.
   From 64rem the toggle cycles the sidebar through open, an icon rail, and hidden; below 64rem the bottom bar navigates.

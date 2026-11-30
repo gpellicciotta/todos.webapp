@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-28.33",
+  "version": "2026-11-30.1",
   "files": {
     "index.html": "d68aeff274dc8b437493e4ec6e9960b3ec31efe022d2878165246c4b4fc9ecc9",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "ec6a27b49649a801cb1c4f77ad8ec8c268c5b219269dcb162be24ae33d76275a",
     "css/app-components.css": "f054d9ffdf997347f5b4820aa1ebff82e76cc89a4630dbe0bbd9401865a775a4",
     "css/app-chrome.css": "f172c4d7d5993764a2c1ed799c685cd2a898ed4d15750ec3688a8160ba86256f",
-    "css/views.css": "8a65cfb0e37a4807bb48d3f377e7fe69be089b6cf65a1c32823839f1ea421f6b",
+    "css/views.css": "db6d307e276314d78bcee42ff00ef9e74b880609cd2952b0c35010ea2a3068cc",
     "img/icons.svg": "031e4e3bbbb48524f55b9ba7dcfdafa96242cc96bb32fb3b5db05ab3fe16e0c7",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -81,8 +81,8 @@
     "js/views/settings.js": "ec4030d36ee4699d5aede0a83bb77c3a80778f5d4a6ba17311fc2283370358de",
     "js/views/sharing.js": "62fbc978c4e0af4e2ff2c9ce88045a752c9349fe7c2d3487f6bca9d28b8e2687",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
-    "js/views/sync-log.js": "b045bae868dac5b4e3efccb147c13de644bcd2b14f59d9a58eeec2ca349fc4a1",
-    "js/views/task-editor.js": "2c795f236054282182a5e335673dfbca04f21f61254ed0895fd304854c3ebe61",
+    "js/views/sync-log.js": "c684cfd1040031c5eb3b9efdd16756a55b93dda786f4eebed99cfa1e389de5f2",
+    "js/views/task-editor.js": "35ffaf6ee0065eb530dea4b591c90f8288eefb48c9010c889d2280f1fbc4addf",
     "js/views/task-history.js": "f4ab630da6fd49f590b96adc2ba59d738f59da63425957a1ee910f1f74149666",
     "js/views/task-list.js": "b0525e513dc2b954cb89e9398dad1d32b419085c9e3976b08b6850dc186d876b",
     "js/views/view-controls.js": "5392299dd521f6765f41a5e78d612f7cadce3dc509d65f57ac91215c117aced6",

@@ -847,7 +847,12 @@ function help(o) {
 function syncLog(o) {
   const entry = (item, time, kind, text) => `<li class="entry-list__item"><p class="entry-list__message">${item}</p><div class="entry-list__meta"><span class="chip">${look('icon-clock')}<time>${time}</time></span><span class="chip chip--status chip--warning">${look('icon-sync-error')}${kind}</span><span class="entry-list__action"><a href="#/lists/home">Open</a></span></div><p class="entry-list__details">${text}</p></li>`;
   const entries = o.state === 'empty' ? [] : [entry('Home · Name', 'Today 09:00', 'Overwritten value', 'Lost: House · Kept: Home'), entry('Buy paint for the hallway', 'Yesterday 18:20', 'Rejected change', 'Undone: Due')];
-  const view = '<div class="sync-log"><p class="sync-log__intro">Values that sync overwrote or undid in the last 30 days.</p>'
+  // The sync state and the last sync time head the log in every state; Sync now stays labeled while a sync runs.
+  const syncing = o.state === 'syncing';
+  const status = `<div class="sync-log__status" role="status"><p class="sync-log__state">${icon(syncing ? 'sync-syncing' : 'sync-synced')}${syncing ? 'Syncing…' : 'Synced'}</p>`
+    + '<p class="sync-log__time">Last synced <time datetime="2026-11-17T09:59" title="Tuesday 17 November 2026 at 09:59">Today 09:59</time></p>'
+    + `${button('Sync now', 'button--secondary sync-log__sync', syncing ? 'disabled' : '')}</div>`;
+  const view = `<div class="sync-log">${status}<p class="sync-log__intro">Values that sync overwrote or undid in the last 30 days.</p>`
     + (entries.length ? `<ul class="entry-list sync-log__list" aria-label="Sync log entries">${entries.join('')}</ul>` : '<p class="sync-log__empty">Nothing to show. Sync overwrote or undid nothing in the last 30 days.</p>')
     + '<p class="sync-log__note">Entries stay for 30 days.</p></div>';
   return shell({ ...o, title: 'Sync log', dataView: 'sync-log', connected: true, view });
@@ -943,7 +948,7 @@ const SCREENS = [
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'settings', caption: 'Appearance, adding tasks, reminders, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
-  { id: 'sync-log', caption: 'Values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty')], render: syncLog },
+  { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },
   { id: 'import', caption: 'Choosing a backup previews what each mode changes; an invalid file says why.', states: [state('preview', 'Preview'), state('invalid', 'Invalid file')], render: importDialog },
   {

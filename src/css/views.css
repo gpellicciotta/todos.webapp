@@ -1302,12 +1302,53 @@
 }
 
 /*
- * Sync log: the intro, the entries as cards of the vendored entry-list.css, and the retention note.
+ * Wide shell: the add bar fills the main column, between the sidebar and the side panel.
+ * Deviation from the vendored shell.css, whose action row spans all columns (see visual-style-guide.md).
+ */
+@media (min-width: 64rem) {
+  .app {
+    grid-template-areas: 'top top top' 'sidebar banners panel' 'sidebar main panel' 'sidebar action panel';
+  }
+}
+
+/*
+ * Sync log: the status box, the intro, the entries as cards of the vendored entry-list.css, and the retention note.
  * Overwritten and rejected values show as plain text, so a lost value can be copied back by hand.
  */
 .sync-log {
   display: grid;
   gap: var(--space-3);
+}
+
+.sync-log__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+}
+
+.sync-log__status > p {
+  margin: 0;
+}
+
+.sync-log__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.sync-log__time {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.sync-log__sync {
+  margin-inline-start: auto;
 }
 
 .sync-log__intro,

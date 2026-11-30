@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSeenMarker, mountSyncLog } from '../../src/js/views/sync-log.js';
 import { freshStore } from './store-helpers.js';
 
@@ -40,6 +40,61 @@ afterEach(() => {
 });
 
 describe('the Sync log screen', () => {
+  it('heads an empty log with sync state, last sync and an action', async () => {
+    const { store, clock } = await freshStore();
+    const view = document.body.appendChild(document.createElement('div'));
+    let state = { status: 'synced', lastSync: new Date(clock.now).toISOString() };
+    let listener;
+    let settle;
+    const sync = {
+      state: () => state,
+      subscribe: (fn) => {
+        listener = fn;
+        return () => {};
+      },
+      syncNow: vi.fn(() => new Promise((resolve) => {
+        settle = resolve;
+      })),
+    };
+    const screen = mountSyncLog(view, { store, seen: { mark: () => {} }, now: () => new Date(clock.now), sync });
+    await screen.idle();
+    const status = view.querySelector('.sync-log__status');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.textContent).toContain('Synced');
+    expect(status.querySelector('time').title).toBeTruthy();
+    expect(status.querySelector('time').textContent).toMatch(/Today /u);
+    const button = status.querySelector('button');
+    button.click();
+    expect(sync.syncNow).toHaveBeenCalledOnce();
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toBe('Sync now');
+    expect(status.querySelector('.sync-log__state').textContent).toBe('Syncing…');
+    button.click();
+    expect(sync.syncNow).toHaveBeenCalledOnce();
+    state = { ...state, status: 'syncing' };
+    listener();
+    expect(status.textContent).toContain('Syncing…');
+    state = { ...state, status: 'error', error: 'Server unavailable' };
+    settle();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(button.disabled).toBe(false);
+    listener();
+    expect(status.querySelector('.sync-log__state').textContent).toBe('Server unavailable');
+  });
+
+  it('disables Sync now and says Not synced yet while the data stays on this device', async () => {
+    const { store, clock } = await freshStore();
+    const view = document.body.appendChild(document.createElement('div'));
+    const sync = { state: () => ({ status: 'local-only', lastSync: null }), subscribe: () => () => {}, syncNow: vi.fn() };
+    const screen = mountSyncLog(view, { store, seen: { mark: () => {} }, now: () => new Date(clock.now), sync });
+    await screen.idle();
+    const status = view.querySelector('.sync-log__status');
+    expect(status.querySelector('.sync-log__state').textContent).toBe('Local only');
+    expect(status.querySelector('.sync-log__time').textContent).toBe('Not synced yet.');
+    expect(status.querySelector('button').disabled).toBe(true);
+    expect(view.querySelector('.sync-log__empty').hidden).toBe(false);
+  });
+
   it('says so when nothing was overwritten or refused', async () => {
     const { view, screen } = await mount();
     await screen.idle();

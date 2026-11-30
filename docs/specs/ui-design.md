@@ -427,6 +427,8 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
   A Lists filter that hides it brings the "Task added" toast with Show.
 - **[Decided]** The add bar sits in the shell's action bar under the rows: above the bottom navigation when compact,
   at the bottom of the main column when wide. Before T0231, wide layouts placed it above the rows.
+- **[Decided]** When wide, the add bar fills only the main column, between the sidebar and the editor panel.
+  The sidebar and the editor panel reach the bottom of the window. Before T0323, the bar spanned all columns.
 - A counter appears from 450 characters, inside the field's end; the field stops at 500.
 - A failed add keeps the text and shows a toast.
 
@@ -1121,6 +1123,13 @@ Help is the vendored help page in the centered `--width-main` column, with no vi
 ### Sync Log
 Wireframe: [Sync log](../design/ui-wireframes.html#sync-log).
 
+- A status box heads the screen in every state, also without entries:
+  the sync state with its icon, the last sync time with the full date in a tooltip, and a Sync now button.
+  - **[Decided]** The time keeps its clock time, such as "Last synced Today 09:59"; the editor's date-only rule does not apply.
+  - Sync now asks the engine for a sync, as the sync popover does.
+    While a sync runs, the state reads "Syncing…" and the button is disabled with the same label.
+  - An error shows the engine's error text; Local only disables Sync now, as there is nothing to sync.
+  - The box is a polite live region, so a changed state is announced.
 - Lists sync events of the last 30 days, newest first (`SYN-8`).
 - Entry kinds: overwritten value, rejected change, lost access, and sync error.
 - Overwritten value entries show the item, the field, the lost value, and the kept value.

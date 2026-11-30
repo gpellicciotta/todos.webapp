@@ -3,6 +3,21 @@ import { expect, test } from '@playwright/test';
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
 
+test('the desktop add bar stays between the sidebar and open side panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  await ready(page);
+  const listId = await createList(page, 'Home');
+  await page.goto(`/#/lists/${listId}`);
+  await page.getByRole('link', { name: 'Buy paint' }).click();
+  await expect(page.locator('.app__side-panel .editor-panel')).toBeVisible();
+  const [bar, sidebar, panel] = await Promise.all(['.app__action-bar', '.app__sidebar', '.app__side-panel'].map((selector) => page.locator(selector).boundingBox()));
+  expect(bar.x).toBeGreaterThanOrEqual(sidebar.x + sidebar.width - 1);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(panel.x + 1);
+  expect(sidebar.y + sidebar.height).toBeCloseTo(900, 0);
+  expect(panel.y + panel.height).toBeCloseTo(900, 0);
+});
+
 test('list creation stays in the main Lists view', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
@@ -87,14 +102,14 @@ test('row views fill the main area at 1440 px while Settings keeps the 45rem col
     expect(await widthOf(selector), route).toBeGreaterThan(720);
     expect(await widthOf(selector), route).toBeGreaterThan(main - 160); // list rows sit beside a drag handle and move buttons
   }
-  // The action bar spans every wide column, and the add block fills it between the content gutters.
+  // The action bar fills the main column between the sidebar and the side panel, and the add block fills it between the content gutters.
   await page.goto('/#/tasks');
   await expect(page.locator('.app__action-bar > .add-block')).toBeVisible();
   const content = await page.locator('.app > .app__action-bar').evaluate((element) => {
     const style = getComputedStyle(element);
     return element.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd);
   });
-  expect(await widthOf('.app > .app__action-bar')).toBe(1440);
+  expect(await widthOf('.app > .app__action-bar')).toBe(main);
   expect(Math.abs((await widthOf('.app__action-bar > .add-block')) - content)).toBeLessThanOrEqual(1);
   await page.goto('/#/settings');
   await expect(page.locator('.app__view[data-view="settings"]')).toBeVisible();

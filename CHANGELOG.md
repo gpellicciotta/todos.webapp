@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ## v0.7.3-pre
 - FrontEnd: Kept the chosen task editor tab selected and focused when its initial read finished.
+- FrontEnd: Kept the desktop add bar in the main column, between the sidebar and the editor panel.
+- FrontEnd: Headed the Sync log with the sync state, the last sync time, and Sync now, also without entries.
 
 ## v0.7.2 [released: 2026-11-28]
 - FrontEnd: Moved the three-dot actions button of All tasks and of a list into the top bar on phones too.

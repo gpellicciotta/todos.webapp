@@ -5,6 +5,7 @@
  * The details name the values: an overwritten value its lost and kept value, a rejected change the change that was undone,
  * a lost list the undone changes, and an error its detail.
  * An Open link ends the chip row while the item still exists. Values render as text only, so they can be copied back by hand.
+ * A status box heads the screen: the sync state, the last sync time, and Sync now, disabled while a sync runs.
  * Opening the screen marks the log as seen, which clears the dot of the sync indicator (see sync-indicator.js).
  */
 
@@ -12,11 +13,18 @@ import { readPreference, writePreference } from '../core/preferences.js';
 import { createDomBuilders } from '../../vendor/design/js/dom-builders.js';
 import { createIcon } from '../../vendor/design/js/icon.js';
 import { make } from '../ui/dom.js';
+import { SYNC_STRINGS } from './sync-indicator.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LOG_DAYS = 30;
 const SEEN_KEY = 'sync-log.seen';
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/u;
+
+/** The icon of each sync state in the status box, as in the sync indicator. */
+const STATUS_ICONS = Object.freeze({
+  'local-only': 'sync-local', synced: 'sync-synced', syncing: 'sync-syncing', offline: 'sync-offline',
+  'sign-in-needed': 'sync-sign-in', question: 'alert', error: 'sync-error', 'update-required': 'alert',
+});
 
 /** Severity of the kind chip per entry kind; kinds where sync undid or failed something take the danger tone. */
 const KIND_SEVERITY = Object.freeze({ overwritten: 'warning', rejected: 'error', 'lost-access': 'error', error: 'error', erased: 'info' });
@@ -38,6 +46,8 @@ export const LOG_STRINGS = Object.freeze({
   today: 'Today',
   yesterday: 'Yesterday',
   unknownTask: 'A task',
+  syncing: 'Syncing…',
+  lastSynced: 'Last synced ',
   unknownList: 'A list',
   unknownItem: 'An item',
   undoneChanges: (count) => `${count} queued ${count === 1 ? 'change was' : 'changes were'} undone`,
@@ -199,22 +209,75 @@ function describeEntry(entry, item) {
  * @param {object} options.store the store facade
  * @param {{mark: (time?: string) => void}} options.seen the marker of the last visit
  * @param {() => Date} [options.now] returns the current time
- * @param {{subscribe: Function}} [options.sync] the sync engine, whose changes refresh the open screen
+ * @param {{state: Function, subscribe: Function, syncNow: Function}} [options.sync] the sync engine: its state heads the screen,
+ *   Sync now runs it, and its changes refresh the open screen
  * @returns {{update: () => Promise<void>, idle: () => Promise<void>, destroy: () => void}} the screen
  */
 export function mountSyncLog(view, { store, seen, now = () => new Date(), sync }) {
   const doc = view.ownerDocument;
   const root = make(doc, 'div', 'sync-log');
+  const status = make(doc, 'div', 'sync-log__status');
+  status.setAttribute('role', 'status');
+  const stateLine = make(doc, 'p', 'sync-log__state');
+  const timeLine = make(doc, 'p', 'sync-log__time');
+  const button = make(doc, 'button', 'button button--secondary sync-log__sync', SYNC_STRINGS.syncNow);
+  button.type = 'button';
+  status.append(stateLine, timeLine, button);
   const intro = make(doc, 'p', 'sync-log__intro', LOG_STRINGS.intro);
   const dom = createDomBuilders(doc);
   const list = dom.h('ul', { class: 'entry-list sync-log__list', role: 'list', 'aria-label': LOG_STRINGS.listLabel });
   const empty = make(doc, 'p', 'sync-log__empty', LOG_STRINGS.empty);
   const note = make(doc, 'p', 'sync-log__note', LOG_STRINGS.retention);
   empty.hidden = true;
-  root.append(intro, list, empty, note);
+  root.append(status, intro, list, empty, note);
   view.replaceChildren(root);
   let destroyed = false;
   let latest = 0;
+  let running = false;
+
+  /** Show the sync state, the last sync time, and whether Sync now can run; a run started here reads Syncing until it settles. */
+  function renderStatus() {
+    const state = sync?.state?.() ?? { status: 'local-only' };
+    const status = running ? 'syncing' : state.status;
+    let label = status === 'syncing' ? LOG_STRINGS.syncing : SYNC_STRINGS.labels[status] ?? SYNC_STRINGS.notSynced;
+    if (status === 'error' && state.error) {
+      label = state.error;
+    }
+    stateLine.replaceChildren(createIcon(doc, STATUS_ICONS[status] ?? 'sync-local'), doc.createTextNode(label));
+    const date = new Date(state.lastSync ?? '');
+    if (Number.isNaN(date.getTime())) {
+      timeLine.textContent = SYNC_STRINGS.notSynced;
+    }
+    else {
+      const time = doc.createElement('time');
+      time.textContent = formatTime(state.lastSync, now());
+      time.dateTime = state.lastSync;
+      time.title = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'short' }).format(date);
+      timeLine.replaceChildren(doc.createTextNode(LOG_STRINGS.lastSynced), time);
+    }
+    button.disabled = status === 'syncing' || status === 'local-only' || typeof sync?.syncNow !== 'function';
+  }
+
+  button.addEventListener('click', async () => {
+    if (button.disabled) {
+      return;
+    }
+    running = true;
+    renderStatus();
+    try {
+      await sync.syncNow();
+    }
+    catch (error) {
+      console.error('Sync failed:', error);
+    }
+    finally {
+      running = false;
+      if (!destroyed) {
+        renderStatus();
+      }
+    }
+  });
+  renderStatus();
 
   /**
    * Build the card of an entry: the item, then the time and kind chips and the Open link, then the values.
@@ -258,6 +321,7 @@ export function mountSyncLog(view, { store, seen, now = () => new Date(), sync }
 
   let pending = render().catch((error) => console.error('Reading the sync log failed:', error));
   const stop = sync?.subscribe(() => {
+    renderStatus();
     pending = render().catch((error) => console.error('Reading the sync log failed:', error));
   });
 
