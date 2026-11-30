@@ -1,0 +1,48 @@
+---
+id: T0327
+owner: "@codex"
+needs: []
+branch: task/T0327-specify-the-foods-requirements-foods-screen-quick-log
+worktree: .plan/work/T0327-specify-the-foods-requirements-foods-screen-quick-log
+status: active
+started_at: "2026-11-30T21:23:47Z"
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0327: Specify the Foods requirements, Foods screen, quick log food picker, and foods file format, with wireframes
+
+## Goals
+Turn [design.md](T0327-specify-the-foods-requirements-foods-screen-quick-log/design.md) into the project specifications, so T0328 to T0331 can build from them.
+Add a `### Foods` section with `FOOD-*` requirements to `docs/requirements.md`, and extend `SYN-13` to foods.
+Add the Foods screen, its routes, the user menu item, and the quick log food picker to `docs/specs/ui-design.md`.
+Add `docs/specs/foods-format.md` for the food value and the foods file, and link it from `docs/index.md`.
+Add Foods and quick log picker wireframes to `docs/design/ui-wireframes.html`.
+Size estimate: 5 files, 260 lines.
+
+### Declared Files
+- docs/requirements.md
+- docs/specs/ui-design.md
+- docs/specs/foods-format.md
+- docs/index.md
+- docs/design/ui-wireframes.html
+
+Completion check: `python scripts/devops.py check` passes, including the Markdown linter and the wireframes test.
+
+## Task Execution Steps
+- [ ] **[Read]**      Read design.md, the Settings, Quick Log, and Routes sections, and the wireframes file.
+- [ ] **[Doc]**       Add the Foods requirements and extend SYN-13 in requirements.md.
+- [ ] **[Doc]**       Add the Foods screen, routes, user menu item, and quick log picker to ui-design.md.
+- [ ] **[Doc]**       Write foods-format.md and link it from docs/index.md.
+- [ ] **[Doc]**       Add the Foods screen and quick log picker wireframes.
+- [ ] **[Verify]**    Run the devops check, including Markdown lint and the wireframes test.
+- [ ] **[Doc]**       Update CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-11-30] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Doc]**
+  Added design.md, which carries the decisions agreed with the project owner in the planning session.
