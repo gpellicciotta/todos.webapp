@@ -995,7 +995,7 @@ const connect = (o) => settings(o);
 function help(o) {
   const topic = (name, on) => `<button class="chip chip--filter" type="button" aria-pressed="${on}">${name}</button>`;
   const card = (id, title, body) => `<section class="card help-page__section" aria-labelledby="help-${id}"><h2 class="card__title" id="help-${id}">${title}</h2>${body}</section>`;
-  const shot = (name, alt) => `<figure class="help__shot"><img class="help__shot-image help__shot-image--light" src="../../../docs/tutorial/img/${name}.png" alt="${alt}"><img class="help__shot-image help__shot-image--dark" src="../tutorial/img/${name}-dark.png" alt="${alt}"></figure>`;
+  const shot = (name, alt) => `<figure class="help__shot"><img class="help__shot-image help__shot-image--light" src="../../../docs/tutorial/img/${name}.png" alt="${alt}"><img class="help__shot-image help__shot-image--dark" src="../../../docs/tutorial/img/${name}-dark.png" alt="${alt}"></figure>`;
   const status = (name, label, meaning) => `<tr><td><span class="help__icon" role="img" aria-label="${label}">${icon(`status-${name}`)}</span></td><td>${label}</td><td>${meaning}</td></tr>`;
   const view = '<div class="help-page"><div class="help-page__toolbar">'
     + `<div class="help-page__search">${field('Search help', '', { type: 'search', placeholder: 'Search guides, FAQ, or release notes' })}</div>`
