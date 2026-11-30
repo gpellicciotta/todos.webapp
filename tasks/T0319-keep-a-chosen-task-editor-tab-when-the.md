@@ -1,6 +1,7 @@
 ---
 id: T0319
 owner: "@codex"
+session: codex-20261130-984250
 needs: []
 branch: task/T0319-keep-a-chosen-task-editor-tab-when-the
 worktree: .plan/work/T0319-keep-a-chosen-task-editor-tab-when-the
@@ -31,11 +32,24 @@ Keep a chosen task editor tab when the editor's first read finishes later.
 A browser test that delays the first read and selects History ends with History still selected.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0319.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Implement]** Implement required changes for T0319.
+- [x] **[Verify]**    Verify implementation with automated test suites.
+- [x] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-29] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-11-30] **[Verify]**
+  Confirmed the delayed-read regression failed before the fix; unit, browser, fast suite, and ESLint passed. Markdown lint reported seven existing issues.
+  - Files touched: 5.
+  - Lines touched: 62.
+  - Reopenings: 0.
+
+- [2026-11-30] **[Implement]**
+  Tracked early tab interaction so the first read preserves the chosen tab and focus.
+
+- [2026-11-30] **[Doc]**
+  Updated the tab requirement and changelog.
+
