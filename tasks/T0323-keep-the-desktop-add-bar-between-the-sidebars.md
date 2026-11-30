@@ -1,6 +1,7 @@
 ---
 id: T0323
 owner: "@codex"
+session: codex-20261130-d69d82
 needs: []
 branch: task/T0323-keep-the-desktop-add-bar-between-the-sidebars
 worktree: .plan/work/T0323-keep-the-desktop-add-bar-between-the-sidebars
@@ -20,9 +21,9 @@ While a sync runs, the box reads "Syncing…" and the button is disabled.
 The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal page screens All tasks and Sync log.
-- [ ] **[Implement]** Author failing unit and browser tests for the add bar column and the Sync log status box.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Read]**      Read technical-spec.md and the proposal page screens All tasks and Sync log.
+- [x] **[Implement]** Author failing unit and browser tests for the add bar column and the Sync log status box.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Override the wide shell areas in views.css and build the Sync log status box.
 - [ ] **[Verify]**    Run the affected unit tests, shell.spec.js, settings-sync.spec.js, and wireframes.spec.js until they pass.
 - [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
