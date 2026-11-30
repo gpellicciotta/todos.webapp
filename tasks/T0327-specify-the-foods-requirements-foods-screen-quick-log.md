@@ -1,10 +1,11 @@
 ---
 id: T0327
 owner: "@codex"
+session: codex-20261130-80f714
 needs: []
 branch: task/T0327-specify-the-foods-requirements-foods-screen-quick-log
 worktree: .plan/work/T0327-specify-the-foods-requirements-foods-screen-quick-log
-status: active
+status: suspended
 started_at: "2026-11-30T21:23:47Z"
 ended_at: —
 review: agent
@@ -31,13 +32,13 @@ Size estimate: 5 files, 260 lines.
 Completion check: `python scripts/devops.py check` passes, including the Markdown linter and the wireframes test.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read design.md, the Settings, Quick Log, and Routes sections, and the wireframes file.
-- [ ] **[Doc]**       Add the Foods requirements and extend SYN-13 in requirements.md.
-- [ ] **[Doc]**       Add the Foods screen, routes, user menu item, and quick log picker to ui-design.md.
-- [ ] **[Doc]**       Write foods-format.md and link it from docs/index.md.
-- [ ] **[Doc]**       Add the Foods screen and quick log picker wireframes.
+- [x] **[Read]**      Read design.md, the Settings, Quick Log, and Routes sections, and the wireframes file.
+- [x] **[Doc]**       Add the Foods requirements and extend SYN-13 in requirements.md.
+- [x] **[Doc]**       Add the Foods screen, routes, user menu item, and quick log picker to ui-design.md.
+- [x] **[Doc]**       Write foods-format.md and link it from docs/index.md.
+- [x] **[Doc]**       Add the Foods screen and quick log picker wireframes.
 - [ ] **[Verify]**    Run the devops check, including Markdown lint and the wireframes test.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -46,3 +47,7 @@ Completion check: `python scripts/devops.py check` passes, including the Markdow
 
 - [2026-11-30] **[Doc]**
   Added design.md, which carries the decisions agreed with the project owner in the planning session.
+
+- [2026-11-30] **[Verify]**
+  The full check stops on a pre-existing service-worker manifest mismatch. Focused wireframe tests pass; visual screenshot inspection remains outstanding.
+
