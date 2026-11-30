@@ -296,6 +296,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   tabsRoot.append(tabList);
   const tabs = {};
   const panels = {};
+  let tabChosen = false;
+  for (const type of ['click', 'focusin']) {
+    tabList.addEventListener(type, (event) => {
+      if (event.target.closest('[role="tab"]')) {
+        tabChosen = true;
+      }
+    });
+  }
   for (const name of ['status', 'notes', 'configuration', 'history']) {
     const tab = el(doc, 'button', 'tabs__tab', STRINGS[name]);
     tab.type = 'button';
@@ -1664,7 +1672,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       members = ids;
       fill(notes, occurrences);
       history.showNotes(notes);
-      if (first && !addFieldKeepsFocus(doc)) {
+      if (first && !tabChosen && !addFieldKeepsFocus(doc)) {
         (task['deletion-time'] ? restore : tabs.status).focus();
       }
     }).catch((error) => console.error('Task editor failed to render:', error));

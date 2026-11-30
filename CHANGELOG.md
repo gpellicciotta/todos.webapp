@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Kept the chosen task editor tab selected and focused when its initial read finished.
 
 ## v0.7.2 [released: 2026-11-28]
 - FrontEnd: Moved the three-dot actions button of All tasks and of a list into the top bar on phones too.

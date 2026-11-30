@@ -94,6 +94,32 @@ async function setTarget(panel, count) {
   return target;
 }
 
+test('keeps History selected and focused when the first task read finishes', async ({ page }) => {
+  const problems = watch(page);
+  await page.route('**/js/views/task-editor.js', async (route) => {
+    const response = await route.fetch();
+    const source = (await response.text()).replace('const next = await store.getTask(taskId);',
+      'const next = await store.getTask(taskId); await window.firstTaskReadGate;');
+    await route.fulfill({ response, body: source });
+  });
+  await page.addInitScript(() => {
+    window.firstTaskReadGate = new Promise((resolve) => {
+      window.releaseFirstTaskRead = resolve;
+    });
+  });
+  await seed(page);
+  await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+  const panel = page.locator('[data-editor-slot] .editor-panel');
+  const history = panel.getByRole('tab', { name: 'History' });
+  await history.click();
+  await expect(history).toBeFocused();
+  await page.evaluate(() => window.releaseFirstTaskRead());
+  await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
+  await expect(history).toHaveAttribute('aria-selected', 'true');
+  await expect(history).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
 for (const viewport of [COMPACT, WIDE]) {
   test(`the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at ${viewport.width} px`, async ({ page }) => {
     const problems = watch(page);
@@ -674,6 +700,7 @@ test('Delete task moves it to the recycle bin with an Undo toast, and a deleted 
   await expect(page.locator('.task-row', { hasText: 'Buy paint' })).toHaveCount(0);
   await page.goto(`/#/tasks/${id}`);
   await expect(panel.getByText('This task is in the recycle bin.')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Restore' })).toBeFocused();
   await expect(panel.getByLabel('Description')).toBeDisabled();
   await showTab(panel, 'Configuration');
   await expect(panel.getByLabel('Due date', { exact: true })).toBeDisabled();

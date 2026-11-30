@@ -158,6 +158,29 @@ describe('mountTaskEditor', () => {
     expect([...document.querySelectorAll('button')].some((button) => /save/i.test(button.textContent))).toBe(false);
   });
 
+  it('keeps a tab chosen before the first read finishes', async () => {
+    panel.destroy();
+    let release;
+    store.getTask.mockImplementation(() => new Promise((resolve) => {
+      release = () => resolve({ ...TASK });
+    }));
+    panel = createEditorPanel({
+      slot: document.querySelector('[data-editor-slot]'), close,
+      editors: { task: (view, route) => {
+        editor = mountTaskEditor(view, route, { store, toaster });
+        return editor;
+      } },
+    });
+    panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    const history = [...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === 'History');
+    history.focus();
+    release();
+    await editor.idle();
+    expect(history.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(history);
+  });
+
   it('builds its fields from the vendored field.js skeleton, with the error icon from the look sprite', () => {
     const fields = [...document.querySelectorAll('.task-editor__fields .field')];
     expect(fields.length).toBeGreaterThan(0);
