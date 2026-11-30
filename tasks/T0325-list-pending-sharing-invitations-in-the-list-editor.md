@@ -1,0 +1,36 @@
+---
+id: T0325
+owner: ~
+needs: [T0324]
+branch: —
+worktree: —
+status: suspended
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0325: List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it
+
+## Goals
+Add a Pending invitations part under People with access in the list editor's Sharing section, for the list owner.
+Show each open invitation's email, role, and sending day, with a Cancel invitation button.
+Show "No pending invitations." when there are none.
+A sent invitation appears there at once, and moves to People with access when accepted.
+This needs service routes to list and cancel a list's open sharing requests; todos.server has neither today.
+The design is in T0320's proposal page; see technical-spec.md.
+
+## Task Execution Steps
+- [ ] **[Read]**      Confirm the service routes exist, then read technical-spec.md and the proposal page's List editor screen.
+- [ ] **[Implement]** Author failing unit and browser tests for listing, adding, and cancelling pending invitations.
+- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [ ] **[Implement]** Build the Pending invitations part in sharing.js against the new routes and the fake service.
+- [ ] **[Verify]**    Run the affected unit tests, sharing.spec.js, the contract tests, and wireframes.spec.js until they pass.
+- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [ ] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-11-30] **[Doc]**
+  Companion task file scaffolded at task creation.
