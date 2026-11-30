@@ -1,11 +1,11 @@
 ---
 id: T0319
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0319-keep-a-chosen-task-editor-tab-when-the
+worktree: .plan/work/T0319-keep-a-chosen-task-editor-tab-when-the
+status: active
+started_at: "2026-11-30T17:33:18Z"
 ended_at: —
 review: agent
 preview: none
