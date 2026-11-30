@@ -33,6 +33,7 @@
 - docs/design/ui-wireframes.html
 - tests/unit/sync-log-view.test.js
 - tests/e2e/shell.spec.js
+- src/service-worker.js
 
 ### Tests
 - Unit: the Sync log renders the state, the last sync time with its tooltip, and Sync now, also without entries.
@@ -42,4 +43,6 @@
 
 Completion check: `npx vitest run tests/unit/sync-log-view.test.js` and `npx playwright test tests/e2e/shell.spec.js tests/e2e/wireframes.spec.js` pass.
 Size estimate: 7 files, 220 lines
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
 Combined task: both changes are small shell-level UI fixes that share one wireframe update and stay under the typical line.

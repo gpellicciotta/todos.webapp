@@ -13,11 +13,14 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 838.6, input: 132, output: 27985, cache_read: 5839352, cache_write: 110708}
-work_duration: 142.7
+  review: {turns: 1, duration_s: 181.6, input: 42, output: 7378, cache_read: 1161213, cache_write: 56067}
+work_duration: 1060.6
 contributors: "@codex"
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-11-30T17:58:09Z"
+reviewed_by: "@claude"
+review_session: claude-20261130-87d54f
 ---
 # T0323: Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now
 
@@ -35,6 +38,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Verify]**    Run the affected unit tests, shell.spec.js, settings-sync.spec.js, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, visual-style-guide.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -73,4 +77,17 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-11-30] **[Review]**
+  Round 1 rejected by @claude: Both features work as specified, but the change misses the service worker `VERSION` bump, so `npm run check:sw` fails.
+  - Findings: [review-findings-1.md](T0323-keep-the-desktop-add-bar-between-the-sidebars/review-findings-1.md).
+
+- [2026-11-30] **[Implement]**
+  Addressed review round 1: bumped the service worker VERSION to 2026-11-30.1 and regenerated its precache hashes.
+  - Undeclared file: src/service-worker.js; now 8 files, 214 lines.
+  - Mechanical: scripts/sw-precache-hashes.json from check-sw-version.mjs --update.
+
+- [2026-11-30] **[Verify]**
+  npm run check:sw and the full unit suite pass; output is in validation-proof.md.
+  - Full unit suite: 2209 tests passed.
 

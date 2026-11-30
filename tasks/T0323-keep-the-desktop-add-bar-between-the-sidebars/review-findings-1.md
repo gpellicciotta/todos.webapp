@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@claude"
-reviewed_at: 2026-11-30T17:58:10Z
+reviewed_at: 2026-11-30T18:01:16Z
 reviewed_commit: "56cf0cb"
 base_commit: "7b35938"
 branch: task/T0323-keep-the-desktop-add-bar-between-the-sidebars
+session: claude-20261130-87d54f
+session_agent: claude-code
+session_created_at: 2026-11-30T17:58:10Z
 ---
 # Review Findings: Task T0323 (Round 1)
 

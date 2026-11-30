@@ -88,3 +88,41 @@ The Sync log shots show the Local only state, since the test app has no server; 
 | Sync log, 1280 dark  | [before](before-sync-log-1280-dark.png)                 | [after](after-sync-log-1280-dark.png)                      |
 | Sync log, 390 light  | [before](before-sync-log-390-light.png)                 | [after](after-sync-log-390-light.png)                      |
 | Sync log, 390 dark   | [before](before-sync-log-390-dark.png)                  | [after](after-sync-log-390-dark.png)                       |
+
+### Review Round 1 Rework
+`npm run check:sw` before the bump (exit 1)
+```text
+ERROR: precached files changed but VERSION is still 2026-11-28.33:
+  css/views.css
+  js/views/sync-log.js
+  js/views/task-editor.js
+Bump VERSION in service-worker.js, then run: node scripts/check-sw-version.mjs --update
+```
+
+`node scripts/check-sw-version.mjs --update` after setting `VERSION` to `2026-11-30.1` (exit 0)
+```text
+OK: wrote 167 hashes for VERSION 2026-11-30.1 to {{project-root}}/scripts/sw-precache-hashes.json
+```
+
+`npm run check:sw` (exit 0)
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 167 precached files match VERSION 2026-11-30.1.
+```
+
+`npx vitest run` (exit 0)
+```text
+
+ RUN  v5.1.0 {{project-root}}/.plan/work/T0323-keep-the-desktop-add-bar-between-the-sidebars
+
+
+ Test Files  77 passed (77)
+      Tests  2209 passed (2209)
+   Start at  19:02:58
+   Duration  27.39s (tests 50%, environment 38%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  77 workers spawned · ~1.18s startup each (spawn + environment, per file)
+             at least ~11.76s faster with isolate: false — reuses workers across files instead of one per file
+```
