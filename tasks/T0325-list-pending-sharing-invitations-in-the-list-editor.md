@@ -1,11 +1,11 @@
 ---
 id: T0325
-owner: ~
-needs: [T0324]
-branch: —
-worktree: —
-status: suspended
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0325-list-pending-sharing-invitations-in-the-list-editor
+worktree: .plan/work/T0325-list-pending-sharing-invitations-in-the-list-editor
+status: active
+started_at: "2026-11-30T19:33:55Z"
 ended_at: —
 review: agent
 preview: none
