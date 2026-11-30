@@ -7,12 +7,12 @@
  */
 
 import { spawn } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createSocketServer } from 'node:net';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const APP_NAME = 'todos';
 export const APP_SECRET = 'contract-test-secret';
@@ -20,6 +20,28 @@ export const APP_SECRET = 'contract-test-secret';
 export const MIN_CLIENT_VERSION = '0.1.0';
 /** How long the server may take to answer its status route after the start. */
 const START_TIMEOUT_MS = 60_000;
+/** The git-ignored folder of this checkout that holds the environment files, so no run writes or deletes outside it. */
+export const SCRATCH_DIR = fileURLToPath(new URL('../../.tmp/', import.meta.url));
+
+/**
+ * Write an environment file for one run into the scratch folder.
+ * @param {string} text the file content
+ * @returns {string} the absolute path of the new file
+ */
+export function writeEnvFile(text) {
+  mkdirSync(SCRATCH_DIR, { recursive: true });
+  const file = join(SCRATCH_DIR, `contract-${randomUUID()}.env`);
+  writeFileSync(file, text);
+  return file;
+}
+
+/**
+ * Remove one environment file that writeEnvFile wrote; a missing file is fine.
+ * @param {string} file the path writeEnvFile returned
+ */
+export function removeEnvFile(file) {
+  rmSync(file, { force: true });
+}
 
 /**
  * Name the todos checkout.
@@ -174,9 +196,7 @@ function run({ command, args, cwd }) {
 export async function startStack({ dir, accounts }) {
   const auth = await startAuthStandIn(accounts);
   const port = await freePort();
-  const scratch = mkdtempSync(join(tmpdir(), 'todos-contract-'));
-  const envFile = join(scratch, 'contract.env');
-  writeFileSync(envFile, environmentText({ port, authUrl: auth.url }));
+  const envFile = writeEnvFile(environmentText({ port, authUrl: auth.url }));
   const { command, args, cwd } = startCommand({ dir, port, envFile });
   const server = spawn(command, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let output = '';
@@ -193,7 +213,7 @@ export async function startStack({ dir, accounts }) {
     }
     finally {
       await auth.close();
-      rmSync(scratch, { recursive: true, force: true });
+      removeEnvFile(envFile);
     }
   };
   const url = `http://localhost:${port}`;

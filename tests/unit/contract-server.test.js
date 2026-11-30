@@ -1,5 +1,15 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { APP_NAME, APP_SECRET, environmentText, serverDir, startAuthStandIn, startCommand, stopCommand } from '../contract/server.js';
+import {
+  APP_NAME, APP_SECRET, SCRATCH_DIR, environmentText, removeEnvFile, serverDir, startAuthStandIn, startCommand, stopCommand,
+  writeEnvFile,
+} from '../contract/server.js';
+
+const REPO = fileURLToPath(new URL('../..', import.meta.url));
+const inside = (parent, child) => !relative(resolve(parent), resolve(child)).startsWith('..');
 
 const OPTIONS = { dir: '/work/todos', port: 18080, envFile: '/tmp/contract.env' };
 const slashes = (value) => value.replaceAll('\\', '/');
@@ -56,6 +66,30 @@ describe('the contract test server helper', () => {
     }
     finally {
       await auth.close();
+    }
+  });
+
+  it('keeps its scratch files in the git-ignored .tmp folder of the checkout, not the system temp directory', () => {
+    expect(inside(REPO, SCRATCH_DIR)).toBe(true);
+    expect(inside(tmpdir(), SCRATCH_DIR)).toBe(false);
+    expect(readFileSync(resolve(REPO, '.gitignore'), 'utf8')).toMatch(/^\/\.tmp\/$/m);
+  });
+
+  it('writes a fresh environment file per run, and removes only that file', () => {
+    const first = writeEnvFile('PORT=1\n');
+    const second = writeEnvFile('PORT=2\n');
+    try {
+      expect(first).not.toBe(second);
+      expect(inside(SCRATCH_DIR, first)).toBe(true);
+      expect(readFileSync(first, 'utf8')).toBe('PORT=1\n');
+      removeEnvFile(first);
+      expect(existsSync(first)).toBe(false);
+      expect(existsSync(second)).toBe(true);
+      expect(existsSync(SCRATCH_DIR)).toBe(true);
+    }
+    finally {
+      removeEnvFile(first);
+      removeEnvFile(second);
     }
   });
 });

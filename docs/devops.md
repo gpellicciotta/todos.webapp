@@ -161,6 +161,7 @@ $env:TODOS_SERVER_DIR = "../todos"; npm run test:contract
 - [server.js](../tests/contract/server.js) runs that jar with Java on an in-memory database and a free port, as `devops.py server start --memory-db` does.
   `devops.py` takes no port or environment file, so the helper starts the jar itself.
   It passes a temporary environment file with no secrets, so the checkout needs no `.env`.
+  The file lives in the checkout's git-ignored `.tmp/` folder, so a run writes and deletes nothing outside the checkout.
   It stops the server with `processes kill` from support.python, which must be on the `PATH`.
 - The server signs users in through Auth, so the helper runs a local stand-in for Auth that grants two known codes: a user and an admin.
   The tests sign in through the real `/api/auth-token` routes of the server with the session code of the app.

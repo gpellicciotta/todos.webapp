@@ -19,6 +19,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Ignore the scratch files of the contract tests
+/.tmp/
+
 # Ignore Playwright output
 test-results/
 playwright-report/
