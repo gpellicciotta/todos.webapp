@@ -12,9 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 455.7, input: 24396, output: 36375, cache_read: 5644164, cache_write: 130241}
+  worker: {turns: 3, duration_s: 677.7, input: 64024, output: 40586, cache_read: 8033796, cache_write: 130241}
 work_duration: 4917.4
 contributors: "@claude"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-11-30T19:32:08Z"
 ---
 # T0324: Split list sharing into inviting and people with access, and move Delete list into a Danger zone
 
@@ -64,4 +67,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Verify]**
   Recorded command output in validation-proof.md; screenshot checks found no console or network errors.
+
+- [2026-11-30] **[Review]**
+  Round 1 requested (mode: agent).
 
