@@ -5,19 +5,23 @@ session: codex-20261130-b2c85e
 needs: []
 branch: task/T0324-split-list-sharing-into-inviting-and-people-with
 worktree: .plan/work/T0324-split-list-sharing-into-inviting-and-people-with
-status: active
+status: completed
 started_at: "2026-11-30T18:06:06Z"
-ended_at: —
+ended_at: "2026-11-30T19:33:36Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 677.7, input: 64024, output: 40586, cache_read: 8033796, cache_write: 130241}
-work_duration: 4917.4
+  review: {turns: 1, duration_s: 84.0, input: 28193, output: 1412, cache_read: 384256, cache_write: 0}
+work_duration: 5249.9
 contributors: "@claude"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-11-30T19:32:08Z"
+reviewed_by: "@codex"
+review_session: codex-20261130-b32827
+completion-commit: 8a6e467e003c3aed24a45e04a297a8436a977009
 ---
 # T0324: Split list sharing into inviting and people with access, and move Delete list into a Danger zone
 
@@ -37,7 +41,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Verify]**    Run the affected unit tests, sharing.spec.js, list.spec.js, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -70,4 +74,11 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-11-30] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-11-30] **[Review]**
+  Round 1 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-1.md](T0324-split-list-sharing-into-inviting-and-people-with/review-findings-1.md).
+
+- [2026-11-30] **[Complete]**
+  Task completed successfully.
 
