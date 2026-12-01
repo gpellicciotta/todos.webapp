@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 253.7, input: 62036, output: 8745, cache_read: 2557696, cache_write: 0}
+  worker: {turns: 2, duration_s: 844.0, input: 176046, output: 27142, cache_read: 13258112, cache_write: 0}
 work_duration: 261.6
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T00:32:35Z"
 ---
 # T0325: List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it
 
@@ -88,4 +91,7 @@ The design is in T0320's proposal page; see technical-spec.md.
   - Files touched: 10.
   - Lines touched: 237.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
