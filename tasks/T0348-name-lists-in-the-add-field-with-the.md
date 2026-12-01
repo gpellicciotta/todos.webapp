@@ -1,6 +1,7 @@
 ---
 id: T0348
 owner: "@codex"
+session: codex-20261202-12bd98
 needs: []
 branch: task/T0348-name-lists-in-the-add-field-with-the
 worktree: .plan/work/T0348-name-lists-in-the-add-field-with-the
@@ -23,16 +24,42 @@ List name completion is split out to T0349, which needs this task.
 The full rules, examples, and test plan are in [technical-spec.md](T0348-name-lists-in-the-add-field-with-the/technical-spec.md).
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, quick-add.js, add-bar.js, and the quick add tests.
-- [ ] **[Implement]** Rewrite quick-add list tag tests for the bracket syntax and its edge cases in the spec.
-- [ ] **[Implement]** Update add-bar, list view, and all-tasks e2e tests from `#home` to `[Home]`.
-- [ ] **[Verify]**    Run the changed tests and record their failure output.
-- [ ] **[Implement]** Parse bracketed list names in quick-add.js and update add-bar.js comments.
-- [ ] **[Verify]**    Run unit, e2e, and lint suites.
-- [ ] **[Doc]**       Update ui-design.md, faq.md, getting-started.md, and CHANGELOG.md.
-- [ ] **[Doc]**       Switch capture-help-images.mjs to brackets and regenerate the add-task screenshots in light and dark.
+- [x] **[Read]**      Read the technical spec, quick-add.js, add-bar.js, and the quick add tests.
+- [x] **[Implement]** Rewrite quick-add list tag tests for the bracket syntax and its edge cases in the spec.
+- [x] **[Implement]** Update add-bar, list view, and all-tasks e2e tests from `#home` to `[Home]`.
+- [x] **[Verify]**    Run the changed tests and record their failure output.
+- [x] **[Implement]** Parse bracketed list names in quick-add.js and update add-bar.js comments.
+- [x] **[Verify]**    Run unit, e2e, and lint suites.
+- [x] **[Doc]**       Update ui-design.md, faq.md, getting-started.md, and CHANGELOG.md.
+- [x] **[Doc]**       Switch capture-help-images.mjs to brackets and regenerate the add-task screenshots in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-02] **[Verify]**
+  Unit and browser suites passed sequentially; ESLint passed. Concurrent runs timed out under load. Markdown lint reported existing issues.
+
+- [2026-12-02] **[Doc]**
+  Updated syntax guidance and inspected regenerated light and dark add-field screenshots.
+  - Size note: tutorial images and integration coverage require 13 files.
+
+- [2026-12-02] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 13.
+  - Lines touched: 151.
+  - Reopenings: 0.
+
+- [2026-12-02] **[Implement]**
+  Replaced list tags with bracketed names and covered parsing, permissions, preview, and task creation.
+
+- [2026-12-02] **[Read]**
+  Reviewed the task specification, parser, add bar, and existing tests.
+
+- [2026-12-02] **[Verify]**
+  Confirmed failing tests before implementation and passing focused tests afterward.
+
+- [2026-12-02] **[Implement]**
+  Updated list-view and all-tasks scenarios to use bracketed names.
+
