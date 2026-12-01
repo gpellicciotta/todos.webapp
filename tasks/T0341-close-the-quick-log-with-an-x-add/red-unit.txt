@@ -1,0 +1,83 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+ ❯ tests/unit/quick-log.test.js (26 tests | 4 failed | 22 skipped) 85ms
+   ❯ createQuickLog (22)
+     × shows close and comment for time goals 30ms
+     × shows close and comment for amount goals 6ms
+     × shows close and comment for reading goals 5ms
+     × checks with values or alone, and keeps close available during confirmation 41ms
+ ❯ tests/unit/task-editor.test.js (140 tests | 2 failed | 138 skipped) 224ms
+   ❯ mountTaskEditor status tab (TSK-21, TSK-22) (38)
+     ❯ Log form (10)
+       × checks with values or alone using Check & Log 142ms
+     ❯ entries (6)
+       × defers removal until toast dismissal and restores on Undo 79ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/quick-log.test.js > createQuickLog > shows close and comment for time goals
+ FAIL  tests/unit/quick-log.test.js > createQuickLog > shows close and comment for amount goals
+ FAIL  tests/unit/quick-log.test.js > createQuickLog > shows close and comment for reading goals
+AssertionError: expected null not to be null
+ ❯ tests/unit/quick-log.test.js:63:83
+     61|   it.each(['time', 'amount', 'reading'])('shows close and comment for …
+     62|     const quick = open({ measure });
+     63|     expect(quick.element.querySelector('[aria-label="Close the quick l…
+       |                                                                                   ^
+     64|     expect(field(quick, 'label').closest('[hidden]')).toBeNull();
+     65|     expect(quick.element.textContent).not.toMatch(/Cancel|\+ More/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/quick-log.test.js > createQuickLog > checks with values or alone, and keeps close available during confirmation
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ click tests/unit/quick-log.test.js:51:92
+     49|
+     50|   const field = (quick, name) => quick.element.querySelector(`[name="$…
+     51|   const click = (quick, action) => quick.element.querySelector(`[data-…
+       |                                                                                            ^
+     52|
+     53|   beforeEach(() => {
+ ❯ tests/unit/quick-log.test.js:71:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > Log form > checks with values or alone using Check & Log
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ click tests/unit/task-editor.test.js:1519:13
+    1517|    */
+    1518|   async function click(control) {
+    1519|     control.click();
+       |             ^
+    1520|     await tick();
+    1521|     await tick();
+ ❯ tests/unit/task-editor.test.js:1742:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > entries > defers removal until toast dismissal and restores on Undo
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/task-editor.test.js:1867:90
+    1865|       await open(cake(), { events: EVENTS, toaster });
+    1866|       const originalTime = items()[0].querySelector('time').textConten…
+    1867|       expect(items()[0].lastElementChild.classList.contains('task-edit…
+       |                                                                                          ^
+    1868|       await click(items()[0].querySelector('[data-action="remove-entry…
+    1869|       expect(items()).toHaveLength(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 160 skipped (166)
+   Start at  10:31:17
+   Duration  2.53s (environment 71%, transform 16%, tests 8%, import 4%, setup 1%, worker 1%)
+

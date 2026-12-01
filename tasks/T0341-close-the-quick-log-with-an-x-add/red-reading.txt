@@ -1,0 +1,32 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+ ❯ tests/unit/task-editor.test.js (142 tests | 1 failed | 141 skipped) 157ms
+   ❯ mountTaskEditor status tab (TSK-21, TSK-22) (40)
+     ❯ entries (8)
+       × shows the previous carried reading while the latest reading is removed 154ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > entries > shows the previous carried reading while the latest reading is removed
+AssertionError: expected '– / 100 kg' to contain '70'
+
+Expected: "70"
+Received: "– / 100 kg"
+
+ ❯ tests/unit/task-editor.test.js:1898:55
+    1896|       await open(goalTask({ measure: 'reading', target: 100, unit: 'kg…
+    1897|       await click(items()[0].querySelector('[data-action="remove-entry…
+    1898|       expect(q('[data-part="progress"]').textContent).toContain('70');
+       |                                                       ^
+    1899|     });
+    1900|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 141 skipped (142)
+   Start at  10:42:13
+   Duration  1.43s (environment 63%, transform 14%, tests 13%, import 8%, setup 1%, worker 1%)
+

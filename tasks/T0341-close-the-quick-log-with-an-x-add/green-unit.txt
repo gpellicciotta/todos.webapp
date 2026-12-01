@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+
+ Test Files  2 passed (2)
+      Tests  168 passed (168)
+   Start at  10:43:51
+   Duration  42.78s (tests 94%, environment 5%, transform 1%)
+
