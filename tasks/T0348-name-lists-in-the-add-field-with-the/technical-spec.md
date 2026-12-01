@@ -12,7 +12,7 @@
 - The name may hold spaces and any character except a bare `]`; `\]` inside brackets is a literal `]`.
 - Brackets need no surrounding spaces, so `Fix bug[Dev & AI]` also matches.
 - **[Decided]** `#name` tags are removed, not kept beside brackets; `#` words stay description text.
-- **[Decided]** No list name completion while typing; that can become a follow-up task.
+- List name completion after `[` is task T0349, which needs this task; keep the parser reusable for it.
 
 ### Matching
 - Compare the trimmed bracket text with each list name.
@@ -55,6 +55,16 @@ With addable lists "Dev & AI", "Home", and "Today list":
 - The add hint and Add anyway use the parsed description, as today.
 - Update doc comments in [add-bar.js](../../../src/js/views/add-bar.js) lines 14 and 247.
 
+### Tutorial
+- [getting-started.md](../../../docs/tutorial/getting-started.md) step 2 must teach the new syntax:
+  - Example: `Buy brushes tomorrow 18:00 [Home]`.
+  - Lists bullet: "`[Home]` adds the task to the list named Home; names may hold spaces, such as `[Dev & AI]`."
+  - Backslash bullet: also mention `\[Home]` keeps the brackets as text.
+- [faq.md](../../../docs/tutorial/faq.md) lines 29–32 get the same example and bullets.
+- [capture-help-images.mjs](../../../scripts/capture-help-images.mjs) line 119 types the new example.
+- Rerun it so `docs/tutorial/img/add-task` light and dark screenshots show `[Home]` and "List: Home".
+- Check no `#home` or `#name` list syntax remains: `rg -n "#home|#name|#list" docs src scripts tests`.
+
 ### Declared Files
 - src/js/core/quick-add.js
 - src/js/views/add-bar.js
@@ -65,10 +75,14 @@ With addable lists "Dev & AI", "Home", and "Today list":
 - docs/specs/ui-design.md
 - docs/tutorial/faq.md
 - docs/tutorial/getting-started.md
+- scripts/capture-help-images.mjs
 
-Size estimate: 9 files, 180 lines
+Mechanical command: `node scripts/capture-help-images.mjs`
+Mechanical files: docs/tutorial/img/add-task*.png
 
-Size note: 9 counted files cross the typical line because the tutorial and tests name `#home`; leaving them would teach a removed syntax.
+Size estimate: 10 files, 185 lines
+
+Size note: 10 counted files cross the typical line because tutorial, capture script, and tests name `#home`; leaving them would teach a removed syntax.
 
 ### Tests
 - Unit: `quick-add.test.js` covers every row of the examples table.
