@@ -1,0 +1,34 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+ ❯ tests/unit/foods-view.test.js (4 tests | 1 failed) 84ms
+   ❯ foods screen (4)
+     × uses the outlined empty icon only when the catalogue is empty 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/foods-view.test.js > foods screen > uses the outlined empty icon only when the catalogue is empty
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/foods-view.test.js:13:45
+     11|     const view = mountFoods(root, {});
+     12|     const icon = root.querySelector('.empty-state__icon');
+     13|     expect(icon.classList.contains('icon')).toBe(true);
+       |                                             ^
+     14|     expect(icon.hidden).toBe(false);
+     15|     createFood({ name: 'Apple', units: [] });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:49:55
+   Duration  1.54s (environment 77%, transform 10%, tests 7%, import 5%, setup 1%, worker 1%)
+

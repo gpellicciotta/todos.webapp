@@ -91,3 +91,360 @@ CHANGELOG.md:119:335: MD019 [file-references-as-links] Repository file reference
 
 Screenshots were captured before and after at 390 and 1280 pixels in both themes.
 The after capture checked HTTP 200, console errors, exceptions, and failed or error responses.
+
+Review rework: `npm run lint` exited 0:
+
+```text
+> todos-webapp@0.7.3-pre lint
+> eslint .
+```
+
+Review rework: `npm run check:sw` exited 0:
+
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 172 precached files match VERSION 2026-12-01.19.
+```
+
+`lint-markdown check docs/specs/ui-design.md` exited 0:
+
+```text
+All 1 markdown files passed linting.
+```
+
+### npx playwright test tests/e2e/foods.spec.js --grep "empty food icon|no food match|food add field|food count" --timeout 4000 (exit 1)
+```text
+[WebServer] (node:19216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 4 workers
+
+(node:35108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon (4.9s)
+  ✘  4 [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility (4.5s)
+  ✘  3 [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type (4.9s)
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined (4.9s)
+
+
+  1) [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined ────────────────────────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  locator('.empty-state__icon')
+    Expected: "none"
+    Received: "rgb(0, 0, 0)"
+
+    Call log:
+      - Expect "toHaveCSS" locator('.empty-state__icon') with timeout 5000ms
+      - waiting for locator('.empty-state__icon')
+```
+
+```text
+        9 × locator resolved to <svg focusable="false" aria-hidden="true" class="empty-state__icon">…</svg>
+          - unexpected value "rgb(0, 0, 0)"
+      - Test timeout of 4000ms exceeded.
+
+
+       6 |   const icon = page.locator('.empty-state__icon');
+       7 |   await expect(icon).toBeVisible();
+    >  8 |   await expect(icon).toHaveCSS('fill', 'none');
+         |                      ^
+       9 | });
+      10 |
+      11 | test('no food match has no icon', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:8:22
+
+    Error Context: test-results\foods-empty-food-icon-is-outlined-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-empty-food-icon-is-outlined-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-empty-food-icon-is-outlined-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon ─────────────────────────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.empty-state__icon')
+    Expected: hidden
+    Received: visible
+
+    Call log:
+      - Expect "toBeHidden" locator('.empty-state__icon') with timeout 5000ms
+      - waiting for locator('.empty-state__icon')
+        7 × locator resolved to <svg focusable="false" aria-hidden="true" class="empty-state__icon">…</svg>
+          - unexpected value "visible"
+      - Test timeout of 4000ms exceeded.
+```
+
+```text
+
+
+      17 |   await page.getByLabel('Search or add a food').fill('Pear');
+      18 |   await expect(page.getByText('Press Add to create it.')).toBeVisible();
+    > 19 |   await expect(page.locator('.empty-state__icon')).toBeHidden();
+         |                                                    ^
+      20 | });
+      21 |
+      22 | test('food add field uses the task add field type', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:19:52
+
+    Error Context: test-results\foods-no-food-match-has-no-icon-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-no-food-match-has-no-icon-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-no-food-match-has-no-icon-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type ───────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByLabel('Search or add a food')
+    Expected: "text"
+    Received: "search"
+
+    Call log:
+      - Expect "toHaveAttribute" getByLabel('Search or add a food') with timeout 5000ms
+      - waiting for getByLabel('Search or add a food')
+        9 × locator resolved to <input type="search" maxlength="100" class="field__control" aria-label="Search or add a food" placeholder="Search or add a food"/>
+          - unexpected value "search"
+      - Test timeout of 4000ms exceeded.
+
+
+      23 |   await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+```
+
+```text
+      24 |   await page.goto('/#/foods');
+    > 25 |   await expect(page.getByLabel('Search or add a food')).toHaveAttribute('type', 'text');
+         |                                                         ^
+      26 | });
+      27 |
+      28 | test('food count follows task add bar responsive visibility', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:25:57
+
+    Error Context: test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility 
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.info-line')
+    Expected: hidden
+    Received: visible
+
+    Call log:
+      - Expect "toBeHidden" locator('.info-line') with timeout 5000ms
+      - waiting for locator('.info-line')
+        10 × locator resolved to <div class="info-line">…</div>
+           - unexpected value "visible"
+      - Test timeout of 4000ms exceeded.
+
+
+      31 |   await page.goto('/#/foods');
+      32 |   const count = page.locator('.info-line');
+    > 33 |   await expect(count).toBeHidden();
+         |                       ^
+```
+
+```text
+      34 |   await page.setViewportSize({ width: 1280, height: 800 });
+      35 |   await expect(count).toBeVisible();
+      36 | });
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:33:23
+
+    Error Context: test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined ─────────────────────────
+    [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon ──────────────────────────
+    [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type ────────
+    [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility 
+```
+
+### npx vitest run tests/unit/foods-view.test.js (exit 1)
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+ ❯ tests/unit/foods-view.test.js (4 tests | 1 failed) 84ms
+   ❯ foods screen (4)
+     × uses the outlined empty icon only when the catalogue is empty 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/foods-view.test.js > foods screen > uses the outlined empty icon only when the catalogue is empty
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/foods-view.test.js:13:45
+     11|     const view = mountFoods(root, {});
+     12|     const icon = root.querySelector('.empty-state__icon');
+     13|     expect(icon.classList.contains('icon')).toBe(true);
+       |                                             ^
+     14|     expect(icon.hidden).toBe(false);
+     15|     createFood({ name: 'Apple', units: [] });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  12:49:55
+   Duration  1.54s (environment 77%, transform 10%, tests 7%, import 5%, setup 1%, worker 1%)
+
+```
+
+### npm test (exit 0)
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+
+ Test Files  81 passed (81)
+      Tests  2267 passed (2267)
+   Start at  12:51:12
+   Duration  29.17s (tests 49%, environment 39%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  81 workers spawned · ~1.22s startup each (spawn + environment, per file)
+             at least ~12.87s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+### npx playwright test tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js (exit 0)
+```text
+[WebServer] (node:8544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 34 tests using 4 workers
+
+(node:10096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   4 [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type (2.6s)
+  ✓   3 [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility (2.7s)
+  ✓   2 [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon (3.5s)
+  ✓   1 [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined (4.8s)
+  ✓   7 [chromium] › tests\e2e\foods.spec.js:62:1 › requires the food catalogue setting for navigation (2.7s)
+  ✓   5 [chromium] › tests\e2e\foods.spec.js:39:3 › aligns food units and adds from search at 390px (3.9s)
+  ✓   6 [chromium] › tests\e2e\foods.spec.js:39:3 › aligns food units and adds from search at 1280px (4.0s)
+  ✓   8 [chromium] › tests\e2e\foods.spec.js:80:1 › manages foods from navigation (3.0s)
+  ✓  10 [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark (1.6s)
+  ✓  12 [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark (2.9s)
+  ✓   9 [chromium] › tests\e2e\foods.spec.js:105:1 › imports counters foods and exports a round trip (5.1s)
+  ✓  11 [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark (4.1s)
+  ✓  13 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark (2.9s)
+  ✓  15 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark (1.6s)
+  ✓  14 [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  17 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  16 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  19 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  20 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (1.7s)
+```
+
+```text
+  ✓  21 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  18 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark (4.4s)
+  ✓  22 [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  23 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (4.0s)
+  ✓  26 [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  27 [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark (1.5s)
+  ✓  25 [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark (4.5s)
+  ✓  28 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  24 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark (6.3s)
+  ✓  29 [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark (2.0s)
+  ✓  32 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (1.5s)
+  ✓  31 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (2.0s)
+  ✓  33 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (1.7s)
+  ✓  30 [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark (3.6s)
+  ✓  34 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (1.6s)
+
+  34 passed (29.3s)
+```
+
+### npx playwright test tests/e2e/food-review-capture.spec.js (exit 0)
+```text
+[WebServer] (node:28372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:33484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests\e2e\food-review-capture.spec.js:3:1 › capture food catalogue review states (4.2s)
+
+  1 passed (6.1s)
+```
+

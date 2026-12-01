@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 780.5, input: 103759, output: 22798, cache_read: 9548032, cache_write: 0}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T10:06:41Z"
+work_duration: 793.4
+reviewed_by: "@giova"
 ---
 # T0338: Rebuild the Food catalogue screen with aligned unit rows, Search or add a food, and a three-dot menu
 
@@ -63,4 +70,39 @@ A food may have no units yet, so Add can create it from its name alone.
 
 - [2026-12-01] **[Doc]**
   Updated catalogue specifications, wireframe states, and the changelog.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: Four defects: solid black empty icon, icon in the no-match state, a search field unlike the task add bar, and the count showing on phones.
+  - Review by Claude at the owner's request.
+  - Findings: [review-findings-1.md](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-findings-1.md).
+
+- [2026-12-01] **[Visual]**
+  Inspected Foods after review rework in both themes and widths.
+  - [Light 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-foods-light-390.png).
+  - [Dark 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-foods-dark-390.png).
+  - [Light 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-foods-light-1280.png).
+  - [Dark 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-foods-dark-1280.png).
+
+- [2026-12-01] **[Visual]**
+  Inspected No match after review rework in both themes and widths.
+  - [Light 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-no-match-light-390.png).
+  - [Dark 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-no-match-dark-390.png).
+  - [Light 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-no-match-light-1280.png).
+  - [Dark 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-no-match-dark-1280.png).
+
+- [2026-12-01] **[Visual]**
+  Inspected Empty after review rework in both themes and widths.
+  - [Light 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-empty-light-390.png).
+  - [Dark 390](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-empty-dark-390.png).
+  - [Light 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-empty-light-1280.png).
+  - [Dark 1280](T0338-rebuild-the-food-catalogue-screen-with-aligned-unit/review-empty-dark-1280.png).
+
+- [2026-12-01] **[Implement]**
+  Fixed all four review findings and added failing-first unit and browser coverage.
+
+- [2026-12-01] **[Verify]**
+  Fast tests, affected browser tests, ESLint, service-worker check, and updated specification lint passed.
 

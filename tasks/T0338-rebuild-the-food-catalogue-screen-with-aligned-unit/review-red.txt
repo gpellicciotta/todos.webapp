@@ -1,0 +1,180 @@
+[WebServer] (node:19216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 4 workers
+
+(node:35108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34576) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon (4.9s)
+  ✘  4 [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility (4.5s)
+  ✘  3 [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type (4.9s)
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined (4.9s)
+
+
+  1) [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined ────────────────────────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  locator('.empty-state__icon')
+    Expected: "none"
+    Received: "rgb(0, 0, 0)"
+
+    Call log:
+      - Expect "toHaveCSS" locator('.empty-state__icon') with timeout 5000ms
+      - waiting for locator('.empty-state__icon')
+        9 × locator resolved to <svg focusable="false" aria-hidden="true" class="empty-state__icon">…</svg>
+          - unexpected value "rgb(0, 0, 0)"
+      - Test timeout of 4000ms exceeded.
+
+
+       6 |   const icon = page.locator('.empty-state__icon');
+       7 |   await expect(icon).toBeVisible();
+    >  8 |   await expect(icon).toHaveCSS('fill', 'none');
+         |                      ^
+       9 | });
+      10 |
+      11 | test('no food match has no icon', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:8:22
+
+    Error Context: test-results\foods-empty-food-icon-is-outlined-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-empty-food-icon-is-outlined-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-empty-food-icon-is-outlined-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon ─────────────────────────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.empty-state__icon')
+    Expected: hidden
+    Received: visible
+
+    Call log:
+      - Expect "toBeHidden" locator('.empty-state__icon') with timeout 5000ms
+      - waiting for locator('.empty-state__icon')
+        7 × locator resolved to <svg focusable="false" aria-hidden="true" class="empty-state__icon">…</svg>
+          - unexpected value "visible"
+      - Test timeout of 4000ms exceeded.
+
+
+      17 |   await page.getByLabel('Search or add a food').fill('Pear');
+      18 |   await expect(page.getByText('Press Add to create it.')).toBeVisible();
+    > 19 |   await expect(page.locator('.empty-state__icon')).toBeHidden();
+         |                                                    ^
+      20 | });
+      21 |
+      22 | test('food add field uses the task add field type', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:19:52
+
+    Error Context: test-results\foods-no-food-match-has-no-icon-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-no-food-match-has-no-icon-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-no-food-match-has-no-icon-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type ───────
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByLabel('Search or add a food')
+    Expected: "text"
+    Received: "search"
+
+    Call log:
+      - Expect "toHaveAttribute" getByLabel('Search or add a food') with timeout 5000ms
+      - waiting for getByLabel('Search or add a food')
+        9 × locator resolved to <input type="search" maxlength="100" class="field__control" aria-label="Search or add a food" placeholder="Search or add a food"/>
+          - unexpected value "search"
+      - Test timeout of 4000ms exceeded.
+
+
+      23 |   await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+      24 |   await page.goto('/#/foods');
+    > 25 |   await expect(page.getByLabel('Search or add a food')).toHaveAttribute('type', 'text');
+         |                                                         ^
+      26 | });
+      27 |
+      28 | test('food count follows task add bar responsive visibility', async ({ page }) => {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:25:57
+
+    Error Context: test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-food-add-field-uses-the-task-add-field-type-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility 
+
+    Test timeout of 4000ms exceeded.
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.info-line')
+    Expected: hidden
+    Received: visible
+
+    Call log:
+      - Expect "toBeHidden" locator('.info-line') with timeout 5000ms
+      - waiting for locator('.info-line')
+        10 × locator resolved to <div class="info-line">…</div>
+           - unexpected value "visible"
+      - Test timeout of 4000ms exceeded.
+
+
+      31 |   await page.goto('/#/foods');
+      32 |   const count = page.locator('.info-line');
+    > 33 |   await expect(count).toBeHidden();
+         |                       ^
+      34 |   await page.setViewportSize({ width: 1280, height: 800 });
+      35 |   await expect(count).toBeVisible();
+      36 | });
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0338-rebuild-the-food-catalogue-screen-with-aligned-unit\tests\e2e\foods.spec.js:33:23
+
+    Error Context: test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\foods-food-count-follows-task-add-bar-responsive-visibility-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined ─────────────────────────
+    [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon ──────────────────────────
+    [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type ────────
+    [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility 
