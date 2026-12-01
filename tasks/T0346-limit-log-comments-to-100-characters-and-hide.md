@@ -5,12 +5,15 @@ session: codex-20261201-3b34a0
 needs: []
 branch: task/T0346-limit-log-comments-to-100-characters-and-hide
 worktree: .plan/work/T0346-limit-log-comments-to-100-characters-and-hide
-status: active
+status: suspended
 started_at: "2026-12-01T17:15:04Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 104.2, input: 97351, output: 3194, cache_read: 637824, cache_write: 0}
+work_duration: 120.4
 ---
 # T0346: Limit log comments to 100 characters and hide pending invitations while the server's schema is older than 0.23
 
@@ -22,12 +25,12 @@ This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.
 
 ## Task Execution Steps
 - [x] **[Read]**      Read technical-spec.md.
-- [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Read the server's schema version and apply its limits.
-- [ ] **[Verify]**    Run the affected unit tests and browser specs until they pass.
-- [ ] **[Doc]**       Update the specs and CHANGELOG.md.
-- [ ] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
+- [x] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Read the server's schema version and apply its limits.
+- [x] **[Verify]**    Run the affected unit tests and browser specs until they pass.
+- [x] **[Doc]**       Update the specs and CHANGELOG.md.
+- [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -36,4 +39,44 @@ This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.
 
 - [2026-12-01] **[Implement]**
   Added initial failing capability and quick-log regression tests; browser coverage and implementation remain outstanding.
+
+- [2026-12-01] **[Verify]**
+  Inspected responsive light and dark captures at 390 and 1280 pixels.
+  - [Sharing before](T0346-limit-log-comments-to-100-characters-and-hide/before-390-light.png) and [after](T0346-limit-log-comments-to-100-characters-and-hide/after-390-light.png).
+  - [Quick log before](T0346-limit-log-comments-to-100-characters-and-hide/quick-before-390-dark.png) and [after](T0346-limit-log-comments-to-100-characters-and-hide/quick-after-390-dark.png).
+
+- [2026-12-01] **[Verify]**
+  Playwright started its managed server for the affected browser suites.
+  - Command: npx playwright test sync, sharing, task-editor, and list specs.
+  - Server PID: 37716; runner stops it after verification.
+
+- [2026-12-01] **[Implement]**
+  Size note: Capability discovery and safe uploads must ship together across the store, sync, and views.
+  - Undeclared: src/index.html, src/js/app.js, src/js/store/db.js.
+  - Undeclared: src/js/sync/adopt.js, src/js/views/task-list.js, src/js/views/sync-log.js.
+  - Undeclared: tests/unit/adopt.test.js, tests/unit/store-tasks.test.js, tests/e2e/sharing.spec.js.
+  - Undeclared: docs/specs/local-store.md.
+
+- [2026-12-01] **[Verify]**
+  Unit suite and affected browser suites passed; service-worker and ESLint checks passed.
+  - Markdown lint found eight pre-existing issues in unchanged lines.
+  - The Playwright-managed server exited after verification.
+
+- [2026-12-01] **[Verify]**
+  Recorded the implementation outcomes.
+  - Files touched: 23.
+  - Lines touched: 269.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Verify]**
+  Managed server PID 37716 has exited.
+  - Command: npx playwright test tests/e2e/sync.spec.js tests/e2e/sharing.spec.js tests/e2e/task-editor.spec.js tests/e2e/list.spec.js.
+
+- [2026-12-01] **[Verify]**
+  Managed server launch command and output capture:.
+  - npx playwright test tests/e2e/sync.spec.js tests/e2e/sharing.spec.js tests/e2e/task-editor.spec.js tests/e2e/list.spec.js 2>&1 | Tee-Object -FilePath 'C:\Dev-Projects\todos.webapp\.plan\tasks\T0346-limit-log-comments-to-100-characters-and-hide\green-browser.txt'.
+
+- [2026-12-01] **[Review]**
+  Human size approval is needed: the measured change covers 23 counted files, above the 18-file large-task line.
+  - Open question: approve the completed change at this size?.
 

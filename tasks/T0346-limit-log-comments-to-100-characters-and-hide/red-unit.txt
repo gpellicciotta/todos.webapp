@@ -1,0 +1,80 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0346-limit-log-comments-to-100-characters-and-hide
+
+ ❯ tests/unit/server-info.test.js (0 test)
+ ❯ tests/unit/push.test.js (40 tests | 1 failed) 527ms
+   ❯ uploading the queue (6)
+     × shortens a queued long comment once and identifies the task in the sync log 50ms
+ ❯ tests/unit/quick-log.test.js (28 tests | 1 failed) 315ms
+   ❯ parseEntry (5)
+     × uses the active server limit 9ms
+ ❯ tests/unit/sharing.test.js (22 tests | 1 failed) 213ms
+   ❯ mountSharing (22)
+     × hides pending invitations and avoids their endpoint on older servers 37ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/server-info.test.js [ tests/unit/server-info.test.js ]
+Error: Cannot find module '../../src/js/sync/server-info.js' imported from C:/Dev-Projects/todos.webapp/.plan/work/T0346-limit-log-comments-to-100-characters-and-hide/tests/unit/server-info.test.js
+ ❯ tests/unit/server-info.test.js:2:1
+      1| import { describe, expect, it } from 'vitest';
+      2| import { createServerInfo } from '../../src/js/sync/server-info.js';
+       | ^
+      3|
+      4| describe('server capabilities', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/push.test.js > uploading the queue > shortens a queued long comment once and identifies the task in the sync log
+AssertionError: expected 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…' to be 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…' // Object.is equality
+
+Expected: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+Received: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+ ❯ tests/unit/push.test.js:65:29
+     63|     await push.drainOnce();
+     64|     const sent = service.calls.find((call) => call.path.endsWith('/eve…
+     65|     expect(sent.body.label).toBe(`${'x'.repeat(99)}…`);
+       |                             ^
+     66|     const log = await store.queue.log();
+     67|     expect(log.filter((entry) => entry.message?.includes('shortened'))…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/quick-log.test.js > parseEntry > uses the active server limit
+TypeError: Cannot read properties of undefined (reading 'label')
+ ❯ tests/unit/quick-log.test.js:9:86
+      7| describe('parseEntry', () => {
+      8|   it('uses the active server limit', () => {
+      9|     expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(101)…
+       |                                                                                      ^
+     10|       .toBe('Use at most 100 characters.');
+     11|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/sharing.test.js > mountSharing > hides pending invitations and avoids their endpoint on older servers
+AssertionError: expected 'Sharing needs a connection.Invite som…' not to contain 'Pending invitations'
+
+Expected: "Pending invitations"
+Received: "Sharing needs a connection.Invite someoneEmail addressRoleViewer: Can view the list and its tasksTask editor: Can add, edit, and reorder tasksEditor: Can also rename and describe the listInvitePeople with accessJane Doe (you)Ownerpartner@example.comViewerTask editorEditorStop sharingkid@example.comViewerTask editorEditorStop sharingNot shared with anyone yet.Pending invitationsNo pending invitations."
+
+ ❯ tests/unit/sharing.test.js:94:36
+     92|     session.serverInfo = { capabilities: () => ({ pendingInvitations: …
+     93|     await mount(ownedList());
+     94|     expect(parent.textContent).not.toContain('Pending invitations');
+       |                                    ^
+     95|     expect(api.calls.some((call) => call.path.endsWith('/sharing-reque…
+     96|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  3 failed | 87 passed (90)
+   Start at  18:18:54
+   Duration  1.73s (environment 50%, tests 26%, transform 15%, import 7%, setup 1%, worker 1%)
+
