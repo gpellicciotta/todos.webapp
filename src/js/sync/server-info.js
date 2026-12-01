@@ -32,7 +32,8 @@ export function createServerInfo({ session, getStorage = () => globalThis.localS
     return { labelMax: modern ? 500 : 100, pendingInvitations: modern };
   };
   const refresh = async () => {
-    if (session.state() === 'local') {
+    // Only a connected session reads the status: local has no server, and an expired session sends no requests.
+    if (session.state() !== 'connected') {
       return;
     }
     const server = session.serverUrl();

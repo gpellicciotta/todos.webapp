@@ -28,6 +28,18 @@ describe('server capabilities', () => {
     expect(offline.capabilities().labelMax).toBe(500);
   });
 
+  it('sends no status request while the session needs a sign-in', async () => {
+    let calls = 0;
+    const session = { state: () => 'sign-in-needed', serverUrl: () => 'https://example.test' };
+    const info = createServerInfo({ session, fetch: async () => {
+      calls += 1;
+      return { ok: true, json: async () => ({ 'repository-version': '0.23.0' }) };
+    } });
+    await info.refresh();
+    expect(calls).toBe(0);
+    expect(info.capabilities()).toEqual({ labelMax: 100, pendingInvitations: false });
+  });
+
   it('throttles across reloads and does not reuse another server’s capabilities', async () => {
     const values = new Map();
     const getStorage = () => ({ getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) });

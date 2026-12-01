@@ -31,8 +31,12 @@ async function mockInbox(page, initial) {
   await page.route(`${SERVER}/api/**`, (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
-    calls.push({ method: request.method(), path: pathname, authorization: request.headers().authorization ?? '' });
     const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    // The public status read of the server's capabilities is no inbox call, so it is answered but not recorded.
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': '0.23.0' });
+    }
+    calls.push({ method: request.method(), path: pathname, authorization: request.headers().authorization ?? '' });
     const id = Number(pathname.split('/')[3]);
     if (pathname === '/api/notifications') {
       return json(items);

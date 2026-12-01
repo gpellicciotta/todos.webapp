@@ -392,7 +392,8 @@
 .food-units__kcal { grid-area: kcal; min-inline-size: 0; }
 .food-units__kcal input { text-align: end; font-variant-numeric: tabular-nums; }
 .food-units__note { grid-area: note; min-inline-size: 0; }
-.food-units__remove { grid-area: remove; justify-self: end; color: var(--color-text-muted); margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+/* The glyph sits at the button's end, so it meets the content edge while the 44 px target stays inside the row. */
+.food-units__remove { grid-area: remove; justify-self: end; place-items: center end; color: var(--color-text-muted); }
 .food-units__empty { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 @container food-units (width < 24rem) {
   .food-units__head, .food-units__row {

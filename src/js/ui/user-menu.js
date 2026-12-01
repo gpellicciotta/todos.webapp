@@ -1,10 +1,10 @@
 /**
  * User menu: the vendored account menu at the end of the top bar, kept current with the session.
  *
- * The menu holds the account, Recycle bin, Foods, Settings, and Help.
+ * The menu holds the account, Recycle bin, Settings, and Help; Foods lives in the navigation when its setting is on.
  * Local mode shows the person icon named Local User. A connected account shows its initials and its name.
  * The button's hover text and accessible name are the user name. The menu shows the name, then four items,
- * each with its icon: the connection state, which opens Connect, then Recycle bin, Foods, Settings, and Help.
+ * each with its icon: the connection state, which opens Connect, then Recycle bin, Settings, and Help.
  * The items carry `data-nav`, so the shell marks the current route.
  * An expired session says Sign in needed; the Sign in button sits in the session banner (see views/sync-indicator.js).
  * The menu re-reads the session when it changes and each time it opens.

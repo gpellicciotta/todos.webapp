@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-01.34",
+  "version": "2026-12-01.35",
   "files": {
     "index.html": "2e02f63724b35066305f68ce31a79967c03e0abd954028c920f96844a622a031",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "e0468a04204586da3f643a64ad867a170d39317045419b2797d3b3092c02e0a0",
     "css/app-components.css": "bb682ca73c52da93c60f87eb15e9c560219503a639025be3801b684465c0320c",
     "css/app-chrome.css": "4629a95781c687df4bcbfaf1299d176edec94f57dee465d21535663eca8d1f4d",
-    "css/views.css": "23bf86ed2d51a300f9c007c3d770580da763b357e086fc546d2c825897238596",
+    "css/views.css": "a00002b30b28b4a9b4e454477decd8cbe674a094e3f9db54971a0fe1213f0cc1",
     "img/icons.svg": "452bf79a18711d3dacbdb0d1760f0dc3b0f8a1f0efbfc685cda964eb8db7ea94",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -58,7 +58,7 @@
     "js/sync/push-subscription.js": "96997e9668dd1fdd7887ef098ba58628214603eacca0ec7ad5728e478c5cd14b",
     "js/sync/push.js": "e8bd2e097a4a13803fe2f9e1679b3fb16ab48dd227c238a1f8460a8ffc34a0ce",
     "js/sync/queue.js": "f13cd9a8eac5a2c67866dc1a442e6c88394622dafc1ad1171de800c54c6e5228",
-    "js/sync/server-info.js": "8be684d41518dd1dabccb658fd8b4051108ac16ac7e8cb9ccf86ee6bbb5f676d",
+    "js/sync/server-info.js": "9886a8947b34257ededc7b1e00582f4bc338bbaf5bc48cd78e833efadf3dcb3b",
     "js/sync/session.js": "e9e11d7a912150ed733a79d63e44f49a738aa957bd747cf5d56920a0f7d1c3bf",
     "js/sync/settings.js": "ac20c3af0d1d86beb6398702dac20c262cfa2654896ec6242cdb36fec426dca4",
     "js/sync/sync-log.js": "09ccfb3ae3f8ec9183c9a93df71b8adc881cd5ae16a4723c305130c83a1852c9",
@@ -68,7 +68,7 @@
     "js/ui/markdown.js": "3ff4731acb8d47bb69d5d8406967c5f589d01e7790bca75e82bf663add01eae2",
     "js/ui/panel-resize.js": "dd3761b101e7a1edd52fe4e0c99b9ffb4a66598db21c0083b1388ec84aa01c0d",
     "js/ui/router.js": "a523abb524a2f0e55fd952159c3eed03c4857ed9ccdcde0303f8b4d2d5d51789",
-    "js/ui/user-menu.js": "d36c338483ab144422d4b46601c52e2922b8b8a8822183da40a50397997e6ef6",
+    "js/ui/user-menu.js": "5d5700df6a6f06c4677b9443b3d564d513e76e13e0bb2945dac1fd84cee2bfc7",
     "js/ui/view-actions.js": "cfcaee775e0a2369ba321f71a285dc60f0b7cad326ea74903fe1683bdcdf59cc",
     "js/views/add-bar.js": "a616f8aba56a04167be93892cccae32944ee59995cc24da9e6194249685fec0f",
     "js/views/all-tasks.js": "3b53523760c94b07265a536281f0d9070aa3a79fbff233145166005ab38f56db",
