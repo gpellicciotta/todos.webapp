@@ -5,19 +5,20 @@ session: codex-20261201-b39446
 needs: []
 branch: task/T0339-rebuild-the-food-editor-to-save-on-change
 worktree: .plan/work/T0339-rebuild-the-food-editor-to-save-on-change
-status: active
+status: completed
 started_at: "2026-12-01T12:30:21Z"
-ended_at: —
+ended_at: "2026-12-01T14:48:15Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1209.8, input: 234094, output: 32548, cache_read: 17820544, cache_write: 0}
-work_duration: 1209.8
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-01T12:53:56Z"
+  worker: {turns: 4, duration_s: 1425.3, input: 251705, output: 38336, cache_read: 22096128, cache_write: 0}
+work_duration: 1425.2
+review_status: approved
+review_round: 3
+review_requested_at: "2026-12-01T14:42:55Z"
 reviewed_by: "@giova"
+completion-commit: 3afbc72962ac863d05bb50b3dd5422cec0463375
 ---
 # T0339: Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column
 
@@ -36,7 +37,7 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -116,4 +117,13 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 
 - [2026-12-01] **[Verify]**
   Recorded failing-first and passing unit and browser tests, plus lint and service worker verification.
+
+- [2026-12-01] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 3 approved by @giova.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
