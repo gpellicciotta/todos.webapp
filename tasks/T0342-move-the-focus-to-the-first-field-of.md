@@ -13,13 +13,14 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1435.3, input: 331478, output: 38168, cache_read: 13967005, cache_write: 0}
-  review: {turns: 1, duration_s: 492.0, input: 275779, output: 21049, cache_read: 4854326}
-review_status: pending
+  review: {turns: 2, duration_s: 847.2, input: 385191, output: 30663, cache_read: 6290930}
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T15:56:25Z"
-review_session: antigravity-20261201-23a912
-work_duration: 1156.2
+review_session: antigravity-20261201-f45f5b
+work_duration: 3781.2
 contributors: "@codex"
+reviewed_by: "@gemini"
 ---
 # T0342: Move the focus to the first field of whatever an Add or + button adds, across every view
 
@@ -36,7 +37,7 @@ The owner set this rule on 2026-12-01 while reviewing T0339; AGENTS.md and the v
 - [x] **[Verify]**    Run the affected unit tests and browser specs until they pass.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -83,4 +84,11 @@ The owner set this rule on 2026-12-01 while reviewing T0339; AGENTS.md and the v
 
 - [2026-12-01] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 2 approved by @gemini: Approved.
+  - Findings: [review-findings-2.md](T0342-move-the-focus-to-the-first-field-of/review-findings-2.md).
+
+- [2026-12-01] **[Verify]**
+  Merged main (3de7537) into fe4a305, dropped obsolete quick log More changes, updated service worker hashes (2026-12-01.28), and verified lint, 2,291 unit tests, and 31 Playwright tests.
 

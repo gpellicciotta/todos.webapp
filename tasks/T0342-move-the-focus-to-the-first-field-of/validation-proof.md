@@ -5,7 +5,7 @@
 | View | Control | Focus target | Already met |
 | --- | --- | --- | --- |
 | All tasks and list | Add or Add anyway | Add field | Yes |
-| Quick log | + More | First newly revealed field (`Amount` for time goals; `Hours` for amount/reading goals) | No |
+| Quick log | + More (removed on `main` in `004f80b`) | First newly revealed field (`Amount` for time goals; `Hours` for amount/reading goals) — dropped on merge | No |
 | Lists | New list | Name in list editor | Yes |
 | Lists | Create list from search | Name in list editor | No |
 | List editor | Create | Draft submit; stays in list editor, hides Create, reveals Details, Sharing, and Danger zone | Yes |
@@ -174,6 +174,64 @@ Running 10 tests using 2 workers
   ✓  10 [chromium] › tests\e2e\task-editor.spec.js:103:3 › returns focus to the note field after adding at 1280px (1.8s)
 
   10 passed (12.5s)
+```
+
+### Post-merge verification (`main` `3de7537` merged into `fe4a305`)
+
+`npm run lint` (exit 0)
+
+```text
+> todos-webapp@0.7.3-pre lint
+> eslint .
+```
+
+`npm run check:sw` (exit 0)
+
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 173 precached files match VERSION 2026-12-01.28.
+```
+
+`npx vitest run` (exit 0)
+
+```text
+[... 185 lines omitted ...]
+ Test Files  83 passed (83)
+      Tests  2291 passed (2291)
+   Start at  17:10:05
+   Duration  34.57s (tests 50%, environment 39%, import 8%, transform 2%, worker 1%, setup 1%)
+```
+
+`npx playwright test tests/e2e/foods.spec.js tests/e2e/lists-find.spec.js tests/e2e/task-editor.spec.js tests/e2e/all-tasks.spec.js tests/e2e/shell.spec.js -g 'returns focus to the note field after adding|aligns food units and adds from search|focuses Name in the list editor|in the add field adds tasks in a row|on a compact screen, Enter adds task after task|navigation marks the current route|reorders saved units' --workers=2` (exit 0)
+
+```text
+Running 10 tests using 2 workers
+
+  ✓   1 [chromium] › tests\e2e\all-tasks.spec.js:778:3 › Alt+Enter in the add field adds tasks in a row, each opening in the editor (TSK-1, TSK-13) (2.7s)
+  ✓   2 [chromium] › tests\e2e\all-tasks.spec.js:778:3 › Shift+Enter in the add field adds tasks in a row, each opening in the editor (TSK-1, TSK-13) (3.3s)
+  ✓   3 [chromium] › tests\e2e\all-tasks.spec.js:801:1 › on a compact screen, Enter adds task after task, keeps the focus in the add field, and opens no editor (TSK-13) (2.0s)
+  ✓   4 [chromium] › tests\e2e\foods.spec.js:200:3 › aligns food units and adds from search at 390px (2.3s)
+  ✓   5 [chromium] › tests\e2e\foods.spec.js:200:3 › aligns food units and adds from search at 1280px (1.5s)
+  ✓   6 [chromium] › tests\e2e\lists-find.spec.js:59:3 › a no-match text offers Create list and focuses Name in the list editor at 390px (2.4s)
+  ✓   7 [chromium] › tests\e2e\lists-find.spec.js:59:3 › a no-match text offers Create list and focuses Name in the list editor at 1280px (1.8s)
+  ✓   8 [chromium] › tests\e2e\shell.spec.js:444:1 › navigation marks the current route, and back and forward move between routes (1.7s)
+  ✓   9 [chromium] › tests\e2e\task-editor.spec.js:103:3 › returns focus to the note field after adding at 390px (1.7s)
+  ✓  10 [chromium] › tests\e2e\task-editor.spec.js:103:3 › returns focus to the note field after adding at 1280px (1.5s)
+
+  10 passed (14.6s)
+```
+
+`npx playwright test tests/e2e/foods.spec.js tests/e2e/list.spec.js -g 'quick log|quick-log|food|unit' --workers=2` (exit 0)
+
+```text
+Running 21 tests using 2 workers
+[... 19 lines omitted ...]
+  ✓  20 [chromium] › tests\e2e\list.spec.js:535:1 › the quick log fills only Log and Log anyway, and keeps its question buttons apart under the question (TSK-21) (3.3s)
+  ✓  21 [chromium] › tests\e2e\list.spec.js:597:1 › aligns quick-log amount and reading units with their controls (2.3s)
+
+  21 passed (23.1s)
 ```
 
 ### Round 1 red-phase proof (notes and foods)
