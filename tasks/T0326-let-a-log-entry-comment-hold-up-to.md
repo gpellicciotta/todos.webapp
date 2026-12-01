@@ -1,10 +1,11 @@
 ---
 id: T0326
 owner: "@codex"
+session: codex-20261201-cba340
 needs: []
 branch: task/T0326-let-a-log-entry-comment-hold-up-to
 worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
-status: active
+status: suspended
 started_at: "2026-12-01T02:27:28Z"
 ended_at: —
 review: agent
@@ -33,3 +34,7 @@ This needs todos.server T0321, which raises the service limit; until then the se
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Read]**
+  Server T0321 is complete, but release T0325 remains ready; version 5.1.0 and schema 0.23 are not yet deployed.
+
