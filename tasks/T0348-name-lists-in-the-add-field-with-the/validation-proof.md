@@ -1,5 +1,51 @@
 ## Walkthrough & Validation
 
+Round 1 rework: `npm run check:sw` (exit 1, before the cache version update)
+
+```text
+> todos-webapp@1.0.1-pre check:sw
+> node scripts/check-sw-version.mjs
+
+ERROR: precached files changed but VERSION is still 2026-12-01.37:
+  js/core/quick-add.js
+  js/views/add-bar.js
+Bump VERSION in service-worker.js, then run: node scripts/check-sw-version.mjs --update
+```
+
+Round 1 rework: `node scripts/check-sw-version.mjs --update` (exit 0)
+
+```text
+OK: wrote 175 hashes for VERSION 2026-12-01.38 to C:\Dev-Projects\todos.webapp\.plan\work\T0348-name-lists-in-the-add-field-with-the\scripts\sw-precache-hashes.json
+```
+
+Round 1 rework: `npm test` (exit 0)
+
+```text
+ Test Files  85 passed (85)
+      Tests  2312 passed (2312)
+   Start at  00:24:47
+   Duration  32.42s (tests 54%, environment 35%, import 7%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~1.20s startup each (spawn + environment, per file)
+             at least ~13.34s faster with isolate: false — reuses workers across files instead of one per file
+```
+
+Round 1 rework: `npm run lint` (exit 0)
+
+```text
+> todos-webapp@1.0.1-pre lint
+> eslint .
+```
+
+Round 1 rework: `npm run check:sw` (exit 0)
+
+```text
+> todos-webapp@1.0.1-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 175 precached files match VERSION 2026-12-01.38.
+```
+
 Command: `npx vitest run tests/unit/quick-add.test.js tests/unit/add-bar.test.js tests/unit/list.test.js` (exit 1, red phase)
 
 ```text

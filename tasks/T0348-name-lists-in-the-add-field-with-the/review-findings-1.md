@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 2
 reviewer: "@gemini"
-reviewed_at: 2026-12-01T23:19:12Z
+reviewed_at: 2026-12-01T23:23:49Z
 reviewed_commit: "c65946a"
 base_commit: "58829ba"
 branch: task/T0348-name-lists-in-the-add-field-with-the
+session: antigravity-20261202-5542b8
+session_agent: antigravity
+session_created_at: 2026-12-01T23:19:12Z
 ---
 # Review Findings: Task T0348 (Round 1)
 

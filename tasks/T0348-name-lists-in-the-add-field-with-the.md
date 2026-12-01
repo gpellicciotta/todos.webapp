@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 482.1, input: 60315, output: 10261, cache_read: 3874304, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 273.4, input: 119701, output: 16323, cache_read: 1146039}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-01T23:19:10Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261202-5542b8
+work_duration: 780.9
 ---
 # T0348: Name lists in the add field with the literal name in square brackets, such as [Dev & AI], instead of #tags
 
@@ -70,4 +74,14 @@ The full rules, examples, and test plan are in [technical-spec.md](T0348-name-li
 
 - [2026-12-02] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-02] **[Review]**
+  Round 1 rejected by @gemini: The bracketed quick-add parser in `src/js/core/quick-add.js`, updated docs, e2e coverage, and regenerated light/dark tutorial screenshots meet the syntax and behavior.
+  - Findings: [review-findings-1.md](T0348-name-lists-in-the-add-field-with-the/review-findings-1.md).
+
+- [2026-12-02] **[Implement]**
+  Addressed review findings: refreshed offline cache and strengthened literal-name regression tests.
+
+- [2026-12-02] **[Verify]**
+  Unit suite, ESLint, and service worker check passed after review fixes.
 
