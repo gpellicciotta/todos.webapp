@@ -5,6 +5,67 @@ import { expect, test } from '@playwright/test';
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
 
+test.describe('Food suggestion pointer behavior', () => {
+  test.use({ hasTouch: true });
+  for (const width of [390, 1280]) {
+    test(`closes editor food suggestions after a tap at ${width}px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+      expect((await page.goto('/#/tasks')).status()).toBe(200);
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+      await page.evaluate(async () => {
+        const { createFood } = await import('/js/core/foods.js');
+        createFood({ name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }] });
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const task = await store.createTask({ description: 'Calories' });
+        await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+        store.close();
+      });
+      await page.locator('.task-row__open', { hasText: 'Calories' }).click();
+      const picker = page.locator('[data-editor-slot] .food-picker');
+      const food = picker.getByRole('combobox', { name: 'Food' });
+      await food.fill('Pot');
+      await picker.getByRole('option', { name: /Potatoes/ }).tap();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
+      if (process.env.REVIEW_2_SCREENSHOTS) {
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
+          await picker.scrollIntoViewIfNeeded();
+          await page.screenshot({ path: `${process.env.REVIEW_2_SCREENSHOTS}/review-2-after-editor-${width}-${theme}.png` });
+        }
+      }
+      await food.press('Tab');
+      await expect(picker.getByLabel('Unit')).toBeFocused();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await food.focus();
+      await expect(picker.locator('[role="listbox"]')).toBeVisible();
+      await food.press('Tab');
+      await expect(picker.getByLabel('Unit')).toBeFocused();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await food.focus();
+      await picker.getByRole('option', { name: /Potatoes/ }).click();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await food.press('Tab');
+      await expect(picker.getByLabel('Unit')).toBeFocused();
+      await picker.getByLabel('Unit').click();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await food.fill('Pot');
+      await food.press('ArrowDown');
+      await food.press('Escape');
+      await expect(food).toHaveValue('Pot');
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
+      await expect(food).not.toHaveAttribute('aria-activedescendant');
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
 /**
  * Collect console errors, page errors, and HTTP errors of a page.
  * @param {import('@playwright/test').Page} page the page to watch

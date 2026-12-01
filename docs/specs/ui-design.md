@@ -402,12 +402,12 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
 - The status button of a time, amount, or reading goal opens the quick log under its row (`TSK-21`).
 - It is a non-modal pop-up, the row's width on compact layouts, titled after the task, such as "Log for Sport".
 - The goal's own field comes first, except for the food picker described below.
-- A food picker appears above Amount for an amount goal in kcal, ignoring case, when foods exist.
-  Its Food combobox filters names ignoring case and accents; Unit selects a unit, defaulting to the first.
-  Quantity defaults to 1 and must exceed 0, with at most three decimals.
-  Selection fills editable Amount with quantity times kcal, rounded to three decimals.
-  It fills Label with `{{quantity}} × {{food}} ({{unit}})` unless the user typed a label.
-  Manage foods opens `#/foods`; logging still posts a normal log with only the amount and label snapshots.
+- A shared food picker appears above Amount in both log forms for kcal amount goals when the catalogue is enabled and foods have units.
+  Food filters names ignoring case and accents; suggestions show each unit and its calories.
+  Suggestions close on selection, focus loss, or Escape; Escape keeps the typed food text.
+  Unit defaults to the first, and Quantity defaults to 1.
+  The sum changes neither field until Add adds it to Amount and appends a food line to Comment.
+  Add clears the picker and returns focus to Food; logging posts a normal amount and comment.
 - Comment always follows the goal field; the task editor offers the other measures.
 - Log posts one `log` event and closes the pop-up; Close and Escape close it without a change.
   Focus then returns to the status button.

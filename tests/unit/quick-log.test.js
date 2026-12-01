@@ -105,15 +105,12 @@ describe('createQuickLog', () => {
     quick.element.querySelector('[role="option"]').click();
     field(quick, 'quantity').value = '2.5';
     field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
-    expect(field(quick, 'amount').value).toBe('232.5');
-    expect(field(quick, 'label').value).toBe('2.5 × Aardappelen (100g gekookt)');
-    expect(field(quick, 'label').closest('[hidden]')).toBeNull();
+    expect(field(quick, 'amount').value).toBe('');
     field(quick, 'label').value = 'Lunch';
-    field(quick, 'label').dispatchEvent(new Event('input', { bubbles: true }));
-    field(quick, 'quantity').value = '1';
-    field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
+    quick.element.querySelector('.food-picker__apply').click();
+    expect(field(quick, 'amount').value).toBe('232.5');
     click(quick, 'log');
-    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ amount: 93, label: 'Lunch' }));
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ amount: 232.5, label: 'Lunch\n2.5 × Aardappelen (100g gekookt)' }));
   });
 
   it.each(['0', '-1', '1.2345'])('rejects invalid quantity %s', (value) => {
@@ -123,7 +120,7 @@ describe('createQuickLog', () => {
     field(quick, 'quantity').value = value;
     field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
     expect(field(quick, 'amount').value).toBe('');
-    expect(quick.element.querySelector('[data-part="quantity-error"]').textContent).not.toBe('');
+    expect(quick.element.querySelector('.food-picker__apply').disabled).toBe(true);
   });
 
   it('filters accents and selects food using the keyboard', () => {
@@ -135,6 +132,8 @@ describe('createQuickLog', () => {
     for (const key of ['ArrowDown', 'Enter']) {
       food.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     }
+    expect(field(quick, 'amount').value).toBe('');
+    quick.element.querySelector('.food-picker__apply').click();
     expect(field(quick, 'amount').value).toBe('4');
     expect(submit).not.toHaveBeenCalled();
   });

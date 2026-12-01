@@ -109,6 +109,7 @@ The primitives are private to the vendored neutral look; app styles never use th
 Definitions live in the vendored [look.css](../../src/vendor/design/looks/neutral/look.css); the gallery's Color section shows them live.
 - Palette: a slate gray ramp, a blue ramp as the one signal hue, and deep orange for danger, all private to the look.
 - Grounds: `--color-bg` for the page, `--color-surface` for panels and dialogs, `--color-surface-sunken` for wells and chips.
+  Use `--color-surface-group` for the food picker band on either ground.
 - Hover and selection: `--color-surface-hover` for hovered rows, `--color-surface-selected` for the current row, route, and pressed toggles.
 - Pressed: `--color-surface-active` for gray controls while pressed; only text and link colors sit on it.
 - Text: `--color-text`, `--color-text-muted` for secondary lines and done tasks, `--color-text-disabled` for disabled controls only.

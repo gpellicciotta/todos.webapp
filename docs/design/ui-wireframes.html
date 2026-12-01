@@ -446,9 +446,9 @@ let ids = 0;
 const nextId = () => `wf-${ids += 1}`;
 
 /** A labeled field; `control` is `input`, `textarea`, or a list of select options. */
-function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '' } = {}) {
+function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '', name = '' } = {}) {
   const id = nextId();
-  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}">`;
+  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"${name ? ` name="${esc(name)}"` : ''}>`;
   if (control === 'textarea') {
     body = `<textarea class="field__control" id="${id}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`;
   }
@@ -713,8 +713,8 @@ function duration(label, hours = '', minutes = '') {
 const checkBox = (text) => `<label class="checkbox"><input class="checkbox__control" type="checkbox">${esc(text)}</label>`;
 
 /** every field of an entry always shows, the goal's own first; no "+ Time spent", "+ Amount", or "+ Check". */
-function logForm(fields) {
-  return `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry"><div class="task-editor__log-fields">${fields.join('')}`
+function logForm(fields, picker = '') {
+  return `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry">${picker}<div class="task-editor__log-fields">${fields.join('')}`
     + `${field('Comment', '', { control: 'textarea' })}</div><div class="task-editor__log-actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
 }
 
@@ -739,7 +739,7 @@ function statusTab(o) {
   const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
     + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="1720" data-color="orange" style="--meter-share: 100%;"><div class="progress-meter__fill"></div></div></div>'
     + '<p class="progress-box__next">120 kcal over the limit.<br>The window fails if the progress stays above the limit at its end.</p></div>';
-  const log = logForm([field('Amount (kcal)'), duration('Time spent')]);
+  const log = logForm([field('Amount (kcal)', '', { name: 'log-amount' }), duration('Time spent')], o.state === 'food' ? foodPicker() : '');
   if (o.state === 'entry-removed') {
     o = { ...o, toast: `<div class="toast"><p class="toast__text">Removed 640 kcal.</p>${button('Undo', 'button--quiet', 'data-wf-go="task-editor"')}</div>` };
   }
@@ -883,15 +883,20 @@ function historyTab(o) {
   return taskEditor(o, 'History', 'Calories', body);
 }
 
+function foodPicker(finding = false) {
+  return '<fieldset class="food-picker"><legend>From food catalogue</legend><div class="food-picker__fields"><label class="food-picker__field food-picker__food">Food <input class="field__control" role="combobox" aria-expanded="' + finding + '" value="' + (finding ? 'Pot' : 'Potatoes') + '">'
+    + (finding ? '<div class="food-picker__options" role="listbox"><div class="food-picker__option" role="option"><span>Potatoes</span><small>100g baked 122 kcal · 100g boiled 93 kcal</small></div></div>' : '') + '</label>'
+    + '<label class="food-picker__field food-picker__unit">Unit <select class="field__control"' + (finding ? ' disabled><option>Choose a food first' : '><option>100g baked · 122 kcal') + '</option></select></label>'
+    + '<label class="food-picker__field food-picker__quantity">Quantity <input class="field__control" type="number" value="' + (finding ? '1' : '1.5') + '"></label></div>'
+    + '<div class="food-picker__sum"><p class="food-picker__text">' + (finding ? 'Choose a food to see its kcal.' : '1.5 × 122 kcal = <strong>183 kcal</strong>') + '</p><button class="button button--secondary food-picker__apply" type="button"' + (finding ? ' disabled' : '') + '>↓ Add</button></div></fieldset>';
+}
+
 function quickLogForm(o) {
-  if (o.state === 'food') {
+  if (o.state === 'food' || o.state === 'finding-food') {
     return `<form class="quick-log" role="group" aria-label="Log for Calories"><div class="quick-log__head"><p class="quick-log__title">Log for Calories</p>${iconButton('close', 'Close the quick log', 'title="Close"', 'quick-log__close')}</div>`
-      + '<fieldset><legend>From food</legend><label>Food <input class="field__control" role="combobox" aria-expanded="false" value="Potatoes"></label>'
-      + '<label>Unit <select class="field__control"><option>100g boiled</option></select></label>'
-      + '<label>Quantity <input class="field__control" type="number" value="1" min="0.001" step="0.001"></label>'
-      + '<a href="#/foods">Manage foods</a></fieldset>'
-      + '<label>Amount (kcal) <input class="field__control" type="number" value="93"></label>'
-      + '<label>Comment <textarea class="field__control">1 × Potatoes (100g boiled)</textarea></label>'
+      + foodPicker(o.state === 'finding-food')
+      + '<div class="quick-log__part"><label class="quick-log__field">Amount <input class="field__control" name="amount" inputmode="decimal"></label><span class="quick-log__unit">kcal</span></div>'
+      + '<div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment <textarea class="field__control log-comment" rows="1"></textarea></label></div>'
       + `<div class="quick-log__actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
   }
   const confirm = o.state === 'confirm';
@@ -1123,14 +1128,14 @@ const SCREENS = [
   },
   {
     id: 'task-editor', caption: 'The editor opens on Status, under the description of the task: the status as text, the progress, the Log form, and the entries with Undo.',
-    states: [state('over', 'Over a limit'), state('entry-removed', 'Entry removed'), state('time', 'Time goal'), state('upcoming', 'Upcoming')], render: statusTab,
+    states: [state('over', 'Over a limit'), state('food', 'From food catalogue'), state('entry-removed', 'Entry removed'), state('time', 'Time goal'), state('upcoming', 'Upcoming')], render: statusTab,
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
   { id: 'task-editor-history', caption: 'Summary and filtered occurrences and events, newest first, with 20 matches per page.', states: [state('short', 'Short history'), state('long', 'Long history')], render: historyTab },
   {
-    id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food')],
-    render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: o.state === 'food' ? 'Calories' : 'Sport' })) }),
+    id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food catalogue'), state('finding-food', 'Finding a food')],
+    render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: ['food', 'finding-food'].includes(o.state) ? 'Calories' : 'Sport' })) }),
   },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },

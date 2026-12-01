@@ -169,6 +169,7 @@
 /* Swatch paints: one rule per color token. */
 .swatch--color-bg { background-color: var(--color-bg); }
 .swatch--color-surface { background-color: var(--color-surface); }
+.swatch--color-surface-group { background-color: var(--color-surface-group); }
 .swatch--color-surface-sunken { background-color: var(--color-surface-sunken); }
 .swatch--color-surface-hover { background-color: var(--color-surface-hover); }
 .swatch--color-surface-active { background-color: var(--color-surface-active); }

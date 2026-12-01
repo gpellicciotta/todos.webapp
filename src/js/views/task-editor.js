@@ -1,3 +1,6 @@
+import { listFoods } from '../core/foods.js';
+import { readFoodCatalogue } from '../core/preferences.js';
+import { createFoodPicker, growLogComment } from './food-picker.js';
 /**
  * Task editor: every field of one task, saved on change, with no Save button.
  *
@@ -495,7 +498,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
   logMinutes.control.max = '59';
   const logLabel = createEditorField(doc, { label: STRINGS.logLabel, name: 'log-label', tag: 'textarea' });
-  logLabel.control.rows = 3;
+  logLabel.control.rows = 1;
+  logLabel.control.classList.add('log-comment');
+  logLabel.control.addEventListener('input', () => growLogComment(logLabel.control));
   logLabel.control.autocomplete = 'off';
   const logLabelCount = el(doc, 'span', 'field__hint');
   logLabelCount.hidden = true;
@@ -547,7 +552,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const checkLog = actionButton('check-log', 'Check & Log');
   const logActions = el(doc, 'div', 'task-editor__log-actions');
   logActions.append(checkLog, logSubmit);
-  logForm.append(logFields, logLabel.element, logError, logConfirm, logActions);
+  const pickerSlot = el(doc, 'div', 'task-editor__food-slot');
+  logForm.append(pickerSlot, logFields, logLabel.element, logError, logConfirm, logActions);
 
   // The entries of the current period, newest first, under their own rule.
   const entriesBlock = part('entries-block');
@@ -1349,6 +1355,13 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {{checks: boolean, closed: boolean}} gate whether checks are disabled and whether the occurrence is closed
    */
   function showLogForm(p, gate) {
+    const foods = readFoodCatalogue() && p.measure === 'amount' && p.unit?.toLowerCase() === 'kcal' ? listFoods().filter((entry) => !entry.errors && entry.food?.units?.length) : [];
+    if (foods.length && !pickerSlot.firstChild) {
+      pickerSlot.append(createFoodPicker({ document: doc, foods, amount: logAmount.control, comment: logLabel.control }));
+    }
+    else if (!foods.length) {
+      pickerSlot.replaceChildren();
+    }
     const own = p.measure === 'checks' ? 'check' : p.measure === 'time' ? 'time' : 'amount';
     if (own !== logOwn) {
       logOwn = own;

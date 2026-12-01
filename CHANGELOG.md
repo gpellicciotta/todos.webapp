@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ## v0.7.3-pre
 - FrontEnd: Matched log comment limits and pending invitations to the connected server's schema.
 - FrontEnd: Added a top-right food info link icon, word-safe tooltips, and reachability feedback in the food editor.
+- FrontEnd: Added a shared food picker with dismissible suggestions to build calorie logs in both forms.
 - FrontEnd: Moved focus to the first added or empty field after adding notes, foods, and lists from search.
 - FrontEnd: Enabled accessible food unit reordering by touch, dragging, or keyboard, preserving order in catalogues and pickers.
 - FrontEnd: Simplified quick logging and synchronized reversible entry removal across task rows and editors.
