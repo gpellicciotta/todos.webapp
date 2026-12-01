@@ -5,21 +5,22 @@ session: codex-20261130-a07987
 needs: []
 branch: task/T0320-head-the-task-editor-with-a-status-icon
 worktree: .plan/work/T0320-head-the-task-editor-with-a-status-icon
-status: active
+status: completed
 started_at: "2026-11-30T17:40:53Z"
-ended_at: —
+ended_at: "2026-12-01T00:12:03Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1317.5, input: 211886, output: 40635, cache_read: 24291072, cache_write: 0}
+  worker: {turns: 3, duration_s: 1500.7, input: 230488, output: 44316, cache_read: 30343808, cache_write: 0}
   review: {turns: 1, duration_s: 197.4, input: 36, output: 9106, cache_read: 1202682, cache_write: 77427}
-work_duration: 23264.4
+work_duration: 23470.0
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T00:05:11Z"
 reviewed_by: "@claude"
 review_session: claude-20261201-430034
+completion-commit: 5679fc720efb92034d5052d20d02b4a20e6401c8
 ---
 # T0320: Head the task editor with a status icon, restyle its tab strip, and name days as today or with years
 
@@ -89,4 +90,7 @@ The approved design is the proposal page in this task's folder; see technical-sp
 
 - [2026-12-01] **[Verify]**
   The merged editor, wireframe, sharing, and shell browser suites passed 90 tests; the cache and task validations passed.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
