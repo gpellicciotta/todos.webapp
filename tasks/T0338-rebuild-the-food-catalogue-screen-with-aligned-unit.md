@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 780.5, input: 103759, output: 22798, cache_read: 9548032, cache_write: 0}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T10:06:41Z"
-work_duration: 793.4
+  worker: {turns: 2, duration_s: 1098.0, input: 148431, output: 30566, cache_read: 15454592, cache_write: 0}
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-01T11:54:13Z"
+work_duration: 1098.0
 reviewed_by: "@giova"
 ---
 # T0338: Rebuild the Food catalogue screen with aligned unit rows, Search or add a food, and a three-dot menu
@@ -37,7 +37,7 @@ A food may have no units yet, so Add can create it from its name alone.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -105,4 +105,13 @@ A food may have no units yet, so Add can create it from its name alone.
 
 - [2026-12-01] **[Verify]**
   Fast tests, affected browser tests, ESLint, service-worker check, and updated specification lint passed.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 2 approved by @giova.
+
+- [2026-12-01] **[Verify]**
+  Resolved the mainline changelog conflict; fast tests, affected browser tests, lint, and service-worker checks passed.
 

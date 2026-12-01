@@ -92,6 +92,28 @@ CHANGELOG.md:119:335: MD019 [file-references-as-links] Repository file reference
 Screenshots were captured before and after at 390 and 1280 pixels in both themes.
 The after capture checked HTTP 200, console errors, exceptions, and failed or error responses.
 
+Merge verification: `npm run lint` exited 0:
+
+```text
+> todos-webapp@0.7.3-pre lint
+> eslint .
+```
+
+Merge verification: `npm run check:sw` exited 0:
+
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 172 precached files match VERSION 2026-12-01.19.
+```
+
+Merge verification: `plan tasks validate --completion T0338` exited 0:
+
+```text
+All 1 task file passed validation.
+```
+
 Review rework: `npm run lint` exited 0:
 
 ```text
@@ -446,5 +468,108 @@ Running 1 test using 1 worker
   ✓  1 [chromium] › tests\e2e\food-review-capture.spec.js:3:1 › capture food catalogue review states (4.2s)
 
   1 passed (6.1s)
+```
+
+### Merge verification: npm test (exit 0)
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+
+ Test Files  82 passed (82)
+      Tests  2272 passed (2272)
+   Start at  13:25:13
+   Duration  29.28s (tests 53%, environment 36%, import 7%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  82 workers spawned · ~1.14s startup each (spawn + environment, per file)
+             at least ~12.21s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+### Merge verification: npx playwright test tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js tests/e2e/gallery-chrome.spec.js (exit 0)
+```text
+[WebServer] (node:26848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 53 tests using 4 workers
+
+(node:23648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24848) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests\e2e\foods.spec.js:3:1 › empty food icon is outlined (1.8s)
+  ✓   3 [chromium] › tests\e2e\foods.spec.js:28:1 › food count follows task add bar responsive visibility (2.3s)
+  ✓   4 [chromium] › tests\e2e\foods.spec.js:22:1 › food add field uses the task add field type (2.5s)
+  ✓   5 [chromium] › tests\e2e\foods.spec.js:39:3 › aligns food units and adds from search at 390px (2.3s)
+  ✓   6 [chromium] › tests\e2e\foods.spec.js:39:3 › aligns food units and adds from search at 1280px (2.0s)
+  ✓   7 [chromium] › tests\e2e\foods.spec.js:62:1 › requires the food catalogue setting for navigation (3.1s)
+  ✓   8 [chromium] › tests\e2e\foods.spec.js:80:1 › manages foods from navigation (3.4s)
+  ✓   9 [chromium] › tests\e2e\foods.spec.js:105:1 › imports counters foods and exports a round trip (3.0s)
+  ✓  12 [chromium] › tests\e2e\gallery-chrome.spec.js:64:5 › chrome sections render at 1440 px in the light theme (2.3s)
+  ✓   2 [chromium] › tests\e2e\foods.spec.js:11:1 › no food match has no icon (10.1s)
+  ✓  11 [chromium] › tests\e2e\gallery-chrome.spec.js:64:5 › chrome sections render at 390 px in the dark theme (2.7s)
+  ✓  10 [chromium] › tests\e2e\gallery-chrome.spec.js:64:5 › chrome sections render at 390 px in the light theme (4.4s)
+  ✓  15 [chromium] › tests\e2e\gallery-chrome.spec.js:116:1 › the account menu button is a circle in every state, holding an avatar face (2.1s)
+  ✓  14 [chromium] › tests\e2e\gallery-chrome.spec.js:103:1 › every sync state has its own icon and label, plus the unseen entries dot (2.3s)
+  ✓  13 [chromium] › tests\e2e\gallery-chrome.spec.js:64:5 › chrome sections render at 1440 px in the dark theme (2.8s)
+  ✓  17 [chromium] › tests\e2e\gallery-chrome.spec.js:165:1 › the in-view dialog specimen fills its stage with no radius or shadow, under a ruled header (1.6s)
+  ✓  16 [chromium] › tests\e2e\gallery-chrome.spec.js:143:1 › the floating button is a signal circle with a plus, a shadow, and a target of at least 44 px (3.0s)
+  ✓  18 [chromium] › tests\e2e\gallery-chrome.spec.js:187:1 › the syncing icon spins only without reduced motion (1.8s)
+  ✓  19 [chromium] › tests\e2e\gallery-chrome.spec.js:196:1 › navigation marks the current route with aria-current in the sidebar and the bottom bar (2.3s)
+```
+
+```text
+  ✓  22 [chromium] › tests\e2e\gallery-chrome.spec.js:253:3 › interactive chrome specimens are at least 44 by 44 px at 390 px (1.6s)
+  ✓  20 [chromium] › tests\e2e\gallery-chrome.spec.js:214:1 › the current nav item keeps hover and active feedback and its edge on the inline start (2.2s)
+  ✓  21 [chromium] › tests\e2e\gallery-chrome.spec.js:236:1 › the sync dot ring matches the ground under the indicator (2.4s)
+  ✓  24 [chromium] › tests\e2e\gallery-chrome.spec.js:253:3 › interactive chrome specimens are at least 44 by 44 px at 1440 px (1.4s)
+  ✓  26 [chromium] › tests\e2e\gallery-chrome.spec.js:315:1 › every chrome component section shows a forced focus-visible specimen with a focus ring (1.7s)
+  ✓  27 [chromium] › tests\e2e\gallery-chrome.spec.js:330:3 › task editor fields keep top-aligned labels and a shared control column at 390 px (1.6s)
+  ✓  28 [chromium] › tests\e2e\gallery-chrome.spec.js:330:3 › task editor fields keep top-aligned labels and a shared control column at 1440 px (2.3s)
+  ✓  29 [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  30 [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark (2.7s)
+  ✓  31 [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  33 [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  23 [chromium] › tests\e2e\gallery-chrome.spec.js:280:3 › every keyboard stop in the chrome sections shows a focus ring at 390 px (12.1s)
+  ✓  32 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark (3.4s)
+  ✓  25 [chromium] › tests\e2e\gallery-chrome.spec.js:280:3 › every keyboard stop in the chrome sections shows a focus ring at 1440 px (11.7s)
+  ✓  34 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  35 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark (1.9s)
+  ✓  36 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark (1.4s)
+  ✓  38 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark (1.9s)
+  ✓  39 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (1.3s)
+  ✓  37 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark (2.6s)
+  ✓  40 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  41 [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  43 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  44 [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  42 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (3.9s)
+  ✓  46 [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark (1.2s)
+  ✓  45 [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  47 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  48 [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark (1.8s)
+  ✓  49 [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark (2.0s)
+  ✓  50 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (1.9s)
+  ✓  51 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (1.2s)
+  ✓  52 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (1.2s)
+  ✓  53 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (1.4s)
+
+  53 passed (40.7s)
 ```
 
