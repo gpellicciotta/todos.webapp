@@ -857,3 +857,167 @@ Running 1 test using 1 worker
 
   1 passed (3.4s)
 ```
+
+## Integration Merge Validation
+
+Command: `npm test 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/merge-unit.txt'` (exit 1)
+
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+ ❯ tests/unit/tokens.test.js (220 tests | 1 failed) 963ms
+   ❯ stylesheets outside tokens.css (6)
+     × scale no token by a bare number in app-components.css, using size tokens instead 20ms
+ ❯ tests/unit/modulepreload.test.js (2 tests | 1 failed) 82ms
+   ❯ start page module preload (TEC-16) (2)
+     × preloads every module of the app and the vendored modules it loads, so the browser fetches the import tree in one round 70ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/modulepreload.test.js > start page module preload (TEC-16) > preloads every module of the app and the vendored modules it loads, so the browser fetches the import tree in one round
+AssertionError: expected [ 'js/core/pending-progress.js' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "js/core/pending-progress.js",
++ ]
+
+ ❯ tests/unit/modulepreload.test.js:51:65
+     49|     const own = scripts(join(ROOT, 'js'));
+     50|     const modules = [...own, ...vendoredModules(own)].sort();
+     51|     expect(modules.filter((path) => !preloaded.includes(path))).toEqua…
+       |                                                                 ^
+     52|     expect(preloaded.filter((path) => !modules.includes(path))).toEqua…
+     53|     expect(new Set(preloaded).size).toBe(preloaded.length);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/tokens.test.js > stylesheets outside tokens.css > scale no token by a bare number in app-components.css, using size tokens instead
+AssertionError: expected [ …(2) ] to deeply equal []
+
+```
+
+```text
+- Expected
++ Received
+
+- []
++ [
++   "margin-block: calc(-1 * var(--space-2)) calc(-1 * var(--space-1));",
++   "inset-block-start: calc((var(--text-sm) * 1.5 - var(--target-min)) / 2);",
++ ]
+
+ ❯ tests/unit/tokens.test.js:383:52
+    381|       const lines = existsSync(path) ? stripComments(readFileSync(path…
+    382|       const offenders = lines.filter((line) => line === 'missing' || /…
+    383|       expect(offenders.map((line) => line.trim())).toEqual([]);
+       |                                                    ^
+    384|     });
+    385|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 81 passed (83)
+      Tests  2 failed | 2285 passed (2287)
+   Start at  16:20:19
+   Duration  48.81s (tests 46%, environment 39%, import 8%, transform 6%, worker 1%, setup 1%)
+
+    Isolate  83 workers spawned · ~2.17s startup each (spawn + environment, per file)
+             at least ~23.59s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+Command: `npm test 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/merge-unit.txt'` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+
+ Test Files  83 passed (83)
+      Tests  2287 passed (2287)
+   Start at  16:22:13
+   Duration  33.61s (tests 55%, environment 35%, import 6%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  83 workers spawned · ~1.29s startup each (spawn + environment, per file)
+             at least ~13.98s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+Command: `npm run lint 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/merge-lint.txt'` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre lint
+> eslint .
+
+```
+
+Command: `npm run check:sw 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/merge-sw.txt'` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 173 precached files match VERSION 2026-12-01.24.
+```
+
+Command: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/list.spec.js tests/e2e/quick-log-food.spec.js tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/merge-browser.txt'` (exit 0)
+
+```text
+[... 73 lines omitted ...]
+  ✓  54 [chromium] › tests\e2e\task-editor.spec.js:500:1 › ticks a target-3 task to 3/3 and edits its deadline through the lifecycle rules in local mode (4.7s)
+  ✓  55 [chromium] › tests\e2e\task-editor.spec.js:553:1 › the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start (3.9s)
+  ✓  57 [chromium] › tests\e2e\task-editor.spec.js:690:1 › typing a due date by keyboard saves nothing until focus leaves the due fields (2.3s)
+  ✓  58 [chromium] › tests\e2e\task-editor.spec.js:718:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8) (4.5s)
+  ✓  34 [chromium] › tests\e2e\list.spec.js:490:3 › List screen › a list of 300 tasks renders the rows in view, and moves and drags reach rows past them (TEC-16) (39.6s)
+  ✓  56 [chromium] › tests\e2e\task-editor.spec.js:594:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) (7.0s)
+  ✓  59 [chromium] › tests\e2e\task-editor.spec.js:744:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5) (5.2s)
+  ✓  60 [chromium] › tests\e2e\task-editor.spec.js:778:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6) (3.4s)
+  ✓  62 [chromium] › tests\e2e\task-editor.spec.js:857:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration (3.1s)
+  ✓  61 [chromium] › tests\e2e\task-editor.spec.js:810:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20) (5.1s)
+  ✓  63 [chromium] › tests\e2e\task-editor.spec.js:878:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over (4.7s)
+  ✓  65 [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark (1.8s)
+  ✓  64 [chromium] › tests\e2e\task-editor.spec.js:915:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (5.6s)
+  ✓  67 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark (2.5s)
+  ✓  66 [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  68 [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark (2.9s)
+  ✓  69 [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  71 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark (1.9s)
+  ✓  70 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  72 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  75 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (1.6s)
+  ✓  74 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark (2.5s)
+  ✓  76 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  73 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark (3.3s)
+  ✓  77 [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark (2.6s)
+  ✓  80 [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark (2.5s)
+  ✓  79 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark (2.7s)
+  ✓  81 [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark (2.5s)
+  ✓  82 [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark (1.5s)
+  ✓  83 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  84 [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark (2.0s)
+  ✓  85 [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  78 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (7.2s)
+  ✓  87 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (1.7s)
+  ✓  86 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  88 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (1.9s)
+  ✓  89 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (2.4s)
+
+  89 passed (1.7m)
+```
+

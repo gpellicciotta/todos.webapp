@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1879.8, input: 563786, output: 50194, cache_read: 32340352, cache_write: 0}
-work_duration: 1879.8
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-01T10:22:50Z"
+  worker: {turns: 4, duration_s: 2495.8, input: 614513, output: 67481, cache_read: 50671232, cache_write: 0}
+work_duration: 2495.8
+review_status: approved
+review_round: 3
+review_requested_at: "2026-12-01T11:48:31Z"
 reviewed_by: "@giova"
 ---
 # T0341: Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo
@@ -42,7 +42,7 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 - [x] **[Implement]** Address the second review findings for layout and pending progress.
 - [x] **[Verify]**    Record regression tests and affected unit, browser, lint, and cache checks.
 - [x] **[Visual]**    Capture the wide quick log and pending-removal row in both themes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -161,4 +161,25 @@ Show each entry on two lines, with its comment under its value, and replace Undo
   - Files touched: 18.
   - Lines touched: 692.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 3 approved by @giova.
+
+- [2026-12-01] **[Implement]**
+  Merged main into the approved task branch. Preserved both changelog entries and regenerated cache hashes for version 2026-12-01.24.
+
+- [2026-12-01] **[Verify]**
+  Mainline checks exposed missing module preload and token syntax; reconciled both within the merge. The full unit suite and browser checks passed.
+
+- [2026-12-01] **[Verify]**
+  Verified 2,287 unit tests, 89 browser tests, ESLint, and service-worker hashes. Verbatim output is in validation-proof.md.
+
+- [2026-12-01] **[Visual]**
+  Inspected [quick log 390](T0341-close-the-quick-log-with-an-x-add/merge-after/quick-light-390.png), [quick log 1280](T0341-close-the-quick-log-with-an-x-add/merge-after/quick-dark-1280.png), [editor 390](T0341-close-the-quick-log-with-an-x-add/merge-after/editor-light-390.png), and [editor 1280](T0341-close-the-quick-log-with-an-x-add/merge-after/editor-dark-1280.png).
+
+- [2026-12-01] **[Visual]**
+  Capture command: npx playwright test tests/e2e/t0341-merge-capture.spec.js; server PID 15924. The full browser suite used server PID 31692.
 
