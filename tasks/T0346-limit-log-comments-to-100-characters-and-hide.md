@@ -12,12 +12,15 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1348.4, input: 191514, output: 38691, cache_read: 21989760, cache_write: 0}
+  worker: {turns: 3, duration_s: 1364.8, input: 196236, output: 38986, cache_read: 22536192, cache_write: 0}
 work_duration: 1387.5
 size_status: approved
 size_approved: 23 files, 380 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-01T17:38:47Z"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T17:45:35Z"
 ---
 # T0346: Limit log comments to 100 characters and hide pending invitations while the server's schema is older than 0.23
 
@@ -86,4 +89,7 @@ This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.
 
 - [2026-12-01] **[Size]**
   Size approved by @gpellicciotta for 23 files, 380 lines.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
