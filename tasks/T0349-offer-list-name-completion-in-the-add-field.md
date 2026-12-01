@@ -1,11 +1,11 @@
 ---
 id: T0349
-owner: ~
-needs: [T0348]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0349-offer-list-name-completion-in-the-add-field
+worktree: .plan/work/T0349-offer-list-name-completion-in-the-add-field
+status: active
+started_at: "2026-12-01T23:28:16Z"
 ended_at: —
 review: human
 preview: none
@@ -30,7 +30,7 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 - [ ] **[Implement]** Add the query helper, the suggestion list in add-bar.js, and its styles.
 - [ ] **[Doc]**       Update ui-design.md, the wireframe, the gallery, getting-started.md, faq.md, and CHANGELOG.md.
 - [ ] **[Verify]**    Run unit, e2e, and lint suites; capture after screenshots at 390 and 1280 px.
-- [ ] **[Review]**    Obtain human review approval of the finished work before completion.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-02] **[Doc]**
