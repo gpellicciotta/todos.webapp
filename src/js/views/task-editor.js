@@ -57,11 +57,11 @@ const STRINGS = Object.freeze({
   toGo: (words) => `${words} to go.`, leftBefore: (words) => `${words} left before the limit.`, noReading: 'No reading yet.',
   reached: 'Target reached.', within: 'Stayed within the limit.', endedBelow: 'The window ended below the target.',
   endedAbove: 'The window ended above the limit.', cancelled: 'This task is cancelled.', carried: ' (carried)', max: 'max ',
-  log: 'Log', logForm: 'Log an entry', logLabel: 'Label (optional)', logCheck: 'Check', logTime: 'Time spent', logAmount: 'Amount', logReading: 'Reading',
-  addTime: '+ Time spent', addAmount: '+ Amount', addCheck: '+ Check', entries: 'Entries', entriesEmpty: 'No entries yet.',
+  log: 'Log', logForm: 'Log an entry', logLabel: 'Comment', logCheck: 'Check', logTime: 'Time spent', logAmount: 'Amount', logReading: 'Reading',
+  entries: 'Entries', entriesEmpty: 'No entries yet.',
   entriesTotal: (words) => `Total: ${words}`, undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
   logAmountInvalid: 'Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.',
-  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.', logLabelLong: 'A label holds at most 100 characters.',
+  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.', logLabelLong: 'A comment holds at most 100 characters.',
   longTime: (hours, minutes) => `Log ${hours} h ${minutes} min? That is more than 12 hours.`, change: 'Change', logAnyway: 'Log anyway',
   you: 'You', collaborator: 'Collaborator', 
   goal: 'Goal', check: 'Check', atLeast: 'At least', atMost: 'At most', measure: 'Measure', target: 'Target', unit: 'Unit',
@@ -478,7 +478,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const actions = el(doc, 'div', 'task-editor__actions');
   actions.append(checkOff, stepper, markStarted, reopen, previousPeriod);
 
-  // The Log form: the goal's own field, Label, and Log, with the other fields behind "+" buttons.
+  // The Log form shows every measure, with the goal's measure first.
   const logForm = el(doc, 'form', 'task-editor__log');
   logForm.dataset.part = 'log-form';
   logForm.noValidate = true;
@@ -486,12 +486,13 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const logAmount = createEditorField(doc, { label: STRINGS.logAmount, name: 'log-amount', type: 'text' });
   logAmount.control.inputMode = 'decimal';
   logAmount.control.autocomplete = 'off';
-  const logHours = createEditorField(doc, { label: STRINGS.hours, name: 'log-hours', type: 'number' });
-  const logMinutes = createEditorField(doc, { label: STRINGS.minutes, name: 'log-minutes', type: 'number' });
+  const logHours = createEditorField(doc, { label: STRINGS.hours, name: 'log-hours', type: 'number', hideLabel: true });
+  const logMinutes = createEditorField(doc, { label: STRINGS.minutes, name: 'log-minutes', type: 'number', hideLabel: true });
   for (const field of [logHours, logMinutes]) {
     Object.assign(field.control, { min: '0', step: '1' });
     field.control.inputMode = 'numeric';
   }
+  logMinutes.control.max = '59';
   const logLabel = createEditorField(doc, { label: STRINGS.logLabel, name: 'log-label' });
   logLabel.control.autocomplete = 'off';
   const logChecked = doc.createElement('input');
@@ -504,18 +505,29 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const logAmountPart = part('log-amount');
   logAmountPart.append(logAmount.element);
   const logTimePart = part('log-time');
-  logTimePart.classList.add('editor-panel__row');
-  logTimePart.append(logHours.element, logMinutes.element);
+  /** Build a labeled duration group from two independently named fields. */
+  function durationGroup(label, hourField, minuteField, id) {
+    const group = el(doc, 'div', 'field duration-field');
+    group.setAttribute('role', 'group');
+    const heading = el(doc, 'span', 'field__label', label);
+    heading.id = id;
+    group.setAttribute('aria-labelledby', id);
+    const fields = el(doc, 'span', 'duration-field__parts');
+    for (const [field, unit] of [[hourField, 'h'], [minuteField, 'min']]) {
+      field.control.classList.add('duration-field__part');
+      const suffix = el(doc, 'span', 'duration-field__unit', unit);
+      suffix.setAttribute('aria-hidden', 'true');
+      fields.append(field.element, suffix);
+    }
+    group.append(heading, fields);
+    return group;
+  }
+  logTimePart.append(durationGroup(STRINGS.logTime, logHours, logMinutes, `log-duration-${n}`));
   const logParts = { time: logTimePart, amount: logAmountPart, check: logCheckPart };
   const logFields = el(doc, 'div', 'task-editor__log-fields');
   const logError = part('log-error', 'p');
   logError.classList.add('field__error');
   logError.setAttribute('role', 'status');
-  const addButtons = {
-    time: actionButton('add-time', STRINGS.addTime), amount: actionButton('add-amount', STRINGS.addAmount), check: actionButton('add-check', STRINGS.addCheck),
-  };
-  const addRow = el(doc, 'div', 'task-editor__log-add');
-  addRow.append(...Object.values(addButtons));
   const logConfirm = part('log-confirm');
   logConfirm.classList.add('task-editor__log-confirm');
   logConfirm.setAttribute('role', 'alert');
@@ -527,7 +539,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const logSubmit = el(doc, 'button', 'button button--primary', STRINGS.log);
   logSubmit.type = 'submit';
   logSubmit.dataset.action = 'log';
-  logForm.append(logFields, logLabel.element, logError, addRow, logConfirm, logSubmit);
+  logForm.append(logFields, logLabel.element, logError, logConfirm, logSubmit);
 
   // The entries of the current period, newest first, under their own rule.
   const entriesBlock = part('entries-block');
@@ -554,7 +566,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let graceDone = false;
   let liveEntries = [];
   let posting = Promise.resolve();
-  const revealed = { time: false, amount: false, check: false };
   let logOwn = null;
 
   /**
@@ -615,17 +626,18 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   const numberMessages = (message) => ({ rangeOverflow: message, rangeUnderflow: message, stepMismatch: message, badInput: message });
 
-  // Goal: a segmented control of Check, At least, and At most, then measure, target, and unit for the last two.
-  const goalMode = segmented(doc, STRINGS.goal, `goal-mode-${n}`, [['check', STRINGS.check], ['at-least', STRINGS.atLeast], ['at-most', STRINGS.atMost]]);
-  goalMode.querySelector('legend').classList.add('visually-hidden');
+  // Goal: a drop-down of Check, At least, and At most, then measure, target, and unit for the last two.
+  const goalMode = createEditorField(doc, { label: STRINGS.goal, name: 'goal-mode', tag: 'select', choices: [['check', STRINGS.check], ['at-least', STRINGS.atLeast], ['at-most', STRINGS.atMost]].map(([value, label]) => ({ value, label })) });
+  goalMode.element.querySelector('.field__label').classList.add('editor-panel__section-title');
+  goalSection.querySelector('h3').remove();
   const measure = createEditorField(doc, {
     label: STRINGS.measure, name: 'goal-measure', tag: 'select', choices: STRINGS.measures.map(([value, label]) => ({ value, label })),
   });
   const target = createEditorField(doc, { label: STRINGS.target, name: 'goal-target', type: 'text', messages: numberMessages(STRINGS.targetWhole) });
   target.control.inputMode = 'decimal';
   target.control.autocomplete = 'off';
-  const hours = createEditorField(doc, { label: STRINGS.hours, name: 'goal-hours', type: 'number', messages: numberMessages(STRINGS.targetTime) });
-  const minutes = createEditorField(doc, { label: STRINGS.minutes, name: 'goal-minutes', type: 'number', messages: numberMessages(STRINGS.targetTime) });
+  const hours = createEditorField(doc, { label: STRINGS.hours, name: 'goal-hours', type: 'number', hideLabel: true, messages: numberMessages(STRINGS.targetTime) });
+  const minutes = createEditorField(doc, { label: STRINGS.minutes, name: 'goal-minutes', type: 'number', hideLabel: true, messages: numberMessages(STRINGS.targetTime) });
   for (const field of [hours, minutes]) {
     Object.assign(field.control, { min: '0', step: '1' });
     field.control.inputMode = 'numeric';
@@ -638,8 +650,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const targetPart = part('target');
   targetPart.append(target.element);
   const timePart = part('goal-time');
-  timePart.classList.add('editor-panel__row');
-  timePart.append(hours.element, minutes.element);
+  timePart.append(durationGroup(STRINGS.target, hours, minutes, `goal-duration-${n}`));
   const unitPart = part('unit');
   unitPart.append(unit.element);
   const goalLine = part('goal-line', 'p');
@@ -647,7 +658,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const goalError = part('goal-error', 'p');
   goalError.classList.add('field__error');
   goalError.setAttribute('role', 'status');
-  goalSection.append(goalMode, measurePart, targetPart, timePart, unitPart, goalLine, goalError);
+  goalSection.append(goalMode.element, measurePart, targetPart, timePart, unitPart, goalLine, goalError);
 
   /**
    * Tell whether the task has a window end, which an At most goal needs: a due time or a recurrence.
@@ -672,7 +683,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const rules = task['lifecycle-rules'];
     const mode = modeOf(rules);
     const kind = rules['goal-measure'] ?? 'checks';
-    goalMode.querySelector(`input[value="${mode}"]`).checked = true;
+    goalMode.control.value = mode;
     const detailed = mode !== 'check';
     measurePart.hidden = !detailed;
     targetPart.hidden = !detailed || kind === 'time';
@@ -685,7 +696,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     goalLine.textContent = STRINGS.succeeds(STRINGS.subject(isRecurring(rules) ? rules['recurrence-unit'] : ''), words, mode === 'at-most');
   }
 
-  goalMode.addEventListener('change', (event) => {
+  goalMode.control.addEventListener('change', (event) => {
     if (!task) {
       return;
     }
@@ -774,9 +785,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   // Recurrence: Never, Day, Week, Month, or Year; a recurring task then shows its interval, end, and timezone.
-  const recurrenceUnit = segmented(doc, STRINGS.recurrence, `recurrence-unit-${n}`,
-    [['', STRINGS.never], ['day', STRINGS.day], ['week', STRINGS.week], ['month', STRINGS.month], ['year', STRINGS.year]]);
-  recurrenceUnit.querySelector('legend').classList.add('visually-hidden');
+  const recurrenceUnit = createEditorField(doc, { label: STRINGS.recurrence, name: 'recurrence-unit', tag: 'select', choices:
+    [['', STRINGS.never], ['day', STRINGS.day], ['week', STRINGS.week], ['month', STRINGS.month], ['year', STRINGS.year]].map(([value, label]) => ({ value, label })) });
+  recurrenceUnit.element.querySelector('.field__label').classList.add('editor-panel__section-title');
+  recurrenceSection.querySelector('h3').remove();
   const interval = createEditorField(doc, {
     label: STRINGS.interval, name: 'recurrence-interval', type: 'number', hint: STRINGS.intervalHint, messages: numberMessages(STRINGS.intervalRange),
   });
@@ -797,7 +809,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   zone.control.setAttribute('list', zones.id);
   const recurrence = el(doc, 'div', 'task-editor__recurrence');
   recurrence.append(interval.element, endDate.element, endCount.element, zone.element, zones);
-  recurrenceSection.append(recurrenceUnit, recurrence);
+  recurrenceSection.append(recurrenceUnit.element, recurrence);
 
   /** Save the recurrence unit: Never stops the recurrence, and a first unit also sets interval 1 and the browser's timezone. */
   function saveRecurrenceUnit(event) {
@@ -809,12 +821,12 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     goalError.textContent = '';
     if (!value && rules['goal-direction'] === 'at-most' && !rules['due-time']) {
       goalError.textContent = STRINGS.atMostNeedsWindow;
-      recurrenceUnit.querySelector(`input[value="${rules['recurrence-unit'] ?? ''}"]`).checked = true;
+      recurrenceUnit.control.value = rules['recurrence-unit'] ?? '';
       return;
     }
     save(value && !isRecurring(rules) ? { 'recurrence-unit': value, 'recurrence-interval': 1, timezone: browserTimezone() } : { 'recurrence-unit': value }, null, 'updateRules');
   }
-  recurrenceUnit.addEventListener('change', saveRecurrenceUnit);
+  recurrenceUnit.control.addEventListener('change', saveRecurrenceUnit);
 
   /**
    * Save a whole-number rule field, or show its field error.
@@ -969,7 +981,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   overdue.addEventListener('change', (event) => save({ 'overdue-handling': event.target.value }, null, 'updateRules'));
 
   const chips = el(doc, 'ul', 'chip-list');
-  const combo = createEditorField(doc, { label: STRINGS.addToList, name: 'add-to-list', hideLabel: true });
+  const combo = createEditorField(doc, { label: STRINGS.addToList, name: 'add-to-list' });
   const input = combo.control;
   input.placeholder = STRINGS.addToList;
   input.autocomplete = 'off';
@@ -984,7 +996,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   input.setAttribute('aria-controls', listbox.id);
   const comboBox = el(doc, 'div', 'combo-box');
   comboBox.append(combo.element, listbox);
-  listsSection.append(chips, comboBox);
+  combo.element.append(chips);
+  listsSection.append(comboBox);
   let options = [];
   let active = -1;
 
@@ -1259,7 +1272,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Show the Log form for the goal of the shown occurrence: its own field first, the others behind "+" buttons.
+   * Show the Log form for the goal of the shown occurrence, with its own field first.
    * @param {ReturnType<typeof progressOf>} p the progress of the shown occurrence
    * @param {{checks: boolean, closed: boolean}} gate whether checks are disabled and whether the occurrence is closed
    */
@@ -1267,19 +1280,13 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const own = p.measure === 'checks' ? 'check' : p.measure === 'time' ? 'time' : 'amount';
     if (own !== logOwn) {
       logOwn = own;
-      logFields.replaceChildren(...[own, ...['time', 'amount', 'check'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
+      logFields.replaceChildren(...[own, ...['amount', 'time', 'check'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
       logChecked.checked = own === 'check';
-      Object.assign(revealed, { time: false, amount: false, check: false });
     }
     const unitName = p.unit ? ` (${p.unit})` : '';
     logAmount.element.querySelector('.field__label').textContent = `${p.measure === 'reading' ? STRINGS.logReading : STRINGS.logAmount}${own === 'amount' ? unitName : ''}`;
-    for (const kind of ['time', 'amount', 'check']) {
-      logParts[kind].hidden = kind !== own && !revealed[kind];
-      addButtons[kind].hidden = kind === own || revealed[kind];
-    }
     // A cancelled task still logs time and amounts; a closed occurrence takes no entry.
     logChecked.disabled = gate.checks;
-    addButtons.check.disabled = gate.checks;
     logSubmit.disabled = gate.closed;
     for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
       control.disabled = gate.closed;
@@ -1497,20 +1504,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       logEntry(entry);
     }
   });
-  for (const kind of ['time', 'amount', 'check']) {
-    addButtons[kind].addEventListener('click', () => {
-      revealed[kind] = true;
-      logParts[kind].hidden = false;
-      addButtons[kind].hidden = true;
-      if (kind === 'check') {
-        logChecked.checked = true;
-        logChecked.focus();
-      }
-      else {
-        (kind === 'time' ? logHours : logAmount).control.focus();
-      }
-    });
-  }
 
   /**
    * Tell whether a field keeps its value on a fill: while focused or showing an error.
@@ -1549,7 +1542,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
     showGoal();
     const recurring = isRecurring(rules);
-    recurrenceUnit.querySelector(`input[value="${rules['recurrence-unit'] ?? ''}"]`).checked = true;
+    recurrenceUnit.control.value = rules['recurrence-unit'] ?? '';
     for (const [field, name] of [[interval, 'recurrence-interval'], [endDate, 'recurrence-end-date'], [endCount, 'recurrence-end-count'], [zone, 'timezone']]) {
       if (!busy(field.control)) {
         put(field.control, String(rules[name] ?? ''));

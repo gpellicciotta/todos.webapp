@@ -67,7 +67,7 @@ test('shows status in the heading and pins the tab band', async ({ page }) => {
   await expect(panel.locator('[data-tab="status"] .task-editor__status')).toHaveCount(0);
   await expect(panel.getByRole('tablist', { name: 'Task sections' })).toHaveCSS('position', 'sticky');
   await showTab(panel, 'Notes');
-  await panel.getByRole('textbox', { name: 'Add note' }).fill('A note');
+  await panel.getByRole('textbox', { name: 'Add or search notes' }).fill('A note');
   await panel.getByRole('button', { name: 'Add note' }).click();
   await expect(panel.locator('.note time')).toHaveText('Today');
   await expect(panel.locator('.note time')).toHaveAttribute('title', /\d{4}.*\d{2}:\d{2}/);
@@ -90,7 +90,8 @@ async function showTab(panel, name) {
  * @param {string} name the option label
  */
 async function pick(panel, name) {
-  await panel.locator('label.segmented__option', { hasText: new RegExp(`^\\s*${name}\\s*$`) }).click();
+  const section = ['Check', 'At least', 'At most'].includes(name) ? 'goal' : 'recurrence';
+  await panel.locator(`[data-section="${section}"] select`).first().selectOption({ label: name });
 }
 /**
  * Set the goal to at least a number of checks on Configuration, which also shows the Target field.
@@ -101,7 +102,7 @@ async function pick(panel, name) {
 async function setTarget(panel, count) {
   await showTab(panel, 'Configuration');
   await pick(panel, 'At least');
-  const target = panel.getByLabel('Target', { exact: true });
+  const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill(count);
   await target.press('Tab');
   return target;
@@ -160,7 +161,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await page.keyboard.press('ArrowRight');
     await expect(tab('Notes')).toBeFocused();
     await expect(tab('Notes')).toHaveAttribute('aria-selected', 'true');
-    const field = panel.getByRole('textbox', { name: 'Add note' });
+    const field = panel.getByRole('textbox', { name: 'Add or search notes' });
     await expect(field).toHaveAttribute('placeholder', 'Add or search notes');
     for (const text of ['Two coats.', 'Matte white.']) {
       await field.fill(text);
@@ -178,8 +179,8 @@ for (const viewport of [COMPACT, WIDE]) {
     await expect(tab('Configuration')).toBeFocused();
     await expect(panel.locator('.task-editor__heading-status')).toBeVisible();
     const tops = await Promise.all([
-      panel.getByLabel('Description'), panel.getByRole('combobox', { name: 'Add to list' }), panel.getByRole('group', { name: 'Goal', exact: true }),
-      panel.getByRole('group', { name: 'Recurrence', exact: true }), panel.getByLabel('Due date', { exact: true }), panel.getByRole('button', { name: 'Cancel task' }),
+      panel.getByLabel('Description'), panel.getByRole('combobox', { name: 'Add to list' }), panel.getByLabel('Goal', { exact: true }),
+      panel.getByLabel('Recurrence', { exact: true }), panel.getByLabel('Due date', { exact: true }), panel.getByRole('button', { name: 'Cancel task' }),
       panel.getByRole('button', { name: 'Delete task' }),
     ].map(async (control) => (await control.boundingBox()).y));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
@@ -190,7 +191,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await expect(row).toHaveCount(1);
     await expect(row).toHaveAttribute('data-status', 'in-progress');
     await pick(panel, 'At least');
-    const target = panel.getByLabel('Target', { exact: true });
+    const target = panel.getByRole('textbox', { name: 'Target', exact: true });
     await target.fill('3');
     await target.press('Tab');
     await expect(row.locator('.task-row__count')).toHaveText('0/3');
@@ -263,7 +264,7 @@ function measureColumns(panel, selectors) {
     // A label is a field's own label, or the heading or legend that names a segmented control or the list chips.
     const pairs = [...tab.querySelectorAll('.field')].filter(shown)
       .map((field) => [field.querySelector(':scope > .field__label:not(.field__label--hidden)'), field.querySelector(':scope > .field__control')])
-      .concat([['goal', '.segmented__options'], ['recurrence', '.segmented__options'], ['lists', '.chip-list'], ['window', '[data-part="overdue"] .segmented__options']]
+      .concat([['window', '[data-part="overdue"] .segmented__options']]
         .map(([name, control]) => {
           const section = tab.querySelector(`[data-section="${name}"]`);
           const label = section?.querySelector(name === 'window' ? '[data-part="overdue"] legend' : ':scope > .editor-panel__section-title');
@@ -317,38 +318,41 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
 
     await showTab(panel, 'Configuration');
     await pick(panel, 'At least');
-    await panel.getByLabel('Target', { exact: true }).fill('4');
-    await panel.getByLabel('Target', { exact: true }).press('Tab');
+    await panel.getByRole('textbox', { name: 'Target', exact: true }).fill('4');
+    await panel.getByRole('textbox', { name: 'Target', exact: true }).press('Tab');
     await panel.getByRole('combobox', { name: 'Add to list' }).fill('Home');
     await panel.getByRole('combobox', { name: 'Add to list' }).press('Enter');
     await expect(panel.locator('.chip-list .chip')).toHaveCount(1);
     await panel.getByLabel('Due date', { exact: true }).fill('2031-05-04');
     await panel.getByLabel('Due time', { exact: true }).focus();
-    await panel.getByLabel('Target', { exact: true }).focus();
+    await panel.getByRole('textbox', { name: 'Target', exact: true }).focus();
     await expect(panel.getByRole('group', { name: 'When overdue' })).toBeVisible();
-    await expectColumns(panel, ['Description', 'Lists', 'Goal', 'Measure', 'Target', 'Recurrence', 'Starts', 'Due date', 'Due time', 'When overdue'],
-      ['.chip-list > :last-child', '.combo-box .field__control', '[data-section="window"] .button', '[data-action="cancel-task"] ~ button']);
+    await expectColumns(panel, ['Description', 'Add to list', 'Goal', 'Measure', 'Target', 'Recurrence', 'Starts', 'Due date', 'Due time', 'When overdue'],
+      ['.combo-box .field__control', '[data-section="window"] .button', '[data-action="cancel-task"] ~ button']);
 
     await pick(panel, 'Month');
     await expect(panel.getByLabel('Timezone')).toBeVisible();
-    await expectColumns(panel, ['Description', 'Lists', 'Goal', 'Measure', 'Target', 'Recurrence', 'Every', 'Ends on', 'Ends after', 'Timezone', 'Starts'],
+    await expectColumns(panel, ['Description', 'Add to list', 'Goal', 'Measure', 'Target', 'Recurrence', 'Every', 'Ends on', 'Ends after', 'Timezone', 'Starts'],
       ['[data-action="cancel-task"] ~ button']);
 
     await showTab(panel, 'Status');
-    await expectColumns(panel, ['Label (optional)'],
-      ['[data-step="up"]', '[data-part="log-check"] input', '[data-action="add-amount"]', '[data-action="log"]']);
-    await panel.getByRole('button', { name: '+ Time spent' }).click();
-    await panel.getByRole('button', { name: '+ Amount' }).click();
-    await expectColumns(panel, ['Hours', 'Minutes', 'Amount', 'Label (optional)'], ['[data-action="log"]']);
-    await panel.getByLabel('Label (optional)').fill('A walk');
+    await expect(panel.getByRole('group', { name: 'Time spent' })).toBeVisible();
+    await expect(panel.getByLabel('Amount', { exact: true })).toBeVisible();
+    await expect(panel.getByLabel('Check', { exact: true })).toBeVisible();
+    const duration = panel.getByRole('group', { name: 'Time spent' });
+    await duration.getByLabel('Hours', { exact: true }).fill('1');
+    await duration.getByLabel('Minutes', { exact: true }).fill('30');
+    expect(await duration.locator('.duration-field__unit').last().evaluate((node) => Math.round(node.getBoundingClientRect().right)))
+      .toBe(await panel.getByLabel('Amount', { exact: true }).evaluate((node) => Math.round(node.getBoundingClientRect().right)));
+    await panel.getByLabel('Comment').fill('A walk');
     await panel.getByRole('button', { name: 'Log', exact: true }).click();
     await expect(panel.locator('.task-editor__entries > li')).toHaveCount(1);
-    await expect(panel.getByLabel('Label (optional)')).toHaveValue('');
+    await expect(panel.getByLabel('Comment')).toHaveValue('');
     const entry = await measureColumns(panel, ['.task-editor__entries [data-action="undo"]']);
     expect(entry.ends).toEqual({ '.task-editor__entries [data-action="undo"]': entry.right });
 
     await showTab(panel, 'Notes');
-    await expectColumns(panel, ['Add note'], ['.note-thread__actions > .button']);
+    await expectColumns(panel, [], ['.note-thread__actions > .button']);
 
     await showTab(panel, 'History');
     await expectColumns(panel, [], ['.task-history > .button']);
@@ -518,7 +522,7 @@ test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle 
   await showTab(panel, 'Status');
   await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
   await showTab(panel, 'Configuration');
-  await expect(panel.getByLabel('Target')).toHaveValue('3');
+  await expect(panel.getByRole('textbox', { name: 'Target', exact: true })).toHaveValue('3');
   await expect(panel.getByLabel('Due date', { exact: true })).toHaveValue('2030-05-06');
   expect(problems).toEqual([]);
 });
@@ -567,16 +571,23 @@ test('the stepper steps a target-3 task up to 2 and back to 0 with undos, and Ma
 test('logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22)', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
-  await seed(page);
+  const taskId = await seed(page);
   const panel = await openEditor(page);
   await showTab(panel, 'Configuration');
   const dueDate = panel.getByLabel('Due date', { exact: true });
   await dueDate.fill('2030-05-06');
   await panel.getByLabel('Due time', { exact: true }).fill('18:00');
   await panel.getByLabel('Due time', { exact: true }).blur();
+  await expect.poll(() => page.evaluate(async (id) => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore();
+    const task = await store.getTask(id);
+    store.close();
+    return task['lifecycle-rules']['due-time'];
+  }, taskId)).not.toBeNull();
   await pick(panel, 'At most');
   await panel.getByLabel('Measure').selectOption('amount');
-  const target = panel.getByLabel('Target', { exact: true });
+  const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600');
   await target.press('Tab');
   const unit = panel.getByLabel('Unit', { exact: true });
@@ -588,7 +599,7 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   const box = panel.locator('[data-part="progress-box"]');
   const log = async (amount, label) => {
     await panel.getByLabel(/^Amount/).fill(amount);
-    await panel.getByLabel('Label (optional)').fill(label);
+    await panel.getByLabel('Comment').fill(label);
     await panel.getByRole('button', { name: 'Log', exact: true }).click();
   };
   await log('1500', 'Lunch');
@@ -674,7 +685,7 @@ test('a new note appears at the top, editing marks it edited, and deleting asks 
   await seed(page);
   const panel = await openEditor(page);
   await showTab(panel, 'Notes');
-  const field = panel.getByRole('textbox', { name: 'Add note' });
+  const field = panel.getByRole('textbox', { name: 'Add or search notes' });
   await field.fill('Two coats should be enough.');
   await panel.getByRole('button', { name: 'Add note' }).click();
   await expect(field).toHaveValue('');
@@ -746,7 +757,7 @@ test('a weekly at-most kcal goal with a start time saves as lifecycle rules and 
   await pick(panel, 'Week');
   await pick(panel, 'At most');
   await panel.getByLabel('Measure').selectOption('amount');
-  const target = panel.getByLabel('Target', { exact: true });
+  const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600.5');
   await target.press('Tab');
   const unit = panel.getByLabel('Unit', { exact: true });
@@ -772,11 +783,11 @@ test('a weekly at-most kcal goal with a start time saves as lifecycle rules and 
   await page.reload();
   const reopened = page.locator('[data-editor-slot] .editor-panel');
   await showTab(reopened, 'Configuration');
-  await expect(reopened.getByLabel('At most', { exact: true })).toBeChecked();
+  await expect(reopened.getByLabel('Goal', { exact: true })).toHaveValue('at-most');
   await expect(reopened.getByLabel('Measure')).toHaveValue('amount');
-  await expect(reopened.getByLabel('Target', { exact: true })).toHaveValue('1600.5');
+  await expect(reopened.getByRole('textbox', { name: 'Target', exact: true })).toHaveValue('1600.5');
   await expect(reopened.getByLabel('Unit', { exact: true })).toHaveValue('kcal');
-  await expect(reopened.getByLabel('Week', { exact: true })).toBeChecked();
+  await expect(reopened.getByLabel('Recurrence', { exact: true })).toHaveValue('week');
   await expect(reopened.getByLabel('Starts', { exact: true })).toHaveValue('2030-05-06T09:30');
   expect(problems).toEqual([]);
 });
@@ -849,7 +860,7 @@ test.describe('note links in local mode', () => {
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Daily');
     await showTab(panel, 'Notes');
     for (const text of ['Watered the roses.', 'Pruned the hedge.']) {
-      await panel.getByRole('textbox', { name: 'Add note' }).fill(text);
+      await panel.getByRole('textbox', { name: 'Add or search notes' }).fill(text);
       await panel.getByRole('button', { name: 'Add note' }).click();
       await expect(panel.locator('.note', { hasText: text }).locator('.note__occurrence')).toContainText('#1');
     }

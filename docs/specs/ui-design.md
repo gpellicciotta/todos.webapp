@@ -865,8 +865,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   A tooltip gives the full date and time; mid-sentence day names use lowercase.
 - **[Decided]** Labels sit in a left column; fields, choices, and buttons sit in a right-hand column (`TSK-18`).
   - Fields fill that column, and buttons end at the panel's right edge.
-  - The headings of Lists, Goal, and Recurrence label the control beside them.
-  - Fields that share a purpose, such as Hours and Minutes, take one row each.
+  - Goal and Recurrence headings label their drop-downs.
+  - Hours and Minutes share a compact row, labeled Time spent or Target.
   - Narrow panels shrink the label column from 8rem to 6rem at most; longer labels wrap between words.
 
 #### Status Tab
@@ -892,10 +892,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - For 24 hours after a period ends, a button checks off that period (`TSK-16`).
     Its label names the period's last day in the task's timezone, such as "Check off previous period (5 Nov)".
     It hides once that period is completed, and a toast confirms the check, such as "Checked off the period of 5 Nov.".
-- The Log form follows, under a rule: the goal's own field, Label (optional), and Log (`TSK-21`).
-  - "+ Time spent", "+ Amount", and "+ Check" reveal the fields the goal does not show first.
-    One entry may hold any mix of them, as in the [Quick Log](#quick-log).
-  - Time takes hours and minutes; above 12 hours, Log asks in place first, as the quick log does.
+- The Log form shows Amount, Time spent, Check, Comment, and Log (`TSK-21`).
+  - The goal's measure comes first; one entry may hold any mix of measures.
+  - Time uses compact hours and minutes fields; above 12 hours, Log asks in place first.
   - An amount or reading takes at most 3 decimals and shows the goal's unit.
 - The entries follow, under a rule: the live entries of the current period, newest first, with their total.
   - Each entry shows its time, label, author when connected, value, and Undo.
@@ -909,7 +908,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 
 #### Notes Tab
 - An add field, then the note thread, newest first (`NOT-1` to `NOT-6`).
-  The field reads "Add or search notes"; typing also filters the thread to the notes that match.
+  The full-width field is named "Add or search notes"; typing also filters the thread to the notes that match.
   The match ignores case; a search without a match shows "No notes match.".
   The thread shows global notes, then those of the current occurrence, then those of earlier ones.
   Each linked note shows its occurrence and period, such as "#2 · Yesterday – Yesterday".
@@ -917,11 +916,11 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 #### Configuration Tab
 - **[Decided]** The parts come in this order, with a horizontal rule between each:
   1. Description: a multi-line field of at most 500 characters (`TSK-1`).
-  2. Lists: chips with a remove button, plus an Add to list combo box that can also create a list (`TSK-8`).
+  2. Lists: an Add to list combo box followed by removable chips (`TSK-8`).
   3. Goal, then Recurrence, then Time window.
   4. Danger zone, last, on every task.
 - Each part has a bold heading.
-- **[Decided]** Goal is a segmented control of Check, At least, and At most (`TSK-15`).
+- **[Decided]** Goal is a drop-down of Check, At least, and At most (`TSK-15`).
   - Check is a plain check-off, the default: at least 1 check, with no other field.
   - At least and At most add Measure, Target, and Unit.
   - Measure: Checks, Time spent, Amount (sum), or Reading (latest).
@@ -930,7 +929,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Unit: a label of at most 20 characters, such as kcal or kg, for Amount and Reading only.
   - A muted line says what succeeds, such as "Each week succeeds at 3 h 20 min or more."
   - At most needs a due time or a recurrence, or Goal shows "At most needs a due time or a recurrence."
-- **[Decided]** Recurrence, renamed from Repeat, offers Never, Day, Week, Month, or Year (`TSK-16`).
+- **[Decided]** Recurrence is a drop-down of Never, Day, Week, Month, or Year (`TSK-16`).
   A first choice also sets every 1 and the browser's timezone; Never stops the recurrence.
   A recurring task then shows Every (1 to 99), Ends on (a date), Ends after (a count), and Timezone.
   Timezone takes an IANA name, with the browser's zones as suggestions.

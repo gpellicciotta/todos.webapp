@@ -217,7 +217,7 @@ describe('mountTaskEditor', () => {
       expect(field.querySelector(':scope > .field__status')).not.toBeNull();
     }
     const combo = document.querySelector('input[name="add-to-list"]');
-    expect(document.querySelector(`label[for="${combo.id}"]`).classList.contains('field__label--hidden')).toBe(true);
+    expect(document.querySelector(`label[for="${combo.id}"]`).classList.contains('field__label--hidden')).toBe(false);
     const description = document.querySelector('textarea[name="description"]');
     change(description, '');
     expect(description.closest('.field').querySelector('.field__error use').getAttribute('href')).toBe('vendor/design/looks/neutral/icons.svg#icon-alert');
@@ -329,6 +329,11 @@ describe('mountTaskEditor', () => {
      * @param {string} value the radio value
      */
     function choose(group, value) {
+      const select = document.querySelector(`select[name="${group}"]`);
+      if (select) {
+        change(select, value);
+        return;
+      }
       const radio = document.querySelector(`input[name^="${group}"][value="${value}"]`);
       radio.checked = true;
       radio.dispatchEvent(new Event('change', { bubbles: true }));
@@ -338,14 +343,14 @@ describe('mountTaskEditor', () => {
      * @param {string} group the radio name prefix
      * @returns {string|undefined} the value
      */
-    const checked = (group) => document.querySelector(`input[name^="${group}"]:checked`)?.value;
+    const checked = (group) => document.querySelector(`select[name="${group}"]`)?.value ?? document.querySelector(`input[name^="${group}"]:checked`)?.value;
     const goalError = () => part('goal-error');
 
     describe('goal', () => {
       it('offers Check, At least, and At most, opens on Check, and hides measure, target, and unit then', () => {
-        const legend = document.querySelector('[data-section="goal"] .segmented > legend');
+        const legend = document.querySelector('[data-section="goal"] .field__label');
         expect(legend.textContent).toBe('Goal');
-        expect([...document.querySelectorAll('input[name^="goal-mode"]')].map((radio) => radio.value)).toEqual(['check', 'at-least', 'at-most']);
+        expect([...document.querySelectorAll('select[name="goal-mode"] option')].map((option) => option.value)).toEqual(['check', 'at-least', 'at-most']);
         expect(checked('goal-mode')).toBe('check');
         expect(['goal-measure', 'goal-target', 'goal-unit'].map((name) => control(name).closest('[data-part]').hidden)).toEqual([true, true, true]);
         expect(part('goal-line').textContent).toBe('The task succeeds at 1 check or more.');
@@ -561,8 +566,8 @@ describe('mountTaskEditor', () => {
         timezone: 'Europe/Brussels', 'due-time': null, 'overdue-handling': null });
 
       it('offers Never, Day, Week, Month, and Year, and hides the recurrence details until a unit is chosen', async () => {
-        expect(document.querySelector('[data-section="recurrence"] .segmented > legend').textContent).toBe('Recurrence');
-        expect([...document.querySelectorAll('input[name^="recurrence-unit"]')].map((radio) => [radio.value, radio.parentElement.textContent.trim()])).toEqual([
+        expect(document.querySelector('[data-section="recurrence"] .field__label').textContent).toBe('Recurrence');
+        expect([...document.querySelectorAll('select[name="recurrence-unit"] option')].map((option) => [option.value, option.textContent.trim()])).toEqual([
           ['', 'Never'], ['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year'],
         ]);
         expect(checked('recurrence-unit')).toBe('');
@@ -827,6 +832,9 @@ describe('mountTaskEditor', () => {
 
   it('keeps a typed note draft when the editor closes, and shows it again on reopening', async () => {
     const note = document.querySelector('textarea[name="new-note"]');
+    const label = document.querySelector(`label[for="${note.id}"]`);
+    expect(label.textContent).toBe('Add or search notes');
+    expect(label.classList.contains('field__label--hidden')).toBe(true);
     note.value = 'Ask about the primer';
     note.dispatchEvent(new Event('input', { bubbles: true }));
     note.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -966,7 +974,7 @@ describe('mountTaskEditor', () => {
       expect(parts('Configuration')).toEqual(['description', 'rule', 'lists', 'rule', 'goal', 'rule', 'recurrence', 'rule', 'window', 'rule', 'danger']);
       for (const [name, title] of [['lists', 'Lists'], ['goal', 'Goal'], ['recurrence', 'Recurrence'], ['window', 'Time window'], ['danger', 'Danger zone']]) {
         const heading = panelOf('Configuration').querySelector(`[data-section="${name}"] .editor-panel__section-title`);
-        expect([heading.tagName, heading.textContent]).toEqual(['H3', title]);
+        expect([heading.tagName, heading.textContent]).toEqual([['goal', 'recurrence'].includes(name) ? 'LABEL' : 'H3', title]);
       }
       expect(panelOf('Configuration').lastElementChild.dataset.section).toBe('danger');
       expect(panelOf('Configuration').querySelector('[data-part="due"] label').textContent).toBe('Due date');
@@ -1009,9 +1017,7 @@ describe('mountTaskEditor', () => {
         reject = fail;
       }));
       tab('Configuration').click();
-      const radio = document.querySelector('input[name^="goal-mode"][value="at-least"]');
-      radio.checked = true;
-      radio.dispatchEvent(new Event('change', { bubbles: true }));
+      change(document.querySelector('select[name="goal-mode"]'), 'at-least');
       const target = document.querySelector('input[name="goal-target"]');
       change(target, '5');
       await vi.waitFor(() => expect(reject).toBeTypeOf('function'));
@@ -1368,6 +1374,9 @@ describe('mountTaskEditor by role (SHR-4, SHR-5)', () => {
     expect(button.classList.contains('chip__remove')).toBe(true);
     expect(button.classList.contains('icon-button')).toBe(false);
     expect(button.getAttribute('aria-label')).toBe('Remove from Home');
+    const input = document.querySelector('input[name="add-to-list"]');
+    expect(input.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button.closest('.field')).toBe(input.closest('.field'));
   });
 
   it('shows a viewer every field read-only under a banner naming the list owner', async () => {
@@ -1711,18 +1720,22 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   });
 
   describe('Log form', () => {
-    it('shows the goal\'s own field first, then Label, and Log, with the other fields behind buttons', async () => {
+    it('shows every log field with the goal measure first', async () => {
       await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
       const form = q('form[data-part="log-form"]');
       expect(form.querySelector('label[for="' + field('log-amount').id + '"]').textContent).toContain('kcal');
       expect(field('log-label')).not.toBeNull();
-      expect(visible(field('log-hours'))).toBe(false);
-      expect(visible(field('log-checked'))).toBe(false);
-      expect(['add-time', 'add-check'].every((name) => visible(action(name)))).toBe(true);
-      expect(visible(action('add-amount'))).toBe(false);
-      await click(action('add-time'));
       expect(visible(field('log-hours'))).toBe(true);
-      expect(visible(action('add-time'))).toBe(false);
+      expect(visible(field('log-checked'))).toBe(true);
+      expect(form.querySelector('[data-action="add-time"]')).toBeNull();
+      expect(form.querySelector('[data-part="log-amount"]').previousElementSibling).toBeNull();
+      expect(form.querySelector('label[for="' + field('log-label').id + '"]').textContent).toBe('Comment');
+    });
+
+    it('puts a check goal first, followed by amount and time', async () => {
+      await open(goalTask({}));
+      expect([...q('.task-editor__log-fields').children].map((element) => element.dataset.part))
+        .toEqual(['log-check', 'log-amount', 'log-time']);
     });
 
     it('logs an amount with its label, then clears the form', async () => {
@@ -1740,12 +1753,13 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       type('log-minutes', '45');
       await click(action('log'));
       expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 2700 });
-      await click(action('add-check'));
       type('log-hours', '1');
-      type('log-minutes', '0');
+      type('log-minutes', '30');
+      type('log-amount', '2');
+      type('log-label', 'Walk');
       field('log-checked').checked = true;
       await click(action('log'));
-      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, 'time-spent-seconds': 3600 });
+      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, amount: 2, 'time-spent-seconds': 5400, label: 'Walk' });
     });
 
     it('rejects an amount of more than 3 decimals, a long label, and an empty entry, without logging', async () => {
@@ -1762,7 +1776,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       type('log-amount', '2');
       type('log-label', 'x'.repeat(101));
       await click(action('log'));
-      expect(errorText(field('log-label'))).toBe('A label holds at most 100 characters.');
+      expect(errorText(field('log-label'))).toBe('A comment holds at most 100 characters.');
       expect(store.logEntry).not.toHaveBeenCalled();
     });
 

@@ -695,25 +695,56 @@ const sectionTitle = (text) => `<h3 class="editor-panel__section-title">${text}<
 const details = (text) => `<p class="editor-panel__details">${text}</p>`;
 const RULE = '<hr class="task-editor__rule">';
 
+function duration(label, hours = '', minutes = '') {
+  const id = nextId();
+  const part = (name, value, unit, max) => `<input class="field__control duration-field__part" type="number" min="0"${max ? ` max="${max}"` : ''} inputmode="numeric" value="${value}" aria-label="${name}"><span class="duration-field__unit" aria-hidden="true">${unit}</span>`;
+  return `<div class="field duration-field" role="group" aria-labelledby="${id}"><span class="field__label" id="${id}">${esc(label)}</span>`
+    + `<span class="duration-field__parts">${part('Hours', hours, 'h')}${part('Minutes', minutes, 'min', 59)}</span></div>`;
+}
+
+const checkBox = (text) => `<label class="checkbox"><input class="checkbox__control" type="checkbox">${esc(text)}</label>`;
+
+/** every field of an entry always shows, the goal's own first; no "+ Time spent", "+ Amount", or "+ Check". */
+function logForm(fields) {
+  return `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry"><div class="task-editor__log-fields">${fields.join('')}`
+    + `${field('Comment')}</div>${button('Log', 'button--primary')}</form>`;
+}
+
+function entryList(rows, total) {
+  return '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="task-editor__entries">'
+    + rows.map(([back, clock, value, label]) => `<li><span class="task-editor__entry-time">${when(back, clock)}</span><span class="task-editor__entry-text">${label ? `<span class="task-editor__entry-label">${label}</span>` : ''}<span class="task-editor__entry-value">${value}</span></span>${button('Undo', 'button--secondary', `aria-label="Undo ${value}"`)}</li>`).join('')
+    + `</ul><p class="task-editor__part editor-panel__details">Total: ${total}</p></div>`;
+}
+
 function statusTab(o) {
-  const upcoming = o.state === 'upcoming';
-  if (upcoming) {
-    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(details(`Starts ${when(-1, '06:00', true)}. It takes no logs yet.`)) + '</fieldset>');
+  if (o.state === 'upcoming') {
+    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(`<p class="editor-panel__details">Starts ${when(-1, '06:00', true)}. It takes no logs yet.</p>`) + '</fieldset>');
+  }
+  if (o.state === 'time') {
+    const progress = '<div class="progress-box"><p class="progress-box__value">2 h 50 min / 3 h 20 min</p><div class="progress-box__meter">'
+      + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="200" aria-valuenow="170" data-color="yellow" style="--meter-share: 85%;"><div class="progress-meter__fill"></div></div></div>'
+      + '<p class="progress-box__next">30 min to go this week.</p></div>';
+    const log = logForm([duration('Time spent'), field('Amount'), checkBox('Check')]);
+    const entries = entryList([[0, '07:15', '1 h 10 min', 'Run'], [1, '19:10', '1 h 40 min', 'Swim']], '2 h 50 min');
+    return taskEditor(o, 'Status', 'Sport', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">This week, 16 – 22 Nov 2026</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
   }
   const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
     + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="1720" data-color="orange" style="--meter-share: 100%;"><div class="progress-meter__fill"></div></div></div>'
     + '<p class="progress-box__next">120 kcal over the limit.<br>The window fails if the progress stays above the limit at its end.</p></div>';
-  const log = `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry"><div class="task-editor__log-fields"><div class="task-editor__part">${field('Amount (kcal)')}</div>${field('Label (optional)')}`
-    + `<div class="task-editor__log-add">${button('+ Time spent', 'button--secondary')}${button('+ Check', 'button--secondary')}</div>${button('Log', 'button--primary')}</div></form>`;
-  const entries = '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="task-editor__entries">'
-    + [['12:30', '640 kcal'], ['08:00', '1,080 kcal']].map(([time, value]) => `<li><span class="task-editor__entry-time">${when(0, time)}</span><span class="task-editor__entry-text"><span class="task-editor__entry-value">${value}</span></span>${button('Undo', 'button--secondary', `aria-label="Undo ${value}"`)}</li>`).join('')
-    + '</ul><p class="task-editor__part editor-panel__details">Total: 1,720 kcal</p></div>';
+  const log = logForm([field('Amount (kcal)'), duration('Time spent'), checkBox('Check')]);
+  const entries = entryList([[0, '12:30', '640 kcal'], [0, '08:00', '1,080 kcal']], '1,720 kcal');
   return taskEditor(o, 'Status', 'Calories', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">${when(0, '00:00')}</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+}
+
+/** a text area named by a hidden label only, so it spans the whole editor. */
+function hiddenLabelArea(label) {
+  const id = nextId();
+  return `<div class="field"><label class="field__label field__label--hidden" for="${id}">${esc(label)}</label><textarea class="field__control" id="${id}" placeholder="${esc(label)}"></textarea></div>`;
 }
 
 function notesTab(o) {
   const notes = o.state === 'empty' ? [] : [['You', when(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', when(2, '18:05'), 'Two tins are enough for both coats.']];
-  const thread = `<div class="note-thread"><div class="note-thread__add">${field('Add note', '', { control: 'textarea', placeholder: 'Add or search notes' })}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
+  const thread = `<div class="note-thread"><div class="note-thread__add">${hiddenLabelArea('Add or search notes')}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
     + (notes.length
       ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta"><span class="note__author">${author}</span> · ${time}</p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
       : '<p class="note-thread__empty">No notes yet.</p>')
@@ -721,16 +752,31 @@ function notesTab(o) {
   return taskEditor(o, 'Notes', 'Buy paint for the hallway', `<fieldset class="task-editor__fields">${section(thread, 'notes')}</fieldset>`);
 }
 
+/** the task's lists follow the Add to list field, as small chips in the control column. */
+function listField(names) {
+  const id = nextId();
+  const chip = (name) => `<li><span class="chip chip--removable">${esc(name)}<button class="chip__remove" type="button" aria-label="Remove from ${esc(name)}">${icon('close')}</button></span></li>`;
+  return `<div class="field"><label class="field__label" for="${id}">Add to list</label><input class="field__control" id="${id}" type="text" placeholder="Add to list" role="combobox" aria-expanded="false">`
+    + `<ul class="chip-list" aria-label="Lists of this task">${names.map(chip).join('')}</ul></div>`;
+}
+
+/** a drop-down whose label is the bold heading of its section, beside it. */
+function headingSelect(label, options, value) {
+  const id = nextId();
+  return `<div class="field"><label class="field__label editor-panel__section-title" for="${id}">${esc(label)}</label>`
+    + `<select class="field__control" id="${id}">${options.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select></div>`;
+}
+
 function configurationTab(o) {
-  const lists = `${sectionTitle('Lists')}<ul class="chip-list"></ul><div class="combo-box">${field('Add to list', '', { placeholder: 'Add to list' })}</div>`;
-  const goal = `${sectionTitle('Goal')}${segmented('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Checks', 'Time spent', 'Amount', 'Reading'] })}</div>`
-    + `<div class="task-editor__part editor-panel__row">${field('Hours', '3', { type: 'number' })}${field('Minutes', '20', { type: 'number' })}</div>${details('Each week succeeds at 3 h 20 min or more.')}`;
-  const recurrence = `${sectionTitle('Recurrence')}${segmented('Recurrence', ['Never', 'Day', 'Week', 'Month', 'Year'], 'Week')}<div class="task-editor__recurrence">`
+  const lists = `${sectionTitle('Lists')}<div class="combo-box">${listField(['Home', 'Work'])}</div>`;
+  const goal = `${headingSelect('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Checks', 'Time spent', 'Amount', 'Reading'] })}</div>`
+    + `<div class="task-editor__part">${duration('Target', '3', '20')}</div>${details('Each week succeeds at 3 h 20 min or more.')}`;
+  const recurrence = `${headingSelect('Recurrence', ['Never', 'Day', 'Week', 'Month', 'Year'], 'Week')}<div class="task-editor__recurrence">`
     + field('Every', '1', { type: 'number', hint: 'How many days, weeks, months, or years each period spans.' })
     + field('Ends on', '', { type: 'date', hint: 'No period starts after this date.' })
     + field('Ends after', '', { type: 'number', hint: 'The number of periods, whatever their outcome.' })
     + field('Timezone', 'Europe/Brussels', { hint: 'Periods start at midnight in this timezone.' }) + '</div>';
-  const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts ${when(1, '00:00', true)}</p>${details('Each week ends the window, so Due hides.')}`;
+  const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts ${when(15, '00:00')}</p>${details('Each week ends the window, so Due hides.')}`;
   const danger = `${sectionTitle('Danger zone')}<div class="editor-panel__danger">${button('Cancel task', 'button--secondary')}${button(`${icon('bin')}Delete task`, 'button--danger')}</div>`;
   return taskEditor(o, 'Configuration', 'Sport', '<fieldset class="task-editor__fields">'
     + [section(field('Description', 'Sport', { control: 'textarea' }), 'description'), section(lists), section(goal), section(recurrence), section(time)].join(RULE)
@@ -991,7 +1037,7 @@ const SCREENS = [
   },
   {
     id: 'task-editor', caption: 'The editor opens on Status, under the description of the task: the status as text, the progress, the Log form, and the entries with Undo.',
-    states: [state('over', 'Over a limit'), state('upcoming', 'Upcoming')], render: statusTab,
+    states: [state('over', 'Over a limit'), state('time', 'Time goal'), state('upcoming', 'Upcoming')], render: statusTab,
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
