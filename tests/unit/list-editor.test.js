@@ -82,6 +82,7 @@ describe('mountListEditor', () => {
     expect(panel.title()).toBe('List');
     expect(name.value).toBe('Home');
     expect(description.value).toBe('Chores');
+    expect(name.closest('.editor-columns')).toBe(description.closest('.editor-columns'));
     expect(document.activeElement).toBe(name);
     expect(panel.body.querySelector('.field__counter').textContent).toBe('6 / 1000');
     expect([...panel.body.querySelectorAll('button')].map((button) => button.textContent)).not.toContain('Save');

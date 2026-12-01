@@ -326,7 +326,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     panels[name] = tabPanel;
   }
   // The fields of Status, Notes, and Configuration sit in fieldsets, which disable them all for a deleted task or a viewer.
-  const fieldsets = ['status', 'notes', 'configuration'].map((name) => panels[name].appendChild(el(doc, 'fieldset', 'task-editor__fields')));
+  const fieldsets = ['status', 'notes', 'configuration'].map((name) => panels[name].appendChild(el(doc, 'fieldset', 'task-editor__fields editor-columns')));
   const [statusFields, noteFields, configFields] = fieldsets;
   let readOnly = false;
   // Closing saves typed values, whose errors then select no tab.

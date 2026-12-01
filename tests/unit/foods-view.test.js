@@ -6,6 +6,38 @@ import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 afterEach(() => localStorage.clear());
 
 describe('foods screen', () => {
+  it('inserts a new unit first and focuses its name', () => {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const food = createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] });
+    const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    body.querySelector('.food-units__header button').click();
+    const names = body.querySelectorAll('input[aria-label="Unit name"]');
+    expect([...names].map((input) => input.value)).toEqual(['', 'piece']);
+    expect(document.activeElement).toBe(names[0]);
+    editor.destroy();
+    body.remove();
+  });
+  it('saves valid food changes without a save button', () => {
+    const body = document.createElement('div');
+    const food = createFood({ name: 'Apple', units: [] });
+    mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    const name = body.querySelector('input');
+    name.value = 'Pear';
+    name.dispatchEvent(new Event('change'));
+    expect(listFoods()[0].food.name).toBe('Pear');
+    expect([...body.querySelectorAll('button')].some((button) => button.textContent === 'Save')).toBe(false);
+    const url = body.querySelectorAll('input')[1];
+    url.value = 'invalid';
+    url.dispatchEvent(new Event('change'));
+    expect(body.textContent).toContain('Use an HTTP or HTTPS URL');
+    expect(listFoods()[0].food['info-url']).toBeNull();
+    const addUnit = body.querySelector('.food-units__header button');
+    expect(addUnit.textContent).toBe('Add unit');
+    expect(addUnit.querySelector('svg use').getAttribute('href')).toContain('#plus');
+    addUnit.click();
+    expect(body.querySelectorAll('[data-remove-unit]')).toHaveLength(2);
+  });
   it('uses the outlined empty icon only when the catalogue is empty', () => {
     const root = document.createElement('div');
     const view = mountFoods(root, {});
@@ -60,31 +92,31 @@ describe('foods screen', () => {
     view.destroy();
   });
 
-  it('validates fields and restores a deleted food', () => {
+  it('rejects invalid changes, restores units in place, and restores a deleted food', () => {
     const body = document.createElement('div');
     document.body.append(body);
     const panel = { body, document, setTitle: vi.fn(), close: vi.fn() };
     const toaster = { show: vi.fn() };
-    const existing = createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] });
-    const editor = mountFoodEditor(panel, { params: {} }, { toaster, navigate: vi.fn() });
-    body.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
-    expect(body.textContent).toContain('Name must contain');
+    createFood({ name: 'Pear', units: [] });
+    const existing = createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] });
+    const editor = mountFoodEditor(panel, { params: { foodId: existing.id } }, { toaster, navigate: vi.fn() });
     const inputs = body.querySelectorAll('input');
-    inputs[0].value = 'Apple';
-    inputs[2].value = 'piece';
-    inputs[3].value = '-1';
-    body.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    inputs[0].value = 'Pear';
+    inputs[0].dispatchEvent(new Event('change'));
     expect(body.textContent).toContain('already exists');
+    expect(listFoods().find((item) => item.id === existing.id).food.name).toBe('Apple');
+    inputs[3].value = '-1';
+    inputs[3].dispatchEvent(new Event('change'));
     expect(body.textContent).toContain('Calories must be');
-    expect(document.activeElement).toBe(inputs[0]);
     body.querySelector('[data-remove-unit]').click();
-    expect(body.querySelectorAll('[data-remove-unit]')).toHaveLength(0);
-    editor.destroy();
-    mountFoodEditor(panel, { params: { foodId: existing.id } }, { toaster, navigate: vi.fn() });
-    [...body.querySelectorAll('button')].find((button) => button.textContent === 'Delete food').click();
-    expect(listFoods()).toHaveLength(0);
+    expect(listFoods().find((item) => item.id === existing.id).food.units.map((unit) => unit.name)).toEqual(['slice']);
     toaster.show.mock.calls.at(-1)[1].onAction();
-    expect(listFoods()[0].id).toBe(existing.id);
+    expect(listFoods().find((item) => item.id === existing.id).food.units.map((unit) => unit.name)).toEqual(['piece', 'slice']);
+    editor.destroy();
+    [...body.querySelectorAll('button')].find((button) => button.textContent === 'Delete food').click();
+    expect(listFoods().find((item) => item.id === existing.id)).toBeUndefined();
+    toaster.show.mock.calls.at(-1)[1].onAction();
+    expect(listFoods().find((item) => item.id === existing.id)).toBeDefined();
     body.remove();
   });
 });

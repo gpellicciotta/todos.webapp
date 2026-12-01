@@ -342,7 +342,8 @@
 }
 
 /* Every row shares one template, so the right-hand column starts at the same place in each of them. */
-.task-editor__panel .field,
+.editor-columns { display: grid; gap: var(--space-3); }
+.editor-columns .field,
 .task-editor__panel :is([data-section='lists'], [data-section='goal'], [data-section='recurrence'], [data-section='window']),
 .task-editor__panel [data-part='overdue'] > .segmented {
   grid-template-columns:
@@ -350,19 +351,45 @@
     minmax(0, 1fr);
 }
 
-.task-editor__panel .field > :not(.field__label) {
+.editor-columns .field > :not(.field__label) {
   grid-column: 2;
 }
 
 /* A label starts level with the first line of its control, also beside a text area. */
-.task-editor__panel .field > .field__label {
+.editor-columns .field > .field__label {
   grid-row: 1;
   align-self: start;
   padding-block-start: calc(var(--space-2) + var(--border-width));
 }
 
-.task-editor__panel .field > .field__control {
+.editor-columns .field > .field__control {
   grid-row: 1;
+}
+
+/* Compact food units share headings and wrap notes when their container narrows. */
+.food-units__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.food-units { container: food-units / inline-size; display: grid; gap: var(--space-2); }
+.food-units__head, .food-units__row {
+  display: grid;
+  grid-template-columns: minmax(8ch, 1fr) calc(5ch + var(--space-6)) minmax(20ch, 1.2fr) var(--target-min);
+  grid-template-areas: 'unit kcal note remove';
+  gap: var(--space-2);
+  align-items: start;
+}
+.food-units__head > span { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); padding-inline-start: calc(var(--space-3) + var(--border-width)); }
+.food-units__unit { grid-area: unit; min-inline-size: 0; }
+.food-units__kcal { grid-area: kcal; min-inline-size: 0; }
+.food-units__kcal input { text-align: end; font-variant-numeric: tabular-nums; }
+.food-units__note { grid-area: note; min-inline-size: 0; }
+.food-units__remove { grid-area: remove; justify-self: end; color: var(--color-text-muted); margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.food-units__empty { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+@container food-units (width < 24rem) {
+  .food-units__head, .food-units__row {
+    grid-template-columns: minmax(0, 1fr) calc(5ch + var(--space-6)) var(--target-min);
+    grid-template-areas: 'unit kcal remove' 'note note .';
+  }
+  .food-units__head > .food-units__note { display: none; }
+  .food-units__row + .food-units__row { padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); }
 }
 
 /* A field with a hidden label has one column, so its control fills the room it gets. */

@@ -1,4 +1,60 @@
 import { expect, test } from '@playwright/test';
+import { expectTopAligned, expectRightAligned, expectCloserThan } from './geometry.js';
+
+for (const width of [390, 1280]) {
+  test(`adds and focuses the first unit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+    });
+    await page.goto('/#/foods/a');
+    await page.getByRole('button', { name: 'Add unit' }).click();
+    const first = page.locator('.food-units__row').first();
+    await expect(first.getByLabel('Unit name')).toBeFocused();
+    await first.getByLabel('Unit name').fill('slice');
+    await first.getByLabel('kcal').fill('20');
+    await first.getByLabel('kcal').blur();
+    await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
+  });
+  test(`food editor aligns compact units at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const rows = page.locator('.food-units__row');
+    const first = rows.first();
+    await expectTopAligned(first.getByLabel('Unit name'), first.getByLabel('kcal'));
+    await expectRightAligned(first.locator('.food-units__remove svg'), page.locator('.food-units'));
+    await expectCloserThan(first.getByLabel('Unit name'), first.getByLabel('Note'), rows.last().getByLabel('Unit name'));
+    const unit = await first.getByLabel('Unit name').boundingBox();
+    const note = await first.getByLabel('Note').boundingBox();
+    expect(note.y).toBeGreaterThan(unit.y);
+    await page.locator('.food-units').evaluate((element) => {
+      element.style.width = '650px';
+    });
+    const wideUnit = await first.getByLabel('Unit name').boundingBox();
+    const wideNote = await first.getByLabel('Note').boundingBox();
+    expect(wideNote.y).toBe(wideUnit.y);
+    await page.getByRole('button', { name: 'Close the food editor' }).click();
+    await expect(page.locator('.foods-editor')).toHaveCount(0);
+  });
+}
+
+test('saves a unit without submitting the food editor', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.food-catalogue', 'true');
+    localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [] }));
+  });
+  await page.goto('/#/foods');
+  await page.getByRole('link', { name: /Apple/ }).click();
+  await page.getByLabel('Unit name').first().fill('piece');
+  await page.getByLabel('kcal').first().fill('50');
+  await page.getByLabel('kcal').first().blur();
+  await expect(page.locator('.food-row__kcal')).toHaveText('50 kcal');
+});
 
 test('empty food icon is outlined', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
@@ -84,16 +140,15 @@ test('manages foods from navigation', async ({ page }) => {
   await page.locator('.app__sidebar [href="#/foods"]').click();
   await page.getByLabel('Search or add a food').fill('Potato');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await page.getByRole('button', { name: 'Add unit' }).click();
   await page.getByLabel('Unit name').first().fill('100g baked');
   await page.getByLabel('kcal').first().fill('122');
   await page.getByRole('button', { name: 'Add unit' }).click();
-  await page.getByLabel('Unit name').last().fill('100g boiled');
-  await page.getByLabel('kcal').last().fill('93');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await page.getByRole('link', { name: /Potato/ }).click();
+  await page.getByLabel('Unit name').first().fill('100g boiled');
+  await page.getByLabel('kcal').first().fill('93');
+  await page.getByLabel('kcal').first().blur();
   await page.getByLabel('Name', { exact: true }).first().fill('Sweet potato');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByLabel('Name', { exact: true }).first().blur();
+  await page.getByRole('button', { name: 'Close the food editor' }).click();
   await page.getByLabel('Search or add a food').fill('sweet');
   await page.getByRole('link', { name: /Sweet potato/ }).click();
   await page.getByRole('button', { name: 'Delete food' }).click();

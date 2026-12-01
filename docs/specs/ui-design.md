@@ -1069,10 +1069,12 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - The count hides on compact layouts, as in the task add bar.
 - Add creates a food without units, or opens a matching food, and opens its editor.
 - The empty state explains how to add or import foods.
-- The editor panel has Name, Info URL, and a units table with Name, kcal, Description, Add unit, and Remove.
-  Save, Cancel, and danger-styled Delete complete the panel.
+- The editor saves valid changes and keeps Name and Info link in a shared label column.
+- Units have compact Unit, kcal, and Note fields, with Add unit beside the section heading.
+- Add unit inserts a row first and focuses its Unit name; saved units appear first in the catalogue.
+- Narrow units sections put each Note below its unit and kcal; removing a unit offers Undo.
+- A Danger zone explains that deleting food keeps its logged entries and provides Delete food.
 - Validation follows [foods-format.md](foods-format.md); errors appear by field.
-  Save remains enabled and focuses the first error.
   A duplicate reads "A food named {{name}} already exists." and links to that food.
 - Delete creates a settings tombstone and offers Undo in a "Deleted {{name}}." toast; no recycle bin entry is made.
 - Invalid stored values show a warning and remain editable or deletable without crashing the view.

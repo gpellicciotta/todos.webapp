@@ -205,132 +205,213 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
   } };
 }
 
-/** Mount an explicit-save food editor. */
+/** Mount a food editor that saves each valid change. */
 export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } = {}) {
   const { body, document: doc } = panel;
-  const id = route.params.foodId;
+  let id = route.params.foodId;
   const entry = id ? getFood(id, getStorage) : null;
   if (id && !entry) {
     toaster.show('That food was not found.');
     queueMicrotask(() => navigate(formatRoute('foods'), { replace: true }));
     return { destroy() {} };
   }
-  const original = entry?.food && typeof entry.food === 'object' ? entry.food : {};
-  panel.setTitle(id ? 'Edit food' : 'New food');
-  const form = make(doc, 'form', 'foods-editor');
-  form.noValidate = true;
-  const fields = new Map();
-  function field(parent, label, value, key, type = 'text') {
+  let food = entry?.food ?? { name: '', 'info-url': null, units: [] };
+  let units = (Array.isArray(food.units) ? food.units : []).map((unit) => ({ ...unit, saved: { ...unit } }));
+  panel.setTitle('Food');
+  const root = make(doc, 'div', 'foods-editor');
+  const section = (part, title) => {
+    const element = make(doc, 'div', 'editor-panel__section');
+    element.dataset.section = part;
+    if (title) {
+      element.append(make(doc, 'h3', 'editor-panel__section-title', title));
+    }
+    root.append(element);
+    return element;
+  };
+  const fields = make(doc, 'div', 'editor-columns');
+  section('fields').append(fields);
+  function field(label, value, key) {
     const wrapper = make(doc, 'label', 'field');
     wrapper.append(make(doc, 'span', 'field__label', label));
     const control = make(doc, 'input', 'field__control');
-    control.type = type;
     control.value = value ?? '';
     const error = make(doc, 'span', 'field__error');
     wrapper.append(control, error);
-    parent.append(wrapper);
-    fields.set(key, { control, error });
+    fields.append(wrapper);
+    control.addEventListener('change', () => {
+      const candidate = { ...food, [key]: control.value };
+      const errors = validateFood(candidate).errors ?? {};
+      const duplicate = key === 'name' && listFoods(getStorage).find((item) => item.id !== id
+        && typeof item.food?.name === 'string' && foldText(item.food.name.trim()) === foldText(control.value.trim()));
+      error.replaceChildren();
+      if (duplicate) {
+        error.append(`A food named ${control.value.trim()} already exists. `);
+        const link = make(doc, 'a', 'link-button', 'Open food');
+        link.href = formatRoute('food', { foodId: duplicate.id });
+        error.append(link);
+      }
+      else {
+        error.textContent = errors[key] ?? '';
+      }
+      control.setAttribute('aria-invalid', error.textContent ? 'true' : 'false');
+      if (!error.textContent) {
+        persist(candidate);
+      }
+    });
     return control;
   }
-  const name = field(form, 'Name', original.name, 'name');
-  const url = field(form, 'Info URL', original['info-url'], 'info-url');
-  const table = make(doc, 'table', 'foods-editor__table');
-  table.setAttribute('aria-label', 'Units');
-  const unitsRoot = make(doc, 'tbody', 'foods-editor__units');
-  table.append(unitsRoot);
-  const unitsError = make(doc, 'p', 'field__error');
-  form.append(table, unitsError);
-  let units = Array.isArray(original.units) ? original.units.map((unit) => ({ ...unit })) : [{}];
-  function drawUnits() {
-    for (const key of fields.keys()) {
-      if (key.startsWith('units.')) {
-        fields.delete(key);
-      }
-    }
-    unitsRoot.replaceChildren();
-    units.forEach((unit, index) => {
-      const row = make(doc, 'tr', 'foods-editor__unit');
-      for (const [label, prop, type] of [['Unit name', 'name', 'text'], ['kcal', 'kcal', 'number'], ['Description', 'description', 'text']]) {
-        const cell = make(doc, 'td', 'foods-editor__cell');
-        row.append(cell);
-        const control = field(cell, label, unit[prop], `units.${index}.${prop}`, type);
-        control.addEventListener('input', () => {
-          unit[prop] = control.value;
-        });
-      }
-      const remove = make(doc, 'button', 'button button--secondary', 'Remove');
-      remove.type = 'button';
-      remove.dataset.removeUnit = '';
-      remove.addEventListener('click', () => {
-        units.splice(index, 1);
-        drawUnits();
-      });
-      const cell = make(doc, 'td', 'foods-editor__cell');
-      cell.append(remove);
-      row.append(cell);
-      unitsRoot.append(row);
-    });
-  }
-  drawUnits();
-  const add = make(doc, 'button', 'button button--secondary', 'Add unit');
-  add.type = 'button';
-  add.addEventListener('click', () => {
-    units.push({});
-    drawUnits();
-  });
-  const save = make(doc, 'button', 'button', 'Save');
-  save.type = 'submit';
-  const cancel = make(doc, 'button', 'button button--secondary', 'Cancel');
-  cancel.type = 'button';
-  cancel.addEventListener('click', () => panel.close());
-  form.append(add, save, cancel);
-  if (id) {
-    const remove = make(doc, 'button', 'button button--danger', 'Delete food');
-    remove.type = 'button';
-    remove.addEventListener('click', () => {
-      deleteFood(id, getStorage);
-      if (!getFood(id, getStorage)) {
-        navigate(formatRoute('foods'));
-        toaster.show(`Deleted ${original.name ?? 'food'}.`, { undo: true, onAction: () => restoreFood(id, entry.food, getStorage) });
-      }
-    });
-    form.append(remove);
-  }
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const value = { ...original, name: name.value, 'info-url': url.value, units: units.map((unit, index) => ({
-      ...unit, name: fields.get(`units.${index}.name`).control.value,
-      kcal: fields.get(`units.${index}.kcal`).control.value === '' ? NaN : Number(fields.get(`units.${index}.kcal`).control.value),
-      description: fields.get(`units.${index}.description`).control.value,
-    })) };
-    const errors = validateFood(value).errors ?? {};
-    unitsError.textContent = errors.units ?? '';
-    const duplicate = listFoods(getStorage).find((candidate) => candidate.id !== id && typeof candidate.food?.name === 'string'
-      && foldText(candidate.food.name.trim()) === foldText(name.value.trim()));
-    if (duplicate) {
-      errors.name = `A food named ${name.value.trim()} already exists.`;
-    }
-    for (const [key, fieldValue] of fields) {
-      fieldValue.error.textContent = errors[key] ?? '';
-      fieldValue.control.setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
-    }
-    if (duplicate) {
-      const link = make(doc, 'a', 'link-button', 'Open food');
-      link.href = formatRoute('food', { foodId: duplicate.id });
-      fields.get('name').error.append(' ', link);
-    }
-    if (Object.keys(errors).length) {
-      ([...fields].find(([key]) => errors[key])?.[1].control ?? add).focus();
-      return;
-    }
-    const result = id ? updateFood(id, value, getStorage) : createFood(value, getStorage);
+  function persist(candidate) {
+    const result = id ? updateFood(id, candidate, getStorage) : createFood(candidate, getStorage);
     if (result.errors) {
       toaster.show('Food could not be saved.');
-      return;
+      return false;
     }
-    navigate(formatRoute('foods'));
+    id = result.id;
+    food = getFood(id, getStorage).food;
+    danger.hidden = false;
+    return true;
+  }
+  const name = field('Name', food.name, 'name');
+  const url = field('Info link', food['info-url'], 'info-url');
+  url.type = 'url';
+  url.placeholder = 'Optional';
+  const unitsSection = section('units');
+  const header = make(doc, 'div', 'food-units__header');
+  header.append(make(doc, 'h3', 'editor-panel__section-title', 'Units'));
+  const add = make(doc, 'button', 'button button--quiet');
+  add.append(spriteIcon(doc, 'plus'), 'Add unit');
+  add.type = 'button';
+  header.append(add);
+  const area = make(doc, 'div', 'food-units');
+  area.setAttribute('role', 'table');
+  area.setAttribute('aria-label', 'Units');
+  const unitsError = make(doc, 'p', 'field__error');
+  unitsSection.append(header, area, unitsError);
+  if (!units.length) {
+    units.push({ saved: false });
+  }
+  function storedUnits() {
+    return units.filter((unit) => unit.saved).map((unit) => ({ ...unit.saved }));
+  }
+  function drawUnits() {
+    area.replaceChildren();
+    const head = make(doc, 'div', 'food-units__head');
+    head.setAttribute('role', 'row');
+    for (const [label, part] of [['Unit', 'unit'], ['kcal', 'kcal'], ['Note', 'note']]) {
+      const cell = make(doc, 'span', `food-units__${part}`, label);
+      cell.setAttribute('role', 'columnheader');
+      head.append(cell);
+    }
+    area.append(head);
+    units.forEach((unit, index) => {
+      const row = make(doc, 'div', 'food-units__row');
+      row.setAttribute('role', 'row');
+      for (const [label, prop, part] of [['Unit name', 'name', 'unit'], ['kcal', 'kcal', 'kcal'], ['Note', 'description', 'note']]) {
+        const wrap = make(doc, 'div', `food-units__${part}`);
+        const input = make(doc, 'input', 'field__control');
+        input.setAttribute('aria-label', label);
+        input.value = unit[prop] ?? '';
+        if (prop === 'kcal') {
+          input.type = 'number';
+          input.min = '0';
+          input.step = 'any';
+        }
+        if (prop === 'description') {
+          input.placeholder = 'Note (optional)';
+        }
+        const error = make(doc, 'span', 'field__error');
+        wrap.append(input, error);
+        row.append(wrap);
+        input.addEventListener('input', () => {
+          unit[prop] = input.value;
+          if (prop === 'name') {
+            const label = `Remove ${input.value || 'unit'}`;
+            remove.title = label;
+            remove.setAttribute('aria-label', label);
+          }
+        });
+        input.addEventListener('change', () => {
+          unit[prop] = input.value;
+          const clean = { ...unit, kcal: unit.kcal === '' || unit.kcal === null || unit.kcal === undefined ? NaN : Number(unit.kcal) };
+          delete clean.saved;
+          const prior = storedUnits();
+          const savedIndex = units.slice(0, index).filter((item) => item.saved).length;
+          if (unit.saved) {
+            prior.splice(savedIndex, 1, clean);
+          }
+          else {
+            prior.splice(savedIndex, 0, clean);
+          }
+          const errors = validateFood({ ...food, units: prior }).errors ?? {};
+          unitsError.textContent = errors.units ?? '';
+          for (const [position, element] of [...row.querySelectorAll('input')].entries()) {
+            const key = ['name', 'kcal', 'description'][position];
+            const message = errors[`units.${savedIndex}.${key}`] ?? '';
+            element.nextElementSibling.textContent = message;
+            element.setAttribute('aria-invalid', message ? 'true' : 'false');
+          }
+          if (!Object.keys(errors).length && persist({ ...food, units: prior })) {
+            Object.assign(unit, clean, { saved: clean });
+          }
+        });
+      }
+      const remove = make(doc, 'button', 'icon-button food-units__remove');
+      remove.type = 'button';
+      remove.dataset.removeUnit = '';
+      const label = `Remove ${unit.name || 'unit'}`;
+      remove.title = label;
+      remove.setAttribute('aria-label', label);
+      remove.append(spriteIcon(doc, 'close'));
+      remove.addEventListener('click', () => {
+        units.splice(index, 1);
+        unitsError.textContent = '';
+        if (unit.saved) {
+          persist({ ...food, units: storedUnits() });
+        }
+        if (!units.length) {
+          units.push({ saved: false });
+        }
+        drawUnits();
+        toaster.show(`Removed unit ${unit.name || 'unit'}.`, { undo: true, onAction: () => {
+          if (units.length === 1 && !units[0].saved && !units[0].name && !units[0].kcal) {
+            units = [];
+          }
+          units.splice(index, 0, unit);
+          if (unit.saved) {
+            persist({ ...food, units: storedUnits() });
+          }
+          drawUnits();
+        } });
+      });
+      row.append(remove);
+      area.append(row);
+    });
+    if (!units.some((unit) => unit.saved)) {
+      area.append(make(doc, 'p', 'food-units__empty', 'Add a unit with its kcal to log this food.'));
+    }
+  }
+  add.addEventListener('click', () => {
+    units.unshift({ saved: false });
+    drawUnits();
+    area.querySelector('.food-units__row input[aria-label="Unit name"]').focus();
   });
-  body.replaceChildren(form);
+  drawUnits();
+  const danger = section('danger', 'Danger zone');
+  danger.hidden = !id;
+  danger.append(make(doc, 'p', 'editor-panel__details', 'Deleting a food keeps the entries logged from it.'));
+  const actions = make(doc, 'div', 'editor-panel__danger');
+  const removeFood = make(doc, 'button', 'button button--danger', 'Delete food');
+  removeFood.type = 'button';
+  removeFood.addEventListener('click', () => {
+    const deleted = deleteFood(id, getStorage);
+    if (deleted) {
+      navigate(formatRoute('foods'));
+      toaster.show(`Deleted ${deleted.name}.`, { undo: true, onAction: () => restoreFood(id, deleted, getStorage) });
+    }
+  });
+  actions.append(removeFood);
+  danger.append(actions);
+  body.replaceChildren(root);
   name.focus();
   return { destroy() {} };
 }

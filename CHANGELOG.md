@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Made food edits save on change and added compact units with focused insertion and undoable removal.
 - FrontEnd: Redesigned the food catalogue with aligned units, a responsive search-or-add bar, and an actions menu.
 - DevEx: Added UI layout and alignment rules and Playwright bounding-box assertions.
 - FrontEnd: Included settings in backups and added choices for importing data, settings, or both.

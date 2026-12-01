@@ -438,12 +438,15 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
 - Stack narrow form fields with labels on the inline start and controls aligned on a shared right-hand column.
+- Use `editor-columns` for the shared label column in task, list, and food editors.
+- Compact food units use a container query to place notes below unit names and calories when narrow.
 - Write gallery specimens and visual-review fixtures with natural prose; avoid `<br>` or mid-sentence `\n` outside multi-paragraph tests.
 - Assert top edges, optical edges, and proximity at `390` and `1280` px in browser specs using [geometry.js](../../tests/e2e/geometry.js).
 
 ---
 
 ## Accessibility Rules
+- Move focus to the first or most important field after Add or +; the add bar keeps focus in its add field.
 - Keep every text and background token pair at WCAG 2.2 AA contrast in both themes (`TEC-15`).
 - Keep the signal color at 3:1 against its ground when it marks a non-text state.
 - Keep icon colors at 3:1 on every ground a control shows, including hover and pressed grounds.

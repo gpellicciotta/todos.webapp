@@ -1,4 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { expectTopAligned, expectLeftAligned } from './geometry.js';
+
+test('list editor aligns labels and fields at 1280px', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto('/#/lists/new');
+  const fields = page.locator('.list-editor .editor-columns .field');
+  const first = fields.first();
+  const second = fields.last();
+  await expectTopAligned(first.locator('.field__label'), first.locator('.field__control'), { tolerance: 12 });
+  await expectLeftAligned(first.locator('.field__control'), second.locator('.field__control'));
+  const label = await first.locator('.field__label').boundingBox();
+  const control = await first.locator('.field__control').boundingBox();
+  expect(label.x + label.width).toBeLessThanOrEqual(control.x);
+});
 
 // The List screen: manual order, drag and keyboard moves, the view options, and the info line.
 

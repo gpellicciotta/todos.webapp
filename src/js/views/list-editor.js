@@ -144,7 +144,9 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   counter.id = `${description.control.id}-counter`;
   description.control.setAttribute('aria-describedby', counter.id);
   description.element.append(counter);
-  section('fields').append(name.element, description.element);
+  const columns = el(doc, 'div', 'editor-columns');
+  columns.append(name.element, description.element);
+  section('fields').append(columns);
   const create = el(doc, 'button', 'button', STRINGS.create);
   create.type = 'button';
   create.disabled = true;
