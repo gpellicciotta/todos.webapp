@@ -12,7 +12,7 @@
 }
 
 /* Reading views (Settings, the Sync log, Connect, banners) keep a centered column; row views fill the main area. */
-.app__view:not([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"]) {
+.app__view:not([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"], [data-view="foods"]) {
   max-inline-size: var(--width-main);
 }
 
@@ -46,7 +46,7 @@
   margin-inline: auto;
 }
 
-.app:not(:has(.app__view:is([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"]))) .app__action-bar > .add-block {
+.app:not(:has(.app__view:is([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"], [data-view="foods"]))) .app__action-bar > .add-block {
   max-inline-size: var(--width-main);
 }
 
@@ -713,7 +713,7 @@
 }
 
 .task-history__filter .task-history__filter-number {
-  inline-size: calc(4ch + var(--space-5) + var(--space-2) * 2);
+  inline-size: calc(4ch + var(--space-5) + var(--space-2) + var(--space-2));
 }
 
 .task-history__filter .task-history__filter-type {
@@ -1602,27 +1602,48 @@
 .sync-log__empty[hidden] {
   display: none;
 }
-.foods-view {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.foods-view > .button {
-  justify-self: start;
-}
-
-.foods-view__row {
+.food-row__open {
+  flex: 1 1 auto;
   display: grid;
   gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.foods-view__summary {
+.food-row__open[aria-current] {
+  background-color: var(--color-surface-sunken);
+}
+
+.food-row__name {
+  font-weight: var(--weight-medium);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.food-row__units {
+  display: grid;
+  grid-template-columns: 8ch minmax(0, 10rem) minmax(0, 1fr);
+  column-gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.food-row__kcal {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.food-row__unit, .food-row__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-row__none {
+  grid-column: 1 / -1;
 }
 
 .foods-editor, .foods-editor__units, .foods-editor__unit {
@@ -1637,20 +1658,4 @@
 .foods-editor__table, .foods-editor__units, .foods-editor__cell {
   display: block;
   width: 100%;
-}
-.foods-view__mobile-actions {
-  display: none;
-}
-
-@media (width < 48rem) {
-  .app__view-actions.foods-view__header-actions {
-    display: none;
-  }
-
-  .foods-view__mobile-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-block-end: var(--space-4);
-  }
 }

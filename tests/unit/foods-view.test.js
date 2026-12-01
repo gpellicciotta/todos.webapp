@@ -6,6 +6,44 @@ import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 afterEach(() => localStorage.clear());
 
 describe('foods screen', () => {
+  it('uses the outlined empty icon only when the catalogue is empty', () => {
+    const root = document.createElement('div');
+    const view = mountFoods(root, {});
+    const icon = root.querySelector('.empty-state__icon');
+    expect(icon.classList.contains('icon')).toBe(true);
+    expect(icon.hasAttribute('hidden')).toBe(false);
+    createFood({ name: 'Apple', units: [] });
+    const input = root.querySelector('input[aria-label="Search or add a food"]');
+    expect(input.type).toBe('text');
+    input.value = 'Pear';
+    input.dispatchEvent(new Event('input'));
+    expect(icon.hasAttribute('hidden')).toBe(true);
+    view.destroy();
+  });
+  it('renders aligned unit lines and creates a food from search', () => {
+    const root = document.createElement('div');
+    const navigate = vi.fn();
+    createFood({ name: 'Éclair', units: [{ name: 'piece', kcal: 100, description: 'fresh' }] });
+    const view = mountFoods(root, { navigate });
+    expect(root.querySelector('.food-row__kcal').textContent).toBe('100 kcal');
+    expect(root.querySelector('.food-row__unit').textContent).toBe('piece');
+    expect(root.querySelector('.food-row__note').textContent).toBe('fresh');
+    const input = root.querySelector('input[aria-label="Search or add a food"]');
+    input.value = 'Pear';
+    input.dispatchEvent(new Event('input'));
+    expect(root.textContent).toContain('No food matches "Pear".');
+    root.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(listFoods().find(({ food }) => food.name === 'Pear').food.units).toEqual([]);
+    expect(navigate).toHaveBeenCalled();
+    expect(root.textContent).toContain('No units yet');
+    input.value = 'eclair';
+    input.dispatchEvent(new Event('input'));
+    expect(root.textContent).toContain('1 of 2 foods');
+    root.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(listFoods()).toHaveLength(2);
+    expect(navigate).toHaveBeenCalledTimes(2);
+    view.destroy();
+  });
   it('lists, finds, and shows the empty state', () => {
     const root = document.createElement('div');
     const view = mountFoods(root, {});
@@ -14,7 +52,7 @@ describe('foods screen', () => {
     expect([...root.querySelectorAll('button')].find((button) => button.textContent === 'Export foods').disabled).toBe(true);
     createFood({ name: 'Éclair', units: [{ name: 'piece', kcal: 100 }] });
     createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] });
-    const input = root.querySelector('input[type=search]');
+    const input = root.querySelector('input[aria-label="Search or add a food"]');
     input.value = 'eclair';
     input.dispatchEvent(new Event('input'));
     expect(root.textContent).toContain('Éclair');
@@ -40,7 +78,7 @@ describe('foods screen', () => {
     expect(body.textContent).toContain('Calories must be');
     expect(document.activeElement).toBe(inputs[0]);
     body.querySelector('[data-remove-unit]').click();
-    expect(body.querySelectorAll('[data-remove-unit]')).toHaveLength(1);
+    expect(body.querySelectorAll('[data-remove-unit]')).toHaveLength(0);
     editor.destroy();
     mountFoodEditor(panel, { params: { foodId: existing.id } }, { toaster, navigate: vi.fn() });
     [...body.querySelectorAll('button')].find((button) => button.textContent === 'Delete food').click();

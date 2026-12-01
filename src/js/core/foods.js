@@ -27,8 +27,8 @@ export function validateFood(value) {
     }
   }
   const units = source.units;
-  if (!Array.isArray(units) || units.length < 1 || units.length > 20) {
-    errors.units = 'Provide 1 to 20 units.';
+  if (!Array.isArray(units) || units.length > 20) {
+    errors.units = 'Provide 0 to 20 units.';
   }
   const seen = new Set();
   const normalized = Array.isArray(units) ? units.map((item, index) => {

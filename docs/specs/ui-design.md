@@ -1063,11 +1063,12 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - Settings enables the Food catalogue, off by default and synced with the account.
 - When enabled, Foods appears below sidebar lists and after Lists in the bottom bar.
 - When disabled, food routes redirect to All tasks and the quick log food picker is hidden.
-- The Food catalogue offers Add food, Export foods, and Import foods in the header.
-- Foods sort by name with `localeCompare`; each row shows its name and units on one truncated line.
-  For example, a row reads "122 kcal per 100g baked · 93 kcal per 100g boiled".
-- Find filters names ignoring case and accents and announces the match count politely.
-- The empty state reads "No foods yet." and offers Add food and Import foods.
+- The Food catalogue actions menu offers Export foods and Import foods at every width.
+- Foods sort by name with `localeCompare`; each row shows its name and aligned kcal, unit, and note columns.
+- Search or add filters names ignoring case and accents and announces the match count politely.
+- The count hides on compact layouts, as in the task add bar.
+- Add creates a food without units, or opens a matching food, and opens its editor.
+- The empty state explains how to add or import foods.
 - The editor panel has Name, Info URL, and a units table with Name, kcal, Description, Add unit, and Remove.
   Save, Cancel, and danger-styled Delete complete the panel.
 - Validation follows [foods-format.md](foods-format.md); errors appear by field.

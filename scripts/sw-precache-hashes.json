@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-01.16",
+  "version": "2026-12-01.19",
   "files": {
     "index.html": "e602f2c7dc87b19194d175a149dc891bff6001c6cbcdb22b9657610a11450533",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "ec6a27b49649a801cb1c4f77ad8ec8c268c5b219269dcb162be24ae33d76275a",
     "css/app-components.css": "3ba3c5c4bce8542df9952d7066f78469e14b7581dd3877093fa19d1eaace03bd",
     "css/app-chrome.css": "4629a95781c687df4bcbfaf1299d176edec94f57dee465d21535663eca8d1f4d",
-    "css/views.css": "eb0cc7c4cc5bb350ea02c7b82e5fed1f75c06a953716466c9a44364298e8903c",
+    "css/views.css": "147d5791b31d4234c73ae83e83b5eef84710231e64ce4c94bb2cf78af2a09763",
     "img/icons.svg": "6b5777b862465b6d795593a2f2565d3ca80180504e29703456ef224c38fc0184",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -21,7 +21,7 @@
     "js/app.js": "a0d0c49a4c104581d563edcdae479e8f7eb5015104bd4e357425caafdee92b66",
     "js/core/backup.js": "9fc0b8af34fb64a38cec9cc90069e04d87df7335d9d99215014d50d588b9ef88",
     "js/core/backup-settings.js": "1d9c7649fa6f3a5f114793719f1f0a60d95d4ff80db9a80da9c87112bfb5b940",
-    "js/core/foods.js": "0c1856f7098598261e2e0c82a8520e917d3af55b7a282be5d0455094b3357802",
+    "js/core/foods.js": "5f4ca7a18f65d7a8f2455573a7fd3d58eba4ace8fa93793f90f0570197b38c3b",
     "js/core/foods-file.js": "cbe914c7f0fd487329dfc366842dcfc77ca7e835d5a8469aeec0827a3ab033c7",
     "js/core/list-counts.js": "67b8c018e4c6857f8f025c82398530c08b7255357468a9f6118a5aa9aa476c8f",
     "js/core/list-snapshot.js": "6f12a0aea1bb9f8e57ed29e013b09cc1942dfc32e61d8a9a205a7f42444068cd",
@@ -76,7 +76,7 @@
     "js/views/import-dialog.js": "50386b1c40f58ffd97c333e8602dfd2bf8504f3878d61126110a6545e6ffb78e",
     "js/views/list-actions.js": "dd69d186c8ecd3fe19345d611909ee452d41be578e252306114e794efe8e8b5d",
     "js/views/list-editor.js": "ed1b48a44b6ff02a6cca5eb6829d4a1241c8ee3c76fac002c9ed4db39ad56d25",
-    "js/views/foods.js": "759e8b3cd847b44a76c5e3aec06358692554c1846e8fb76e371b7a11c2782dc7",
+    "js/views/foods.js": "9f342afd45be6dfe25836db23b5aa14128ffc106859056c280d68f8d5036f7c6",
     "js/views/list.js": "c839ad2e88a24ca4fbc1b84d44d82fa663c7e184ebccadcb09fc6f7119ef4021",
     "js/views/lists.js": "28fc3893e9d3b63f1ed85ed2179ec34db2cc1b42ef0799891f53f118b0b1c407",
     "js/views/notes.js": "2fc46339583e606aeafbac3b083fb47bb512abfca8bd9d78d6fbaf113fb1aa58",

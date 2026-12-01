@@ -20,7 +20,7 @@ describe('food store', () => {
   it('reports invalid fields and duplicate units by path', () => {
     for (const [value, path] of [
       [null, 'name'], [{ ...food(''), 'info-url': 'ftp://example.com' }, 'info-url'],
-      [food('x'.repeat(101)), 'name'], [{ ...food(), units: [] }, 'units'],
+      [food('x'.repeat(101)), 'name'],
       [{ ...food(), units: Array(21).fill(food().units[0]) }, 'units'],
       [{ ...food(), units: [{ name: '', kcal: -1, description: 'x'.repeat(201) }] }, 'units.0.name'],
       [{ ...food(), units: [{ name: 'a', kcal: 1.0001, description: null }] }, 'units.0.kcal'],
@@ -30,6 +30,10 @@ describe('food store', () => {
     ]) {
       expect(Object.keys(validateFood(value).errors)).toContain(path);
     }
+  });
+
+  it('accepts a food without units', () => {
+    expect(validateFood({ ...food(), units: [] }).food.units).toEqual([]);
   });
 
   it('writes, finds, updates, deletes and restores synced foods', () => {

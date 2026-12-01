@@ -593,10 +593,10 @@ function taskList(label, tasks, options) {
 
 const taskView = (rows, head = '', classes = '') => `<div class="task-view${classes}"><div class="view-header">${head}</div><div class="task-list-frame">${rows}</div></div>`;
 
-function addBar({ value = '', info = '9 tasks', reset = false, preview = '' } = {}) {
+function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task' } = {}) {
   const id = nextId();
   return '<div class="add-block"><form class="add-bar">'
-    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">Search or add a task</label><input class="field__control" id="${id}" type="text" placeholder="Search or add a task" value="${esc(value)}"></div>`
+    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}"></div>`
     + `<button class="button" type="button">${icon('plus')}<span class="add-bar__label">Add</span></button>`
     + `${preview ? `<p class="add-bar__preview">${esc(preview)}</p>` : ''}</form>`
     + `${info ? `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>` : ''}</div>`;
@@ -949,16 +949,19 @@ function viewOptions(o) {
 
 function foods(o) {
   const empty = o.state === 'empty';
-  const editor = o.state === 'editor';
-  const actions = `<div class="settings__actions">${button('Add food', '', 'data-wf-go="foods/editor"')}${button('Export foods', 'button--secondary')}${button('Import foods', 'button--secondary')}</div>`;
-  const list = empty ? '<div class="empty-state"><p class="empty-state__title">No foods yet.</p></div>'
-    : '<label>Find foods <input class="field__control" type="search"></label><p role="status">2 foods</p>'
-      + '<ul><li><button type="button" data-wf-go="foods/editor">Potatoes</button> · 122 kcal per 100g baked · 93 kcal per 100g boiled</li><li>Rice · 130 kcal per 100g cooked</li></ul>';
+  const editor = o.state === 'editor' || o.state === 'new';
+  const actions = { label: 'Food catalogue actions', open: o.state === 'menu', go: 'foods/menu', entries: [['Export foods'], ['Import foods']] };
+  const foods = [['Potatoes', [['122', '100g baked', 'Oven, no oil'], ['93', '100g boiled', '']]], ['Rice', [['130', '100g cooked', 'White, long grain']]]];
+  if (o.state === 'new') foods.push(['Sweet potato', []]);
+  const list = empty ? `<div class="empty-state">${icon('food', 'empty-state__icon')}<p class="empty-state__title">No foods yet.</p><p class="empty-state__text">Type a food below and press Add, or import foods from the menu.</p></div>`
+    : o.state === 'none' ? '<div class="empty-state"><p class="empty-state__title">No food matches “Sweet potato”.</p><p class="empty-state__text">Press Add to create it.</p></div>'
+      : `<ul class="lists-view__rows" aria-label="Foods">${foods.map(([name, units]) => `<li class="list-item"><a class="food-row__open" href="#/foods/example" data-wf-go="foods/editor"${current(editor && (o.state === 'new' ? name === 'Sweet potato' : name === 'Potatoes'))}><span class="food-row__name">${name}</span><span class="food-row__units">${units.length ? units.map(([kcal, unit, note]) => `<span class="food-row__kcal">${kcal} kcal</span><span class="food-row__unit">${unit}</span><span class="food-row__note">${note}</span>`).join('') : '<span class="food-row__none">No units yet</span>'}</span></a></li>`).join('')}</ul>`;
   const body = `${field('Name', 'Potatoes')}${field('Info URL', '', { type: 'url' })}<h3>Units</h3>`
     + `${field('Name', '100g boiled')}${field('kcal', '93', { type: 'number' })}${field('Description', '')}`
     + `${button('Remove', 'button--secondary')}${button('Add unit', 'button--secondary')}`
     + `<div class="settings__actions">${button('Save', 'button--primary')}${button('Cancel', 'button--secondary', 'data-wf-go="foods"')}${button('Delete', 'button--danger')}</div>`;
-  return shell({ ...o, title: 'Food catalogue', current: 'Foods', tab: 'Foods', foods: true, dataView: 'foods', view: `<div class="settings">${actions}${list}</div>`, panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '' });
+  return shell({ ...o, title: 'Food catalogue', current: 'Foods', tab: 'Foods', foods: true, dataView: 'foods', actions,
+    view: `<div class="task-view">${list}</div>`, action: addBar({ placeholder: 'Search or add a food', value: o.state === 'none' ? 'Sweet potato' : '', info: o.state === 'none' ? '0 of 2 foods' : `${foods.length} foods` }), panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '' });
 }
 
 function recycleBin(o) {
@@ -1119,7 +1122,7 @@ const SCREENS = [
   },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
-  { id: 'foods', caption: 'The personal food catalogue, with an editor for units and kcal.', states: [state('entries', 'Foods'), state('editor', 'Editor'), state('empty', 'Empty')], render: foods },
+  { id: 'foods', caption: 'The personal food catalogue, with an editor for units and kcal.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, reminders, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected'), state('foods-on', 'Food catalogue on')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },

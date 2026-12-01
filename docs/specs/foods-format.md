@@ -20,7 +20,7 @@ These limits are shared with other settings; sync uploads at most 500 names per 
 
 - `name`: trimmed, 1–100 characters, unique per user ignoring case and accents using `foldText`.
 - `info-url`: null or an HTTP or HTTPS URL of at most 500 characters.
-- `units`: 1–20 units, in user order.
+- `units`: 0–20 units, in user order.
 - `units[].name`: trimmed, 1–100 characters, unique within the food ignoring case and accents.
 - `units[].kcal`: number from 0 to 99,999, inclusive, with at most three decimals.
 - `units[].description`: null or trimmed text of at most 200 characters.

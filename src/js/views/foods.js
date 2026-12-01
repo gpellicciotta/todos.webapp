@@ -5,30 +5,40 @@ import { openDialog } from '../../vendor/design/js/dialog.js';
 import { downloadBlob } from '../../vendor/design/js/file-download.js';
 import { make } from '../ui/dom.js';
 import { formatRoute } from '../ui/router.js';
+import { attachMenu } from '../../vendor/design/js/menu.js';
+import { attachViewActions } from '../ui/view-actions.js';
+import { readEnterAdds } from '../core/preferences.js';
+import { spriteIcon } from './task-list.js';
 
 /** Mount the food list and keep it current with settings changes. */
-export function mountFoods(view, { getStorage, actionsSlot = null, toaster } = {}) {
+export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = null, toaster, navigate = () => {} } = {}) {
   const doc = view.ownerDocument;
-  const root = make(doc, 'div', 'foods-view');
-  const add = make(doc, 'a', 'button', 'Add food');
-  add.href = formatRoute('food-new');
-  const exportButton = make(doc, 'button', 'button button--secondary', 'Export foods');
+  let selectedId = null;
+  const root = make(doc, 'div', 'task-view');
+  const header = make(doc, 'div', 'view-header');
+  const more = make(doc, 'button', 'icon-button view-header__more');
+  more.type = 'button';
+  const menu = make(doc, 'div', 'menu');
+  menu.id = 'food-catalogue-actions';
+  menu.hidden = true;
+  const exportButton = make(doc, 'button', 'menu__item', 'Export foods');
   exportButton.type = 'button';
-  const importButton = make(doc, 'button', 'button button--secondary', 'Import foods');
+  const importButton = make(doc, 'button', 'menu__item', 'Import foods');
   importButton.type = 'button';
-  const emptyImport = make(doc, 'button', 'button button--secondary', 'Import foods');
-  emptyImport.type = 'button';
-  const mobileActions = make(doc, 'div', 'foods-view__mobile-actions');
-  const mobileAdd = add.cloneNode(true);
-  const mobileExport = exportButton.cloneNode(true);
-  const mobileImport = importButton.cloneNode(true);
-  mobileActions.append(mobileAdd, mobileExport, mobileImport);
+  for (const button of [exportButton, importButton]) {
+    button.setAttribute('role', 'menuitem');
+  }
+  menu.append(exportButton, importButton);
+  header.append(more, menu);
+  const menuBehavior = attachMenu(more, menu, { align: 'end' });
+  const actions = attachViewActions(actionsSlot, { header, more, menu, headerLabel: 'Food catalogue actions',
+    slotLabel: () => 'Food catalogue actions', close: () => menuBehavior.close() });
   const file = make(doc, 'input');
   file.type = 'file';
   file.accept = '.json,application/json';
   file.hidden = true;
   let opener = importButton;
-  for (const button of [importButton, mobileImport, emptyImport]) {
+  for (const button of [importButton]) {
     button.addEventListener('click', () => {
       opener = button;
       file.value = '';
@@ -40,7 +50,6 @@ export function mountFoods(view, { getStorage, actionsSlot = null, toaster } = {
     downloadBlob(new Blob([result.text], { type: 'application/json' }), result.fileName, { document: doc });
   };
   exportButton.addEventListener('click', download);
-  mobileExport.addEventListener('click', download);
   file.addEventListener('change', async () => {
     if (!file.files?.length) {
       return;
@@ -87,56 +96,112 @@ export function mountFoods(view, { getStorage, actionsSlot = null, toaster } = {
       toaster?.show(error.message);
     }
   });
+  const block = make(doc, 'div', 'add-block');
+  const form = make(doc, 'form', 'add-bar');
+  const field = make(doc, 'div', 'field add-bar__field');
   const input = make(doc, 'input', 'field__control');
-  input.type = 'search';
-  input.setAttribute('aria-label', 'Find foods');
-  input.placeholder = 'Find foods';
-  const status = make(doc, 'p', 'bin__info');
+  input.type = 'text';
+  input.setAttribute('aria-label', 'Search or add a food');
+  input.placeholder = 'Search or add a food';
+  input.maxLength = 100;
+  const add = make(doc, 'button', 'button');
+  add.append(spriteIcon(doc, 'plus'), make(doc, 'span', 'add-bar__label', 'Add'));
+  add.type = 'submit';
+  field.append(input);
+  form.append(field, add);
+  const info = make(doc, 'div', 'info-line');
+  const status = make(doc, 'p', 'info-line__text');
   status.setAttribute('aria-live', 'polite');
-  const rows = make(doc, 'ul', 'bin__list');
+  info.append(status);
+  block.append(form, info);
+  const rows = make(doc, 'ul', 'lists-view__rows');
+  rows.setAttribute('aria-label', 'Foods');
   const empty = make(doc, 'div', 'empty-state');
-  empty.append(make(doc, 'p', 'empty-state__title', 'No foods yet.'), add.cloneNode(true), emptyImport);
-  if (actionsSlot) {
-    actionsSlot.classList.add('foods-view__header-actions');
-    actionsSlot.replaceChildren(add, exportButton, importButton);
-    actionsSlot.hidden = false;
-  }
-  root.append(...(actionsSlot ? [mobileActions] : [add, exportButton, importButton]), file, input, status, rows, empty);
+  const emptyIcon = spriteIcon(doc, 'food', 'icon empty-state__icon');
+  empty.append(emptyIcon, make(doc, 'p', 'empty-state__title'), make(doc, 'p', 'empty-state__text'));
+  root.append(header, file, rows, empty, ...(actionBar ? [] : [block]));
+  actionBar?.append(block);
   view.replaceChildren(root);
   function draw() {
     const all = listFoods(getStorage);
     exportButton.disabled = !all.some((entry) => !entry.errors);
-    mobileExport.disabled = exportButton.disabled;
     const found = findFoods(input.value, getStorage);
     rows.replaceChildren();
-    empty.hidden = all.length !== 0;
-    status.textContent = `${found.length} ${found.length === 1 ? 'food' : 'foods'}`;
+    empty.hidden = all.length !== 0 && found.length !== 0;
+    emptyIcon.toggleAttribute('hidden', all.length !== 0);
+    empty.querySelector('.empty-state__title').textContent = all.length ? `No food matches "${input.value}".` : 'No foods yet.';
+    empty.querySelector('.empty-state__text').textContent = all.length ? 'Press Add to create it.' : 'Type a food below and press Add, or import foods from the menu.';
+    status.textContent = `${input.value.trim() ? `${found.length} of ` : ''}${all.length} ${all.length === 1 ? 'food' : 'foods'}`;
     for (const entry of found) {
-      const row = make(doc, 'li', 'bin__row');
-      const link = make(doc, 'a', 'foods-view__row');
+      const row = make(doc, 'li', 'list-item');
+      const link = make(doc, 'a', 'food-row__open');
       link.href = formatRoute('food', { foodId: entry.id });
+      if (entry.id === selectedId) {
+        link.setAttribute('aria-current', 'page');
+      }
       const name = typeof entry.food?.name === 'string' ? entry.food.name : 'Invalid food';
-      link.append(make(doc, 'strong', '', name));
+      link.append(make(doc, 'span', 'food-row__name', name));
       if (entry.errors) {
         link.append(make(doc, 'span', 'badge', 'Warning'));
       }
       const units = Array.isArray(entry.food?.units) ? entry.food.units : [];
-      link.append(make(doc, 'span', 'foods-view__summary', units.map((unit) => `${unit?.kcal ?? '?'} kcal per ${unit?.name ?? '?'}`).join(' · ')));
+      const unitLines = make(doc, 'span', 'food-row__units');
+      if (!units.length) {
+        unitLines.append(make(doc, 'span', 'food-row__none', 'No units yet'));
+      }
+      for (const unit of units) {
+        unitLines.append(make(doc, 'span', 'food-row__kcal', `${unit?.kcal ?? '?'} kcal`),
+          make(doc, 'span', 'food-row__unit', unit?.name ?? '?'), make(doc, 'span', 'food-row__note', unit?.description ?? ''));
+      }
+      link.append(unitLines);
       row.append(link);
       rows.append(row);
     }
   }
   input.addEventListener('input', draw);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) {
+      return;
+    }
+    const existing = listFoods(getStorage).find((entry) => typeof entry.food?.name === 'string'
+      && foldText(entry.food.name.trim()) === foldText(name));
+    const result = existing ?? createFood({ name, units: [] }, getStorage);
+    if (result.errors) {
+      toaster?.show('Food could not be saved.');
+      return;
+    }
+    input.value = '';
+    draw();
+    navigate(formatRoute('food', { foodId: result.id }));
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      if (event.shiftKey || event.altKey || readEnterAdds(getStorage)) {
+        form.requestSubmit();
+      }
+    }
+  });
   const unsubscribe = onFoodsChange(draw);
   draw();
-  return { update() {}, destroy() {
+  return { update(route) {
+    selectedId = route?.params?.foodId ?? null;
+    for (const link of rows.querySelectorAll('a')) {
+      if (route?.params?.foodId && link.href.endsWith(formatRoute('food', { foodId: route.params.foodId }))) {
+        link.setAttribute('aria-current', 'page');
+      }
+      else {
+        link.removeAttribute('aria-current');
+      }
+    }
+  }, destroy() {
     unsubscribe();
     root.querySelector('dialog[open]')?.close('cancel');
-    if (actionsSlot) {
-      actionsSlot.classList.remove('foods-view__header-actions');
-      actionsSlot.replaceChildren();
-      actionsSlot.hidden = true;
-    }
+    actions.destroy();
+    menuBehavior.destroy();
+    block.remove();
   } };
 }
 
@@ -175,7 +240,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   table.append(unitsRoot);
   const unitsError = make(doc, 'p', 'field__error');
   form.append(table, unitsError);
-  let units = Array.isArray(original.units) && original.units.length ? original.units.map((unit) => ({ ...unit })) : [{}];
+  let units = Array.isArray(original.units) ? original.units.map((unit) => ({ ...unit })) : [{}];
   function drawUnits() {
     for (const key of fields.keys()) {
       if (key.startsWith('units.')) {
@@ -197,10 +262,8 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
       remove.type = 'button';
       remove.dataset.removeUnit = '';
       remove.addEventListener('click', () => {
-        if (units.length > 1) {
-          units.splice(index, 1);
-          drawUnits();
-        }
+        units.splice(index, 1);
+        drawUnits();
       });
       const cell = make(doc, 'td', 'foods-editor__cell');
       cell.append(remove);
