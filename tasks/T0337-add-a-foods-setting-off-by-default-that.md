@@ -1,6 +1,7 @@
 ---
 id: T0337
 owner: "@codex"
+session: codex-20261201-0678ca
 needs: []
 branch: task/T0337-add-a-foods-setting-off-by-default-that
 worktree: .plan/work/T0337-add-a-foods-setting-off-by-default-that
@@ -21,14 +22,14 @@ When off, the entries, the routes, and the quick log food picker hide, and the f
 The design is foods-proposal.html in this task's folder; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal screens it names.
-- [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Build the change and move its proposal styles into src/css.
-- [ ] **[Verify]**    Run the affected unit tests and browser specs, and wireframes.spec.js, until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
-- [ ] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
+- [x] **[Read]**      Read technical-spec.md and the proposal screens it names.
+- [x] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Build the change and move its proposal styles into src/css.
+- [x] **[Verify]**    Run the affected unit tests and browser specs, and wireframes.spec.js, until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
+- [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +38,28 @@ The design is foods-proposal.html in this task's folder; see technical-spec.md.
 
 - [2026-12-01] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-01] **[Read]**
+  Read the technical specification and proposal screens.
+
+- [2026-12-01] **[Implement]**
+  Added failing unit and browser coverage, then implemented the synced opt-in and navigation.
+
+- [2026-12-01] **[Verify]**
+  Recorded failing-first output and passing affected unit, browser, and service worker checks in validation-proof.md.
+
+- [2026-12-01] **[Visual]**
+  Captured and inspected before and after Settings screenshots at phone and desktop widths in both themes.
+
+- [2026-12-01] **[Doc]**
+  Updated requirements, UI specification, wireframes, and changelog.
+
+- [2026-12-01] **[Verify]**
+  Full unit suite exposed an existing CSS token violation; Markdown lint reported existing links and changelog references.
+
+- [2026-12-01] **[Verify]**
+  Recorded task outcomes and verification evidence.
+  - Files touched: 19.
+  - Lines touched: 248.
+  - Reopenings: 0.
 
