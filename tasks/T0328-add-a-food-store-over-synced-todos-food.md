@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 321.8, input: 51621, output: 9395, cache_read: 2391040, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T00:44:40Z"
 ---
 # T0328: Add a food store over synced todos.food settings, with validation, find, and change events
 
@@ -54,4 +59,7 @@ See [technical-spec.md](T0328-add-a-food-store-over-synced-todos-food/technical-
 
 - [2026-12-01] **[Doc]**
   Documented synced food storage and added the changelog entry.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
