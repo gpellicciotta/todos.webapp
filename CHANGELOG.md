@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Redesigned task history with local summary counts, filters, and paged two-line records.
 - FrontEnd: Simplified task logging, duration entry, notes, goal settings, recurrence, and list chips.
 - FrontEnd: Added food JSON export and previewed imports from food files or counters exports.
 - FrontEnd: Calculated quick log amounts and snapshot labels from foods for calorie goals.

@@ -952,17 +952,16 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   A reading goal shows the carried reading instead, such as "79.8 kg (carried)".
 
 #### History Tab
-- Details, then History.
-- Details: created, last updated, and owner when connected (`TSK-12`).
-- History loads when its tab first shows; Refresh history loads it again.
-- History shows two tables, newest first (`TSK-17`).
-  - Occurrences: number, period, status, and progress, such as "26 Nov 2026", "Failed", "1,910 / max 1,600".
-    A period of one day names one date.
-  - Events: when, what happened, and the occurrence number, such as "You logged Croissant · 320 kcal" or "Period ended".
-    An undo reads "Ann undid Cake · 300 kcal"; the undone entry stays listed, struck through.
-  - Under each occurrence come its notes, newest first, each with its time.
-- **[Decided]** Each table shows its newest 20; Load more occurrences or Load more events adds 20.
-  The button ends its table, and Refresh history keeps the number shown.
+- Summary lists creation and update days, occurrence totals and shares, and event and log counts.
+  Counts come from local stores, including while connected, and can lag behind synchronization.
+- History loads when its tab first shows; Refresh reloads the records and counts.
+- Occurrences show number, outcome, and day above progress, with linked notes below.
+  The number filter defaults to the current occurrence and its four predecessors.
+- Events show type, author, and day above details and a multiline comment.
+  The default filter selects Log events from three days ago through today in the task timezone.
+  Type choices group related lifecycle events; an undone log stays listed, struck through.
+- **[Decided]** Each list shows 20 matches; Load more adds 20.
+  Filter changes reset paging; Refresh keeps the number shown.
 - An open history shows note changes without a refresh.
 - While connected it reads the server routes page by page; in local mode, or when they fail, it reads the local stores.
   It reads further pages only for the rows shown, such as the entry an undo names.

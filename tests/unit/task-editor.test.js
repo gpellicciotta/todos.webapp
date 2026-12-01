@@ -642,16 +642,27 @@ describe('mountTaskEditor', () => {
         { id: 'e1', 'task-id': 't1', occurrence: 1, 'creation-time': '2026-11-04T09:00:00.000Z', 'owner-id': null, type: 'create', details: null },
       ];
       const OCCURRENCES = [{ 'task-id': 't1', ...TASK['current-occurrence'], progress: 1, status: 'completed' }];
-      const entries = (kind) => [...document.querySelectorAll(`[data-section="history"] [data-history="${kind}"] tbody tr`)].map((row) => row.textContent);
+      const entries = (kind) => [...document.querySelectorAll(`[data-section="history"] [data-history="${kind}"] > li`)].map((row) => row.textContent);
+
+      it('shows a summary of local history counts', async () => {
+        store.eventsOfTask = vi.fn(async () => [...EVENTS, { ...EVENTS[0], id: 'log', type: 'log' }]);
+        store.occurrencesOfTask = vi.fn(async () => OCCURRENCES);
+        document.querySelector('[data-section="history"] button[data-action="history"]').click();
+        await vi.waitFor(() => expect(document.querySelector('[data-history="summary"]')?.textContent).toContain('1 logs'));
+        expect(document.querySelector('[data-history="summary"]').textContent).toContain('100%');
+      });
 
       it('lists the events and occurrences of the local stores in local mode, newest first', async () => {
         store.eventsOfTask = vi.fn(async () => [...EVENTS].reverse());
         store.occurrencesOfTask = vi.fn(async () => OCCURRENCES);
         document.querySelector('[data-section="history"] button[data-action="history"]').click();
+        await vi.waitFor(() => expect(document.querySelector('[name="event-type"]')).not.toBeNull());
+        change(document.querySelector('[name="event-from"]'), '');
+        change(document.querySelector('[name="event-type"]'), 'all');
         await vi.waitFor(() => expect(entries('events')).toHaveLength(2));
         expect(entries('events')[0]).toContain('Ticked');
         expect(entries('events')[1]).toContain('Created');
-        expect(document.querySelector('[data-history="occurrences"] [data-occurrence="1"] th').textContent).toBe('1');
+        expect(document.querySelector('[data-history="occurrences"] [data-occurrence="1"] .task-history__item-number').textContent).toBe('#1');
         expect(entries('occurrences')[0]).toContain('Completed');
       });
     });
@@ -952,7 +963,7 @@ describe('mountTaskEditor', () => {
     it('holds the status on Status, the notes on Notes, and Details then History on History', () => {
       expect(parts('Status')).toEqual(['status', 'rule', 'rule']);
       expect(parts('Notes')).toEqual(['notes']);
-      expect(parts('History')).toEqual(['details', 'history']);
+      expect(parts('History')).toEqual(['history']);
     });
 
     it('shows the description above the tabs, on every tab, and follows a change of it (TSK-23)', async () => {
@@ -1033,7 +1044,7 @@ describe('mountTaskEditor', () => {
       expect(store.eventsOfTask).not.toHaveBeenCalled();
       tab('History').click();
       await vi.waitFor(() => expect(store.eventsOfTask).toHaveBeenCalledTimes(1));
-      await vi.waitFor(() => expect(document.querySelector('[data-section="history"] button[data-action="history"]').textContent).toBe('Refresh history'));
+      await vi.waitFor(() => expect(document.querySelector('[data-section="history"] button[data-action="history"]').textContent).toBe('Refresh'));
       tab('Status').click();
       tab('History').click();
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1135,13 +1146,18 @@ describe('mountTaskEditor history while connected', () => {
     panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
     await editor.idle();
     document.querySelector('[data-section="history"] button[data-action="history"]').click();
-    const entries = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] tbody tr`)].map((row) => row.textContent);
+    const entries = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] > li`)].map((row) => row.textContent);
+    await vi.waitFor(() => expect(document.querySelector('[name="event-type"]')).not.toBeNull());
+    change(document.querySelector('[name="event-from"]'), '');
+    change(document.querySelector('[name="event-type"]'), 'all');
+    change(document.querySelector('[name="occurrence-to"]'), '2');
     await vi.waitFor(() => expect(entries('events')).toHaveLength(1));
     const calls = api.send.mock.calls.map(([method, path]) => [method, path]);
     expect(calls).toContainEqual(['GET', '/api/tasks/t1/events?page=first&page-size=20']);
     expect(calls).toContainEqual(['GET', '/api/tasks/t1/occurrences?page=first&page-size=20']);
+    expect(document.querySelector('[data-history="summary"]').textContent).toContain('0 · 0 logs');
     expect(entries('events')[0]).toContain('Period ended');
-    expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"] th').textContent).toBe('2');
+    expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"] .task-history__item-number').textContent).toBe('#2');
     expect(entries('occurrences')[0]).toContain('0 of 3 done');
   });
 
@@ -1911,40 +1927,106 @@ describe('task history of log entries (TSK-17)', () => {
   beforeEach(async () => {
     resetBody('<div></div>');
     const store = { eventsOfTask: async () => EVENTS, occurrencesOfTask: async () => [CLOSED, CURRENT], notesOfTask: async () => [] };
-    history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', userId: () => null });
+    history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', userId: () => 3,
+      dayOptions: () => ({ timeZone: 'UTC', now: new Date('2026-11-27T12:00:00Z') }) });
     document.body.append(history.element);
     await history.load();
   });
 
-  it('shows the occurrences in a table, each with its period, status, and progress against the goal', () => {
-    const table = document.querySelector('table[data-history="occurrences"]');
-    expect(table.querySelector('caption').textContent).toBe('Occurrences');
-    expect([...table.querySelectorAll('thead th')].map((cell) => [cell.textContent, cell.getAttribute('scope')])).toEqual(
-      [['#', 'col'], ['Period', 'col'], ['Status', 'col'], ['Progress', 'col']]);
-    const cells = [...table.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent));
-    expect(cells).toEqual([
-      ['2', '27 Nov 2026', 'In progress', '320 / max 1,600 kcal'],
-      ['1', '26 Nov 2026', 'Failed', '1,910 / max 1,600 kcal'],
-    ]);
+  it('shows each occurrence with its outcome and day above its progress', () => {
+    const items = [...document.querySelectorAll('[data-history="occurrences"] > li')];
+    expect(items.map((item) => item.querySelector('.task-history__item-number').textContent)).toEqual(['#2', '#1']);
+    expect(items[0].querySelector('.task-history__item-head').textContent).toContain('In progress');
+    expect(items[0].querySelector('.task-history__item-detail').textContent).toBe('320 / max 1,600 kcal');
+    expect(items[1].querySelector('.task-history__item-detail').textContent).toBe('1,910 / max 1,600 kcal');
   });
 
-  it('shows the events in a table with their time, what happened, and their occurrence', () => {
-    const table = document.querySelector('table[data-history="events"]');
-    expect(table.querySelector('caption').textContent).toBe('Events');
-    expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['When', 'Event', '#']);
-    const first = [...table.querySelector('tbody tr').children].map((cell) => cell.textContent);
-    expect(first[0]).toMatch(/27/);
-    expect(first.slice(1)).toEqual(['You logged Croissant · 320 kcal', '2']);
+  it('shows event type, author, day, and details on separate lines', () => {
+    const first = document.querySelector('[data-history="events"] > li');
+    expect(first.querySelector('.task-history__item-head').textContent).toContain('Log');
+    expect(first.querySelector('.task-history__item-head').textContent).toContain('You');
+    expect(first.querySelector('.task-history__item-detail').textContent).toContain('320 kcal');
+    expect(first.querySelector('.task-history__item-comment').textContent).toBe('Croissant');
   });
 
-  it('shows what each entry logged, and an undo naming the undone entry, which stays listed struck through', () => {
-    const items = [...document.querySelectorAll('[data-history="events"] tbody tr')];
+  it('shows what each entry logged, and an undo naming the undone entry, which stays listed struck through', async () => {
+    change(document.querySelector('[name="event-type"]'), 'all');
+    await vi.waitFor(() => expect(document.querySelectorAll('[data-history="events"] > li')).toHaveLength(4));
+    const items = [...document.querySelectorAll('[data-history="events"] > li')];
     const text = (id) => items.find((item) => item.dataset.event === id)?.textContent;
-    expect(text('e3')).toContain('You logged Croissant · 320 kcal');
-    expect(text('e1')).toContain('You logged Lunch · 1,610 kcal');
-    expect(text('u2')).toContain('Collaborator undid Cake · 300 kcal');
+    expect(text('e3')).toContain('320 kcal');
+    expect(text('e1')).toContain('1,610 kcal');
+    expect(text('u2')).toContain('Collaborator');
+    expect(text('u2')).toContain('Cake');
     expect(items.find((item) => item.dataset.event === 'e2').classList.contains('is-undone')).toBe(true);
     expect(items.find((item) => item.dataset.event === 'e1').classList.contains('is-undone')).toBe(false);
+  });
+});
+
+describe('redesigned task history', () => {
+  const now = new Date('2026-11-30T12:00:00Z');
+  const occurrence = (number, status = 'completed') => ({ occurrence: number, status, progress: 1, 'goal-target': 1,
+    'start-time': '2026-11-29T12:00:00Z', 'close-time': null });
+  const event = (id, type = 'log') => ({ id: String(id), type, occurrence: 25, 'creation-time': '2026-11-29T12:00:00Z',
+    amount: 640, checked: true, label: 'First line\nSecond line', 'owner-id': null });
+  const field = (name) => document.querySelector(`[name="${name}"]`);
+  const set = (name, value) => {
+    field(name).value = value;
+    field(name).dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const items = (kind) => document.querySelectorAll(`[data-history="${kind}"] [data-${kind === 'events' ? 'event' : 'occurrence'}]`);
+  async function show(occurrences, events) {
+    resetBody('<div></div>');
+    const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => [] };
+    const task = { ...TASK, 'current-occurrence': occurrence(occurrences.length || 1) };
+    const history = createTaskHistory({ document, store, taskId: 't1', task: () => task, dayOptions: () => ({ timeZone: 'UTC', now }) });
+    document.body.append(history.element);
+    await history.load();
+  }
+  it('defaults the filters in the task timezone and clamps the first occurrence', async () => {
+    await show([occurrence(1)], [event(1)]);
+    expect([field('occurrence-from').value, field('occurrence-to').value]).toEqual(['1', '1']);
+    expect([field('event-type').value, field('event-from').value, field('event-to').value]).toEqual(['log', '2026-11-27', '2026-11-30']);
+  });
+  it('maps every event type option and preserves multiline entry details', async () => {
+    const types = ['log', 'undo-log', 'start', 'unstart', 'complete', 'uncomplete', 'cancel', 'reopen', 'edit-task', 'edit-lifecycle-rules', 'roll-over', 'expire', 'end-recurrence', 'create'];
+    await show([occurrence(1)], types.map((type, i) => event(i, type)));
+    for (const [option, expected] of [['all', 14], ['log', 1], ['undo', 1], ['start', 2], ['tick', 2], ['cancel', 1], ['reopen', 1], ['edit', 2], ['period-ended', 3], ['created', 1]]) {
+      set('event-type', option);
+      await vi.waitFor(() => expect(items('events')).toHaveLength(expected));
+    }
+    set('event-type', 'log');
+    await vi.waitFor(() => expect(items('events')[0].textContent).toContain('First line\nSecond line'));
+    expect(items('events')[0].querySelector('.task-history__item-values').textContent).toContain('640');
+    expect(items('events')[0].querySelector('.task-history__item-values').textContent).toContain('Check');
+  });
+  it('calculates shares from all local occurrences, including the open occurrence', async () => {
+    await show([occurrence(1), occurrence(2, 'failed'), occurrence(3, 'in-progress')], [event(1), event(2, 'create')]);
+    const summary = document.querySelector('[data-history="summary"]');
+    expect(summary.textContent).toContain('3 ·');
+    expect(summary.querySelector('[data-status="completed"]').textContent).toContain('1 (33%)');
+    expect(summary.querySelector('[data-status="failed"]').textContent).toContain('1 (33%)');
+    expect(summary.textContent).toContain('2 · 1 logs');
+  });
+  it('shows changed lifecycle rule values in event details', async () => {
+    await show([occurrence(1)], [{ ...event(1, 'edit-lifecycle-rules'), details: { 'goal-target': { old: 1, new: 3 } } }]);
+    set('event-type', 'edit');
+    await vi.waitFor(() => expect(items('events')[0].textContent).toContain('goal target: 1 → 3'));
+  });
+  it('pages matching occurrences and events and resets paging when a filter changes', async () => {
+    await show(Array.from({ length: 25 }, (_, i) => occurrence(i + 1)), Array.from({ length: 45 }, (_, i) => event(i)));
+    expect([field('occurrence-from').value, field('occurrence-to').value]).toEqual(['21', '25']);
+    set('occurrence-from', '1');
+    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(20));
+    document.querySelector('[data-action="more-occurrences"]').click();
+    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(25));
+    set('occurrence-from', '2');
+    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(20));
+    expect(items('events')).toHaveLength(20);
+    document.querySelector('[data-action="more-events"]').click();
+    await vi.waitFor(() => expect(items('events')).toHaveLength(40));
+    set('event-type', 'all');
+    await vi.waitFor(() => expect(items('events')).toHaveLength(20));
   });
 });
 
@@ -1960,7 +2042,7 @@ describe('task history paging (TSK-17)', () => {
     'close-time': null, status: 'completed', 'goal-target': 1, progress: 1,
   });
   const range = (count) => Array.from({ length: count }, (_, index) => index + 1);
-  const rows = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] tbody tr`)];
+  const rows = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] > li`)];
   const more = (kind) => document.querySelector(`button[data-action="more-${kind}"]`);
 
   /**
@@ -1971,9 +2053,14 @@ describe('task history paging (TSK-17)', () => {
   async function show({ events = [], occurrences = [], api = null, session = null }) {
     resetBody('<div></div>');
     const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => [] };
-    const history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', api, session, userId: () => null });
+    const history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', api, session, userId: () => null,
+      dayOptions: () => ({ timeZone: 'UTC', now: new Date('2026-10-01T12:00:00Z') }) });
     document.body.append(history.element);
     await history.load();
+    change(document.querySelector('[name="occurrence-from"]'), '1');
+    change(document.querySelector('[name="occurrence-to"]'), '31');
+    change(document.querySelector('[name="event-type"]'), 'all');
+    await new Promise((resolve) => setTimeout(resolve, 0));
     return history;
   }
 
@@ -2000,7 +2087,7 @@ describe('task history paging (TSK-17)', () => {
     await show({ events: range(45).map((number) => logged(number)), occurrences: range(25).map(period) });
     expect([rows('events').length, rows('occurrences').length]).toEqual([20, 20]);
     expect(rows('events')[0].textContent).toContain('Entry 45');
-    expect(rows('occurrences')[0].querySelector('th').textContent).toBe('25');
+    expect(rows('occurrences')[0].querySelector('.task-history__item-number').textContent).toBe('#25');
     expect(more('events').textContent).toBe('Load more events');
     expect(more('occurrences').textContent).toBe('Load more occurrences');
     more('events').click();
@@ -2019,7 +2106,7 @@ describe('task history paging (TSK-17)', () => {
     await show({ events: range(20).map((number) => logged(number)) });
     expect(rows('events')).toHaveLength(20);
     expect(more('events')).toBeNull();
-    expect(document.querySelector('[data-history="occurrences"]').textContent).toContain('Nothing yet.');
+    expect(document.querySelector('[data-history="occurrences"]').nextElementSibling.textContent).toContain('Nothing yet.');
   });
 
   it('keeps the number shown across Refresh history', async () => {
@@ -2052,7 +2139,7 @@ describe('task history paging (TSK-17)', () => {
     const occurrences = range(30).map((number) => ({ ...period(number), 'goal-measure': 'amount', 'goal-unit': 'kcal', 'goal-target': 100 })).reverse();
     await show({ api: pagedApi({ events: [undo, ...entries], occurrences }), session: { state: () => 'connected' } });
     expect(rows('events')).toHaveLength(20);
-    expect(rows('events')[0].textContent).toContain('You undid Entry 1 · 5 kcal');
+    expect(rows('events')[0].textContent).toContain('Entry 1');
     expect(rows('occurrences')).toHaveLength(20);
   });
 

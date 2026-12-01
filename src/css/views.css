@@ -620,6 +620,163 @@
   color: var(--color-text-muted);
 }
 
+/* History summary, filters, and two-line records. */
+.task-history__section {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.task-history__summary {
+  display: grid;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-history__summary > .button,
+.task-history__section > .task-history__more {
+  justify-self: end;
+}
+
+.task-history__facts {
+  border-collapse: collapse;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.task-history__facts th,
+.task-history__facts td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  text-align: start;
+  vertical-align: top;
+}
+
+.task-history__facts th {
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+}
+
+.task-history__count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.task-history__count[data-status='completed'] > .icon {
+  color: var(--color-status-completed);
+}
+
+.task-history__count[data-status='failed'] > .icon {
+  color: var(--color-status-failed);
+}
+
+.task-history__filter,
+.task-history__filter-field,
+.task-history__filter-range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.task-history__filter {
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+}
+
+.task-history__filter--events {
+  display: grid;
+  justify-items: start;
+}
+
+.task-history__filter--occurrences {
+  justify-content: flex-start;
+}
+
+.task-history__filter-range {
+  inline-size: 100%;
+}
+
+.task-history__filter-range .task-history__filter-field {
+  flex: 1 1 0;
+}
+
+.task-history__filter-label {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.task-history__filter .field__control {
+  inline-size: auto;
+  min-inline-size: 0;
+  padding-inline: var(--space-1);
+}
+
+.task-history__filter .task-history__filter-number {
+  inline-size: calc(4ch + var(--space-5) + var(--space-2) * 2);
+}
+
+.task-history__filter .task-history__filter-type {
+  inline-size: auto;
+}
+
+.task-history__filter .task-history__filter-date {
+  inline-size: 100%;
+  padding-inline: var(--space-1);
+}
+
+.task-history__items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-history__item {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.task-history__item-head {
+  display: grid;
+  grid-template-columns: 5ch minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.task-history__item--event .task-history__item-head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.task-history__item-outcome,
+.task-history__item-type,
+.task-history__item-values {
+  overflow-wrap: anywhere;
+}
+
+.task-history__item-number,
+.task-history__item-date,
+.task-history__item-who,
+.task-history__item-comment,
+.task-history__empty {
+  color: var(--color-text-muted);
+}
+
+.task-history__item-detail > p,
+.task-history__empty {
+  margin: 0;
+}
+
+.task-history__item-comment {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .editor-panel__body > .banner {
   margin-block-start: var(--space-4);
 }

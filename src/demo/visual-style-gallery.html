@@ -1526,32 +1526,25 @@
                   </div>
                 </div>
                 <div class="tabs__panel task-editor__panel" id="pattern-panel-history" role="tabpanel" aria-labelledby="pattern-tab-history" data-tab="history" data-tabs-panel hidden>
-                  <div class="editor-panel__section">
-                    <h4 class="editor-panel__section-title">Details</h4>
-                    <p class="editor-panel__details">Created <time title="Sun 1 Nov 2026, 09:00">1 Nov 2026</time> · Last updated <time title="Tue 3 Nov 2026, 09:12">today</time></p>
-                  </div>
-                  <div class="editor-panel__section">
-                    <h4 class="editor-panel__section-title">History</h4>
-                    <div class="task-history">
-                      <button class="button button--secondary" type="button">Refresh history</button>
-                      <div class="task-history__body">
-                        <table class="task-history__table">
-                          <caption class="task-history__title">Occurrences</caption>
-                          <thead><tr><th class="task-history__number" scope="col">#</th><th scope="col">Period</th><th scope="col">Status</th><th scope="col">Progress</th></tr></thead>
-                          <tbody><tr><th class="task-history__number" scope="row">1</th><td><time title="Sun 1 Nov 2026, 00:00">1 Nov 2026</time> – <time title="Fri 6 Nov 2026, 23:59">6 Nov 2026</time></td><td>In progress</td><td>1 of 3 done</td></tr></tbody>
-                        </table>
-                        <table class="task-history__table">
-                          <caption class="task-history__title">Events</caption>
-                          <thead><tr><th class="task-history__number" scope="col">When</th><th scope="col">Event</th><th class="task-history__number" scope="col">#</th></tr></thead>
-                          <tbody>
-                            <tr class="task-history__event"><td class="task-history__when"><time title="Tue 3 Nov 2026, 09:10">Today</time></td><td>Ticked</td><td class="task-history__number">1</td></tr>
-                            <tr class="task-history__event is-undone"><td class="task-history__when"><time title="Mon 2 Nov 2026, 17:30">Yesterday</time></td><td>You logged Check</td><td class="task-history__number">1</td></tr>
-                          </tbody>
-                        </table>
-                        <button class="button button--secondary task-history__more" type="button">Load more events</button>
-                      </div>
-                    </div>
-                  </div>
+                  <div class="task-history"><div class="task-history__body">
+                    <section class="task-history__section"><h4 class="editor-panel__section-title">Summary</h4>
+                      <div class="task-history__summary"><table class="task-history__facts"><tbody>
+                        <tr><th scope="row">Created</th><td><time title="Sun 1 Nov 2026, 09:00">1 Nov 2026</time></td></tr>
+                        <tr><th scope="row">Last updated</th><td><time title="Tue 3 Nov 2026, 09:12">Today</time></td></tr>
+                        <tr><th scope="row">Occurrences</th><td>1 · <span class="task-history__count" data-status="completed"><svg class="icon icon--sm" aria-hidden="true"><use href="../img/icons.svg#status-completed"/></svg>0 (0%)<span class="visually-hidden"> completed</span></span></td></tr>
+                        <tr><th scope="row">Events</th><td>2 · 1 logs</td></tr>
+                      </tbody></table><button class="button button--secondary" type="button">Refresh</button></div>
+                    </section>
+                    <section class="task-history__section"><h4 class="editor-panel__section-title">Occurrences</h4>
+                      <div class="task-history__filter task-history__filter--occurrences"><label class="task-history__filter-field"><span class="task-history__filter-label">From #</span><input class="field__control task-history__filter-number" type="number" value="1"></label><label class="task-history__filter-field"><span class="task-history__filter-label">to #</span><input class="field__control task-history__filter-number" type="number" value="1"></label></div>
+                      <ol class="task-history__items" aria-label="Occurrences, newest first"><li class="task-history__item task-history__item--occurrence"><p class="task-history__item-head"><span class="task-history__item-number">#1</span><span class="task-history__item-outcome">In progress</span><span class="task-history__item-date">Today</span></p><div class="task-history__item-detail">1 of 3 done</div></li></ol>
+                    </section>
+                    <section class="task-history__section"><h4 class="editor-panel__section-title">Events</h4>
+                      <div class="task-history__filter task-history__filter--events"><label class="task-history__filter-field"><span class="task-history__filter-label">Type</span><select class="field__control task-history__filter-type"><option>Log</option><option>All types</option></select></label><span class="task-history__filter-range"><label class="task-history__filter-field"><span class="task-history__filter-label">From</span><input class="field__control task-history__filter-date" type="date" value="2026-10-31"></label><label class="task-history__filter-field"><span class="task-history__filter-label">to</span><input class="field__control task-history__filter-date" type="date" value="2026-11-03"></label></span></div>
+                      <ol class="task-history__items" aria-label="Events, newest first"><li class="task-history__item task-history__item--event task-history__event is-undone"><p class="task-history__item-head"><span class="task-history__item-type">Log</span><span class="task-history__item-who">You</span><span class="task-history__item-date">Yesterday</span></p><div class="task-history__item-detail"><p class="task-history__item-values">Check</p><p class="task-history__item-comment">A note about this check.</p></div></li></ol>
+                      <button class="button button--secondary task-history__more" type="button">Load more events</button>
+                    </section>
+                  </div></div>
                 </div>
               </div>
             </div>

@@ -394,14 +394,14 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Compact layouts show the panel alone, as a full screen.
   The package `.tabs` strip with Status, Notes, Configuration, and History tops the body, with the vendored tabs.js.
   Each `.task-editor__panel` drops the package panel padding, since its sections keep their own.
-  Status and Configuration use an `hr.task-editor__rule` between their parts; Notes and History keep the section dividers.
+  Status and Configuration use an `hr.task-editor__rule` between their parts; Notes keeps section dividers.
   The header and the tab strip hold no More button.
   Status shows the status as an icon and text, with no state buttons, since logging decides it.
   It holds the progress box, the actions that apply, the Log form, and the entries with Undo.
   A checks goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
-  Each `.task-editor__panel` keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
+  Configuration keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
   A `.task-editor__heading` above the scrolling body holds the description, clamped to three lines.
-  The history uses a `.task-history__table` per kind of record, with a `.task-history__more` button under a longer one.
+  History uses a summary table and filtered two-line lists, with a `.task-history__more` button under a longer list.
   Check off previous period is a secondary button there, shown only during the grace period.
   Configuration ends with the Danger zone: Cancel task, which reads Uncancel once cancelled, and Delete task.
   The Danger zone drops its own border, after the last rule.

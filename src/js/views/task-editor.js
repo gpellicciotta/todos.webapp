@@ -9,7 +9,7 @@
  * Configuration, with a rule between each part: description (`TSK-1`), lists (`TSK-8`), Goal (`TSK-15`),
  * Recurrence (`TSK-16`), Time window with start, due, and overdue behavior (`TSK-5` to `TSK-7`, `TSK-20`),
  * and the Danger zone with Cancel task and Delete task (`TSK-11`).
- * History: details (`TSK-12`), then history (`TSK-17`), which loads when its tab first shows.
+ * History: summary and filtered occurrences and events, loaded when its tab first shows.
  * Above the tabs, the description heads every tab (`TSK-23`).
  * A field error on a hidden tab, such as a late validation failure, selects that tab.
  * Goal, recurrence, start, due, and overdue behavior edit the lifecycle rules. The goal is a plain check, or at least or
@@ -1087,11 +1087,16 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const loadOccurrences = () => (api && session?.state?.() === 'connected' ? readServerOccurrences(api, taskId) : Promise.resolve(null));
   const thread = createNoteThread({ document: doc, store, taskId, onError: fail, locale, loadOccurrences, dayOptions });
   section(noteFields, 'notes').append(thread.element);
-  // Details and History edit nothing, so they sit in no fieldset.
-  const details = el(doc, 'p', 'editor-panel__details');
-  section(panels.history, 'details', STRINGS.details).append(details);
-  const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId, dayOptions });
-  section(panels.history, 'history', STRINGS.history).append(history.element);
+  // History edits nothing, so it sits outside a fieldset.
+  const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId, dayOptions, task: () => task,
+    ownerName: () => {
+      const owner = lists.find((list) => list.owner && String(list.owner.id) === String(task?.['owner-id']))?.owner;
+      return owner?.name || owner?.email || null;
+    } });
+  const historySection = el(doc, 'div');
+  historySection.dataset.section = 'history';
+  historySection.append(history.element);
+  panels.history.append(historySection);
 
   // The Danger zone sits outside the fieldset, last on Configuration; only an owner sees it.
   const dangerRule = rule(panels.configuration);
@@ -1617,8 +1622,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     thread.render(notes, deleted || !can(role, 'add-note'), userId, { occurrences: known, current: current.occurrence });
     headingText.textContent = task.description;
     heading.title = task.description;
-    details.replaceChildren(STRINGS.created, editorTime(doc, task['creation-time'], { ...dayOptions(), lower: true }),
-      ' · ', STRINGS.updated, editorTime(doc, task['last-update-time'], { ...dayOptions(), lower: true }));
     if (wasDeleted && !deleted) {
       showTab('status');
       tabs.status.focus();
