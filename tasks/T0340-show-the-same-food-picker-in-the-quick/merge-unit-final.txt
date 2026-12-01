@@ -1,0 +1,39 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+ ❯ tests/unit/stage-site.test.js (11 tests | 1 failed) 13385ms
+   ❯ stageSite (4)
+     × accepts an existing empty output folder 6832ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/stage-site.test.js > stageSite > accepts an existing empty output folder
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/stage-site.test.js:66:3
+     64|   });
+     65|
+     66|   it('accepts an existing empty output folder', async () => {
+       |   ^
+     67|     const out = join(work, 'empty');
+     68|     await mkdir(out);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/stage-site.test.js > stageSite > accepts an existing empty output folder
+Error: ENOTEMPTY: directory not empty, rmdir 'C:\Users\giova\AppData\Local\Temp\stage-site-P3pykq'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 84 passed (85)
+      Tests  1 failed | 2309 passed (2310)
+   Start at  20:31:07
+   Duration  33.58s (tests 53%, environment 36%, import 7%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~1.30s startup each (spawn + environment, per file)
+             at least ~14.44s faster with isolate: false — reuses workers across files instead of one per file
+

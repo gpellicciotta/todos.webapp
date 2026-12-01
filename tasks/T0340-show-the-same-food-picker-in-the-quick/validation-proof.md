@@ -1,5 +1,29 @@
 ## Walkthrough & Validation
 
+Merge verification found missing module preload and token calculation violations; the merge commit resolves both.
+The next unrestricted unit run timed out in the staging test; it passed alone and the full suite passed with four workers.
+
+Command: `npx vitest run tests/unit/stage-site.test.js`  
+Exit code: 0
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:31:55
+   Duration  1.21s (tests 94%, transform 2%, import 2%, setup 1%, worker 1%)
+```
+
+Command: `npm run check:sw`  
+Exit code: 0
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 175 precached files match VERSION 2026-12-01.34.
+```
+
 Round 2 unit regression: `npx vitest run tests/unit/food-picker.test.js`  
 Exit code: 1
 ```text
@@ -605,3 +629,157 @@ Running 57 tests using 4 workers
   57 passed (1.0m)
 ```
 
+
+Command: `npm test *> 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0340-show-the-same-food-picker-in-the-quick/merge-unit-output.txt'; exit $LASTEXITCODE`  
+Exit code: 1
+
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+ ❯ tests/unit/tokens.test.js (220 tests | 1 failed) 527ms
+   ❯ stylesheets outside tokens.css (6)
+     × scale no token by a bare number in app-components.css, using size tokens instead 24ms
+ ❯ tests/unit/modulepreload.test.js (2 tests | 1 failed) 228ms
+   ❯ start page module preload (TEC-16) (2)
+     × preloads every module of the app and the vendored modules it loads, so the browser fetches the import tree in one round 220ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/modulepreload.test.js > start page module preload (TEC-16) > preloads every module of the app and the vendored modules it loads, so the browser fetches the import tree in one round
+AssertionError: expected [ 'js/views/food-picker.js' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "js/views/food-picker.js",
++ ]
+
+ ❯ tests/unit/modulepreload.test.js:51:65
+     49|     const own = scripts(join(ROOT, 'js'));
+     50|     const modules = [...own, ...vendoredModules(own)].sort();
+     51|     expect(modules.filter((path) => !preloaded.includes(path))).toEqua…
+       |                                                                 ^
+     52|     expect(preloaded.filter((path) => !modules.includes(path))).toEqua…
+     53|     expect(new Set(preloaded).size).toBe(preloaded.length);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/tokens.test.js > stylesheets outside tokens.css > scale no token by a bare number in app-components.css, using size tokens instead
+AssertionError: expected [ …(2) ] to deeply equal []
+
+```
+
+```text
+- Expected
++ Received
+
+- []
++ [
++   "margin: 0 calc(-1 * var(--picker-bleed, 0px));",
++   ".quick-log > .food-picker { flex-basis: calc(100% + 2 * var(--picker-bleed)); }",
++ ]
+
+ ❯ tests/unit/tokens.test.js:383:52
+    381|       const lines = existsSync(path) ? stripComments(readFileSync(path…
+    382|       const offenders = lines.filter((line) => line === 'missing' || /…
+    383|       expect(offenders.map((line) => line.trim())).toEqual([]);
+       |                                                    ^
+    384|     });
+    385|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 83 passed (85)
+      Tests  2 failed | 2308 passed (2310)
+   Start at  20:29:59
+   Duration  42.43s (tests 47%, environment 38%, import 7%, transform 6%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~1.70s startup each (spawn + environment, per file)
+             at least ~18.94s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+
+Command: `npm test *> 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0340-show-the-same-food-picker-in-the-quick/merge-unit-final.txt'; exit $LASTEXITCODE`  
+Exit code: 1
+
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+ ❯ tests/unit/stage-site.test.js (11 tests | 1 failed) 13385ms
+   ❯ stageSite (4)
+     × accepts an existing empty output folder 6832ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/stage-site.test.js > stageSite > accepts an existing empty output folder
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/stage-site.test.js:66:3
+     64|   });
+     65|
+     66|   it('accepts an existing empty output folder', async () => {
+       |   ^
+     67|     const out = join(work, 'empty');
+     68|     await mkdir(out);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/stage-site.test.js > stageSite > accepts an existing empty output folder
+Error: ENOTEMPTY: directory not empty, rmdir 'C:\Users\giova\AppData\Local\Temp\stage-site-P3pykq'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 84 passed (85)
+      Tests  1 failed | 2309 passed (2310)
+   Start at  20:31:07
+   Duration  33.58s (tests 53%, environment 36%, import 7%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~1.30s startup each (spawn + environment, per file)
+             at least ~14.44s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+
+Command: `npx vitest run --maxWorkers=4 *> 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0340-show-the-same-food-picker-in-the-quick/merge-unit-four-workers.txt'; exit $LASTEXITCODE`  
+Exit code: 0
+
+```text
+[... 4 lines omitted ...]
+ Test Files  85 passed (85)
+      Tests  2310 passed (2310)
+   Start at  20:32:03
+   Duration  40.28s (tests 55%, environment 34%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~806ms startup each (spawn + environment, per file)
+             at least ~16.31s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+Command: `npx playwright test tests/e2e/quick-log-food.spec.js tests/e2e/task-editor.spec.js tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js *> 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0340-show-the-same-food-picker-in-the-quick/merge-browser-output.txt'; exit $LASTEXITCODE`  
+Exit code: 0
+
+```text
+[... 96 lines omitted ...]
+  ✓  70 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (9.8s)
+  ✓  79 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (1.7s)
+  ✓  80 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (3.0s)
+  ✓  78 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (3.5s)
+  ✓  75 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (7.0s)
+  ✓  81 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (2.0s)
+
+  81 passed (1.5m)
+```

@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+
+ Test Files  85 passed (85)
+      Tests  2310 passed (2310)
+   Start at  20:32:03
+   Duration  40.28s (tests 55%, environment 34%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  85 workers spawned · ~806ms startup each (spawn + environment, per file)
+             at least ~16.31s faster with isolate: false — reuses workers across files instead of one per file
+

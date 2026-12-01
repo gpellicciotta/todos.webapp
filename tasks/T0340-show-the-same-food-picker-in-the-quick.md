@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1639.9, input: 292411, output: 42868, cache_read: 24211456, cache_write: 0}
-work_duration: 1639.9
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-01T17:44:49Z"
+  worker: {turns: 4, duration_s: 2137.6, input: 329241, output: 55752, cache_read: 35788416, cache_write: 0}
+work_duration: 2137.6
+review_status: approved
+review_round: 4
+review_requested_at: "2026-12-01T18:29:15Z"
 reviewed_by: "@giova"
 ---
 # T0340: Show the same food picker in the quick log and the task editor Log form of a kcal goal
@@ -35,7 +35,7 @@ It shows only while the Foods setting is on, and suggests only foods with units.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -134,4 +134,17 @@ It shows only while the Foods setting is on, and suggests only foods with units.
   - Files touched: 13.
   - Lines touched: 477.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 3 approved by @gpellicciotta.
+
+- [2026-12-01] **[Review]**
+  Round 4 approved by @giova.
+
+- [2026-12-01] **[Verify]**
+  Merged mainline, regenerated precache hashes, and preserved approval. Four-worker unit suite and affected browser suites passed.
+  - Unrestricted run timed out in staging; isolated staging test passed.
 
