@@ -361,7 +361,9 @@ describe('the settings step of the engine', () => {
       const engine = createEngine({ store, session: fakeSession(), fetch: fetchBoth, locks: null, win: null, doc: null, channelName: 'settings-prune' });
       const list = await store.createList({ name: 'Garden' });
       const key = `todos.view.list.${list.id}`;
+      const foodKey = `todos.food.${list.id}`;
       storage.setItem(key, JSON.stringify(ORDERED));
+      storage.setItem(foodKey, JSON.stringify({ name: 'Potatoes' }));
       expect(await engine.syncNow()).toBe('synced');
       expect(settings.settings.get(key)?.value).toEqual(ORDERED);
 
@@ -374,6 +376,8 @@ describe('the settings step of the engine', () => {
       expect(await engine.syncNow()).toBe('synced');
       expect(storage.getItem(key)).toBeNull();
       expect(settings.settings.get(key)?.value).toBeNull();
+      expect(stored(storage, foodKey)).toEqual({ name: 'Potatoes' });
+      expect(settings.settings.get(foodKey)?.value).toEqual({ name: 'Potatoes' });
       store.close();
     }
     finally {

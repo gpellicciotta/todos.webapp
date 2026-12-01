@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-01.7",
+  "version": "2026-12-01.9",
   "files": {
-    "index.html": "6f6ec42230ec1aa4f003216f0d9872d96481c7cc61e53f2114527c8062aad98c",
+    "index.html": "b378ebf09e1d1a73fd753132f5d573517a59671dfb3ca4b1f9de7f73b675551a",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "ec6a27b49649a801cb1c4f77ad8ec8c268c5b219269dcb162be24ae33d76275a",
@@ -20,6 +20,7 @@
     "img/install/todos-icon-maskable-512.png": "6a6ed669c24ee7a7044df3486d17acfbf1d3e23c75d5e120521a6ae050cdcc0d",
     "js/app.js": "41cb4816fbe94c701f7ce99181cc510d96c519c4092a705559644ef8b5fcbe2f",
     "js/core/backup.js": "4a1b922c6b68d19b0dd76ff94005377f768d4c9b1d72450e4d80e24a3714b434",
+    "js/core/foods.js": "0c1856f7098598261e2e0c82a8520e917d3af55b7a282be5d0455094b3357802",
     "js/core/list-counts.js": "67b8c018e4c6857f8f025c82398530c08b7255357468a9f6118a5aa9aa476c8f",
     "js/core/list-snapshot.js": "6f12a0aea1bb9f8e57ed29e013b09cc1942dfc32e61d8a9a205a7f42444068cd",
     "js/core/list-find.js": "e5449c970dd79497d9490303768d3635897e5e70e2300e0dc49db64be4e59c97",
@@ -30,7 +31,7 @@
     "js/core/overdue.js": "3e54094a6bd825939f63b02aea254bd00da1b738eed814f22f75d8ecb21494f9",
     "js/core/permissions.js": "4fc3031d3f9e5087019360c035c093affab254915ea68e82adc6ec2862856018",
     "js/core/progress.js": "955d513795dbfcdb3f9df8886017dea19b16320b31ca346e47754af02f39f6ed",
-    "js/core/preferences.js": "3da6b210dc71152474405dfb78a3f2d96be3df46c3941c4387568bed9b23d824",
+    "js/core/preferences.js": "5dc9db0319c81b47ff75890ad57699b6be5d8db5d5b35ba9362820111407b7d5",
     "js/core/query.js": "d117d0e718dcd07e46f08db9c20e42c80659de622e96816e9dbc8090b21b9d5f",
     "js/core/quick-add.js": "533229270c5535d3b137aa22b5b6186c62d5d2dfdca71f3527fd6e8adedab016",
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",

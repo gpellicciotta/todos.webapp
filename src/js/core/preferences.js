@@ -14,7 +14,7 @@ export const PREFIX = 'todos.';
  * The settings that follow the account while connected, as full keys; a trailing `*` matches any rest of the key.
  * A later setting joins the sync by joining this list.
  */
-export const SYNCED_SETTINGS = Object.freeze(['todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds']);
+export const SYNCED_SETTINGS = Object.freeze(['todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds', 'todos.food.*']);
 
 /** The map of a synced name to its ISO edit time, and the names not uploaded yet; both stay on this device. */
 export const EDIT_TIMES_KEY = 'settings.edit-times';

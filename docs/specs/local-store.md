@@ -107,6 +107,7 @@ Keyed by `id`, with an index on `time`; records of what sync changed or refused,
 ---
 
 ## Device Preferences
+- `todos.food.{{food-id}}` stores each food as a synced setting; its format is specified in [foods-format.md](foods-format.md).
 - `todos.view.panels` holds `{sidebar, editor}`, the widths of the lists sidebar and the task editor panel in rem.
 - Values outside 12 to 24 for the sidebar and 20 to 40 for the editor, or unreadable entries, fall back to 16 and 25.
 - The entry stays on the device and never syncs (`SYN-13`).

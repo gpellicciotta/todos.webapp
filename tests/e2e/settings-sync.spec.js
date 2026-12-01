@@ -149,3 +149,20 @@ test('view options, the list order, and Make Enter add set on one device appear 
   await phone.context.close();
   await laptop.context.close();
 });
+
+test('a food follows the account to another device', async ({ browser, baseURL }) => {
+  const shared = account();
+  const phone = await device(browser, baseURL, shared);
+  const laptop = await device(browser, baseURL, shared);
+  await open(phone.page, '#/lists');
+  await expect(phone.page.locator('.sync-indicator')).toHaveAttribute('data-state', 'synced');
+  const id = await phone.page.evaluate(async () => {
+    const { createFood } = await import('/js/core/foods.js');
+    return createFood({ name: 'Potatoes', 'info-url': null, units: [{ name: '100g', kcal: 93, description: null }] }).id;
+  });
+  await expect.poll(() => shared.settings.get(`todos.food.${id}`)?.value?.name).toBe('Potatoes');
+  await open(laptop.page, '#/lists');
+  await expect.poll(() => laptop.page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.name, `todos.food.${id}`)).toBe('Potatoes');
+  await phone.context.close();
+  await laptop.context.close();
+});
