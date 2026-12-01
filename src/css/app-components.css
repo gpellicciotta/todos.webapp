@@ -20,6 +20,14 @@
   cursor: not-allowed;
 }
 
+/* Tooltips wrap only between words; overlong words or links clip with an ellipsis instead of breaking mid-word. */
+.tooltip {
+  overflow-wrap: normal;
+  word-break: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /*
  * Checkbox and radio choices: a native input inside its label, in the signal accent color.
  * The label row is the touch target; groups use a fieldset with a legend.

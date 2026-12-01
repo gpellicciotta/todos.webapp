@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFood, listFoods } from '../../src/js/core/foods.js';
 import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 
-afterEach(() => localStorage.clear());
+afterEach(() => {
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 describe('foods screen', () => {
   it('focuses the first empty field when a food has a name', () => {
@@ -147,6 +152,146 @@ describe('foods screen', () => {
     expect(listFoods().find((item) => item.id === existing.id)).toBeUndefined();
     toaster.show.mock.calls.at(-1)[1].onAction();
     expect(listFoods().find((item) => item.id === existing.id)).toBeDefined();
+    body.remove();
+  });
+
+  it('renders a sibling info link icon with tooltip only for foods with an info link', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    createFood({ name: 'Potatoes', 'info-url': 'https://example.com/potatoes', units: [{ name: '100g baked', kcal: 122 }] });
+    createFood({ name: 'Rice', units: [{ name: '100g cooked', kcal: 130 }] });
+    const view = mountFoods(root, {});
+    const rows = root.querySelectorAll('.lists-view__rows > li');
+    expect(rows).toHaveLength(2);
+    const openLink = rows[0].querySelector('.food-row__open');
+    const infoLink = rows[0].querySelector('.food-row__link');
+    expect(infoLink).not.toBeNull();
+    expect(openLink.contains(infoLink)).toBe(false);
+    expect(infoLink.tagName).toBe('A');
+    expect(infoLink.getAttribute('href')).toBe('https://example.com/potatoes');
+    expect(infoLink.getAttribute('target')).toBe('_blank');
+    expect(infoLink.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(infoLink.getAttribute('aria-label')).toBe('Open the info link of Potatoes');
+    expect(infoLink.querySelector('svg')?.classList.contains('icon--sm')).toBe(true);
+    expect(infoLink.querySelector('svg use')?.getAttribute('href')).toContain('#link');
+    const describedBy = infoLink.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    const tooltip = document.getElementById(describedBy);
+    expect(tooltip?.getAttribute('role')).toBe('tooltip');
+    expect(tooltip?.classList.contains('food-row__tooltip')).toBe(true);
+    expect(tooltip?.textContent).toBe('Open https://example.com/potatoes');
+    expect(rows[1].querySelector('.food-row__link')).toBeNull();
+    view.destroy();
+    expect(document.getElementById(describedBy)).toBeNull();
+    root.remove();
+  });
+
+  it('probes an edited info link and shows reachable, unreachable, and timeout results while keeping the link saved', async () => {
+    vi.useFakeTimers();
+    const body = document.createElement('div');
+    document.body.append(body);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const existing = createFood({ name: 'Apple', 'info-url': 'https://example.com/initial', units: [] });
+    const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: existing.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    // Opening an existing food probes nothing.
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const url = body.querySelectorAll('.editor-columns input')[1];
+    const status = body.querySelector('.field__status');
+    expect(status).not.toBeNull();
+    expect(status.hidden).toBe(true);
+
+    // Reachable host resolves.
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    url.value = 'https://example.com/works';
+    url.dispatchEvent(new Event('change'));
+    expect(fetchMock).toHaveBeenCalledWith('https://example.com/works', expect.objectContaining({
+      mode: 'no-cors',
+      credentials: 'omit',
+      cache: 'no-store',
+    }));
+    expect(status.hidden).toBe(true);
+    await vi.waitFor(() => {
+      expect(status.hidden).toBe(false);
+    });
+    expect(status.textContent).toContain('Link works');
+    expect(status.querySelector('svg use')?.getAttribute('href')).toContain('#check');
+    expect(url.getAttribute('aria-invalid')).toBe('false');
+    await vi.advanceTimersByTimeAsync(150);
+    expect(document.querySelector('[data-live-region="polite"]')?.textContent).toBe('Link works');
+
+    // Rejecting probe shows saved-anyway text and keeps link stored.
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    url.value = 'https://example.com/broken';
+    url.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => {
+      expect(status.hidden).toBe(false);
+    });
+    expect(status.textContent).toBe('Could not reach this link. It is saved anyway.');
+    expect(url.getAttribute('aria-invalid')).toBe('false');
+    expect(listFoods()[0].food['info-url']).toBe('https://example.com/broken');
+
+    // Timed-out probe (8 seconds) shows saved-anyway text and keeps link stored.
+    fetchMock.mockImplementationOnce((_href, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+    }));
+    url.value = 'https://example.com/slow';
+    url.dispatchEvent(new Event('change'));
+    expect(status.hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(8000);
+    await vi.waitFor(() => {
+      expect(status.hidden).toBe(false);
+    });
+    expect(status.textContent).toBe('Could not reach this link. It is saved anyway.');
+    expect(listFoods()[0].food['info-url']).toBe('https://example.com/slow');
+
+    editor.destroy();
+    body.remove();
+  });
+
+  it('aborts an earlier probe on a second edit and skips probing while offline', async () => {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const signals = [];
+    const resolvers = [];
+    const fetchMock = vi.fn((_href, { signal }) => {
+      signals.push(signal);
+      return new Promise((resolve, reject) => {
+        resolvers.push({ resolve, reject });
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const existing = createFood({ name: 'Apple', units: [] });
+    const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: existing.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    const url = body.querySelectorAll('.editor-columns input')[1];
+    const status = body.querySelector('.field__status');
+
+    url.value = 'https://example.com/first';
+    url.dispatchEvent(new Event('change'));
+    expect(signals[0].aborted).toBe(false);
+
+    url.value = 'https://example.com/second';
+    url.dispatchEvent(new Event('change'));
+    expect(signals[0].aborted).toBe(true);
+    expect(signals[1].aborted).toBe(false);
+    resolvers[1].resolve(new Response(null, { status: 200 }));
+    await vi.waitFor(() => {
+      expect(status.hidden).toBe(false);
+    });
+    expect(status.textContent).toContain('Link works');
+
+    // Offline shows no result and does not probe.
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    fetchMock.mockClear();
+    url.value = 'https://example.com/offline';
+    url.dispatchEvent(new Event('change'));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(status.hidden).toBe(true);
+    expect(listFoods()[0].food['info-url']).toBe('https://example.com/offline');
+
+    editor.destroy();
     body.remove();
   });
 });

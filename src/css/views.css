@@ -1641,9 +1641,22 @@
 .sync-log__empty[hidden] {
   display: none;
 }
-.food-row__open {
-  flex: 1 1 auto;
+.food-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+}
+
+.food-row:has(> .food-row__open:focus-visible) {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
+}
+
+.food-row__open {
+  display: grid;
+  align-content: start;
   gap: var(--space-1);
   min-inline-size: 0;
   padding: var(--space-2) var(--space-3);
@@ -1655,10 +1668,72 @@
   background-color: var(--color-surface-sunken);
 }
 
+.food-row__open:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.food-row__open:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.food-row__title {
+  display: inline-flex;
+  align-items: start;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.food-row:has(> .food-row__link) .food-row__title {
+  padding-inline-end: calc(var(--icon-sm) + var(--space-2));
+}
+
 .food-row__name {
-  font-weight: var(--weight-medium);
+  min-inline-size: 0;
   overflow: hidden;
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.food-row__link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-3);
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  border-radius: var(--radius-button);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.food-row__link::after {
+  position: absolute;
+  inset: calc((var(--icon-sm) - var(--target-min)) / 2);
+  content: '';
+}
+
+.food-row__link:hover {
+  color: var(--color-link);
+}
+
+.food-row__link:active {
+  color: var(--color-link-hover);
+}
+
+.food-row__link:focus-visible {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: var(--focus-glow);
+}
+
+.food-row__tooltip {
+  max-inline-size: min(40ch, calc(100vw - var(--space-4) - var(--space-4)));
   white-space: nowrap;
 }
 
@@ -1688,6 +1763,23 @@
 .foods-editor, .foods-editor__units, .foods-editor__unit {
   display: grid;
   gap: var(--space-3);
+}
+
+.foods-editor .field__status[data-state='unreachable'] {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-regular);
+}
+
+.foods-editor .field:not([aria-busy='true']):has(> .field__status[data-state='unreachable']:not([hidden])) > .field__control:not([aria-invalid='true']) {
+  border-color: var(--color-border-strong);
+}
+
+.foods-editor .field:not([aria-busy='true']):has(> .field__status[data-state='unreachable']:not([hidden])) > .field__control:not([aria-invalid='true']):hover {
+  border-color: var(--color-text-muted);
+}
+
+.foods-editor .field:not([aria-busy='true']):has(> .field__status[data-state='unreachable']:not([hidden])) > .field__control:not([aria-invalid='true']):focus-within {
+  border-color: var(--color-focus);
 }
 
 .foods-editor__unit {

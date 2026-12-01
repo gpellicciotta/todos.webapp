@@ -206,6 +206,10 @@ a { color: var(--wf-accent) }
   <symbol id="app-chevron-down" viewBox="0 0 24 24">
     <path d="m6 9 6 6 6-6"/>
   </symbol>
+  <symbol id="app-link" viewBox="0 0 24 24">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+  </symbol>
   <symbol id="app-tasks" viewBox="0 0 24 24">
     <path d="M11 6h9M11 12h9M11 18h9"/>
     <path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
@@ -954,11 +958,14 @@ function foods(o) {
   const empty = o.state === 'empty';
   const editor = ['editor', 'new', 'removed'].includes(o.state);
   const actions = { label: 'Food catalogue actions', open: o.state === 'menu', go: 'foods/menu', entries: [['Export foods'], ['Import foods']] };
-  const foods = [['Potatoes', [['122', '100g baked', 'Oven, no oil'], ['93', '100g boiled', '']]], ['Rice', [['130', '100g cooked', 'White, long grain']]]];
-  if (o.state === 'new') foods.push(['Sweet potato', []]);
+  const foods = [
+    ['Potatoes', [['122', '100g baked', 'Oven, no oil'], ['93', '100g boiled', '']], 'https://example.com/potatoes'],
+    ['Rice', [['130', '100g cooked', 'White, long grain']], null],
+  ];
+  if (o.state === 'new') foods.push(['Sweet potato', [], null]);
   const list = empty ? `<div class="empty-state">${icon('food', 'empty-state__icon')}<p class="empty-state__title">No foods yet.</p><p class="empty-state__text">Type a food below and press Add, or import foods from the menu.</p></div>`
     : o.state === 'none' ? '<div class="empty-state"><p class="empty-state__title">No food matches “Sweet potato”.</p><p class="empty-state__text">Press Add to create it.</p></div>'
-      : `<ul class="lists-view__rows" aria-label="Foods">${foods.map(([name, units]) => `<li class="list-item"><a class="food-row__open" href="#/foods/example" data-wf-go="foods/editor"${current(editor && (o.state === 'new' ? name === 'Sweet potato' : name === 'Potatoes'))}><span class="food-row__name">${name}</span><span class="food-row__units">${units.length ? units.map(([kcal, unit, note]) => `<span class="food-row__kcal">${kcal} kcal</span><span class="food-row__unit">${unit}</span><span class="food-row__note">${note}</span>`).join('') : '<span class="food-row__none">No units yet</span>'}</span></a></li>`).join('')}</ul>`;
+      : `<ul class="lists-view__rows" aria-label="Foods">${foods.map(([name, units, infoUrl]) => `<li class="list-item food-row"><a class="food-row__open" href="#/foods/example" data-wf-go="foods/editor"${current(editor && (o.state === 'new' ? name === 'Sweet potato' : name === 'Potatoes'))}><span class="food-row__title"><span class="food-row__name">${name}</span></span><span class="food-row__units">${units.length ? units.map(([kcal, unit, note]) => `<span class="food-row__kcal">${kcal} kcal</span><span class="food-row__unit">${unit}</span><span class="food-row__note">${note}</span>`).join('') : '<span class="food-row__none">No units yet</span>'}</span></a>${infoUrl ? `<a class="food-row__link" href="${infoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open the info link of ${name}">${icon('link', 'icon--sm')}</a>` : ''}</li>`).join('')}</ul>`;
   const unit = (name, kcal, note) => `<div class="food-units__row is-hover" role="row"><span class="food-units__handle" aria-hidden="true">${icon('grip')}</span><div class="food-units__unit"><input class="field__control" aria-label="Unit name" value="${name}"></div><div class="food-units__kcal"><input class="field__control" aria-label="kcal" value="${kcal}"></div><div class="food-units__note"><input class="field__control" aria-label="Note" placeholder="Note (optional)" value="${note}"></div>${iconButton('close', `Remove ${name}`, `title="Remove ${name}"`, 'food-units__remove')}</div>`;
   const rows = o.state === 'new' ? unit('', '', '') : unit('100g baked', '122', 'Oven, no oil') + (o.state === 'removed' ? '' : unit('100g boiled', '93', ''));
   const body = '<div class="foods-editor">'

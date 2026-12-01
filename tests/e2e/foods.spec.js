@@ -277,7 +277,7 @@ test('imports counters foods and exports a round trip', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Import foods' }).click();
   await page.locator('input[type=file]').setInputFiles('tests/fixtures/counters-food-export.json');
   await dialog.getByRole('button', { name: 'Import foods' }).click();
-  await expect(page.getByText('Imported 2 foods.')).toBeVisible();
+  await expect(page.locator('.toast__text', { hasText: 'Imported 2 foods.' })).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Food catalogue actions' }).click();
   await page.getByRole('menuitem', { name: 'Export foods' }).click();
@@ -287,4 +287,229 @@ test('imports counters foods and exports a round trip', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Import foods' }).click();
   await page.locator('input[type=file]').setInputFiles(path);
   await expect(dialog).toContainText('2 unchanged');
+});
+
+for (const width of [390, 1280]) {
+  test(`places the info link icon at the top right at --icon-sm with a 44px target and tooltip at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({
+        name: 'Potatoes',
+        'info-url': 'https://ok.example/yogurt',
+        units: [{ name: '100g baked', kcal: 122 }],
+      }));
+      localStorage.setItem('todos.food.b', JSON.stringify({
+        name: 'Rice',
+        'info-url': null,
+        units: [{ name: '100g cooked', kcal: 130 }],
+      }));
+      localStorage.setItem('todos.food.c', JSON.stringify({
+        name: 'Whole-grain sourdough country loaf with roasted sesame seeds and toasted flax seeds from the bakery',
+        'info-url': 'https://example.com/a/very/long/path/to/a/food/page',
+        units: [{ name: '1 slice', kcal: 110 }],
+      }));
+    });
+    await page.goto('/#/foods');
+    const rows = page.locator('.lists-view__rows > li');
+    await expect(rows).toHaveCount(3);
+
+    const iconSm = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      probe.style.display = 'inline-block';
+      probe.style.width = 'var(--icon-sm)';
+      document.body.append(probe);
+      const size = probe.getBoundingClientRect().width;
+      probe.remove();
+      return size;
+    });
+
+    const potatoesName = rows.nth(0).locator('.food-row__name');
+    const potatoesUnits = rows.nth(0).locator('.food-row__units');
+    const potatoesLink = rows.nth(0).getByRole('link', { name: 'Open the info link of Potatoes' });
+    const potatoesGlyph = potatoesLink.locator('svg');
+    await expect(potatoesLink).toBeVisible();
+    expect((await potatoesGlyph.boundingBox()).width).toBeCloseTo(iconSm, 1);
+    await expectTopAligned(potatoesName, potatoesGlyph);
+    await expectRightAligned(potatoesGlyph, potatoesUnits);
+
+    // Hit target is at least 44x44 via ::after without inflating the name line height.
+    const target = await potatoesLink.evaluate((element) => {
+      const style = getComputedStyle(element, '::after');
+      return {
+        lineHeight: element.getBoundingClientRect().height,
+        width: parseFloat(style.width),
+        height: parseFloat(style.height),
+      };
+    });
+    expect(target.lineHeight).toBeLessThan(30);
+    expect(target.width).toBeGreaterThanOrEqual(44);
+    expect(target.height).toBeGreaterThanOrEqual(44);
+
+    // Food without an info link has no icon link.
+    await expect(rows.nth(1).locator('.food-row__link')).toHaveCount(0);
+
+    // Long food name ellipsizes before the icon's column, which stays right-aligned and top-aligned.
+    const longRow = rows.nth(2);
+    const longName = longRow.locator('.food-row__name');
+    const longUnits = longRow.locator('.food-row__units');
+    const longLink = longRow.locator('.food-row__link');
+    const longGlyph = longLink.locator('svg');
+    await expect(longLink).toBeVisible();
+    expect((await longGlyph.boundingBox()).width).toBeCloseTo(iconSm, 1);
+    await expectTopAligned(longName, longGlyph);
+    await expectRightAligned(longGlyph, longUnits);
+    const longNameBox = await longName.boundingBox();
+    const longLinkBox = await longLink.boundingBox();
+    expect(longLinkBox.x).toBeGreaterThanOrEqual(longNameBox.x + longNameBox.width);
+
+    // Tab reaches the info link between the row's open link and the next row's open link, and shows its tooltip.
+    await rows.nth(0).locator('.food-row__open').focus();
+    await page.keyboard.press('Tab');
+    await expect(potatoesLink).toBeFocused();
+    const tooltip = page.getByRole('tooltip');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveText('Open https://ok.example/yogurt');
+    await page.keyboard.press('Tab');
+    await expect(rows.nth(1).locator('.food-row__open')).toBeFocused();
+  });
+}
+
+test('tooltips never break words and ellipsize overlong addresses at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.food-catalogue', 'true');
+    localStorage.setItem('todos.food.a', JSON.stringify({
+      name: 'Potatoes',
+      'info-url': 'https://example.com/a/very/long/path/to/a/food/page',
+      units: [{ name: '100g baked', kcal: 122 }],
+    }));
+  });
+  await page.goto('/#/foods');
+  await page.getByRole('link', { name: 'Open the info link of Potatoes' }).focus();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toBeVisible();
+  const metrics = await tooltip.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const node = element.firstChild;
+    const text = node.textContent;
+    const urlStart = text.indexOf('https://');
+    const range = document.createRange();
+    range.setStart(node, urlStart);
+    range.setEnd(node, text.length);
+    const urlLines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    return {
+      overflowWrap: style.overflowWrap,
+      wordBreak: style.wordBreak,
+      overflow: style.overflow,
+      textOverflow: style.textOverflow,
+      urlLines,
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    };
+  });
+  expect(metrics.overflowWrap).toBe('normal');
+  expect(metrics.wordBreak).toBe('normal');
+  expect(metrics.overflow).toBe('hidden');
+  expect(metrics.textOverflow).toBe('ellipsis');
+  expect(metrics.urlLines).toBe(1);
+  expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+
+  const plainMetrics = await page.evaluate(() => {
+    const tip = document.createElement('span');
+    tip.className = 'tooltip';
+    tip.textContent = 'Remove this entry';
+    tip.style.position = 'fixed';
+    tip.style.maxInlineSize = '12ch';
+    document.body.append(tip);
+    const node = tip.firstChild;
+    const words = ['Remove', 'this', 'entry'];
+    const lines = words.map((word) => {
+      const start = node.textContent.indexOf(word);
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + word.length);
+      return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+    });
+    const result = { lines, overflow: tip.scrollWidth > tip.clientWidth };
+    tip.remove();
+    return result;
+  });
+  expect(plainMetrics.lines).toEqual([1, 1, 1]);
+  expect(plainMetrics.overflow).toBe(false);
+});
+
+test('opens the info link in a new tab without opening the editor, while clicking row edges still opens it', async ({ page, context }) => {
+  await context.route('https://info.example.com/**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'text/html',
+    body: '<!doctype html><title>Info</title><p>Details</p>',
+  }));
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.food-catalogue', 'true');
+    localStorage.setItem('todos.food.a', JSON.stringify({
+      name: 'Potatoes',
+      'info-url': 'https://info.example.com/potatoes',
+      units: [{ name: '100g baked', kcal: 122 }],
+    }));
+    localStorage.setItem('todos.food.b', JSON.stringify({
+      name: 'Rice',
+      'info-url': null,
+      units: [{ name: '100g cooked', kcal: 130 }],
+    }));
+  });
+  await page.goto('/#/foods');
+  const popupPromise = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'Open the info link of Potatoes' }).click();
+  const popup = await popupPromise;
+  await expect(popup).toHaveURL('https://info.example.com/potatoes');
+  await popup.close();
+  await expect(page.locator('.foods-editor')).toHaveCount(0);
+
+  // Clicking 3 px inside the row's top-left corner opens the editor.
+  const firstRow = page.locator('.lists-view__rows > li').first();
+  const firstBox = await firstRow.boundingBox();
+  await page.mouse.click(firstBox.x + 3, firstBox.y + 3);
+  await expect(page.locator('.foods-editor')).toBeVisible();
+  await page.getByRole('button', { name: 'Close the food editor' }).click();
+  await expect(page.locator('.foods-editor')).toHaveCount(0);
+
+  // Clicking 3 px inside the row's right end also opens the editor.
+  await page.mouse.click(firstBox.x + firstBox.width - 3, firstBox.y + firstBox.height - 3);
+  await expect(page.locator('.foods-editor')).toBeVisible();
+  await page.getByRole('button', { name: 'Close the food editor' }).click();
+
+  const secondBox = await page.locator('.lists-view__rows > li').nth(1).boundingBox();
+  await page.mouse.click(secondBox.x + secondBox.width - 3, secondBox.y + 3);
+  await expect(page.locator('.foods-editor')).toBeVisible();
+});
+
+test('checks an edited info link in the food editor for reachable and unreachable hosts', async ({ page }) => {
+  await page.route('https://reachable.example.com/**', (route) => route.fulfill({ status: 200, body: 'ok' }));
+  await page.route('https://unreachable.example.com/**', (route) => route.abort('failed'));
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.food-catalogue', 'true');
+    localStorage.setItem('todos.food.a', JSON.stringify({
+      name: 'Potatoes',
+      'info-url': null,
+      units: [],
+    }));
+  });
+  await page.goto('/#/foods/a');
+  const input = page.getByLabel('Info link', { exact: true });
+  const status = page.locator('.field__status');
+  await expect(status).toBeHidden();
+
+  await input.fill('https://reachable.example.com/potatoes');
+  await input.blur();
+  await expect(status).toBeVisible();
+  await expect(status).toHaveText('Link works');
+  await expect(status.locator('svg use')).toHaveAttribute('href', /#check$/);
+
+  await input.fill('https://unreachable.example.com/potatoes');
+  await input.blur();
+  await expect(status).toBeVisible();
+  await expect(status).toHaveText('Could not reach this link. It is saved anyway.');
+  await expect(input).toHaveAttribute('aria-invalid', 'false');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a'))['info-url'])).toBe('https://unreachable.example.com/potatoes');
 });

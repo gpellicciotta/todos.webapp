@@ -3,13 +3,39 @@ import { foldText } from '../core/list-find.js';
 import { applyFoodsImport, exportFoods, parseFoodsFile, planFoodsImport } from '../core/foods-file.js';
 import { openDialog } from '../../vendor/design/js/dialog.js';
 import { downloadBlob } from '../../vendor/design/js/file-download.js';
+import { announce } from '../../vendor/design/js/live-region.js';
 import { make } from '../ui/dom.js';
 import { formatRoute } from '../ui/router.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
+import { createTooltip } from '../../vendor/design/js/tooltip.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { readEnterAdds } from '../core/preferences.js';
 import { spriteIcon } from './task-list.js';
 import { attachReorder } from './reorder.js';
+
+const PROBE_TIMEOUT_MS = 8000;
+let editorFieldCount = 0;
+
+/**
+ * Return a trimmed HTTP or HTTPS info URL, or null when absent or invalid.
+ * @param {unknown} raw stored `info-url` value
+ * @returns {string|null} normalized URL or null
+ */
+function validInfoUrl(raw) {
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) {
+    return null;
+  }
+  try {
+    return ['http:', 'https:'].includes(new URL(trimmed).protocol) ? trimmed : null;
+  }
+  catch {
+    return null;
+  }
+}
 
 /** Mount the food list and keep it current with settings changes. */
 export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = null, toaster, navigate = () => {} } = {}) {
@@ -123,7 +149,14 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
   root.append(header, file, rows, empty, ...(actionBar ? [] : [block]));
   actionBar?.append(block);
   view.replaceChildren(root);
+  const tooltips = [];
+  function clearTooltips() {
+    while (tooltips.length) {
+      tooltips.pop().destroy();
+    }
+  }
   function draw() {
+    clearTooltips();
     const all = listFoods(getStorage);
     exportButton.disabled = !all.some((entry) => !entry.errors);
     const found = findFoods(input.value, getStorage);
@@ -134,16 +167,17 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
     empty.querySelector('.empty-state__text').textContent = all.length ? 'Press Add to create it.' : 'Type a food below and press Add, or import foods from the menu.';
     status.textContent = `${input.value.trim() ? `${found.length} of ` : ''}${all.length} ${all.length === 1 ? 'food' : 'foods'}`;
     for (const entry of found) {
-      const row = make(doc, 'li', 'list-item');
+      const row = make(doc, 'li', 'list-item food-row');
       const link = make(doc, 'a', 'food-row__open');
       link.href = formatRoute('food', { foodId: entry.id });
       if (entry.id === selectedId) {
         link.setAttribute('aria-current', 'page');
       }
       const name = typeof entry.food?.name === 'string' ? entry.food.name : 'Invalid food';
-      link.append(make(doc, 'span', 'food-row__name', name));
+      const title = make(doc, 'span', 'food-row__title');
+      title.append(make(doc, 'span', 'food-row__name', name));
       if (entry.errors) {
-        link.append(make(doc, 'span', 'badge', 'Warning'));
+        title.append(make(doc, 'span', 'badge', 'Warning'));
       }
       const units = Array.isArray(entry.food?.units) ? entry.food.units : [];
       const unitLines = make(doc, 'span', 'food-row__units');
@@ -154,8 +188,21 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
         unitLines.append(make(doc, 'span', 'food-row__kcal', `${unit?.kcal ?? '?'} kcal`),
           make(doc, 'span', 'food-row__unit', unit?.name ?? '?'), make(doc, 'span', 'food-row__note', unit?.description ?? ''));
       }
-      link.append(unitLines);
+      link.append(title, unitLines);
       row.append(link);
+      const infoUrl = validInfoUrl(entry.food?.['info-url']);
+      if (infoUrl) {
+        const infoLink = make(doc, 'a', 'food-row__link');
+        infoLink.href = infoUrl;
+        infoLink.target = '_blank';
+        infoLink.rel = 'noopener noreferrer';
+        infoLink.setAttribute('aria-label', `Open the info link of ${name}`);
+        infoLink.append(spriteIcon(doc, 'link', 'icon icon--sm'));
+        row.append(infoLink);
+        const tip = createTooltip(doc, { trigger: infoLink, text: `Open ${infoUrl}` });
+        tip.element.classList.add('food-row__tooltip');
+        tooltips.push(tip);
+      }
       rows.append(row);
     }
   }
@@ -189,7 +236,7 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
   draw();
   return { update(route) {
     selectedId = route?.params?.foodId ?? null;
-    for (const link of rows.querySelectorAll('a')) {
+    for (const link of rows.querySelectorAll('.food-row__open')) {
       if (route?.params?.foodId && link.href.endsWith(formatRoute('food', { foodId: route.params.foodId }))) {
         link.setAttribute('aria-current', 'page');
       }
@@ -198,6 +245,7 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
       }
     }
   }, destroy() {
+    clearTooltips();
     unsubscribe();
     root.querySelector('dialog[open]')?.close('cancel');
     actions.destroy();
@@ -231,15 +279,100 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   };
   const fields = make(doc, 'div', 'editor-columns');
   section('fields').append(fields);
+  let probeRun = 0;
+  let probeAbort = null;
+  let probeTimer = null;
+  let destroyed = false;
+  let urlStatus = null;
+  let urlControl = null;
+
+  function isOnline() {
+    return (doc.defaultView?.navigator ?? globalThis.navigator)?.onLine !== false;
+  }
+
+  function clearUrlStatus() {
+    if (urlStatus) {
+      delete urlStatus.dataset.state;
+      urlStatus.replaceChildren();
+      urlStatus.hidden = true;
+    }
+    if (urlControl) {
+      urlControl.removeAttribute('aria-describedby');
+    }
+  }
+
+  function cancelProbe() {
+    probeRun += 1;
+    if (probeTimer !== null) {
+      clearTimeout(probeTimer);
+      probeTimer = null;
+    }
+    if (probeAbort) {
+      probeAbort.abort();
+      probeAbort = null;
+    }
+    clearUrlStatus();
+  }
+
+  async function probeInfoLink(href) {
+    const run = ++probeRun;
+    const abort = new AbortController();
+    probeAbort = abort;
+    probeTimer = setTimeout(() => abort.abort('timeout'), PROBE_TIMEOUT_MS);
+    try {
+      await fetch(href, { mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: abort.signal });
+      if (destroyed || run !== probeRun) {
+        return;
+      }
+      urlStatus.dataset.state = 'ok';
+      urlStatus.replaceChildren(spriteIcon(doc, 'check'), 'Link works');
+      urlStatus.hidden = false;
+      urlControl.setAttribute('aria-describedby', urlStatus.id);
+      announce(doc, 'Link works');
+    }
+    catch {
+      if (destroyed || run !== probeRun || !isOnline()) {
+        return;
+      }
+      urlStatus.dataset.state = 'unreachable';
+      urlStatus.replaceChildren('Could not reach this link. It is saved anyway.');
+      urlStatus.hidden = false;
+      urlControl.setAttribute('aria-describedby', urlStatus.id);
+    }
+    finally {
+      if (probeAbort === abort) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
+        probeAbort = null;
+      }
+    }
+  }
+
   function field(label, value, key) {
-    const wrapper = make(doc, 'label', 'field');
-    wrapper.append(make(doc, 'span', 'field__label', label));
+    const controlId = `food-field-${key}-${++editorFieldCount}`;
+    const wrapper = make(doc, 'div', 'field');
+    const caption = make(doc, 'label', 'field__label', label);
+    caption.htmlFor = controlId;
     const control = make(doc, 'input', 'field__control');
+    control.id = controlId;
     control.value = value ?? '';
+    const statusLine = key === 'info-url' ? make(doc, 'span', 'field__status') : null;
+    if (statusLine) {
+      statusLine.id = `${controlId}-status`;
+      statusLine.hidden = true;
+      urlStatus = statusLine;
+      urlControl = control;
+    }
     const error = make(doc, 'span', 'field__error');
-    wrapper.append(control, error);
+    wrapper.append(caption, control, ...(statusLine ? [statusLine] : []), error);
     fields.append(wrapper);
+    if (key === 'info-url') {
+      control.addEventListener('input', cancelProbe);
+    }
     control.addEventListener('change', () => {
+      if (key === 'info-url') {
+        cancelProbe();
+      }
       const candidate = { ...food, [key]: control.value };
       const errors = validateFood(candidate).errors ?? {};
       const duplicate = key === 'name' && listFoods(getStorage).find((item) => item.id !== id
@@ -255,8 +388,11 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
         error.textContent = errors[key] ?? '';
       }
       control.setAttribute('aria-invalid', error.textContent ? 'true' : 'false');
-      if (!error.textContent) {
-        persist(candidate);
+      if (!error.textContent && persist(candidate) && key === 'info-url') {
+        const savedUrl = food['info-url'];
+        if (savedUrl && isOnline()) {
+          probeInfoLink(savedUrl);
+        }
       }
     });
     return control;
@@ -455,6 +591,8 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   body.replaceChildren(root);
   (name.value ? (url.value ? name : url) : name).focus();
   return { destroy() {
+    destroyed = true;
+    cancelProbe();
     reorder.destroy();
   } };
 }

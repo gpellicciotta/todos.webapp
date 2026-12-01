@@ -199,6 +199,9 @@ The app keeps its own rules only where the package has no counterpart, in [app-c
   Toggles set `aria-pressed`; the pressed state adds the signal outline and keeps hover and active grounds.
   On hover and keyboard focus, a `.tooltip--label` below the button shows its name; the floating button shows one too.
   Add a `title` only for a hint that says more than the name; the button then shows the title instead.
+- Tooltip: `.tooltip` wraps only between words (`overflow-wrap: normal; word-break: normal`) and never breaks inside a word or a link.
+  An overlong word or link shows its start and ends in an ellipsis (`overflow: hidden; text-overflow: ellipsis`).
+  The food info link's `.food-row__tooltip` grows to `min(40ch, calc(100vw - var(--space-4) - var(--space-4)))`.
 - [Field](../../src/demo/visual-style-gallery.html#field): label, control, optional hint, character counter, and error message.
   Editors build it with `createEditorField`, a wrapper of `createField` in [field.js](../../src/vendor/design/js/field.js) that keeps the editor's errors.
   Use it for text, search, date, and time inputs, textareas, and selects.
@@ -426,6 +429,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Status icons: `status-ready`, `status-in-progress`, `status-completed`, `status-failed`, `status-cancelled`, and `status-upcoming`.
   `status-failed` is a filled circle with a cross, and `status-upcoming` a dashed ring; `status-cancelled` stays a filled circle with a dash.
 - Sync icons: `sync-local`, `sync-synced`, `sync-syncing`, `sync-offline`, `sync-sign-in`, and `sync-error`.
+- Food catalogue icons: `food` and `link`, a chain link at `--icon-sm` at the top right of a food row with an info link.
 
 ---
 

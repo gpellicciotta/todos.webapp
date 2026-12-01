@@ -1069,11 +1069,22 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - When disabled, food routes redirect to All tasks and the quick log food picker is hidden.
 - The Food catalogue actions menu offers Export foods and Import foods at every width.
 - Foods sort by name with `localeCompare`; each row shows its name and aligned kcal, unit, and note columns.
+- A food with an info link shows a muted `link` icon at `--icon-sm` at the top right of its row.
+  Its glyph aligns with the name's top and the row's content right edge, as a sibling `<a>` with a 44 px `::after` target.
+  It opens the link in a new tab (`rel="noopener noreferrer"`), named "Open the info link of {{name}}".
+  Its tooltip shows "Open {{url}}" up to `40ch` wide, wrapping only between words and ellipsizing overlong addresses.
+  Clicking it leaves the editor closed, while clicking anywhere else on the row still opens the food editor.
+  Long food names ellipsize before the icon's column, which stays visible and reachable by Tab after the row link.
 - Search or add filters names ignoring case and accents and announces the match count politely.
 - The count hides on compact layouts, as in the task add bar.
 - Add creates a food without units, or opens a matching food, and opens its editor.
 - The empty state explains how to add or import foods.
 - The editor saves valid changes and keeps Name and Info link in a shared label column.
+- After an edited Info link saves, the editor probes it once (`fetch` with `no-cors`, `credentials: 'omit'`, `cache: 'no-store'`, 8 s timeout).
+  Reachable links show a `check` icon and "Link works" in the success color, announced politely.
+  Unreachable links show muted "Could not reach this link. It is saved anyway.", never as an error, and stay saved.
+  Browsers cannot read cross-origin status codes in `no-cors` mode, so "Link works" means the host answered (404 pages still count).
+  Opening an existing food, editing while offline, or waiting on a probe shows nothing; a new edit cancels the prior probe.
 - Units have compact Unit, kcal, and Note fields, with Add unit beside the section heading.
 - The food editor focuses its first empty name or info link field, or Name when both are filled.
 - Drag a unit's gutter handle or use Alt+arrow keys, Alt+Home, or Alt+End to reorder saved units.

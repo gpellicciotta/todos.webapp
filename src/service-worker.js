@@ -20,7 +20,7 @@
  * of the vendored design system, it requires exactly the files that css/style.css and the app modules load.
  */
 
-const VERSION = '2026-12-01.28';
+const VERSION = '2026-12-01.30';
 const CACHE = `todos-shell-${VERSION}`;
 const PREFIX = 'todos-shell-';
 const HTML_ENTRIES = ['./', 'index.html'];
@@ -372,7 +372,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || isServerPath(url)) {
+  if (request.method !== 'GET' || url.origin !== self.location.origin || isServerPath(url) || request.cache === 'no-store') {
     return;
   }
   if (isHelpFile(url)) {
