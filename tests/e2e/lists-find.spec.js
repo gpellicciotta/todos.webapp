@@ -55,13 +55,18 @@ test('the sort choice persists after a reload, and a sort hides the drag handles
   await expect(page.locator('.lists-view__rows .list-row__name').nth(1)).toHaveText('List 10');
 });
 
-test('a no-match text offers Create list, which opens the list editor', async ({ page }) => {
-  await seed(page, 14);
-  await page.getByRole('searchbox', { name: 'Find a list' }).last().fill('Garden');
-  await expect(page.locator('.empty-state__text')).toHaveText('No list matches "Garden".');
-  await page.getByRole('button', { name: 'Create list "Garden"' }).click();
-  await expect(page).toHaveURL(/#\/lists\/[^/]+\/edit$/);
-});
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test(`a no-match text offers Create list and focuses Name in the list editor at ${viewport.width}px`, async ({ page }) => {
+    await seed(page, 14, viewport);
+    await page.getByRole('searchbox', { name: 'Find a list' }).last().fill('Garden');
+    await expect(page.locator('.empty-state__text')).toHaveText('No list matches "Garden".');
+    await page.getByRole('button', { name: 'Create list "Garden"' }).click();
+    await expect(page).toHaveURL(/#\/lists\/[^/]+\/edit$/);
+    const name = page.locator('[data-editor-slot] .editor-panel').getByRole('textbox', { name: 'Name', exact: true });
+    await expect(name).toHaveValue('Garden');
+    await expect(name).toBeFocused();
+  });
+}
 
 test('compact layouts pin the bar and show the sort button as an icon', async ({ page }) => {
   await seed(page, 14, { width: 390, height: 800 });

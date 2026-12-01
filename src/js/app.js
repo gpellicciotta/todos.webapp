@@ -7,7 +7,7 @@
  * and a newer store version in another tab shows a lasting banner with Reload.
  * The vendored components draw their icons from the look sprite, which the app names once at start.
  * A start-up failure shows an error banner.
- * Moving to another view moves focus to the main column, which the route title labels.
+ * Moving to another view moves focus to the main column, which the route title labels, unless an editor opens.
  * Shortcuts, outside text fields: `n` focuses the shell's `[data-shortcut~="add"]` element and `/` its
  * `[data-shortcut~="search"]` element, each a no-op while the view has none; Escape closes an open editor.
  * The sync indicator shows the sync state beside the user button (see views/sync-indicator.js).
@@ -32,7 +32,7 @@ import { createInbox } from './sync/inbox.js';
 import { createPushSubscription } from './sync/push-subscription.js';
 import { createSession } from './sync/session.js';
 import { applyTheme, readThemePreference, renderShell, STRINGS } from './ui/layout.js';
-import { createRouter, DEFAULT_HASH, formatRoute } from './ui/router.js';
+import { createRouter, DEFAULT_HASH, formatRoute, shouldFocusMain } from './ui/router.js';
 import { mountAllTasks } from './views/all-tasks.js';
 import { createEditorPanel } from './views/editor-panel.js';
 import { mountFoodEditor, mountFoods } from './views/foods.js';
@@ -284,7 +284,7 @@ async function start() {
       // The router restores the scroll position once this settles, so the rows must exist by then.
       await screen.controller?.idle?.();
     }
-    if (shownViewKey !== null && shownViewKey !== route.viewKey) {
+    if (shouldFocusMain(shownViewKey, route)) {
       shell.main.focus({ preventScroll: true });
     }
     shownViewKey = route.viewKey;

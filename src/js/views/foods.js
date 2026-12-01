@@ -453,7 +453,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   actions.append(removeFood);
   danger.append(actions);
   body.replaceChildren(root);
-  name.focus();
+  (name.value ? (url.value ? name : url) : name).focus();
   return { destroy() {
     reorder.destroy();
   } };

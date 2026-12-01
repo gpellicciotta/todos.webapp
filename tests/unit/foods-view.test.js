@@ -6,6 +6,15 @@ import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 afterEach(() => localStorage.clear());
 
 describe('foods screen', () => {
+  it('focuses the first empty field when a food has a name', () => {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const food = createFood({ name: 'Pear', units: [] });
+    const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    expect(document.activeElement).toBe(body.querySelectorAll('.editor-columns input')[1]);
+    editor.destroy();
+    body.remove();
+  });
   it('moves saved units with Alt keys and keeps focus on the moved control', () => {
     const body = document.createElement('div');
     document.body.append(body);

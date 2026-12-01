@@ -107,6 +107,16 @@ export function formatRoute(name, params = {}) {
 }
 
 /**
+ * Tell whether a route change should move focus to the main column: only when changing views without opening an editor.
+ * @param {string|null} previousViewKey the view key shown before this route, or null on first render
+ * @param {{viewKey: string, editor: string|null}} route the next route
+ * @returns {boolean} true when main should take focus
+ */
+export function shouldFocusMain(previousViewKey, route) {
+  return previousViewKey !== null && previousViewKey !== route.viewKey && !route.editor;
+}
+
+/**
  * Create a router that renders the route of the URL hash.
  * @param {object} options router options
  * @param {(route: object) => Promise<void>|void} options.onRoute renders a route; scroll restores once it settles

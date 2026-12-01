@@ -99,6 +99,19 @@ async function showTab(panel, name) {
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
+for (const width of [390, 1280]) {
+  test(`returns focus to the note field after adding at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Notes');
+    const note = panel.getByRole('textbox', { name: 'Add or search notes' });
+    await note.fill('A note');
+    await panel.getByRole('button', { name: 'Add note' }).click();
+    await expect(note).toBeFocused();
+  });
+}
+
 /**
  * Choose an option of a segmented control by a click on its label, since the radios themselves are visually hidden.
  * @param {import('@playwright/test').Locator} panel the editor panel

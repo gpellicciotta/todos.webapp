@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createRouter, DEFAULT_HASH, formatRoute, parseRoute } from '../../src/js/ui/router.js';
+import { createRouter, DEFAULT_HASH, formatRoute, parseRoute, shouldFocusMain } from '../../src/js/ui/router.js';
 
 const LIST = '0192f1a2-0000-7000-8000-000000000001';
 const TASK = '0192f1a2-0000-7000-8000-000000000002';
@@ -110,6 +110,14 @@ describe('parseRoute and formatRoute', () => {
 
   it('rejects an unknown route name when formatting', () => {
     expect(() => formatRoute('nope')).toThrow(/Unknown route/);
+  });
+
+  it('focuses main only when changing views without opening an editor', () => {
+    expect(shouldFocusMain(null, parseRoute('#/tasks'))).toBe(false);
+    expect(shouldFocusMain('lists', parseRoute('#/lists'))).toBe(false);
+    expect(shouldFocusMain('lists', parseRoute('#/bin'))).toBe(true);
+    expect(shouldFocusMain('lists', parseRoute(`#/lists/${LIST}/edit`))).toBe(false);
+    expect(shouldFocusMain('tasks', parseRoute(`#/lists/${LIST}/tasks/${TASK}`))).toBe(false);
   });
 });
 

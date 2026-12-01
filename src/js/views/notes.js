@@ -143,6 +143,7 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
       drafts.delete(taskId);
       // The cleared field searches no more, so every note shows again.
       render(notes, readOnly, userId, links);
+      field.control.focus();
     }
     catch (failure) {
       onError(failure);

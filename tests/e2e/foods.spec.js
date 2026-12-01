@@ -217,6 +217,7 @@ for (const width of [390, 1280]) {
     await expect(page.getByText('Press Add to create it.')).toBeVisible();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Plum');
+    await expect(page.getByLabel('Info link')).toBeFocused();
   });
 }
 

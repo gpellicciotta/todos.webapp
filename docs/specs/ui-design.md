@@ -774,6 +774,7 @@ The sidebar and this screen share the rules below.
   The text lasts for the session, and a Back from a list restores it with the scroll position.
 - **[Decided]** No match shows "No list matches "{{text}}"." and a Create list "{{text}}" button.
   The button creates the list and opens `#/lists/{{list-id}}/edit`, as a wide-screen add opens the task editor.
+  Opening the editor keeps focus on its Name field.
   It shows only for a valid new name; the floating plus keeps opening an empty editor.
 - **[Decided]** Sort: a "Sort: Manual order" button opens a menu with Manual order, Name (A to Z), Open tasks (most first),
   and Last update (newest first), where a list's last update is the latest `last-update-time` of its tasks.
@@ -911,6 +912,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 
 #### Notes Tab
 - An add field, then the note thread, newest first (`NOT-1` to `NOT-6`).
+- Adding a note returns focus to the cleared add field.
   The full-width field is named "Add or search notes"; typing also filters the thread to the notes that match.
   The match ignores case; a search without a match shows "No notes match.".
   The thread shows global notes, then those of the current occurrence, then those of earlier ones.
@@ -1073,6 +1075,7 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - The empty state explains how to add or import foods.
 - The editor saves valid changes and keeps Name and Info link in a shared label column.
 - Units have compact Unit, kcal, and Note fields, with Add unit beside the section heading.
+- The food editor focuses its first empty name or info link field, or Name when both are filled.
 - Drag a unit's gutter handle or use Alt+arrow keys, Alt+Home, or Alt+End to reorder saved units.
 - Touch devices show each saved unit's handle with a 44-pixel target; dragging lifts the row and marks its destination.
 - The saved order appears in the catalogue and pickers; the first unit is the picker default.

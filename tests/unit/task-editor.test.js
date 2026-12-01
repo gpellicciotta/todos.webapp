@@ -913,6 +913,16 @@ describe('mountTaskEditor', () => {
     expect(store.addNote).not.toHaveBeenCalled();
   });
 
+  it('returns focus to the note field after adding a note', async () => {
+    const note = document.querySelector('textarea[name="new-note"]');
+    note.value = 'A note';
+    const add = document.querySelector('.note-thread__actions button');
+    add.focus();
+    add.click();
+    await vi.waitFor(() => expect(store.addNote).toHaveBeenCalled());
+    await vi.waitFor(() => expect(document.activeElement).toBe(note));
+  });
+
   describe('tabs', () => {
     /** @returns {HTMLElement[]} the tabs, in order */
     const tabs = () => [...document.querySelectorAll('.task-editor__tabs [role="tablist"] > [role="tab"]')];
