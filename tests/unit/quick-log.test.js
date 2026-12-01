@@ -40,8 +40,8 @@ describe('createQuickLog', () => {
    * @param {object} [goal] the goal fields
    * @returns {object} the quick log
    */
-  function open(goal = {}) {
-    const quick = createQuickLog({ document, description: 'Sport', goal: { ...sport, ...goal }, submit, close });
+  function open(goal = {}, foods = []) {
+    const quick = createQuickLog({ document, description: 'Sport', goal: { ...sport, ...goal }, foods, submit, close });
     document.body.append(quick.element);
     return quick;
   }
@@ -53,6 +53,59 @@ describe('createQuickLog', () => {
     document.body.innerHTML = '';
     submit = vi.fn(async () => undefined);
     close = vi.fn();
+  });
+
+  const foods = [{ id: 'potato', food: { name: 'Aardappelen', units: [{ name: '100g gekookt', kcal: 93 }] }, errors: null }];
+
+  it('only offers food for kcal amount goals with foods', () => {
+    for (const [goal, entries, visible] of [
+      [{ measure: 'amount', unit: 'kcal' }, foods, true], [{ measure: 'amount', unit: 'KCAL' }, foods, true],
+      [{ measure: 'amount', unit: 'kg' }, foods, false], [{ measure: 'time', unit: 'kcal' }, foods, false],
+      [{ measure: 'amount', unit: 'kcal' }, [], false],
+    ]) {
+      expect(Boolean(open(goal, entries).element.querySelector('[name="food"]'))).toBe(visible);
+    }
+  });
+
+  it('calculates a snapshot, preserves a typed label, and submits only the entry', async () => {
+    const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
+    field(quick, 'food').value = 'aard';
+    field(quick, 'food').dispatchEvent(new Event('input', { bubbles: true }));
+    quick.element.querySelector('[role="option"]').click();
+    field(quick, 'quantity').value = '2.5';
+    field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
+    expect(field(quick, 'amount').value).toBe('232.5');
+    expect(field(quick, 'label').value).toBe('2.5 × Aardappelen (100g gekookt)');
+    expect(field(quick, 'label').closest('[hidden]')).toBeNull();
+    field(quick, 'label').value = 'Lunch';
+    field(quick, 'label').dispatchEvent(new Event('input', { bubbles: true }));
+    field(quick, 'quantity').value = '1';
+    field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
+    click(quick, 'log');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ amount: 93, label: 'Lunch' }));
+  });
+
+  it.each(['0', '-1', '1.2345'])('rejects invalid quantity %s', (value) => {
+    const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
+    field(quick, 'food').dispatchEvent(new Event('focus', { bubbles: true }));
+    quick.element.querySelector('[role="option"]').click();
+    field(quick, 'quantity').value = value;
+    field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
+    expect(field(quick, 'amount').value).toBe('');
+    expect(quick.element.querySelector('[data-part="quantity-error"]').textContent).not.toBe('');
+  });
+
+  it('filters accents and selects food using the keyboard', () => {
+    const entries = [{ id: 'one', food: { name: 'Café', units: [{ name: 'cup', kcal: 4 }] }, errors: null }];
+    const quick = open({ measure: 'amount', unit: 'kcal' }, entries);
+    const food = field(quick, 'food');
+    food.value = 'cafe';
+    food.dispatchEvent(new Event('input', { bubbles: true }));
+    for (const key of ['ArrowDown', 'Enter']) {
+      food.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    }
+    expect(field(quick, 'amount').value).toBe('4');
+    expect(submit).not.toHaveBeenCalled();
   });
 
   it('is titled after the task and shows the goal field first, with the other fields behind More', () => {

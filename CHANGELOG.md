@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Calculated quick log amounts and snapshot labels from foods for calorie goals.
 - FrontEnd: Added a Foods screen to find, add, edit, and delete foods with Undo.
 - FrontEnd: Added a validated food store that follows the account and works offline.
 - FrontEnd: Listed pending sharing invitations and let list owners cancel them.

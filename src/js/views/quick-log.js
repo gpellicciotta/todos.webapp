@@ -11,6 +11,7 @@
  */
 
 import { make } from '../ui/dom.js';
+import { foldText } from '../core/list-find.js';
 
 /** A duration above this many seconds asks for a confirmation first. */
 export const CONFIRM_ABOVE_SECONDS = 12 * 3600;
@@ -130,7 +131,7 @@ function buttonOf(doc, action, text, kind) {
  * @param {(reason: 'logged'|'cancel'|'failed') => void} options.close tells the caller to remove the form
  * @returns {{element: HTMLFormElement, focus: () => void}} the form and its focus action
  */
-export function createQuickLog({ document: doc = globalThis.document, description, goal, submit, close }) {
+export function createQuickLog({ document: doc = globalThis.document, description, goal, foods = [], submit, close }) {
   const element = make(doc, 'form', 'quick-log');
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', STRINGS.title(description));
@@ -176,6 +177,130 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   const log = buttonOf(doc, 'log', STRINGS.log, 'primary');
   actions.append(more, buttonOf(doc, 'cancel', STRINGS.cancel, 'secondary'), log);
   element.append(title, time, amountPart, check, labelPart, error, confirm, actions);
+
+  if (goal.measure === 'amount' && goal.unit?.toLowerCase() === 'kcal' && foods.length) {
+    const picker = make(doc, 'fieldset', 'quick-log__food');
+    picker.append(make(doc, 'legend', '', 'From food'));
+    const food = fieldOf(doc, 'food', 'Food', { name: 'food', type: 'text' });
+    const list = make(doc, 'div', 'quick-log__food-options');
+    list.id = `food-options-${Math.random().toString(36).slice(2)}`;
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+    food.control.setAttribute('role', 'combobox');
+    food.control.setAttribute('aria-autocomplete', 'list');
+    food.control.setAttribute('aria-controls', list.id);
+    food.control.setAttribute('aria-expanded', 'false');
+    const unitWrap = make(doc, 'label', 'quick-log__field');
+    const unit = make(doc, 'select', 'field__control');
+    unit.name = 'food-unit';
+    unitWrap.append(make(doc, 'span', 'quick-log__label', 'Unit'), unit);
+    const quantity = fieldOf(doc, 'quantity', 'Quantity', { name: 'quantity', type: 'text', inputMode: 'decimal', value: '1' });
+    const quantityError = make(doc, 'p', 'field__error');
+    quantityError.dataset.part = 'quantity-error';
+    quantityError.setAttribute('role', 'status');
+    const manage = make(doc, 'a', '', 'Manage foods');
+    manage.href = '#/foods';
+    manage.addEventListener('click', () => close('cancel'));
+    picker.append(food.wrap, list, unitWrap, quantity.wrap, quantityError, manage);
+    element.insertBefore(picker, time);
+    let chosen = null;
+    let typedLabel = false;
+    let active = -1;
+    label.control.addEventListener('input', () => {
+      typedLabel = true;
+    });
+
+    function calculate() {
+      const text = quantity.control.value.trim();
+      const valid = /^\d+(\.\d{1,3})?$/.test(text) && Number(text) > 0;
+      quantityError.textContent = valid ? '' : 'Enter a quantity above 0 with at most 3 decimals.';
+      quantity.control.setAttribute('aria-invalid', String(!valid));
+      if (!chosen || !valid) {
+        amount.control.value = '';
+        if (!typedLabel) {
+          label.control.value = '';
+        }
+        return;
+      }
+      const selectedUnit = chosen.units[Number(unit.value)];
+      amount.control.value = String(Math.round(Number(text) * selectedUnit.kcal * 1000) / 1000);
+      if (!typedLabel) {
+        label.control.value = `${text} × ${chosen.name} (${selectedUnit.name})`;
+      }
+      hidden.label = false;
+      showParts();
+    }
+    function choose(entry) {
+      chosen = entry.food;
+      food.control.value = chosen.name;
+      unit.replaceChildren();
+      chosen.units.forEach((item, index) => {
+        const option = make(doc, 'option', '', item.name);
+        option.value = String(index);
+        unit.append(option);
+      });
+      list.hidden = true;
+      food.control.setAttribute('aria-expanded', 'false');
+      food.control.removeAttribute('aria-activedescendant');
+      calculate();
+    }
+    function showOptions() {
+      const matches = foods.filter((entry) => foldText(entry.food.name).includes(foldText(food.control.value.trim())));
+      list.replaceChildren();
+      active = -1;
+      matches.forEach((entry, index) => {
+        const option = make(doc, 'div', 'quick-log__food-option', entry.food.name);
+        option.id = `${list.id}-${index}`;
+        option.setAttribute('role', 'option');
+        option.addEventListener('click', () => choose(entry));
+        list.append(option);
+      });
+      list.hidden = matches.length === 0;
+      food.control.setAttribute('aria-expanded', String(!list.hidden));
+    }
+    food.control.addEventListener('focus', showOptions);
+    food.control.addEventListener('input', () => {
+      chosen = null; unit.replaceChildren(); calculate(); showOptions();
+    });
+    food.control.addEventListener('keydown', (event) => {
+      const options = [...list.children];
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (list.hidden) {
+          showOptions();
+        }
+        const choices = [...list.children];
+        if (!choices.length) {
+          return;
+        }
+        active = event.key === 'ArrowDown' ? (active + 1) % choices.length : (active <= 0 ? choices.length - 1 : active - 1);
+        choices.forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+        food.control.setAttribute('aria-activedescendant', choices[active].id);
+      }
+      else if (event.key === 'Enter' && !list.hidden && active >= 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        options[active].click();
+      }
+      else if (event.key === 'Escape' && !list.hidden) {
+        event.stopPropagation();
+        list.hidden = true;
+        food.control.setAttribute('aria-expanded', 'false');
+      }
+    });
+    unit.addEventListener('change', calculate);
+    quantity.control.addEventListener('input', calculate);
+    element.addEventListener('submit', (event) => {
+      if (chosen && quantityError.textContent) {
+        event.stopImmediatePropagation(); event.preventDefault();
+      }
+    }, true);
+    log.addEventListener('click', (event) => {
+      if (chosen && quantityError.textContent) {
+        event.stopPropagation();
+      }
+    });
+  }
 
   /** True while a posted entry awaits the store, so no path posts a second one. */
   let pending = false;
@@ -232,7 +357,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
 
   /** Read the form, ask first for a very long duration, and post the entry. */
   function onLog() {
-    if (pending) {
+    if (pending || element.querySelector('[data-part="quantity-error"]')?.textContent) {
       return;
     }
     fail('');
