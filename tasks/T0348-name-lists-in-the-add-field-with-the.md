@@ -5,20 +5,22 @@ session: codex-20261202-12bd98
 needs: []
 branch: task/T0348-name-lists-in-the-add-field-with-the
 worktree: .plan/work/T0348-name-lists-in-the-add-field-with-the
-status: active
+status: completed
 started_at: "2026-12-01T23:10:50Z"
-ended_at: —
+ended_at: "2026-12-01T23:27:56Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 597.7, input: 70121, output: 12652, cache_read: 5515520, cache_write: 0}
-  review: {turns: 1, duration_s: 273.4, input: 119701, output: 16323, cache_read: 1146039}
-review_status: pending
+  review: {turns: 2, duration_s: 371.2, input: 152341, output: 19827, cache_read: 1398871}
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T23:26:10Z"
-review_session: antigravity-20261202-5542b8
-work_duration: 780.9
+review_session: antigravity-20261202-4979d9
+work_duration: 1024.9
+reviewed_by: "@gemini"
+completion-commit: 7cf78a98390f4565667cf0b899b378540cac35c2
 ---
 # T0348: Name lists in the add field with the literal name in square brackets, such as [Dev & AI], instead of #tags
 
@@ -40,7 +42,7 @@ The full rules, examples, and test plan are in [technical-spec.md](T0348-name-li
 - [x] **[Verify]**    Run unit, e2e, and lint suites.
 - [x] **[Doc]**       Update ui-design.md, faq.md, getting-started.md, and CHANGELOG.md.
 - [x] **[Doc]**       Switch capture-help-images.mjs to brackets and regenerate the add-task screenshots in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -86,4 +88,11 @@ The full rules, examples, and test plan are in [technical-spec.md](T0348-name-li
 
 - [2026-12-02] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-02] **[Review]**
+  Round 2 approved by @gemini: All round 1 rework items are resolved cleanly in `ec949e8` with no new defects.
+  - Findings: [review-findings-2.md](T0348-name-lists-in-the-add-field-with-the/review-findings-2.md).
+
+- [2026-12-02] **[Complete]**
+  Task completed successfully.
 
