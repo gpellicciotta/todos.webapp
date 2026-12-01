@@ -5,11 +5,10 @@
 - See the screen List editor, states Shared and Connected, not shared: the Pending invitations part.
 
 ### Service Dependency
-- The todos.server REST spec has `POST /api/sharing-requests` only for owners; nothing lists or cancels open requests.
-- This task needs two owner-only routes, or equivalents the service team picks:
+- The todos.server REST spec now provides two owner-only routes:
   - list a list's open sharing requests: id, target email, role, created time, and expiry;
   - cancel one open request, so its emailed code stops working.
-- Start only once those routes exist in the service and its spec; otherwise suspend with a reason.
+- The service implements both routes and documents them in its REST specification.
 - Reverses the decision in `ui-design.md` that pending invitations are not listed.
 
 ### Pending Invitations Part
@@ -32,6 +31,14 @@
 - tests/unit/sharing.test.js
 - tests/unit/sync-fake-service.js
 - tests/e2e/sharing.spec.js
+- tests/contract/sync.contract.test.js
+- tests/contract/server.js
+- .gitignore
+- src/service-worker.js
+
+Size note: Contract safety and offline cache invalidation are necessary to verify and ship this feature.
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
 
 ### Tests
 - Unit: the owner sees open invitations with email, role, and day, and "No pending invitations." when none.
