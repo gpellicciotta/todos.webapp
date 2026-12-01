@@ -5,21 +5,22 @@ session: codex-20261130-74b286
 needs: []
 branch: task/T0325-list-pending-sharing-invitations-in-the-list-editor
 worktree: .plan/work/T0325-list-pending-sharing-invitations-in-the-list-editor
-status: active
+status: completed
 started_at: "2026-11-30T19:33:55Z"
-ended_at: —
+ended_at: "2026-12-01T00:38:53Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 844.0, input: 176046, output: 27142, cache_read: 13258112, cache_write: 0}
+  worker: {turns: 3, duration_s: 975.3, input: 310285, output: 30140, cache_read: 16261120, cache_write: 0}
   review: {turns: 1, duration_s: 215.3, input: 52, output: 10443, cache_read: 1633639, cache_write: 61657}
-work_duration: 18144.5
+work_duration: 18297.1
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T00:32:35Z"
 reviewed_by: "@claude"
 review_session: claude-20261201-079b48
+completion-commit: e7b1a87524d5951046805de5e703d28b502e4279
 ---
 # T0325: List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it
 
@@ -104,4 +105,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Verify]**
   Merged main into the task branch; the full unit suite passed 2,223 tests, and 34 browser tests passed with Playwright server PID 28876.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
