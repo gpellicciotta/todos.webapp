@@ -1,10 +1,11 @@
 ---
 id: T0345
 owner: "@codex"
+session: codex-20261201-6f42a7
 needs: []
 branch: task/T0345-let-connected-users-copy-create-rotate-and-remove
 worktree: .plan/work/T0345-let-connected-users-copy-create-rotate-and-remove
-status: active
+status: suspended
 started_at: "2026-12-01T22:36:22Z"
 ended_at: —
 review: human
@@ -38,4 +39,7 @@ UI behavior, layout checks, declared files, and tests live in [technical-spec.md
 
 - [2026-12-01] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-01] **[Blocked]**
+  Server prerequisite T0328 is suspended before integration; its calendar feed API is absent from server main. Resume after T0328 integrates.
 
