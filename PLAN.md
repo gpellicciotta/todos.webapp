@@ -3,8 +3,8 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [ ] T0344 [needs: T0343] Show a link icon after each food name with an info link in the Food catalogue, opening that link.
-- [~] T0343 [owner: @codex] Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere.
-- [ ] T0342 Move the focus to the first field of whatever an Add or + button adds, across every view.
+- [!] T0343 [reason: awaiting human review] [owner: @codex] Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere.
+- [~] T0342 [owner: @codex] Move the focus to the first field of whatever an Add or + button adds, across every view.
 - [!] T0341 [reason: awaiting human review] [owner: @codex] Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo.
 - [ ] T0340 [needs: T0341] Show the same food picker in the quick log and the task editor Log form of a kcal goal.
 - [x] T0339 Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column.
