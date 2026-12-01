@@ -3,8 +3,8 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [ ] T0349 [needs: T0348] Offer list name completion in the add field after an unescaped [.
-- [ ] T0348 Name lists in the add field with the literal name in square brackets, such as [Dev & AI], instead of #tags.
-- [~] T0347 [owner: @codex] Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal.
+- [~] T0348 [owner: @codex] Name lists in the add field with the literal name in square brackets, such as [Dev & AI], instead of #tags.
+- [!] T0347 [reason: awaiting human review] [owner: @codex] Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal.
 - [ ] T0345 [owner: @codex] Let connected users copy, create, rotate, and remove private calendar feed links in Settings and the list editor.
 
 ## Backlog

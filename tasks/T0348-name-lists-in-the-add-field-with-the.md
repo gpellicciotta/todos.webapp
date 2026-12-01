@@ -1,11 +1,11 @@
 ---
 id: T0348
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0348-name-lists-in-the-add-field-with-the
+worktree: .plan/work/T0348-name-lists-in-the-add-field-with-the
+status: active
+started_at: "2026-12-01T23:10:50Z"
 ended_at: —
 review: agent
 preview: none
