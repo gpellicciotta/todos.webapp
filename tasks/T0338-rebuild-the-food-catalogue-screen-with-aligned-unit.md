@@ -5,19 +5,20 @@ session: codex-20261201-7a4a4d
 needs: []
 branch: task/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
 worktree: .plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
-status: active
+status: completed
 started_at: "2026-12-01T09:53:30Z"
-ended_at: —
+ended_at: "2026-12-01T12:27:25Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1098.0, input: 148431, output: 30566, cache_read: 15454592, cache_write: 0}
+  worker: {turns: 3, duration_s: 1261.4, input: 158198, output: 33225, cache_read: 19261056, cache_write: 0}
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T11:54:13Z"
 work_duration: 1098.0
 reviewed_by: "@giova"
+completion-commit: 02c6eccd9381b598b8bd4561f24ae58edc92b99a
 ---
 # T0338: Rebuild the Food catalogue screen with aligned unit rows, Search or add a food, and a three-dot menu
 
@@ -114,4 +115,7 @@ A food may have no units yet, so Add can create it from its name alone.
 
 - [2026-12-01] **[Verify]**
   Resolved the mainline changelog conflict; fast tests, affected browser tests, lint, and service-worker checks passed.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
