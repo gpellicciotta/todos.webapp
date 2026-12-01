@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1235.3, input: 333736, output: 32647, cache_read: 15806208, cache_write: 0}
-work_duration: 1235.3
+  worker: {turns: 3, duration_s: 1879.8, input: 563786, output: 50194, cache_read: 32340352, cache_write: 0}
+work_duration: 1879.8
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T09:48:48Z"
+review_round: 2
+review_requested_at: "2026-12-01T10:22:50Z"
 reviewed_by: "@giova"
 ---
 # T0341: Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo
@@ -39,6 +39,9 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 - [x] **[Implement]** Address the six human review findings.
 - [x] **[Verify]**    Record regression, browser, and service worker evidence for review rework.
 - [x] **[Visual]**    Capture and inspect the revised controls in both themes and viewport sizes.
+- [x] **[Implement]** Address the second review findings for layout and pending progress.
+- [x] **[Verify]**    Record regression tests and affected unit, browser, lint, and cache checks.
+- [x] **[Visual]**    Capture the wide quick log and pending-removal row in both themes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -126,4 +129,36 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 
 - [2026-12-01] **[Visual]**
   Gallery command: npx playwright test tests/e2e/t0341-gallery-check.spec.js; server PID 15524.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 2 rejected by @giova: Two defects: the wide quick log splits Time spent from its fields, and the list row keeps the old progress while a removal is pending.
+  - Review by Claude at the owner's request.
+  - Findings: [review-findings-2.md](T0341-close-the-quick-log-with-an-x-add/review-findings-2.md).
+
+- [2026-12-01] **[Implement]**
+  Shared pending occurrence projections across All tasks and list views, and kept wide duration controls compact.
+
+- [2026-12-01] **[Verify]**
+  Reproduced both review defects in browser tests. Verified 322 unit tests, 72 browser tests, and an additional list-view regression.
+
+- [2026-12-01] **[Verify]**
+  ESLint and the 172-file service-worker hash check passed. Verification output is in validation-proof.md.
+
+- [2026-12-01] **[Visual]**
+  Inspected [quick log light](T0341-close-the-quick-log-with-an-x-add/round3-after/quick-light-1280.png), [quick log dark](T0341-close-the-quick-log-with-an-x-add/round3-after/quick-dark-1280.png), [pending light](T0341-close-the-quick-log-with-an-x-add/round3-after/pending-light-1280.png), and [pending dark](T0341-close-the-quick-log-with-an-x-add/round3-after/pending-dark-1280.png).
+
+- [2026-12-01] **[Visual]**
+  Capture command: npx playwright test tests/e2e/t0341-round3-capture.spec.js; server PID 15140. Gallery capture server PID 18876.
+
+- [2026-12-01] **[Verify]**
+  Size note: pending progress must reach both views and remain consistent with the editor. Added the projection module and its tests.
+
+- [2026-12-01] **[Verify]**
+  Recorded review rework outcomes.
+  - Files touched: 18.
+  - Lines touched: 692.
+  - Reopenings: 0.
 

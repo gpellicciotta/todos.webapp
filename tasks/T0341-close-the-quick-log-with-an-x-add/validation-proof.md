@@ -633,3 +633,227 @@ OK: 171 precached files match VERSION 2026-12-01.16.
 ```
 
 Review captures: [390 light](review-after/quick-light-390.png), [1280 dark](review-after/quick-dark-1280.png), [editor 390](review-after/editor-light-390.png), [editor 1280](review-after/editor-dark-1280.png).
+
+## Round 2 Review Rework Validation
+
+Command: `npx playwright test tests/e2e/list.spec.js tests/e2e/task-editor.spec.js -g 'quick log fills|logs kcal past' 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-red.txt'` (exit 1)
+
+```text
+[WebServer] (node:11416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:6316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chromium] › tests\e2e\list.spec.js:521:1 › the quick log fills only Log and Log anyway, and keeps its question buttons apart under the question (TSK-21) (3.6s)
+  ✘  2 [chromium] › tests\e2e\task-editor.spec.js:594:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) (10.2s)
+
+
+  1) [chromium] › tests\e2e\list.spec.js:521:1 › the quick log fills only Log and Log anyway, and keeps its question buttons apart under the question (TSK-21) 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 40
+    Received:   294.46875
+
+      547 |       expect(Math.abs(geometry.commentLabel.top - geometry.heading.top)).toBeLessThanOrEqual(2);
+      548 |       expect(Math.abs(geometry.comment.top - geometry.hours.top)).toBeLessThanOrEqual(2);
+    > 549 |       expect(geometry.hours.left - geometry.heading.left).toBeLessThan(40);
+          |                                                           ^
+      550 |     }
+      551 |     const main = await fill(quick.getByRole('button', { name: 'Log', exact: true }));
+      552 |     for (const name of ['Check & Log']) {
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0341-close-the-quick-log-with-an-x-add\tests\e2e\list.spec.js:549:59
+
+    Error Context: test-results\list-the-quick-log-fills-o-3041d--under-the-question-TSK-21--chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\list-the-quick-log-fills-o-3041d--under-the-question-TSK-21--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\list-the-quick-log-fills-o-3041d--under-the-question-TSK-21--chromium\trace.zip
+```
+
+```text
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\task-editor.spec.js:594:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.task-row').filter({ hasText: 'Buy paint' })
+    Expected substring: "1,500"
+    Received string:    "Buy paintMay 6, 20301,720 / max 1,600 kcal · 120 over"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.task-row').filter({ hasText: 'Buy paint' }) with timeout 5000ms
+      - waiting for locator('.task-row').filter({ hasText: 'Buy paint' })
+        14 × locator resolved to <li class="task-row" aria-setsize="2" aria-posinset="2" data-track="over-limit" data-status="in-progress" data-task-id="01a23167-0665-776c-b9fa-c6f2f5343f0a" data-row-key="01a23167-0665-776c-b9fa-c6f2f5343f0a">…</li>
+           - unexpected value "Buy paintMay 6, 20301,720 / max 1,600 kcal · 120 over"
+
+
+      664 |   const originalTime = await pizza.locator('time').getAttribute('datetime');
+      665 |   await pizza.getByRole('button', { name: /^Remove/ }).click();
+    > 666 |   await expect(taskRow).toContainText('1,500');
+          |                         ^
+      667 |   await expect(taskRow).not.toContainText('120 over');
+      668 |   await expect(taskRow).not.toHaveAttribute('data-track', 'over-limit');
+      669 |   await page.locator('.toast', { hasText: 'Removed 220 kcal.' }).getByRole('button', { name: 'Undo' }).click();
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0341-close-the-quick-log-with-an-x-add\tests\e2e\task-editor.spec.js:666:25
+
+    Error Context: test-results\task-editor-logs-kcal-past-0ca72-ees-it-clear-TSK-21-TSK-22--chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\task-editor-logs-kcal-past-0ca72-ees-it-clear-TSK-21-TSK-22--chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\task-editor-logs-kcal-past-0ca72-ees-it-clear-TSK-21-TSK-22--chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\list.spec.js:521:1 › the quick log fills only Log and Log anyway, and keeps its question buttons apart under the question (TSK-21) 
+```
+
+```text
+    [chromium] › tests\e2e\task-editor.spec.js:594:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) 
+```
+
+Command: `npx vitest run tests/unit/pending-progress.test.js tests/unit/task-editor.test.js tests/unit/quick-log.test.js tests/unit/all-tasks.test.js tests/unit/list.test.js tests/unit/task-list.test.js tests/unit/precache.test.js 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-unit.txt'` (exit 1)
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+ ❯ tests/unit/task-list.test.js (88 tests | 1 failed) 7866ms
+   ❯ goal rows (TSK-4, TSK-15, TSK-21, TSK-22) (23)
+     ❯ clicks (6)
+       × closes the quick log on Cancel without a change and focuses the status button 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/task-list.test.js > goal rows (TSK-4, TSK-15, TSK-21, TSK-22) > clicks > closes the quick log on Cancel without a change and focuses the status button
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ tests/unit/task-list.test.js:1390:63
+    1388|       rows([sport(600)]);
+    1389|       status().click();
+    1390|       row().querySelector('.quick-log [data-action="cancel"]').click();
+       |                                                               ^
+    1391|       expect(row().querySelector('.quick-log')).toBeNull();
+    1392|       expect(store.logEntry).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 321 passed (322)
+   Start at  12:43:04
+   Duration  41.30s (tests 75%, environment 16%, transform 6%, import 2%)
+
+```
+
+Command: `npx vitest run tests/unit/pending-progress.test.js tests/unit/task-editor.test.js tests/unit/quick-log.test.js tests/unit/all-tasks.test.js tests/unit/list.test.js tests/unit/task-list.test.js tests/unit/precache.test.js 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-unit.txt'` (exit 0)
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0341-close-the-quick-log-with-an-x-add
+
+
+ Test Files  7 passed (7)
+      Tests  322 passed (322)
+   Start at  12:44:47
+   Duration  27.41s (tests 54%, environment 33%, transform 8%, import 4%, setup 1%, worker 1%)
+
+```
+
+Command: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/list.spec.js tests/e2e/wireframes.spec.js 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-browser.txt'` (exit 0)
+
+```text
+[... 56 lines omitted ...]
+  ✓  36 [chromium] › tests\e2e\task-editor.spec.js:451:1 › every field saves on change without a Save button, and the changes survive a reload (TSK-1 to TSK-7) (8.4s)
+  ✓  38 [chromium] › tests\e2e\task-editor.spec.js:553:1 › the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start (6.3s)
+  ✓  39 [chromium] › tests\e2e\task-editor.spec.js:594:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) (6.9s)
+  ✓  40 [chromium] › tests\e2e\task-editor.spec.js:690:1 › typing a due date by keyboard saves nothing until focus leaves the due fields (6.8s)
+  ✓  42 [chromium] › tests\e2e\task-editor.spec.js:744:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5) (4.9s)
+  ✓  19 [chromium] › tests\e2e\list.spec.js:476:3 › List screen › a list of 300 tasks renders the rows in view, and moves and drags reach rows past them (TEC-16) (55.1s)
+  ✓  41 [chromium] › tests\e2e\task-editor.spec.js:718:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8) (12.4s)
+  ✓  43 [chromium] › tests\e2e\task-editor.spec.js:778:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6) (7.4s)
+  ✓  44 [chromium] › tests\e2e\task-editor.spec.js:810:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20) (5.4s)
+  ✓  45 [chromium] › tests\e2e\task-editor.spec.js:857:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration (5.5s)
+  ✓  48 [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark (2.9s)
+  ✓  46 [chromium] › tests\e2e\task-editor.spec.js:878:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over (9.3s)
+  ✓  50 [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark (5.3s)
+  ✓  47 [chromium] › tests\e2e\task-editor.spec.js:915:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (11.7s)
+  ✓  49 [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark (10.0s)
+  ✓  52 [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark (3.1s)
+  ✓  54 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  55 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark (2.6s)
+  ✓  53 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark (3.7s)
+  ✓  51 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark (7.4s)
+  ✓  57 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  58 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  56 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark (3.8s)
+  ✓  59 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (2.9s)
+  ✓  60 [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark (2.7s)
+  ✓  64 [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  61 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (5.0s)
+  ✓  65 [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  67 [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  62 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark (8.7s)
+  ✓  63 [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark (9.3s)
+  ✓  66 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (6.4s)
+  ✓  68 [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  69 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (3.5s)
+  ✓  70 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (2.3s)
+  ✓  72 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (1.8s)
+  ✓  71 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (2.2s)
+
+  72 passed (1.9m)
+```
+
+Command: `npm run lint 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-lint.txt'` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre lint
+> eslint .
+
+```
+
+Command: `npm run check:sw 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-sw.txt'` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 172 precached files match VERSION 2026-12-01.17.
+```
+
+Captures: [quick light](round3-after/quick-light-1280.png), [quick dark](round3-after/quick-dark-1280.png), [pending light](round3-after/pending-light-1280.png), [pending dark](round3-after/pending-dark-1280.png).
+
+Command: `npx playwright test tests/e2e/list.spec.js -g 'updates a list row while an entry removal' 2>&1 | Tee-Object -FilePath 'C:/Dev-Projects/todos.webapp/.plan/tasks/T0341-close-the-quick-log-with-an-x-add/round3-list.txt'` (exit 0)
+
+```text
+[WebServer] (node:28396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:30964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chromium] › tests\e2e\list.spec.js:615:1 › updates a list row while an entry removal is pending and restores it on Undo (1.5s)
+
+  1 passed (3.4s)
+```
