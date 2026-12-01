@@ -27,6 +27,11 @@
 - docs/specs/backup-format.md
 - tests/unit/task-editor.test.js
 - tests/unit/store-tasks.test.js
+- src/css/app-components.css
+- tests/unit/backup.test.js
+- tests/unit/quick-log.test.js
+- tests/e2e/task-editor.spec.js
+- CHANGELOG.md
 
 ### Tests
 - Unit: the store accepts a 500-character label with line breaks and refuses 501 characters.

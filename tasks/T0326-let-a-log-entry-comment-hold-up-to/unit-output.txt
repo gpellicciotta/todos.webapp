@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0326-let-a-log-entry-comment-hold-up-to
+
+·········································································································································stdout | tests/unit/store-tasks.test.js > schema upgrade to version 3 > assigns positions to existing memberships in added-time order
+Store upgrade to version 6: 3 occurrences refolded, 0 events converted, 0 uncompletes dropped, 0 occurrences refolded differently.
+
+····················································································································································································································
+
+ Test Files  4 passed (4)
+      Tests  349 passed (349)
+   Start at  06:31:17
+   Duration  10.89s (tests 82%, environment 12%, import 3%, transform 3%)
+

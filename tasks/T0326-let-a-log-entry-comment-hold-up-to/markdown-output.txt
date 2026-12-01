@@ -1,0 +1,9 @@
+CHANGELOG.md:4:38: MD018 [valid-external-links] External link 'https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md' failed validation: HTTP 429
+**[WARN]**  Found 7 lint issues across 4 files.
+CHANGELOG.md:60:62: MD019 [file-references-as-links] Bare file path 'core/progress.js' names no existing file; format it as a code span
+CHANGELOG.md:74:83: MD019 [file-references-as-links] Repository file reference 'playwright.browsers.config.js' in prose must be formatted as markdown link [filename](path)
+CHANGELOG.md:106:73: MD019 [file-references-as-links] Repository file reference 'src/js/ui/dom.js' in prose must be formatted as markdown link [filename](path)
+CHANGELOG.md:115:335: MD019 [file-references-as-links] Repository file reference 'NOTICE.md' in prose must be formatted as markdown link [filename](path)
+docs\requirements.md:4:36: MD018 [valid-external-links] External link 'https://github.com/gpellicciotta/todos/blob/main/docs/specs/rest-api-spec.md' failed validation: HTTP 404
+docs\requirements.md:333:74: MD018 [valid-external-links] External link 'https://github.com/gpellicciotta/family-portal' failed validation: HTTP 404
+**[ERROR]** Finished lint-markdown check in 0.5s with status: failed

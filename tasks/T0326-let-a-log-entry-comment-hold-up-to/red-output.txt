@@ -1,0 +1,85 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0326-let-a-log-entry-comment-hold-up-to
+
+····································································································································stdout | tests/unit/store-tasks.test.js > schema upgrade to version 3 > assigns positions to existing memberships in added-time order
+Store upgrade to version 6: 3 occurrences refolded, 0 events converted, 0 uncompletes dropped, 0 occurrences refolded differently.
+
+·····································xx······································································································································x·x··················
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/backup.test.js > log entries in a backup > accepts a multiline 500-character label and rejects 501
+BackupError: Invalid backup: events[1].label must be a text of 1 to 100 characters.
+ ❯ fail src/js/core/backup.js:116:9
+    114|  */
+    115| function fail(path, problem) {
+    116|   throw new BackupError('invalid', `Invalid backup: ${path} ${problem}…
+       |         ^
+    117| }
+    118|
+ ❯ checkText src/js/core/backup.js:387:5
+ ❯ checkLogFields src/js/core/backup.js:223:20
+ ❯ src/js/core/backup.js:744:10
+ ❯ src/js/core/backup.js:453:20
+ ❯ checkRecords src/js/core/backup.js:451:21
+ ❯ validateBackup src/js/core/backup.js:736:20
+ ❯ parseBackup src/js/core/backup.js:803:10
+ ❯ read tests/unit/backup.test.js:1199:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/store-tasks.test.js > log entries > keeps a 500-character multiline comment
+ValidationError: Not a valid label: it holds at most 100 characters.
+ ❯ fail src/js/store/tasks.js:864:11
+    862| function checkEntry(input) {
+    863|   const fail = (field, rule) => {
+    864|     throw new ValidationError(field, 'invalid', `Not a valid ${field}:…
+       |           ^
+    865|   };
+    866|   const given = (field) => input[field] !== undefined && input[field] …
+ ❯ checkEntry src/js/store/tasks.js:891:7
+ ❯ Module.logEntry src/js/store/tasks.js:991:39
+ ❯ logEntry src/js/store/db.js:175:45
+ ❯ Object.facade.<computed> [as logEntry] src/js/store/db.js:212:28
+ ❯ tests/unit/store-tasks.test.js:606:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > Log form > logs an amount with its label, then clears the form
+AssertionError: expected 'INPUT' to be 'TEXTAREA' // Object.is equality
+
+Expected: "TEXTAREA"
+Received: "INPUT"
+
+ ❯ tests/unit/task-editor.test.js:1744:42
+    1742|       await open(goalTask({ direction: 'at-most', measure: 'amount', t…
+    1743|       type('log-amount', '320');
+    1744|       expect(field('log-label').tagName).toBe('TEXTAREA');
+       |                                          ^
+    1745|       type('log-label', ' Croissant\nCake ');
+    1746|       await click(action('log'));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > Log form > rejects an amount of more than 3 decimals, a long label, and an empty entry, without logging
+AssertionError: expected 'A comment holds at most 100 character…' to be 'A comment holds at most 500 character…' // Object.is equality
+
+Expected: "A comment holds at most 500 characters."
+Received: "A comment holds at most 100 characters."
+
+ ❯ tests/unit/task-editor.test.js:1780:45
+    1778|       type('log-label', 'x'.repeat(501));
+    1779|       await click(action('log'));
+    1780|       expect(errorText(field('log-label'))).toBe('A comment holds at m…
+       |                                             ^
+    1781|       expect(store.logEntry).not.toHaveBeenCalled();
+    1782|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  4 failed | 322 passed (326)
+   Start at  06:28:30
+   Duration  10.65s (tests 89%, environment 7%, import 2%, transform 1%)
+

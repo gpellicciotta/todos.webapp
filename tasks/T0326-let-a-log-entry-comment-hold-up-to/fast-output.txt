@@ -1,0 +1,16 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0326-let-a-log-entry-comment-hold-up-to
+
+
+ Test Files  80 passed (80)
+      Tests  2248 passed (2248)
+   Start at  06:33:12
+   Duration  25.33s (tests 49%, environment 37%, import 8%, transform 4%, worker 1%, setup 1%)
+
+    Isolate  80 workers spawned · ~981ms startup each (spawn + environment, per file)
+             at least ~10.23s faster with isolate: false — reuses workers across files instead of one per file
+

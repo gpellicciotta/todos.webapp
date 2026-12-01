@@ -12,8 +12,8 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 32.9, input: 28332, output: 826, cache_read: 214656, cache_write: 0}
-work_duration: 43.1
+  worker: {turns: 2, duration_s: 137.3, input: 28332, output: 826, cache_read: 214656, cache_write: 0}
+work_duration: 309.4
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
 
@@ -25,13 +25,13 @@ Update TSK-21 in requirements.md and the specs that state 100 characters.
 This needs todos.server T0321, which raises the service limit; until then the service would refuse longer comments.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Confirm todos.server accepts 500-character labels, then read technical-spec.md.
-- [ ] **[Implement]** Author failing tests for 500 and 501 characters and for line breaks in the store, backup, and form.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Raise the limits, make Comment a text area, and keep line breaks where comments show.
-- [ ] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and backup.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots of the Log form and an entry with a long comment.
-- [ ] **[Doc]**       Update requirements.md, ui-design.md, backup-format.md, and CHANGELOG.md.
+- [x] **[Read]**      Confirm todos.server accepts 500-character labels, then read technical-spec.md.
+- [x] **[Implement]** Author failing tests for 500 and 501 characters and for line breaks in the store, backup, and form.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Raise the limits, make Comment a text area, and keep line breaks where comments show.
+- [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and backup.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots of the Log form and an entry with a long comment.
+- [x] **[Doc]**       Update requirements.md, ui-design.md, backup-format.md, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -45,4 +45,25 @@ This needs todos.server T0321, which raises the service limit; until then the se
   Build now: merging locally ships nothing. The webapp release carrying T0326 must wait until todos.server 5.1.0 with schema 0.23 is deployed.
   - Server T0325, the release and deploy, needs the owner's go-ahead.
   - Never push or release the webapp before that deploy.
+
+- [2026-12-01] **[Implement]**
+  Raised comment limits, preserved line breaks, and added boundary, Unicode, and browser coverage.
+  - Additional files: stylesheet, backup and quick log tests, browser test, changelog.
+
+- [2026-12-01] **[Verify]**
+  Fast tests and affected browser tests passed; visual captures show the form and multiline entry.
+  - Markdown lint reports existing references and external HTTP errors.
+  - Evidence: validation-proof.md and before/after screenshots.
+
+- [2026-12-01] **[Verify]**
+  Recorded task outcomes and verification evidence.
+  - Files touched: 14.
+  - Lines touched: 129.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Visual]**
+  Inspected the before and after Log form and multiline entry, including dark and narrow views.
+
+- [2026-12-01] **[Doc]**
+  Updated requirements, UI and backup specifications, and the active changelog.
 
