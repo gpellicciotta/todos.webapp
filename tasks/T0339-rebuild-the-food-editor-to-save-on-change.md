@@ -1,11 +1,12 @@
 ---
 id: T0339
 owner: "@codex"
+session: codex-20261201-b39446
 needs: []
 branch: task/T0339-rebuild-the-food-editor-to-save-on-change
 worktree: .plan/work/T0339-rebuild-the-food-editor-to-save-on-change
 status: active
-started_at: "2026-12-01T12:27:45Z"
+started_at: "2026-12-01T12:30:21Z"
 ended_at: —
 review: human
 preview: none
@@ -20,7 +21,7 @@ Units get their own section with + Add unit at the right of its heading, and one
 Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger zone with its note.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal screens it names.
+- [x] **[Read]**      Read technical-spec.md and the proposal screens it names.
 - [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Build the change and move its proposal styles into src/css.
@@ -36,4 +37,10 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 
 - [2026-12-01] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-01] **[Verify]**
+  Recorded failing unit and browser regressions; implementation and remaining acceptance checks are incomplete.
+
+- [2026-12-01] **[Blocked]**
+  Resumed: unfinished work is not a blocker. Continue from where the last turn stopped; suspend only for a real external blocker.
 
