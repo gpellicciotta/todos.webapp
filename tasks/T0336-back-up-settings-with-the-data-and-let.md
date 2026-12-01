@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 117.4, input: 56513, output: 2973, cache_read: 963200, cache_write: 0}
-work_duration: 133.4
+  worker: {turns: 2, duration_s: 1058.1, input: 133589, output: 26532, cache_read: 11618304, cache_write: 0}
+work_duration: 1058.1
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-01T09:16:25Z"
+reviewed_by: "@giova"
 ---
 # T0336: Back up settings with the data, and let import choose data only, data and settings, or settings only
 
@@ -33,7 +37,7 @@ The decisions are in technical-spec.md.
 - [x] **[Visual]**    Capture before and after screenshots of the import dialog in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update requirements.md, backup-format.md, ui-design.md, the wireframe page, and CHANGELOG.md.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -82,4 +86,13 @@ The decisions are in technical-spec.md.
   - Files touched: 16.
   - Lines touched: 446.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @giova.
+
+- [2026-12-01] **[Verify]**
+  Merged mainline changes and included the new synced food catalogue setting in backups. Focused and browser suites pass; the existing CSS token test still fails.
 
