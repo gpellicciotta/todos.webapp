@@ -183,3 +183,126 @@ Running 41 tests using 2 workers
 
 OK: 172 precached files match VERSION 2026-12-01.22.
 ```
+
+## Review round 2 rework
+
+`npx vitest run tests/unit/foods-view.test.js -t 'inserts a new unit first'` — exit 1
+
+```text
+[... 8 lines omitted ...]
+ FAIL  tests/unit/foods-view.test.js > foods screen > inserts a new unit first and focuses its name
+AssertionError: expected [ 'piece', '' ] to deeply equal [ '', 'piece' ]
+
+- Expected
++ Received
+
+  [
+-   "",
+    "piece",
++   "",
+  ]
+
+ ❯ tests/unit/foods-view.test.js:16:52
+     14|     body.querySelector('.food-units__header button').click();
+     15|     const names = body.querySelectorAll('input[aria-label="Unit name"]…
+     16|     expect([...names].map((input) => input.value)).toEqual(['', 'piece…
+       |                                                    ^
+     17|     expect(document.activeElement).toBe(names[0]);
+     18|     editor.destroy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  15:39:57
+   Duration  1.09s (environment 77%, transform 12%, import 6%, tests 4%, setup 1%, worker 1%)
+```
+
+`npx playwright test tests/e2e/foods.spec.js -g 'adds and focuses the first unit' --workers=2 --reporter=dot` — exit 1
+
+```text
+[... 13 lines omitted ...]
+FF
+
+  1) [chromium] › tests\e2e\foods.spec.js:5:3 › adds and focuses the first unit at 390px ───────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('.food-units__row').first().getByLabel('Unit name')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+[... 25 lines omitted ...]
+  2) [chromium] › tests\e2e\foods.spec.js:5:3 › adds and focuses the first unit at 1280px ──────────
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('.food-units__row').first().getByLabel('Unit name')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+[... 25 lines omitted ...]
+  2 failed
+    [chromium] › tests\e2e\foods.spec.js:5:3 › adds and focuses the first unit at 390px ────────────
+    [chromium] › tests\e2e\foods.spec.js:5:3 › adds and focuses the first unit at 1280px ───────────
+```
+
+`npx vitest run tests/unit/foods-view.test.js tests/unit/list-editor.test.js` — exit 0
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0339-rebuild-the-food-editor-to-save-on-change
+
+
+ Test Files  2 passed (2)
+      Tests  26 passed (26)
+   Start at  15:40:31
+   Duration  1.64s (environment 61%, tests 21%, transform 9%, import 8%, setup 1%, worker 1%)
+```
+
+`npx playwright test tests/e2e/foods.spec.js --workers=2 --reporter=dot` — exit 0
+
+```text
+[WebServer] (node:20336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 2 workers
+(node:11416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11416) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32716) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+··············
+  14 passed (17.6s)
+```
+
+`npx playwright test tests/e2e/t0339-focus-capture.spec.js --workers=1 --reporter=dot` — exit 0
+
+```text
+[WebServer] (node:10244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+(node:6200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+····
+  4 passed (5.3s)
+```
+
+`npx eslint src/js/views/foods.js tests/unit/foods-view.test.js tests/e2e/foods.spec.js` — exit 0 (no output).
+
+`npm run check:sw` — exit 0
+
+```text
+
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 172 precached files match VERSION 2026-12-01.23.
+```

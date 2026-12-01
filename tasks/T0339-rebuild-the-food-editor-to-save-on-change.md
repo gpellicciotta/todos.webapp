@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1035.9, input: 107411, output: 28113, cache_read: 14263808, cache_write: 0}
-work_duration: 1072.2
+  worker: {turns: 3, duration_s: 1209.8, input: 234094, output: 32548, cache_read: 17820544, cache_write: 0}
+work_duration: 1209.8
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T12:45:35Z"
+review_round: 2
+review_requested_at: "2026-12-01T12:53:56Z"
 reviewed_by: "@giova"
 ---
 # T0339: Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column
@@ -98,4 +98,22 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 
 - [2026-12-01] **[Verify]**
   The affected unit and browser tests, lint, and service worker check passed; red-phase evidence is recorded.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 2 rejected by @giova: Owner: add new units at the top and focus their Unit name field; record the Add-focus rule.
+  - Findings: [review-findings-2.md](T0339-rebuild-the-food-editor-to-save-on-change/review-findings-2.md).
+
+- [2026-12-01] **[Implement]**
+  Inserted new units first, focused their name field, and recorded the owner's general Add-focus rule.
+
+- [2026-12-01] **[Visual]**
+  Captured the new focused row at both widths and themes; checked geometry and browser errors.
+  - [390 light](T0339-rebuild-the-food-editor-to-save-on-change/review-2-after-390-light.png) · [390 dark](T0339-rebuild-the-food-editor-to-save-on-change/review-2-after-390-dark.png).
+  - [1280 light](T0339-rebuild-the-food-editor-to-save-on-change/review-2-after-1280-light.png) · [1280 dark](T0339-rebuild-the-food-editor-to-save-on-change/review-2-after-1280-dark.png).
+
+- [2026-12-01] **[Verify]**
+  Recorded failing-first and passing unit and browser tests, plus lint and service worker verification.
 
