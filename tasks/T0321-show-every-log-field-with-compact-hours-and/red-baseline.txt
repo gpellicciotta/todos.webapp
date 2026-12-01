@@ -1,0 +1,111 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0321-show-every-log-field-with-compact-hours-and
+
+ ❯ tests/unit/task-editor.test.js (130 tests | 5 failed | 125 skipped) 293ms
+   ❯ mountTaskEditor (68)
+     ❯ status actions and lifecycle rules (28)
+       ❯ goal (12)
+         × offers Check, At least, and At most, opens on Check, and hides measure, target, and unit then 128ms
+       ❯ recurrence (5)
+         × offers Never, Day, Week, Month, and Year, and hides the recurrence details until a unit is chosen 39ms
+     × keeps a typed note draft when the editor closes, and shows it again on reopening 44ms
+   ❯ mountTaskEditor by role (SHR-4, SHR-5) (8)
+     × builds each list chip from the package skeleton, with a .chip__remove button 38ms
+   ❯ mountTaskEditor status tab (TSK-21, TSK-22) (34)
+     ❯ Log form (7)
+       × shows every log field with the goal measure first 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > status actions and lifecycle rules > goal > offers Check, At least, and At most, opens on Check, and hides measure, target, and unit then
+AssertionError: expected 'Measure' to be 'Goal' // Object.is equality
+
+Expected: "Goal"
+Received: "Measure"
+
+ ❯ tests/unit/task-editor.test.js:352:36
+    350|       it('offers Check, At least, and At most, opens on Check, and hid…
+    351|         const legend = document.querySelector('[data-section="goal"] .…
+    352|         expect(legend.textContent).toBe('Goal');
+       |                                    ^
+    353|         expect([...document.querySelectorAll('select[name="goal-mode"]…
+    354|         expect(checked('goal-mode')).toBe('check');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > status actions and lifecycle rules > recurrence > offers Never, Day, Week, Month, and Year, and hides the recurrence details until a unit is chosen
+AssertionError: expected 'Every' to be 'Recurrence' // Object.is equality
+
+Expected: "Recurrence"
+Received: "Every"
+
+ ❯ tests/unit/task-editor.test.js:569:97
+    567|
+    568|       it('offers Never, Day, Week, Month, and Year, and hides the recu…
+    569|         expect(document.querySelector('[data-section="recurrence"] .fi…
+       |                                                                                                 ^
+    570|         expect([...document.querySelectorAll('select[name="recurrence-…
+    571|           ['', 'Never'], ['day', 'Day'], ['week', 'Week'], ['month', '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > keeps a typed note draft when the editor closes, and shows it again on reopening
+AssertionError: expected 'Add note' to be 'Add or search notes' // Object.is equality
+
+Expected: "Add or search notes"
+Received: "Add note"
+
+ ❯ tests/unit/task-editor.test.js:836:31
+    834|     const note = document.querySelector('textarea[name="new-note"]');
+    835|     const label = document.querySelector(`label[for="${note.id}"]`);
+    836|     expect(label.textContent).toBe('Add or search notes');
+       |                               ^
+    837|     expect(label.classList.contains('field__label--hidden')).toBe(true…
+    838|     note.value = 'Ask about the primer';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor by role (SHR-4, SHR-5) > builds each list chip from the package skeleton, with a .chip__remove button
+AssertionError: expected +0 to be truthy
+
+- Expected:
+true
+
++ Received:
+0
+
+ ❯ tests/unit/task-editor.test.js:1378:86
+    1376|     expect(button.getAttribute('aria-label')).toBe('Remove from Home');
+    1377|     const input = document.querySelector('input[name="add-to-list"]');
+    1378|     expect(input.compareDocumentPosition(button) & Node.DOCUMENT_POSIT…
+       |                                                                                      ^
+    1379|     expect(button.closest('.field')).toBe(input.closest('.field'));
+    1380|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor status tab (TSK-21, TSK-22) > Log form > shows every log field with the goal measure first
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/task-editor.test.js:1728:43
+    1726|       expect(form.querySelector('label[for="' + field('log-amount').id…
+    1727|       expect(field('log-label')).not.toBeNull();
+    1728|       expect(visible(field('log-hours'))).toBe(true);
+       |                                           ^
+    1729|       expect(visible(field('log-checked'))).toBe(true);
+    1730|       expect(form.querySelector('[data-action="add-time"]')).toBeNull(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 125 skipped (130)
+   Start at  02:48:11
+   Duration  1.45s (environment 55%, tests 23%, transform 13%, import 8%, setup 1%, worker 1%)
+

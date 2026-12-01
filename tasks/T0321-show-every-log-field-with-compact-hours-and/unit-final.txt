@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0321-show-every-log-field-with-compact-hours-and
+
+
+ Test Files  1 passed (1)
+      Tests  130 passed (130)
+   Start at  02:49:02
+   Duration  10.16s (tests 91%, environment 7%, import 1%, transform 1%)
+

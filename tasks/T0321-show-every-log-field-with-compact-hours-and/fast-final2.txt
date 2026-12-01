@@ -1,0 +1,16 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0321-show-every-log-field-with-compact-hours-and
+
+
+ Test Files  80 passed (80)
+      Tests  2245 passed (2245)
+   Start at  02:49:56
+   Duration  23.16s (tests 52%, environment 37%, import 8%, transform 2%, setup 1%, worker 1%)
+
+    Isolate  80 workers spawned · ~912ms startup each (spawn + environment, per file)
+             at least ~9.51s faster with isolate: false — reuses workers across files instead of one per file
+

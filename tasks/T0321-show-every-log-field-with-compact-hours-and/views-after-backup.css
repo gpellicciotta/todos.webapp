@@ -1,0 +1,1496 @@
+/*
+ * Screen layouts of ToDo's: how the views fill the areas of the vendored shell.css.
+ *
+ * The task view pattern and its parts live in app-components.css; these rules place them in the app.
+ * Row views fill the main column; reading views center at --width-main.
+ * The add block takes the width of the view above it in the action bar.
+ * Rules here use semantic tokens only.
+ */
+
+.app__view {
+  margin-inline: auto;
+}
+
+/* Reading views (Settings, the Sync log, Connect, banners) keep a centered column; row views fill the main area. */
+.app__view:not([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"]) {
+  max-inline-size: var(--width-main);
+}
+
+.app__broadcasts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/*
+ * The app's sidebar block sets its own display, so the compact layout hides it again, as shell.css does,
+ * and so does the wide hidden state of the nav toggle, which sets the sidebar's `hidden` attribute.
+ */
+@media (width < 64rem) {
+  .app > .app__sidebar {
+    display: none;
+  }
+}
+
+.app > .app__sidebar[hidden] {
+  display: none;
+}
+
+/* The bar keeps at least 0.5rem above the add field, more than the shell's default. */
+.app__action-bar:has(> .add-block) {
+  padding-block-start: var(--space-2);
+}
+
+/* The add block fills the action bar at the width of the view above it: full for row views, 45rem otherwise. */
+.app__action-bar > .add-block {
+  inline-size: 100%;
+  margin-inline: auto;
+}
+
+.app:not(:has(.app__view:is([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"]))) .app__action-bar > .add-block {
+  max-inline-size: var(--width-main);
+}
+
+/* Closed parts of the add block set `hidden`, which their display rules would otherwise override. */
+.add-block [hidden] {
+  display: none;
+}
+
+/* The compact import dialog covers the main column in place, between the top bar and the bottom bar. */
+.app > .dialog--in-view {
+  position: static;
+  grid-area: main;
+  z-index: var(--layer-sticky);
+  min-block-size: 0;
+}
+
+/* Task views fill the main column, so a first launch can center its empty state. */
+.app__view:has(> .task-view) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.task-view {
+  flex: 1 0 auto;
+}
+
+/* Closed parts of a view set `hidden`, which their display rules would otherwise override. */
+.task-view [hidden] {
+  display: none;
+}
+
+.task-list-frame {
+  min-inline-size: 0;
+}
+
+/*
+ * Group header: a 32 px row whose toggle button spans it, with a chevron, the group name, and the count (`VO-10`).
+ * The toggle carries the inline padding, so the whole row collapses or expands the group.
+ * The list virtualizes by height, so the header keeps a fixed block size.
+ */
+.group-header {
+  display: flex;
+  block-size: var(--group-header-height);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.group-header__heading {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.group-header__toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: var(--space-3);
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.group-header__toggle:hover {
+  background-color: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+/* The glow sits inside the row, which spans the list. */
+.group-header__toggle:focus-visible {
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
+}
+
+.group-header__icon {
+  transition: rotate var(--duration-fast) var(--ease-standard);
+}
+
+.group-header__toggle[aria-expanded='false'] .group-header__icon {
+  rotate: -90deg;
+}
+
+.group-header__toggle[aria-expanded='false'] .group-header__icon:dir(rtl) {
+  rotate: 90deg;
+}
+
+.group-header__name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-header__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.add-bar__field {
+  position: relative;
+}
+
+/* The counter sits inside the field's end, so the bar keeps one line. */
+.add-bar__counter {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-3);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.add-bar__field:has(.add-bar__counter:not([hidden])) .field__control {
+  padding-inline-end: calc(var(--space-9) + var(--space-9));
+}
+
+/* A first launch centers its empty state in the view. */
+.task-view[data-state='first-launch'] > .empty-state {
+  flex: 1 0 auto;
+  align-content: center;
+}
+
+/*
+ * View options: Reset at the top, the Filter rows as an accordion, and Sort by (`VO-6`).
+ * Each row shows its value at the end; the compact screen ends with a Show button, hidden beside the rows.
+ */
+/* The body does not scroll itself: the options scroll above the compact Show button. */
+.editor-panel__body:has(> .view-options) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.view-options {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+  padding-block: var(--space-4);
+}
+
+.view-options__content {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--space-3);
+  min-block-size: 0;
+  overflow-y: auto;
+  /* The scroll box clips at its edges, so the inline padding keeps the focus rings of full-width controls visible. */
+  padding-inline: var(--space-2);
+}
+
+.view-options__top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.view-options__heading {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+
+.view-options__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-1);
+  border: 0;
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.view-options__row:hover {
+  background-color: var(--color-surface-hover);
+}
+
+.view-options__value {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+}
+
+.view-options__row[aria-expanded='true'] > .icon {
+  rotate: 180deg;
+}
+
+.view-options__region {
+  padding-block: var(--space-2);
+}
+
+.view-options__range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* The compact Show button ends the screen, below the scrolling options. */
+.view-options__done {
+  flex: none;
+  margin-inline: var(--space-2);
+}
+
+@media (width >= 64rem) {
+  .view-options__done {
+    display: none;
+  }
+}
+
+/* Four tabs, each as wide as its name, fit the 390 px panel without scrolling the tab strip (`TSK-18`). */
+.task-editor__tabs .tabs__tab {
+  padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.task-editor__tabs .tabs__list {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  margin-inline: calc(0px - var(--space-4));
+  padding: var(--space-2) var(--space-4) 0;
+  background-color: var(--color-surface-sunken);
+}
+
+.task-editor__tabs .tabs__tab[aria-selected='true'] {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* The description heads every tab, in at most three lines, above the scrolling body of the panel. */
+.task-editor__heading {
+  display: grid;
+  gap: var(--space-1);
+  flex: none;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.task-editor__heading-line.task-editor__status {
+  margin: 0;
+  align-items: flex-start;
+}
+
+.task-editor__heading-line > .icon {
+  margin-block-start: var(--space-1);
+}
+
+.task-editor__heading-status {
+  padding-inline-start: calc(var(--icon-md) + var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.task-editor__heading-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The task editor's tab panels leave the spacing to their sections.
+ * Labels sit in a left column; fields, choices, and buttons sit in a right-hand column (`TSK-18`).
+ * A narrow panel shrinks the label column to its minimum, so the right-hand column keeps the minimum text width.
+ */
+.task-editor__panel {
+  padding: var(--space-3) 0 0;
+}
+
+/* Every row shares one template, so the right-hand column starts at the same place in each of them. */
+.task-editor__panel .field,
+.task-editor__panel :is([data-section='lists'], [data-section='goal'], [data-section='recurrence'], [data-section='window']),
+.task-editor__panel [data-part='overdue'] > .segmented {
+  grid-template-columns:
+    clamp(var(--width-field-label-min), calc(100% - var(--width-text-min) - var(--space-3)), var(--width-field-label))
+    minmax(0, 1fr);
+}
+
+.task-editor__panel .field > :not(.field__label) {
+  grid-column: 2;
+}
+
+/* A label starts level with the first line of its control, also beside a text area. */
+.task-editor__panel .field > .field__label {
+  grid-row: 1;
+  align-self: start;
+  padding-block-start: calc(var(--space-2) + var(--border-width));
+}
+
+.task-editor__panel .field > .field__control {
+  grid-row: 1;
+}
+
+/* A field with a hidden label has one column, so its control fills the room it gets. */
+.task-editor__panel .field:has(> .field__label--hidden) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.task-editor__panel .field:has(> .field__label--hidden) > * {
+  grid-column: 1;
+}
+
+/* A date and time field needs less inset to show all its parts in a narrow panel. */
+.task-editor__panel input.field__control[type='datetime-local'] {
+  padding-inline: var(--space-2);
+}
+
+/* A section's parts span both columns; the headings of Lists, Goal, and Recurrence label the control beside them. */
+.task-editor__panel :is([data-section='lists'], [data-section='goal'], [data-section='recurrence'], [data-section='window']) > * {
+  grid-column: 1 / -1;
+}
+
+.task-editor__panel :is([data-section='lists'], [data-section='goal'], [data-section='recurrence']) > .editor-panel__section-title {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  padding-block-start: calc(var(--space-2) + var(--border-width));
+}
+
+.task-editor__panel [data-section='lists'] > :is(.chip-list, .combo-box),
+.task-editor__panel [data-section='goal'] > :is([data-part='goal-line'], [data-part='goal-error']),
+.task-editor__panel [data-section='window'] > :is([data-part='start-text'], [data-part='window-note']) {
+  grid-column: 2;
+}
+
+.task-editor__panel :is([data-section='goal'], [data-section='recurrence']) > .segmented {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* The right-hand column still holds two choices side by side. */
+.task-editor__panel .segmented__options {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) + var(--space-3))), 1fr));
+}
+
+.task-editor__panel .chip-list {
+  justify-content: flex-start;
+  gap: calc(var(--target-min) - var(--space-6)) var(--space-3);
+  padding-block-start: var(--space-1);
+}
+
+.task-editor__panel .chip--removable { min-block-size: var(--space-6); }
+.task-editor__panel .chip__remove { position: relative; inline-size: var(--space-6); block-size: var(--space-6); }
+.task-editor__panel .chip__remove > .icon { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.task-editor__panel .chip__remove::after { content: ''; position: absolute; inset: calc((var(--space-6) - var(--target-min)) / 2); }
+
+.task-editor__panel .duration-field > .duration-field__parts { grid-row: 1; }
+.duration-field__parts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
+.duration-field__part.field__control { inline-size: calc(2ch + var(--space-2) * 2 + var(--space-5)); padding-inline: var(--space-2); text-align: end; font-variant-numeric: tabular-nums; }
+.duration-field__unit { color: var(--color-text-muted); font-size: var(--text-sm); }
+.field__label.editor-panel__section-title { font-weight: var(--weight-bold); }
+
+.task-editor__panel .chip-list:empty {
+  display: none;
+}
+
+/* A floated legend leaves the fieldset border, so it takes the label column. */
+.task-editor__panel [data-part='overdue'] > .segmented {
+  display: grid;
+  column-gap: var(--space-3);
+}
+
+.task-editor__panel [data-part='overdue'] .segmented__legend {
+  float: left;
+  grid-column: 1;
+  align-self: center;
+  margin: 0;
+}
+
+.task-editor__panel [data-part='overdue'] .segmented__options {
+  grid-column: 2;
+}
+
+/* The task editor stacks the fields of a row, so each keeps its label beside it; Clear ends its own line. */
+.task-editor__panel .editor-panel__row:not([hidden]) {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-editor__panel .editor-panel__row > .button {
+  justify-self: end;
+}
+
+/* Status separates its parts with rules only: the status, the lists, the configuration groups, and Delete task. */
+.task-editor__panel[data-tab='status'] .editor-panel__section {
+  border-block-end: 0;
+}
+
+.task-editor__rule {
+  margin: 0;
+  border: 0;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+/* The fields of Status, Notes, and Configuration sit in fieldsets, which disable them all for a deleted task or a viewer. */
+.task-editor__fields {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A deleted task keeps its values readable and hides the controls it cannot use (BIN-6). */
+.task-editor__fields:disabled .field__control {
+  color: var(--color-text-muted);
+}
+
+/* A viewer sees the status, progress, and entries; the controls that change them stay hidden (SHR-4). */
+.task-editor__fields:disabled :is(.combo-box, .editor-panel__row > .button, .chip--removable .chip__remove, .task-editor__actions, .task-editor__log) {
+  display: none;
+}
+
+/* The status line names the status beside the status icon; the window, progress box, and actions follow. */
+.task-editor__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The goal parts hide as a whole, also the row of hours and minutes. */
+.task-editor__part[hidden],
+.task-editor__part[data-part='goal-error']:empty {
+  display: none;
+}
+
+/* The recurrence details stack like section fields. */
+.task-editor__recurrence {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-editor__recurrence[hidden] {
+  display: none;
+}
+
+/* An undone log entry stays in the history, struck through. */
+.task-history__event.is-undone {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+/* The history shows occurrences and events as tables, newest first, in small text under Show history. */
+.task-history {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.task-history > .button {
+  justify-self: end;
+}
+
+.task-history__status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.task-history__status:empty {
+  display: none;
+}
+
+.task-history__body {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+}
+
+.task-history__more {
+  justify-self: end;
+}
+
+.task-history__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-history__title {
+  margin-block-start: var(--space-2);
+  padding-block-end: var(--space-1);
+  font-weight: var(--weight-semibold);
+  text-align: start;
+}
+
+.task-history__table th,
+.task-history__table td {
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.task-history__table tr > :last-child {
+  padding-inline-end: 0;
+}
+
+.task-history__table thead th {
+  border-block-end: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: normal;
+}
+
+.task-history__table tbody tr:not(.task-history__notes-row) {
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.task-history__table tbody th {
+  font-weight: var(--weight-regular);
+}
+
+/* Numbers and times stay whole, and the other columns share the rest of the width. */
+.task-history__table .task-history__number {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.task-history__when {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+/* The notes of an occurrence sit under it, indented behind a rule, keeping their line breaks. */
+.task-history__notes {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--color-border);
+  list-style: none;
+}
+
+.task-history__note {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.task-history__note-time {
+  color: var(--color-text-muted);
+}
+
+.editor-panel__body > .banner {
+  margin-block-start: var(--space-4);
+}
+
+.editor-panel [hidden] {
+  display: none;
+}
+
+/* The Add to list box opens its options under the field. */
+.combo-box {
+  position: relative;
+}
+
+.combo-box__list {
+  position: absolute;
+  /* The package menu opens in the top layer; this in-flow list keeps the popover layer the app gave every menu. */
+  z-index: var(--layer-popover);
+  inset-block-start: 100%;
+  inset-inline: 0;
+  margin: 0;
+  margin-block-start: var(--space-1);
+  list-style: none;
+}
+
+.combo-box__list > [aria-selected='true'] {
+  background-color: var(--color-surface-hover);
+}
+
+/*
+ * Recycle bin: a note, then one row per deleted list or task, with Restore and Delete permanently.
+ * Below 36rem of list width, Delete permanently shows only its icon.
+ */
+.bin {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bin [hidden] {
+  display: none;
+}
+
+.bin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.bin__toolbar .bin__confirm {
+  flex: 1 1 auto;
+}
+
+.bin__find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.bin__field {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.bin__type {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.bin__type .segmented__options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bin__info {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.bin__nomatch {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.bin__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.bin__list {
+  container: bin-list / inline-size;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bin-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-block-size: var(--row-height);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-1);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.bin-row__type {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--target-min);
+  color: var(--color-text-muted);
+}
+
+.bin-row__text {
+  display: grid;
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.bin-row__name {
+  overflow: hidden;
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bin-row__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.bin-row__actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.bin-row__confirm {
+  flex: 0 1 auto;
+}
+
+.bin-row__confirm .inline-confirm__text {
+  flex: 0 1 auto;
+}
+
+@container bin-list (width < 36rem) {
+  .bin-row__purge {
+    padding-inline: 0;
+  }
+
+  .bin-row__purge-label,
+  .bin-row__deleted {
+    display: none;
+  }
+
+  /* The question takes its own line below the name, so the name stays readable. */
+  .bin-row__confirm {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}
+
+@container bin-list (width >= 36rem) {
+  .bin-row__purge .icon {
+    display: none;
+  }
+}
+
+/*
+ * Settings: one card per section, with a heading, its text, actions, and fields.
+ */
+.settings {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.settings__section {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-dialog);
+  background-color: var(--color-surface);
+}
+
+/* The three themes always share one row. */
+.settings .segmented__options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.settings__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.settings__text,
+.settings__hint {
+  margin: 0;
+}
+
+.settings__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The Connection section's live region and body lay out as if their children were the section's own. */
+.settings__body {
+  display: contents;
+}
+
+/* The live region keeps its own box, so assistive technology always sees it. */
+.settings__live {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.settings__live:empty {
+  display: none;
+}
+
+.settings__text + .settings__hint,
+.settings__actions + .settings__hint {
+  margin-block-start: calc(var(--space-2) - var(--space-3));
+}
+
+/* The end padding keeps the field's focus ring clear of the scrolling body's clip edge. */
+.settings__delete-all {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: var(--space-3);
+  padding-block-end: var(--space-2);
+}
+
+.settings__delete-all > p {
+  margin: 0;
+}
+
+.settings__delete-all .field {
+  justify-self: stretch;
+}
+
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The connect screen's signed-in line: the check icon beside the account. */
+.connect__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.connect__status--error {
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.connect__hint--error {
+  color: var(--color-danger);
+}
+
+.settings [hidden] {
+  display: none;
+}
+
+/* Help: the vendored help page in a reading column; the parts of a Markdown panel read as subheadings. */
+.help__part {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.help-page__section ul,
+.help-page__section ol {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-5);
+}
+
+.help-page__section p {
+  margin-block: 0 var(--space-3);
+}
+
+/* Help icons are the app's own, in the colors of the task rows. */
+.help__icon {
+  display: inline-flex;
+  color: var(--color-text-muted);
+  vertical-align: text-bottom;
+}
+
+.help__icon[data-icon='status-in-progress'] {
+  color: var(--color-status-in-progress);
+}
+
+.help__icon[data-icon='status-completed'] {
+  color: var(--color-status-completed);
+}
+
+.help__icon[data-icon='status-failed'] {
+  color: var(--color-status-failed);
+}
+
+.help__icon[data-icon='status-cancelled'] {
+  color: var(--color-status-cancelled);
+}
+
+/* A help table wraps its text between words, keeping each key whole, and scrolls only when it cannot get narrower. */
+.help__table-wrap {
+  overflow-x: auto;
+  margin-block-end: var(--space-3);
+}
+
+.help__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.help__table th,
+.help__table td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-block-end: var(--border-width) solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.help__table tr > :last-child {
+  padding-inline-end: 0;
+}
+
+.help__table code {
+  white-space: nowrap;
+}
+
+/* A help screenshot shows at the width of a phone, in the theme of the app. */
+.help__shot {
+  margin: 0 0 var(--space-3);
+}
+
+.help__shot-image {
+  display: block;
+  inline-size: var(--width-help-shot);
+  max-inline-size: 100%;
+  block-size: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.help__shot-image--dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .help__shot-image--light {
+  display: none;
+}
+
+:root[data-theme='dark'] .help__shot-image--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .help__shot-image--light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .help__shot-image--dark {
+    display: block;
+  }
+}
+
+/* List view: the description and the list actions. */
+.list-view__description {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.list-view__more {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/*
+ * Import backup dialog: the file field, then the file summary, the mode choice, and the counts.
+ */
+.import-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  padding-inline-end: var(--space-3);
+}
+
+.import-dialog__body,
+.import-dialog__preview {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.import-dialog__summary {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+}
+
+.import-dialog__file-name,
+.import-dialog__file-meta,
+.import-dialog__counts,
+.import-dialog__warning {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-dialog__warning {
+  font-size: var(--text-sm);
+}
+
+.import-dialog__file-name,
+.import-dialog__counts {
+  font-weight: var(--weight-semibold);
+}
+
+.import-dialog__file-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.import-dialog__file::file-selector-button {
+  margin-inline-end: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The hint sits under its option's label text, close to the label row. */
+.import-dialog__mode-hint {
+  margin-block-start: calc(0px - var(--space-2));
+  padding-inline-start: calc(var(--space-1) + var(--icon-md) + var(--space-3));
+}
+
+.import-dialog [hidden] {
+  display: none;
+}
+
+/*
+ * Lists overview: one row per list with its name, description start, and task counts.
+ * The counts end the first line; the description takes one line below the name.
+ * The shell pads the main column while the floating New list button shows, so the rows scroll clear of it.
+ */
+.lists-view {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lists-view [hidden] {
+  display: none;
+}
+
+.lists-view__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The find block of the Lists screen (`LST-10`, `LST-12`): the field, the sort button, and the info line, pinned in the action bar. */
+.lists-find[hidden],
+.list-item__handle[hidden] {
+  display: none;
+}
+
+.lists-find__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lists-find__field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.lists-find__sort {
+  flex: none;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+/* Compact layouts show the sort button as an icon; its accessible name keeps the text. */
+@media (width < 64rem) {
+  .lists-find__sort-label {
+    display: none;
+  }
+}
+
+.lists-view__create {
+  margin-block-start: var(--space-2);
+}
+
+/* A list item holds the drag handle, the row link, and the Move up and Move down buttons (`LST-8`). */
+.list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--row-height);
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.list-item:hover {
+  background-color: var(--color-surface-hover);
+}
+
+/* Rows off screen skip layout and paint; past 200 lists, lists.js renders only the rows near the view (`TEC-16`). */
+.lists-view__rows > .list-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--row-height);
+}
+
+/* A dragged row and a drop target paint outside their box, which the containment of content-visibility would clip. */
+.lists-view__rows > .list-item[data-dragging='true'],
+.lists-view__rows > .list-item[data-drop] {
+  content-visibility: visible;
+}
+
+.list-item[data-dragging='true'] {
+  z-index: var(--layer-sticky);
+  border-block-end-color: transparent;
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-2);
+  cursor: grabbing;
+}
+
+.list-item[data-drop]::before {
+  position: absolute;
+  inset-inline: 0;
+  z-index: var(--layer-sticky);
+  block-size: var(--border-width-strong);
+  border-radius: var(--radius-chip);
+  background-color: var(--color-primary);
+  content: '';
+  pointer-events: none;
+}
+
+.list-item[data-drop='before']::before {
+  inset-block-start: 0;
+  translate: 0 -50%;
+}
+
+.list-item[data-drop='after']::before {
+  inset-block-end: 0;
+  translate: 0 calc(50% + var(--border-width));
+}
+
+.list-item__handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  inline-size: var(--space-5);
+  color: var(--color-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The grip shows on touch screens too, since it is the only way to reorder the lists. */
+.list-item__more {
+  flex: none;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.list-row {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-self: stretch;
+  gap: 0 var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* The glow sits inside the row, so the rows around it never cover it. */
+.list-row:focus-visible {
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
+}
+
+.list-row__name,
+.list-row__description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-row__name {
+  font-weight: var(--weight-medium);
+}
+
+.list-row__description {
+  grid-column: 1;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.list-row__counts {
+  grid-area: 1 / 2;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A new list hides its later sections, so the fields end the editor without a divider. */
+.list-editor > .editor-panel__section:has(+ [hidden]) {
+  border-block-end: 0;
+}
+
+/* A list shared with the user names its owner and the user's role under the description. */
+.list-view > .view-header {
+  flex-wrap: wrap;
+}
+
+.list-view__owner {
+  flex: 1 1 100%;
+  order: 1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.list-row__sharing {
+  grid-column: 1;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The Sharing section of the list editor: Invite someone on a sunken card, then People with access.
+ * People with access lists the owner first, then each person with a role drop-down and Stop sharing, between rules.
+ */
+.sharing {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.sharing > *,
+.sharing__part > * {
+  margin: 0;
+}
+
+.sharing [hidden] {
+  display: none;
+}
+
+.sharing__connect {
+  color: var(--color-link);
+}
+
+.sharing__part {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sharing__part-title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.sharing__part--invite {
+  padding: var(--space-3);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+}
+
+.sharing__role,
+.sharing__status {
+  color: var(--color-text-muted);
+}
+
+.sharing__status {
+  font-size: var(--text-sm);
+}
+
+.sharing__people {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.sharing__person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding-block: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.sharing__person:last-child {
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.sharing__person > .sharing__role {
+  font-size: var(--text-sm);
+}
+
+.sharing__role-select.field__control {
+  inline-size: auto;
+  justify-self: start;
+}
+
+.sharing__email {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.sharing__invite {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.sharing__invite > * {
+  inline-size: 100%;
+}
+
+.sharing__invite > .button {
+  inline-size: auto;
+  justify-self: end;
+}
+
+/*
+ * Wide shell: the add bar fills the main column, between the sidebar and the side panel.
+ * Deviation from the vendored shell.css, whose action row spans all columns (see visual-style-guide.md).
+ */
+@media (min-width: 64rem) {
+  .app {
+    grid-template-areas: 'top top top' 'sidebar banners panel' 'sidebar main panel' 'sidebar action panel';
+  }
+}
+
+/*
+ * Sync log: the status box, the intro, the entries as cards of the vendored entry-list.css, and the retention note.
+ * Overwritten and rejected values show as plain text, so a lost value can be copied back by hand.
+ */
+.sync-log {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.sync-log__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface-sunken);
+}
+
+.sync-log__status > p {
+  margin: 0;
+}
+
+.sync-log__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+.sync-log__time {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.sync-log__sync {
+  margin-inline-start: auto;
+}
+
+.sync-log__intro,
+.sync-log__empty,
+.sync-log__note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.sync-log__list:empty {
+  display: none;
+}
+
+.sync-log__empty[hidden] {
+  display: none;
+}
+.foods-view {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.foods-view > .button {
+  justify-self: start;
+}
+
+.foods-view__row {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.foods-view__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foods-editor, .foods-editor__units, .foods-editor__unit {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.foods-editor__unit {
+  padding-block: var(--space-3);
+}
+
+.foods-editor__table, .foods-editor__units, .foods-editor__cell {
+  display: block;
+  width: 100%;
+}
+.foods-view__mobile-actions {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .app__view-actions.foods-view__header-actions {
+    display: none;
+  }
+
+  .foods-view__mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-4);
+  }
+}
