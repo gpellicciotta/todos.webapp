@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-01.37",
+  "version": "2026-12-01.38",
   "files": {
     "index.html": "2e02f63724b35066305f68ce31a79967c03e0abd954028c920f96844a622a031",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -36,7 +36,7 @@
     "js/core/progress.js": "955d513795dbfcdb3f9df8886017dea19b16320b31ca346e47754af02f39f6ed",
     "js/core/preferences.js": "709427c847d56703b0ae5d5dfa4b6e662b31c70095584963f43808d8251f6038",
     "js/core/query.js": "d117d0e718dcd07e46f08db9c20e42c80659de622e96816e9dbc8090b21b9d5f",
-    "js/core/quick-add.js": "533229270c5535d3b137aa22b5b6186c62d5d2dfdca71f3527fd6e8adedab016",
+    "js/core/quick-add.js": "4499d971a5d6f5adb004b80323e1dd4fcc3922cac599382cac687fc86e4563bc",
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",
     "js/lib/fractional-index.js": "e39a5ed6180057968b422dd56afff61094024e7c70e1854accb5b381efb64cbe",
     "js/lib/uuid7.js": "322ecbe38746791eceef7c0803004be2affc47eb342efa33009fccfc0c40813c",
@@ -70,7 +70,7 @@
     "js/ui/router.js": "a523abb524a2f0e55fd952159c3eed03c4857ed9ccdcde0303f8b4d2d5d51789",
     "js/ui/user-menu.js": "5d5700df6a6f06c4677b9443b3d564d513e76e13e0bb2945dac1fd84cee2bfc7",
     "js/ui/view-actions.js": "cfcaee775e0a2369ba321f71a285dc60f0b7cad326ea74903fe1683bdcdf59cc",
-    "js/views/add-bar.js": "a616f8aba56a04167be93892cccae32944ee59995cc24da9e6194249685fec0f",
+    "js/views/add-bar.js": "8ee6bf3fd827c7c08c1cf2870a0d90ede6c5174fdd0e4b3864006d7e7367322e",
     "js/views/all-tasks.js": "3b53523760c94b07265a536281f0d9070aa3a79fbff233145166005ab38f56db",
     "js/views/editor-panel.js": "137b84d3bc774e55423fa2cc6b5ca7c7dd3c2231da593ccef0e1598ba17b7fe0",
     "js/views/editor-day.js": "aee17a49a8a2e094bea2483fb6522e5382de9bd36f729fedfeab40b275ffffcd",

@@ -100,31 +100,52 @@ describe('parseQuickAdd times', () => {
 
 describe('parseQuickAdd list tags', () => {
   it('matches tags ignoring case and accents, and removes them from the description (LST-10)', () => {
-    const result = parse('Buy paint #HOME #cafe');
+    const result = parse('Buy paint [Home] [cafe]');
     expect(result.description).toBe('Buy paint');
     expect(result.lists.map((list) => list.id)).toEqual(['home', 'cafe']);
   });
 
-  it('matches a list name with spaces written with dashes, underscores, or nothing', () => {
-    for (const tag of ['#home-depot', '#home_depot', '#homedepot']) {
+  it('normalizes whitespace but preserves punctuation and word boundaries', () => {
+    for (const tag of ['[Home Depot]', '[home  depot]', '[HOME DEPOT]']) {
       expect(parse(`Buy nails ${tag}`).lists.map((list) => list.id)).toEqual(['depot']);
+    }
+    for (const tag of ['[Home-Depot]', '[Home_Depot]', '[HomeDepot]']) {
+      expect(parse(`Buy nails ${tag}`)).toMatchObject({ description: `Buy nails ${tag}`, lists: [] });
     }
   });
 
   it('keeps an unknown tag, and a tag of a list the user cannot add to, in the description (SHR-4)', () => {
-    expect(parse('Sweep #garage')).toMatchObject({ description: 'Sweep #garage', lists: [] });
-    expect(parse('Read #shared')).toMatchObject({ description: 'Read #shared', lists: [] });
-    expect(parse('Plan #team').lists.map((list) => list.id)).toEqual(['team']);
+    expect(parse('Sweep [garage]')).toMatchObject({ description: 'Sweep [garage]', lists: [] });
+    expect(parse('Read [shared]')).toMatchObject({ description: 'Read [shared]', lists: [] });
+    expect(parse('Plan [team]').lists.map((list) => list.id)).toEqual(['team']);
   });
 
   it('joins each list once when tagged twice', () => {
-    expect(parse('Dust #home #Home')).toMatchObject({ description: 'Dust', lists: [HOME] });
+    expect(parse('Dust [Home] [Home]')).toMatchObject({ description: 'Dust', lists: [HOME] });
   });
 
   it('combines tags with a date and a time', () => {
-    expect(parse('Buy paint tomorrow 18:00 #home')).toEqual({
+    expect(parse('Buy paint tomorrow 18:00 [Home]')).toEqual({
       description: 'Buy paint', due: at(2026, 11, 17, 18, 0), dateOnly: false, lists: [HOME],
     });
+  });
+
+  it('matches literal names and protects bracket contents from date parsing', () => {
+    const dev = { id: 'dev', name: 'Dev & AI' };
+    const today = { id: 'today', name: 'Today list' };
+    const close = { id: 'close', name: 'A]B' };
+    const lists = [dev, today, close, { id: 'duplicate', name: 'dev & ai' }];
+    const read = (text) => parseQuickAdd(text, { now: NOW, lists });
+    for (const text of ['Fix bug [Dev & AI]', 'Fix bug[dev  &  ai ]', 'Fix bug [Dév & AI]']) {
+      expect(read(text)).toMatchObject({ description: 'Fix bug', lists: [dev], due: null });
+    }
+    expect(read('Plan [Today list]')).toMatchObject({ description: 'Plan', lists: [today], due: null });
+    expect(read('Fix [Dev and AI]')).toMatchObject({ description: 'Fix [Dev and AI]', lists: [] });
+    expect(read('Fix [A\\]B]')).toMatchObject({ description: 'Fix', lists: [close] });
+    expect(parse('Fix #home')).toMatchObject({ description: 'Fix #home', lists: [] });
+    expect(read('Fix [] tomorrow')).toMatchObject({ description: 'Fix []', due: '2026-11-17' });
+    expect(parse('Buy [Home tomorrow')).toMatchObject({ description: 'Buy [Home', due: '2026-11-17', lists: [] });
+    expect(read('[Dev & AI]')).toMatchObject({ description: '[Dev & AI]', lists: [] });
   });
 });
 
@@ -135,7 +156,7 @@ describe('parseQuickAdd literal text', () => {
 
   it('keeps an escaped token literal and drops its backslash', () => {
     expect(parse('Read \\tomorrow today')).toMatchObject({ description: 'Read tomorrow', due: '2026-11-16' });
-    expect(parse('Use \\#home tag')).toMatchObject({ description: 'Use #home tag', lists: [] });
+    expect(parse('Use \\[Home] tag')).toMatchObject({ description: 'Use [Home] tag', lists: [] });
     expect(parse('Meet at 6 \\pm')).toMatchObject({ description: 'Meet at 6 pm', due: null });
     expect(parse('Open \\18:00')).toMatchObject({ description: 'Open 18:00', due: null });
   });
@@ -145,11 +166,11 @@ describe('parseQuickAdd literal text', () => {
   });
 
   it('adds the text literally when nothing would be left of the description', () => {
-    expect(parse('tomorrow #home')).toEqual({ description: 'tomorrow #home', due: null, dateOnly: false, lists: [] });
+    expect(parse('tomorrow [Home]')).toEqual({ description: 'tomorrow [Home]', due: null, dateOnly: false, lists: [] });
   });
 
   it('keeps every tag as text without lists', () => {
-    expect(parseQuickAdd('Buy paint #home')).toMatchObject({ description: 'Buy paint #home', lists: [] });
+    expect(parseQuickAdd('Buy paint [Home]')).toMatchObject({ description: 'Buy paint [Home]', lists: [] });
   });
 });
 
@@ -162,8 +183,8 @@ describe('describeQuickAdd', () => {
   const preview = (text) => describeQuickAdd(parse(text), NOW);
 
   it('names the due day and time and the lists', () => {
-    expect(preview('Buy paint tomorrow 18:00 #home')).toBe('Due tomorrow 18:00 · List: Home');
-    expect(preview('Buy paint #home #work')).toBe('Lists: Home, Work');
+    expect(preview('Buy paint tomorrow 18:00 [Home]')).toBe('Due tomorrow 18:00 · List: Home');
+    expect(preview('Buy paint [Home] [Work]')).toBe('Lists: Home, Work');
     expect(preview('Buy paint today')).toBe('Due today');
     expect(preview('Buy paint 6 pm')).toBe('Due today 18:00');
   });

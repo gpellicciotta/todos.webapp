@@ -26,10 +26,10 @@ The app shows counts of what will change before it applies an import.
 Type the task in [All tasks](https://todos.pellicciotta.com/#/tasks) or in a list, then add any of these:
 - Dates: `today`, `tomorrow`, a full weekday name such as `friday`, or `2026-12-24`.
 - Times: `18:00`, `6 pm`, `6pm`, or `6:30 am`.
-- Lists: `#home` adds the task to the list named Home, if you may add tasks to it.
-- A backslash keeps a word as text, such as `\tomorrow` or `\#home`.
+- Lists: `[Home]` adds the task to Home; names may hold spaces, such as `[Dev & AI]`.
+- A backslash keeps text literal, such as `\tomorrow` or `\[Home]`.
 
-For example, `Buy brushes tomorrow 18:00 #home`.
+For example, `Buy brushes tomorrow 18:00 [Home]`.
 A date alone means 23:59 that day. A preview line shows what Add will set.
 
 ## How do I search, filter, group, or sort tasks?

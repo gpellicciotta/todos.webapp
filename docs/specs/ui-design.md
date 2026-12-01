@@ -494,15 +494,15 @@ Home                                                              3
 - **[Decided]** The typed text lasts for the session only, so a reload never hides tasks behind forgotten text.
   A field with text is visible, so the filter is never hidden.
 - A viewer of a shared list sees "Search tasks" and no Add button (`VO-14`).
-- **[Decided]** Typed syntax sets the new task (`TSK-14`), such as `Buy paint tomorrow 18:00 #home`.
+- **[Decided]** Typed syntax sets the new task (`TSK-14`), such as `Buy paint tomorrow 18:00 [Home]`.
   - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
     Short names such as `sun` stay text, so words like "sun cream" never set a date.
   - Times: `hh:mm` in 24-hour form, or `6 pm`, `6pm`, and `6:30 am`.
     A time alone means today, or tomorrow once it passed; a weekday rolls a week once its time passed.
   - A date alone keeps the 23:59 rule (`TSK-6`). The first date and the first time count; later ones stay text.
-  - `#name` names a list, ignoring case, accents, spaces, dashes, and underscores (`LST-10`).
-    Only lists the user may add tasks to match (`SHR-4`); other tags stay in the description.
-  - A backslash keeps a token as text and leaves the description, such as `\tomorrow` or `\#home`.
+  - `[name]` names a list, ignoring case, accents, and repeated or surrounding spaces (`LST-10`).
+    Punctuation must match. Only addable lists match (`SHR-4`); unknown brackets remain in the description.
+  - A backslash keeps a token as text, such as `\tomorrow` or `\[Home]`.
   - Recognized tokens leave the description; text with nothing else left adds as typed and sets nothing.
   - A muted preview line under the field names what Add sets, such as "Due tomorrow 18:00 · List: Home".
     The field names the line in `aria-describedby`; Add anyway and the add hint use the parsed description.

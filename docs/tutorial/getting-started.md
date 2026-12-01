@@ -9,15 +9,15 @@ Press `Enter`, or click the ![Add](img/icons/plus.svg) button, to add it.
 Press `n` or `/` to jump to the field.
 
 ## 2. Set a due date, time, and list by typing
-Type the details with the task, such as `Buy brushes tomorrow 18:00 #home`.
+Type the details with the task, such as `Buy brushes tomorrow 18:00 [Home]`.
 A preview line shows what ToDo's will set before you add the task.
 
 ![The search and add field with a typed task, and the preview of its due time and list](img/add-task.png)
 
 - Dates: `today`, `tomorrow`, a full weekday such as `friday`, or `2026-12-24`.
 - Times: `18:00`, `6 pm`, or `6:30 am`.
-- Lists: `#home` adds the task to the list named Home.
-- A backslash keeps a word as plain text, such as `\tomorrow`.
+- Lists: `[Home]` adds the task to Home; names may hold spaces, such as `[Dev & AI]`.
+- A backslash keeps text literal, such as `\tomorrow` or `\[Home]`.
 
 ## 3. Create a list and open it
 Open [Lists](https://todos.pellicciotta.com/#/lists) and choose the ![New list](img/icons/plus.svg) button.

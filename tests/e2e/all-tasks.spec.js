@@ -745,17 +745,22 @@ test('a due day, a time, and a list tag typed in the add field set the new task,
   const problems = watch(page);
   await openApp(page);
   await seed(page);
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    await store.createList({ name: 'Dev & AI' });
+    store.close();
+  });
   const field = page.getByLabel('Search or add a task');
   const preview = page.locator('.add-bar__preview');
   await expect(preview).toBeHidden();
-  await field.fill('Buy paint tomorrow 18:00 #home');
-  await expect(preview).toHaveText('Due tomorrow 18:00 · List: Home');
-  await expect(field).toHaveAccessibleDescription(/Due tomorrow 18:00 · List: Home/);
-  // The seeded Buy paint task makes the parsed description a known one.
-  await page.getByRole('button', { name: 'Add anyway' }).click();
+  await field.fill('Fix bug tomorrow 18:00 [Dev & AI]');
+  await expect(preview).toHaveText('Due tomorrow 18:00 · List: Dev & AI');
+  await expect(field).toHaveAccessibleDescription(/Due tomorrow 18:00 · List: Dev & AI/);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(field).toHaveValue('');
   await expect(preview).toBeHidden();
-  await expect(page.getByLabel('Description')).toHaveValue('Buy paint');
+  await expect(page.getByLabel('Description')).toHaveValue('Fix bug');
   const added = await page.evaluate(async () => {
     const { openStore } = await import('/js/store/db.js');
     const store = await openStore();
@@ -770,7 +775,7 @@ test('a due day, a time, and a list tag typed in the add field set the new task,
       .map((membership) => snapshot.lists.find((list) => list.id === membership['list-id']).name);
     return { description: task.description, due: task['lifecycle-rules']['due-time'], expected: tomorrow.toISOString(), lists };
   });
-  expect(added).toEqual({ description: 'Buy paint', due: added.expected, expected: added.expected, lists: ['Home'] });
+  expect(added).toEqual({ description: 'Fix bug', due: added.expected, expected: added.expected, lists: ['Dev & AI'] });
   expect(problems).toEqual([]);
 });
 

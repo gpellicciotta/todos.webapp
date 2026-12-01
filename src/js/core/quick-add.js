@@ -1,13 +1,13 @@
 /**
- * Quick add: read a due date, a due time, and list tags typed in the add field, such as
- * `Buy paint tomorrow 18:00 #home` (`TSK-14`).
+ * Quick add: read a due date, a due time, and list names typed in the add field, such as
+ * `Buy paint tomorrow 18:00 [Home]` (`TSK-14`).
  *
  * The parser is a pure function of the text, the current time, and the lists, and works offline in US English.
  * Tokens are whole words, in any position:
  * - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
  * - Times: `hh:mm` in 24-hour form, or `h pm` and `h:mm am`, with or without the space.
- * - Lists: `#name` names a list the user may add tasks to, ignoring case, accents, spaces, dashes, and underscores.
- * The first date and the first time count; later ones stay in the description, as do unknown tags.
+ * - Lists: `[name]` names an addable list, ignoring case, accents, and repeated or surrounding spaces.
+ * The first date and the first time count; later ones stay in the description, as do unknown brackets.
  * A backslash before a token keeps it as text and leaves the description, such as `\tomorrow`.
  * When nothing would be left of the description, the whole text is the description and sets nothing.
  */
@@ -22,7 +22,6 @@ const CLOCK = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const MERIDIEM = /^(\d{1,2})(?::([0-5]\d))?(am|pm)$/i;
 const HOUR = /^\d{1,2}(?::[0-5]\d)?$/;
 const AM_PM = /^(am|pm)$/i;
-const TAG = /^#(\S+)$/;
 
 /** Preview strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
@@ -82,19 +81,19 @@ function readTime(token, next) {
 /**
  * Tell whether a word would be read as a token, so a backslash before it keeps it as text.
  * @param {string} word the word after the backslash
- * @returns {boolean} true for a date, time, `am`, `pm`, or tag form
+ * @returns {boolean} true for a date, time, `am`, or `pm` form
  */
 function isTokenLike(word) {
-  return readDate(word, new Date()) !== null || CLOCK.test(word) || MERIDIEM.test(word) || AM_PM.test(word) || TAG.test(word);
+  return readDate(word, new Date()) !== null || CLOCK.test(word) || MERIDIEM.test(word) || AM_PM.test(word);
 }
 
 /**
- * Fold a list name or tag for matching: no case, accents, spaces, dashes, or underscores.
+ * Fold a list name for matching, preserving punctuation and normalizing whitespace.
  * @param {string} name the name
  * @returns {string} the key
  */
 function tagKey(name) {
-  return foldText(name).replace(/[\s_-]+/g, '');
+  return foldText(name.trim()).replace(/\s+/g, ' ');
 }
 
 /**
@@ -127,12 +126,29 @@ export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
       addable.set(key, list);
     }
   }
-  const words = trimmed === '' ? [] : trimmed.split(/\s+/);
-  const kept = [];
   const tagged = [];
+  const protectedGroups = [];
+  let changed = false;
+  const withoutLists = trimmed.replace(/(\\)?\[((?:\\\]|[^\]])*)\]/g, (group, escaped, name) => {
+    const list = escaped ? undefined : addable.get(tagKey(name.replace(/\\\]/g, ']')));
+    if (list) {
+      if (!tagged.includes(list)) {
+        tagged.push(list);
+      }
+      changed = true;
+      return ' ';
+    }
+    if (escaped) {
+      changed = true;
+    }
+    const placeholder = `\uE000${protectedGroups.length}\uE001`;
+    protectedGroups.push(escaped ? group.slice(1) : group);
+    return placeholder;
+  });
+  const words = withoutLists.trim() === '' ? [] : withoutLists.trim().split(/\s+/);
+  const kept = [];
   let date = null;
   let time = null;
-  let changed = false;
   for (let index = 0; index < words.length; index += 1) {
     const word = words[index];
     if (word.startsWith('\\') && isTokenLike(word.slice(1))) {
@@ -153,21 +169,12 @@ export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
       changed = true;
       continue;
     }
-    const tag = TAG.exec(word);
-    const list = tag ? addable.get(tagKey(tag[1])) : undefined;
-    if (list) {
-      if (!tagged.includes(list)) {
-        tagged.push(list);
-      }
-      changed = true;
-      continue;
-    }
     kept.push(word);
   }
   if (kept.length === 0) {
     return literal;
   }
-  const description = changed ? kept.join(' ') : trimmed;
+  const description = (changed ? kept.join(' ') : withoutLists).replace(/\uE000(\d+)\uE001/g, (_, index) => protectedGroups[Number(index)]);
   if (!date && !time) {
     return { description, due: null, dateOnly: false, lists: tagged };
   }

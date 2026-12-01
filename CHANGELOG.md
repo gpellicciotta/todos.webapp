@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.0.1-pre
+- FrontEnd: Changed quick-add list syntax to bracketed literal names, including names with spaces and punctuation.
 
 ## v1.0.0 [released: 2026-12-01]
 - FrontEnd: Kept an expired session from reading the server status, and kept the unit remove button inside its row.

@@ -333,7 +333,7 @@ describe('createAddBar', () => {
     it('previews the due time and lists under the field, which describes the field', () => {
       expect(preview().hidden).toBe(true);
       expect(input.getAttribute('aria-describedby').split(' ')).toContain(preview().id);
-      type('Buy paint tomorrow 18:00 #home');
+      type('Buy paint tomorrow 18:00 [Home]');
       expect(preview().hidden).toBe(false);
       expect(preview().textContent).toBe('Due tomorrow 18:00 · List: Home');
       type('Buy paint');
@@ -342,7 +342,7 @@ describe('createAddBar', () => {
     });
 
     it('updates the preview when the lists change, and hides it for a viewer', () => {
-      type('Dust #garage');
+      type('Dust [garage]');
       expect(preview().hidden).toBe(true);
       bar.setLists([{ id: 'garage', name: 'Garage' }]);
       expect(preview().textContent).toBe('List: Garage');
@@ -352,10 +352,10 @@ describe('createAddBar', () => {
 
     it('adds the parsed description, due time, and lists, while search keeps the raw text', async () => {
       vi.useFakeTimers();
-      type('Buy paint tomorrow 18:00 #home');
+      type('Buy paint tomorrow 18:00 [Home]');
       vi.advanceTimersByTime(150);
       vi.useRealTimers();
-      expect(onSearch).toHaveBeenLastCalledWith('Buy paint tomorrow 18:00 #home');
+      expect(onSearch).toHaveBeenLastCalledWith('Buy paint tomorrow 18:00 [Home]');
       bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       await vi.waitFor(() => expect(input.value).toBe(''));
       expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: new Date(2026, 10, 17, 18, 0).toISOString(), listIds: ['home'] });
@@ -364,7 +364,7 @@ describe('createAddBar', () => {
 
     it('reads Add anyway when the parsed description is a known task', () => {
       bar.setKnown(new Set(['buy paint']));
-      type('Buy paint tomorrow #home');
+      type('Buy paint tomorrow [Home]');
       expect(bar.element.querySelector('button[type="submit"]').textContent.trim()).toBe('Add anyway');
     });
 

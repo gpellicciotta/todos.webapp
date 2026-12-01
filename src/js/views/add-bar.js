@@ -11,7 +11,7 @@
  * A viewer, who cannot add tasks, sees "Search tasks" and no Add button (`VO-14`).
  * The field holds at most 500 characters; a counter appears from 450.
  * The field carries `data-shortcut="add search"`, so the `n` and `/` shortcuts both focus it.
- * A due date, a time, and `#list` tags typed in the field set the new task (`TSK-14`); a preview line under the
+ * A due date, a time, and `[list name]` typed in the field set the new task (`TSK-14`); a preview line under the
  * field names what they set, and the search keeps the raw text.
  */
 
@@ -244,7 +244,7 @@ export function createAddBar({
     },
 
     /**
-     * Set the lists that `#name` tags can name.
+     * Set the lists that bracketed names can name.
      * @param {object[]} next the live lists
      */
     setLists(next) {
