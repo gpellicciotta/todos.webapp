@@ -7,7 +7,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0332 [owner: @claude] [protocol: adhoc] Bump the service worker VERSION that T0324 missed, so the precache check passes again.
 - [x] T0327 Specify the Foods requirements, Foods screen, quick log food picker, and foods file format, with wireframes.
 - [x] T0328 Add a food store over synced todos.food settings, with validation, find, and change events.
-- [ ] T0329 Add the Foods screen with find, add, edit, and delete, reachable from the user menu.
+- [~] T0329 [owner: @codex] Add the Foods screen with find, add, edit, and delete, reachable from the user menu.
 - [ ] T0330 Let the quick log of a kcal amount goal compute an entry from a food, unit, and quantity.
 - [ ] T0331 [needs: T0329] Export and import foods as JSON, also reading the food items of a counters data export.
 - [x] T0319 Keep a chosen task editor tab when the editor's first read finishes later.
