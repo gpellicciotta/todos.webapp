@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 402.0, input: 59387, output: 11349, cache_read: 3004672, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T01:18:22Z"
 ---
 # T0330: Let the quick log of a kcal amount goal compute an entry from a food, unit, and quantity
 
@@ -59,4 +64,7 @@ See [technical-spec.md](T0330-let-the-quick-log-of-a-kcal-amount/technical-spec.
 
 - [2026-12-01] **[Doc]**
   Updated the changelog for the new quick log behavior.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
