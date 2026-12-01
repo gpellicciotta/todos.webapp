@@ -1,0 +1,7 @@
+{
+  "food-items": [
+    { "id": "1", "name": "Apple", "units": [{ "name": "piece", "value": 50 }] },
+    { "id": "2", "name": "Pear", "units": [{ "name": "piece", "value": 60 }] },
+    { "id": "3", "name": "Deleted", "deletion-time": "2026-01-01T00:00:00Z" }
+  ]
+}

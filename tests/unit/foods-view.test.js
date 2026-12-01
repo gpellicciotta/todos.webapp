@@ -10,9 +10,11 @@ describe('foods screen', () => {
     const root = document.createElement('div');
     const view = mountFoods(root, {});
     expect(root.textContent).toContain('No foods yet.');
+    expect(root.querySelectorAll('button').length).toBeGreaterThanOrEqual(2);
+    expect([...root.querySelectorAll('button')].find((button) => button.textContent === 'Export foods').disabled).toBe(true);
     createFood({ name: 'Éclair', units: [{ name: 'piece', kcal: 100 }] });
     createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] });
-    const input = root.querySelector('input');
+    const input = root.querySelector('input[type=search]');
     input.value = 'eclair';
     input.dispatchEvent(new Event('input'));
     expect(root.textContent).toContain('Éclair');

@@ -1465,3 +1465,19 @@
   display: block;
   width: 100%;
 }
+.foods-view__mobile-actions {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .app__view-actions.foods-view__header-actions {
+    display: none;
+  }
+
+  .foods-view__mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-end: var(--space-4);
+  }
+}

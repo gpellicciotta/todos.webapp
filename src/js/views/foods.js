@@ -1,14 +1,92 @@
 import { createFood, deleteFood, findFoods, getFood, listFoods, onFoodsChange, restoreFood, updateFood, validateFood } from '../core/foods.js';
 import { foldText } from '../core/list-find.js';
+import { applyFoodsImport, exportFoods, parseFoodsFile, planFoodsImport } from '../core/foods-file.js';
+import { openDialog } from '../../vendor/design/js/dialog.js';
+import { downloadBlob } from '../../vendor/design/js/file-download.js';
 import { make } from '../ui/dom.js';
 import { formatRoute } from '../ui/router.js';
 
 /** Mount the food list and keep it current with settings changes. */
-export function mountFoods(view, { getStorage, actionsSlot = null } = {}) {
+export function mountFoods(view, { getStorage, actionsSlot = null, toaster } = {}) {
   const doc = view.ownerDocument;
   const root = make(doc, 'div', 'foods-view');
   const add = make(doc, 'a', 'button', 'Add food');
   add.href = formatRoute('food-new');
+  const exportButton = make(doc, 'button', 'button button--secondary', 'Export foods');
+  exportButton.type = 'button';
+  const importButton = make(doc, 'button', 'button button--secondary', 'Import foods');
+  importButton.type = 'button';
+  const emptyImport = make(doc, 'button', 'button button--secondary', 'Import foods');
+  emptyImport.type = 'button';
+  const mobileActions = make(doc, 'div', 'foods-view__mobile-actions');
+  const mobileAdd = add.cloneNode(true);
+  const mobileExport = exportButton.cloneNode(true);
+  const mobileImport = importButton.cloneNode(true);
+  mobileActions.append(mobileAdd, mobileExport, mobileImport);
+  const file = make(doc, 'input');
+  file.type = 'file';
+  file.accept = '.json,application/json';
+  file.hidden = true;
+  let opener = importButton;
+  for (const button of [importButton, mobileImport, emptyImport]) {
+    button.addEventListener('click', () => {
+      opener = button;
+      file.value = '';
+      file.click();
+    });
+  }
+  const download = () => {
+    const result = exportFoods({ getStorage });
+    downloadBlob(new Blob([result.text], { type: 'application/json' }), result.fileName, { document: doc });
+  };
+  exportButton.addEventListener('click', download);
+  mobileExport.addEventListener('click', download);
+  file.addEventListener('change', async () => {
+    if (!file.files?.length) {
+      return;
+    }
+    try {
+      const parsed = parseFoodsFile(await file.files[0].arrayBuffer());
+      const plan = planFoodsImport(parsed.items, getStorage);
+      const dialog = make(doc, 'dialog', 'dialog');
+      dialog.setAttribute('aria-labelledby', 'foods-import-title');
+      const header = make(doc, 'div', 'dialog__header');
+      const title = make(doc, 'h2', 'dialog__title', 'Import foods');
+      title.id = 'foods-import-title';
+      header.append(title);
+      const body = make(doc, 'div', 'dialog__body');
+      body.append(make(doc, 'p', '', `${plan.add.length} to add, ${plan.replace.length} to replace, ${plan.unchanged.length} unchanged.`));
+      if (parsed.invalid.length) {
+        body.append(make(doc, 'p', '', `${parsed.invalid.length} invalid foods:`));
+        const list = make(doc, 'ul');
+        for (const item of parsed.invalid) {
+          list.append(make(doc, 'li', '', `${item.name}: ${Object.values(item.errors).join(' ')}`));
+        }
+        body.append(list);
+      }
+      const actions = make(doc, 'div', 'dialog__actions');
+      const cancel = make(doc, 'button', 'button button--secondary', 'Cancel');
+      cancel.dataset.dialogClose = 'cancel';
+      const confirm = make(doc, 'button', 'button', 'Import foods');
+      confirm.addEventListener('click', () => {
+        try {
+          const count = applyFoodsImport(plan, getStorage);
+          toaster?.show(`Imported ${count} foods.`);
+          dialog.close('import');
+        }
+        catch (error) {
+          body.append(make(doc, 'p', 'field__error', error.message));
+        }
+      });
+      actions.append(cancel, confirm);
+      dialog.append(header, body, actions);
+      root.append(dialog);
+      openDialog(dialog, { opener, onClose: () => dialog.remove() });
+    }
+    catch (error) {
+      toaster?.show(error.message);
+    }
+  });
   const input = make(doc, 'input', 'field__control');
   input.type = 'search';
   input.setAttribute('aria-label', 'Find foods');
@@ -17,15 +95,18 @@ export function mountFoods(view, { getStorage, actionsSlot = null } = {}) {
   status.setAttribute('aria-live', 'polite');
   const rows = make(doc, 'ul', 'bin__list');
   const empty = make(doc, 'div', 'empty-state');
-  empty.append(make(doc, 'p', 'empty-state__title', 'No foods yet.'), add.cloneNode(true));
+  empty.append(make(doc, 'p', 'empty-state__title', 'No foods yet.'), add.cloneNode(true), emptyImport);
   if (actionsSlot) {
-    actionsSlot.replaceChildren(add);
+    actionsSlot.classList.add('foods-view__header-actions');
+    actionsSlot.replaceChildren(add, exportButton, importButton);
     actionsSlot.hidden = false;
   }
-  root.append(...(actionsSlot ? [] : [add]), input, status, rows, empty);
+  root.append(...(actionsSlot ? [mobileActions] : [add, exportButton, importButton]), file, input, status, rows, empty);
   view.replaceChildren(root);
   function draw() {
     const all = listFoods(getStorage);
+    exportButton.disabled = !all.some((entry) => !entry.errors);
+    mobileExport.disabled = exportButton.disabled;
     const found = findFoods(input.value, getStorage);
     rows.replaceChildren();
     empty.hidden = all.length !== 0;
@@ -50,7 +131,9 @@ export function mountFoods(view, { getStorage, actionsSlot = null } = {}) {
   draw();
   return { update() {}, destroy() {
     unsubscribe();
+    root.querySelector('dialog[open]')?.close('cancel');
     if (actionsSlot) {
+      actionsSlot.classList.remove('foods-view__header-actions');
       actionsSlot.replaceChildren();
       actionsSlot.hidden = true;
     }

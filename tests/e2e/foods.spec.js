@@ -23,3 +23,24 @@ test('manages foods from the user menu', async ({ page }) => {
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('link', { name: /Sweet potato/ })).toBeVisible();
 });
+
+test('imports counters foods and exports a round trip', async ({ page }) => {
+  await page.goto('/#/foods');
+  await page.getByRole('button', { name: 'Import foods' }).first().click();
+  await page.locator('input[type=file]').setInputFiles('tests/fixtures/counters-food-export.json');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('2 to add');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: /Apple/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Import foods' }).first().click();
+  await page.locator('input[type=file]').setInputFiles('tests/fixtures/counters-food-export.json');
+  await dialog.getByRole('button', { name: 'Import foods' }).click();
+  await expect(page.getByText('Imported 2 foods.')).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export foods' }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  await page.getByRole('button', { name: 'Import foods' }).first().click();
+  await page.locator('input[type=file]').setInputFiles(path);
+  await expect(dialog).toContainText('2 unchanged');
+});
