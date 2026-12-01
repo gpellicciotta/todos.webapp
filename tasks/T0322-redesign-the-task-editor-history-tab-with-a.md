@@ -5,15 +5,19 @@ session: codex-20261201-e880a3
 needs: []
 branch: task/T0322-redesign-the-task-editor-history-tab-with-a
 worktree: .plan/work/T0322-redesign-the-task-editor-history-tab-with-a
-status: suspended
-started_at: "2026-12-01T01:33:38Z"
+status: active
+started_at: "2026-12-01T02:28:26Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 67.5, input: 32812, output: 2134, cache_read: 426624, cache_write: 0}
-work_duration: 76.5
+  worker: {turns: 2, duration_s: 1827.6, input: 187473, output: 45874, cache_read: 22400512, cache_write: 0}
+work_duration: 3213.8
+size_status: approved
+size_approved: 9 files, 1080 lines
+size_approved_by: "@giova"
+size_approved_at: "2026-12-01T02:27:45Z"
 ---
 # T0322: Redesign the task editor History tab with a summary table, filters, and two-line occurrences and events
 
@@ -69,4 +73,9 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Review]**
   Human size approval is needed: the completed diff measures 9 counted files and 1080 changed lines, exceeding the large-task line.
+
+- [2026-12-01] **[Size]**
+  Size approved by @giova for 9 files, 1080 lines: Approved 9 files and 1080 lines; the History redesign is one coherent change and already verified.
+  - Recorded by Claude under the owner's delegated authority to steer the loop.
+  - Splitting finished, tested work would cost more than the 8% overrun.
 
