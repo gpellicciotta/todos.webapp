@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 630.4, input: 89893, output: 19388, cache_read: 6681984, cache_write: 0}
+  worker: {turns: 2, duration_s: 838.7, input: 207648, output: 23402, cache_read: 9577728, cache_write: 0}
   review: {turns: 1, duration_s: 216.9, input: 42, output: 10312, cache_read: 1175096, cache_write: 56713}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T00:57:38Z"
-reviewed_by: "@claude"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-01T01:05:10Z"
 review_session: claude-20261201-165c24
 work_duration: 862.3
 ---
@@ -90,4 +89,7 @@ See [technical-spec.md](T0329-add-the-foods-screen-with-find-add-edit/technical-
 
 - [2026-12-01] **[Implement]**
   Touched tests/e2e/shell.spec.js to update the two reviewed menu expectations.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: agent).
 
