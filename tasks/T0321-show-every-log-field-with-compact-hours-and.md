@@ -1,10 +1,11 @@
 ---
 id: T0321
 owner: "@codex"
+session: codex-20261201-e317ab
 needs: []
 branch: task/T0321-show-every-log-field-with-compact-hours-and
 worktree: .plan/work/T0321-show-every-log-field-with-compact-hours-and
-status: active
+status: suspended
 started_at: "2026-12-01T01:31:25Z"
 ended_at: —
 review: agent
@@ -23,7 +24,7 @@ Show the task's lists under Add to list as small removable chips.
 The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal page screens Status, Notes, and Configuration.
+- [x] **[Read]**      Read technical-spec.md and the proposal page screens Status, Notes, and Configuration.
 - [ ] **[Implement]** Author failing unit and browser tests for the log fields, duration field, drop-downs, note field, and chips.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Build the form changes and move their draft styles into src/css.
@@ -35,3 +36,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Verify]**
+  The first log-field regression test fails because the time field is hidden. Implementation and remaining verification are incomplete.
+
