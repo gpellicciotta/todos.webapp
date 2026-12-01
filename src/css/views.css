@@ -1429,3 +1429,39 @@
 .sync-log__empty[hidden] {
   display: none;
 }
+.foods-view {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.foods-view > .button {
+  justify-self: start;
+}
+
+.foods-view__row {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+}
+
+.foods-view__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foods-editor, .foods-editor__units, .foods-editor__unit {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.foods-editor__unit {
+  padding-block: var(--space-3);
+}
+
+.foods-editor__table, .foods-editor__units, .foods-editor__cell {
+  display: block;
+  width: 100%;
+}

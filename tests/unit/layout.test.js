@@ -95,7 +95,7 @@ describe('renderShell navigation', () => {
     const bottom = [...root.querySelectorAll('.app__bottom-nav a')].map((link) => link.getAttribute('href'));
     expect(sidebar).toEqual(['#/tasks', '#/lists']);
     expect(bottom).toEqual(['#/tasks', '#/lists']);
-    expect([...root.querySelectorAll('.account-menu__panel .menu__item')].map((link) => link.getAttribute('href'))).toEqual(['#/connect', '#/bin', '#/settings', '#/help']);
+    expect([...root.querySelectorAll('.account-menu__panel .menu__item')].map((link) => link.getAttribute('href'))).toEqual(['#/connect', '#/bin', '#/foods', '#/settings', '#/help']);
   });
 
   it('marks the panel link of the current route, also for the screens under Settings', () => {

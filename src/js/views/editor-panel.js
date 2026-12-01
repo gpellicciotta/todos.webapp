@@ -13,7 +13,7 @@ import { spriteIcon } from './task-list.js';
 
 /** Panel strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  close: { task: 'Close the task editor', list: 'Close the list editor', 'view-options': 'Close the view options' },
+  close: { task: 'Close the task editor', list: 'Close the list editor', food: 'Close the food editor', 'view-options': 'Close the view options' },
 });
 
 let instances = 0;

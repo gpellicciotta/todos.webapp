@@ -952,7 +952,7 @@ const SCREENS = [
     },
   },
   {
-    id: 'user-menu', caption: 'The user button ends the top bar; its panel holds the name, the state, Recycle bin, Settings, and Help. The sync button explains the state.',
+    id: 'user-menu', caption: 'The user button ends the top bar; its panel holds the name, the state, Recycle bin, Foods, Settings, and Help. The sync button explains the state.',
     states: [state('local', 'Local user'), state('connected', 'Connected'), state('sync', 'Sync state')],
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
