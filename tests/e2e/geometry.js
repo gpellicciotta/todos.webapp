@@ -1,0 +1,157 @@
+/**
+ * Spatial alignment and proximity assertions for UI browser specs.
+ *
+ * Pure `assert*` checks operate on `{ x, y, width, height }` bounding boxes;
+ * async `expect*` wrappers read live boxes from Playwright locators.
+ * See docs/specs/visual-style-guide.md, Layout and Alignment Rules.
+ */
+
+const round = (value) => Math.round(value * 100) / 100;
+
+/**
+ * Read a visible bounding box from a Playwright locator.
+ * @param {import('@playwright/test').Locator} locator the locator
+ * @param {string} name human-readable target name in failure messages
+ * @returns {Promise<{x: number, y: number, width: number, height: number}>} the bounding box
+ */
+async function readBox(locator, name) {
+  const box = await locator.boundingBox();
+  if (!box || box.width <= 0 || box.height <= 0) {
+    throw new Error(`Expected ${name} to have a visible bounding box, got ${JSON.stringify(box)}.`);
+  }
+  return box;
+}
+
+/**
+ * Assert that two boxes share the same top edge within `tolerance` CSS pixels.
+ * @param {{x: number, y: number, width: number, height: number}} firstBox first box
+ * @param {{x: number, y: number, width: number, height: number}} secondBox second box
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertTopAligned(firstBox, secondBox, { tolerance = 2, label = 'top edges' } = {}) {
+  const delta = Math.abs(firstBox.y - secondBox.y);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstBox.y)}px vs ${round(secondBox.y)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
+ * Assert that two boxes share the same left edge within `tolerance` CSS pixels.
+ * @param {{x: number, y: number, width: number, height: number}} firstBox first box
+ * @param {{x: number, y: number, width: number, height: number}} secondBox second box
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertLeftAligned(firstBox, secondBox, { tolerance = 2, label = 'left edges' } = {}) {
+  const delta = Math.abs(firstBox.x - secondBox.x);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstBox.x)}px vs ${round(secondBox.x)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
+ * Assert that two boxes share the same right edge within `tolerance` CSS pixels.
+ * Pass the `<svg>` locator when checking optical alignment of a borderless `.icon-button`.
+ * @param {{x: number, y: number, width: number, height: number}} firstBox first box
+ * @param {{x: number, y: number, width: number, height: number}} secondBox second box
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertRightAligned(firstBox, secondBox, { tolerance = 2, label = 'right edges' } = {}) {
+  const firstRight = firstBox.x + firstBox.width;
+  const secondRight = secondBox.x + secondBox.width;
+  const delta = Math.abs(firstRight - secondRight);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstRight)}px vs ${round(secondRight)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
+ * Assert that `lowerBox` starts below `upperBox` by at least `minGap` CSS pixels.
+ * @param {{x: number, y: number, width: number, height: number}} upperBox upper box
+ * @param {{x: number, y: number, width: number, height: number}} lowerBox lower box
+ * @param {{minGap?: number, label?: string}} [options] comparison options
+ */
+export function assertStackedBelow(upperBox, lowerBox, { minGap = 0, label = 'vertical stack' } = {}) {
+  const gap = lowerBox.y - (upperBox.y + upperBox.height);
+  if (gap < minGap - 0.5) {
+    throw new Error(`Expected ${label} with at least ${minGap}px gap, got ${round(gap)}px (upper bottom ${round(upperBox.y + upperBox.height)}px, lower top ${round(lowerBox.y)}px).`);
+  }
+}
+
+/**
+ * Assert Gestalt proximity: the gap inside one item (`headBox` to `detailBox`) is strictly smaller
+ * than the gap to the next sibling item (`detailBox` to `nextItemBox`).
+ * @param {{x: number, y: number, width: number, height: number}} headBox item first-line text box
+ * @param {{x: number, y: number, width: number, height: number}} detailBox item secondary/comment box
+ * @param {{x: number, y: number, width: number, height: number}} nextItemBox next sibling item box
+ * @param {{label?: string}} [options] comparison options
+ */
+export function assertCloserThan(headBox, detailBox, nextItemBox, { label = 'intra-item vs inter-item proximity' } = {}) {
+  const innerGap = detailBox.y - (headBox.y + headBox.height);
+  const outerGap = nextItemBox.y - (detailBox.y + detailBox.height);
+  if (innerGap < -1) {
+    throw new Error(`Expected ${label} without overlap, got inner gap (${round(innerGap)}px).`);
+  }
+  if (innerGap >= outerGap) {
+    throw new Error(`Expected ${label}: inner gap (${round(innerGap)}px) must be smaller than outer gap (${round(outerGap)}px).`);
+  }
+}
+
+/**
+ * Verify that two Playwright locators share the same top edge.
+ * @param {import('@playwright/test').Locator} first first locator
+ * @param {import('@playwright/test').Locator} second second locator
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectTopAligned(first, second, options) {
+  const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
+  assertTopAligned(firstBox, secondBox, options);
+}
+
+/**
+ * Verify that two Playwright locators share the same left edge.
+ * @param {import('@playwright/test').Locator} first first locator
+ * @param {import('@playwright/test').Locator} second second locator
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectLeftAligned(first, second, options) {
+  const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
+  assertLeftAligned(firstBox, secondBox, options);
+}
+
+/**
+ * Verify that two Playwright locators share the same right edge.
+ * @param {import('@playwright/test').Locator} first first locator
+ * @param {import('@playwright/test').Locator} second second locator
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectRightAligned(first, second, options) {
+  const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
+  assertRightAligned(firstBox, secondBox, options);
+}
+
+/**
+ * Verify that `lower` sits vertically below `upper`.
+ * @param {import('@playwright/test').Locator} upper upper locator
+ * @param {import('@playwright/test').Locator} lower lower locator
+ * @param {{minGap?: number, label?: string}} [options] comparison options
+ */
+export async function expectStackedBelow(upper, lower, options) {
+  const [upperBox, lowerBox] = await Promise.all([readBox(upper, 'upper element'), readBox(lower, 'lower element')]);
+  assertStackedBelow(upperBox, lowerBox, options);
+}
+
+/**
+ * Verify that an item's detail line sits closer to its own header than to the next item.
+ * @param {import('@playwright/test').Locator} head item first-line text locator
+ * @param {import('@playwright/test').Locator} detail item detail/comment locator
+ * @param {import('@playwright/test').Locator} nextItem next sibling item locator
+ * @param {{label?: string}} [options] comparison options
+ */
+export async function expectCloserThan(head, detail, nextItem, options) {
+  const [headBox, detailBox, nextBox] = await Promise.all([
+    readBox(head, 'item header'),
+    readBox(detail, 'item detail'),
+    readBox(nextItem, 'next item'),
+  ]);
+  assertCloserThan(headBox, detailBox, nextBox, options);
+}

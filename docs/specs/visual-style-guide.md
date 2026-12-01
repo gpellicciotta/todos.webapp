@@ -118,7 +118,7 @@ Definitions live in the vendored [look.css](../../src/vendor/design/looks/neutra
 - Danger states: `--color-danger-hover` and `--color-danger-active` for the filled Delete button, `--color-on-danger` for its text.
 - Status: `--color-status-in-progress` (sky blue), `--color-status-completed` (green), and `--color-status-cancelled` for status icons; each reaches 3:1 on every ground.
   ADR-0006 turns `--color-status-cancelled` gray and adds tokens for Failed (red) and not on track (orange).
-  --color-status-failed (red) and --color-progress-approaching (yellow, with the dark text variant --color-progress-approaching-text) are app-local tokens of 	okens.css; unit tests check their contrast.
+  `--color-status-failed` (red) and `--color-progress-approaching` (yellow, with the dark text variant `--color-progress-approaching-text`) are app-local tokens of [tokens.css](../../src/css/tokens.css); unit tests check their contrast.
   Meters take green from --color-status-completed, and orange from --color-danger; the editor's Cancelled icon uses the muted gray.
 - Signal states: `--color-primary-hover` and `--color-primary-active` for the hovered and pressed main action.
 - Links: `--color-link` for links and quiet buttons.
@@ -426,6 +426,20 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Status icons: `status-ready`, `status-in-progress`, `status-completed`, `status-failed`, `status-cancelled`, and `status-upcoming`.
   `status-failed` is a filled circle with a cross, and `status-upcoming` a dashed ring; `status-cancelled` stays a filled circle with a dash.
 - Sync icons: `sync-local`, `sync-synced`, `sync-syncing`, `sync-offline`, `sync-sign-in`, and `sync-error`.
+
+---
+
+## Layout and Alignment Rules
+- Top-align every multi-field row or grid (`align-items: start`) whenever any sibling can wrap or grow, such as a `textarea`.
+- Never use `align-items: center` or `align-items: flex-end` across rows holding multi-line text, wrapping cells, or `44px` icon buttons.
+- Align side-by-side labels with the first text line of their control using `padding-block-start: calc(var(--space-2) + var(--border-width))`, as in [views.css](../../src/css/views.css).
+- Align borderless `.icon-button` controls at container edges by their `--icon-md` glyph rather than their `--target-min` hit box.
+- Apply `margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2)` on trailing borderless icon buttons, or expand hit targets via `::after`.
+- Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
+- Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
+- Stack narrow form fields with labels on the inline start and controls aligned on a shared right-hand column.
+- Write gallery specimens and visual-review fixtures with natural prose; avoid `<br>` or mid-sentence `\n` outside multi-paragraph tests.
+- Assert top edges, optical edges, and proximity at `390` and `1280` px in browser specs using [geometry.js](../../tests/e2e/geometry.js).
 
 ---
 

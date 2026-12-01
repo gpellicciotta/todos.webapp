@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
+import { expectLeftAligned, expectTopAligned } from './geometry.js';
 
 const GALLERY = '/demo/visual-style-gallery.html';
 // Sections of the app chrome and the task editor pattern; the task row components have their own spec.
@@ -324,3 +325,14 @@ test('every chrome component section shows a forced focus-visible specimen with 
   expect(sections.filter((section) => section.count === 0).map((section) => section.id)).toEqual([]);
   expect(sections.filter((section) => section.unringed > 0).map((section) => section.id)).toEqual([]);
 });
+
+for (const viewport of VIEWPORTS) {
+  test(`task editor fields keep top-aligned labels and a shared control column at ${viewport.width} px`, async ({ page }) => {
+    await openGallery(page, viewport, THEMES[0]);
+    const descriptionLabel = page.locator('label[for="pattern-description"]');
+    const descriptionControl = page.locator('#pattern-description');
+    const noteControl = page.locator('#pattern-note-new');
+    await expectTopAligned(descriptionLabel, descriptionControl, { label: 'description label and textarea top edges' });
+    await expectLeftAligned(descriptionControl, noteControl, { label: 'editor control column left edges' });
+  });
+}
