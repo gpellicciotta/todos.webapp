@@ -18,14 +18,21 @@
 ### Quantity Grammar
 - Trim the text and ignore case.
 - Optional spaces may separate the number and the measure, so `250g` and `250 g` match.
-- Number: digits with an optional decimal part of at most three digits.
+- Number: one of these forms.
+  - Decimal: digits with an optional decimal part of at most three digits.
+  - Fraction: `a/b`, such as `1/2` or `3/4`, with whole numbers and `b` above 0.
+  - Mixed fraction: `w a/b`, such as `1 1/2`, with one or more spaces.
+  - Unicode fraction: `¼`, `½`, `¾`, `⅓`, `⅔`, `⅛`, alone or after a whole number, such as `1½`.
+- Spaces around `/` are allowed, so `1 / 2` equals `1/2`.
+- Decimals inside fractions, such as `1.5/2`, are invalid.
 - The decimal separator is `.` or `,`; thousands separators are not accepted.
 - The number must be above 0.
 - Measure, optional:
   - Weight: `mg`, `g`, `kg`.
   - Volume: `ml`, `cl`, `dl`, `l`.
   - Energy: `kcal`.
-- **[Decided]** No arithmetic, fractions, ounces, or cups; these can become follow-up tasks.
+- **[Decided]** No arithmetic, ounces, or cups; these can become follow-up tasks.
+- **[Decided]** The user asked for fractions on 2026-12-01; they are in scope.
 
 ### Unit Reference
 - Read the selected unit's name for its own amount and measure.
@@ -60,6 +67,8 @@
   - Same family: `250 g ÷ 100 g × 77 kcal = 192.5 kcal`.
   - Weight against volume: `250 ml ≈ 250 g ÷ 100 g × 77 kcal = 192.5 kcal`.
   - Energy: `120 kcal`.
+  - Fraction: `1/2 × 77 kcal = 38.5 kcal`; `1 1/2 kg ÷ 100 g × 77 kcal = 1155 kcal`.
+  - Fractions show as typed, normalized to single spaces; the result rounds to three decimals.
   - Invalid number: `Enter a quantity above 0, such as 2, 250 g, or 120 kcal.`
   - No reference measure: `1 slice has no weight or volume; enter a count or kcal.`
 - The status stays in the existing `aria-live` paragraph; the strong total stays bold.
@@ -67,6 +76,7 @@
   - Count: `2 × Bread (100g)`, unchanged from today.
   - Measured: `250 g Bread (100g)`.
   - Energy: `120 kcal Bread (100g)`.
+  - Fraction: `1/2 × Bread (piece)` and `1 1/2 kg Bread (100g)`.
 - Measured lines normalize the quantity to a space before the measure and a `.` decimal separator.
 - Logging still posts a plain amount and comment; the log model and server stay unchanged.
 
@@ -92,10 +102,12 @@ Size estimate: 7 files, 220 lines
 - Unit: `food-quantity.test.js` covers the grammar and conversion tables, including every Counters case above.
   Also cover `2,5` → 2.5, `250g` = `250 g`, `0`, `-1`, `1.2345`, `abc`, `250 oz`, and `1 g` against `slice`.
   Also cover cl, dl, and mg conversions, a bare `g` unit, and three-decimal rounding.
+  Also cover `1/2`, `1 1/2`, `1 / 2`, `½`, `1½ kg`, `1/3` rounding, `1/0`, `1.5/2`, and `0/2`.
 - Unit: `food-picker.test.js` checks the status texts, Add enabling, and the Amount and Comment it writes.
   Cover a count, `250g` against `100g` at 77 kcal, `120 kcal`, and an invalid `250 g` against `1 slice`.
 - Integration: `quick-log-food.spec.js` picks Bread with unit `100g` at 77 kcal and enters `250g`.
   It sees 192.5 kcal, presses Add, and finds Amount 192.5 and Comment `250 g Bread (100g)`.
+  It then adds `1/2` of a `piece` unit and checks the summed Amount and both Comment lines.
   It then logs and checks the posted entry, and asserts geometry at 390 and 1280 px.
 
 Completion check: `npm test`, `npm run test:e2e -- tests/e2e/quick-log-food.spec.js`, `npm run lint`, and `npm run check:sw` all pass.
