@@ -84,6 +84,7 @@ const PRECACHE = [
   'js/sync/push-subscription.js',
   'js/sync/push.js',
   'js/sync/queue.js',
+  'js/sync/server-info.js',
   'js/sync/session.js',
   'js/sync/settings.js',
   'js/sync/sync-log.js',

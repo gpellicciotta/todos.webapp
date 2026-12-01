@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { assertCloserThan, assertTopAligned } from './geometry.js';
 
 // The Sharing section, the role-aware controls, and the Shared filter, against a mock of the ToDo's service.
 // The mock sits on the app's own origin, so nothing reaches a live service (see connect.spec.js).
@@ -36,7 +37,7 @@ const member = (listId, taskId) => ({ 'list-id': listId, 'task-id': taskId, posi
  * @param {object[]} [rules] the sharing rules of the family list
  * @returns {Promise<{calls: {method: string, path: string, body: any}[], rules: object[]}>} the recorded calls and the live rules
  */
-async function connect(page, feed, rules = []) {
+async function connect(page, feed, rules = [], schema = '0.23.0') {
   const state = { calls: [], rules: [...rules], pending: [], next: 60 };
   await page.addInitScript((session) => {
     localStorage.setItem('todos.session', JSON.stringify(session));
@@ -48,6 +49,9 @@ async function connect(page, feed, rules = []) {
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     if (pathname === '/api/notifications') {
       return json([]);
+    }
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': schema });
     }
     if (pathname === '/api/users/me') {
       return json(JANE);
@@ -108,6 +112,43 @@ const OWNED = {
 };
 
 const RULES = [{ id: 51, 'shared-list-id': FAMILY, 'shared-with-email': 'partner@example.com', 'shared-role': 'viewer' }];
+
+test('older servers hide pending invitations while invitations still send', async ({ page }) => {
+  const problems = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      problems.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('requestfailed', (request) => problems.push(`${request.url()}: ${request.failure()?.errorText}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      problems.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  const service = await connect(page, { ...OWNED, lists: [{ ...OWNED.lists[0], sharing: RULES }] }, RULES, '0.21.0');
+  await open(page, `#/lists/${FAMILY}/edit`);
+  const section = page.locator('[data-section="sharing"]');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const person = section.locator('[data-sharing="person"]');
+    await expect(person).toHaveCount(1);
+    const [select, button, ownerName, ownerRole, next] = await Promise.all([
+      person.locator('select'), person.locator('button'), section.locator('.sharing__people li').first().locator('.sharing__email'),
+      section.locator('.sharing__people li').first().locator('.sharing__role'), person.locator('.sharing__email'),
+    ].map((locator) => locator.boundingBox()));
+    assertTopAligned(select, button);
+    assertCloserThan(ownerName, ownerRole, next);
+  }
+  await expect(section.getByRole('heading', { name: 'Pending invitations' })).toBeHidden();
+  await section.getByLabel('Email address').fill('friend@example.com');
+  await section.getByRole('button', { name: 'Invite' }).click();
+  await expect(section.getByRole('status').filter({ hasText: 'friend@example.com' })).toBeVisible();
+  expect(service.calls.some((call) => call.path === `/api/lists/${FAMILY}/sharing-requests`)).toBe(false);
+  expect(service.calls.some((call) => call.path === '/api/sharing-requests' && call.method === 'POST')).toBe(true);
+  expect(problems).toEqual([]);
+});
 
 test('an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2)', async ({ page }) => {
   const service = await connect(page, { ...OWNED, lists: [{ ...OWNED.lists[0], sharing: RULES }] }, RULES);

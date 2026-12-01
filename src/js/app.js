@@ -31,6 +31,7 @@ import { createEngine } from './sync/engine.js';
 import { createInbox } from './sync/inbox.js';
 import { createPushSubscription } from './sync/push-subscription.js';
 import { createSession } from './sync/session.js';
+import { createServerInfo } from './sync/server-info.js';
 import { applyTheme, readThemePreference, renderShell, STRINGS } from './ui/layout.js';
 import { createRouter, DEFAULT_HASH, formatRoute, shouldFocusMain } from './ui/router.js';
 import { mountAllTasks } from './views/all-tasks.js';
@@ -172,6 +173,9 @@ async function start() {
   setSpriteUrl('vendor/design/looks/neutral/icons.svg');
   // An Auth return carries its code in the hash; take it out before the router reads the route.
   const session = createSession();
+  session.serverInfo = createServerInfo({ session });
+  session.serverInfo.refresh();
+  session.subscribe(() => session.serverInfo.refresh());
   session.capture(window);
   shell = renderShell(document.getElementById('app'), { session });
   const toaster = createToast({ region: shell.toastRegion, undoShortcut: true });
@@ -192,6 +196,7 @@ async function start() {
       onVersionChange: showUpdatedNotice,
       // While connected, every change also joins the queue that the push engine uploads (`SYN-1`).
       tracking: () => session.state() !== 'local',
+      labelMax: () => session.serverInfo.capabilities().labelMax,
     });
   }
   catch (error) {

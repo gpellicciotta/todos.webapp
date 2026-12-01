@@ -5,6 +5,10 @@ import { createQuickLog, parseEntry } from '../../src/js/views/quick-log.js';
 const EMPTY = { checked: false, amount: '', hours: '', minutes: '', label: '' };
 
 describe('parseEntry', () => {
+  it('uses the active server limit', () => {
+    expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(101) }, 100).errors.label)
+      .toBe('Use at most 100 characters.');
+  });
   it('reads time as whole minutes in seconds, and trims the label', () => {
     expect(parseEntry({ ...EMPTY, hours: '1', minutes: '30', label: ' run ' })).toEqual({ entry: { 'time-spent-seconds': 5400, label: 'run' }, seconds: 5400 });
     expect(parseEntry({ ...EMPTY, minutes: '45' }).entry).toEqual({ 'time-spent-seconds': 2700 });

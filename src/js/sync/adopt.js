@@ -300,7 +300,7 @@ export async function settlePendingErase({ store, api, account }) {
 
  * @throws {SyncStop} when the service cannot be reached or asks to stop; the next call resumes
  */
-export async function adopt({ store, api, account, onProgress = () => {} }) {
+export async function adopt({ store, api, account, labelMax = 500, onProgress = () => {} }) {
   const { queue } = store;
   const [saved, adoption] = await Promise.all([queue.getState('account'), queue.getState('adoption')]);
   if (sameAccount(saved, account) && adoption?.status === 'done') {
@@ -332,13 +332,20 @@ export async function adopt({ store, api, account, onProgress = () => {} }) {
   }
   try {
     for (const step of steps.slice(done)) {
-      const refusal = await runStep(api, step);
+      const label = step.kind === 'event' && step.record.type === 'log' ? step.record.label : null;
+      const shortened = typeof label === 'string' && [...label].length > labelMax;
+      const outgoing = shortened ? { ...step, record: { ...step.record, label: `${[...label].slice(0, labelMax - 1).join('')}…` } } : step;
+      const refusal = await runStep(api, outgoing);
       if (refusal) {
         counts.rejected += 1;
         await queue.appendLog([{ kind: 'rejected', ...refusal, target: refusedTarget(step), message: 'The service refused a local row, which stays on this device.' }]);
       }
       else if (plural[step.kind]) {
         counts[plural[step.kind]] += 1;
+      }
+      if (shortened && !refusal && !(await queue.log()).some((entry) => entry.kind === 'shortened' && entry.target?.id === step.record.id)) {
+        const task = data.tasks.find((item) => item.id === step.record['task-id']);
+        await queue.appendLog([{ kind: 'shortened', target: refusedTarget(step), message: `The comment for ${task?.description ?? 'a task'} was shortened to ${labelMax} characters.` }]);
       }
       done += 1;
       onProgress({ done, total });

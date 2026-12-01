@@ -61,7 +61,7 @@ const STRINGS = Object.freeze({
   entries: 'Entries', entriesEmpty: 'No entries yet.',
   entriesTotal: (words) => `Total: ${words}`, undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
   logAmountInvalid: 'Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.',
-  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.', logLabelLong: 'A comment holds at most 500 characters.',
+  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.',
   longTime: (hours, minutes) => `Log ${hours} h ${minutes} min? That is more than 12 hours.`, change: 'Change', logAnyway: 'Log anyway',
   you: 'You', collaborator: 'Collaborator', 
   goal: 'Goal', check: 'Check', atLeast: 'At least', atMost: 'At most', measure: 'Measure', target: 'Target', unit: 'Unit',
@@ -502,8 +502,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   logLabel.element.append(logLabelCount);
   const updateLogLabelCount = () => {
     const length = [...logLabel.control.value].length;
-    logLabelCount.hidden = length <= 400;
-    logLabelCount.textContent = `${length} / 500`;
+    const max = store.labelMax?.() ?? 500;
+    logLabelCount.hidden = length <= max * 0.8;
+    logLabelCount.textContent = `${length} / ${max}`;
   };
   logLabel.control.addEventListener('input', updateLogLabelCount);
   const logAmountPart = part('log-amount');
@@ -1509,8 +1510,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     }
     const label = logLabel.control.value.trim();
-    if ([...label].length > 500) {
-      errors.push([logLabel, STRINGS.logLabelLong]);
+    const max = store.labelMax?.() ?? 500;
+    if ([...label].length > max) {
+      errors.push([logLabel, `Use at most ${max} characters.`]);
     }
     else if (label) {
       entry.label = label;

@@ -27,7 +27,7 @@ const STATUS_ICONS = Object.freeze({
 });
 
 /** Severity of the kind chip per entry kind; kinds where sync undid or failed something take the danger tone. */
-const KIND_SEVERITY = Object.freeze({ overwritten: 'warning', rejected: 'error', 'lost-access': 'error', error: 'error', erased: 'info' });
+const KIND_SEVERITY = Object.freeze({ overwritten: 'warning', rejected: 'error', 'lost-access': 'error', error: 'error', erased: 'info', shortened: 'warning' });
 
 /** Screen strings, for the strings module of TEC-13 to absorb. */
 export const LOG_STRINGS = Object.freeze({
@@ -36,7 +36,7 @@ export const LOG_STRINGS = Object.freeze({
   retention: 'Entries stay for 30 days.',
   listLabel: 'Sync log entries',
   kinds: Object.freeze({
-    overwritten: 'Overwritten value', rejected: 'Rejected change', 'lost-access': 'Lost access', error: 'Sync error', erased: 'Account data erased',
+    overwritten: 'Overwritten value', rejected: 'Rejected change', 'lost-access': 'Lost access', error: 'Sync error', erased: 'Account data erased', shortened: 'Comment shortened',
   }),
   lost: 'Lost',
   kept: 'Kept',

@@ -859,7 +859,7 @@ export function postEvent(ctx, id, type, { occurrence: named } = {}) {
  * @returns {object} the event fields to store
  * @throws {ValidationError} naming the field that breaks a rule, or `entry` when the entry holds nothing to log
  */
-function checkEntry(input) {
+function checkEntry(input, labelMax) {
   const fail = (field, rule) => {
     throw new ValidationError(field, 'invalid', `Not a valid ${field}: ${rule}.`);
   };
@@ -887,8 +887,8 @@ function checkEntry(input) {
   }
   if (given('label')) {
     const label = typeof input.label === 'string' ? input.label.trim() : fail('label', 'it is text');
-    if ([...label].length > 500) {
-      fail('label', 'it holds at most 500 characters');
+    if ([...label].length > labelMax) {
+      fail('label', `it holds at most ${labelMax} characters`);
     }
     if (label) {
       entry.label = label;
@@ -988,7 +988,7 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
  * @throws {ValidationError} for a broken field, or an entry with nothing to log
  */
 export function logEntry(ctx, id, input = {}, options = {}) {
-  return postLogEvent(ctx, id, 'log', checkEntry(input), options);
+  return postLogEvent(ctx, id, 'log', checkEntry(input, ctx.labelMax?.() ?? 500), options);
 }
 
 /**

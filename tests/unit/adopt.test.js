@@ -40,6 +40,15 @@ async function fill(store, listCount, taskCount) {
 }
 
 describe('adopting local data on first connect', () => {
+  it('shortens an existing local comment for an older server during adoption', async () => {
+    const { store, service, api } = await setup();
+    const task = await store.createTask({ description: 'Paint' });
+    await store.logEntry(task.id, { checked: true, label: 'x'.repeat(300) });
+    await adopt({ store, api, account: ACCOUNT, labelMax: 100 });
+    const event = service.calls.find((call) => call.path.endsWith('/events') && call.body.label);
+    expect(event.body.label).toBe(`${'x'.repeat(99)}…`);
+    expect((await store.queue.log()).filter((entry) => entry.message?.includes('shortened'))).toHaveLength(1);
+  });
   it('uploads the occurrence link of each note', async () => {
     const { store, service, api } = await setup();
     const daily = await store.createTask({ description: 'Water', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' } });

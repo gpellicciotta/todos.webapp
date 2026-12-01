@@ -88,6 +88,13 @@ describe('mountSharing', () => {
   let syncListeners;
   let sharing;
 
+  it('hides pending invitations and avoids their endpoint on older servers', async () => {
+    session.serverInfo = { capabilities: () => ({ pendingInvitations: false }) };
+    await mount(ownedList());
+    expect([...parent.querySelectorAll('[hidden]')].some((node) => node.textContent.includes('Pending invitations'))).toBe(true);
+    expect(api.calls.some((call) => call.path.endsWith('/sharing-requests'))).toBe(false);
+  });
+
   /**
    * Mount the section for a list and wait for its first fill.
    * @param {object} list the list

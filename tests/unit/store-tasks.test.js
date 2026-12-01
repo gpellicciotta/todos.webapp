@@ -609,6 +609,14 @@ describe('log entries', () => {
     expect(emoji.event.label).toBe('😀'.repeat(500));
   });
 
+  it('enforces the active server limit in the store', async () => {
+    const limited = (await freshStore({ labelMax: () => 100 })).store;
+    const task = await limited.createTask({ description: 'Run' });
+    await expect(limited.logEntry(task.id, { checked: true, label: 'x'.repeat(101) })).rejects.toMatchObject({ field: 'label' });
+    expect((await limited.logEntry(task.id, { checked: true, label: 'x'.repeat(100) })).event.label).toHaveLength(100);
+    limited.close();
+  });
+
   it('refuses a time total above the limit with a conflict', async () => {
     const task = await store.createTask({ description: 'Long' });
     await store.logEntry(task.id, { 'time-spent-seconds': 2_147_483_647 });

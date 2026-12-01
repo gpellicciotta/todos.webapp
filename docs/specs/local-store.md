@@ -99,6 +99,7 @@ Keyed by `key`, with the record `{key, value}`.
 ### `sync-log`
 Keyed by `id`, with an index on `time`; records of what sync changed or refused, kept for 30 days for the Sync log screen (`SYN-8`).
 - `{id, time, kind: 'rejected', operation, target, fields, status, message}`: a change the service refused and the app undid.
+- `{id, time, kind: 'shortened', target, message}`: a comment shortened for the connected server.
 - `{id, time, kind: 'overwritten', target, field, sent, kept, kept-edit-time}`: a value the merge overwrote.
 - `{id, time, kind: 'lost-access', target, name, undone, message}`: a list the user lost access to.
 - `{id, time, kind: 'error', message, detail}`: a failed sync run; a repeat of the same failure is logged once.
@@ -281,7 +282,7 @@ Every entry is one append-only `log` event; the store never edits or removes it.
   - `checked`: true when the entry checks the task off once.
   - `time-spent-seconds`: a whole number from 1 to 2,147,483,647.
   - `amount`: a decimal from 0 to 999,999,999,999.999, with at most 3 decimals.
-  - `label`: an optional text of up to 100 characters after trimming, such as "Croissant".
+  - `label`: optional text up to 500 characters, or 100 with an older server, after trimming.
 - An occurrence's `time-spent-seconds` total stays at or below 999,999,999,999; a `log` that would pass it throws a `conflict` StoreError.
 - Durations have no other limit; the interface asks for confirmation above 12 hours.
 - An `undo-log` cancels one `log`, named by its `target-event-id`.
@@ -538,6 +539,9 @@ The next download starts a fresh snapshot, replaces the rows from the service as
     An entry queued before the upgrade may still name `target-count`; its request sends `goal-target`, so it still replays.
   - Events: `post-event`, sent in order as `POST /api/tasks/{{task-id}}/events` with `id`, `type`, `creation-time`, and `occurrence`.
     A `log` also sends `checked`, `time-spent-seconds`, `amount`, and `label` when set; an `undo-log` sends `target-event-id`.
+  Sync shortens overlong queued or adopted comments with an ellipsis and records the task in the sync log.
+  It caches each server's schema version and reads status at most once per minute.
+  Schema 0.23.0 or later allows 500 characters; unknown or older schemas allow 100.
     A `409` on an `undo-log` of a target the service never stored is a rejection like any other; the undo reverts and the entry counts again.
     A `complete` or `uncomplete` queued before the upgrade keeps its type, and the service stores it as a `log` or an `undo-log` (aliases).
   - Memberships: `add-`, `move-`, and `remove-membership`.

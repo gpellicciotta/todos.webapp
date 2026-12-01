@@ -6,7 +6,7 @@
  * Log posts one `log` entry through `submit` and closes the form; Close and Escape
  * close it without a change. A duration above 12 hours asks in place first, with Change and Log anyway.
  * `parseEntry` checks the values against the service limits: whole minutes, amounts with at most 3 decimals,
- * and labels of at most 500 characters.
+ * and labels limited by the connected server.
  * See docs/specs/ui-design.md, Quick Log.
  */
 
@@ -32,7 +32,6 @@ const STRINGS = Object.freeze({
   ask: (seconds) => `Log ${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min? That is more than 12 hours.`,
   timeInvalid: 'Enter whole hours and minutes, at least 1 minute, with minutes up to 59.',
   amountInvalid: 'Enter a number with at most 3 decimals.',
-  labelLong: `Use at most ${MAX_LABEL} characters.`,
   nothing: 'Enter a time, an amount, or a check to log.',
 });
 
@@ -42,7 +41,7 @@ const STRINGS = Object.freeze({
  * @returns {{entry: object, seconds: number}|{errors: {time?: string, amount?: string, label?: string, nothing?: string}}}
  *   the entry and its time in seconds, or the error of each invalid field
  */
-export function parseEntry({ checked, amount, hours, minutes, label }) {
+export function parseEntry({ checked, amount, hours, minutes, label }, labelMax = MAX_LABEL) {
   const entry = {};
   const errors = {};
   if (checked) {
@@ -72,8 +71,8 @@ export function parseEntry({ checked, amount, hours, minutes, label }) {
     }
   }
   const labelText = label.trim();
-  if ([...labelText].length > MAX_LABEL) {
-    errors.label = STRINGS.labelLong;
+  if ([...labelText].length > labelMax) {
+    errors.label = `Use at most ${labelMax} characters.`;
   }
   else if (labelText) {
     entry.label = labelText;
@@ -128,7 +127,7 @@ function buttonOf(doc, action, text, kind) {
  * @param {(reason: 'logged'|'cancel'|'failed') => void} options.close tells the caller to remove the form
  * @returns {{element: HTMLFormElement, focus: () => void}} the form and its focus action
  */
-export function createQuickLog({ document: doc = globalThis.document, description, goal, foods = [], submit, close }) {
+export function createQuickLog({ document: doc = globalThis.document, description, goal, foods = [], labelMax = () => MAX_LABEL, submit, close }) {
   const element = make(doc, 'form', 'quick-log');
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', STRINGS.title(description));
@@ -393,7 +392,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
       hours: hidden.time ? '' : hours.control.value,
       minutes: hidden.time ? '' : minutes.control.value,
       label: hidden.label ? '' : label.control.value,
-    });
+    }, labelMax());
     if (read.errors) {
       fail(read.errors.time ?? read.errors.amount ?? read.errors.label ?? read.errors.nothing);
       return;

@@ -132,10 +132,11 @@ export async function openStore({
   onVersionChange,
   broadcast = false,
   tracking = () => false,
+  labelMax = () => 500,
 } = {}) {
   const db = await openDatabase(indexedDB, name, onVersionChange);
   // Local mode is when no change joins the queue; only then does the store roll recurring tasks over (`LOC-2`).
-  const ctx = { db, keyRange, now, local: () => !tracking() };
+  const ctx = { db, keyRange, now, local: () => !tracking(), labelMax };
   const listeners = new Set();
   const channel = broadcast && typeof BroadcastChannel === 'function' ? new BroadcastChannel(`${name}-changes`) : null;
   /**
@@ -156,6 +157,7 @@ export async function openStore({
   const queue = createQueue(ctx);
   const facade = {
     queue,
+    labelMax,
     close: () => {
       channel?.close();
       db.close();

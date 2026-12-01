@@ -781,6 +781,7 @@ export function createTaskList({
       document: doc,
       description: task.description,
       goal: { measure, unit },
+      labelMax: () => store.labelMax?.() ?? 500,
       foods: readFoodCatalogue() ? listFoods().filter((entry) => !entry.errors) : [],
       submit: async (entry) => {
         try {

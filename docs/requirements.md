@@ -118,7 +118,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-20: Users set an optional start time; before it, a task is upcoming and takes no events.
   The start time lies before the due time and the recurrence end.
   It changes only while period 1 is the only period, open, and free of user events.
-- TSK-21: Users log entries: a check, time spent, an amount, or a mix, with an optional comment of 500 characters.
+- TSK-21: Users log entries with optional comments up to 500 characters, or 100 with an older server.
   The editor lists entries with remove controls and Undo toasts; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.

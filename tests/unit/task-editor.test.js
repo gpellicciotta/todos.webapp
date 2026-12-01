@@ -1798,6 +1798,17 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 2, label: '😀'.repeat(499) });
     });
 
+    it('shows and enforces the active 100-character limit', async () => {
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
+      store.labelMax = () => 100;
+      type('log-amount', '2');
+      type('log-label', 'x'.repeat(101));
+      expect(q('[data-part="log-form"]').textContent).toContain('101 / 100');
+      await click(action('log'));
+      expect(q('[data-part="log-form"]').textContent).toContain('Use at most 100 characters.');
+      expect(store.logEntry).not.toHaveBeenCalled();
+    });
+
     it('logs hours and minutes as seconds for a time goal, and a mix with a check', async () => {
       await open(goalTask({ measure: 'time', target: 12_000 }));
       type('log-hours', '0');
@@ -1826,7 +1837,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       type('log-amount', '2');
       type('log-label', 'x'.repeat(501));
       await click(action('log'));
-      expect(errorText(field('log-label'))).toBe('A comment holds at most 500 characters.');
+      expect(errorText(field('log-label'))).toBe('Use at most 500 characters.');
       expect(store.logEntry).not.toHaveBeenCalled();
     });
 

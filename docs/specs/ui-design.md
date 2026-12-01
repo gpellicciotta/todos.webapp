@@ -418,7 +418,8 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
   Meanwhile the action row hides, and Log anyway takes the focus; Change returns to the hours.
   Another Enter replaces the question with one about the current values, or logs them.
 - Each log shows an Undo toast, such as "Logged 45 min on Sport."; Undo posts `undo-log` of that entry.
-- Values follow the service limits: whole minutes, amounts with at most 3 decimals, and comments of at most 500 characters.
+- Time uses whole minutes; amounts have at most 3 decimals.
+  Comments hold up to 500 characters, or 100 with an older server.
 - The Comment text area accepts several lines; Status and History preserve their line breaks.
 
 ### Add Bar
@@ -1027,6 +1028,7 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
   The person gets access once they accept, so the status line says "Invitation sent to {{email}}." and the people list does not change.
   Pending invitations appear below People with access, with their role, sending day, and Cancel invitation.
   An empty list says "No pending invitations."; accepted and expired requests leave the list on the next read.
+  Servers with schema older than 0.23 hide this section and receive no pending-invitation list requests.
 - **[Decided]** The service has no call that changes a role, so a role change removes the rule and adds it back with the new role.
   If the new role is refused, the old role is added back and the status line gives the reason.
 - Other users see the owner and their own role, read-only, with no controls (`SHR-3`).

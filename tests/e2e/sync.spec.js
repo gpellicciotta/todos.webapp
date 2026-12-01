@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { assertRightAligned, assertTopAligned } from './geometry.js';
 
 // The sync indicator and the Sync log screen against a mock of the ToDo's service on the app's own origin.
 // The mock answers like an empty account; `mode` switches it to unreachable, to a refused version, or to a failing server.
@@ -12,7 +13,7 @@ const SESSION = { token: 'session-1', expiry: '2099-01-01T00:00:00Z', name: 'Jan
  * @returns {Promise<{mode: string}>} the control: set `mode` to `online`, `offline`, `upgrade`, or `down`
  */
 async function connect(page) {
-  const service = { mode: 'online' };
+  const service = { mode: 'online', schema: '0.21.0', events: [] };
   await page.addInitScript(([server, record]) => {
     if (!sessionStorage.getItem('seeded')) {
       sessionStorage.setItem('seeded', '1');
@@ -35,12 +36,75 @@ async function connect(page) {
     if (pathname === '/api/notifications') {
       return json([]);
     }
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': service.schema });
+    }
+    if (pathname.endsWith('/events') && route.request().method() === 'POST') {
+      service.events.push(route.request().postDataJSON());
+      return json({});
+    }
     if (pathname === '/api/changes') {
       return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
     }
     return json({});
   });
   return service;
+}
+
+for (const version of ['0.21.0', '0.23.0']) {
+  test(`applies schema ${version} to log comments`, async ({ page }) => {
+    const problems = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        problems.push(message.text());
+      }
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('requestfailed', (request) => problems.push(`${request.url()}: ${request.failure()?.errorText}`));
+    page.on('response', (response) => {
+      if (response.status() >= 400) {
+        problems.push(`${response.status()} ${response.url()}`);
+      }
+    });
+    const service = await connect(page);
+    service.schema = version;
+    await open(page, '#/tasks');
+    await addTask(page, 'Schema comment');
+    await page.keyboard.press('Escape');
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = (await store.listTasks()).find((item) => item.description === 'Schema comment');
+      await store.updateRules(task.id, { 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 3600 });
+      store.close();
+    });
+    await page.evaluate(() => {
+      location.hash = '#/tasks';
+    });
+    const row = page.locator('.task-row', { hasText: 'Schema comment' });
+    await row.getByRole('button', { name: /^Log time for Schema comment/ }).click();
+    const quick = row.locator('.quick-log');
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [hours, minutes, closeIcon, log] = await Promise.all([
+        quick.getByLabel('Hours'), quick.getByLabel('Minutes'), quick.locator('.quick-log__close svg'),
+        quick.getByRole('button', { name: 'Log', exact: true }),
+      ].map((locator) => locator.boundingBox()));
+      assertTopAligned(hours, minutes);
+      assertRightAligned(closeIcon, log);
+    }
+    await quick.getByLabel('Minutes').fill('5');
+    await quick.getByLabel('Comment').fill('x'.repeat(150));
+    await quick.getByRole('button', { name: 'Log', exact: true }).click();
+    if (version === '0.21.0') {
+      await expect(quick).toContainText('Use at most 100 characters.');
+      expect(service.events).toHaveLength(0);
+    }
+    else {
+      await expect.poll(() => service.events.some((event) => event.label === 'x'.repeat(150))).toBe(true);
+    }
+    expect(problems).toEqual([]);
+  });
 }
 
 /**

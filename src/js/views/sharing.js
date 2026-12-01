@@ -210,11 +210,13 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     catch {
       // The people of the last sync stay on screen.
     }
-    try {
-      pending = await call(api, 'GET', `/api/lists/${list.id}/sharing-requests`);
-    }
-    catch {
-      // Keep the last successful read while disconnected.
+    if (session.serverInfo?.capabilities().pendingInvitations ?? true) {
+      try {
+        pending = await call(api, 'GET', `/api/lists/${list.id}/sharing-requests`);
+      }
+      catch {
+        // Keep the last successful read while disconnected.
+      }
     }
   }
 
@@ -392,7 +394,7 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     pendingStatus.setAttribute('role', 'status');
     pendingPart.append(pendingRows, noPending, pendingStatus);
     root.replaceChildren(offline, invitePart, accessPart, pendingPart);
-    Object.assign(parts, { ownerName, rows, notShared, access, form, email, role, pendingRows, noPending, pendingStatus });
+    Object.assign(parts, { ownerName, rows, notShared, access, form, email, role, pendingPart, pendingRows, noPending, pendingStatus });
   }
 
   /** Show the section for the current list, session, and connection. */
@@ -420,6 +422,7 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     const name = list.owner?.name || list.owner?.email || session.account?.()?.name || session.account?.()?.email || '';
     parts.owner.hidden = !name;
     if (owns) {
+      parts.pendingPart.hidden = !(session.serverInfo?.capabilities().pendingInvitations ?? true);
       parts.ownerName.textContent = `${name}${STRINGS.you}`;
       // Rows change only with the people: a row that a sync state change replaced would drop a click in flight.
       const shownPeople = JSON.stringify(people);
@@ -451,15 +454,18 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
 
   const stops = [];
   let wasOnline = online();
+  let hadPending = session.serverInfo?.capabilities().pendingInvitations ?? true;
 
   /** Show the section for the connection as it is now; reading the people again once it came back. */
   const follow = () => {
     draw();
     const now = online();
-    if (now && !wasOnline) {
+    const hasPending = session.serverInfo?.capabilities().pendingInvitations ?? true;
+    if (now && (!wasOnline || (hasPending && !hadPending))) {
       run(reload);
     }
     wasOnline = now;
+    hadPending = hasPending;
   };
   for (const source of [sync, session]) {
     if (source?.subscribe) {

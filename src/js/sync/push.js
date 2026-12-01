@@ -141,6 +141,7 @@ export function createPush({
   channelName = 'todos-sync',
   onRejected = () => {},
   afterDrain = async () => {},
+  serverInfo = session.serverInfo,
 }) {
   const listeners = new Set();
   const queue = store.queue;
@@ -247,9 +248,17 @@ export function createPush({
       await uploadErase(entry);
       return;
     }
-    const [method, path, options] = toRequest(entry, (id) => listMap[id] ?? id);
+    const max = serverInfo?.capabilities().labelMax ?? 500;
+    const label = entry.operation === 'post-event' && entry.fields.type === 'log' ? entry.fields.label : null;
+    const shortened = typeof label === 'string' && [...label].length > max;
+    const outgoing = shortened ? { ...entry, fields: { ...entry.fields, label: `${[...label].slice(0, max - 1).join('')}…` } } : entry;
+    const [method, path, options] = toRequest(outgoing, (id) => listMap[id] ?? id);
     const response = await api.send(method, path, options);
     if (judge(response) === 'done') {
+      if (shortened) {
+        const task = await store.getTask(entry.target['task-id']);
+        await queue.appendLog([{ kind: 'shortened', target: entry.target, message: `The comment for ${task?.description ?? 'a task'} was shortened to ${max} characters.` }]);
+      }
       const conflicts = response.body?.conflicts ?? [];
       if (conflicts.length > 0) {
         await queue.appendLog(conflicts.map((conflict) => ({ kind: 'overwritten', target: entry.target, ...conflict })));
@@ -283,6 +292,7 @@ export function createPush({
       store,
       api,
       account: { email, server },
+      labelMax: serverInfo?.capabilities().labelMax ?? 500,
       onProgress: (progress) => publish({ status: 'syncing', progress }),
     });
     return null;
@@ -304,6 +314,7 @@ export function createPush({
     }
     try {
       await publish({ status: 'syncing', progress: null });
+      await serverInfo?.refresh();
       const question = await ensureAdopted();
       if (question) {
         await publish({ status: 'question', progress: null, erase: { time: question.time, account: question.account } });

@@ -55,6 +55,18 @@ async function setup({ service = fakeService(), ...options } = {}) {
 }
 
 describe('uploading the queue', () => {
+  it('shortens a queued long comment once and identifies the task in the sync log', async () => {
+    const serverInfo = { refresh: async () => {}, capabilities: () => ({ labelMax: 100 }) };
+    const { store, service, push } = await setup({ serverInfo });
+    const task = await store.createTask({ description: 'Paint' });
+    await store.logEntry(task.id, { checked: true, label: 'x'.repeat(300) });
+    await push.drainOnce();
+    const sent = service.calls.find((call) => call.path.endsWith('/events') && call.body.label);
+    expect(sent.body.label).toBe(`${'x'.repeat(99)}…`);
+    const log = await store.queue.log();
+    expect(log.filter((entry) => entry.message?.includes('shortened'))).toHaveLength(1);
+    expect(log.find((entry) => entry.message?.includes('shortened')).message).toContain('Paint');
+  });
   it('uploads the changes in their original order and empties the queue', async () => {
     const { store, service, push } = await setup();
     const list = await store.createList({ name: 'Home' });
