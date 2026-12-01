@@ -1,10 +1,11 @@
 ---
 id: T0349
 owner: "@codex"
+session: codex-20261202-450195
 needs: []
 branch: task/T0349-offer-list-name-completion-in-the-add-field
 worktree: .plan/work/T0349-offer-list-name-completion-in-the-add-field
-status: active
+status: suspended
 started_at: "2026-12-01T23:28:16Z"
 ended_at: —
 review: human
@@ -22,7 +23,7 @@ Show it in the spec, wireframe, gallery, and tutorial, and check its geometry at
 The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name-completion-in-the-add-field/technical-spec.md).
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, add-bar.js, the food picker combobox, and the T0348 parser.
+- [x] **[Read]**      Read the technical spec, add-bar.js, the food picker combobox, and the T0348 parser.
 - [ ] **[Visual]**    Capture before screenshots of the add field at 390 and 1280 px, light and dark.
 - [ ] **[Implement]** Write unit tests for the bracket query helper and the add-bar suggestion behavior.
 - [ ] **[Implement]** Write the e2e scenario with pointer and keyboard choices and geometry checks.
@@ -38,3 +39,16 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 
 - [2026-12-02] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-02] **[Verify]**
+  Baseline and completion screenshots show the add bar at the viewport bottom. Suggestions below it are clipped at 390 and 1280 pixels.
+
+- [2026-12-02] **[Blocked]**
+  The required below-field placement conflicts with visible suggestions. Decide whether to open above the field or reposition the add bar.
+
+- [2026-12-02] **[Verify]**
+  Targeted unit tests passed 62 cases; the browser scenario passed twice but scrolled clipped options into view. Screenshots and output are in validation-proof.md.
+
+- [2026-12-02] **[Verify]**
+  Completion validation reported eight issues because execution steps remain unfinished. The partial implementation is committed as 16e3eb0.
+
