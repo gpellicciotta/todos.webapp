@@ -2,6 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [!] T0335 [reason: Awaiting todos.server T0325, the 5.1.0 release and production deploy with schema 0.23; needs the owner's go-ahead] [protocol: adhoc] Release the webapp with pending invitations and 500-character comments, after todos.server 5.1.0 is deployed.
 - [x] T0334 [owner: @claude] [protocol: adhoc] Fix two browser tests: the overdue row test fails after midnight, and separators now reach the window bottom.
 - [x] T0333 [owner: @claude] [protocol: adhoc] Keep the contract test scratch folder inside the repository instead of the system temp directory.
 - [x] T0332 [owner: @claude] [protocol: adhoc] Bump the service worker VERSION that T0324 missed, so the precache check passes again.
@@ -17,7 +18,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0323 Keep the desktop add bar between the sidebars, and head the Sync log with the last sync and Sync now.
 - [x] T0324 Split list sharing into inviting and people with access, and move Delete list into a Danger zone.
 - [x] T0325 List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it.
-- [~] T0326 [owner: @codex] Let a log entry comment hold up to 500 characters over several lines.
+- [x] T0326 Let a log entry comment hold up to 500 characters over several lines.
 
 ## Backlog
 *(Currently no tasks)*

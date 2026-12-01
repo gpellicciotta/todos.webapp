@@ -5,20 +5,21 @@ session: codex-20261201-cba340
 needs: []
 branch: task/T0326-let-a-log-entry-comment-hold-up-to
 worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
-status: active
+status: completed
 started_at: "2026-12-01T02:27:28Z"
-ended_at: —
+ended_at: "2026-12-01T07:12:51Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 6, duration_s: 706.9, input: 235436, output: 16198, cache_read: 9201024, cache_write: 0}
+  worker: {turns: 7, duration_s: 935.9, input: 248479, output: 19510, cache_read: 12694912, cache_write: 0}
   review: {turns: 2, duration_s: 139.9, input: 83128, output: 3325, cache_read: 580736, cache_write: 0}
 work_duration: 11915.5
 review_status: approved
 review_round: 3
 review_requested_at: "2026-12-01T05:39:48Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 6e9877ee97495a5f90073f7aa7166d55f1dc47ac
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
 
@@ -101,4 +102,7 @@ This needs todos.server T0321, which raises the service limit; until then the se
 
 - [2026-12-01] **[Verify]**
   Merged History changes; 38 browser tests and lint passed. Fast suite had one existing mainline token-style failure.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
