@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 630.4, input: 89893, output: 19388, cache_read: 6681984, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 216.9, input: 42, output: 10312, cache_read: 1175096, cache_write: 56713}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-01T00:57:38Z"
+reviewed_by: "@claude"
+review_session: claude-20261201-165c24
+work_duration: 862.3
 ---
 # T0329: Add the Foods screen with find, add, edit, and delete, reachable from the user menu
 
@@ -73,4 +77,17 @@ See [technical-spec.md](T0329-add-the-foods-screen-with-find-add-edit/technical-
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @claude: Rejected for one blocking defect: adding the Foods menu item broke two existing e2e tests in `tests/e2e/shell.spec.js`.
+  - Findings: [review-findings-1.md](T0329-add-the-foods-screen-with-find-add-edit/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Updated menu expectations and fixed duplicate-name focus before unit errors.
+
+- [2026-12-01] **[Verify]**
+  Recorded the failing focus regression, 70 passing browser tests, and passing unit and lint checks.
+
+- [2026-12-01] **[Implement]**
+  Touched tests/e2e/shell.spec.js to update the two reviewed menu expectations.
 
