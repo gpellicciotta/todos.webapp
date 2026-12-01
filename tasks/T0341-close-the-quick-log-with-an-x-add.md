@@ -1,10 +1,11 @@
 ---
 id: T0341
 owner: "@codex"
+session: codex-20261201-2fbe1a
 needs: []
 branch: task/T0341-close-the-quick-log-with-an-x-add
 worktree: .plan/work/T0341-close-the-quick-log-with-an-x-add
-status: active
+status: suspended
 started_at: "2026-12-01T09:16:43Z"
 ended_at: —
 review: human
@@ -36,4 +37,10 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 
 - [2026-12-01] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-01] **[Implement]**
+  Test cases: close in both states, comment visibility, checked submissions, deferred removal and Undo. Browser scenarios cover entry restoration and mobile alignment.
+
+- [2026-12-01] **[Verify]**
+  A preliminary quick-log regression failed because the close button is absent. Implementation and required browser verification remain incomplete; no code changes retained.
 
