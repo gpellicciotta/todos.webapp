@@ -5,19 +5,20 @@ session: antigravity-20261201-491ca1
 needs: []
 branch: task/T0344-show-a-link-icon-after-each-food-name
 worktree: .plan/work/T0344-show-a-link-icon-after-each-food-name
-status: active
+status: completed
 started_at: "2026-12-01T16:13:18Z"
-ended_at: —
+ended_at: "2026-12-01T17:38:31Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1493.6, input: 552545, output: 70816, cache_read: 16742143}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T16:38:27Z"
-work_duration: 1512.1
+  worker: {turns: 2, duration_s: 2317.7, input: 681500, output: 102732, cache_read: 32188013}
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-01T17:01:10Z"
+work_duration: 2317.7
 reviewed_by: "@giova"
+completion-commit: 22bc5184f171cb1d8fa4a9d64e6d4bf23e029818
 ---
 # T0344: Show a link icon after each food name with an info link in the Food catalogue, opening that link
 
@@ -35,7 +36,7 @@ The food editor shows a check when an entered link works, and still saves links 
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -93,4 +94,13 @@ The food editor shows a check when an entered link works, and still saves links 
   - Files touched: 11.
   - Lines touched: 672.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 2 approved by @giova.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
