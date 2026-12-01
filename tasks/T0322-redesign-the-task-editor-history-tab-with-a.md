@@ -5,12 +5,15 @@ session: codex-20261201-e880a3
 needs: []
 branch: task/T0322-redesign-the-task-editor-history-tab-with-a
 worktree: .plan/work/T0322-redesign-the-task-editor-history-tab-with-a
-status: active
+status: suspended
 started_at: "2026-12-01T01:33:38Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 67.5, input: 32812, output: 2134, cache_read: 426624, cache_write: 0}
+work_duration: 76.5
 ---
 # T0322: Redesign the task editor History tab with a summary table, filters, and two-line occurrences and events
 
@@ -25,12 +28,12 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
 - [x] **[Read]**      Read technical-spec.md, the proposal page's History screen, and task-history.js.
-- [ ] **[Implement]** Author failing unit and browser tests for the summary, both filters, the item layout, and paging.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Build the Summary table, filters, two-line items, and local counts in task-history.js.
-- [ ] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Implement]** Author failing unit and browser tests for the summary, both filters, the item layout, and paging.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Build the Summary table, filters, two-line items, and local counts in task-history.js.
+- [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -39,4 +42,31 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Read]**
   Inspected the specification, proposed History screen, existing renderer, and editor integration. A summary regression test currently fails.
+
+- [2026-12-01] **[Implement]**
+  Defined unit cases for summary, timezone defaults, type mappings, multiline details, and paging; browser scenario covers summary and filters.
+
+- [2026-12-01] **[Size]**
+  Size note: the renderer, editor integration, tests, and design gallery share one inseparable History redesign; splitting duplicates migration. Additional files: src/js/views/task-editor.js, src/demo/visual-style-gallery.html, docs/specs/visual-style-guide.md.
+
+- [2026-12-01] **[Visual]**
+  Captured and inspected History and gallery before and after at 390 and 1280 pixels in light and dark themes; local HTTP returned 200 and browser checks found no errors.
+
+- [2026-12-01] **[Visual]**
+  Screenshots: [History captures](T0322-redesign-the-task-editor-history-tab-with-a/validation-proof.md#visual-verification), including gallery comparisons.
+
+- [2026-12-01] **[Verify]**
+  Browser command: npx playwright test tests/e2e/task-editor.spec.js tests/e2e/wireframes.spec.js --workers=2; managed local server PID 30460.
+
+- [2026-12-01] **[Verify]**
+  Final browser command: npx playwright test tests/e2e/task-editor.spec.js tests/e2e/wireframes.spec.js --workers=2; managed server PID 16992.
+
+- [2026-12-01] **[Verify]**
+  Final unit and browser suites passed; ESLint and diff checks passed. Markdown lint reported seven pre-existing issues on unchanged lines.
+  - Files touched: 9.
+  - Lines touched: 1080.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Human size approval is needed: the completed diff measures 9 counted files and 1080 changed lines, exceeding the large-task line.
 
