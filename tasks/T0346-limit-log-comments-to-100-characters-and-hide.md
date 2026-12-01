@@ -1,6 +1,7 @@
 ---
 id: T0346
 owner: "@codex"
+session: codex-20261201-3b34a0
 needs: []
 branch: task/T0346-limit-log-comments-to-100-characters-and-hide
 worktree: .plan/work/T0346-limit-log-comments-to-100-characters-and-hide
@@ -20,7 +21,7 @@ Today the app would lose a logged entry whose comment exceeds 100 characters, si
 This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.2 now and with 5.1.0 later.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md.
+- [x] **[Read]**      Read technical-spec.md.
 - [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Read the server's schema version and apply its limits.
@@ -32,3 +33,7 @@ This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.
 ## Execution Log
 - [2026-12-01] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Implement]**
+  Added initial failing capability and quick-log regression tests; browser coverage and implementation remain outstanding.
+
