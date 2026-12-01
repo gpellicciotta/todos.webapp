@@ -11,6 +11,9 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 150.2, input: 46054, output: 4220, cache_read: 1175808, cache_write: 0}
+work_duration: 163.1
 ---
 # T0339: Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column
 
@@ -22,13 +25,13 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 
 ## Task Execution Steps
 - [x] **[Read]**      Read technical-spec.md and the proposal screens it names.
-- [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Build the change and move its proposal styles into src/css.
-- [ ] **[Verify]**    Run the affected unit tests and browser specs, and wireframes.spec.js, until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
-- [ ] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
+- [x] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Build the change and move its proposal styles into src/css.
+- [x] **[Verify]**    Run the affected unit tests and browser specs, and wireframes.spec.js, until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
+- [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -43,4 +46,33 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 
 - [2026-12-01] **[Blocked]**
   Resumed: unfinished work is not a blocker. Continue from where the last turn stopped; suspend only for a real external blocker.
+
+- [2026-12-01] **[Implement]**
+  Size note: the shared label column and food editor must ship together. Added task-editor.js and the style gallery beyond declared files.
+
+- [2026-12-01] **[Visual]**
+  Captured food editor before and after at 390 and 1280 pixels in light and dark; inspected captures and checked browser errors.
+  - [Before 390 light](T0339-rebuild-the-food-editor-to-save-on-change/before-390-light.png) · [After 390 light](T0339-rebuild-the-food-editor-to-save-on-change/after-390-light.png).
+  - [Before 390 dark](T0339-rebuild-the-food-editor-to-save-on-change/before-390-dark.png) · [After 390 dark](T0339-rebuild-the-food-editor-to-save-on-change/after-390-dark.png).
+  - [Before 1280 light](T0339-rebuild-the-food-editor-to-save-on-change/before-1280-light.png) · [After 1280 light](T0339-rebuild-the-food-editor-to-save-on-change/after-1280-light.png).
+  - [Before 1280 dark](T0339-rebuild-the-food-editor-to-save-on-change/before-1280-dark.png) · [After 1280 dark](T0339-rebuild-the-food-editor-to-save-on-change/after-1280-dark.png).
+
+- [2026-12-01] **[Verify]**
+  Recorded verification and visual evidence; the isolated browser suite passed after an artifact collision in concurrent runs.
+  - Files touched: 13.
+  - Lines touched: 448.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Doc]**
+  Updated the wireframes, design specifications, gallery, and changelog for the editor changes.
+
+- [2026-12-01] **[Verify]**
+  Updated service worker precache hashes and confirmed the version check passed.
+
+- [2026-12-01] **[Verify]**
+  Rechecked food tests and service worker hashes after reporting the unit-limit error.
+
+- [2026-12-01] **[Visual]**
+  Captured the style gallery in both themes at phone and desktop widths; browser checks found no failed requests or errors.
+  - [Gallery before](T0339-rebuild-the-food-editor-to-save-on-change/gallery-before-390-dark.png) · [Gallery after](T0339-rebuild-the-food-editor-to-save-on-change/gallery-after-390-dark.png).
 
