@@ -5,19 +5,20 @@ session: codex-20261201-2fbe1a
 needs: []
 branch: task/T0341-close-the-quick-log-with-an-x-add
 worktree: .plan/work/T0341-close-the-quick-log-with-an-x-add
-status: active
+status: completed
 started_at: "2026-12-01T09:16:43Z"
-ended_at: —
+ended_at: "2026-12-01T15:26:07Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 4, duration_s: 2495.8, input: 614513, output: 67481, cache_read: 50671232, cache_write: 0}
+  worker: {turns: 5, duration_s: 2909.5, input: 949939, output: 76109, cache_read: 68256000, cache_write: 0}
 work_duration: 2495.8
 review_status: approved
 review_round: 3
 review_requested_at: "2026-12-01T11:48:31Z"
 reviewed_by: "@giova"
+completion-commit: 004f80ba02775ce856f33f9410dbaf18e071036c
 ---
 # T0341: Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo
 
@@ -182,4 +183,7 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 
 - [2026-12-01] **[Visual]**
   Capture command: npx playwright test tests/e2e/t0341-merge-capture.spec.js; server PID 15924. The full browser suite used server PID 31692.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
