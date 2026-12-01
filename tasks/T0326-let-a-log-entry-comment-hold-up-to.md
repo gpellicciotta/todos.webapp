@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 137.3, input: 28332, output: 826, cache_read: 214656, cache_write: 0}
+  worker: {turns: 3, duration_s: 642.8, input: 140441, output: 14954, cache_read: 7799808, cache_write: 0}
 work_duration: 309.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T05:36:28Z"
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
 
@@ -66,4 +69,7 @@ This needs todos.server T0321, which raises the service limit; until then the se
 
 - [2026-12-01] **[Doc]**
   Updated requirements, UI and backup specifications, and the active changelog.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
