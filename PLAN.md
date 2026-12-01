@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0344 Show a link icon after each food name with an info link in the Food catalogue, opening that link.
+- [~] T0344 [owner: @gemini] Show a link icon after each food name with an info link in the Food catalogue, opening that link.
 - [x] T0343 Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere.
 - [x] T0342 Move the focus to the first field of whatever an Add or + button adds, across every view.
 - [x] T0341 Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo.
