@@ -5,15 +5,19 @@ session: codex-20261201-3b34a0
 needs: []
 branch: task/T0346-limit-log-comments-to-100-characters-and-hide
 worktree: .plan/work/T0346-limit-log-comments-to-100-characters-and-hide
-status: suspended
-started_at: "2026-12-01T17:15:04Z"
+status: active
+started_at: "2026-12-01T17:45:06Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 104.2, input: 97351, output: 3194, cache_read: 637824, cache_write: 0}
-work_duration: 120.4
+  worker: {turns: 2, duration_s: 1348.4, input: 191514, output: 38691, cache_read: 21989760, cache_write: 0}
+work_duration: 1387.5
+size_status: approved
+size_approved: 23 files, 380 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-01T17:38:47Z"
 ---
 # T0346: Limit log comments to 100 characters and hide pending invitations while the server's schema is older than 0.23
 
@@ -79,4 +83,7 @@ This task makes the app follow the server it talks to, so v1.0.0 works with 5.0.
 - [2026-12-01] **[Review]**
   Human size approval is needed: the measured change covers 23 counted files, above the 18-file large-task line.
   - Open question: approve the completed change at this size?.
+
+- [2026-12-01] **[Size]**
+  Size approved by @gpellicciotta for 23 files, 380 lines.
 
