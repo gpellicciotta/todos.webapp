@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 639.7, input: 77395, output: 14848, cache_read: 6884992, cache_write: 0}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T14:59:11Z"
+work_duration: 653.4
+reviewed_by: "@giova"
 ---
 # T0343: Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere
 
@@ -63,4 +70,11 @@ Units reorder in the food editor the way list rows reorder; the new order holds 
 
 - [2026-12-01] **[Review]**
   Human review remains pending; no open product decisions were identified.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: First review: the handle is hidden and too small on phones; the drag look differs from list rows.
+  - Findings: [review-findings-1.md](T0343-let-units-in-the-food-editor-be-reordered/review-findings-1.md).
 
