@@ -1,7 +1,7 @@
 ---
 id: T0343
-owner: "@codex"
-session: codex-20261201-b74287
+owner: "@gemini"
+session: antigravity-20261201-16aaac
 needs: []
 branch: task/T0343-let-units-in-the-food-editor-be-reordered
 worktree: .plan/work/T0343-let-units-in-the-food-editor-be-reordered
@@ -12,12 +12,13 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 639.7, input: 77395, output: 14848, cache_read: 6884992, cache_write: 0}
+  worker: {turns: 2, duration_s: 879.6, input: 77395, output: 14848, cache_read: 6884992, cache_write: 0}
 review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-01T14:59:11Z"
-work_duration: 653.4
+work_duration: 2533.6
 reviewed_by: "@giova"
+contributors: "@codex"
 ---
 # T0343: Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere
 
@@ -77,4 +78,18 @@ Units reorder in the food editor the way list rows reorder; the new order holds 
 - [2026-12-01] **[Review]**
   Round 1 rejected by @giova: First review: the handle is hidden and too small on phones; the drag look differs from list rows.
   - Findings: [review-findings-1.md](T0343-let-units-in-the-food-editor-be-reordered/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Addressed round 1 review: showed saved handles on touch with 44 px targets and matched lifted rows and primary drop line to list rows.
+
+- [2026-12-01] **[Visual]**
+  Recaptured 390 px touch and 1280 px resting and mid-drag screenshots in light and dark with zero console or HTTP errors.
+  - Mid-drag light 1280: [after-drag-light-1280.png](T0343-let-units-in-the-food-editor-be-reordered/after-drag-light-1280.png).
+  - Mid-drag dark 1280: [after-drag-dark-1280.png](T0343-let-units-in-the-food-editor-be-reordered/after-drag-dark-1280.png).
+
+- [2026-12-01] **[Verify]**
+  Verified round 1 rework: 2,275 unit tests, 44 browser tests, ESLint, markdown lint, and SW check 2026-12-01.27 passed.
+  - Files touched: 8.
+  - Lines touched: 211.
+  - Reopenings: 0.
 
