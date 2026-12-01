@@ -1,11 +1,11 @@
 ---
 id: T0326
-owner: ~
-needs: [T0321]
-branch: —
-worktree: —
-status: suspended
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0326-let-a-log-entry-comment-hold-up-to
+worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
+status: active
+started_at: "2026-12-01T02:27:28Z"
 ended_at: —
 review: agent
 preview: none
