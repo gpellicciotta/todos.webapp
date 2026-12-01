@@ -5,19 +5,22 @@ session: codex-20261201-e317ab
 needs: []
 branch: task/T0321-show-every-log-field-with-compact-hours-and
 worktree: .plan/work/T0321-show-every-log-field-with-compact-hours-and
-status: active
+status: completed
 started_at: "2026-12-01T01:31:25Z"
-ended_at: —
+ended_at: "2026-12-01T01:57:44Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1172.4, input: 151602, output: 26423, cache_read: 20663168, cache_write: 0}
-  review: {turns: 1, duration_s: 175.2, input: 36, output: 6520, cache_read: 1072128, cache_write: 66398}
-work_duration: 1475.5
-review_status: pending
+  review: {turns: 2, duration_s: 258.9, input: 40923, output: 8241, cache_read: 1476480, cache_write: 66398}
+work_duration: 1578.7
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T01:53:00Z"
+reviewed_by: "@codex"
+review_session: codex-20261201-2bb730
+completion-commit: 374202776d5ad7b265ce3ea10e4c30f4a93a6048
 ---
 # T0321: Show every log field with compact hours and minutes, and simplify the Notes and Configuration fields of the task editor
 
@@ -38,7 +41,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -75,4 +78,11 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-1.md](T0321-show-every-log-field-with-compact-hours-and/review-findings-1.md).
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
