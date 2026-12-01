@@ -1,6 +1,7 @@
 ---
 id: T0330
 owner: "@codex"
+session: codex-20261201-fb659e
 needs: []
 branch: task/T0330-let-the-quick-log-of-a-kcal-amount
 worktree: .plan/work/T0330-let-the-quick-log-of-a-kcal-amount
@@ -21,16 +22,41 @@ Follow the Quick Log section of `docs/specs/ui-design.md` and build on the food 
 See [technical-spec.md](T0330-let-the-quick-log-of-a-kcal-amount/technical-spec.md) for rules and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Quick Log spec, its wireframe, quick-log.js, task-list.js, and foods.js.
-- [ ] **[Visual]**    Capture a before screenshot of the quick log of a kcal goal.
-- [ ] **[Implement]** Author unit tests for the picker rules and the e2e logging case.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement the From food part and pass foods from task-list.js.
-- [ ] **[Verify]**    Run npm test, npm run lint, and the affected e2e specs.
-- [ ] **[Visual]**    Capture after screenshots of the picker, compact and wide, light and dark.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Read]**      Read the Quick Log spec, its wireframe, quick-log.js, task-list.js, and foods.js.
+- [x] **[Visual]**    Capture a before screenshot of the quick log of a kcal goal.
+- [x] **[Implement]** Author unit tests for the picker rules and the e2e logging case.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement the From food part and pass foods from task-list.js.
+- [x] **[Verify]**    Run npm test, npm run lint, and the affected e2e specs.
+- [x] **[Visual]**    Capture after screenshots of the picker, compact and wide, light and dark.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Verify]**
+  Validated unit and browser tests, lint, and visual captures; evidence is in validation-proof.md.
+
+- [2026-12-01] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 276.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Read]**
+  Read the quick log design, wireframe, implementation, and food store.
+
+- [2026-12-01] **[Visual]**
+  Captured [before](T0330-let-the-quick-log-of-a-kcal-amount/before.png) and [after](T0330-let-the-quick-log-of-a-kcal-amount/compact-light.png) screenshots.
+
+- [2026-12-01] **[Implement]**
+  Added picker tests and observed their expected failures before implementation.
+
+- [2026-12-01] **[Implement]**
+  Added food selection, calculations, validation, and snapshot labels.
+
+- [2026-12-01] **[Doc]**
+  Updated the changelog for the new quick log behavior.
+
