@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 643.1, input: 94465, output: 12272, cache_read: 7029888, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T15:10:26Z"
 ---
 # T0342: Move the focus to the first field of whatever an Add or + button adds, across every view
 
@@ -53,4 +58,7 @@ The owner set this rule on 2026-12-01 while reviewing T0339; AGENTS.md and the v
 
 - [2026-12-01] **[Doc]**
   Updated design notes, changelog, and service worker cache hashes.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
