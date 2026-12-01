@@ -9,7 +9,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0328 Add a food store over synced todos.food settings, with validation, find, and change events.
 - [x] T0329 Add the Foods screen with find, add, edit, and delete, reachable from the user menu.
 - [x] T0330 Let the quick log of a kcal amount goal compute an entry from a food, unit, and quantity.
-- [~] T0331 [owner: @codex] Export and import foods as JSON, also reading the food items of a counters data export.
+- [x] T0331 Export and import foods as JSON, also reading the food items of a counters data export.
 - [x] T0319 Keep a chosen task editor tab when the editor's first read finishes later.
 - [x] T0320 Head the task editor with a status icon, restyle its tab strip, and name days as today or with years.
 - [ ] T0321 Show every log field with compact hours and minutes, and simplify the Notes and Configuration fields of the task editor.
