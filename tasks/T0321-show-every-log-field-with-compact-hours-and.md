@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 108.1, input: 47724, output: 3016, cache_read: 911744, cache_write: 0}
+  worker: {turns: 2, duration_s: 1172.4, input: 151602, output: 26423, cache_read: 20663168, cache_write: 0}
 work_duration: 117.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T01:53:00Z"
 ---
 # T0321: Show every log field with compact hours and minutes, and simplify the Notes and Configuration fields of the task editor
 
@@ -68,4 +71,7 @@ The design is in T0320's proposal page; see technical-spec.md.
   - Files touched: 8.
   - Lines touched: 352.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
