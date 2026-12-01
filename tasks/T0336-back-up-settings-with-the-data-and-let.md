@@ -5,12 +5,15 @@ session: codex-20261201-59bd11
 needs: []
 branch: task/T0336-back-up-settings-with-the-data-and-let
 worktree: .plan/work/T0336-back-up-settings-with-the-data-and-let
-status: suspended
+status: active
 started_at: "2026-12-01T07:43:12Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 117.4, input: 56513, output: 2973, cache_read: 963200, cache_write: 0}
+work_duration: 133.4
 ---
 # T0336: Back up settings with the data, and let import choose data only, data and settings, or settings only
 
@@ -23,13 +26,13 @@ The decisions are in technical-spec.md.
 
 ## Task Execution Steps
 - [x] **[Read]**      Read technical-spec.md, backup.js, import-dialog.js, preferences.js, and backup-format.md.
-- [ ] **[Implement]** Author failing unit and browser tests for exporting settings and the three import choices.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Export the settings part, validate it, and add the import choice with its preview counts.
-- [ ] **[Verify]**    Run the affected unit tests, backup.spec.js, and settings-sync.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots of the import dialog in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update requirements.md, backup-format.md, ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
+- [x] **[Implement]** Author failing unit and browser tests for exporting settings and the three import choices.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Export the settings part, validate it, and add the import choice with its preview counts.
+- [x] **[Verify]**    Run the affected unit tests, backup.spec.js, and settings-sync.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots of the import dialog in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update requirements.md, backup-format.md, ui-design.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -41,4 +44,42 @@ The decisions are in technical-spec.md.
 
 - [2026-12-01] **[Verify]**
   The first export regression fails as expected: the current backup version is 3. Remaining implementation and verification are incomplete.
+
+- [2026-12-01] **[Blocked]**
+  Resumed: unfinished work is not a blocker. Continue from where the last turn stopped; suspend only for a real external blocker.
+
+- [2026-12-01] **[Implement]**
+  Added failing export, settings validation, import choice, and browser regression coverage.
+
+- [2026-12-01] **[Verify]**
+  Confirmed red-phase export, validation, choice, and browser failures; recorded export output in validation-proof.md.
+
+- [2026-12-01] **[Implement]**
+  Added format 4 settings export, validation, selective import, preview counts, and immediate theme updates.
+
+- [2026-12-01] **[Verify]**
+  Focused unit tests and both affected browser suites pass. The full suite retains one pre-existing CSS token failure.
+
+- [2026-12-01] **[Visual]**
+  Inspected light and dark captures at 390 and 1280 pixels; HTTP and browser error checks passed.
+  - [Before light 390](T0336-back-up-settings-with-the-data-and-let/before-light-390.png).
+  - [After light 390](T0336-back-up-settings-with-the-data-and-let/after-light-390.png).
+  - [Before dark 390](T0336-back-up-settings-with-the-data-and-let/before-dark-390.png).
+  - [After dark 390](T0336-back-up-settings-with-the-data-and-let/after-dark-390.png).
+  - [Before light 1280](T0336-back-up-settings-with-the-data-and-let/before-light-1280.png).
+  - [After light 1280](T0336-back-up-settings-with-the-data-and-let/after-light-1280.png).
+  - [Before dark 1280](T0336-back-up-settings-with-the-data-and-let/before-dark-1280.png).
+  - [After dark 1280](T0336-back-up-settings-with-the-data-and-let/after-dark-1280.png).
+
+- [2026-12-01] **[Doc]**
+  Updated backup requirements, format, interface design, wireframe, and changelog. Markdown lint reports existing link and reference issues.
+
+- [2026-12-01] **[Verify]**
+  Updated service worker precache and hashes; npm run check:sw passes.
+
+- [2026-12-01] **[Verify]**
+  Recorded task outcomes and verification evidence.
+  - Files touched: 16.
+  - Lines touched: 446.
+  - Reopenings: 0.
 
