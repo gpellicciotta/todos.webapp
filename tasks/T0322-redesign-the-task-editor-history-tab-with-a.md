@@ -1,6 +1,7 @@
 ---
 id: T0322
 owner: "@codex"
+session: codex-20261201-e880a3
 needs: []
 branch: task/T0322-redesign-the-task-editor-history-tab-with-a
 worktree: .plan/work/T0322-redesign-the-task-editor-history-tab-with-a
@@ -23,7 +24,7 @@ Show 20 matches per list, with Load more for the rest; Summary counts come from 
 The design is in T0320's proposal page; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md, the proposal page's History screen, and task-history.js.
+- [x] **[Read]**      Read technical-spec.md, the proposal page's History screen, and task-history.js.
 - [ ] **[Implement]** Author failing unit and browser tests for the summary, both filters, the item layout, and paging.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Build the Summary table, filters, two-line items, and local counts in task-history.js.
@@ -35,3 +36,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Read]**
+  Inspected the specification, proposed History screen, existing renderer, and editor integration. A summary regression test currently fails.
+
