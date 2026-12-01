@@ -54,7 +54,9 @@
 - Keep the existing `aria-describedby` for the counter and preview.
 
 ### Look and Layout
-- The list hangs directly below the input, left-aligned with it, and as wide as the input.
+- **[Decided]** The list opens directly above the input, left-aligned with it, and as wide as the input.
+  The add bar sits at the viewport bottom at 390 and 1280 px, so a list below it would be clipped.
+  Options keep their order top to bottom; ArrowDown still moves down the list.
 - It sits above the task list and the add hint (z-index), and does not move the layout.
 - Match the food picker options: surface ground, border, `--space-2` padding, sunken hover and active rows.
 - Share those rules by extending their selectors in [app-components.css](../../../src/css/app-components.css).
@@ -62,7 +64,7 @@
 - Follow the [Layout and Alignment Rules](../../../docs/specs/visual-style-guide.md#layout-and-alignment-rules).
 - Assert with [geometry.js](../../../tests/e2e/geometry.js) at 390 and 1280 px:
   - the list's left edge aligns with the input's left edge;
-  - the list's top touches the input's bottom;
+  - the list's bottom touches the input's top, and the whole list lies inside the viewport;
   - option text aligns left with the input text.
 
 ### Documentation

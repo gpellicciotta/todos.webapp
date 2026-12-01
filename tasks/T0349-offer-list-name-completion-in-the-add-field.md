@@ -5,12 +5,15 @@ session: codex-20261202-450195
 needs: []
 branch: task/T0349-offer-list-name-completion-in-the-add-field
 worktree: .plan/work/T0349-offer-list-name-completion-in-the-add-field
-status: suspended
+status: active
 started_at: "2026-12-01T23:28:16Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 313.4, input: 54693, output: 9889, cache_read: 2266368, cache_write: 0}
+work_duration: 322.3
 ---
 # T0349: Offer list name completion in the add field after an unescaped [
 
@@ -24,13 +27,13 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec, add-bar.js, the food picker combobox, and the T0348 parser.
-- [ ] **[Visual]**    Capture before screenshots of the add field at 390 and 1280 px, light and dark.
-- [ ] **[Implement]** Write unit tests for the bracket query helper and the add-bar suggestion behavior.
-- [ ] **[Implement]** Write the e2e scenario with pointer and keyboard choices and geometry checks.
-- [ ] **[Verify]**    Run the new tests and record their failure output.
-- [ ] **[Implement]** Add the query helper, the suggestion list in add-bar.js, and its styles.
-- [ ] **[Doc]**       Update ui-design.md, the wireframe, the gallery, getting-started.md, faq.md, and CHANGELOG.md.
-- [ ] **[Verify]**    Run unit, e2e, and lint suites; capture after screenshots at 390 and 1280 px.
+- [x] **[Visual]**    Capture before screenshots of the add field at 390 and 1280 px, light and dark.
+- [x] **[Implement]** Write unit tests for the bracket query helper and the add-bar suggestion behavior.
+- [x] **[Implement]** Write the e2e scenario with pointer and keyboard choices and geometry checks.
+- [x] **[Verify]**    Run the new tests and record their failure output.
+- [x] **[Implement]** Add the query helper, the suggestion list in add-bar.js, and its styles.
+- [x] **[Doc]**       Update ui-design.md, the wireframe, the gallery, getting-started.md, faq.md, and CHANGELOG.md.
+- [x] **[Verify]**    Run unit, e2e, and lint suites; capture after screenshots at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -51,4 +54,16 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 
 - [2026-12-02] **[Verify]**
   Completion validation reported eight issues because execution steps remain unfinished. The partial implementation is committed as 16e3eb0.
+
+- [2026-12-02] **[Decided]**
+  Open the suggestions above the input, since the add bar sits at the viewport bottom; the spec now says so.
+
+- [2026-12-02] **[Verify]**
+  Unit suite passed 2,316 tests; browser suite passed 39 tests; lint passed. Screenshots and focused membership checks are recorded in validation-proof.md.
+
+- [2026-12-02] **[Verify]**
+  Recorded outcomes and existing Markdown lint findings.
+  - Files touched: 13.
+  - Lines touched: 283.
+  - Reopenings: 1.
 
