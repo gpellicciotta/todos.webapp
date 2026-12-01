@@ -5,22 +5,26 @@ session: codex-20261201-e880a3
 needs: []
 branch: task/T0322-redesign-the-task-editor-history-tab-with-a
 worktree: .plan/work/T0322-redesign-the-task-editor-history-tab-with-a
-status: active
+status: completed
 started_at: "2026-12-01T02:28:26Z"
-ended_at: —
+ended_at: "2026-12-01T02:30:30Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1843.4, input: 337681, output: 46111, cache_read: 22833408, cache_write: 0}
+  review: {turns: 1, duration_s: 91.8, input: 82998, output: 2047, cache_read: 468224, cache_write: 0}
 work_duration: 3213.8
 size_status: approved
 size_approved: 9 files, 1080 lines
 size_approved_by: "@giova"
 size_approved_at: "2026-12-01T02:27:45Z"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T02:28:51Z"
+reviewed_by: "@codex"
+review_session: codex-20261201-c489e3
+completion-commit: 419ae4ac5ae3aa46923b978609a0f077c965aa1b
 ---
 # T0322: Redesign the task editor History tab with a summary table, filters, and two-line occurrences and events
 
@@ -41,7 +45,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -84,4 +88,11 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-1.md](T0322-redesign-the-task-editor-history-tab-with-a/review-findings-1.md).
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
