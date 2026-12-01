@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 299.4, input: 52740, output: 8384, cache_read: 2330752, cache_write: 0}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T22:47:55Z"
+work_duration: 311.0
+reviewed_by: "@gpellicciotta"
 ---
 # T0347: Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal
 
@@ -76,4 +83,17 @@ The full grammar, examples, and test plan are in [technical-spec.md](T0347-let-t
   - Files touched: 11.
   - Lines touched: 151.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @gpellicciotta: Fractions added to scope on 2026-12-01 are missing.
+  - Findings: [review-findings-1.md](T0347-let-the-food-picker-quantity-take-a-unit/review-findings-1.md).
+
+- [2026-12-02] **[Implement]**
+  Addressed review findings with fraction parsing, picker text, documentation, and regression coverage.
+
+- [2026-12-02] **[Verify]**
+  Fraction and browser tests passed; the full suite passed with one worker after timing failures.
 
