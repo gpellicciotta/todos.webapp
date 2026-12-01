@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v0.7.3-pre
+## v1.0.0 [released: 2026-12-01]
 - FrontEnd: Kept an expired session from reading the server status, and kept the unit remove button inside its row.
 - FrontEnd: Matched log comment limits and pending invitations to the connected server's schema.
 - FrontEnd: Added a top-right food info link icon, word-safe tooltips, and reachability feedback in the food editor.
