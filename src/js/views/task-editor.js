@@ -28,7 +28,7 @@
  * there the panel sits beside the rows, so the user keeps typing the next task (`TSK-13`).
  */
 
-import { displayTask, graceOccurrence, isRecurring, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
+import { displayTask, graceOccurrence, isRecurring, isUpcoming, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
 import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
@@ -36,6 +36,7 @@ import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow,
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
+import { editorDay, editorTime } from './editor-day.js';
 import { createTaskHistory, readServerOccurrences } from './task-history.js';
 import { createNoteThread } from './notes.js';
 import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
@@ -212,9 +213,9 @@ async function readServerEvents(api, taskId) {
 export function mountTaskEditor(panel, route, { store, toaster, locale, api = null, session = null, now = () => new Date() }) {
   const doc = panel.document;
   const taskId = route.params.taskId;
-  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const n = (instances += 1);
   let task = null;
+  const dayOptions = () => ({ locale, timeZone: task?.['lifecycle-rules']?.timezone, now: now() });
   let lists = [];
   let members = [];
   let userId = null;
@@ -404,7 +405,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   statusLine.tabIndex = -1;
   const statusIcon = spriteIcon(doc, 'status-ready');
   const statusText = el(doc, 'span', 'task-editor__status-text');
-  statusLine.append(statusIcon, statusText);
+  statusLine.append(statusIcon);
   const windowLine = part('window-line', 'p');
   windowLine.classList.add('editor-panel__details');
   const uncancelHint = part('uncancel-hint', 'p', STRINGS.uncancelHint);
@@ -539,7 +540,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   entriesBlock.append(entriesEmpty, entriesList, entriesTotal);
 
   const statusSection = section(statusFields, 'status');
-  statusSection.append(statusLine, windowLine, uncancelHint, progressBox, actions);
+  statusSection.append(windowLine, uncancelHint, progressBox, actions);
   rule(statusSection);
   statusSection.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.log), logForm);
   rule(statusSection);
@@ -1071,12 +1072,12 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
 
   // While connected the store holds only the current occurrence, so the note link choice labels the others from the server.
   const loadOccurrences = () => (api && session?.state?.() === 'connected' ? readServerOccurrences(api, taskId) : Promise.resolve(null));
-  const thread = createNoteThread({ document: doc, store, taskId, onError: fail, locale, loadOccurrences });
+  const thread = createNoteThread({ document: doc, store, taskId, onError: fail, locale, loadOccurrences, dayOptions });
   section(noteFields, 'notes').append(thread.element);
   // Details and History edit nothing, so they sit in no fieldset.
   const details = el(doc, 'p', 'editor-panel__details');
   section(panels.history, 'details', STRINGS.details).append(details);
-  const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId });
+  const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId, dayOptions });
   section(panels.history, 'history', STRINGS.history).append(history.element);
 
   // The Danger zone sits outside the fieldset, last on Configuration; only an owner sees it.
@@ -1101,9 +1102,12 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   danger.append(cancelTask, remove);
   dangerSection.append(danger);
   // The description heads every tab, so the panel always says which task it edits (`TSK-23`).
-  const heading = el(doc, 'p', 'task-editor__heading');
+  const heading = el(doc, 'div', 'task-editor__heading');
   heading.dataset.part = 'heading';
-  const headingText = heading.appendChild(el(doc, 'span', 'task-editor__heading-text'));
+  statusLine.classList.add('task-editor__heading-line');
+  const headingText = statusLine.appendChild(el(doc, 'span', 'task-editor__heading-text'));
+  statusText.className = 'task-editor__heading-status';
+  heading.append(statusLine, statusText);
   panel.setHeading(heading);
   panel.body.append(banner, lock, tabsRoot);
   const tabControl = attachTabs(tabsRoot);
@@ -1159,20 +1163,16 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!occurrence['due-time']) {
       return '';
     }
-    const zone = isValidTimezone(rules.timezone ?? '') ? rules.timezone : undefined;
-    const dayFormat = (options) => new Intl.DateTimeFormat(locale, { ...options, timeZone: zone });
     const start = Date.parse(occurrence['start-time']);
     const end = Date.parse(occurrence['due-time']);
     if (!isRecurring(rules)) {
-      return STRINGS.dueOn(new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(end)));
+      return STRINGS.dueOn(editorDay(end, { ...dayOptions(), lower: true }).text);
     }
-    const long = dayFormat({ weekday: 'short', day: 'numeric', month: 'short' });
-    if (end - start <= 24 * 3_600_000 + 1) {
-      const current = now().getTime();
-      return current >= start && current < end ? STRINGS.today(long.format(new Date(start))) : long.format(new Date(start));
+    const day = editorDay(start, dayOptions());
+    if (day.text === editorDay(end - 1, dayOptions()).text) {
+      return day.text === 'Today' ? STRINGS.today(day.title.split(',')[0]) : day.text;
     }
-    const short = dayFormat({ day: 'numeric', month: 'short' });
-    return `${short.format(new Date(start))} – ${short.format(new Date(end - 1))}`;
+    return `${day.text} – ${editorDay(end - 1, dayOptions()).text}`;
   }
 
   /**
@@ -1235,8 +1235,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     entriesList.replaceChildren(...liveEntries.map((entry) => {
       const item = doc.createElement('li');
       item.dataset.entry = entry.id;
-      const time = el(doc, 'time', 'task-editor__entry-time', format.format(new Date(entry['creation-time'])));
-      time.dateTime = entry['creation-time'];
+      const time = editorTime(doc, entry['creation-time'], dayOptions());
+      time.className = 'task-editor__entry-time';
       const text = el(doc, 'span', 'task-editor__entry-text');
       text.append(...[entry.label ? el(doc, 'span', 'task-editor__entry-label', entry.label) : null,
         el(doc, 'span', 'task-editor__entry-value', entryWords(entry, p, locale))].filter(Boolean));
@@ -1303,11 +1303,15 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     shownOccurrence = occurrence;
     closedSeries = isRecurring(rules) && closed;
     liveEntries = stale ? [] : entriesOf(occurrence.occurrence);
-    statusLine.dataset.status = status;
+    const upcoming = isUpcoming(shownTask, now());
+    statusLine.dataset.status = upcoming ? 'ready' : status;
     statusLine.dataset.track = track;
-    statusIcon.firstElementChild.setAttribute('href', `img/icons.svg#status-${status}`);
-    statusText.textContent = `${STATUS_LABELS[status]}${status === 'in-progress' && track !== 'on-track' ? STRINGS.notOnTrack : ''}`;
-    windowLine.textContent = windowWords(occurrence, rules);
+    statusIcon.firstElementChild.setAttribute('href', `img/icons.svg#status-${upcoming ? 'upcoming' : status}`);
+    statusText.textContent = upcoming ? 'Upcoming' : `${STATUS_LABELS[status]}${status === 'in-progress' && track !== 'on-track' ? STRINGS.notOnTrack : ''}`;
+    windowLine.textContent = upcoming ? STRINGS.startsText(editorDay(occurrence['start-time'], { ...dayOptions(), lower: true }).text) : windowWords(occurrence, rules);
+    windowLine.title = upcoming ? editorDay(occurrence['start-time'], dayOptions()).title : occurrence['due-time']
+      ? (isRecurring(rules) ? [occurrence['start-time'], occurrence['due-time']] : [occurrence['due-time']])
+        .map((value) => editorDay(value, dayOptions()).title).join(' – ') : '';
     windowLine.hidden = windowLine.textContent === '';
     uncancelHint.hidden = status !== 'cancelled';
 
@@ -1356,10 +1360,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       // The previous period ends where the current one starts; a cached one past its end ends at its due time.
       const current = task['current-occurrence'];
       const end = Date.parse(graceNumber === current.occurrence ? current['due-time'] : current['start-time']);
-      const zoneName = isValidTimezone(rules.timezone ?? '') ? rules.timezone : undefined;
-      const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: zoneName }).format(new Date(end - 1));
-      graceDay = day;
+      const day = editorDay(end - 1, dayOptions()).text;
+      graceDay = editorDay(end - 1, { ...dayOptions(), lower: true }).text;
       previousPeriod.textContent = STRINGS.previousPeriod(day);
+      previousPeriod.title = editorDay(end - 1, dayOptions()).title;
     }
     cancelTask.textContent = cancelled ? STRINGS.uncancelTask : STRINGS.cancelTask;
     // Cancel task needs an open occurrence; a cancelled one offers Uncancel, and a finished one neither.
@@ -1558,7 +1562,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!busy(start.control)) {
       put(start.control, startValue(rules['start-time']));
     }
-    startText.textContent = STRINGS.startsText(format.format(new Date(rules['start-time'] ?? task['current-occurrence']['start-time'])));
+    startText.replaceChildren('Starts ', editorTime(doc, rules['start-time'] ?? task['current-occurrence']['start-time'], { ...dayOptions(), lower: true }));
     const due = dueParts(rules['due-time']);
     if (!busy(date.control) && !busy(time.control)) {
       put(date.control, due.date);
@@ -1620,8 +1624,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     thread.render(notes, deleted || !can(role, 'add-note'), userId, { occurrences: known, current: current.occurrence });
     headingText.textContent = task.description;
     heading.title = task.description;
-    details.textContent = [[STRINGS.created, 'creation-time'], [STRINGS.updated, 'last-update-time']]
-      .map(([label, key]) => `${label}${format.format(new Date(task[key]))}`).join(' · ');
+    details.replaceChildren(STRINGS.created, editorTime(doc, task['creation-time'], { ...dayOptions(), lower: true }),
+      ' · ', STRINGS.updated, editorTime(doc, task['last-update-time'], { ...dayOptions(), lower: true }));
     if (wasDeleted && !deleted) {
       showTab('status');
       tabs.status.focus();

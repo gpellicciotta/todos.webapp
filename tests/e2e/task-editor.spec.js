@@ -60,6 +60,19 @@ async function openEditor(page) {
   return panel;
 }
 
+test('shows status in the heading and pins the tab band', async ({ page }) => {
+  await seed(page);
+  const panel = await openEditor(page);
+  await expect(panel.locator('[data-part="heading"] use')).toHaveAttribute('href', /status-/);
+  await expect(panel.locator('[data-tab="status"] .task-editor__status')).toHaveCount(0);
+  await expect(panel.getByRole('tablist', { name: 'Task sections' })).toHaveCSS('position', 'sticky');
+  await showTab(panel, 'Notes');
+  await panel.getByRole('textbox', { name: 'Add note' }).fill('A note');
+  await panel.getByRole('button', { name: 'Add note' }).click();
+  await expect(panel.locator('.note time')).toHaveText('Today');
+  await expect(panel.locator('.note time')).toHaveAttribute('title', /\d{4}.*\d{2}:\d{2}/);
+});
+
 /**
  * Select a tab of the open editor by a click.
  * @param {import('@playwright/test').Locator} panel the editor panel
@@ -134,13 +147,13 @@ for (const viewport of [COMPACT, WIDE]) {
     expect(await tabs.evaluate((list) => list.scrollWidth <= list.clientWidth)).toBe(true);
 
     // Status: the status, progress, and the actions that no log derives, with no status buttons and no Cancel.
-    await expect(panel.locator('.task-editor__status')).toHaveText('To do');
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('To do');
     await expect(panel.locator('[data-part="progress-box"]')).toBeVisible();
     await expect(panel.getByLabel('Description')).toBeHidden();
     await expect(panel.getByRole('button', { name: 'Cancelled', exact: true })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Check off', exact: true })).toBeVisible();
     await panel.getByRole('button', { name: 'Mark started', exact: true }).click();
-    await expect(panel.locator('.task-editor__status')).toHaveText('In progress');
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');
 
     // Notes by keyboard: the arrow keys move between the tabs; the add field also searches the notes.
     await tab('Status').focus();
@@ -163,7 +176,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await tab('Notes').focus();
     await page.keyboard.press('ArrowRight');
     await expect(tab('Configuration')).toBeFocused();
-    await expect(panel.locator('.task-editor__status')).toBeHidden();
+    await expect(panel.locator('.task-editor__heading-status')).toBeVisible();
     const tops = await Promise.all([
       panel.getByLabel('Description'), panel.getByRole('combobox', { name: 'Add to list' }), panel.getByRole('group', { name: 'Goal', exact: true }),
       panel.getByRole('group', { name: 'Recurrence', exact: true }), panel.getByLabel('Due date', { exact: true }), panel.getByRole('button', { name: 'Cancel task' }),
@@ -363,7 +376,7 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     await page.goto(`/#/tasks/${id}`);
     const panel = page.locator('[data-editor-slot] .editor-panel');
     const heading = panel.locator('[data-part="heading"]');
-    await expect(heading).toHaveText(description);
+    await expect(heading.locator('.task-editor__heading-text')).toHaveText(description);
     await showTab(panel, 'History');
     const events = panel.locator('table[data-history="events"] tbody tr');
     await expect(events).toHaveCount(20);
@@ -377,9 +390,14 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     await events.last().scrollIntoViewIfNeeded();
     await expect(events.last()).toBeInViewport();
     await expect(heading).toBeInViewport({ ratio: 1 });
+    const band = panel.getByRole('tablist', { name: 'Task sections' });
+    await expect(band).toBeInViewport({ ratio: 1 });
+    const [bandTop, bodyTop] = await Promise.all([band.evaluate((element) => element.getBoundingClientRect().top),
+      panel.locator('.editor-panel__body').evaluate((element) => element.getBoundingClientRect().top)]);
+    expect(Math.abs(bandTop - bodyTop)).toBeLessThan(2);
     // The heading keeps at most three lines.
-    const box = await heading.evaluate((element) => ({ height: element.clientHeight, line: parseFloat(getComputedStyle(element.firstElementChild ?? element).lineHeight) }));
-    expect(box.height).toBeLessThan(box.line * 4.5);
+    const box = await heading.locator('.task-editor__heading-text').evaluate((element) => ({ height: element.clientHeight, line: parseFloat(getComputedStyle(element).lineHeight) }));
+    expect(box.height).toBeLessThanOrEqual(box.line * 3 + 1);
     expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
     for (const table of ['occurrences', 'events']) {
       const [right, room] = await panel.locator(`table[data-history="${table}"]`)
@@ -440,7 +458,7 @@ test('every field saves on change without a Save button, and the changes survive
   await page.reload();
   await expect(panel.getByLabel('Description')).toHaveValue('Buy blue paint');
   await showTab(panel, 'Status');
-  await expect(panel.locator('.task-editor__status')).toHaveText('In progress');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');
   await expect(panel.getByRole('button', { name: 'Unmark started', exact: true })).toBeVisible();
   await showTab(panel, 'Configuration');
   await expect(panel.getByLabel('Due date', { exact: true })).toHaveValue('2030-05-06');
@@ -466,12 +484,12 @@ test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle 
     await expect(row.locator('.task-row__count')).toHaveText(`${done}/3`);
   }
   await expect(row).toHaveAttribute('data-status', 'in-progress');
-  await expect(panel.locator('.task-editor__status')).toHaveText('In progress');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');
   await expect(panel.locator('[data-part="progress"]')).toContainText('2 / 3');
   // The third tick reaches the target; the default filter of every status keeps the row, now completed.
   await row.getByRole('button', { name: 'Tick Buy paint, 2 of 3 done' }).click();
   await expect(row).toHaveAttribute('data-status', 'completed');
-  await expect(panel.locator('.task-editor__status')).toHaveText('Completed');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
   await expect(panel.locator('[data-part="progress"]')).toContainText('3 / 3');
   await expect(panel.locator('[data-part="meter"]')).toHaveAttribute('data-color', 'green');
 
@@ -498,7 +516,7 @@ test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle 
   expect(stored.events).toEqual(['create', 'edit-lifecycle-rules', 'log', 'log', 'log', 'edit-lifecycle-rules']);
   await page.reload();
   await showTab(panel, 'Status');
-  await expect(panel.locator('.task-editor__status')).toHaveText('Completed');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
   await showTab(panel, 'Configuration');
   await expect(panel.getByLabel('Target')).toHaveValue('3');
   await expect(panel.getByLabel('Due date', { exact: true })).toHaveValue('2030-05-06');
@@ -513,7 +531,7 @@ test('the stepper steps a target-3 task up to 2 and back to 0 with undos, and Ma
   await setTarget(panel, '3');
   await showTab(panel, 'Status');
   const stepper = panel.getByRole('group', { name: 'Completions' });
-  const line = panel.locator('.task-editor__status');
+  const line = panel.locator('.task-editor__heading-status');
   await expect(panel.getByRole('button', { name: 'Check off', exact: true })).toBeHidden();
   await expect(line).toHaveText('To do');
   await expect(stepper.getByRole('button', { name: 'Undo a completion' })).toBeDisabled();
@@ -579,14 +597,14 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await log('220', 'Pizza');
   await expect(box).toHaveAttribute('data-state', 'over');
   await expect(box).toContainText('120 kcal over the limit');
-  await expect(panel.locator('.task-editor__status')).toHaveText('In progress, not on track');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress, not on track');
   await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/Pizza.*220 kcal/, /Lunch.*1,500 kcal/]);
   await expect(panel.locator('[data-part="entries-total"]')).toContainText('1,720 kcal');
 
   await panel.locator('[data-part="entries"] > li', { hasText: 'Pizza' }).getByRole('button', { name: /^Undo/ }).click();
   await expect(box).toHaveAttribute('data-state', 'normal');
   await expect(panel.locator('[data-part="progress"]')).toContainText('1,500 / max 1,600 kcal');
-  await expect(panel.locator('.task-editor__status')).toHaveText('In progress');
+  await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');
   await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(1);
 
   await showTab(panel, 'History');
@@ -797,7 +815,7 @@ test.describe('recurring tasks in local mode', () => {
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Weekly');
     await showTab(panel, 'Status');
     await panel.getByRole('button', { name: 'Check off', exact: true }).click();
-    await expect(panel.locator('.task-editor__status')).toHaveText('Completed');
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
     // Completed this week, the task stays completed until its next period.
     const row = page.locator('.task-row', { hasText: 'Buy paint' });
     await expect(row).toHaveAttribute('data-status', 'completed');

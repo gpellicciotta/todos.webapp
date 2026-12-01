@@ -653,8 +653,29 @@ function editorPanel(title, body, { heading = '', close = 'all-tasks' } = {}) {
   const id = nextId();
   return `<aside class="editor-panel" aria-labelledby="${id}"><div class="editor-panel__header"><h2 class="editor-panel__title" id="${id}">${title}</h2>`
     + `${iconButton('close', `Close the ${title.toLowerCase() === 'task' ? 'task editor' : title.toLowerCase()}`, `data-wf-go="${close}"`)}</div>`
-    + `${heading ? `<p class="task-editor__heading" title="${esc(heading)}"><span class="task-editor__heading-text">${esc(heading)}</span></p>` : ''}`
+    + `${heading ? taskHeading(heading) : ''}`
     + `<div class="editor-panel__body">${body}</div></aside>`;
+}
+
+/** The task row's icon and status head every tab. */
+function taskHeading(text) {
+  const task = TASKS.find((entry) => entry.text === text) ?? {};
+  const status = task.status ?? 'ready';
+  const track = task.track ?? 'on-track';
+  const words = `${STATUS_NAMES[status]}${status === 'in-progress' && track !== 'on-track' ? ', not on track' : ''}`;
+  return `<div class="task-editor__heading" title="${esc(text)}"><p class="task-editor__status task-editor__heading-line" data-status="${status === 'upcoming' ? 'ready' : status}" data-track="${track}">${icon(`status-${status}`)}`
+    + `<span class="task-editor__heading-text">${esc(text)}</span></p><span class="task-editor__heading-status">${words}</span></div>`;
+}
+
+/** Example dates use 17 November 2026 as today. */
+function when(back, clock, lower = false) {
+  const date = new Date(Date.UTC(2026, 10, 17 - back));
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const full = `${weekdays[date.getUTCDay()]} ${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  const near = { '-1': 'Tomorrow', 0: 'Today', 1: 'Yesterday' }[back];
+  const text = near ? (lower ? near.toLowerCase() : near) : `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `<time title="${full}, ${clock}">${text}</time>`;
 }
 
 const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
@@ -675,10 +696,8 @@ const RULE = '<hr class="task-editor__rule">';
 
 function statusTab(o) {
   const upcoming = o.state === 'upcoming';
-  const status = upcoming ? 'upcoming' : 'in-progress';
-  const top = `<p class="task-editor__status" data-status="${upcoming ? 'ready' : status}" data-track="${upcoming ? 'on-track' : 'over-limit'}">${icon(`status-${status}`)}<span class="task-editor__status-text">${upcoming ? 'Upcoming' : 'In progress, not on track'}</span></p>`;
   if (upcoming) {
-    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(top + details('Starts tomorrow 06:00. It takes no logs yet.')) + '</fieldset>');
+    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(details(`Starts ${when(-1, '06:00', true)}. It takes no logs yet.`)) + '</fieldset>');
   }
   const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
     + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="1720" data-color="orange" style="--meter-share: 100%;"><div class="progress-meter__fill"></div></div></div>'
@@ -686,16 +705,16 @@ function statusTab(o) {
   const log = `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry"><div class="task-editor__log-fields"><div class="task-editor__part">${field('Amount (kcal)')}</div>${field('Label (optional)')}`
     + `<div class="task-editor__log-add">${button('+ Time spent', 'button--secondary')}${button('+ Check', 'button--secondary')}</div>${button('Log', 'button--primary')}</div></form>`;
   const entries = '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="task-editor__entries">'
-    + [['17 Nov, 12:30', '640 kcal'], ['17 Nov, 08:00', '1,080 kcal']].map(([time, value]) => `<li><time class="task-editor__entry-time">${time}</time><span class="task-editor__entry-text"><span class="task-editor__entry-value">${value}</span></span>${button('Undo', 'button--secondary', `aria-label="Undo ${value}"`)}</li>`).join('')
+    + [['12:30', '640 kcal'], ['08:00', '1,080 kcal']].map(([time, value]) => `<li><span class="task-editor__entry-time">${when(0, time)}</span><span class="task-editor__entry-text"><span class="task-editor__entry-value">${value}</span></span>${button('Undo', 'button--secondary', `aria-label="Undo ${value}"`)}</li>`).join('')
     + '</ul><p class="task-editor__part editor-panel__details">Total: 1,720 kcal</p></div>';
-  return taskEditor(o, 'Status', 'Calories', `<fieldset class="task-editor__fields">${section(top + `<p class="task-editor__part editor-panel__details">Today, Tue 17 Nov</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+  return taskEditor(o, 'Status', 'Calories', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">${when(0, '00:00')}</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
 }
 
 function notesTab(o) {
-  const notes = o.state === 'empty' ? [] : [['You', '17 Nov, 09:40', 'Ann prefers the warm white from the sample card.'], ['Sam Roe', '15 Nov, 18:05', 'Two tins are enough for both coats.']];
+  const notes = o.state === 'empty' ? [] : [['You', when(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', when(2, '18:05'), 'Two tins are enough for both coats.']];
   const thread = `<div class="note-thread"><div class="note-thread__add">${field('Add note', '', { control: 'textarea', placeholder: 'Add or search notes' })}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
     + (notes.length
-      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta"><span class="note__author">${author}</span> · <time>${time}</time></p>${iconButton('more', `More actions for the note of ${time}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
+      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta"><span class="note__author">${author}</span> · ${time}</p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
       : '<p class="note-thread__empty">No notes yet.</p>')
     + '</div>';
   return taskEditor(o, 'Notes', 'Buy paint for the hallway', `<fieldset class="task-editor__fields">${section(thread, 'notes')}</fieldset>`);
@@ -710,7 +729,7 @@ function configurationTab(o) {
     + field('Ends on', '', { type: 'date', hint: 'No period starts after this date.' })
     + field('Ends after', '', { type: 'number', hint: 'The number of periods, whatever their outcome.' })
     + field('Timezone', 'Europe/Brussels', { hint: 'Periods start at midnight in this timezone.' }) + '</div>';
-  const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts 16 Nov, 00:00</p>${details('Each week ends the window, so Due hides.')}`;
+  const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts ${when(1, '00:00', true)}</p>${details('Each week ends the window, so Due hides.')}`;
   const danger = `${sectionTitle('Danger zone')}<div class="editor-panel__danger">${button('Cancel task', 'button--secondary')}${button(`${icon('bin')}Delete task`, 'button--danger')}</div>`;
   return taskEditor(o, 'Configuration', 'Sport', '<fieldset class="task-editor__fields">'
     + [section(field('Description', 'Sport', { control: 'textarea' }), 'description'), section(lists), section(goal), section(recurrence), section(time)].join(RULE)
@@ -723,21 +742,20 @@ function historyTab(o) {
   const long = o.state === 'long';
   const days = long ? 20 : 3;
   const occurrences = Array.from({ length: days }, (_, i) => {
-    const day = 17 - i;
-    const date = day > 0 ? `${day} Nov` : `${31 + day} Oct`;
+    const date = when(i, '00:00');
     const kcal = ['1,720', '1,480', '1,555', '1,610'][i % 4];
     const verdict = i === 0 ? 'In progress' : kcal > '1,600' ? 'Failed' : 'Completed';
     return `<tbody><tr><th class="task-history__number" scope="row">${(long ? 124 : 3) - i}</th><td>${date}</td><td>${verdict}</td><td>${kcal} / max 1,600 kcal</td></tr></tbody>`;
   }).join('');
-  const events = [['17 Nov, 12:30', 'You logged 640 kcal', 3], ['17 Nov, 08:00', 'You logged 1,080 kcal', 3], ['16 Nov, 20:10', 'You logged 530 kcal', 2], ['16 Nov, 20:09', 'You undid 5,300 kcal', 2], ['15 Nov, 09:00', 'Created', 1]];
+  const events = [[when(0, '12:30'), 'You logged 640 kcal', 3], [when(0, '08:00'), 'You logged 1,080 kcal', 3], [when(1, '20:10'), 'You logged 530 kcal', 2], [when(1, '20:09'), 'You undid 5,300 kcal', 2], [when(2, '09:00'), 'Created', 1]];
   const more = (kind) => (long ? button(`Load more ${kind}`, 'button--secondary task-history__more') : '');
-  const body = section(`${sectionTitle('Details')}${details('Created 15 Nov, 09:00 · Last updated 17 Nov, 12:30')}`, 'details')
+  const body = section(`${sectionTitle('Details')}${details(`Created ${when(2, '09:00', true)} · Last updated ${when(0, '12:30', true)}`)}`, 'details')
     + section(`${sectionTitle('History')}<div class="task-history">${button('Refresh history', 'button--secondary')}<div class="task-history__body">`
       + '<table class="task-history__table task-history__table--occurrences"><caption class="task-history__title">Occurrences</caption>'
       + `<thead><tr>${number('#')}<th scope="col">Period</th><th scope="col">Status</th><th scope="col">Progress</th></tr></thead>${occurrences}</table>${more('occurrences')}`
       + '<table class="task-history__table task-history__table--events"><caption class="task-history__title">Events</caption>'
       + `<thead><tr>${number('When')}<th scope="col">Event</th>${number('#')}</tr></thead><tbody>`
-      + events.map(([time, text, n]) => `<tr class="task-history__event"><td class="task-history__when"><time>${time}</time></td><td>${text}</td><td class="task-history__number">${n}</td></tr>`).join('')
+      + events.map(([time, text, n]) => `<tr class="task-history__event"><td class="task-history__when">${time}</td><td>${text}</td><td class="task-history__number">${n}</td></tr>`).join('')
       + `</tbody></table>${more('events')}</div></div>`, 'history');
   return taskEditor(o, 'History', 'Calories', body);
 }

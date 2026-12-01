@@ -843,13 +843,16 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - Fields save on change, with no Save button; invalid values show a field error and are not saved.
 - **[Decided]** Four tabs with underline styling follow the WAI-ARIA tabs pattern, using the vendored tabs.js.
   The tabs are Status, Notes, Configuration, and History, each as wide as its name (`TSK-18`).
-  The tab strip has no More button.
+  The sunken tab band stays pinned while the tab scrolls; the selected tab uses the panel surface.
 - **[Decided]** The editor always opens on Status, the most used tab.
   Arrow keys move between the tabs, and Home and End jump to the first and last.
 - A field error on a hidden tab, such as a late validation failure, selects that tab and focuses the field.
 - **[Decided]** The description heads the panel above the tabs, on every tab (`TSK-23`).
+  - The row's status icon precedes the medium-weight description, with muted status words underneath.
   - It shows at most three lines, and its tooltip holds the whole text.
   - It stays in place while a tab scrolls; Configuration edits it.
+- Editor dates use the task timezone and name Today, Yesterday, or Tomorrow, otherwise a date with its year.
+  A tooltip gives the full date and time; mid-sentence day names use lowercase.
 - **[Decided]** Labels sit in a left column; fields, choices, and buttons sit in a right-hand column (`TSK-18`).
   - Fields fill that column, and buttons end at the panel's right edge.
   - The headings of Lists, Goal, and Recurrence label the control beside them.
@@ -857,10 +860,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Narrow panels shrink the label column from 8rem to 6rem at most; longer labels wrap between words.
 
 #### Status Tab
-- **[Decided]** Status shows the current status and only the actions that change it; it has no status buttons.
+- **[Decided]** Status shows progress and only the actions that change it; it has no status buttons.
   What is logged decides the status, as ADR-0006 defines.
-- The status line shows the status icon and its name, such as "In progress, not on track".
-  A muted line under it names the window, such as "Today, Thu 27 Nov" or "Due Fri 12 Dec".
+- A muted line starts the tab with the window, such as "Today, Tue 17 Nov 2026" or "Due tomorrow".
 - The progress box follows: the progress and target in large text, a meter, and a line on what comes next.
   - Above an "at most" limit, the box turns orange and reads "120 kcal over the limit".
     It adds that the window fails if the progress stays above the limit at its end.
@@ -900,7 +902,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   The field reads "Add or search notes"; typing also filters the thread to the notes that match.
   The match ignores case; a search without a match shows "No notes match.".
   The thread shows global notes, then those of the current occurrence, then those of earlier ones.
-  Each linked note shows its occurrence, such as "#2 · Nov 5 – Nov 5".
+  Each linked note shows its occurrence and period, such as "#2 · Yesterday – Yesterday".
 
 #### Configuration Tab
 - **[Decided]** The parts come in this order, with a horizontal rule between each:
@@ -945,7 +947,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - Details: created, last updated, and owner when connected (`TSK-12`).
 - History loads when its tab first shows; Refresh history loads it again.
 - History shows two tables, newest first (`TSK-17`).
-  - Occurrences: number, period, status, and progress, such as "26 Nov", "Failed", "1,910 / max 1,600".
+  - Occurrences: number, period, status, and progress, such as "26 Nov 2026", "Failed", "1,910 / max 1,600".
     A period of one day names one date.
   - Events: when, what happened, and the occurrence number, such as "You logged Croissant · 320 kcal" or "Period ended".
     An undo reads "Ann undid Cake · 300 kcal"; the undone entry stays listed, struck through.

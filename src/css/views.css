@@ -279,14 +279,46 @@
 /* Four tabs, each as wide as its name, fit the 390 px panel without scrolling the tab strip (`TSK-18`). */
 .task-editor__tabs .tabs__tab {
   padding-inline: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.task-editor__tabs .tabs__list {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  margin-inline: calc(0px - var(--space-4));
+  padding: var(--space-2) var(--space-4) 0;
+  background-color: var(--color-surface-sunken);
+}
+
+.task-editor__tabs .tabs__tab[aria-selected='true'] {
+  background-color: var(--color-surface);
+  color: var(--color-text);
 }
 
 /* The description heads every tab, in at most three lines, above the scrolling body of the panel. */
 .task-editor__heading {
+  display: grid;
+  gap: var(--space-1);
   flex: none;
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border-block-end: var(--border-width) solid var(--color-border);
+}
+
+.task-editor__heading-line.task-editor__status {
+  margin: 0;
+  align-items: flex-start;
+}
+
+.task-editor__heading-line > .icon {
+  margin-block-start: var(--space-1);
+}
+
+.task-editor__heading-status {
+  padding-inline-start: calc(var(--icon-md) + var(--space-2));
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
 }
 
 .task-editor__heading-text {
@@ -296,7 +328,7 @@
   -webkit-line-clamp: 3;
   line-clamp: 3;
   font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-medium);
   overflow-wrap: anywhere;
 }
 
@@ -306,7 +338,7 @@
  * A narrow panel shrinks the label column to its minimum, so the right-hand column keeps the minimum text width.
  */
 .task-editor__panel {
-  padding: 0;
+  padding: var(--space-3) 0 0;
 }
 
 /* Every row shares one template, so the right-hand column starts at the same place in each of them. */

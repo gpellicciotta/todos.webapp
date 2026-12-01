@@ -1414,7 +1414,10 @@
               <h3 class="editor-panel__title" id="pattern-editor-title">Task</h3>
               <button class="icon-button" type="button" aria-label="Close the task editor"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#close"/></svg></button>
             </div>
-            <p class="task-editor__heading" title="Call the plumber about the leak"><span class="task-editor__heading-text">Call the plumber about the leak</span></p>
+            <div class="task-editor__heading" title="Call the plumber about the leak">
+              <p class="task-editor__status task-editor__heading-line" data-status="in-progress" data-track="on-track"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg><span class="task-editor__heading-text">Call the plumber about the leak</span></p>
+              <span class="task-editor__heading-status">In progress</span>
+            </div>
             <div class="editor-panel__body">
               <div class="tabs task-editor__tabs" id="pattern-editor-tabs" data-tabs-root>
                 <div class="tabs__list" role="tablist" aria-label="Task sections" data-tabs-list>
@@ -1442,15 +1445,15 @@
                       <ol class="note-thread__list" aria-label="Notes, newest first">
                         <li class="note">
                           <div class="note__header">
-                            <p class="note__meta"><span class="note__author">You</span> · <time datetime="2026-11-03T09:12">3 Nov 09:12</time> · edited</p>
-                            <button class="icon-button" type="button" aria-haspopup="menu" aria-label="More actions for your note of 3 Nov 09:12"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#more"/></svg></button>
+                            <p class="note__meta"><span class="note__author">You</span> · <time datetime="2026-11-03T09:12" title="Tue 3 Nov 2026, 09:12">Today</time> · edited</p>
+                            <button class="icon-button" type="button" aria-haspopup="menu" aria-label="More actions for your note of Today"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#more"/></svg></button>
                           </div>
                           <p class="note__text">Hardware store closes at 18:00.
                 Take the old can to match the color.</p>
                         </li>
                         <li class="note">
                           <div class="note__header">
-                            <p class="note__meta"><span class="note__author">Ann Example</span> · <time datetime="2026-11-02T14:05">2 Nov 14:05</time></p>
+                            <p class="note__meta"><span class="note__author">Ann Example</span> · <time datetime="2026-11-02T14:05" title="Mon 2 Nov 2026, 14:05">Yesterday</time></p>
                           </div>
                           <p class="note__text">Get the matte white, not the gloss.</p>
                         </li>
@@ -1462,14 +1465,8 @@
                 <div class="tabs__panel task-editor__panel" id="pattern-panel-status" role="tabpanel" aria-labelledby="pattern-tab-status" data-tab="status" data-tabs-panel hidden>
                   <div class="editor-panel__section" data-section="status">
                     <h4 class="editor-panel__section-title">Status</h4>
-                    <p class="task-editor__status" data-status="in-progress"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg><span class="task-editor__status-text">In progress, 1 of 3 done</span></p>
+                    <p class="editor-panel__details" title="Tue 3 Nov 2026, 00:00">Today, Tue 3 Nov 2026</p>
                     <div class="task-editor__status-controls">
-                      <div class="segmented__options task-editor__states" role="group" aria-label="Status">
-                        <button class="icon-button task-editor__state" type="button" data-status="ready" aria-pressed="false" aria-label="To do" title="To do"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-ready"/></svg></button>
-                        <button class="icon-button task-editor__state" type="button" data-status="in-progress" aria-pressed="true" aria-label="In progress" title="In progress"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg></button>
-                        <button class="icon-button task-editor__state" type="button" data-status="completed" aria-pressed="false" aria-label="Completed" title="Reach 3 of 3 to complete" disabled><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg></button>
-                        <button class="icon-button task-editor__state" type="button" data-status="cancelled" aria-pressed="false" aria-label="Cancelled" title="Cancelled"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-cancelled"/></svg></button>
-                      </div>
                       <div class="task-editor__stepper" role="group" aria-label="Completions">
                         <button class="icon-button" type="button" data-step="down" aria-label="Undo a completion"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#minus"/></svg></button>
                         <span class="task-editor__count" aria-live="polite">1 of 3</span>
@@ -1531,7 +1528,7 @@
                 <div class="tabs__panel task-editor__panel" id="pattern-panel-history" role="tabpanel" aria-labelledby="pattern-tab-history" data-tab="history" data-tabs-panel hidden>
                   <div class="editor-panel__section">
                     <h4 class="editor-panel__section-title">Details</h4>
-                    <p class="editor-panel__details">Created 1 Nov · Last updated 3 Nov 09:12</p>
+                    <p class="editor-panel__details">Created <time title="Sun 1 Nov 2026, 09:00">1 Nov 2026</time> · Last updated <time title="Tue 3 Nov 2026, 09:12">today</time></p>
                   </div>
                   <div class="editor-panel__section">
                     <h4 class="editor-panel__section-title">History</h4>
@@ -1541,14 +1538,14 @@
                         <table class="task-history__table">
                           <caption class="task-history__title">Occurrences</caption>
                           <thead><tr><th class="task-history__number" scope="col">#</th><th scope="col">Period</th><th scope="col">Status</th><th scope="col">Progress</th></tr></thead>
-                          <tbody><tr><th class="task-history__number" scope="row">1</th><td>1 Nov – 6 Nov</td><td>In progress</td><td>1 of 3 done</td></tr></tbody>
+                          <tbody><tr><th class="task-history__number" scope="row">1</th><td><time title="Sun 1 Nov 2026, 00:00">1 Nov 2026</time> – <time title="Fri 6 Nov 2026, 23:59">6 Nov 2026</time></td><td>In progress</td><td>1 of 3 done</td></tr></tbody>
                         </table>
                         <table class="task-history__table">
                           <caption class="task-history__title">Events</caption>
                           <thead><tr><th class="task-history__number" scope="col">When</th><th scope="col">Event</th><th class="task-history__number" scope="col">#</th></tr></thead>
                           <tbody>
-                            <tr class="task-history__event"><td class="task-history__when">3 Nov, 09:10</td><td>Ticked</td><td class="task-history__number">1</td></tr>
-                            <tr class="task-history__event is-undone"><td class="task-history__when">2 Nov, 17:30</td><td>You logged Check</td><td class="task-history__number">1</td></tr>
+                            <tr class="task-history__event"><td class="task-history__when"><time title="Tue 3 Nov 2026, 09:10">Today</time></td><td>Ticked</td><td class="task-history__number">1</td></tr>
+                            <tr class="task-history__event is-undone"><td class="task-history__when"><time title="Mon 2 Nov 2026, 17:30">Yesterday</time></td><td>You logged Check</td><td class="task-history__number">1</td></tr>
                           </tbody>
                         </table>
                         <button class="button button--secondary task-history__more" type="button">Load more events</button>

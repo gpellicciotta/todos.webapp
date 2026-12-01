@@ -12,6 +12,7 @@
  */
 
 import { entryWords, formatMeasure, progressOf } from '../core/progress.js';
+import { editorDay, editorTime } from './editor-day.js';
 import { countWords, make as el, STATUS_LABELS } from './task-list.js';
 
 /** History strings, for the strings module of TEC-13 to absorb. */
@@ -53,21 +54,6 @@ function progressWords(occurrence, locale = undefined) {
  * @returns {(a: object, b: object) => number} the comparator
  */
 const newestFirst = (field) => (a, b) => Date.parse(b[field]) - Date.parse(a[field]) || (a.id && b.id ? (a.id < b.id ? 1 : -1) : 0);
-
-/**
- * Name the period of an occurrence, such as `3 Nov – 9 Nov`, one date for a period of one day, or `from 3 Nov` without a due time.
- * @param {object} occurrence the occurrence
- * @param {Intl.DateTimeFormat} day the day format
- * @returns {string} the words
- */
-function periodWords(occurrence, day) {
-  const start = day.format(new Date(occurrence['start-time']));
-  if (!occurrence['due-time']) {
-    return `${STRINGS.from}${start}`;
-  }
-  const end = day.format(new Date(Date.parse(occurrence['due-time']) - 1));
-  return start === end ? start : `${start} – ${end}`;
-}
 
 /**
  * Name an occurrence by its number and period, as the note link choice shows it, such as `#12 · 3 Nov – 9 Nov`.
@@ -159,9 +145,7 @@ function storedRecords(items) {
  * @returns {{element: HTMLElement, load: () => Promise<void>, showNotes: (notes: object[]) => void}} the history;
  *   `showNotes` redraws the notes of a shown history without reading the occurrences and events again
  */
-export function createTaskHistory({ document: doc, store, taskId, api = null, session = null, locale, userId = () => null }) {
-  const day = dayFormat(locale);
-  const moment = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+export function createTaskHistory({ document: doc, store, taskId, api = null, session = null, locale, userId = () => null, dayOptions = () => ({ locale }) }) {
   const element = el(doc, 'div', 'task-history');
   const button = el(doc, 'button', 'button button--secondary', STRINGS.show);
   button.type = 'button';
@@ -187,8 +171,8 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     list.setAttribute('aria-label', `${STRINGS.notesOf}${occurrence.occurrence}`);
     list.append(...notes.map((note) => {
       const entry = el(doc, 'li', 'task-history__note');
-      const time = el(doc, 'time', 'task-history__note-time', moment.format(new Date(note['creation-time'])));
-      time.dateTime = note['creation-time'];
+      const time = editorTime(doc, note['creation-time'], dayOptions());
+      time.className = 'task-history__note-time';
       entry.append(time, ` · ${note.text}`);
       return entry;
     }));
@@ -214,7 +198,17 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const row = group.appendChild(el(doc, 'tr'));
     const number = row.appendChild(el(doc, 'th', 'task-history__number', String(occurrence.occurrence)));
     number.setAttribute('scope', 'row');
-    row.append(...[periodWords(occurrence, day), label, progressWords(occurrence, locale)].map((text) => el(doc, 'td', '', text)));
+    const period = el(doc, 'td');
+    const start = occurrence['start-time'];
+    const end = occurrence['due-time'] ? Date.parse(occurrence['due-time']) - 1 : null;
+    if (end === null) {
+      period.append(STRINGS.from);
+    }
+    period.append(editorTime(doc, start, { ...dayOptions(), lower: end === null }));
+    if (end !== null && editorDay(start, dayOptions()).text !== editorDay(end, dayOptions()).text) {
+      period.append(' – ', editorTime(doc, end, dayOptions()));
+    }
+    row.append(period, el(doc, 'td', '', label), el(doc, 'td', '', progressWords(occurrence, locale)));
     if (notes.length > 0) {
       group.append(renderNotes(occurrence, notes));
     }
@@ -252,8 +246,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const row = el(doc, 'tr', 'task-history__event');
     row.dataset.event = event.id;
     row.classList.toggle('is-undone', event.type === 'log' && undone.has(event.id));
-    const time = el(doc, 'time', '', moment.format(new Date(event['creation-time'])));
-    time.dateTime = event['creation-time'];
+    const time = editorTime(doc, event['creation-time'], dayOptions());
     const when = el(doc, 'td', 'task-history__when');
     when.append(time);
     row.append(when, el(doc, 'td', '', eventWords(event)), el(doc, 'td', 'task-history__number', event.occurrence ? String(event.occurrence) : ''));

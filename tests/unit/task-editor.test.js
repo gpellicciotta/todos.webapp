@@ -11,6 +11,19 @@ const TASK = shapeTask({
   'creation-time': '2026-11-04T09:00:00.000Z', 'last-update-time': '2026-11-04T09:00:00.000Z', 'deletion-time': null,
 });
 
+describe('editor day names', () => {
+  it('uses the task timezone across midnight and includes years and full tooltips', async () => {
+    const { editorDay } = await import('../../src/js/views/editor-day.js');
+    const options = { locale: 'en-GB', timeZone: 'Europe/Brussels', now: new Date('2026-11-17T23:30:00Z') };
+    expect(editorDay('2026-11-18T12:30:00Z', options)).toEqual({ text: 'Today', title: 'Wed 18 Nov 2026, 13:30' });
+    expect(editorDay('2026-11-17T12:30:00Z', options).text).toBe('Yesterday');
+    expect(editorDay('2026-11-19T12:30:00Z', options).text).toBe('Tomorrow');
+    expect(editorDay('2026-11-15T12:30:00Z', options).text).toBe('15 Nov 2026');
+    expect(editorDay('2026-11-19T12:30:00Z', { ...options, lower: true }).text).toBe('tomorrow');
+    expect(editorDay('2026-03-29T22:30:00Z', { ...options, now: new Date('2026-03-28T23:30:00Z') }).text).toBe('Tomorrow');
+  });
+});
+
 
 /**
  * Create a store stand-in that holds one task in no list and without notes.
@@ -148,6 +161,21 @@ describe('mountTaskEditor', () => {
 
   afterEach(() => {
     panel.destroy();
+  });
+
+  it('heads the editor with the status icon and words outside the Status tab', () => {
+    const heading = document.querySelector('[data-part="heading"]');
+    expect(heading.querySelector('use').getAttribute('href')).toBe('img/icons.svg#status-ready');
+    expect(heading.textContent).toContain('To do');
+    expect(document.querySelector('[data-tab="status"] .task-editor__status')).toBeNull();
+  });
+
+  it('updates the heading when the occurrence status changes', async () => {
+    store.getTask.mockResolvedValue(shapeTask({ ...TASK, status: 'completed', progress: 1 }));
+    store.listeners.forEach((listener) => listener({ operation: 'postEvent' }));
+    await vi.waitFor(() => expect(document.querySelector('[data-part="heading"] use')?.getAttribute('href'))
+      .toBe('img/icons.svg#status-completed'));
+    expect(document.querySelector('[data-part="heading"]').textContent).toContain('Completed');
   });
 
   it('focuses the Status tab once the task loaded, and has no Save button', () => {
@@ -921,7 +949,7 @@ describe('mountTaskEditor', () => {
 
     it('shows the description above the tabs, on every tab, and follows a change of it (TSK-23)', async () => {
       const heading = () => document.querySelector('.editor-panel > [data-part="heading"]');
-      expect(heading().textContent).toBe('Buy paint');
+      expect(heading().querySelector('.task-editor__heading-text').textContent).toBe('Buy paint');
       expect(heading().title).toBe('Buy paint');
       expect(heading().previousElementSibling.classList.contains('editor-panel__header')).toBe(true);
       expect(heading().nextElementSibling.querySelector('.task-editor__tabs')).not.toBeNull();
@@ -931,7 +959,7 @@ describe('mountTaskEditor', () => {
       }
       store.getTask.mockImplementation(async () => ({ ...TASK, description: 'Buy blue paint' }));
       store.listeners.forEach((listener) => listener({ operation: 'updateTask', remote: true }));
-      await vi.waitFor(() => expect(heading().textContent).toBe('Buy blue paint'));
+      await vi.waitFor(() => expect(heading().querySelector('.task-editor__heading-text').textContent).toBe('Buy blue paint'));
     });
 
     it('holds Description, Lists, Goal, Recurrence, Time window, and the Danger zone on Configuration, with a rule between each', () => {
@@ -1355,7 +1383,7 @@ describe('mountTaskEditor by role (SHR-4, SHR-5)', () => {
     const counted = shapeTask({ status: 'in-progress', 'goal-target': 3, progress: 1 });
     await open('viewer', { 'lifecycle-rules': counted['lifecycle-rules'], 'current-occurrence': counted['current-occurrence'] });
     const status = document.querySelector('[data-section="status"]');
-    expect(status.querySelector('.task-editor__status').textContent).toContain('In progress');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toContain('In progress');
     expect(status.querySelector('[data-part="progress"]').textContent).toContain('1');
     const hidden = (selector) => [...status.querySelectorAll(selector)].every((element) => element.closest('[hidden]') !== null);
     expect(hidden('[data-action], [data-step], form')).toBe(true);
@@ -1394,7 +1422,6 @@ describe('mountTaskEditor by role (SHR-4, SHR-5)', () => {
 
 describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   const NOW = '2026-11-26T12:00:00.000Z';
-  const day = (iso) => new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso));
   let panel;
   let store;
 
@@ -1486,20 +1513,27 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
 
   it('shows the status line, naming a task that is behind pace as not on track', async () => {
     await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 1 }));
-    expect(q('.task-editor__status').textContent).toBe('In progress, not on track');
-    expect(q('.task-editor__status').dataset.track).toBe('behind-pace');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('In progress, not on track');
+    expect(document.querySelector('.task-editor__status').dataset.track).toBe('behind-pace');
     await panel.destroy();
     await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 2 }));
-    expect(q('.task-editor__status').textContent).toBe('In progress');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('In progress');
+  });
+
+  it('heads an upcoming task with the same icon as its row and a dated start', async () => {
+    await open(goalTask({}, { 'start-time': '2026-11-27T09:00:00.000Z' }), { now: '2026-11-26T12:00:00.000Z' });
+    expect(document.querySelector('.task-editor__heading use').getAttribute('href')).toBe('img/icons.svg#status-upcoming');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('Upcoming');
+    expect(q('[data-part="window-line"]').textContent).toBe('Starts tomorrow');
+    expect(q('[data-part="window-line"]').title).toContain('2026');
   });
 
   it('names the window under the status line', async () => {
     await open(goalTask({ target: 3 }, {}, { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' }));
-    expect(q('[data-part="window-line"]').textContent).toContain(day('2026-11-23T00:00:00.000Z'));
-    expect(q('[data-part="window-line"]').textContent).toContain(day('2026-11-29T00:00:00.000Z'));
+    expect(q('[data-part="window-line"]').textContent).toBe('23 Nov 2026 – 29 Nov 2026');
     await panel.destroy();
     await open(goalTask({}, {}));
-    expect(q('[data-part="window-line"]').textContent).toBe(`Due ${new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date('2026-11-30T00:00:00.000Z'))}`);
+    expect(q('[data-part="window-line"]').textContent).toBe('Due 30 Nov 2026');
   });
 
   it('shows the progress and target in large text, with a meter colored by progress', async () => {
@@ -1516,7 +1550,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     expect(q('[data-part="progress-box"]').dataset.state).toBe('over');
     expect(q('[data-part="next"]').textContent).toContain('120 kcal over the limit');
     expect(q('[data-part="next"]').textContent).toContain('fails if the progress stays above the limit at its end');
-    expect(q('.task-editor__status').textContent).toBe('In progress, not on track');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('In progress, not on track');
     expect(q('[data-part="meter"]').dataset.color).toBe('orange');
     await panel.destroy();
     await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 1600 }));
@@ -1596,7 +1630,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   it('offers Reopen on an at-least one-off task that failed, and never on a failed at-most task', async () => {
     const failed = { status: 'failed', 'close-time': '2026-11-30T00:00:00.000Z' };
     await open(goalTask({ target: 3 }, { ...failed, progress: 1 }), { now: '2026-12-01T12:00:00.000Z' });
-    expect(q('.task-editor__status').textContent).toBe('Failed');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('Failed');
     await click(action('reopen'));
     expect(store.postEvent).toHaveBeenCalledWith('t1', 'reopen');
     await panel.destroy();
@@ -1619,7 +1653,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const daily = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
     const second = { occurrence: 2, 'start-time': '2026-11-05T00:00:00.000Z', 'due-time': '2026-11-06T00:00:00.000Z' };
     await open(goalTask({}, second, daily), { now: '2026-11-05T10:00:00.000Z' });
-    expect(action('previous-period').textContent).toBe(`Check off previous period (${day('2026-11-04T12:00:00.000Z')})`);
+    expect(action('previous-period').textContent).toBe('Check off previous period (Yesterday)');
     await click(action('previous-period'));
     expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true }, { occurrence: 1 });
     await panel.destroy();
@@ -1650,7 +1684,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       const toaster = { show: vi.fn() };
       await open(goalTask({}, today, daily), { now, occurrences: [{ ...yesterday, status: 'failed' }], toaster });
       await click(action('previous-period'));
-      expect(toaster.show).toHaveBeenCalledWith(`Checked off the period of ${day('2026-11-04T12:00:00.000Z')}.`);
+      expect(toaster.show).toHaveBeenCalledWith('Checked off the period of yesterday.');
     });
   });
 
@@ -1670,7 +1704,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
 
   it('shows the status, with Uncancel in Configuration, on a cancelled task whose time and amounts still log', async () => {
     await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
-    expect(q('.task-editor__status').textContent).toBe('Cancelled');
+    expect(document.querySelector('.task-editor__heading-status').textContent).toBe('Cancelled');
     expect(q('[data-part="uncancel-hint"]').textContent).toBe('Uncancel in Configuration.');
     expect(field('log-amount').disabled).toBe(false);
     expect(action('log').disabled).toBe(false);
@@ -1838,7 +1872,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       store.listeners.forEach((listener) => listener({ operation: 'logEntry' }));
       await vi.waitFor(() => expect(action('check-off').disabled).toBe(true));
       await tick();
-      expect(document.activeElement).toBe(q('.task-editor__status'));
+      expect(document.activeElement).toBe(document.querySelector('.task-editor__status'));
     });
   });
 });
@@ -1875,8 +1909,8 @@ describe('task history of log entries (TSK-17)', () => {
       [['#', 'col'], ['Period', 'col'], ['Status', 'col'], ['Progress', 'col']]);
     const cells = [...table.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent));
     expect(cells).toEqual([
-      ['2', 'Nov 27', 'In progress', '320 / max 1,600 kcal'],
-      ['1', 'Nov 26', 'Failed', '1,910 / max 1,600 kcal'],
+      ['2', '27 Nov 2026', 'In progress', '320 / max 1,600 kcal'],
+      ['1', '26 Nov 2026', 'Failed', '1,910 / max 1,600 kcal'],
     ]);
   });
 

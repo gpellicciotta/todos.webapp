@@ -19,7 +19,8 @@
 import { TEXT_MAX } from '../store/notes.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { createEditorField } from './editor-panel.js';
-import { dayFormat, occurrenceLabel } from './task-history.js';
+import { occurrenceLabel } from './task-history.js';
+import { editorDay } from './editor-day.js';
 import { spriteIcon } from './task-list.js';
 
 /** Thread strings, for the strings module of TEC-13 to absorb. */
@@ -94,9 +95,8 @@ function button(doc, className, text, role) {
  *   the server's while connected; the edit form calls it once per current occurrence, and null keeps the known ones
  * @returns {{element: HTMLElement, render: (notes: object[], readOnly: boolean) => void, destroy: () => void}} the thread
  */
-export function createNoteThread({ document: doc = globalThis.document, store, taskId, onError, locale, loadOccurrences = null }) {
-  const format = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const day = dayFormat(locale);
+export function createNoteThread({ document: doc = globalThis.document, store, taskId, onError, locale, loadOccurrences = null, dayOptions = () => ({ locale }) }) {
+  const day = { format: (value) => editorDay(value, dayOptions()).text };
   const element = doc.createElement('div');
   element.className = 'note-thread';
   const add = doc.createElement('div');
@@ -187,6 +187,13 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     return occurrence ? occurrenceLabel(occurrence, day) : `#${number}`;
   }
 
+  /** Give a linked occurrence's exact period for its tooltip. */
+  function titleOf(number) {
+    const occurrence = [...links.occurrences, ...loaded.occurrences].find((candidate) => candidate.occurrence === number);
+    return occurrence ? [occurrence['start-time'], occurrence['due-time']].filter(Boolean)
+      .map((value) => editorDay(value, dayOptions()).title).join(' – ') : '';
+  }
+
   /**
    * Render the choice of what a note belongs to: the whole task, or one occurrence, newest first.
    * @param {object} note the note
@@ -198,6 +205,9 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     const choices = [{ value: '', label: STRINGS.wholeTask },
       ...numbers.reverse().map((number) => ({ value: String(number), label: labelOf(number) }))];
     const link = createEditorField(doc, { label: STRINGS.link, name: 'note-link', tag: 'select', choices });
+    for (const option of link.control.options) {
+      option.title = titleOf(Number(option.value));
+    }
     link.control.value = editing.link;
     link.control.dataset.role = 'link';
     link.control.addEventListener('change', () => {
@@ -296,7 +306,8 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
    * @returns {HTMLLIElement} the note element
    */
   function renderNote(note) {
-    const when = format.format(new Date(note['creation-time']));
+    const formatted = editorDay(note['creation-time'], dayOptions());
+    const when = formatted.text;
     const item = doc.createElement('li');
     item.className = 'note';
     item.dataset.noteId = note.id;
@@ -311,12 +322,14 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     const time = doc.createElement('time');
     time.dateTime = note['creation-time'];
     time.textContent = when;
+    time.title = formatted.title;
     const edited = Boolean(note['last-update-time']) && note['last-update-time'] !== note['creation-time'];
     meta.append(author, ' · ', time, ...(edited ? [` · ${STRINGS.edited}`] : []));
     if (Number.isInteger(note.occurrence)) {
       const mark = doc.createElement('span');
       mark.className = 'note__occurrence';
       mark.textContent = labelOf(note.occurrence);
+      mark.title = titleOf(note.occurrence);
       meta.append(' · ', mark);
     }
     header.append(meta);
