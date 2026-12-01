@@ -83,6 +83,7 @@ a { color: var(--wf-accent) }
       <li id="task-editor-configuration"><a href="#task-editor-configuration">Task editor · Configuration</a></li>
       <li id="task-editor-history"><a href="#task-editor-history">Task editor · History</a></li>
       <li id="quick-log"><a href="#quick-log">Quick log</a></li>
+      <li id="foods"><a href="#foods">Foods</a></li>
       <li id="list-editor"><a href="#list-editor">List editor</a></li>
       <li id="recycle-bin"><a href="#recycle-bin">Recycle bin</a></li>
       <li id="settings"><a href="#settings">Settings</a></li>
@@ -484,7 +485,7 @@ function topBar(o) {
     : '<p class="sync-panel__state">Local only</p><p class="sync-panel__time">Your data stays on this device.</p>'
       + '<div class="sync-panel__actions"><a class="button" href="#/connect">Connect</a></div>';
   const account = [['#/connect', o.connected ? 'icon-sync-synced' : 'icon-sync-local', o.connected ? 'Connected' : 'Local only'],
-    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
+    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/foods', 'icon-lists', 'Foods'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
   const actions = o.actions
     ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
     : '';
@@ -555,7 +556,7 @@ const TASKS = [
 ];
 const HOME = TASKS.filter((task) => task.lists?.includes('Home')).map((task) => ({ ...task, lists: undefined }));
 
-function taskRow(task, { quickLog = '', selected = '' } = {}) {
+function taskRow(task, { quickLog = '', quickLogTask = 'Sport', selected = '' } = {}) {
   const status = task.status ?? 'ready';
   const upcoming = status === 'upcoming';
   const shape = upcoming ? 'ready' : status;
@@ -573,7 +574,7 @@ function taskRow(task, { quickLog = '', selected = '' } = {}) {
   return `<li class="task-row" data-status="${shape}" data-track="${track}"${upcoming ? ' data-upcoming="true"' : ''}>`
     + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}"${fixed ? ' aria-disabled="true"' : ''} data-status="${shape}" data-track="${track}"${go}>${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
     + `<a class="task-row__open" href="#/tasks/${task.text === 'Sport' ? 'sport' : 'task'}"${current(task.text === selected)}><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
-    + `${quickLog && task.text === 'Sport' ? quickLog : ''}</li>`;
+    + `${quickLog && task.text === quickLogTask ? quickLog : ''}</li>`;
 }
 
 const groupHeader = (name, size) => `<li class="group-header"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true">${icon('chevron-down', 'icon--sm group-header__icon')}<span class="group-header__name">${name}</span><span class="group-header__count">${size}</span></button></h3></li>`;
@@ -761,6 +762,16 @@ function historyTab(o) {
 }
 
 function quickLogForm(o) {
+  if (o.state === 'food') {
+    return '<form class="quick-log" role="group" aria-label="Log for Calories"><p class="quick-log__title">Log for Calories</p>'
+      + '<fieldset><legend>From food</legend><label>Food <input class="field__control" role="combobox" aria-expanded="false" value="Potatoes"></label>'
+      + '<label>Unit <select class="field__control"><option>100g boiled</option></select></label>'
+      + '<label>Quantity <input class="field__control" type="number" value="1" min="0.001" step="0.001"></label>'
+      + '<a href="#/foods">Manage foods</a></fieldset>'
+      + '<label>Amount (kcal) <input class="field__control" type="number" value="93"></label>'
+      + '<label>Label <input class="field__control" value="1 × Potatoes (100g boiled)"></label>'
+      + `<div class="quick-log__actions">${button('Cancel', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
+  }
   const confirm = o.state === 'confirm';
   const input = (label, value) => `<label class="quick-log__field"><span class="quick-log__label">${label}</span><input class="field__control" type="number" value="${value}"></label>`;
   return '<form class="quick-log" role="group" aria-label="Log for Sport"><p class="quick-log__title">Log for Sport</p>'
@@ -783,7 +794,7 @@ function listEditor(o) {
   const owner = '<li class="sharing__person"><span class="sharing__email">Jane Doe (you)</span><span class="sharing__role">Owner</span></li>';
   const invite = `<div class="sharing__part sharing__part--invite"><h4 class="sharing__part-title">Invite someone</h4><div class="sharing__invite">${field('Email address', '', { type: 'email' })}`
     + `${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: Object.entries(hints).map(([name, hint]) => `${name}: ${hint}`) })}${button('Invite')}</div>`
-    + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com. Access starts when they accept.</p>' : ''}</div>`;
+    + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com; access starts when they accept.</p>' : ''}</div>`;
   const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${shared ? person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') : ''}</ul>`
     + `${shared ? '' : '<p class="sharing__status">Not shared with anyone yet.</p>'}</div>`;
   const sharing = connected
@@ -818,6 +829,20 @@ function viewOptions(o) {
 }
 
 /* ---------- Pages ---------- */
+
+function foods(o) {
+  const empty = o.state === 'empty';
+  const editor = o.state === 'editor';
+  const actions = `<div class="settings__actions">${button('Add food', '', 'data-wf-go="foods/editor"')}${button('Export foods', 'button--secondary')}${button('Import foods', 'button--secondary')}</div>`;
+  const list = empty ? '<div class="empty-state"><p class="empty-state__title">No foods yet.</p></div>'
+    : '<label>Find foods <input class="field__control" type="search"></label><p role="status">2 foods</p>'
+      + '<ul><li><button type="button" data-wf-go="foods/editor">Potatoes</button> · 122 kcal per 100g baked · 93 kcal per 100g boiled</li><li>Rice · 130 kcal per 100g cooked</li></ul>';
+  const body = `${field('Name', 'Potatoes')}${field('Info URL', '', { type: 'url' })}<h3>Units</h3>`
+    + `${field('Name', '100g boiled')}${field('kcal', '93', { type: 'number' })}${field('Description', '')}`
+    + `${button('Remove', 'button--secondary')}${button('Add unit', 'button--secondary')}`
+    + `<div class="settings__actions">${button('Save', 'button--primary')}${button('Cancel', 'button--secondary', 'data-wf-go="foods"')}${button('Delete', 'button--danger')}</div>`;
+  return shell({ ...o, title: 'Foods', dataView: 'foods', view: `<div class="settings">${actions}${list}</div>`, panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '' });
+}
 
 function recycleBin(o) {
   const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', view: `<div class="bin">${view}</div>` });
@@ -970,11 +995,12 @@ const SCREENS = [
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
   { id: 'task-editor-history', caption: 'Details, then the occurrences and the events in two tables, newest first; each shows 20 and loads more.', states: [state('short', 'Short history'), state('long', 'Long history')], render: historyTab },
   {
-    id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value')],
-    render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o) })) }),
+    id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food')],
+    render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: o.state === 'food' ? 'Calories' : 'Sport' })) }),
   },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing starts with Invite someone, then People with access, each with a role drop-down and Stop sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
+  { id: 'foods', caption: 'The personal food catalogue, with an editor for units and kcal.', states: [state('entries', 'Foods'), state('editor', 'Editor'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, reminders, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },

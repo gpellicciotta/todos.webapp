@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## v0.7.3-pre
 - FrontEnd: Added status headings, pinned task editor tabs, and timezone-aware day names with exact-time tooltips.
+- Docs: Specified the food catalogue, quick log picker, exchange format, and screen wireframes.
 - FrontEnd: Split list sharing into invitations and people with access, and moved deletion into a Danger zone.
 - FrontEnd: Kept the chosen task editor tab selected and focused when its initial read finished.
 - FrontEnd: Kept the desktop add bar in the main column, between the sidebar and the editor panel.

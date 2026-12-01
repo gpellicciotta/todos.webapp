@@ -10,7 +10,7 @@ const text = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\
 const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
-  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'quick-log', 'list-editor', 'recycle-bin', 'settings',
+  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'quick-log', 'foods', 'list-editor', 'recycle-bin', 'settings',
   'help', 'sync-log', 'connect', 'import', 'nav-rail',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];

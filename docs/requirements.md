@@ -279,9 +279,16 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SYN-11: When the service refuses the app's version or speaks a newer sync protocol, syncing stops and the app asks for an update.
 - SYN-12: Several open tabs sync as one: a single tab uploads changes and polls the service.
 - SYN-13: While connected, the user's settings follow the account to every device, and the latest change wins.
-  They cover the view options (`TV-12`), the list order (`LST-8`), the Lists screen sort (`LST-12`), and Enter adding (`VO-3`).
+  They cover view options (`TV-12`), list order (`LST-8`), Lists sort (`LST-12`), Enter adding (`VO-3`), and foods (`FOOD-1`).
+  Each food syncs separately, including deletion tombstones and offline changes.
   The server URL, the theme, and panel widths stay on the device; in local mode, every setting stays on the device.
   The manual order of tasks in a list is list data, shared with collaborators and synced like other changes (`LV-4`).
+
+### Foods
+- FOOD-1: Users keep a personal food catalogue with named units and kcal per unit, locally and across connected devices.
+- FOOD-2: Users add, edit, find, and delete foods on the Foods screen, with Undo after deletion.
+- FOOD-3: A kcal amount goal can fill its amount from a food, unit, and quantity, with a snapshot label.
+- FOOD-4: Users export and import foods as JSON, including counters data exports, with a preview before import.
 
 ### Notifications
 - NTF-1: While connected, a bell button opens an inbox of the account's notifications and service broadcasts, most recent first.

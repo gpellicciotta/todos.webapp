@@ -227,7 +227,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - Click, Enter, Space, or ArrowDown open the menu at its first item.
   The menu hangs under the button, its end edge lined up with the button's.
 - ArrowUp and ArrowDown move between the items; Escape, an outside click, Tab, or choosing an item closes the menu.
-- The menu shows the user name, then four items with icons: the connection state, Recycle bin, Settings, and Help.
+- The menu shows the user name, then five items with icons: connection state, Recycle bin, Foods, Settings, and Help.
 - The state item reads "Local only", "Connected", or "Sign in needed" (`CON-13`) and opens Settings at the Connection section.
   The item of the current route is marked; Settings is current on `#/settings` and `#/connect`, and Help on `#/help`.
 - Expired session: the menu says Sign in needed; the Sign in button sits in the session banner (see Sync Indicator).
@@ -268,6 +268,9 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - `#/lists/{{list-id}}/view-options`: one list with the view options open.
 - `#/lists/new`: the list editor for a new list.
 - `#/bin`: recycle bin.
+- `#/foods`: Foods screen.
+- `#/foods/new`: Foods with the new food editor open.
+- `#/foods/{{food-id}}`: Foods with that food's editor open.
 - `#/settings`: settings.
 - `#/settings/sync-log`: sync log.
 - `#/connect`: alias of the Auth return and of every link that connects.
@@ -279,6 +282,7 @@ An unknown route or identifier opens All tasks with a toast naming the missing i
 - A missing or deleted list reads "That list was not found. Showing All tasks."
 - The shell checks list identifiers; the editor tasks check task identifiers.
 - An unknown task reads "That task was not found." and closes the editor.
+- An unknown food reads "That food was not found." and closes the editor on the Foods screen.
 
 ---
 
@@ -397,7 +401,13 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
 
 - The status button of a time, amount, or reading goal opens the quick log under its row (`TSK-21`).
 - It is a non-modal pop-up, the row's width on compact layouts, titled after the task, such as "Log for Sport".
-- The goal's own field comes first: Time spent as hours and minutes, or Amount or Reading with the goal's unit.
+- The goal's own field comes first, except for the food picker described below.
+- A food picker appears above Amount for an amount goal in kcal, ignoring case, when foods exist.
+  Its Food combobox filters names ignoring case and accents; Unit selects a unit, defaulting to the first.
+  Quantity defaults to 1 and must exceed 0, with at most three decimals.
+  Selection fills editable Amount with quantity times kcal, rounded to three decimals.
+  It fills Label with `{{quantity}} × {{food}} ({{unit}})` unless the user typed a label.
+  Manage foods opens `#/foods`; logging still posts a normal log with only the amount and label snapshots.
 - "+ More" reveals the other fields: Time spent, Amount, Check, and Label; one entry may hold any mix of them.
 - Log posts one `log` event and closes the pop-up; Cancel and Escape close it without a change.
   Focus then returns to the status button.
@@ -1046,6 +1056,23 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
 - Restoring shows a toast linking to the restored item (`BIN-3`).
 - An empty bin says that deleted items stay here for 30 days; otherwise that note sits above the rows.
 - Compact rows show only the days left and an icon-only Delete permanently; the question takes its own line.
+
+### Foods
+Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../design/ui-wireframes.html#quick-log).
+
+- The user menu opens Foods, where Add food, Export foods, and Import foods appear in the header.
+- Foods sort by name with `localeCompare`; each row shows its name and units on one truncated line.
+  For example, a row reads "122 kcal per 100g baked · 93 kcal per 100g boiled".
+- Find filters names ignoring case and accents and announces the match count politely.
+- The empty state reads "No foods yet." and offers Add food and Import foods.
+- The editor panel has Name, Info URL, and a units table with Name, kcal, Description, Add unit, and Remove.
+  Save, Cancel, and danger-styled Delete complete the panel.
+- Validation follows [foods-format.md](foods-format.md); errors appear by field.
+  Save remains enabled and focuses the first error.
+  A duplicate reads "A food named {{name}} already exists." and links to that food.
+- Delete creates a settings tombstone and offers Undo in a "Deleted {{name}}." toast; no recycle bin entry is made.
+- Invalid stored values show a warning and remain editable or deletable without crashing the view.
+- Export and import use [foods-format.md](foods-format.md), with an import preview before changes.
 
 ### Settings
 Wireframe: [Settings](../design/ui-wireframes.html#settings).
