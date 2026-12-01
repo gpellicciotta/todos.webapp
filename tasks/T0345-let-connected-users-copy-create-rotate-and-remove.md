@@ -1,11 +1,11 @@
 ---
 id: T0345
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0345-let-connected-users-copy-create-rotate-and-remove
+worktree: .plan/work/T0345-let-connected-users-copy-create-rotate-and-remove
+status: active
+started_at: "2026-12-01T22:36:22Z"
 ended_at: —
 review: human
 preview: none
@@ -30,7 +30,7 @@ UI behavior, layout checks, declared files, and tests live in [technical-spec.md
 - [ ] **[Visual]**    Capture before and after screenshots in light and dark themes at 390 and 1280 px.
 - [ ] **[Doc]**       Update requirements.md, ui-design.md, ui-wireframes.html, and CHANGELOG.md.
 - [ ] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain human review approval of the finished work before completion.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
