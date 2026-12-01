@@ -1,0 +1,43 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0326-let-a-log-entry-comment-hold-up-to
+
+ ❯ tests/unit/tokens.test.js (220 tests | 1 failed) 405ms
+   ❯ stylesheets outside tokens.css (6)
+     × scale no token by a bare number in views.css, using size tokens instead 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tokens.test.js > stylesheets outside tokens.css > scale no token by a bare number in views.css, using size tokens instead
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "inline-size: calc(4ch + var(--space-5) + var(--space-2) * 2);",
++ ]
+
+ ❯ tests/unit/tokens.test.js:383:52
+    381|       const lines = existsSync(path) ? stripComments(readFileSync(path…
+    382|       const offenders = lines.filter((line) => line === 'missing' || /…
+    383|       expect(offenders.map((line) => line.trim())).toEqual([]);
+       |                                                    ^
+    384|     });
+    385|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 79 passed (80)
+      Tests  1 failed | 2253 passed (2254)
+   Start at  08:09:46
+   Duration  30.55s (tests 48%, environment 40%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  80 workers spawned · ~1.30s startup each (spawn + environment, per file)
+             at least ~13.56s faster with isolate: false — reuses workers across files instead of one per file
+

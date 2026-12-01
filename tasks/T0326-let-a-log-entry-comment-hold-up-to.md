@@ -5,21 +5,20 @@ session: codex-20261201-cba340
 needs: []
 branch: task/T0326-let-a-log-entry-comment-hold-up-to
 worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
-status: suspended
+status: active
 started_at: "2026-12-01T02:27:28Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 5, duration_s: 686.0, input: 231578, output: 15836, cache_read: 8649728, cache_write: 0}
+  worker: {turns: 6, duration_s: 706.9, input: 235436, output: 16198, cache_read: 9201024, cache_write: 0}
   review: {turns: 2, duration_s: 139.9, input: 83128, output: 3325, cache_read: 580736, cache_write: 0}
-work_duration: 11872.9
-review_status: rejected
-review_round: 2
+work_duration: 11915.5
+review_status: approved
+review_round: 3
 review_requested_at: "2026-12-01T05:39:48Z"
-review_session: codex-20261201-e0598e
-reviewed_by: "@codex"
+reviewed_by: "@gpellicciotta"
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
 
@@ -38,7 +37,7 @@ This needs todos.server T0321, which raises the service limit; until then the se
 - [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and backup.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots of the Log form and an entry with a long comment.
 - [x] **[Doc]**       Update requirements.md, ui-design.md, backup-format.md, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -96,4 +95,10 @@ This needs todos.server T0321, which raises the service limit; until then the se
 
 - [2026-12-01] **[Review]**
   Round 2 requires a verified human waiver or server deployment; no human waiver is evidenced in this session.
+
+- [2026-12-01] **[Review]**
+  Round 3 approved by @gpellicciotta: Waived the server-release prerequisite; T0335 gates the release.
+
+- [2026-12-01] **[Verify]**
+  Merged History changes; 38 browser tests and lint passed. Fast suite had one existing mainline token-style failure.
 

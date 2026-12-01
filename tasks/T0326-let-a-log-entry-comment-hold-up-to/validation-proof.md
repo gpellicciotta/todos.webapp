@@ -231,3 +231,107 @@ The Markdown lint findings predate this change; external link checks returned HT
 
 [Before](before-log.png) and [after](after-log.png) show the Log form and entries.
 [Light 390](after-light-390.png), [dark 390](after-dark-390.png), [light 1440](after-light-1440.png), and [dark 1440](after-dark-1440.png) show the updated view.
+
+### Merge verification
+
+Command: `npm test` (exit 1)
+
+```text
+[... 2 lines omitted ...]
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0326-let-a-log-entry-comment-hold-up-to
+
+ ❯ tests/unit/tokens.test.js (220 tests | 1 failed) 405ms
+   ❯ stylesheets outside tokens.css (6)
+     × scale no token by a bare number in views.css, using size tokens instead 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tokens.test.js > stylesheets outside tokens.css > scale no token by a bare number in views.css, using size tokens instead
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "inline-size: calc(4ch + var(--space-5) + var(--space-2) * 2);",
++ ]
+
+ ❯ tests/unit/tokens.test.js:383:52
+    381|       const lines = existsSync(path) ? stripComments(readFileSync(path…
+    382|       const offenders = lines.filter((line) => line === 'missing' || /…
+    383|       expect(offenders.map((line) => line.trim())).toEqual([]);
+       |                                                    ^
+    384|     });
+    385|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 79 passed (80)
+      Tests  1 failed | 2253 passed (2254)
+   Start at  08:09:46
+   Duration  30.55s (tests 48%, environment 40%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  80 workers spawned · ~1.30s startup each (spawn + environment, per file)
+             at least ~13.56s faster with isolate: false — reuses workers across files instead of one per file
+```
+
+Command: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/backup.spec.js --workers=1` (exit 0)
+
+```text
+[... 9 lines omitted ...]
+  ✓   1 [chromium] › tests\e2e\backup.spec.js:114:1 › on a compact layout Import backup fills the main view between the bars, and the bars still work (2.3s)
+  ✓   2 [chromium] › tests\e2e\backup.spec.js:139:1 › on a compact layout Import backup imports a file, with the bars in view (9.3s)
+  ✓   3 [chromium] › tests\e2e\backup.spec.js:153:1 › on a compact layout the covered Settings stay out of reach, and Cancel returns focus to Import backup (945ms)
+  ✓   4 [chromium] › tests\e2e\backup.spec.js:174:1 › on a compact layout growing the window to a wide one cancels the in-view import (1.2s)
+  ✓   5 [chromium] › tests\e2e\backup.spec.js:184:1 › on a wide layout Import backup stays a modal dialog (1.1s)
+  ✓   6 [chromium] › tests\e2e\backup.spec.js:195:1 › Export backup downloads todos-backup-{{date}}.json holding the stored data, and a toast names it (1.2s)
+  ✓   7 [chromium] › tests\e2e\backup.spec.js:215:1 › importing an export in Merge mode shows its counts, and Cancel changes nothing (1.2s)
+  ✓   8 [chromium] › tests\e2e\backup.spec.js:235:1 › Overwrite updates the counts, and Import restores the missing task and bins the extra one (947ms)
+  ✓   9 [chromium] › tests\e2e\backup.spec.js:255:1 › a target-3 task with two completions shows 2/3 after an export and an import into an empty app (971ms)
+  ✓  10 [chromium] › tests\e2e\backup.spec.js:297:1 › a goal task with entries exports in format 3 and imports into an empty app with its goal, window, and entries (1.1s)
+  ✓  11 [chromium] › tests\e2e\backup.spec.js:340:1 › progress beyond 10,000 missing checks is named in the dialog, before and after the import, and stays until Done (1.0s)
+  ✓  12 [chromium] › tests\e2e\backup.spec.js:367:1 › an invalid file shows its reason, keeps Import disabled, and changes nothing (929ms)
+  ✓  13 [chromium] › tests\e2e\backup.spec.js:420:1 › connected, a merge import queues its changes, shows Syncing then Synced, and drains the queue (1.2s)
+  ✓  14 [chromium] › tests\e2e\task-editor.spec.js:64:1 › filters the redesigned History lists (914ms)
+  ✓  15 [chromium] › tests\e2e\task-editor.spec.js:78:1 › shows status in the heading and pins the tab band (983ms)
+  ✓  16 [chromium] › tests\e2e\task-editor.spec.js:126:1 › keeps History selected and focused when the first task read finishes (912ms)
+  ✓  17 [chromium] › tests\e2e\task-editor.spec.js:153:3 › the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at 390 px (2.2s)
+  ✓  18 [chromium] › tests\e2e\task-editor.spec.js:153:3 › the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at 1440 px (2.3s)
+  ✓  19 [chromium] › tests\e2e\task-editor.spec.js:241:3 › the editor opens from a row on Status with focus on its tab, and Escape returns to the row at 390 px (686ms)
+  ✓  20 [chromium] › tests\e2e\task-editor.spec.js:241:3 › the editor opens from a row on Status with focus on its tab, and Escape returns to the row at 1440 px (745ms)
+  ✓  21 [chromium] › tests\e2e\task-editor.spec.js:326:3 › the editor shows labels on the left and fields and buttons in a right-hand column, compact (1.7s)
+  ✓  22 [chromium] › tests\e2e\task-editor.spec.js:326:3 › the editor shows labels on the left and fields and buttons in a right-hand column, wide (2.6s)
+  ✓  23 [chromium] › tests\e2e\task-editor.spec.js:326:3 › the editor shows labels on the left and fields and buttons in a right-hand column, narrowest wide panel (2.0s)
+  ✓  24 [chromium] › tests\e2e\task-editor.spec.js:381:3 › the description stays above the tabs while a long history scrolls and loads more, on a narrow phone (1.8s)
+  ✓  25 [chromium] › tests\e2e\task-editor.spec.js:381:3 › the description stays above the tabs while a long history scrolls and loads more, on a wide screen (1.7s)
+  ✓  26 [chromium] › tests\e2e\task-editor.spec.js:431:1 › a click on the row of the open task closes the editor, and another row switches it (837ms)
+  ✓  27 [chromium] › tests\e2e\task-editor.spec.js:444:1 › every field saves on change without a Save button, and the changes survive a reload (TSK-1 to TSK-7) (1.8s)
+  ✓  28 [chromium] › tests\e2e\task-editor.spec.js:493:1 › ticks a target-3 task to 3/3 and edits its deadline through the lifecycle rules in local mode (2.4s)
+  ✓  29 [chromium] › tests\e2e\task-editor.spec.js:546:1 › the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start (2.5s)
+  ✓  30 [chromium] › tests\e2e\task-editor.spec.js:587:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) (3.0s)
+  ✓  31 [chromium] › tests\e2e\task-editor.spec.js:669:1 › typing a due date by keyboard saves nothing until focus leaves the due fields (1.6s)
+  ✓  32 [chromium] › tests\e2e\task-editor.spec.js:697:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8) (1.6s)
+  ✓  33 [chromium] › tests\e2e\task-editor.spec.js:723:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5) (2.0s)
+  ✓  34 [chromium] › tests\e2e\task-editor.spec.js:757:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6) (1.6s)
+  ✓  35 [chromium] › tests\e2e\task-editor.spec.js:789:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20) (1.7s)
+  ✓  36 [chromium] › tests\e2e\task-editor.spec.js:836:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration (1.1s)
+  ✓  37 [chromium] › tests\e2e\task-editor.spec.js:857:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over (1.6s)
+  ✓  38 [chromium] › tests\e2e\task-editor.spec.js:894:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (2.5s)
+
+  38 passed (1.1m)
+```
+
+Command: `npm run lint` (exit 0)
+
+```text
+
+> todos-webapp@0.7.3-pre lint
+> eslint .
+```
+
+The failing token rule reports an unchanged line from main in src/css/views.css.
