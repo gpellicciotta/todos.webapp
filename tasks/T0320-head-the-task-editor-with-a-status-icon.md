@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 138.6, input: 42857, output: 4673, cache_read: 880000, cache_write: 0}
+  worker: {turns: 2, duration_s: 1317.5, input: 211886, output: 40635, cache_read: 24291072, cache_write: 0}
 work_duration: 146.8
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T00:05:11Z"
 ---
 # T0320: Head the task editor with a status icon, restyle its tab strip, and name days as today or with years
 
@@ -70,4 +73,7 @@ The approved design is the proposal page in this task's folder; see technical-sp
   - Files touched: 13.
   - Lines touched: 383.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
