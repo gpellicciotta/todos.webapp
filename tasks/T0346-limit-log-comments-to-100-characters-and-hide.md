@@ -1,11 +1,11 @@
 ---
 id: T0346
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0346-limit-log-comments-to-100-characters-and-hide
+worktree: .plan/work/T0346-limit-log-comments-to-100-characters-and-hide
+status: active
+started_at: "2026-12-01T17:15:04Z"
 ended_at: —
 review: agent
 preview: none
