@@ -5,17 +5,22 @@ session: codex-20261201-fb659e
 needs: []
 branch: task/T0330-let-the-quick-log-of-a-kcal-amount
 worktree: .plan/work/T0330-let-the-quick-log-of-a-kcal-amount
-status: active
+status: completed
 started_at: "2026-12-01T01:11:31Z"
-ended_at: —
+ended_at: "2026-12-01T01:21:17Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 402.0, input: 59387, output: 11349, cache_read: 3004672, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 168.8, input: 32, output: 7163, cache_read: 792679, cache_write: 47773}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T01:18:22Z"
+reviewed_by: "@claude"
+review_session: claude-20261201-768807
+work_duration: 585.7
+completion-commit: f23be43bcf4fbf6e2c640e08f6a59b95c8b3a7cc
 ---
 # T0330: Let the quick log of a kcal amount goal compute an entry from a food, unit, and quantity
 
@@ -35,7 +40,7 @@ See [technical-spec.md](T0330-let-the-quick-log-of-a-kcal-amount/technical-spec.
 - [x] **[Verify]**    Run npm test, npm run lint, and the affected e2e specs.
 - [x] **[Visual]**    Capture after screenshots of the picker, compact and wide, light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -67,4 +72,11 @@ See [technical-spec.md](T0330-let-the-quick-log-of-a-kcal-amount/technical-spec.
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @claude: Approved: the From food picker meets every goal and technical-spec rule, and all checks pass.
+  - Findings: [review-findings-1.md](T0330-let-the-quick-log-of-a-kcal-amount/review-findings-1.md).
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
