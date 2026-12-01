@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food picker proposal</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../src/css/style.css">
+<style>
+/* Proposal page chrome: set apart from the previewed screens. */
+body { margin: 0; padding: var(--space-5); background: var(--color-surface-sunken); color: var(--color-text); font-family: var(--font-sans, system-ui); }
+.wf-controls { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); align-items: center; margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-5)) var(--space-5); padding: var(--space-3) var(--space-5); background: #1f2937; color: #f9fafb; font: 14px/1.4 system-ui, sans-serif; }
+.wf-controls fieldset { display: flex; gap: var(--space-3); align-items: center; margin: 0; padding: 0; border: 0; }
+.wf-controls legend { float: left; margin-inline-end: var(--space-2); font-weight: 600; }
+.wf-controls label { display: inline-flex; gap: 4px; align-items: center; }
+.wf-intro { max-inline-size: 60rem; margin-block-end: var(--space-5); font: 15px/1.5 system-ui, sans-serif; }
+.wf-intro h1 { margin: 0 0 var(--space-2); font-size: 22px; }
+.wf-intro ol { margin: var(--space-2) 0 0; padding-inline-start: var(--space-6); }
+.wf-row { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; margin-block-end: var(--space-7); }
+.wf-frame { display: grid; gap: var(--space-2); }
+.wf-caption { font: 600 13px/1.4 system-ui, sans-serif; color: #6b7280; }
+.wf-screen { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
+.wf-screen--phone { inline-size: 390px; }
+.wf-screen--wide { inline-size: 952px; }
+.wf-screen--panel { inline-size: 399px; padding: var(--space-4); box-sizing: border-box; }
+.wf-row-title { margin: 0 0 var(--space-2); padding: var(--space-3); font-weight: var(--weight-semibold); border-block-end: var(--border-width) solid var(--color-border); }
+.wf-section-title { margin: 0 0 var(--space-3); font: 600 17px/1.4 system-ui, sans-serif; }
+
+/* ---- Proposed CSS: the shared food picker. ---- */
+/* One group in both forms: Food, Unit, and Quantity on one line when they fit, else Food over Unit and Quantity. */
+/* No border: a slightly shaded band that bleeds to the form's edges, so its fields line up with Amount and Comment. */
+:root { --width-food-quantity: 6rem; --color-surface-group: color-mix(in srgb, var(--color-surface-sunken), var(--color-text) 5%); }
+.food-picker { display: grid; gap: var(--space-2); min-inline-size: 0; margin: 0 calc(-1 * var(--picker-bleed, 0px)); padding: var(--space-2) var(--picker-bleed, 0px) var(--space-3); border: 0; background: var(--color-surface-group); container: food-picker / inline-size; }
+.food-picker > legend { float: inline-start; inline-size: 100%; padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--color-text-muted); }
+.ql { --picker-bleed: var(--space-3); }
+.ed { --picker-bleed: var(--space-4); }
+.food-picker__fields { display: grid; grid-template-columns: minmax(10rem, 3fr) minmax(10rem, 2fr) var(--width-food-quantity); grid-template-areas: 'food unit quantity'; gap: var(--space-2); align-items: end; }
+@container food-picker (width < 34rem) {
+  .food-picker__fields { grid-template-columns: minmax(0, 1fr) var(--width-food-quantity); grid-template-areas: 'food food' 'unit quantity'; }
+}
+.food-picker__field { display: grid; gap: var(--space-1); min-inline-size: 0; font-size: var(--text-sm); }
+.food-picker__field .field__control { inline-size: 100%; box-sizing: border-box; }
+.food-picker__food { grid-area: food; }
+.food-picker__unit { grid-area: unit; }
+.food-picker__quantity { grid-area: quantity; }
+.food-picker__quantity .field__control { text-align: end; font-variant-numeric: tabular-nums; }
+/* The sum replaces the Manage foods link; Apply at its right moves it into Amount and Comment. */
+.food-picker__sum { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: flex-end; }
+.food-picker__text { flex: 1 1 12rem; margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-align: end; }
+.food-picker__text strong { color: var(--color-text); font-weight: var(--weight-semibold); }
+/* Add is exactly as wide as Quantity, right above it, so the two line up. */
+.food-picker__apply { inline-size: var(--width-food-quantity); justify-content: center; white-space: nowrap; }
+.food-picker__apply svg { inline-size: var(--icon-sm, 16px); block-size: var(--icon-sm, 16px); }
+.food-picker__apply[data-icon-only] .food-picker__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Quick log: Amount, then Comment under it at the width of Amount (variant A) or across the form (variant B). */
+.ql { display: grid; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); background: var(--color-surface-sunken); }
+.ql__head { display: flex; align-items: center; justify-content: space-between; margin-block: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)); }
+.ql__title { margin: 0; font-weight: var(--weight-semibold); }
+.ql__close { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); color: var(--color-text-muted); }
+.ql__amount-row { display: flex; gap: var(--space-2); align-items: end; }
+.ql__field { display: grid; gap: var(--space-1); font-size: var(--text-sm); }
+.ql__amount { inline-size: 9rem; text-align: end; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.ql__unit { padding-block-end: var(--space-2); color: var(--color-text-muted); }
+/* Amount and Comment share a line when they fit; Comment starts one line high, as high as Amount, and grows with its lines. */
+.ql__entry { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: start; }
+.ql__comment-field { flex: 1 1 14rem; }
+textarea.field__control.log-comment { box-sizing: border-box; inline-size: 100%; min-block-size: var(--target-min); resize: vertical; overflow: hidden; }
+.ql__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+.ql__actions .button { white-space: nowrap; }
+
+/* Task editor Log form: the picker spans the panel, then the label column holds Amount, Time spent, and Comment. */
+.ed { display: grid; gap: var(--space-3); }
+.ed__amount { text-align: end; font-variant-numeric: tabular-nums; }
+.ed__actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div class="wf-controls" role="group" aria-label="Proposal controls">
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked> Light</label>
+    <label><input type="radio" name="theme" value="dark"> Dark</label></fieldset>
+  <fieldset><legend>Starting point</legend>
+    <label><input type="radio" name="preset" value="picked" checked> Food picked</label>
+    <label><input type="radio" name="preset" value="empty"> Empty</label></fieldset>
+</div>
+
+<div class="wf-intro">
+  <h1>Food picker: proposal for T0340, accepted 2026-12-01 (example data)</h1>
+  <p>Interactive. Pick a food, a unit, and a quantity: nothing changes in Amount or Comment until you press <b>↓ Add</b>.
+    Add adds the kcal to Amount and a line to Comment, then clears the picker and puts the focus back in Food, ready for the next food of the meal.</p>
+  <ol>
+    <li>Food, Unit, and Quantity share one line when they fit; otherwise Food takes a line and Unit and Quantity the next.</li>
+    <li>The sum shows where "Manage foods" was; that link goes.</li>
+    <li>The same picker leads the task editor's Log form, above Amount (kcal).</li>
+    <li>Comment starts one line high, as high as Amount, and grows with each line; it can still be resized.</li>
+  </ol>
+</div>
+
+<h2 class="wf-section-title">Quick log, under the Calories row</h2>
+<div class="wf-row">
+  <div class="wf-frame"><span class="wf-caption">Desktop, 1280 px (list width 952 px)</span><div class="wf-screen wf-screen--wide" data-form="ql"></div></div>
+  <div class="wf-frame"><span class="wf-caption">Phone, 390 px</span><div class="wf-screen wf-screen--phone" data-form="ql"></div></div>
+</div>
+
+<h2 class="wf-section-title">Task editor, Log form of Calories</h2>
+<div class="wf-row">
+  <div class="wf-frame"><span class="wf-caption">Editor panel, 399 px at 1280 and about 390 on a phone</span><div class="wf-screen wf-screen--panel" data-form="ed"></div></div>
+</div>
+
+<template id="picker">
+  <fieldset class="food-picker"><legend>From food catalogue</legend>
+    <div class="food-picker__fields">
+      <label class="food-picker__field food-picker__food"><span>Food</span><input class="field__control" data-role="food" list="foods" placeholder="Find a food" autocomplete="off"></label>
+      <label class="food-picker__field food-picker__unit"><span>Unit</span><select class="field__control" data-role="unit" disabled><option>Choose a food first</option></select></label>
+      <label class="food-picker__field food-picker__quantity"><span>Quantity</span><input class="field__control" data-role="quantity" type="number" min="0.001" step="0.001" value="1" inputmode="decimal"></label>
+    </div>
+    <div class="food-picker__sum">
+      <p class="food-picker__text" data-role="sum" aria-live="polite">Choose a food to see its kcal.</p>
+      <button class="button button--secondary food-picker__apply" type="button" data-role="apply" disabled title="Add to Amount and Comment">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span class="food-picker__label">Add</span></button>
+    </div>
+  </fieldset>
+</template>
+<datalist id="foods"><option value="Potatoes"><option value="Rice"><option value="Yogurt"><option value="Sweet potato"></datalist>
+
+<script>
+const FOODS = {
+  Potatoes: [['100g baked', 122], ['100g boiled', 93]],
+  Rice: [['100g cooked', 130], ['1 bowl', 205]],
+  Yogurt: [['1 pot', 95], ['100g', 76]],
+  'Sweet potato': [['1 medium', 103]],
+};
+const CLOSE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const fmt = (n) => Number(n.toFixed(3)).toLocaleString('en-US');
+/* Comment grows with its lines, starting at the height of one line, as high as Amount. */
+function grow(area) {
+  area.style.blockSize = 'auto';
+  area.style.blockSize = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+}
+document.addEventListener('input', (event) => { if (event.target.matches('.log-comment')) { grow(event.target); } });
+
+function picker(root, target) {
+  root.append(document.getElementById('picker').content.cloneNode(true));
+  const $ = (r) => root.querySelector(`[data-role="${r}"]`);
+  const food = $('food'), unit = $('unit'), quantity = $('quantity'), sum = $('sum'), apply = $('apply');
+  let pending = null;
+  function update() {
+    const units = FOODS[food.value.trim()];
+    if (units && unit.dataset.food !== food.value) {
+      unit.replaceChildren(...units.map(([name, kcal], i) => new Option(`${name} · ${kcal} kcal`, String(i))));
+      unit.disabled = false;
+      unit.dataset.food = food.value;
+    }
+    if (!units) {
+      unit.replaceChildren(new Option('Choose a food first'));
+      unit.disabled = true;
+      delete unit.dataset.food;
+    }
+    const q = Number(quantity.value);
+    if (!units || !(q > 0)) {
+      pending = null;
+      sum.textContent = units ? 'Enter a quantity above 0.' : 'Choose a food to see its kcal.';
+      apply.disabled = true;
+      return;
+    }
+    const [name, kcal] = units[Number(unit.value)];
+    const total = Math.round(q * kcal);
+    pending = { total, comment: `${fmt(q)} × ${food.value.trim()} (${name})` };
+    sum.innerHTML = `${fmt(q)} × ${kcal} kcal = <strong>${total.toLocaleString('en-US')} kcal</strong>`;
+    apply.disabled = false;
+  }
+  food.addEventListener('input', update);
+  unit.addEventListener('change', update);
+  quantity.addEventListener('input', update);
+  apply.addEventListener('click', () => {
+    if (!pending) {
+      return;
+    }
+    const add = true;
+    const amount = target.amount, comment = target.comment;
+    const before = Number(amount.value) || 0;
+    amount.value = String(add ? before + pending.total : pending.total);
+    comment.value = add && comment.value.trim() ? `${comment.value.trim()}\n${pending.comment}` : pending.comment;
+    grow(comment);
+    food.value = '';
+    quantity.value = '1';
+    update();
+    food.focus();
+  });
+  return apply;
+}
+
+function quickLog(screen) {
+  screen.innerHTML = `<p class="wf-row-title">Calories <span style="font-weight:normal;color:var(--color-text-muted)">· 1,080 / max 1,600 kcal</span></p>
+    <form class="ql" aria-label="Log for Calories">
+      <div class="ql__head"><p class="ql__title">Log for Calories</p><button class="icon-button ql__close" type="button" aria-label="Close the quick log" title="Close">${CLOSE}</button></div>
+      <div data-slot="picker"></div>
+      <div class="ql__entry"><div class="ql__amount-row"><label class="ql__field"><span>Amount</span><input class="field__control ql__amount" inputmode="decimal"></label><span class="ql__unit">kcal</span></div>
+      <label class="ql__field ql__comment-field"><span>Comment</span><textarea class="field__control log-comment ql__comment" rows="1"></textarea></label></div>
+      <div class="ql__actions"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
+    </form>`;
+  return picker(screen.querySelector('[data-slot=picker]'), { amount: screen.querySelector('.ql__amount'), comment: screen.querySelector('.ql__comment') });
+}
+
+function editor(screen) {
+  screen.innerHTML = `<form class="ed editor-columns" aria-label="Log an entry">
+      <div data-slot="picker"></div>
+      <div class="field"><label class="field__label" for="ed-amount">Amount (kcal)</label><input class="field__control ed__amount" id="ed-amount" inputmode="decimal"></div>
+      <div class="field duration-field" role="group" aria-label="Time spent"><span class="field__label">Time spent</span><span class="duration-field__parts"><input class="field__control duration-field__part" type="number" aria-label="Hours"><span class="duration-field__unit">h</span><input class="field__control duration-field__part" type="number" aria-label="Minutes"><span class="duration-field__unit">min</span></span></div>
+      <div class="field"><label class="field__label" for="ed-comment">Comment</label><textarea class="field__control log-comment" id="ed-comment" rows="1"></textarea></div>
+      <div class="ed__actions"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
+    </form>`;
+  return picker(screen.querySelector('[data-slot=picker]'), { amount: screen.querySelector('#ed-amount'), comment: screen.querySelector('#ed-comment') });
+}
+
+const applies = [];
+for (const screen of document.querySelectorAll('[data-form]')) {
+  applies.push(screen.dataset.form === 'ql' ? quickLog(screen) : editor(screen));
+}
+function preset() {
+  const picked = document.querySelector('input[name=preset]:checked').value === 'picked';
+  for (const screen of document.querySelectorAll('[data-form]')) {
+    const food = screen.querySelector('[data-role=food]');
+    food.value = picked ? 'Potatoes' : '';
+    food.dispatchEvent(new Event('input'));
+    const quantity = screen.querySelector('[data-role=quantity]');
+    quantity.value = picked ? '1.5' : '1';
+    quantity.dispatchEvent(new Event('input'));
+    for (const field of screen.querySelectorAll('.ql__amount, #ed-amount, .log-comment')) {
+      field.value = '';
+    }
+    screen.querySelectorAll('.log-comment').forEach(grow);
+  }
+}
+function sync(event) {
+  document.documentElement.dataset.theme = document.querySelector('input[name=theme]:checked').value;
+  if (!event || event.target.name === 'preset') {
+    preset();
+  }
+}
+document.querySelector('.wf-controls').addEventListener('change', sync);
+sync();
+</script>
+</body>
+</html>
