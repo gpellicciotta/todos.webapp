@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 482.1, input: 60315, output: 10261, cache_read: 3874304, cache_write: 0}
+  worker: {turns: 2, duration_s: 597.7, input: 70121, output: 12652, cache_read: 5515520, cache_write: 0}
   review: {turns: 1, duration_s: 273.4, input: 119701, output: 16323, cache_read: 1146039}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T23:19:10Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-01T23:26:10Z"
 review_session: antigravity-20261202-5542b8
 work_duration: 780.9
 ---
@@ -84,4 +83,7 @@ The full rules, examples, and test plan are in [technical-spec.md](T0348-name-li
 
 - [2026-12-02] **[Verify]**
   Unit suite, ESLint, and service worker check passed after review fixes.
+
+- [2026-12-02] **[Review]**
+  Round 2 requested (mode: agent).
 
