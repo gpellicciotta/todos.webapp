@@ -5,12 +5,15 @@ session: codex-20261201-6f42a7
 needs: []
 branch: task/T0345-let-connected-users-copy-create-rotate-and-remove
 worktree: .plan/work/T0345-let-connected-users-copy-create-rotate-and-remove
-status: suspended
-started_at: "2026-12-01T22:36:22Z"
+status: active
+started_at: "2026-12-01T23:33:53Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 57.0, input: 35053, output: 1599, cache_read: 304256, cache_write: 0}
+work_duration: 68.7
 ---
 # T0345: Let connected users copy, create, rotate, and remove private calendar feed links in Settings and the list editor
 
