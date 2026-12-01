@@ -5,19 +5,20 @@ session: codex-20261201-5b07d8
 needs: []
 branch: task/T0340-show-the-same-food-picker-in-the-quick
 worktree: .plan/work/T0340-show-the-same-food-picker-in-the-quick
-status: active
+status: completed
 started_at: "2026-12-01T16:38:45Z"
-ended_at: —
+ended_at: "2026-12-01T19:35:33Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 4, duration_s: 2137.6, input: 329241, output: 55752, cache_read: 35788416, cache_write: 0}
+  worker: {turns: 5, duration_s: 2538.4, input: 554974, output: 61950, cache_read: 48110336, cache_write: 0}
 work_duration: 2137.6
 review_status: approved
 review_round: 4
 review_requested_at: "2026-12-01T18:29:15Z"
 reviewed_by: "@giova"
+completion-commit: 558c16d3f4098fedbf73cec58fbdca81d79ddb28
 ---
 # T0340: Show the same food picker in the quick log and the task editor Log form of a kcal goal
 
@@ -147,4 +148,7 @@ It shows only while the Foods setting is on, and suggests only foods with units.
 - [2026-12-01] **[Verify]**
   Merged mainline, regenerated precache hashes, and preserved approval. Four-worker unit suite and affected browser suites passed.
   - Unrestricted run timed out in staging; isolated staging test passed.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
