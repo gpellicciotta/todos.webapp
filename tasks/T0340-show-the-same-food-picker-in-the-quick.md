@@ -1,10 +1,11 @@
 ---
 id: T0340
 owner: "@codex"
+session: codex-20261201-5b07d8
 needs: []
 branch: task/T0340-show-the-same-food-picker-in-the-quick
 worktree: .plan/work/T0340-show-the-same-food-picker-in-the-quick
-status: active
+status: suspended
 started_at: "2026-12-01T16:38:45Z"
 ended_at: —
 review: human
@@ -19,7 +20,7 @@ It holds Food, Unit, and Quantity and shows the sum; only its ↓ Add button add
 It shows only while the Foods setting is on, and suggests only foods with units.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal screens it names.
+- [x] **[Read]**      Read technical-spec.md and the proposal screens it names.
 - [ ] **[Implement]** Author failing unit and browser tests for the behavior in technical-spec.md.
 - [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
 - [ ] **[Implement]** Build the change and move its proposal styles into src/css.
@@ -47,4 +48,7 @@ It shows only while the Foods setting is on, and suggests only foods with units.
 
 - [2026-12-01] **[Doc]**
   Owner accepted the design after Add got the width of Quantity.
+
+- [2026-12-01] **[Implement]**
+  Shared picker and both form integrations are in progress. Visual captures, complete wireframes, and final verification remain.
 
