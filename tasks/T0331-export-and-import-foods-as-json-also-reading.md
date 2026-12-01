@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 445.6, input: 70704, output: 12964, cache_read: 3945984, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T01:29:09Z"
 ---
 # T0331: Export and import foods as JSON, also reading the food items of a counters data export
 
@@ -59,4 +64,7 @@ See [technical-spec.md](T0331-export-and-import-foods-as-json-also-reading/techn
   - Files touched: 6.
   - Lines touched: 136.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
