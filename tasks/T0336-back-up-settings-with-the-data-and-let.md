@@ -5,19 +5,20 @@ session: codex-20261201-59bd11
 needs: []
 branch: task/T0336-back-up-settings-with-the-data-and-let
 worktree: .plan/work/T0336-back-up-settings-with-the-data-and-let
-status: active
+status: completed
 started_at: "2026-12-01T07:43:12Z"
-ended_at: —
+ended_at: "2026-12-01T09:53:09Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1058.1, input: 133589, output: 26532, cache_read: 11618304, cache_write: 0}
+  worker: {turns: 3, duration_s: 1255.0, input: 293569, output: 30224, cache_read: 15056512, cache_write: 0}
 work_duration: 1058.1
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T09:16:25Z"
 reviewed_by: "@giova"
+completion-commit: 17d751c2543f2c1ebf69e6391a44c2481dbf86dc
 ---
 # T0336: Back up settings with the data, and let import choose data only, data and settings, or settings only
 
@@ -95,4 +96,7 @@ The decisions are in technical-spec.md.
 
 - [2026-12-01] **[Verify]**
   Merged mainline changes and included the new synced food catalogue setting in backups. Focused and browser suites pass; the existing CSS token test still fails.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 

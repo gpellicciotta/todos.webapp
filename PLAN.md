@@ -7,7 +7,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0339 [needs: T0338] Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column.
 - [ ] T0338 Rebuild the Food catalogue screen with aligned unit rows, Search or add a food, and a three-dot menu.
 - [x] T0337 Add a Foods setting, off by default, that shows Foods in the sidebar and bottom bar instead of the account menu.
-- [~] T0336 [owner: @codex] Back up settings with the data, and let import choose data only, data and settings, or settings only.
+- [x] T0336 Back up settings with the data, and let import choose data only, data and settings, or settings only.
 - [!] T0335 [reason: Awaiting todos.server T0325, the 5.1.0 release and production deploy with schema 0.23; needs the owner's go-ahead] [protocol: adhoc] Release the webapp with pending invitations and 500-character comments, after todos.server 5.1.0 is deployed.
 - [x] T0334 [owner: @claude] [protocol: adhoc] Fix two browser tests: the overdue row test fails after midnight, and separators now reach the window bottom.
 - [x] T0333 [owner: @claude] [protocol: adhoc] Keep the contract test scratch folder inside the repository instead of the system temp directory.
