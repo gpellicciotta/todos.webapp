@@ -615,17 +615,39 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   const box = panel.locator('[data-part="progress-box"]');
   const log = async (amount, label) => {
     await panel.getByLabel(/^Amount/).fill(amount);
-    await panel.getByLabel('Comment').fill(label);
+    const comment = panel.getByLabel('Comment', { exact: true });
+    const [first, second] = label.split('\n');
+    await comment.fill(first);
+    if (second) {
+      await comment.press('Enter');
+      await comment.pressSequentially(second);
+    }
     await panel.getByRole('button', { name: 'Log', exact: true }).click();
   };
-  await log('1500', 'Lunch');
+  const commentText = `Lunch\nSecond line ${'with a longer comment '.repeat(5).trim()}`;
+  await log('1500', commentText);
+  if (process.env.T0326_CAPTURE) {
+    await panel.locator('[data-part="entries"]').scrollIntoViewIfNeeded();
+    await panel.screenshot({ path: `${process.env.T0326_CAPTURE}/after-log.png` });
+    for (const width of [390, 1440]) {
+      for (const theme of ['light', 'dark']) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: theme });
+        await panel.screenshot({ path: `${process.env.T0326_CAPTURE}/after-${theme}-${width}.png` });
+      }
+    }
+    await page.setViewportSize(WIDE);
+    await page.emulateMedia({ colorScheme: 'light' });
+  }
+  await expect(panel.locator('.task-editor__entry-label').first()).toHaveText(commentText);
+  await expect(panel.locator('.task-editor__entry-label').first()).toHaveCSS('white-space', 'pre-line');
   await expect(box).toHaveAttribute('data-state', 'normal');
   await expect(panel.locator('[data-part="meter"]')).toHaveAttribute('data-color', 'orange');
   await log('220', 'Pizza');
   await expect(box).toHaveAttribute('data-state', 'over');
   await expect(box).toContainText('120 kcal over the limit');
   await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress, not on track');
-  await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/Pizza.*220 kcal/, /Lunch.*1,500 kcal/]);
+  await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/Pizza.*220 kcal/, /Lunch[\s\S]*Second line[\s\S]*1,500 kcal/]);
   await expect(panel.locator('[data-part="entries-total"]')).toContainText('1,720 kcal');
 
   await panel.locator('[data-part="entries"] > li', { hasText: 'Pizza' }).getByRole('button', { name: /^Undo/ }).click();
@@ -636,6 +658,9 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
 
   await showTab(panel, 'History');
   await panel.getByRole('combobox', { name: 'Type', exact: true }).selectOption('all');
+  const multiline = panel.locator('[data-history="events"] li', { hasText: 'Second line' }).locator('.task-history__item-comment');
+  await expect(multiline).toHaveText(commentText);
+  await expect(multiline).toHaveCSS('white-space', 'pre-line');
   await expect(panel.locator('[data-history="events"] li', { hasText: 'Pizza' }).filter({ hasText: 'Log' })).toHaveClass(/is-undone/);
   await expect(panel.locator('[data-history="events"] li', { hasText: 'Pizza' }).filter({ hasText: 'Undo' })).toBeVisible();
   expect(problems).toEqual([]);

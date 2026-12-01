@@ -61,7 +61,7 @@ const STRINGS = Object.freeze({
   entries: 'Entries', entriesEmpty: 'No entries yet.',
   entriesTotal: (words) => `Total: ${words}`, undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
   logAmountInvalid: 'Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.',
-  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.', logLabelLong: 'A comment holds at most 100 characters.',
+  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.', logLabelLong: 'A comment holds at most 500 characters.',
   longTime: (hours, minutes) => `Log ${hours} h ${minutes} min? That is more than 12 hours.`, change: 'Change', logAnyway: 'Log anyway',
   you: 'You', collaborator: 'Collaborator', 
   goal: 'Goal', check: 'Check', atLeast: 'At least', atMost: 'At most', measure: 'Measure', target: 'Target', unit: 'Unit',
@@ -493,8 +493,18 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     field.control.inputMode = 'numeric';
   }
   logMinutes.control.max = '59';
-  const logLabel = createEditorField(doc, { label: STRINGS.logLabel, name: 'log-label' });
+  const logLabel = createEditorField(doc, { label: STRINGS.logLabel, name: 'log-label', tag: 'textarea' });
+  logLabel.control.rows = 3;
   logLabel.control.autocomplete = 'off';
+  const logLabelCount = el(doc, 'span', 'field__hint');
+  logLabelCount.hidden = true;
+  logLabel.element.append(logLabelCount);
+  const updateLogLabelCount = () => {
+    const length = [...logLabel.control.value].length;
+    logLabelCount.hidden = length <= 400;
+    logLabelCount.textContent = `${length} / 500`;
+  };
+  logLabel.control.addEventListener('input', updateLogLabelCount);
   const logChecked = doc.createElement('input');
   logChecked.type = 'checkbox';
   logChecked.name = 'log-checked';
@@ -1429,7 +1439,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     }
     const label = logLabel.control.value.trim();
-    if (label.length > 100) {
+    if ([...label].length > 500) {
       errors.push([logLabel, STRINGS.logLabelLong]);
     }
     else if (label) {
@@ -1471,6 +1481,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
         control.value = '';
       }
+      updateLogLabelCount();
       logChecked.checked = logOwn === 'check';
     });
   }

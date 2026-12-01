@@ -417,7 +417,8 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
   Meanwhile + More, Cancel, and Log hide, and Log anyway takes the focus; Change returns to the hours.
   Another Enter replaces the question with one about the current values, or logs them.
 - Each log shows an Undo toast, such as "Logged 45 min on Sport."; Undo posts `undo-log` of that entry.
-- Values follow the service limits: whole minutes, amounts with at most 3 decimals, and labels of at most 100 characters.
+- Values follow the service limits: whole minutes, amounts with at most 3 decimals, and comments of at most 500 characters.
+- The Comment text area accepts several lines; Status and History preserve their line breaks.
 
 ### Add Bar
 - One text field and an Add button; Add, Shift+Enter, Alt+Enter, or Enter creates the task (`TSK-1`, `VO-3`).

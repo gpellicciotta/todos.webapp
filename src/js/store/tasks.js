@@ -887,8 +887,8 @@ function checkEntry(input) {
   }
   if (given('label')) {
     const label = typeof input.label === 'string' ? input.label.trim() : fail('label', 'it is text');
-    if (label.length > 100) {
-      fail('label', 'it holds at most 100 characters');
+    if ([...label].length > 500) {
+      fail('label', 'it holds at most 500 characters');
     }
     if (label) {
       entry.label = label;

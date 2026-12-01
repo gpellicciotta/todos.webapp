@@ -220,7 +220,7 @@ function checkLogFields(raw, path) {
     fields.amount = checkAmount(raw.amount, `${path}.amount`);
   }
   if (raw.label !== undefined && raw.label !== null) {
-    fields.label = checkText(raw.label, `${path}.label`, 1, 100);
+    fields.label = checkText(raw.label, `${path}.label`, 1, 500, true);
   }
   if (!('checked' in fields || 'time-spent-seconds' in fields || 'amount' in fields)) {
     fail(path, 'a log needs a check, a time spent, or an amount');
@@ -379,11 +379,13 @@ function idKey(id) {
  * @param {string} path its path
  * @param {number} min the minimum length after trimming
  * @param {number} max the maximum length after trimming
+ * @param {boolean} [codePoints] count Unicode code points
  * @returns {string} the trimmed text
  */
-function checkText(value, path, min, max) {
+function checkText(value, path, min, max, codePoints = false) {
   const text = typeof value === 'string' ? value.trim() : null;
-  if (text === null || text.length < min || text.length > max) {
+  const length = text === null ? 0 : codePoints ? [...text].length : text.length;
+  if (text === null || length < min || length > max) {
     fail(path, `must be a text of ${min} to ${max} characters`);
   }
   return text;

@@ -148,7 +148,8 @@ An import first validates the whole file; any failure changes nothing and names 
   - Event types are those of the service's `TaskEvent`; an `edit-lifecycle-rules` event lists only rule fields.
     Its `old` and `new` values follow the same rule checks, so `events[2].details.timezone.new` names a bad zone.
   - A `log` holds at least one of `checked`, `time-spent-seconds`, and `amount`.
-    `time-spent-seconds` is a whole number from 1 to 2,147,483,647, `amount` follows the goal range, and `label` holds at most 100 characters.
+    `time-spent-seconds` is a whole number from 1 to 2,147,483,647, `amount` follows the goal range, and `label` holds at most 500 characters.
+    Labels preserve line breaks; backups with shorter labels remain valid.
   - An `undo-log` needs a `target-event-id`; other types have none.
     A target missing from the file and the store does not fail the file: import skips that event and lists it in `skippedEvents`.
   - Note texts hold 1 to 2000 characters; a note `occurrence` is null or at least 1.

@@ -596,8 +596,17 @@ describe('log entries', () => {
     await bad({ amount: -1 }, 'amount');
     await bad({ amount: 1.2345 }, 'amount');
     await bad({ amount: 1_000_000_000_000 }, 'amount');
-    await bad({ checked: true, label: 'x'.repeat(101) }, 'label');
+    await bad({ checked: true, label: 'x'.repeat(501) }, 'label');
     expect((await store.eventsOfTask(task.id)).map((event) => event.type)).toEqual(['create']);
+  });
+
+  it('keeps a 500-character multiline comment', async () => {
+    const task = await store.createTask({ description: 'Run' });
+    const label = `${'x'.repeat(250)}\n${'y'.repeat(249)}`;
+    const { event } = await store.logEntry(task.id, { checked: true, label: ` ${label} ` });
+    expect(event.label).toBe(label);
+    const emoji = await store.logEntry(task.id, { checked: true, label: '😀'.repeat(500) });
+    expect(emoji.event.label).toBe('😀'.repeat(500));
   });
 
   it('refuses a time total above the limit with a conflict', async () => {

@@ -1190,6 +1190,18 @@ describe('format 1 import while connected', () => {
 });
 
 describe('log entries in a backup', () => {
+  it('accepts a multiline 500-character label and rejects 501', async () => {
+    const { store } = await freshStore();
+    const task = await store.createTask({ description: 'Run' });
+    const backup = await exportBackup(store, { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '0.1.0-pre' });
+    const label = `${'x'.repeat(250)}\n${'y'.repeat(249)}`;
+    const event = { id: 'e1', 'task-id': task.id, occurrence: 1, 'creation-time': '2026-11-04T09:00:00.000Z', 'owner-id': null, details: null, type: 'log', checked: true, label };
+    const read = () => parseBackup(JSON.stringify({ ...backup, events: [...backup.events, event] }));
+    expect(read().events.at(-1).label).toBe(label);
+    event.label += 'z';
+    expect(read).toThrow();
+    store.close();
+  });
   it('exports every log field and undo relationship, and an overwrite import restores them with their caches', async () => {
     const { store: source, clock } = await freshStore();
     const { store: target } = await freshStore();

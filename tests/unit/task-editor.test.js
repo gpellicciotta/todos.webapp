@@ -1757,10 +1757,20 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     it('logs an amount with its label, then clears the form', async () => {
       await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
       type('log-amount', '320');
-      type('log-label', ' Croissant ');
+      expect(field('log-label').tagName).toBe('TEXTAREA');
+      type('log-label', ' Croissant\nCake ');
       await click(action('log'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 320, label: 'Croissant' });
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 320, label: 'Croissant\nCake' });
       expect([field('log-amount').value, field('log-label').value]).toEqual(['', '']);
+    });
+
+    it('counts and accepts a 500-character comment', async () => {
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
+      type('log-amount', '2');
+      type('log-label', '😀'.repeat(499) + '\n');
+      expect(q('[data-part="log-form"]').textContent).toContain('500 / 500');
+      await click(action('log'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 2, label: '😀'.repeat(499) });
     });
 
     it('logs hours and minutes as seconds for a time goal, and a mix with a check', async () => {
@@ -1790,9 +1800,9 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       await click(action('log'));
       expect(errorText(field('log-amount'))).toBe('Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.');
       type('log-amount', '2');
-      type('log-label', 'x'.repeat(101));
+      type('log-label', 'x'.repeat(501));
       await click(action('log'));
-      expect(errorText(field('log-label'))).toBe('A comment holds at most 100 characters.');
+      expect(errorText(field('log-label'))).toBe('A comment holds at most 500 characters.');
       expect(store.logEntry).not.toHaveBeenCalled();
     });
 

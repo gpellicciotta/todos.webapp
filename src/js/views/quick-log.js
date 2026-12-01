@@ -6,7 +6,7 @@
  * since one entry may hold any mix of them. Log posts one `log` entry through `submit` and closes the form; Cancel and Escape
  * close it without a change. A duration above 12 hours asks in place first, with Change and Log anyway.
  * `parseEntry` checks the values against the service limits: whole minutes, amounts with at most 3 decimals,
- * and labels of at most 100 characters.
+ * and labels of at most 500 characters.
  * See docs/specs/ui-design.md, Quick Log.
  */
 
@@ -17,7 +17,7 @@ import { foldText } from '../core/list-find.js';
 export const CONFIRM_ABOVE_SECONDS = 12 * 3600;
 const MAX_SECONDS = 2_147_483_647;
 const MAX_AMOUNT = 999_999_999_999.999;
-const MAX_LABEL = 100;
+const MAX_LABEL = 500;
 
 const STRINGS = Object.freeze({
   title: (description) => `Log for ${description}`,
@@ -75,7 +75,7 @@ export function parseEntry({ checked, amount, hours, minutes, label }) {
     }
   }
   const labelText = label.trim();
-  if (labelText.length > MAX_LABEL) {
+  if ([...labelText].length > MAX_LABEL) {
     errors.label = STRINGS.labelLong;
   }
   else if (labelText) {
@@ -157,7 +157,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   checked.type = 'checkbox';
   checked.name = 'checked';
   check.append(checked, ` ${STRINGS.check}`);
-  const label = fieldOf(doc, 'label', STRINGS.label, { name: 'label', type: 'text', maxLength: 200 });
+  const label = fieldOf(doc, 'label', STRINGS.label, { name: 'label', type: 'text' });
   const labelPart = make(doc, 'div', 'quick-log__part');
   labelPart.append(label.wrap);
   const parts = { time, amount: amountPart, check, label: labelPart };

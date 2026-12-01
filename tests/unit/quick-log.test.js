@@ -17,11 +17,12 @@ describe('parseEntry', () => {
     expect(parseEntry({ ...EMPTY, checked: true, amount: '3' }).entry).toEqual({ checked: true, amount: 3 });
   });
 
-  it('refuses a time below a minute, minutes above 59, fractions, and a label above 100 characters', () => {
+  it('refuses a time below a minute, minutes above 59, fractions, and a label above 500 characters', () => {
     expect(parseEntry({ ...EMPTY, minutes: '0' }).errors.time).toBeTruthy();
     expect(parseEntry({ ...EMPTY, minutes: '75' }).errors.time).toBeTruthy();
     expect(parseEntry({ ...EMPTY, minutes: '1.5' }).errors.time).toBeTruthy();
-    expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(101) }).errors.label).toBeTruthy();
+    expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(500) }).entry.label).toHaveLength(500);
+    expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(501) }).errors.label).toBeTruthy();
   });
 
   it('refuses an entry that holds no check, time, or amount', () => {

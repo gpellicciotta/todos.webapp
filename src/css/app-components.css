@@ -1065,7 +1065,9 @@
 
 .task-editor__entry-label {
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
+
 /*
  * Task view: the view header, the search field, the add block, and the task list of one screen.
  * The add block holds the add bar and the info line under it (`VO-7`).
