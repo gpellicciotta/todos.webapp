@@ -543,7 +543,7 @@
   display: flex;
   flex: 0 0 100%;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-2) var(--space-3);
   padding-block: var(--space-2) var(--space-3);
   padding-inline: var(--space-3);
@@ -552,15 +552,61 @@
 }
 
 .quick-log__title {
-  flex: 0 0 100%;
+  flex: 1 1 auto;
   margin: 0;
   font-weight: var(--weight-semibold);
+}
+
+.quick-log__head {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: calc(0px - var(--space-2)) calc(0px - var(--space-1));
+}
+
+.quick-log__close {
+  margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
+  color: var(--color-text-muted);
 }
 
 .quick-log__part {
   display: flex;
   gap: var(--space-2);
   align-items: flex-end;
+}
+
+.quick-log__time {
+  flex: 1 1 14rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quick-log__time > .field__label {
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 48rem) {
+  .quick-log__time {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+}
+
+.quick-log__unit {
+  align-self: end;
+  padding-block-end: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.quick-log__wide {
+  flex: 1 1 14rem;
+}
+
+.quick-log__wide .quick-log__field {
+  flex: 1 1 auto;
 }
 
 .quick-log__part[hidden],
@@ -590,7 +636,7 @@
 }
 
 .quick-log__food .field__control,
-.quick-log__part [name='label'] {
+.quick-log__wide .field__control {
   inline-size: 100%;
 }
 
@@ -634,12 +680,13 @@
 .quick-log__actions {
   display: flex;
   flex: 0 0 100%;
+  flex-wrap: wrap;
   gap: var(--space-2);
   justify-content: flex-end;
 }
 
-.quick-log__actions [data-action='more'] {
-  margin-inline-end: auto;
+.quick-log__actions > .button {
+  white-space: nowrap;
 }
 
 .task-row__lists {
@@ -984,27 +1031,20 @@
   gap: var(--space-3);
 }
 
-.task-editor__log > .button {
-  justify-self: end;
-}
-
 .task-editor__log-fields {
   display: grid;
   gap: var(--space-3);
 }
 
-/* The Check box ends its row, and its words start the row. */
-.task-editor__log .checkbox {
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  padding-inline: 0;
-}
-
-.task-editor__log-add {
+.task-editor__log-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
+}
+
+.task-editor__log-actions > .button {
+  white-space: nowrap;
 }
 
 .task-editor__log-confirm {
@@ -1020,12 +1060,11 @@
   margin: 0;
 }
 
-.task-editor__log [hidden],
-.task-editor__log-add:empty {
+.task-editor__log [hidden] {
   display: none;
 }
 
-/* The entries of the period, newest first: time, label and value, author, and Undo. */
+/* Entries place their comment below the time, value, author, and remove control. */
 .task-editor__entries {
   display: grid;
   gap: var(--space-2);
@@ -1035,14 +1074,19 @@
 }
 
 .task-editor__entries > li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-2);
+  padding-inline-end: var(--icon-md);
 }
 
-.task-editor__entries [data-action='undo'] {
-  margin-inline-start: auto;
+.task-editor__entry-remove {
+  position: absolute;
+  inset-block-start: calc((var(--text-sm) * var(--leading-normal) - var(--target-min)) / 2);
+  inset-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
+  color: var(--color-text-muted);
 }
 
 .task-editor__entry-time,
@@ -1051,19 +1095,14 @@
   font-size: var(--text-sm);
 }
 
-.task-editor__entry-text {
-  display: inline-flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-inline-size: 0;
-}
-
 .task-editor__entry-value {
   font-variant-numeric: tabular-nums;
 }
 
 .task-editor__entry-label {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }

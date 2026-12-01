@@ -1384,10 +1384,10 @@ describe('goal rows (TSK-4, TSK-15, TSK-21, TSK-22)', () => {
       expect(document.activeElement).toBe(status());
     });
 
-    it('closes the quick log on Cancel without a change and focuses the status button', () => {
+    it('closes the quick log without a change and focuses the status button', () => {
       rows([sport(600)]);
       status().click();
-      row().querySelector('.quick-log [data-action="cancel"]').click();
+      row().querySelector('.quick-log [data-action="close"]').click();
       expect(row().querySelector('.quick-log')).toBeNull();
       expect(store.logEntry).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(status());

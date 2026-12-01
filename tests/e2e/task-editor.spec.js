@@ -354,7 +354,7 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await showTab(panel, 'Status');
     await expect(panel.getByRole('group', { name: 'Time spent' })).toBeVisible();
     await expect(panel.getByLabel('Amount', { exact: true })).toBeVisible();
-    await expect(panel.getByLabel('Check', { exact: true })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Check & Log' })).toBeVisible();
     const duration = panel.getByRole('group', { name: 'Time spent' });
     await duration.getByLabel('Hours', { exact: true }).fill('1');
     await duration.getByLabel('Minutes', { exact: true }).fill('30');
@@ -364,8 +364,15 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await panel.getByRole('button', { name: 'Log', exact: true }).click();
     await expect(panel.locator('.task-editor__entries > li')).toHaveCount(1);
     await expect(panel.getByLabel('Comment')).toHaveValue('');
-    const entry = await measureColumns(panel, ['.task-editor__entries [data-action="undo"]']);
-    expect(entry.ends).toEqual({ '.task-editor__entries [data-action="undo"]': entry.right });
+    const entry = await measureColumns(panel, ['.task-editor__entries [data-action="remove-entry"] svg']);
+    expect(entry.ends).toEqual({ '.task-editor__entries [data-action="remove-entry"] svg': entry.right });
+    const entryGeometry = await panel.locator('.task-editor__entries > li').evaluate((item) => {
+      const box = (selector) => item.querySelector(selector).getBoundingClientRect();
+      return { time: box('time'), value: box('.task-editor__entry-value'), comment: box('.task-editor__entry-label'), icon: box('button svg') };
+    });
+    expect(Math.abs(entryGeometry.time.top - entryGeometry.value.top)).toBeLessThanOrEqual(4);
+    expect(entryGeometry.comment.top - entryGeometry.value.bottom).toBeLessThan(8);
+    expect(Math.abs(entryGeometry.icon.right - entry.right)).toBeLessThanOrEqual(2);
 
     await showTab(panel, 'Notes');
     await expectColumns(panel, [], ['.note-thread__actions > .button']);
@@ -647,10 +654,24 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await expect(box).toHaveAttribute('data-state', 'over');
   await expect(box).toContainText('120 kcal over the limit');
   await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress, not on track');
-  await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/Pizza.*220 kcal/, /Lunch[\s\S]*Second line[\s\S]*1,500 kcal/]);
+  await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/220 kcal[\s\S]*Pizza/, /1,500 kcal[\s\S]*Lunch[\s\S]*Second line/]);
   await expect(panel.locator('[data-part="entries-total"]')).toContainText('1,720 kcal');
 
-  await panel.locator('[data-part="entries"] > li', { hasText: 'Pizza' }).getByRole('button', { name: /^Undo/ }).click();
+  const pizza = panel.locator('[data-part="entries"] > li', { hasText: 'Pizza' });
+  const taskRow = page.locator('.task-row', { hasText: 'Buy paint' });
+  await expect(taskRow).toContainText('1,720');
+  await expect(taskRow).toHaveAttribute('data-track', 'over-limit');
+  const originalTime = await pizza.locator('time').getAttribute('datetime');
+  await pizza.getByRole('button', { name: /^Remove/ }).click();
+  await expect(taskRow).toContainText('1,500');
+  await expect(taskRow).not.toContainText('120 over');
+  await expect(taskRow).not.toHaveAttribute('data-track', 'over-limit');
+  await page.locator('.toast', { hasText: 'Removed 220 kcal.' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(taskRow).toContainText('1,720');
+  await expect(taskRow).toHaveAttribute('data-track', 'over-limit');
+  await expect(pizza.locator('time')).toHaveAttribute('datetime', originalTime);
+  await pizza.getByRole('button', { name: /^Remove/ }).click();
+  await page.locator('.toast', { hasText: 'Removed 220 kcal.' }).dispatchEvent('keydown', { key: 'Escape', bubbles: false });
   await expect(box).toHaveAttribute('data-state', 'normal');
   await expect(panel.locator('[data-part="progress"]')).toContainText('1,500 / max 1,600 kcal');
   await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');

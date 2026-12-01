@@ -21,6 +21,7 @@ import { setSpriteUrl } from '../vendor/design/js/icon.js';
 import { watchWorkerUpdates } from '../vendor/design/js/sw-update.js';
 import { createToast } from '../vendor/design/js/toast.js';
 import { createListSnapshot } from './core/list-snapshot.js';
+import { createPendingProgress } from './core/pending-progress.js';
 import { startOverdueTimer } from './core/overdue.js';
 import { onSettingsChange, readFoodCatalogue, readPreference, readReminderLead, readReminders, readRemindersSince, touchesSetting, writePreference } from './core/preferences.js';
 import { createReminders } from './core/reminders.js';
@@ -214,6 +215,7 @@ async function start() {
   let shownViewKey = null;
   // The sidebar and the Lists screen share one read of the lists and counts; made before any screen subscribes (`TEC-16`).
   const listSnapshot = createListSnapshot(store);
+  const pendingProgress = createPendingProgress();
   // The screens and the View options panel share these, so the rows, the info line, and the panel follow one state.
   const viewModels = { tasks: createViewModel('tasks'), list: createViewModel('list') };
   // Web Push for reminders with the app closed: only while connected; a disconnect deletes the registration first (`REM-13`).
@@ -226,7 +228,7 @@ async function start() {
   session.beforeDisconnect(() => push.unregister());
   const editorPanel = createEditorPanel({
     slot: shell.editor, editors: EDITORS,
-    context: { store, toaster, session, api: createApi({ session }), sync: engine, viewModels, navigate: (hash) => router.navigate(hash) },
+    context: { store, toaster, session, api: createApi({ session }), sync: engine, viewModels, pendingProgress, navigate: (hash) => router.navigate(hash) },
     close: () => router.navigate(formatRoute(router.current().view, router.current().params)),
     fallbackFocus: () => document.getElementById('app').querySelector('[data-shortcut~="add"]') ?? shell.main,
   });
@@ -271,7 +273,7 @@ async function start() {
       screen?.controller?.destroy();
       const mount = SCREENS[route.view];
       const options = {
-        store, toaster, session, api: createApi({ session }), push, sync: engine, seen, viewModels, memory: router.memory(), readSnapshot: listSnapshot.read, readRecords: listSnapshot.readData, actionBar: shell.actionBar, actionsSlot: shell.actionsSlot, overlays: shell.overlays,
+        store, toaster, session, api: createApi({ session }), push, sync: engine, seen, viewModels, pendingProgress, memory: router.memory(), readSnapshot: listSnapshot.read, readRecords: listSnapshot.readData, actionBar: shell.actionBar, actionsSlot: shell.actionsSlot, overlays: shell.overlays,
         navigate: (hash, settings) => router.navigate(hash, settings),
       };
       screen = { element, controller: mount ? mount(element, options) : null };

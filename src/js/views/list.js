@@ -82,7 +82,7 @@ async function readData(store, listId) {
  * @param {HTMLElement} [options.actionsSlot] the top bar slot that takes the More menu; the view header by default
  * @returns {{update: (route: object) => void, idle: () => Promise<void>, destroy: () => void}} the screen
  */
-export function mountList(view, { store, toaster, navigate, viewModels, getStorage, now = () => new Date(), actionBar = null, actionsSlot = null }) {
+export function mountList(view, { store, toaster, navigate, viewModels, getStorage, now = () => new Date(), actionBar = null, actionsSlot = null, pendingProgress = null }) {
   const doc = view.ownerDocument;
   const listId = view.dataset.listId;
   const id = `list-view-${(instances += 1)}`;
@@ -246,7 +246,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
     const ctx = { now: now(), lists: data.lists, listsByTask: data.listsByTask, notesByTask: data.notesByTask, userId: data.userId };
     renderedAt = ctx.now;
     // The display rule comes first, so a recurring task past its period end filters, sorts, and groups as to do.
-    const tasks = displayTasks(data.tasks, ctx.now);
+    const tasks = displayTasks(data.tasks.map((task) => pendingProgress?.project(task) ?? task), ctx.now);
     const byOptions = filterTasks(tasks, { ...state.filter, text: undefined }, ctx);
     const filtered = filterTasks(byOptions, state.filter, ctx);
     const shown = state.order.field === 'manual' ? filtered : sortTasks(filtered, state.order);
@@ -289,6 +289,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
 
   // A delete in this tab, here or in the list editor, opens All tasks itself; only other deletes toast here.
   const unfollow = model.subscribe(follow);
+  const stopProjection = pendingProgress?.subscribe(render);
   const unsubscribe = store.subscribe((change) => {
     deletedHere ||= change?.operation === 'deleteList' && !change.remote;
     refresh();
@@ -323,6 +324,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
     /** Stop following the store and the clock, and close an open dialog as Keep. */
     destroy() {
       unsubscribe();
+      stopProjection?.();
       unfollow();
       addBar.destroy();
       addBlock.remove();

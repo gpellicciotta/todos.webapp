@@ -58,6 +58,32 @@ describe('createQuickLog', () => {
 
   const foods = [{ id: 'potato', food: { name: 'Aardappelen', units: [{ name: '100g gekookt', kcal: 93 }] }, errors: null }];
 
+  it.each(['time', 'amount', 'reading'])('shows close and comment for %s goals', (measure) => {
+    const quick = open({ measure });
+    expect(quick.element.querySelector('[aria-label="Close the quick log"]')).not.toBeNull();
+    expect(field(quick, 'label').closest('[hidden]')).toBeNull();
+    expect(quick.element.textContent).not.toMatch(/Cancel|\+ More/);
+  });
+
+  it('uses the shared duration control with labeled units', () => {
+    const quick = open();
+    const duration = quick.element.querySelector('.duration-field');
+    expect(duration?.getAttribute('role')).toBe('group');
+    expect([...duration.querySelectorAll('.duration-field__unit')].map((node) => node.textContent)).toEqual(['h', 'min']);
+  });
+
+  it('checks with values or alone, and keeps close available during confirmation', async () => {
+    const quick = open();
+    field(quick, 'hours').value = '14';
+    click(quick, 'check-log');
+    expect(quick.element.querySelector('[aria-label="Close the quick log"]').closest('[hidden]')).toBeNull();
+    click(quick, 'anyway');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true, 'time-spent-seconds': 50400 }));
+    const empty = open();
+    click(empty, 'check-log');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true }));
+  });
+
   it('only offers food for kcal amount goals with foods', () => {
     for (const [goal, entries, visible] of [
       [{ measure: 'amount', unit: 'kcal' }, foods, true], [{ measure: 'amount', unit: 'KCAL' }, foods, true],
@@ -109,15 +135,13 @@ describe('createQuickLog', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
-  it('is titled after the task and shows the goal field first, with the other fields behind More', () => {
+  it('is titled after the task and shows the goal field and comment', () => {
     const quick = open();
     expect(quick.element.getAttribute('aria-label')).toBe('Log for Sport');
     expect(quick.element.querySelector('.quick-log__title').textContent).toBe('Log for Sport');
     expect(field(quick, 'hours')).not.toBeNull();
     expect(field(quick, 'amount').closest('[hidden]')).not.toBeNull();
-    expect(field(quick, 'checked').closest('[hidden]')).not.toBeNull();
-    click(quick, 'more');
-    for (const name of ['hours', 'amount', 'checked', 'label']) {
+    for (const name of ['hours', 'label']) {
       expect(field(quick, name).closest('[hidden]'), name).toBeNull();
     }
   });
@@ -194,7 +218,7 @@ describe('createQuickLog', () => {
     const kinds = Object.fromEntries([...quick.element.querySelectorAll('button')]
       .map((button) => [button.dataset.action, [...button.classList].filter((name) => name.startsWith('button--'))]));
     expect(kinds).toEqual({
-      change: ['button--secondary'], anyway: ['button--primary'], more: ['button--secondary'], cancel: ['button--secondary'], log: ['button--primary'],
+      close: [], change: ['button--secondary'], anyway: ['button--primary'], 'check-log': ['button--secondary'], log: ['button--primary'],
     });
   });
 
@@ -226,9 +250,9 @@ describe('createQuickLog', () => {
     expect(submit).toHaveBeenCalledTimes(1);
   });
 
-  it('closes without a change on Cancel and on Escape', () => {
+  it('closes without a change on close and on Escape', () => {
     const quick = open();
-    click(quick, 'cancel');
+    click(quick, 'close');
     expect(close).toHaveBeenLastCalledWith('cancel');
     quick.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(close).toHaveBeenCalledTimes(2);

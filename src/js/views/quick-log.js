@@ -2,8 +2,8 @@
  * Quick log: the small non-modal form under a task row that logs one entry of a time, amount, or reading goal (`TSK-21`).
  *
  * It is titled after the task, such as "Log for Sport". The goal's own field comes first: Time spent as hours and minutes,
- * or the Amount or Reading with the goal's unit. "+ More" reveals the other fields: Time spent, Amount, Check, and Label,
- * since one entry may hold any mix of them. Log posts one `log` entry through `submit` and closes the form; Cancel and Escape
+ * or the Amount or Reading with the goal's unit, followed by Comment. Check & Log adds a check to the entry.
+ * Log posts one `log` entry through `submit` and closes the form; Close and Escape
  * close it without a change. A duration above 12 hours asks in place first, with Change and Log anyway.
  * `parseEntry` checks the values against the service limits: whole minutes, amounts with at most 3 decimals,
  * and labels of at most 500 characters.
@@ -25,11 +25,8 @@ const STRINGS = Object.freeze({
   minutes: 'Minutes',
   amount: 'Amount',
   reading: 'Reading',
-  check: 'Check',
-  label: 'Label',
-  more: '+ More',
+  label: 'Comment',
   log: 'Log',
-  cancel: 'Cancel',
   change: 'Change',
   anyway: 'Log anyway',
   ask: (seconds) => `Log ${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min? That is more than 12 hours.`,
@@ -137,12 +134,37 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   element.setAttribute('aria-label', STRINGS.title(description));
   element.noValidate = true;
   const title = make(doc, 'p', 'quick-log__title', STRINGS.title(description));
+  const head = make(doc, 'div', 'quick-log__head');
+  const closeButton = make(doc, 'button', 'icon-button quick-log__close');
+  const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('class', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const symbol = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
+  symbol.setAttribute('href', 'img/icons.svg#close');
+  icon.append(symbol);
+  closeButton.append(icon);
+  closeButton.type = 'button';
+  closeButton.dataset.action = 'close';
+  closeButton.setAttribute('aria-label', 'Close the quick log');
+  closeButton.title = 'Close';
+  head.append(title, closeButton);
   const own = goal.measure === 'time' ? 'time' : 'amount';
   const hours = fieldOf(doc, 'hours', STRINGS.hours, { name: 'hours', type: 'number', min: '0', step: '1', inputMode: 'numeric' });
   const minutes = fieldOf(doc, 'minutes', STRINGS.minutes, { name: 'minutes', type: 'number', min: '0', max: '59', step: '1', inputMode: 'numeric' });
-  const time = make(doc, 'div', 'quick-log__part quick-log__time');
+  const time = make(doc, 'div', 'quick-log__part quick-log__time field duration-field');
   time.dataset.part = 'time';
-  time.append(hours.wrap, minutes.wrap);
+  time.setAttribute('role', 'group');
+  time.setAttribute('aria-label', 'Time spent');
+  const timeLabel = make(doc, 'span', 'field__label', 'Time spent');
+  const timeFields = make(doc, 'span', 'duration-field__parts');
+  for (const [field, unit] of [[hours, 'h'], [minutes, 'min']]) {
+    field.wrap.querySelector('span').className = 'visually-hidden';
+    field.control.classList.add('duration-field__part');
+    const suffix = make(doc, 'span', 'duration-field__unit', unit);
+    suffix.setAttribute('aria-hidden', 'true');
+    timeFields.append(field.wrap, suffix);
+  }
+  time.append(timeLabel, timeFields);
   const amount = fieldOf(doc, 'amount', goal.measure === 'reading' ? STRINGS.reading : STRINGS.amount,
     { name: 'amount', type: 'text', inputMode: 'decimal' });
   const amountPart = make(doc, 'div', 'quick-log__part');
@@ -151,17 +173,17 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   if (goal.unit && (goal.measure === 'amount' || goal.measure === 'reading')) {
     amountPart.append(make(doc, 'span', 'quick-log__unit', goal.unit));
   }
-  const check = make(doc, 'label', 'quick-log__part checkbox');
-  check.dataset.part = 'check';
-  const checked = make(doc, 'input', 'checkbox__control');
-  checked.type = 'checkbox';
-  checked.name = 'checked';
-  check.append(checked, ` ${STRINGS.check}`);
   const label = fieldOf(doc, 'label', STRINGS.label, { name: 'label', type: 'text' });
-  const labelPart = make(doc, 'div', 'quick-log__part');
+  const comment = make(doc, 'textarea', 'field__control');
+  comment.name = 'label';
+  comment.rows = 2;
+  comment.autocomplete = 'off';
+  label.control.replaceWith(comment);
+  label.control = comment;
+  const labelPart = make(doc, 'div', 'quick-log__part quick-log__wide');
   labelPart.append(label.wrap);
-  const parts = { time, amount: amountPart, check, label: labelPart };
-  const hidden = { time: own !== 'time', amount: own !== 'amount', check: true, label: true };
+  const parts = { time, amount: amountPart, label: labelPart };
+  const hidden = { time: own !== 'time', amount: own !== 'amount', label: false };
   const error = make(doc, 'p', 'quick-log__error field__error');
   error.dataset.part = 'error';
   error.setAttribute('role', 'status');
@@ -172,11 +194,11 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   const question = make(doc, 'p', 'quick-log__question');
   const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
   confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
-  const more = buttonOf(doc, 'more', STRINGS.more, 'secondary');
   const actions = make(doc, 'div', 'quick-log__actions');
   const log = buttonOf(doc, 'log', STRINGS.log, 'primary');
-  actions.append(more, buttonOf(doc, 'cancel', STRINGS.cancel, 'secondary'), log);
-  element.append(title, time, amountPart, check, labelPart, error, confirm, actions);
+  const checkLog = buttonOf(doc, 'check-log', 'Check & Log', 'secondary');
+  actions.append(checkLog, log);
+  element.append(head, time, amountPart, labelPart, error, confirm, actions);
 
   if (goal.measure === 'amount' && goal.unit?.toLowerCase() === 'kcal' && foods.length) {
     const picker = make(doc, 'fieldset', 'quick-log__food');
@@ -339,12 +361,14 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
     pending = true;
     endQuestion();
     log.disabled = true;
+    checkLog.disabled = true;
     try {
       await submit(entry);
     }
     catch (problem) {
       pending = false;
       log.disabled = false;
+      checkLog.disabled = false;
       if (problem?.name === 'ValidationError') {
         fail(problem.message);
         return;
@@ -356,7 +380,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   }
 
   /** Read the form, ask first for a very long duration, and post the entry. */
-  function onLog() {
+  function onLog(withCheck = false) {
     if (pending || element.querySelector('[data-part="quantity-error"]')?.textContent) {
       return;
     }
@@ -364,7 +388,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
     // Each attempt replaces an open question, so Log anyway never posts values that changed since.
     endQuestion();
     const read = parseEntry({
-      checked: !hidden.check && checked.checked,
+      checked: withCheck,
       amount: hidden.amount ? '' : amount.control.value,
       hours: hidden.time ? '' : hours.control.value,
       minutes: hidden.time ? '' : minutes.control.value,
@@ -387,17 +411,13 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
 
   element.addEventListener('click', (event) => {
     const action = event.target.closest?.('[data-action]')?.dataset.action;
-    if (action === 'more') {
-      for (const name of Object.keys(hidden)) {
-        hidden[name] = false;
-      }
-      showParts();
-      more.hidden = true;
+    if (action === 'check-log') {
+      onLog(true);
     }
     else if (action === 'log') {
       onLog();
     }
-    else if (action === 'cancel') {
+    else if (action === 'close') {
       close('cancel');
     }
     else if (action === 'change') {

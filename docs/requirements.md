@@ -119,7 +119,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   The start time lies before the due time and the recurrence end.
   It changes only while period 1 is the only period, open, and free of user events.
 - TSK-21: Users log entries: a check, time spent, an amount, or a mix, with an optional comment of 500 characters.
-  The editor lists the current period's entries, each with Undo; logging above 12 hours asks first.
+  The editor lists entries with remove controls and Undo toasts; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.
   A reached "at least" target turns green; an "at most" overage shows in orange with an alert icon.

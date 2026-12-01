@@ -289,8 +289,8 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   - `.task-row__spent` shows a timer icon and the logged time of a task whose goal is not time.
   - `.task-row__pace` reads "behind pace" and `.task-row__failed` reads "Failed", both in `--color-danger`.
   - `.task-row__start` shows the start of an upcoming row, such as "Starts tomorrow 07:00".
-  - The quick log, `.quick-log`, is a form inside the row that wraps onto its own line under the status button and text.
-    Only Log and Log anyway are `button--primary`; + More, Cancel, and Change are `button--secondary`.
+  - The [quick log](../../src/demo/visual-style-gallery.html#quick-log) wraps inside its row under the status button and text.
+    Log and Log anyway are primary; Check & Log and Change are secondary.
     The question of a long duration takes its own line, above its two buttons, which replace those of the form.
 
   The `.task-row__count` badge sits inside the status button on the icon's bottom-right corner, such as "2/3".
@@ -397,7 +397,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Status and Configuration use an `hr.task-editor__rule` between their parts; Notes keeps section dividers.
   The header and the tab strip hold no More button.
   Status shows the status as an icon and text, with no state buttons, since logging decides it.
-  It holds the progress box, the actions that apply, the Log form, and the entries with Undo.
+  It holds the progress box, actions, Log form, and two-line entries with remove controls and Undo toasts.
   A checks goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
   Configuration keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
   A `.task-editor__heading` above the scrolling body holds the description, clamped to three lines.

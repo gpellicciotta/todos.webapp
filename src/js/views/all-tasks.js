@@ -120,7 +120,7 @@ async function readData(store, readRecords = () => store.snapshot(['lists', 'tas
  */
 export function mountAllTasks(view, {
   store, toaster, memory = {}, viewModels, navigate = () => {}, getStorage, now = () => new Date(), persist = requestPersistence, session,
-  actionBar = null, actionsSlot = null, readRecords = undefined,
+  actionBar = null, actionsSlot = null, readRecords = undefined, pendingProgress = null,
 }) {
   const doc = view.ownerDocument;
   const model = viewModels?.tasks ?? createViewModel(VIEW, getStorage);
@@ -337,7 +337,7 @@ export function mountAllTasks(view, {
     const ctx = { ...data, now: now(), lists: new Map(data.lists.map((list) => [list.id, list])) };
     renderedAt = ctx.now;
     // The display rule comes first, so a recurring task past its period end filters, sorts, and groups as to do.
-    const tasks = displayTasks(data.tasks, ctx.now);
+    const tasks = displayTasks(data.tasks.map((task) => pendingProgress?.project(task) ?? task), ctx.now);
     const byOptions = filterTasks(tasks, { ...filter, text: undefined }, ctx);
     // Manual order needs the List grouping; each list group then follows its list, and No list goes oldest first.
     const manual = state.order.field === 'manual';
@@ -394,6 +394,7 @@ export function mountAllTasks(view, {
   }
 
   const unsubscribe = store.subscribe(refresh);
+  const stopProjection = pendingProgress?.subscribe(render);
   const unfollow = model.subscribe(follow);
   const unfollowOrder = onListOrderChange(() => model.get().group === 'list' && render());
   // The empty state and the Shared filter depend on the session, which changes without a store change.
@@ -428,6 +429,7 @@ export function mountAllTasks(view, {
       menuBehavior.destroy();
       actions.destroy();
       unsubscribe();
+      stopProjection?.();
       clearInterval(timer);
       taskList.destroy();
       announcer.destroy();

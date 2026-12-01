@@ -28,7 +28,7 @@
  * there the panel sits beside the rows, so the user keeps typing the next task (`TSK-13`).
  */
 
-import { displayTask, graceOccurrence, isRecurring, isUpcoming, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
+import { displayTask, foldLog, graceOccurrence, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
 import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
@@ -210,7 +210,7 @@ async function readServerEvents(api, taskId) {
  * @param {() => Date} [context.now] the clock, for the display rule of the status
  * @returns {{idle: () => Promise<void>, returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
  */
-export function mountTaskEditor(panel, route, { store, toaster, locale, api = null, session = null, now = () => new Date() }) {
+export function mountTaskEditor(panel, route, { store, toaster, locale, api = null, session = null, now = () => new Date(), pendingProgress = null }) {
   const doc = panel.document;
   const taskId = route.params.taskId;
   const n = (instances += 1);
@@ -221,6 +221,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let userId = null;
   let userEvents = [];
   let loggedEvents = [];
+  let occurrenceEvents = [];
   let shownDeleted = false;
   let pending = null;
   let destroyed = false;
@@ -505,13 +506,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     logLabelCount.textContent = `${length} / 500`;
   };
   logLabel.control.addEventListener('input', updateLogLabelCount);
-  const logChecked = doc.createElement('input');
-  logChecked.type = 'checkbox';
-  logChecked.name = 'log-checked';
-  logChecked.className = 'checkbox__control';
-  const logCheckPart = part('log-check', 'label');
-  logCheckPart.classList.add('checkbox');
-  logCheckPart.append(logChecked, ` ${STRINGS.logCheck}`);
   const logAmountPart = part('log-amount');
   logAmountPart.append(logAmount.element);
   const logTimePart = part('log-time');
@@ -533,7 +527,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return group;
   }
   logTimePart.append(durationGroup(STRINGS.logTime, logHours, logMinutes, `log-duration-${n}`));
-  const logParts = { time: logTimePart, amount: logAmountPart, check: logCheckPart };
+  const logParts = { time: logTimePart, amount: logAmountPart };
   const logFields = el(doc, 'div', 'task-editor__log-fields');
   const logError = part('log-error', 'p');
   logError.classList.add('field__error');
@@ -549,7 +543,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const logSubmit = el(doc, 'button', 'button button--primary', STRINGS.log);
   logSubmit.type = 'submit';
   logSubmit.dataset.action = 'log';
-  logForm.append(logFields, logLabel.element, logError, logConfirm, logSubmit);
+  const checkLog = actionButton('check-log', 'Check & Log');
+  const logActions = el(doc, 'div', 'task-editor__log-actions');
+  logActions.append(checkLog, logSubmit);
+  logForm.append(logFields, logLabel.element, logError, logConfirm, logActions);
 
   // The entries of the current period, newest first, under their own rule.
   const entriesBlock = part('entries-block');
@@ -575,6 +572,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let graceDay = '';
   let graceDone = false;
   let liveEntries = [];
+  const pendingRemovals = new Map();
   let posting = Promise.resolve();
   let logOwn = null;
 
@@ -621,12 +619,66 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       });
     }
   });
-  entriesList.addEventListener('click', (event) => {
-    const button = event.target.closest?.('button[data-action="undo"]');
-    if (button && !button.disabled) {
-      const id = button.closest('li').dataset.entry;
-      run(() => store.undoLog(taskId, id));
+  function commitRemoval(id) {
+    const removal = pendingRemovals.get(id);
+    if (!removal || removal.committing) {
+      return;
     }
+    removal.committing = true;
+    run(async () => {
+      try {
+        await store.undoLog(taskId, id);
+        if (destroyed) {
+          pendingRemovals.delete(id);
+          if (pendingRemovals.size === 0) {
+            pendingProgress?.clear(taskId);
+          }
+        }
+      }
+      catch (error) {
+        pendingRemovals.delete(id);
+        if (!destroyed) {
+          fillStatus();
+        }
+        else if (pendingRemovals.size === 0) {
+          pendingProgress?.clear(taskId);
+        }
+        throw error;
+      }
+    });
+  }
+  const flushRemovals = () => {
+    for (const id of pendingRemovals.keys()) {
+      commitRemoval(id);
+    }
+  };
+  doc.defaultView?.addEventListener('pagehide', flushRemovals);
+  entriesList.addEventListener('click', (event) => {
+    const button = event.target.closest?.('button[data-action="remove-entry"]');
+    const entry = button && liveEntries.find((item) => item.id === button.closest('li').dataset.entry);
+    if (!entry || button.disabled) {
+      return;
+    }
+    const words = entryWords(entry, progressOf(shownOccurrence), locale);
+    pendingRemovals.set(entry.id, { entry, committing: false });
+    fillStatus();
+    toaster.show(`Removed ${words}.`, {
+      undo: true,
+      onAction: () => {
+        if (pendingRemovals.get(entry.id)?.committing) {
+          return;
+        }
+        pendingRemovals.delete(entry.id);
+        if (!destroyed) {
+          fillStatus();
+        }
+      },
+      onDismiss: (reason) => {
+        if (reason !== 'action') {
+          commitRemoval(entry.id);
+        }
+      },
+    });
   });
 
   /**
@@ -1248,7 +1300,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   function entriesOf(number) {
     const undone = new Set(loggedEvents.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
-    return loggedEvents.filter((event) => event.type === 'log' && event.occurrence === number && !undone.has(event.id))
+    return loggedEvents.filter((event) => event.type === 'log' && event.occurrence === number && !undone.has(event.id) && !pendingRemovals.has(event.id))
       .sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1));
   }
 
@@ -1265,24 +1317,28 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       item.dataset.entry = entry.id;
       const time = editorTime(doc, entry['creation-time'], dayOptions());
       time.className = 'task-editor__entry-time';
-      const text = el(doc, 'span', 'task-editor__entry-text');
-      text.append(...[entry.label ? el(doc, 'span', 'task-editor__entry-label', entry.label) : null,
-        el(doc, 'span', 'task-editor__entry-value', entryWords(entry, p, locale))].filter(Boolean));
-      const undo = actionButton('undo', STRINGS.undo, 'secondary');
-      undo.setAttribute('aria-label', STRINGS.undoEntry(entry.label || entryWords(entry, p, locale)));
-      undo.hidden = readOnly;
-      item.append(time, text);
+      const words = entryWords(entry, p, locale);
+      const value = el(doc, 'span', 'task-editor__entry-value', words);
+      const remove = iconButton('close', `Remove ${words}`);
+      remove.classList.add('task-editor__entry-remove');
+      remove.dataset.action = 'remove-entry';
+      remove.title = 'Remove this entry';
+      remove.hidden = readOnly;
+      item.append(time, value);
       if (connected) {
         item.append(el(doc, 'span', 'task-editor__entry-author', (entry['owner-id'] ?? null) === null || entry['owner-id'] === userId ? STRINGS.you : STRINGS.collaborator));
       }
-      item.append(undo);
+      item.append(remove);
+      if (entry.label) {
+        item.append(el(doc, 'span', 'task-editor__entry-label', entry.label));
+      }
       return item;
     }));
     entriesEmpty.hidden = liveEntries.length > 0;
     entriesTotal.hidden = liveEntries.length === 0;
     entriesTotal.textContent = STRINGS.entriesTotal(`${formatMeasure(p.measure, p.value, p.unit, locale)}${carried ? STRINGS.carried : ''}`);
     if (focusedUndo && !entriesList.contains(doc.activeElement)) {
-      (entriesList.querySelector('button[data-action="undo"]:not([hidden])') ?? statusLine).focus();
+      (entriesList.querySelector('button[data-action="remove-entry"]:not([hidden])') ?? statusLine).focus();
     }
   }
 
@@ -1295,13 +1351,12 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const own = p.measure === 'checks' ? 'check' : p.measure === 'time' ? 'time' : 'amount';
     if (own !== logOwn) {
       logOwn = own;
-      logFields.replaceChildren(...[own, ...['amount', 'time', 'check'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
-      logChecked.checked = own === 'check';
+      logFields.replaceChildren(...[...(own === 'check' ? [] : [own]), ...['amount', 'time'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
     }
     const unitName = p.unit ? ` (${p.unit})` : '';
     logAmount.element.querySelector('.field__label').textContent = `${p.measure === 'reading' ? STRINGS.logReading : STRINGS.logAmount}${own === 'amount' ? unitName : ''}`;
     // A cancelled task still logs time and amounts; a closed occurrence takes no entry.
-    logChecked.disabled = gate.checks;
+    checkLog.disabled = gate.checks || gate.closed;
     logSubmit.disabled = gate.closed;
     for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
       control.disabled = gate.closed;
@@ -1314,8 +1369,23 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   function fillStatus() {
     const shownTask = displayTask(task, now());
-    const occurrence = shownTask['current-occurrence'];
+    let occurrence = shownTask['current-occurrence'];
     const rules = task['lifecycle-rules'];
+    const removed = [...pendingRemovals.values()].map(({ entry }) => entry).filter((entry) => entry.occurrence === occurrence.occurrence);
+    if (removed.length) {
+      const undone = new Set(loggedEvents.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
+      const carriedReading = loggedEvents.filter((event) => event.type === 'log' && event.occurrence < occurrence.occurrence
+        && typeof event.amount === 'number' && !undone.has(event.id) && !pendingRemovals.has(event.id))
+        .sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1))[0]?.amount ?? null;
+      const events = occurrenceEvents.filter((event) => event.occurrence === occurrence.occurrence && !pendingRemovals.has(event.id));
+      const goal = { direction: occurrence['goal-direction'], measure: occurrence['goal-measure'], target: occurrence['goal-target'] };
+      const folded = foldLog({ goal, recurring: isRecurring(rules), events: logEvents(occurrence, events, rules), carriedReading });
+      occurrence = { ...occurrence, ...folded };
+      pendingProgress?.set(taskId, occurrence);
+    }
+    else {
+      pendingProgress?.clear(taskId);
+    }
     const { status } = occurrence;
     const p = progressOf(occurrence);
     const track = trackOf(occurrence, now());
@@ -1405,14 +1475,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * Read the Log form into an entry, showing a field error for a value that breaks a rule.
    * @returns {{entry: object, seconds: number}|null} the entry and its time, or null when the form is invalid
    */
-  function readLogForm() {
+  function readLogForm(withCheck = false) {
     const entry = {};
     const errors = [];
     for (const field of [logAmount, logHours, logMinutes, logLabel]) {
       field.setError(null);
     }
     logError.textContent = '';
-    if (!logParts.check.hidden && logChecked.checked && !logChecked.disabled) {
+    if (withCheck) {
       entry.checked = true;
     }
     const amountText = logAmount.control.value.trim();
@@ -1466,7 +1536,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   function logEntry(entry) {
     logConfirm.hidden = true;
-    logSubmit.hidden = false;
+    logActions.hidden = false;
     run(async () => {
       try {
         await store.logEntry(taskId, entry);
@@ -1482,17 +1552,15 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         control.value = '';
       }
       updateLogLabelCount();
-      logChecked.checked = logOwn === 'check';
     });
   }
 
   let askedEntry = null;
-  logForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (logSubmit.disabled || !logConfirm.hidden) {
+  function submitLog(withCheck = false) {
+    if (logSubmit.disabled || (withCheck && checkLog.disabled) || !logConfirm.hidden) {
       return;
     }
-    const read = readLogForm();
+    const read = readLogForm(withCheck);
     if (!read) {
       return;
     }
@@ -1501,16 +1569,21 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       askedEntry = read.entry;
       confirmText.textContent = STRINGS.longTime(Math.floor(read.seconds / 3600), Math.floor((read.seconds % 3600) / 60));
       logConfirm.hidden = false;
-      logSubmit.hidden = true;
+      logActions.hidden = true;
       confirmAnyway.focus();
       return;
     }
     logEntry(read.entry);
+  }
+  logForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitLog();
   });
+  checkLog.addEventListener('click', () => submitLog(true));
   confirmChange.addEventListener('click', () => {
     askedEntry = null;
     logConfirm.hidden = true;
-    logSubmit.hidden = false;
+    logActions.hidden = false;
     logHours.control.focus();
   });
   confirmAnyway.addEventListener('click', () => {
@@ -1674,11 +1747,24 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         return;
       }
       task = next;
+      for (const [id, removal] of pendingRemovals) {
+        if (removal.committing && removal.entry.occurrence === next['current-occurrence'].occurrence
+          && Array.isArray(next['current-occurrence'].entries)
+          && !next['current-occurrence'].entries.some((entry) => (typeof entry === 'string' ? entry : entry.id) === id)) {
+          pendingRemovals.delete(id);
+        }
+      }
       graceDone = [next['current-occurrence'], ...occurrences, ...(remote ?? [])]
         .some((occurrence) => occurrence.occurrence === grace && occurrence.status === 'completed');
       userId = user ?? null;
       userEvents = events.filter((event) => USER_EVENT_TYPES.includes(event.type));
+      occurrenceEvents = [...new Map(events.map((event) => [event.id, event])).values()];
       loggedEvents = [...new Map(events.filter((event) => event.type === 'log' || event.type === 'undo-log').map((event) => [event.id, event])).values()];
+      for (const event of loggedEvents) {
+        if (event.type === 'undo-log') {
+          pendingRemovals.delete(event['target-event-id']);
+        }
+      }
       lists = [...all].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       members = ids;
       fill(notes, occurrences);
@@ -1699,6 +1785,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {
       closing = true;
+      flushRemovals();
+      doc.defaultView?.removeEventListener('pagehide', flushRemovals);
       // Closing, such as with Back, fires no change or focusout, so typed values save here, also a fixed invalid one.
       const typed = (control) => task && !readOnly && control.value !== shown.get(control)
         && control.value !== saved.get(control);

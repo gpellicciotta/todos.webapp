@@ -545,13 +545,33 @@ test('the quick log fills only Log and Log anyway, and keeps its question button
   const row = page.locator('.list-view .task-row', { hasText: 'Sport' });
   const quick = row.locator('.quick-log');
   const fill = (locator) => locator.evaluate((node) => getComputedStyle(node).backgroundColor);
-  for (const viewport of [{ width: 360, height: 740 }, { width: 1280, height: 800 }]) {
+  for (const viewport of [{ width: 390, height: 740 }, { width: 1280, height: 800 }]) {
     await page.setViewportSize(viewport);
     await row.getByRole('button', { name: /^Log time for Sport/ }).click();
+    const geometry = await quick.evaluate((form) => {
+      const box = (selector) => form.querySelector(selector).getBoundingClientRect();
+      return { duration: box('.duration-field'), heading: box('.duration-field > .field__label'), hours: box('[name="hours"]'),
+        comment: box('[name="label"]'), commentLabel: box('.quick-log__wide .quick-log__label'), minutes: box('.duration-field__unit:last-child') };
+    });
+    if (viewport.width === 390) {
+      expect(geometry.comment.top).toBeGreaterThanOrEqual(geometry.duration.bottom);
+      expect(geometry.minutes.right).toBeGreaterThan(geometry.duration.left + geometry.duration.width / 2);
+    }
+    else {
+      expect(Math.abs(geometry.commentLabel.top - geometry.heading.top)).toBeLessThanOrEqual(2);
+      expect(Math.abs(geometry.comment.top - geometry.hours.top)).toBeLessThanOrEqual(2);
+      expect(geometry.hours.left - geometry.heading.left).toBeLessThan(40);
+    }
     const main = await fill(quick.getByRole('button', { name: 'Log', exact: true }));
-    for (const name of ['+ More', 'Cancel']) {
+    for (const name of ['Check & Log']) {
       expect(await fill(quick.getByRole('button', { name, exact: true })), name).not.toBe(main);
     }
+    const alignment = await quick.evaluate((form) => {
+      const close = form.querySelector('[aria-label="Close the quick log"] svg').getBoundingClientRect();
+      const log = form.querySelector('[data-action="log"]').getBoundingClientRect();
+      return Math.abs(close.right - log.right);
+    });
+    expect(alignment).toBeLessThanOrEqual(2);
     await quick.getByLabel('Hours').fill('13');
     await quick.getByRole('button', { name: 'Log', exact: true }).click();
     const change = quick.getByRole('button', { name: 'Change', exact: true });
@@ -562,15 +582,71 @@ test('the quick log fills only Log and Log anyway, and keeps its question button
     expect(first.y, 'the buttons sit under the question').toBeGreaterThanOrEqual(question.y + question.height);
     expect(second.x - (first.x + first.width), 'a gap between the buttons').toBeGreaterThanOrEqual(8);
     await expect(anyway).toBeFocused();
-    for (const name of ['+ More', 'Cancel', 'Log']) {
+    for (const name of ['Check & Log', 'Log']) {
       await expect(quick.getByRole('button', { name, exact: true }), name).toBeHidden();
     }
     await change.click();
     await expect(quick.getByLabel('Hours')).toBeFocused();
     await expect(quick.getByRole('button', { name: 'Log', exact: true })).toBeVisible();
-    await quick.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await quick.getByRole('button', { name: 'Close the quick log' }).click();
     await expect(quick).toHaveCount(0);
   }
+  expect(problems).toEqual([]);
+});
+
+test('aligns quick-log amount and reading units with their controls', async ({ page }) => {
+  const problems = watch(page);
+  const listId = await openList(page);
+  await page.evaluate(async (id) => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    for (const [description, measure] of [['Water', 'amount'], ['Weight', 'reading']]) {
+      const task = await store.createTask({ description, 'due-time': new Date(Date.now() + 72000000).toISOString() }, { lists: [id] });
+      await store.updateRules(task.id, { 'goal-direction': 'at-least', 'goal-measure': measure, 'goal-target': 10, 'goal-unit': 'kg' });
+    }
+    store.close();
+  }, listId);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ['Water', 'Weight']) {
+      const row = page.locator('.task-row', { hasText: name });
+      await row.getByRole('button', { name: /^Log / }).click();
+      const boxes = await row.locator('.quick-log').evaluate((form) => {
+        const box = (selector) => form.querySelector(selector).getBoundingClientRect();
+        return { input: box('[name="amount"]'), unit: box('.quick-log__unit'), comment: box('[name="label"]') };
+      });
+      expect(boxes.unit.top).toBeGreaterThanOrEqual(boxes.input.top);
+      expect(boxes.unit.bottom).toBeLessThanOrEqual(boxes.input.bottom);
+      if (width === 1280) {
+        expect(Math.abs(boxes.input.top - boxes.comment.top)).toBeLessThanOrEqual(2);
+      }
+      await page.keyboard.press('Escape');
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test('updates a list row while an entry removal is pending and restores it on Undo', async ({ page }) => {
+  const problems = watch(page);
+  const listId = await openList(page);
+  await page.evaluate(async (id) => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const task = await store.createTask({ description: 'Calories', 'due-time': new Date(Date.now() + 72000000).toISOString() }, { lists: [id] });
+    await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal' });
+    await store.logEntry(task.id, { amount: 1080 });
+    await store.logEntry(task.id, { amount: 640 });
+    store.close();
+  }, listId);
+  const row = page.locator('.list-view .task-row', { hasText: 'Calories' });
+  await expect(row).toContainText('1,720');
+  await row.locator('.task-row__open').click();
+  const panel = page.locator('[data-editor-slot] .editor-panel');
+  await panel.getByRole('button', { name: 'Remove 640 kcal' }).click();
+  await expect(row).toContainText('1,080');
+  await expect(row).not.toContainText('120 over');
+  await page.locator('.toast', { hasText: 'Removed 640 kcal.' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(row).toContainText('1,720');
   expect(problems).toEqual([]);
 });
 

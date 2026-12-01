@@ -1736,13 +1736,28 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   });
 
   describe('Log form', () => {
+    it('does not submit a check when the check action is disabled', async () => {
+      await open(goalTask({ measure: 'amount', target: 100 }, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
+      expect(action('check-log').disabled).toBe(true);
+      action('check-log').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await tick();
+      expect(store.logEntry).not.toHaveBeenCalled();
+    });
+    it('checks with values or alone using Check & Log', async () => {
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
+      type('log-amount', '2');
+      await click(action('check-log'));
+      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, amount: 2 });
+      await click(action('check-log'));
+      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true });
+    });
     it('shows every log field with the goal measure first', async () => {
       await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
       const form = q('form[data-part="log-form"]');
       expect(form.querySelector('label[for="' + field('log-amount').id + '"]').textContent).toContain('kcal');
       expect(field('log-label')).not.toBeNull();
       expect(visible(field('log-hours'))).toBe(true);
-      expect(visible(field('log-checked'))).toBe(true);
+      expect(field('log-checked')).toBeNull();
       expect(form.querySelector('[data-action="add-time"]')).toBeNull();
       expect(form.querySelector('[data-part="log-amount"]').previousElementSibling).toBeNull();
       expect(form.querySelector('label[for="' + field('log-label').id + '"]').textContent).toBe('Comment');
@@ -1751,7 +1766,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     it('puts a check goal first, followed by amount and time', async () => {
       await open(goalTask({}));
       expect([...q('.task-editor__log-fields').children].map((element) => element.dataset.part))
-        .toEqual(['log-check', 'log-amount', 'log-time']);
+        .toEqual(['log-amount', 'log-time']);
     });
 
     it('logs an amount with its label, then clears the form', async () => {
@@ -1783,8 +1798,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       type('log-minutes', '30');
       type('log-amount', '2');
       type('log-label', 'Walk');
-      field('log-checked').checked = true;
-      await click(action('log'));
+      await click(action('check-log'));
       expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, amount: 2, 'time-spent-seconds': 5400, label: 'Walk' });
     });
 
@@ -1852,6 +1866,61 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] });
     const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
 
+    it('reopens a completed one-off when its completing entry is pending removal', async () => {
+      const event = logged('done', { amount: 0.3 }, '2026-11-26T08:00:00.000Z');
+      await open(goalTask({ measure: 'amount', target: 0.3, unit: 'g' }, { status: 'completed', progress: 0.3, 'close-time': event['creation-time'], entries: ['done'] }), { events: [event] });
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      expect(q('[data-part="progress"]').textContent).toContain('0');
+      expect(action('log').disabled).toBe(false);
+      expect(document.querySelector('.task-editor__heading-status').textContent).not.toContain('Completed');
+    });
+
+    it('folds amounts in thousandths while a removal is pending', async () => {
+      const events = [logged('a', { amount: 0.1 }, '2026-11-26T08:00:00.000Z'), logged('b', { amount: 0.2 }, '2026-11-26T09:00:00.000Z')];
+      await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1, unit: 'g' }, { progress: 0.3, entries: ['a', 'b'] }), { events });
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      expect(q('[data-part="meter"]').getAttribute('aria-valuenow')).toBe('0.1');
+    });
+
+    it('defers removal until toast dismissal and restores on Undo', async () => {
+      const toaster = { show: vi.fn() };
+      await open(cake(), { events: EVENTS, toaster });
+      const originalTime = items()[0].querySelector('time').textContent;
+      expect(items()[0].lastElementChild.classList.contains('task-editor__entry-label')).toBe(true);
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      expect(items()).toHaveLength(1);
+      expect(q('[data-part="entries-total"]').textContent).toContain('320 kcal');
+      expect(store.undoLog).not.toHaveBeenCalled();
+      const options = toaster.show.mock.calls.at(-1)[1];
+      options.onDismiss('action');
+      options.onAction();
+      expect(items()).toHaveLength(2);
+      expect(items()[0].querySelector('time').textContent).toBe(originalTime);
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      toaster.show.mock.calls.at(-1)[1].onDismiss('timeout');
+      await tick();
+      expect(store.undoLog).toHaveBeenCalledTimes(1);
+      expect(store.undoLog).toHaveBeenCalledWith('t1', 'e2');
+    });
+
+    it('posts pending removal once when the editor closes', async () => {
+      const toaster = { show: vi.fn() };
+      await open(cake(), { events: EVENTS, toaster });
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      panel.destroy();
+      toaster.show.mock.calls.at(-1)[1].onDismiss('timeout');
+      await tick();
+      expect(store.undoLog).toHaveBeenCalledTimes(1);
+      expect(store.undoLog).toHaveBeenCalledWith('t1', 'e2');
+    });
+
+    it('shows the previous carried reading while the latest reading is removed', async () => {
+      const events = [logged('old', { amount: 70 }, '2026-11-20T08:00:00.000Z', 0), logged('new', { amount: 80 }, '2026-11-26T08:00:00.000Z')];
+      await open(goalTask({ measure: 'reading', target: 100, unit: 'kg' }, { progress: 80, entries: ['new'] }), { events });
+      await click(items()[0].querySelector('[data-action="remove-entry"]'));
+      expect(q('[data-part="progress"]').textContent).toContain('70');
+    });
+
     it('lists the live entries of the current period, newest first, with their total', async () => {
       await open(cake(), { events: EVENTS });
       expect(items().map((item) => item.dataset.entry)).toEqual(['e2', 'e1']);
@@ -1861,9 +1930,12 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       expect(q('[data-part="entries-total"]').textContent).toContain('620 kcal');
     });
 
-    it('undoes an entry with an undo-log of it', async () => {
-      await open(cake(), { events: EVENTS });
-      await click(items()[0].querySelector('button[data-action="undo"]'));
+    it('removes an entry with an undo-log when the toast closes', async () => {
+      const toaster = { show: vi.fn() };
+      await open(cake(), { events: EVENTS, toaster });
+      await click(items()[0].querySelector('button[data-action="remove-entry"]'));
+      toaster.show.mock.calls.at(-1)[1].onDismiss('timeout');
+      await tick();
       expect(store.undoLog).toHaveBeenCalledWith('t1', 'e2');
     });
 
@@ -1875,7 +1947,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
 
     it('lets any editor undo an entry of a collaborator, and shows its author while connected', async () => {
       await open(cake(), { events: [{ ...EVENTS[0], 'owner-id': 7 }, EVENTS[1]] });
-      expect(items().every((item) => item.querySelector('button[data-action="undo"]') !== null)).toBe(true);
+      expect(items().every((item) => item.querySelector('button[data-action="remove-entry"]') !== null)).toBe(true);
     });
 
     it('shows a viewer the entries without Undo', async () => {
@@ -1899,7 +1971,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
       await editor.idle();
       expect(items()).toHaveLength(2);
-      expect(items().every((item) => !visible(item.querySelector('button[data-action="undo"]')))).toBe(true);
+      expect(items().every((item) => !visible(item.querySelector('button[data-action="remove-entry"]')))).toBe(true);
     });
   });
 

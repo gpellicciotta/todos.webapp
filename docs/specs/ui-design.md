@@ -408,13 +408,14 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
   Selection fills editable Amount with quantity times kcal, rounded to three decimals.
   It fills Label with `{{quantity}} × {{food}} ({{unit}})` unless the user typed a label.
   Manage foods opens `#/foods`; logging still posts a normal log with only the amount and label snapshots.
-- "+ More" reveals the other fields: Time spent, Amount, Check, and Label; one entry may hold any mix of them.
-- Log posts one `log` event and closes the pop-up; Cancel and Escape close it without a change.
+- Comment always follows the goal field; the task editor offers the other measures.
+- Log posts one `log` event and closes the pop-up; Close and Escape close it without a change.
   Focus then returns to the status button.
-- **[Decided]** Only Log and Log anyway look like main actions; + More, Cancel, and Change are secondary buttons.
+- **[Decided]** Check & Log posts the entered values and a check, or a check alone.
+- **[Decided]** Only Log and Log anyway look like main actions; Check & Log and Change are secondary buttons.
 - **[Decided]** A duration above 12 hours asks in place first, as ADR-0006 asks of clients.
   The question reads "Log 14 h 0 min? That is more than 12 hours.", with Change and Log anyway.
-  Meanwhile + More, Cancel, and Log hide, and Log anyway takes the focus; Change returns to the hours.
+  Meanwhile the action row hides, and Log anyway takes the focus; Change returns to the hours.
   Another Enter replaces the question with one about the current values, or logs them.
 - Each log shows an Undo toast, such as "Logged 45 min on Sport."; Undo posts `undo-log` of that entry.
 - Values follow the service limits: whole minutes, amounts with at most 3 decimals, and comments of at most 500 characters.
@@ -893,18 +894,19 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - For 24 hours after a period ends, a button checks off that period (`TSK-16`).
     Its label names the period's last day in the task's timezone, such as "Check off previous period (5 Nov)".
     It hides once that period is completed, and a toast confirms the check, such as "Checked off the period of 5 Nov.".
-- The Log form shows Amount, Time spent, Check, Comment, and Log (`TSK-21`).
+- The Log form shows Amount, Time spent, Comment, Check & Log, and Log (`TSK-21`).
   - The goal's measure comes first; one entry may hold any mix of measures.
   - Time uses compact hours and minutes fields; above 12 hours, Log asks in place first.
   - An amount or reading takes at most 3 decimals and shows the goal's unit.
 - The entries follow, under a rule: the live entries of the current period, newest first, with their total.
-  - Each entry shows its time, label, author when connected, value, and Undo.
-  - Undo posts `undo-log` of that entry; any task editor may undo any entry, also a collaborator's.
+  - Each entry shows its time, value, author when connected, and remove button, with its comment below.
+  - Remove hides the entry, updates the task row and editor, and offers Undo; dismissal posts `undo-log`.
+  - Closing the editor or leaving the page posts pending removals immediately.
   - Entries of earlier periods sit in the History tab.
 - A cancelled task reads Cancelled, with "Uncancel in Configuration".
   Checks are then disabled, while time and amounts still log, as ADR-0006 allows.
 - A focused control that becomes disabled or hidden passes the focus to the status line.
-- A viewer or a deleted task sees the status, progress, and entries, without actions, the Log form, or Undo.
+- A viewer or a deleted task sees the status, progress, and entries without modification controls.
 - [task-editor.js](../../src/js/views/task-editor.js) builds the Status tab.
 
 #### Notes Tab

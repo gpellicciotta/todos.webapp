@@ -55,6 +55,7 @@
           <ul aria-labelledby="nav-app">
             <li><a href="#status-button">Status button</a></li>
             <li><a href="#task-row">Task row</a></li>
+            <li><a href="#quick-log">Quick log and entries</a></li>
             <li><a href="#navigation">Navigation</a></li>
             <li><a href="#sync-indicator">Sync indicator</a></li>
             <li><a href="#user-menu">User menu</a></li>
@@ -948,6 +949,19 @@
               </li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section class="gallery-section" id="quick-log" aria-labelledby="quick-log-title" data-gallery-group="app">
+        <h2 id="quick-log-title">Quick log and entries</h2>
+        <div class="stage">
+          <form class="quick-log" aria-label="Log for Sport">
+            <div class="quick-log__head"><p class="quick-log__title">Log for Sport</p><button class="icon-button quick-log__close" type="button" aria-label="Close the quick log" title="Close"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button></div>
+            <div class="quick-log__part quick-log__time field duration-field" role="group" aria-label="Time spent"><span class="field__label">Time spent</span><span class="duration-field__parts"><input class="field__control duration-field__part" type="number" aria-label="Hours"><span class="duration-field__unit">h</span><input class="field__control duration-field__part" type="number" aria-label="Minutes"><span class="duration-field__unit">min</span></span></div>
+            <div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment<textarea class="field__control" rows="2"></textarea></label></div>
+            <div class="quick-log__actions"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
+          </form>
+          <ul class="task-editor__entries"><li><span class="task-editor__entry-time">Today</span><span class="task-editor__entry-value">30 min</span><button class="icon-button task-editor__entry-remove" type="button" aria-label="Remove 30 min" title="Remove this entry"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button><span class="task-editor__entry-label">Morning run in the park</span></li></ul>
         </div>
       </section>
 
