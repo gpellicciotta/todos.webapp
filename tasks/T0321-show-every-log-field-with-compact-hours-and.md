@@ -1,11 +1,11 @@
 ---
 id: T0321
-owner: ~
-needs: [T0320]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0321-show-every-log-field-with-compact-hours-and
+worktree: .plan/work/T0321-show-every-log-field-with-compact-hours-and
+status: active
+started_at: "2026-12-01T01:31:25Z"
 ended_at: —
 review: agent
 preview: none
