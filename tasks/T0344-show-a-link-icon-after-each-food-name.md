@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1493.6, input: 552545, output: 70816, cache_read: 16742143}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T16:38:27Z"
+work_duration: 1512.1
+reviewed_by: "@giova"
 ---
 # T0344: Show a link icon after each food name with an info link in the Food catalogue, opening that link
 
@@ -63,4 +70,27 @@ The food editor shows a check when an entered link works, and still saves links 
 
 - [2026-12-01] **[Verify]**
   Bumped service worker VERSION to 2026-12-01.29, updated precache hashes, and confirmed npm run check:sw passed.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: First review: the row's padding band no longer opens the editor; whole-row click must return.
+  - Findings: [review-findings-1.md](T0344-show-a-link-icon-after-each-food-name/review-findings-1.md).
+
+- [2026-12-01] **[Review]**
+  Owner added a blocking rule: tooltips never break words; overlong words or links end in an ellipsis. See technical-spec.md.
+
+- [2026-12-01] **[Review]**
+  Owner moved the link icon to the row's top right at --icon-sm; see technical-spec.md Food Rows.
+
+- [2026-12-01] **[Implement]**
+  Addressed round 1 review: moved link icon to top right at --icon-sm, restored full-row click padding, added global non-breaking ellipsis tooltip rules, and updated docs.
+  - Tooltip shots: [390](T0344-show-a-link-icon-after-each-food-name/after-tooltip-390-light.png), [1280](T0344-show-a-link-icon-after-each-food-name/after-tooltip-1280-light.png).
+
+- [2026-12-01] **[Verify]**
+  Re-verified unit tests, 54 Playwright specs (foods, gallery, wireframes), ESLint, and service worker VERSION 2026-12-01.30.
+  - Files touched: 11.
+  - Lines touched: 672.
+  - Reopenings: 0.
 

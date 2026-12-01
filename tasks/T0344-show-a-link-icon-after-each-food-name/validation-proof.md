@@ -132,3 +132,100 @@ Exit code: `0`
 - After (1280 px, dark): [after-1280-dark.png](after-1280-dark.png)
 - After editor link check (1280 px, light): [after-editor-1280-light.png](after-editor-1280-light.png)
 - After editor link check (1280 px, dark): [after-editor-1280-dark.png](after-editor-1280-dark.png)
+
+### Round 2 Rework — Red Phase (Failing Tests Before Rework)
+
+Command: `npx vitest run tests/unit/foods-view.test.js`
+Exit code: `1`
+
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0344-show-a-link-icon-after-each-food-name
+
+ ❯ tests/unit/foods-view.test.js (11 tests | 1 failed) 332ms
+   ❯ foods screen (11)
+     × renders a sibling info link icon with tooltip only for foods with an info link 20ms
+[... 10 passing tests omitted ...]
+ FAIL  tests/unit/foods-view.test.js > foods screen > renders a sibling info link icon with tooltip only for foods with an info link
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/unit/foods-view.test.js:175:75
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+```
+
+Command: `npx playwright test tests/e2e/foods.spec.js -g "places the info link icon at the top right|tooltips never break words|opens the info link in a new tab"`
+Exit code: `1`
+
+```text
+Running 4 tests using 4 workers
+
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 390px (3.8s)
+  ✘  3 [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 1280px (3.7s)
+  ✘  4 [chromium] › tests\e2e\foods.spec.js:377:1 › tooltips never break words and ellipsize overlong addresses at 390px (3.4s)
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:440:1 › opens the info link in a new tab without opening the editor, while clicking row edges still opens it (9.4s)
+[... 102 lines omitted ...]
+  4 failed
+    [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 390px
+    [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 1280px
+    [chromium] › tests\e2e\foods.spec.js:377:1 › tooltips never break words and ellipsize overlong addresses at 390px
+    [chromium] › tests\e2e\foods.spec.js:440:1 › opens the info link in a new tab without opening the editor, while clicking row edges still opens it
+```
+
+### Round 2 Rework — Green Phase (Verification After Rework)
+
+Command: `npx vitest run tests/unit/foods-view.test.js`
+Exit code: `0`
+
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0344-show-a-link-icon-after-each-food-name
+
+ ✓ tests/unit/foods-view.test.js (11 tests) 293ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  17:57:08
+   Duration  1.27s (environment 59%, tests 26%, transform 8%, import 6%, setup 1%, worker 1%)
+```
+
+Command: `npx playwright test tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js tests/e2e/gallery.spec.js`
+Exit code: `0`
+
+```text
+Running 54 tests using 4 workers
+
+  ✓   3 [chromium] › tests\e2e\foods.spec.js:86:3 › reorders food units at 390px (2.8s)
+[... 43 lines omitted ...]
+  ✓  20 [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 390px (2.8s)
+  ✓  21 [chromium] › tests\e2e\foods.spec.js:293:3 › places the info link icon at the top right at --icon-sm with a 44px target and tooltip at 1280px (2.6s)
+  ✓  22 [chromium] › tests\e2e\foods.spec.js:378:1 › tooltips never break words and ellipsize overlong addresses at 390px (1.6s)
+  ✓  23 [chromium] › tests\e2e\foods.spec.js:442:1 › opens the info link in a new tab without opening the editor, while clicking row edges still opens it (3.1s)
+  ✓  24 [chromium] › tests\e2e\foods.spec.js:487:1 › checks an edited info link in the food editor for reachable and unreachable hosts (1.4s)
+  ✓  43 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (13.9s)
+  ✓  52 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (2.1s)
+  ✓  53 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (2.2s)
+  ✓  54 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (2.0s)
+
+  54 passed (47.0s)
+```
+
+Command: `npm run check:sw`
+Exit code: `0`
+
+```text
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 173 precached files match VERSION 2026-12-01.30.
+```
+
+Command: `npm run lint`
+Exit code: `0`
+
+```text
+> todos-webapp@0.7.3-pre lint
+> eslint .
+```
+
+### Round 2 Updated Tooltip Captures
+- Tooltip at 390 px, light: [after-tooltip-390-light.png](after-tooltip-390-light.png)
+- Tooltip at 1280 px, light: [after-tooltip-1280-light.png](after-tooltip-1280-light.png)
