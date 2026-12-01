@@ -1022,7 +1022,8 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
   The role selects of the people show the role name only, with the explanation as a tooltip, to fit narrow panels.
 - **[Decided]** Invite sends a sharing request (`POST /api/sharing-requests`), which also reaches an address without an account.
   The person gets access once they accept, so the status line says "Invitation sent to {{email}}." and the people list does not change.
-  Pending invitations are not listed.
+  Pending invitations appear below People with access, with their role, sending day, and Cancel invitation.
+  An empty list says "No pending invitations."; accepted and expired requests leave the list on the next read.
 - **[Decided]** The service has no call that changes a role, so a role change removes the rule and adds it back with the new role.
   If the new role is refused, the old role is added back and the status line gives the reason.
 - Other users see the owner and their own role, read-only, with no controls (`SHR-3`).

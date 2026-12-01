@@ -19,6 +19,7 @@ const DIR = serverDir();
 const ACCOUNTS = [
   { code: 'code-ada', id: 101, name: 'Ada', email: 'ada@example.com' },
   { code: 'code-root', id: 102, name: 'Root', email: 'root@example.com', admin: true },
+  { code: 'code-sharing', id: 103, name: 'Sharing', email: 'sharing@example.com' },
 ];
 let channelCount = 0;
 
@@ -67,6 +68,21 @@ describe.skipIf(!DIR)('the sync client against a real todos server', () => {
     record.count = 0;
     return record;
   }
+
+  it('lists and cancels an owner invitation through the service', async () => {
+    const owner = await device('code-sharing');
+    const list = await owner.store.createList({ name: 'Pending invitations' });
+    expect(await owner.engine.syncNow()).toBe('synced');
+    const invited = await fetch(`${stack.url}/api/sharing-requests`, {
+      method: 'POST', headers: { Authorization: `Bearer ${owner.session.token()}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ 'list-id': list.id, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer' }),
+    });
+    expect(invited.status).toBe(200);
+    const requests = await (await owner.raw('GET', `/api/lists/${list.id}/sharing-requests`)).json();
+    expect(requests).toEqual([expect.objectContaining({ 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer' })]);
+    expect((await owner.raw('DELETE', `/api/sharing-requests/${requests[0].id}`)).status).toBe(200);
+    expect(await (await owner.raw('GET', `/api/lists/${list.id}/sharing-requests`)).json()).toEqual([]);
+  });
 
   /**
    * Open a device that signed in as an account, through the real Auth routes of the server.

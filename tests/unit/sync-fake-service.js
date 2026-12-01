@@ -19,6 +19,7 @@ export function fakeService({ lists = [] } = {}) {
     memberships: new Map(),
     notes: new Map(),
     events: new Map(),
+    sharingRequests: new Map(),
     calls: [],
     created: 0,
     fail: () => null,
@@ -55,6 +56,17 @@ export function fakeService({ lists = [] } = {}) {
     }
     if (kind === 'recycle-bin') {
       return recycleBin(id, sub);
+    }
+    if (kind === 'sharing-requests' && method === 'POST') {
+      const request = { id: ++service.created, 'list-id': body['list-id'], 'target-user-email': body['target-user-email'], 'target-user-role': body['target-user-role'], 'created-at': new Date().toISOString(), 'expires-at': new Date(Date.now() + 86400000).toISOString() };
+      service.sharingRequests.set(String(request.id), request);
+      return { status: 200, body: request };
+    }
+    if (kind === 'sharing-requests' && method === 'DELETE') {
+      return { status: service.sharingRequests.delete(id) ? 200 : 404 };
+    }
+    if (kind === 'lists' && sub === 'sharing-requests' && method === 'GET') {
+      return { status: 200, body: [...service.sharingRequests.values()].filter((request) => request['list-id'] === id && new Date(request['expires-at']) > new Date()).reverse() };
     }
     if (kind === 'lists' && !id) {
       return createRow(service.lists, body, { 'deletion-time': null, role: 'owner' }, (list) => [...service.lists.values()].some((other) => other.id !== list.id && other.name.toLowerCase() === list.name.toLowerCase()));

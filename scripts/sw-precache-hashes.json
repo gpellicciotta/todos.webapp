@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-01.6",
+  "version": "2026-12-01.7",
   "files": {
     "index.html": "6f6ec42230ec1aa4f003216f0d9872d96481c7cc61e53f2114527c8062aad98c",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -80,7 +80,7 @@
     "js/views/recycle-bin.js": "6d499ebf93013410b299872339d0f0083939209cbfa604218925b4c962a283a1",
     "js/views/reorder.js": "bea69609ead59146073101fa06745fceb00a10c9023ead9a442ae1651acc7734",
     "js/views/settings.js": "ec4030d36ee4699d5aede0a83bb77c3a80778f5d4a6ba17311fc2283370358de",
-    "js/views/sharing.js": "b33bd4fa9a6450de3d6f3172cb848e42d237335228e79d67bbd919cdf6b3e17f",
+    "js/views/sharing.js": "f84bb5b2397aac3df0676994e8f5856e4b25c7049b3565c2a89aea51385d3a92",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "c684cfd1040031c5eb3b9efdd16756a55b93dda786f4eebed99cfa1e389de5f2",
     "js/views/task-editor.js": "cad9766d4b6a54b6bb0697d146de84cd5be662d91d039f2c8d7056207a7268dc",

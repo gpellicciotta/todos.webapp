@@ -37,7 +37,7 @@ const member = (listId, taskId) => ({ 'list-id': listId, 'task-id': taskId, posi
  * @returns {Promise<{calls: {method: string, path: string, body: any}[], rules: object[]}>} the recorded calls and the live rules
  */
 async function connect(page, feed, rules = []) {
-  const state = { calls: [], rules: [...rules], next: 60 };
+  const state = { calls: [], rules: [...rules], pending: [], next: 60 };
   await page.addInitScript((session) => {
     localStorage.setItem('todos.session', JSON.stringify(session));
     localStorage.setItem('todos.server-url', JSON.stringify(session.server));
@@ -69,7 +69,15 @@ async function connect(page, feed, rules = []) {
       state.rules = state.rules.filter((rule) => String(rule.id) !== pathname.split('/').pop());
       return json({ result: 'ok' });
     }
-    if (pathname === '/api/sharing-requests') {
+    if (pathname === `/api/lists/${FAMILY}/sharing-requests` && request.method() === 'GET') {
+      return json(state.pending);
+    }
+    if (pathname.startsWith('/api/sharing-requests/') && request.method() === 'DELETE') {
+      state.pending = state.pending.filter((item) => String(item.id) !== pathname.split('/').pop());
+      return json({ result: 'ok' });
+    }
+    if (pathname === '/api/sharing-requests' && request.method() === 'POST') {
+      state.pending.unshift({ id: 5, 'target-user-email': body['target-user-email'], 'target-user-role': body['target-user-role'], 'created-at': new Date().toISOString(), 'expires-at': '2099-01-01T00:00:00Z' });
       return json({ id: 5 });
     }
     return json({});
@@ -105,7 +113,7 @@ test('an owner invites an email with a role, changes a role, and stops sharing w
   const service = await connect(page, { ...OWNED, lists: [{ ...OWNED.lists[0], sharing: RULES }] }, RULES);
   await open(page, `#/lists/${FAMILY}/edit`);
   const section = page.locator('[data-section="sharing"]');
-  await expect(section.getByRole('heading', { level: 4 })).toHaveText(['Invite someone', 'People with access']);
+  await expect(section.getByRole('heading', { level: 4 })).toHaveText(['Invite someone', 'People with access', 'Pending invitations']);
   const access = section.locator('.sharing__part').filter({ has: page.getByRole('heading', { name: 'People with access' }) });
   await expect(access.getByRole('listitem')).toHaveText([/^Jane Doe \(you\)\s*Owner$/u, /^partner@example\.com/u]);
   await expect(section.getByText('partner@example.com')).toBeVisible();
@@ -114,6 +122,9 @@ test('an owner invites an email with a role, changes a role, and stops sharing w
   await section.getByLabel('Email address').fill('friend@example.com');
   await section.getByLabel('Role', { exact: true }).selectOption('viewer');
   await section.getByRole('button', { name: 'Invite' }).click();
+  await expect(section.getByRole('button', { name: 'Cancel the invitation of friend@example.com' })).toBeVisible();
+  await section.getByRole('button', { name: 'Cancel the invitation of friend@example.com' }).click();
+  await expect(section.getByText('No pending invitations.')).toBeVisible();
   await expect(section.getByRole('status').filter({ hasText: 'friend@example.com' })).toBeVisible();
   expect(service.calls.find((call) => call.path === '/api/sharing-requests').body)
     .toEqual({ 'list-id': FAMILY, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer' });

@@ -10,14 +10,17 @@ const LIST = 'list-1';
  * @param {object[]} [rules] the starting sharing rules
  * @returns {{send: Function, calls: {method: string, path: string, body: any}[], rules: object[], failNext: (reply: object) => void}} the client
  */
-function fakeApi(rules = []) {
-  const state = { rules: [...rules], next: 100, failure: null };
+function fakeApi(rules = [], pending = []) {
+  const state = { rules: [...rules], pending: [...pending], next: 100, failure: null };
   const calls = [];
   const reply = (status, body) => ({ status, ok: status >= 200 && status < 300, headers: { get: () => null }, body });
   return {
     calls,
     get rules() {
       return state.rules;
+    },
+    get pending() {
+      return state.pending;
     },
     failNext(failure) {
       state.failure = failure;
@@ -36,7 +39,15 @@ function fakeApi(rules = []) {
         return reply(200, state.rules);
       }
       if (method === 'POST' && path === '/api/sharing-requests') {
+        state.pending.unshift({ id: 5, 'target-user-email': body['target-user-email'], 'target-user-role': body['target-user-role'], 'created-at': new Date().toISOString(), 'expires-at': '2099-01-01T00:00:00Z' });
         return reply(200, { id: 5 });
+      }
+      if (method === 'GET' && path === `/api/lists/${LIST}/sharing-requests`) {
+        return reply(200, state.pending);
+      }
+      if (method === 'DELETE' && path.startsWith('/api/sharing-requests/')) {
+        state.pending = state.pending.filter((request) => String(request.id) !== path.split('/').pop());
+        return reply(200, { result: 'ok' });
       }
       if (method === 'POST' && path === `/api/lists/${LIST}/sharing`) {
         const rule = { id: state.next += 1, 'shared-list-id': LIST, 'shared-with-email': body['target-user-email'], 'shared-role': body['target-user-role'] };
@@ -128,7 +139,7 @@ describe('mountSharing', () => {
   it('shows the owner Invite someone on a card, then People with access with the owner first', async () => {
     await mount(ownedList());
     const parts = $$('.sharing > .sharing__part');
-    expect(parts.map((part) => part.querySelector('h4.sharing__part-title').textContent)).toEqual(['Invite someone', 'People with access']);
+    expect(parts.map((part) => part.querySelector('h4.sharing__part-title').textContent)).toEqual(['Invite someone', 'People with access', 'Pending invitations']);
     expect(parts[0].classList.contains('sharing__part--invite')).toBe(true);
     expect(parts[0].querySelector('input[name="email"]')).not.toBeNull();
     expect(parts[0].querySelector('select[name="invite-role"]').value).toBe('task-editor');
@@ -200,6 +211,72 @@ describe('mountSharing', () => {
     });
     expect(email.value).toBe('');
     expect($('.sharing__part--invite [data-sharing="status"]').textContent).toContain('new@example.com');
+  });
+
+  it('lists and cancels pending invitations', async () => {
+    await mount(ownedList());
+    expect(parent.textContent).toContain('No pending invitations.');
+    $('input[name="email"]').value = 'friend@example.com';
+    $('button[data-sharing="invite"]').click();
+    await sharing.idle();
+    expect(parent.textContent).toContain('friend@example.com');
+    const cancel = $('button[aria-label="Cancel the invitation of friend@example.com"]');
+    expect(cancel).not.toBeNull();
+    cancel.click();
+    await sharing.idle();
+    expect(api.calls).toContainEqual({ method: 'DELETE', path: '/api/sharing-requests/5', body: undefined });
+    expect(parent.textContent).toContain('No pending invitations.');
+  });
+
+  it('shows open invitation details and disables cancellation offline', async () => {
+    api = fakeApi(RULES, [
+      { id: 8, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer', 'created-at': new Date().toISOString(), 'expires-at': '2099-01-01T00:00:00Z' },
+      { id: 9, 'target-user-email': 'expired@example.com', 'target-user-role': 'editor', 'created-at': '2020-01-01T00:00:00Z', 'expires-at': '2020-01-02T00:00:00Z' },
+    ]);
+    await mount(ownedList());
+    const button = $('button[aria-label="Cancel the invitation of friend@example.com"]');
+    expect(button.closest('li').textContent).toContain('Invited as Viewer · Today');
+    expect(button.closest('li').querySelector('.sharing__role').title).not.toBe('');
+    expect(parent.textContent).not.toContain('expired@example.com');
+    setOffline(true);
+    expect(button.disabled).toBe(true);
+  });
+
+  it('refreshes accepted invitations and people on the next list revision', async () => {
+    api = fakeApi([], [{ id: 8, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer', 'created-at': new Date().toISOString(), 'expires-at': '2099-01-01T00:00:00Z' }]);
+    await mount(ownedList({ sharing: [], revision: 1 }));
+    api.pending.length = 0;
+    api.rules.push({ id: 7, 'shared-with-email': 'friend@example.com', 'shared-role': 'viewer' });
+    sharing.update(ownedList({ sharing: [], revision: 2 }));
+    await sharing.idle();
+    expect($('button[aria-label="Cancel the invitation of friend@example.com"]')).toBeNull();
+    expect($('button[aria-label="Stop sharing with friend@example.com"]')).not.toBeNull();
+  });
+
+  it('keeps an invitation visible when cancellation fails', async () => {
+    api = fakeApi([], [{ id: 8, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer', 'created-at': new Date().toISOString(), 'expires-at': '2099-01-01T00:00:00Z' }]);
+    await mount(ownedList({ sharing: [] }));
+    api.failNext({ status: 403, body: { message: 'Not allowed' } });
+    $('button[aria-label="Cancel the invitation of friend@example.com"]').click();
+    await sharing.idle();
+    expect($('button[aria-label="Cancel the invitation of friend@example.com"]')).not.toBeNull();
+    expect(parent.textContent).toContain('Not allowed');
+  });
+
+  it('removes an invitation when it expires while the editor is open', async () => {
+    vi.useFakeTimers();
+    try {
+      const expiry = new Date(Date.now() + 1000).toISOString();
+      api = fakeApi([], [{ id: 8, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer', 'created-at': new Date().toISOString(), 'expires-at': expiry }]);
+      await mount(ownedList({ sharing: [] }));
+      expect($('button[aria-label="Cancel the invitation of friend@example.com"]')).not.toBeNull();
+      vi.advanceTimersByTime(1000);
+      expect($('button[aria-label="Cancel the invitation of friend@example.com"]')).toBeNull();
+      sharing.destroy();
+    }
+    finally {
+      vi.useRealTimers();
+    }
   });
 
   it('refuses an invalid email without a request', async () => {

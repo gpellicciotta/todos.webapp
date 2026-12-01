@@ -25,6 +25,7 @@ const STRINGS = Object.freeze({
   refused: 'The service refused that change.',
   owner: 'Owner: ', you: ' (you)', ownRole: 'Your role: ', ownerRole: 'Owner',
   invitePart: 'Invite someone', accessPart: 'People with access', notShared: 'Not shared with anyone yet.',
+  pendingPart: 'Pending invitations', noPending: 'No pending invitations.', cancel: 'Cancel invitation',
   email: 'Email address', role: 'Role', invite: 'Invite', roleOf: 'Role of ',
   stop: 'Stop sharing', stopLabel: (email) => `Stop sharing with ${email}`,
   invalidEmail: 'Enter a valid email address.',
@@ -120,12 +121,14 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
   let list = initial;
   let revision = initial.revision;
   let people = (initial.sharing ?? []).map(toPerson);
+  let pending = [];
   let mode = null;
   // The status line of the part where the last change ran: `status` under Invite, `access` under People with access.
   let message = { text: '', part: 'status' };
   let busy = false;
   let chain = Promise.resolve();
   let destroyed = false;
+  let expiryTimer = null;
   const root = el(doc, 'div', 'sharing');
   parent.append(root);
   let parts = null;
@@ -139,7 +142,7 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       return;
     }
     const target = parts[message.part] ?? parts.status;
-    for (const line of [parts.status, parts.access]) {
+    for (const line of [parts.status, parts.access, parts.pendingStatus]) {
       if (line) {
         line.textContent = line === target ? message.text : '';
         line.hidden = !line.textContent;
@@ -207,6 +210,12 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     catch {
       // The people of the last sync stay on screen.
     }
+    try {
+      pending = await call(api, 'GET', `/api/lists/${list.id}/sharing-requests`);
+    }
+    catch {
+      // Keep the last successful read while disconnected.
+    }
   }
 
   /**
@@ -256,9 +265,35 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     email.setError(null);
     return run(async () => {
       await call(api, 'POST', '/api/sharing-requests', { 'list-id': list.id, 'target-user-email': address, 'target-user-role': role.value });
+      await reload();
       email.control.value = '';
       setMessage(STRINGS.invited(address), 'status');
     }, 'status');
+  }
+
+  /** Create an invitation row with its local sending day and cancellation action. */
+  function pendingRow(request) {
+    const email = request['target-user-email'];
+    const date = new Date(request['created-at']);
+    const today = new Date();
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const sent = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const yesterday = new Date(day);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const label = sent.getTime() === day.getTime() ? 'Today' : sent.getTime() === yesterday.getTime() ? 'Yesterday' : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const row = el(doc, 'li', 'sharing__person');
+    const details = el(doc, 'span', 'sharing__role', `Invited as ${ROLE_LABELS[request['target-user-role']] ?? request['target-user-role']} · ${label}`);
+    details.title = date.toLocaleString();
+    const button = el(doc, 'button', 'button button--secondary', STRINGS.cancel);
+    button.type = 'button';
+    button.setAttribute('aria-label', `Cancel the invitation of ${email}`);
+    button.addEventListener('click', () => run(async () => {
+      await call(api, 'DELETE', `/api/sharing-requests/${request.id}`);
+      pending = pending.filter((item) => item.id !== request.id);
+      setMessage(`Invitation to ${email} cancelled.`, 'pendingStatus');
+    }, 'pendingStatus'));
+    row.append(el(doc, 'span', 'sharing__email', email), details, button);
+    return row;
   }
 
   /**
@@ -350,8 +385,14 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     invitePart.append(form, status);
     const accessPart = part(STRINGS.accessPart);
     accessPart.append(rows, notShared, access);
-    root.replaceChildren(offline, invitePart, accessPart);
-    Object.assign(parts, { ownerName, rows, notShared, access, form, email, role });
+    const pendingPart = part(STRINGS.pendingPart);
+    const pendingRows = el(doc, 'ul', 'sharing__people');
+    const noPending = el(doc, 'p', 'sharing__status', STRINGS.noPending);
+    const pendingStatus = el(doc, 'p', 'sharing__status');
+    pendingStatus.setAttribute('role', 'status');
+    pendingPart.append(pendingRows, noPending, pendingStatus);
+    root.replaceChildren(offline, invitePart, accessPart, pendingPart);
+    Object.assign(parts, { ownerName, rows, notShared, access, form, email, role, pendingRows, noPending, pendingStatus });
   }
 
   /** Show the section for the current list, session, and connection. */
@@ -387,6 +428,18 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
         parts.rows.replaceChildren(parts.owner, ...people.map(personRow));
       }
       parts.notShared.hidden = people.length > 0;
+      const open = pending.filter((request) => new Date(request['expires-at']) > new Date());
+      win.clearTimeout(expiryTimer);
+      const nextExpiry = Math.min(...open.map((request) => new Date(request['expires-at']).getTime()));
+      if (Number.isFinite(nextExpiry)) {
+        expiryTimer = win.setTimeout(draw, Math.min(2147483647, Math.max(1, nextExpiry - Date.now())));
+      }
+      const shownPending = JSON.stringify(open);
+      if (parts.shownPending !== shownPending) {
+        parts.shownPending = shownPending;
+        parts.pendingRows.replaceChildren(...open.map(pendingRow));
+      }
+      parts.noPending.hidden = open.length > 0;
     }
     else {
       parts.owner.textContent = `${STRINGS.owner}${name}`;
@@ -429,12 +482,14 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       list = next;
       if (changed && can(listRole(next), 'share-list') && !busy) {
         people = (next.sharing ?? []).map(toPerson);
+        run(reload);
       }
       draw();
     },
     idle: () => chain,
     destroy() {
       destroyed = true;
+      win.clearTimeout(expiryTimer);
       stops.forEach((stop) => stop());
       win?.removeEventListener('online', follow);
       win?.removeEventListener('offline', follow);

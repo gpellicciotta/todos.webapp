@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Listed pending sharing invitations and let list owners cancel them.
 - FrontEnd: Added status headings, pinned task editor tabs, and timezone-aware day names with exact-time tooltips.
 - Docs: Specified the food catalogue, quick log picker, exchange format, and screen wireframes.
 - FrontEnd: Split list sharing into invitations and people with access, and moved deletion into a Danger zone.

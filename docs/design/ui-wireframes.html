@@ -791,14 +791,16 @@ function listEditor(o) {
   const roleSelect = (email, role) => `<select class="field__control sharing__role-select" aria-label="Role of ${email}" title="${hints[role]}">`
     + Object.keys(hints).map((name) => `<option${name === role ? ' selected' : ''}>${name}</option>`).join('') + '</select>';
   const person = (email, role) => `<li class="sharing__person"><span class="sharing__email">${email}</span>${roleSelect(email, role)}${button('Stop sharing', 'button--secondary', `aria-label="Stop sharing with ${email}"`)}</li>`;
+  const pending = (email, role, day) => `<li class="sharing__person"><span class="sharing__email">${email}</span><span class="sharing__role">Invited as ${role} · ${day}</span>${button('Cancel invitation', 'button--secondary', `aria-label="Cancel the invitation of ${email}"`)}</li>`;
   const owner = '<li class="sharing__person"><span class="sharing__email">Jane Doe (you)</span><span class="sharing__role">Owner</span></li>';
   const invite = `<div class="sharing__part sharing__part--invite"><h4 class="sharing__part-title">Invite someone</h4><div class="sharing__invite">${field('Email address', '', { type: 'email' })}`
     + `${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: Object.entries(hints).map(([name, hint]) => `${name}: ${hint}`) })}${button('Invite')}</div>`
     + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com; access starts when they accept.</p>' : ''}</div>`;
   const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${shared ? person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') : ''}</ul>`
     + `${shared ? '' : '<p class="sharing__status">Not shared with anyone yet.</p>'}</div>`;
+  const invitations = `<div class="sharing__part"><h4 class="sharing__part-title">Pending invitations</h4>${shared ? `<ul class="sharing__people">${pending('carol@example.com', 'Viewer', 'Today')}</ul>` : '<p class="sharing__status">No pending invitations.</p>'}</div>`;
   const sharing = connected
-    ? `<div class="sharing">${invite}${access}</div>`
+    ? `<div class="sharing">${invite}${access}${invitations}</div>`
     : '<div class="sharing"><a class="sharing__connect" href="#/connect">Connect to share this list</a></div>';
   const danger = `${sectionTitle('Danger zone')}${details('Deleting a list never deletes its tasks.')}<div class="editor-panel__danger">${button(`${icon('bin')}Delete list`, 'button--danger')}</div>`;
   const body = '<div class="list-editor">'
@@ -998,7 +1000,7 @@ const SCREENS = [
     id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food')],
     render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: o.state === 'food' ? 'Calories' : 'Sport' })) }),
   },
-  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing starts with Invite someone, then People with access, each with a role drop-down and Stop sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
+  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor for units and kcal.', states: [state('entries', 'Foods'), state('editor', 'Editor'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, reminders, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected')], render: settings },
