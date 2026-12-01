@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0340-show-the-same-food-picker-in-the-quick
+
+
+ Test Files  3 passed (3)
+      Tests  177 passed (177)
+   Start at  19:25:59
+   Duration  13.28s (tests 77%, environment 20%, transform 1%, import 1%)
+

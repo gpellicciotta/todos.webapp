@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1273.0, input: 155193, output: 34409, cache_read: 16461440, cache_write: 0}
-work_duration: 1273.0
+  worker: {turns: 3, duration_s: 1639.9, input: 292411, output: 42868, cache_read: 24211456, cache_write: 0}
+work_duration: 1639.9
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T17:14:46Z"
+review_round: 2
+review_requested_at: "2026-12-01T17:44:49Z"
 reviewed_by: "@giova"
 ---
 # T0340: Show the same food picker in the quick log and the task editor Log form of a kcal goal
@@ -109,5 +109,29 @@ It shows only while the Foods setting is on, and suggests only foods with units.
   Recorded updated outcomes after review rework.
   - Files touched: 12.
   - Lines touched: 342.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 2 rejected by @giova: Owner: the food suggestion list stays open after choosing a food by click and after moving to Unit.
+  - Findings: [review-findings-2.md](T0340-show-the-same-food-picker-in-the-quick/review-findings-2.md).
+
+- [2026-12-01] **[Implement]**
+  Closed suggestions on pointer selection, focus loss, and Escape while preserving food focus for the next Tab.
+
+- [2026-12-01] **[Verify]**
+  Round 2 regressions failed before the fix; 177 unit tests and 57 browser tests passed afterward. Service worker check passed.
+
+- [2026-12-01] **[Visual]**
+  Inspected both forms in light and dark at 390 and 1280 pixels after selection.
+  - [Before](T0340-show-the-same-food-picker-in-the-quick/review-2-dropdown-1280.png), [after](T0340-show-the-same-food-picker-in-the-quick/review-2-after-quick-1280-light.png).
+  - [Editor after](T0340-show-the-same-food-picker-in-the-quick/review-2-after-editor-390-light.png).
+
+- [2026-12-01] **[Verify]**
+  Recorded outcomes after round 2 rework.
+  - Files touched: 13.
+  - Lines touched: 477.
   - Reopenings: 0.
 

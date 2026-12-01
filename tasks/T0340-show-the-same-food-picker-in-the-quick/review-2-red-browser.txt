@@ -1,0 +1,172 @@
+[WebServer] (node:30092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 4 workers
+
+(node:17824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 390px (8.6s)
+  ✘  4 [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px (8.4s)
+  ✘  2 [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 1280px (8.6s)
+  ✘  1 [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px (9.3s)
+
+
+  1) [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]') with timeout 5000ms
+      - waiting for locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]')
+        14 × locator resolved to <div role="listbox" class="food-picker__options" id="food-options-livvyk5xfd">…</div>
+           - unexpected value "visible"
+
+
+      25 |     await food.fill('Pot');
+      26 |     await picker.getByRole('option', { name: /Potatoes/ }).tap();
+    > 27 |     await expect(picker.locator('[role="listbox"]')).toBeHidden();
+         |                                                      ^
+      28 |     await expect(food).toHaveAttribute('aria-expanded', 'false');
+      29 |     await food.press('Tab');
+      30 |     await expect(picker.getByLabel('Unit')).toBeFocused();
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0340-show-the-same-food-picker-in-the-quick\tests\e2e\quick-log-food.spec.js:27:54
+
+    Error Context: test-results\quick-log-food-Food-sugges-5452c-stions-after-a-tap-at-390px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\quick-log-food-Food-sugges-5452c-stions-after-a-tap-at-390px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\quick-log-food-Food-sugges-5452c-stions-after-a-tap-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]') with timeout 5000ms
+      - waiting for locator('.task-row').filter({ hasText: 'Calories' }).locator('.food-picker').locator('[role="listbox"]')
+        14 × locator resolved to <div role="listbox" class="food-picker__options" id="food-options-j3m1ywlwjc">…</div>
+           - unexpected value "visible"
+
+
+      25 |     await food.fill('Pot');
+      26 |     await picker.getByRole('option', { name: /Potatoes/ }).tap();
+    > 27 |     await expect(picker.locator('[role="listbox"]')).toBeHidden();
+         |                                                      ^
+      28 |     await expect(food).toHaveAttribute('aria-expanded', 'false');
+      29 |     await food.press('Tab');
+      30 |     await expect(picker.getByLabel('Unit')).toBeFocused();
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0340-show-the-same-food-picker-in-the-quick\tests\e2e\quick-log-food.spec.js:27:54
+
+    Error Context: test-results\quick-log-food-Food-sugges-21dec-tions-after-a-tap-at-1280px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\quick-log-food-Food-sugges-21dec-tions-after-a-tap-at-1280px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\quick-log-food-Food-sugges-21dec-tions-after-a-tap-at-1280px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 390px 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('[data-editor-slot] .food-picker').locator('[role="listbox"]')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('[data-editor-slot] .food-picker').locator('[role="listbox"]') with timeout 5000ms
+      - waiting for locator('[data-editor-slot] .food-picker').locator('[role="listbox"]')
+        14 × locator resolved to <div role="listbox" class="food-picker__options" id="food-options-iwryiwiqain">…</div>
+           - unexpected value "visible"
+
+
+      28 |     await food.fill('Pot');
+      29 |     await picker.getByRole('option', { name: /Potatoes/ }).tap();
+    > 30 |     await expect(picker.locator('[role="listbox"]')).toBeHidden();
+         |                                                      ^
+      31 |     await expect(food).toHaveAttribute('aria-expanded', 'false');
+      32 |     await food.press('Tab');
+      33 |     await expect(picker.getByLabel('Unit')).toBeFocused();
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0340-show-the-same-food-picker-in-the-quick\tests\e2e\task-editor.spec.js:30:54
+
+    Error Context: test-results\task-editor-Food-suggestio-757ac-stions-after-a-tap-at-390px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\task-editor-Food-suggestio-757ac-stions-after-a-tap-at-390px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\task-editor-Food-suggestio-757ac-stions-after-a-tap-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 1280px 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('[data-editor-slot] .food-picker').locator('[role="listbox"]')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('[data-editor-slot] .food-picker').locator('[role="listbox"]') with timeout 5000ms
+      - waiting for locator('[data-editor-slot] .food-picker').locator('[role="listbox"]')
+        14 × locator resolved to <div role="listbox" class="food-picker__options" id="food-options-9fm9sy8cjh5">…</div>
+           - unexpected value "visible"
+
+
+      28 |     await food.fill('Pot');
+      29 |     await picker.getByRole('option', { name: /Potatoes/ }).tap();
+    > 30 |     await expect(picker.locator('[role="listbox"]')).toBeHidden();
+         |                                                      ^
+      31 |     await expect(food).toHaveAttribute('aria-expanded', 'false');
+      32 |     await food.press('Tab');
+      33 |     await expect(picker.getByLabel('Unit')).toBeFocused();
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0340-show-the-same-food-picker-in-the-quick\tests\e2e\task-editor.spec.js:30:54
+
+    Error Context: test-results\task-editor-Food-suggestio-76b5d-tions-after-a-tap-at-1280px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\task-editor-Food-suggestio-76b5d-tions-after-a-tap-at-1280px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\task-editor-Food-suggestio-76b5d-tions-after-a-tap-at-1280px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px 
+    [chromium] › tests\e2e\quick-log-food.spec.js:7:3 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px 
+    [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 390px 
+    [chromium] › tests\e2e\task-editor.spec.js:11:3 › Food suggestion pointer behavior › closes editor food suggestions after a tap at 1280px 
