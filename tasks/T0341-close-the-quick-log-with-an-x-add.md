@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 104.6, input: 81819, output: 2875, cache_read: 523008, cache_write: 0}
-work_duration: 114.9
+  worker: {turns: 2, duration_s: 1235.3, input: 333736, output: 32647, cache_read: 15806208, cache_write: 0}
+work_duration: 1235.3
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T09:48:48Z"
+reviewed_by: "@giova"
 ---
 # T0341: Close the quick log with an X, add Check and Log, drop More, and show entries on two lines with remove and Undo
 
@@ -32,6 +36,9 @@ Show each entry on two lines, with its comment under its value, and replace Undo
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
+- [x] **[Implement]** Address the six human review findings.
+- [x] **[Verify]**    Record regression, browser, and service worker evidence for review rework.
+- [x] **[Visual]**    Capture and inspect the revised controls in both themes and viewport sizes.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -82,4 +89,41 @@ Show each entry on two lines, with its comment under its value, and replace Undo
   - Files touched: 13.
   - Lines touched: 494.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: Fix Quick Log duration/comment layout, top-align entries and remove button, recompute pending-removal status, and clean up wireframes and tests.
+  - Findings: [review-findings-1.md](T0341-close-the-quick-log-with-an-x-add/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Reworked duration alignment, entry layout, deferred-removal folding, fixtures, and disabled check handling. Added gallery CSS for its full-width entry specimen.
+
+- [2026-12-01] **[Verify]**
+  Regression tests first failed on duration markup, stale completion, rounding, and entry geometry. Final unit and browser suites passed.
+
+- [2026-12-01] **[Verify]**
+  Verified 172 unit tests, 72 browser tests, ESLint, and service-worker hashes. Removed companion scratch logs.
+
+- [2026-12-01] **[Visual]**
+  Inspected [quick log 390](T0341-close-the-quick-log-with-an-x-add/review-after/quick-light-390.png), [quick log 1280](T0341-close-the-quick-log-with-an-x-add/review-after/quick-dark-1280.png), [editor 390](T0341-close-the-quick-log-with-an-x-add/review-after/editor-light-390.png), and [editor 1280](T0341-close-the-quick-log-with-an-x-add/review-after/editor-dark-1280.png).
+
+- [2026-12-01] **[Visual]**
+  Inspected revised gallery at 390 and 1440 pixels in light and dark. Capture commands used Playwright servers 32632 and 15524.
+
+- [2026-12-01] **[Verify]**
+  Size note: shared log behavior and its UI remain coupled. Review rework added gallery CSS for its entry specimen.
+
+- [2026-12-01] **[Verify]**
+  Recorded review rework outcomes.
+  - Files touched: 14.
+  - Lines touched: 620.
+  - Reopenings: 0.
+
+- [2026-12-01] **[Visual]**
+  Capture command: npx playwright test tests/e2e/t0341-review-capture.spec.js; server PID 32632.
+
+- [2026-12-01] **[Visual]**
+  Gallery command: npx playwright test tests/e2e/t0341-gallery-check.spec.js; server PID 15524.
 

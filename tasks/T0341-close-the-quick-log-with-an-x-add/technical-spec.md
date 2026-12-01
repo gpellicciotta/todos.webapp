@@ -1,7 +1,7 @@
 ## Technical Specifications
 
 ### Design Source
-- The design is [foods-proposal.html](../T0337-add-a-foods-setting-off-by-default-that/foods-proposal.html), approved by the owner on 2026-12-01.
+- The design is [foods-proposal.html](../archived/T0337-add-a-foods-setting-off-by-default-that/foods-proposal.html), approved by the owner on 2026-12-01.
 - Open it from a checkout; it links the app stylesheet by relative path.
 - Move the rules this task needs from the page's `PROPOSED_CSS` block into `src/css`, built from semantic tokens.
 - Update `docs/design/ui-wireframes.html` with this task's screens and states; it keeps no page-level style block.

@@ -1,5 +1,0 @@
-
-> todos-webapp@0.7.3-pre check:sw
-> node scripts/check-sw-version.mjs
-
-OK: 171 precached files match VERSION 2026-12-01.15.
