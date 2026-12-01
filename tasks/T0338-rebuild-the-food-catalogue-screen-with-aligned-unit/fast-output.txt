@@ -1,0 +1,16 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+
+ Test Files  81 passed (81)
+      Tests  2266 passed (2266)
+   Start at  11:02:43
+   Duration  27.19s (tests 50%, environment 38%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  81 workers spawned · ~1.12s startup each (spawn + environment, per file)
+             at least ~11.88s faster with isolate: false — reuses workers across files instead of one per file
+

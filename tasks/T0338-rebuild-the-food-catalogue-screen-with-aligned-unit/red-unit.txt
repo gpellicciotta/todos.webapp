@@ -1,0 +1,42 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0338-rebuild-the-food-catalogue-screen-with-aligned-unit
+
+ ❯ tests/unit/foods.test.js (6 tests | 1 failed) 42ms
+   ❯ food store (6)
+     × accepts a food without units 6ms
+ ❯ tests/unit/foods-view.test.js (3 tests | 1 failed) 119ms
+   ❯ foods screen (3)
+     × renders aligned unit lines and creates a food from search 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/foods-view.test.js > foods screen > renders aligned unit lines and creates a food from search
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ tests/unit/foods-view.test.js:14:49
+     12|     createFood({ name: 'Éclair', units: [{ name: 'piece', kcal: 100, d…
+     13|     const view = mountFoods(root, { navigate });
+     14|     expect(root.querySelector('.food-row__kcal').textContent).toBe('10…
+       |                                                 ^
+     15|     expect(root.querySelector('.food-row__unit').textContent).toBe('pi…
+     16|     expect(root.querySelector('.food-row__note').textContent).toBe('fr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/foods.test.js > food store > accepts a food without units
+TypeError: Cannot read properties of undefined (reading 'units')
+ ❯ tests/unit/foods.test.js:36:55
+     34|
+     35|   it('accepts a food without units', () => {
+     36|     expect(validateFood({ ...food(), units: [] }).food.units).toEqual(…
+       |                                                       ^
+     37|   });
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 7 passed (9)
+   Start at  10:55:26
+   Duration  2.16s (environment 81%, tests 8%, transform 4%, import 4%, worker 1%, setup 1%)
+
