@@ -5,20 +5,19 @@ session: codex-20261201-cba340
 needs: []
 branch: task/T0326-let-a-log-entry-comment-hold-up-to
 worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
-status: suspended
+status: active
 started_at: "2026-12-01T02:27:28Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 642.8, input: 140441, output: 14954, cache_read: 7799808, cache_write: 0}
+  worker: {turns: 4, duration_s: 667.5, input: 227305, output: 15473, cache_read: 8226048, cache_write: 0}
   review: {turns: 1, duration_s: 89.0, input: 54755, output: 1902, cache_read: 328576, cache_write: 0}
-work_duration: 11433.9
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T05:36:28Z"
-reviewed_by: "@codex"
+work_duration: 11478.6
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-01T05:39:48Z"
 review_session: codex-20261201-a2429d
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
@@ -82,4 +81,11 @@ This needs todos.server T0321, which raises the service limit; until then the se
 
 - [2026-12-01] **[Review]**
   Round 1 requires server 5.1.0 and schema 0.23 deployment, or a human waiver; server release T0325 remains ready.
+
+- [2026-12-01] **[Decided]**
+  Waived the merge-time server prerequisite under the owner's delegated authority; technical-spec.md now gates the release instead, through suspended task T0335.
+  - Merging locally ships nothing; no push or release before server 5.1.0.
+
+- [2026-12-01] **[Review]**
+  Round 2 requested (mode: agent).
 

@@ -4,7 +4,10 @@
 - The user decided on 2026-11-30 that the Log form's Comment, the entry's `label`, becomes multi-line with a higher limit.
 - **[Decided]** The new limit is 500 characters, the same as a task description.
 - The service limit is 100 today; todos.server T0321 raises it to 500 and keeps line breaks.
-  Start only once that change is released, or suspend with a reason.
+- **[Decided]** On 2026-12-01, under the owner's delegated authority, the prerequisite moved from merge to release.
+  Server T0321 is merged; build and merge this task locally now.
+  Release or push no webapp build holding it before todos.server 5.1.0 with schema 0.23 is deployed.
+  Webapp task T0335, suspended until that deployment, gates the webapp release.
 
 ### Changes
 - Log form: Comment becomes a text area of a few rows, with a counter such as "120 / 500" past 400 characters.
