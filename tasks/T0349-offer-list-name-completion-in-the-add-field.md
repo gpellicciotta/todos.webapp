@@ -19,7 +19,7 @@ Typing filters the suggestions, and choosing one completes it to `[Dev & AI] ` w
 Support pointer, touch, and keyboard: arrows, Enter or Tab to choose, and Escape to close.
 Escape and Enter keep their current add-field meaning whenever the suggestions are closed.
 Show it in the spec, wireframe, gallery, and tutorial, and check its geometry at 390 and 1280 px.
-The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name-completion-in-the-add/technical-spec.md).
+The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name-completion-in-the-add-field/technical-spec.md).
 
 ## Task Execution Steps
 - [ ] **[Read]**      Read the technical spec, add-bar.js, the food picker combobox, and the T0348 parser.
@@ -35,3 +35,6 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 ## Execution Log
 - [2026-12-02] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-02] **[Review]**
+  Review raised from agent to human.
