@@ -1,11 +1,11 @@
 ---
 id: T0347
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0347-let-the-food-picker-quantity-take-a-unit
+worktree: .plan/work/T0347-let-the-food-picker-quantity-take-a-unit
+status: active
+started_at: "2026-12-01T22:42:46Z"
 ended_at: —
 review: agent
 preview: none
