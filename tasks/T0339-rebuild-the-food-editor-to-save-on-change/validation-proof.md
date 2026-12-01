@@ -110,3 +110,76 @@ After the unit-limit error correction:
 
 OK: 172 precached files match VERSION 2026-12-01.21.
 ```
+
+## Review round 1 rework
+
+`npx vitest run tests/unit/foods-view.test.js` — exit 1
+
+```text
+[... 8 lines omitted ...]
+ FAIL  tests/unit/foods-view.test.js > foods screen > saves valid food changes without a save button
+AssertionError: expected '+ Add unit' to be 'Add unit' // Object.is equality
+
+Expected: "Add unit"
+Received: "+ Add unit"
+
+ ❯ tests/unit/foods-view.test.js:24:33
+     22|     expect(listFoods()[0].food['info-url']).toBeNull();
+     23|     const addUnit = body.querySelector('.food-units__header button');
+     24|     expect(addUnit.textContent).toBe('Add unit');
+       |                                 ^
+     25|     expect(addUnit.querySelector('svg use').getAttribute('href')).toCo…
+     26|     addUnit.click();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  13:51:27
+   Duration  1.05s (environment 73%, transform 11%, tests 8%, import 7%, setup 1%, worker 1%)
+```
+
+`npx vitest run tests/unit/foods-view.test.js tests/unit/list-editor.test.js` — exit 0
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0339-rebuild-the-food-editor-to-save-on-change
+
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  13:51:45
+   Duration  1.98s (environment 69%, tests 16%, import 7%, transform 7%, setup 1%)
+```
+
+`npx playwright test tests/e2e/t0339-review-capture.spec.js tests/e2e/foods.spec.js tests/e2e/wireframes.spec.js --workers=2 --reporter=dot` — exit 0
+
+```text
+[WebServer] (node:21444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 41 tests using 2 workers
+(node:5696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:35284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+·········································
+  41 passed (35.1s)
+```
+
+`npx eslint src/js/views/foods.js tests/unit/foods-view.test.js` — exit 0 (no output).
+
+`npm run check:sw` — exit 0
+
+```text
+
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 172 precached files match VERSION 2026-12-01.22.
+```

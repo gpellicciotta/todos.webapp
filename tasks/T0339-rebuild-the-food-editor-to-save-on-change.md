@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 150.2, input: 46054, output: 4220, cache_read: 1175808, cache_write: 0}
-work_duration: 163.1
+  worker: {turns: 2, duration_s: 1035.9, input: 107411, output: 28113, cache_read: 14263808, cache_write: 0}
+work_duration: 1072.2
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T12:45:35Z"
+reviewed_by: "@giova"
 ---
 # T0339: Rebuild the food editor to save on change, with compact units, and move list editor fields into the label column
 
@@ -75,4 +79,23 @@ Removing a unit has a tooltip and an Undo toast; Delete food moves into a Danger
 - [2026-12-01] **[Visual]**
   Captured the style gallery in both themes at phone and desktop widths; browser checks found no failed requests or errors.
   - [Gallery before](T0339-rebuild-the-food-editor-to-save-on-change/gallery-before-390-dark.png) · [Gallery after](T0339-rebuild-the-food-editor-to-save-on-change/gallery-after-390-dark.png).
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: Add unit draws its plus as typed text instead of the plus icon that the proposal and the add bar use.
+  - Review by Claude at the owner's request.
+  - Findings: [review-findings-1.md](T0339-rebuild-the-food-editor-to-save-on-change/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Replaced the typed plus with the shared sprite in the food editor and wireframe; added a regression test.
+
+- [2026-12-01] **[Visual]**
+  Recaptured the editor after review at both widths and themes; checked layout and browser errors.
+  - [390 light](T0339-rebuild-the-food-editor-to-save-on-change/review-1-after-390-light.png) · [390 dark](T0339-rebuild-the-food-editor-to-save-on-change/review-1-after-390-dark.png).
+  - [1280 light](T0339-rebuild-the-food-editor-to-save-on-change/review-1-after-1280-light.png) · [1280 dark](T0339-rebuild-the-food-editor-to-save-on-change/review-1-after-1280-dark.png).
+
+- [2026-12-01] **[Verify]**
+  The affected unit and browser tests, lint, and service worker check passed; red-phase evidence is recorded.
 
