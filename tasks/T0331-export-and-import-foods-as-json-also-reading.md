@@ -1,6 +1,7 @@
 ---
 id: T0331
 owner: "@codex"
+session: codex-20261201-585d9b
 needs: []
 branch: task/T0331-export-and-import-foods-as-json-also-reading
 worktree: .plan/work/T0331-export-and-import-foods-as-json-also-reading
@@ -21,16 +22,41 @@ Follow `docs/specs/foods-format.md` and the Foods screen section of `docs/specs/
 See [technical-spec.md](T0331-export-and-import-foods-as-json-also-reading/technical-spec.md) for rules and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read foods-format.md, foods.js, views/foods.js, core/backup.js, and import-dialog.js.
-- [ ] **[Visual]**    Capture a before screenshot of the Foods screen header and empty state.
-- [ ] **[Implement]** Author unit tests for parsing, merging, and export, and the e2e round trip.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Implement foods-file.js, the preview dialog, and the two buttons.
-- [ ] **[Verify]**    Run npm test, npm run lint, and the Foods e2e spec.
-- [ ] **[Visual]**    Capture after screenshots of the buttons and the import preview, light and dark.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Read]**      Read foods-format.md, foods.js, views/foods.js, core/backup.js, and import-dialog.js.
+- [x] **[Visual]**    Capture a before screenshot of the Foods screen header and empty state.
+- [x] **[Implement]** Author unit tests for parsing, merging, and export, and the e2e round trip.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Implement]** Implement foods-file.js, the preview dialog, and the two buttons.
+- [x] **[Verify]**    Run npm test, npm run lint, and the Foods e2e spec.
+- [x] **[Visual]**    Capture after screenshots of the buttons and the import preview, light and dark.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-01] **[Implement]**
+  Added food exchange, preview, responsive actions, and offline precaching. Duplicate imported names are reported as invalid.
+
+- [2026-12-01] **[Verify]**
+  Unit, lint, Foods browser, and service worker checks passed; visual evidence is in validation-proof.md.
+
+- [2026-12-01] **[Visual]**
+  Captured before and light and dark mobile and desktop screens and previews; inspected responsive layouts.
+
+- [2026-12-01] **[Implement]**
+  Also changed index.html, service-worker.js, and sw-precache-hashes.json for offline availability.
+
+- [2026-12-01] **[Read]**
+  Read the exchange format, Foods design, store, view, backup, and import dialog.
+
+- [2026-12-01] **[Doc]**
+  Updated the active changelog entry for food exchange.
+
+- [2026-12-01] **[Verify]**
+  Recorded outcomes; generated hashes, new files, and changelog are excluded from size counts.
+  - Files touched: 6.
+  - Lines touched: 136.
+  - Reopenings: 0.
+
