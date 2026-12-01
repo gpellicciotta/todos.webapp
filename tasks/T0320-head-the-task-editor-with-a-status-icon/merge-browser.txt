@@ -1,0 +1,129 @@
+
+[WebServer] (node:13968) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 90 tests using 4 workers
+
+(node:14584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:5816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:24876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+(node:25276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:14584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:5816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+(node:24876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:25276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/90] [chromium] › tests\e2e\sharing.spec.js:132:1 › the list editor ends with a Danger zone: its note above Delete list, which aligns right (LST-6)
+[2/90] [chromium] › tests\e2e\sharing.spec.js:104:1 › an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2)
+[3/90] [chromium] › tests\e2e\sharing.spec.js:145:1 › Share list opens the list editor at its Sharing section (SHR-1)
+[4/90] [chromium] › tests\e2e\sharing.spec.js:155:1 › a list shared with the user names its owner under the description, on a phone and a desktop (SHR-3)
+[5/90] [chromium] › tests\e2e\sharing.spec.js:172:1 › a viewer sees the list read-only, without edit, move, or delete controls (SHR-3, SHR-4)
+[6/90] [chromium] › tests\e2e\sharing.spec.js:202:1 › offline, the sharing controls are disabled and a banner says sharing needs a connection (SHR-6)
+[7/90] [chromium] › tests\e2e\sharing.spec.js:217:1 › the Shared filter of All tasks shows only the tasks of shared lists while connected (TV-7)
+[8/90] [chromium] › tests\e2e\sharing.spec.js:236:1 › a task added under Shared: yes names the filter in the toast, and Show reveals it (TV-7)
+[9/90] [chromium] › tests\e2e\sharing.spec.js:252:1 › All tasks offers no Shared filter in local mode (TV-7)
+[10/90] [chromium] › tests\e2e\shell.spec.js:6:1 › the desktop add bar stays between the sidebar and open side panel
+[11/90] [chromium] › tests\e2e\shell.spec.js:21:1 › list creation stays in the main Lists view
+[12/90] [chromium] › tests\e2e\shell.spec.js:37:1 › the view menu sits beside the user button at every width, and leaves no empty row below the top bar
+[13/90] [chromium] › tests\e2e\shell.spec.js:76:1 › row views fill the main area at 1440 px while Settings keeps the 45rem column
+[14/90] [chromium] › tests\e2e\shell.spec.js:149:1 › the editor limits follow the rail and hidden sidebar, and reopening restores the stored widths
+[15/90] [chromium] › tests\e2e\shell.spec.js:120:1 › dragging the separators resizes the sidebar and the editor, and the widths survive a reload
+[16/90] [chromium] › tests\e2e\shell.spec.js:192:1 › the separators stay hidden in the compact layout
+[17/90] [chromium] › tests\e2e\shell.spec.js:201:1 › the nav toggle cycles the wide sidebar through open, a rail of list monograms, and hidden, and the state survives a reload
+[18/90] [chromium] › tests\e2e\shell.spec.js:262:1 › a rail entry shows one label tooltip on hover and on focus, without a native title
+[19/90] [chromium] › tests\e2e\shell.spec.js:288:1 › an icon button shows its name in a label tooltip on hover and on focus, without a native title
+[20/90] [chromium] › tests\e2e\shell.spec.js:315:1 › a task status button keeps its native hint title and shows no label tooltip
+[21/90] [chromium] › tests\e2e\shell.spec.js:353:1 › with 150 lists only the list region scrolls, and the current list scrolls into view once (LST-14)
+[22/90] [chromium] › tests\e2e\shell.spec.js:419:3 › the compact layout shows at 390 px
+[23/90] [chromium] › tests\e2e\shell.spec.js:419:3 › the compact layout shows at 1023 px
+[24/90] [chromium] › tests\e2e\shell.spec.js:419:3 › the wide layout shows at 1024 px
+[25/90] [chromium] › tests\e2e\shell.spec.js:419:3 › the wide layout shows at 1440 px
+[26/90] [chromium] › tests\e2e\shell.spec.js:444:1 › navigation marks the current route, and back and forward move between routes
+[27/90] [chromium] › tests\e2e\shell.spec.js:474:3 › the compact user button names Local User and opens Recycle bin and Settings
+[28/90] [chromium] › tests\e2e\shell.spec.js:474:3 › the wide user button names Local User and opens Recycle bin and Settings
+[29/90] [chromium] › tests\e2e\shell.spec.js:513:1 › the bottom bar spreads its two destinations over the full width
+[30/90] [chromium] › tests\e2e\shell.spec.js:528:3 › the narrow panel stays aligned with the button for a long name
+[31/90] [chromium] › tests\e2e\shell.spec.js:528:3 › the desktop panel stays aligned with the button for a long name
+[32/90] [chromium] › tests\e2e\shell.spec.js:547:1 › a connected account shows its initials and name, and Connected in the panel
+[33/90] [chromium] › tests\e2e\shell.spec.js:571:1 › an expired session shows a banner with Sign in that opens Settings at the Connection section
+[34/90] [chromium] › tests\e2e\shell.spec.js:588:1 › every route renders its title and its view, and the sidebar follows the lists
+[35/90] [chromium] › tests\e2e\shell.spec.js:635:1 › an unknown route or list opens All tasks with a toast naming it
+[36/90] [chromium] › tests\e2e\shell.spec.js:650:1 › the n and / shortcuts focus the add bar and search once a view has them
+[37/90] [chromium] › tests\e2e\shell.spec.js:671:1 › Escape closes an open editor route
+[38/90] [chromium] › tests\e2e\shell.spec.js:678:1 › the theme follows the system by default and a stored preference pins it
+[39/90] [chromium] › tests\e2e\shell.spec.js:694:1 › a newer app version in another tab shows a lasting banner with Reload
+[40/90] [chromium] › tests\e2e\shell.spec.js:718:1 › a start-up failure shows an error banner instead of a broken page
+[41/90] [chromium] › tests\e2e\shell.spec.js:735:3 › the compact layout places the add bar, editor, and floating button in shell areas
+[42/90] [chromium] › tests\e2e\shell.spec.js:735:3 › the wide layout places the add bar, editor, and floating button in shell areas
+[43/90] [chromium] › tests\e2e\task-editor.spec.js:63:1 › shows status in the heading and pins the tab band
+[44/90] [chromium] › tests\e2e\task-editor.spec.js:110:1 › keeps History selected and focused when the first task read finishes
+[45/90] [chromium] › tests\e2e\task-editor.spec.js:137:3 › the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at 390 px
+[46/90] [chromium] › tests\e2e\task-editor.spec.js:137:3 › the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at 1440 px
+[47/90] [chromium] › tests\e2e\task-editor.spec.js:224:3 › the editor opens from a row on Status with focus on its tab, and Escape returns to the row at 390 px
+[48/90] [chromium] › tests\e2e\task-editor.spec.js:224:3 › the editor opens from a row on Status with focus on its tab, and Escape returns to the row at 1440 px
+[49/90] [chromium] › tests\e2e\task-editor.spec.js:309:3 › the editor shows labels on the left and fields and buttons in a right-hand column, compact
+[50/90] [chromium] › tests\e2e\task-editor.spec.js:309:3 › the editor shows labels on the left and fields and buttons in a right-hand column, wide
+[51/90] [chromium] › tests\e2e\task-editor.spec.js:309:3 › the editor shows labels on the left and fields and buttons in a right-hand column, narrowest wide panel
+[52/90] [chromium] › tests\e2e\task-editor.spec.js:360:3 › the description stays above the tabs while a long history scrolls and loads more, on a narrow phone
+[53/90] [chromium] › tests\e2e\task-editor.spec.js:360:3 › the description stays above the tabs while a long history scrolls and loads more, on a wide screen
+[54/90] [chromium] › tests\e2e\task-editor.spec.js:411:1 › a click on the row of the open task closes the editor, and another row switches it
+[55/90] [chromium] › tests\e2e\task-editor.spec.js:424:1 › every field saves on change without a Save button, and the changes survive a reload (TSK-1 to TSK-7)
+[56/90] [chromium] › tests\e2e\task-editor.spec.js:473:1 › ticks a target-3 task to 3/3 and edits its deadline through the lifecycle rules in local mode
+[57/90] [chromium] › tests\e2e\task-editor.spec.js:526:1 › the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start
+[58/90] [chromium] › tests\e2e\task-editor.spec.js:567:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22)
+[59/90] [chromium] › tests\e2e\task-editor.spec.js:617:1 › typing a due date by keyboard saves nothing until focus leaves the due fields
+[60/90] [chromium] › tests\e2e\task-editor.spec.js:645:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8)
+[61/90] [chromium] › tests\e2e\task-editor.spec.js:671:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5)
+[62/90] [chromium] › tests\e2e\task-editor.spec.js:705:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6)
+[63/90] [chromium] › tests\e2e\task-editor.spec.js:737:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20)
+[64/90] [chromium] › tests\e2e\task-editor.spec.js:784:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration
+[65/90] [chromium] › tests\e2e\task-editor.spec.js:805:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over
+[66/90] [chromium] › tests\e2e\task-editor.spec.js:841:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global
+[67/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark
+[68/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark
+[69/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark
+[70/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark
+[71/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark
+[72/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark
+[73/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark
+[74/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark
+[75/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark
+[76/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark
+[77/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark
+[78/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark
+[79/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark
+[80/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark
+[81/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark
+[82/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark
+[83/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark
+[84/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark
+[85/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark
+[86/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark
+[87/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark
+[88/90] [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview
+[89/90] [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone
+[90/90] [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app
+  90 passed (1.2m)

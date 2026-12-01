@@ -1,0 +1,43 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0320-head-the-task-editor-with-a-status-icon
+
+ ❯ tests/unit/wireframes.test.js (7 tests | 1 failed) 86ms
+   ❯ the UI wireframe page (7)
+     × marks its data as examples, with only example addresses 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/wireframes.test.js > the UI wireframe page > marks its data as examples, with only example addresses
+AssertionError: expected [ 'carol@example.com.' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "carol@example.com.",
++ ]
+
+ ❯ tests/unit/wireframes.test.js:47:82
+     45|     expect(page()).toContain('Example data');
+     46|     const addresses = [...page().matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)]…
+     47|     expect(addresses.filter((address) => !/@example\.(com|org)$/.test(…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 76 passed (77)
+      Tests  1 failed | 2217 passed (2218)
+   Start at  01:09:36
+   Duration  21.34s (tests 51%, environment 37%, import 8%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  77 workers spawned · ~866ms startup each (spawn + environment, per file)
+             at least ~8.66s faster with isolate: false — reuses workers across files instead of one per file
+

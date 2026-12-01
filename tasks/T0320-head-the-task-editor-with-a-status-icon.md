@@ -13,10 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1317.5, input: 211886, output: 40635, cache_read: 24291072, cache_write: 0}
-work_duration: 146.8
-review_status: pending
+  review: {turns: 1, duration_s: 197.4, input: 36, output: 9106, cache_read: 1202682, cache_write: 77427}
+work_duration: 23264.4
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T00:05:11Z"
+reviewed_by: "@claude"
+review_session: claude-20261201-430034
 ---
 # T0320: Head the task editor with a status icon, restyle its tab strip, and name days as today or with years
 
@@ -36,7 +39,7 @@ The approved design is the proposal page in this task's folder; see technical-sp
 - [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -76,4 +79,14 @@ The approved design is the proposal page in this task's folder; see technical-sp
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @claude: Approved.
+  - Findings: [review-findings-1.md](T0320-head-the-task-editor-with-a-status-icon/review-findings-1.md).
+
+- [2026-12-01] **[Verify]**
+  Merged main and regenerated cache hashes. The fast suite found one existing mainline wireframe address punctuation failure.
+
+- [2026-12-01] **[Verify]**
+  The merged editor, wireframe, sharing, and shell browser suites passed 90 tests; the cache and task validations passed.
 

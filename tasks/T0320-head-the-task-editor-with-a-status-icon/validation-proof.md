@@ -610,3 +610,95 @@ OK: 168 precached files match VERSION 2026-12-01.4.
 ```text
 OK: 168 precached files match VERSION 2026-12-01.5.
 ```
+
+`npm test -- --no-color` (exit 1)
+
+```text
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0320-head-the-task-editor-with-a-status-icon
+
+ ❯ tests/unit/wireframes.test.js (7 tests | 1 failed) 86ms
+   ❯ the UI wireframe page (7)
+     × marks its data as examples, with only example addresses 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/wireframes.test.js > the UI wireframe page > marks its data as examples, with only example addresses
+AssertionError: expected [ 'carol@example.com.' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "carol@example.com.",
++ ]
+
+ ❯ tests/unit/wireframes.test.js:47:82
+     45|     expect(page()).toContain('Example data');
+     46|     const addresses = [...page().matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)]…
+     47|     expect(addresses.filter((address) => !/@example\.(com|org)$/.test(…
+       |                                                                                  ^
+     48|   });
+     49|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 76 passed (77)
+      Tests  1 failed | 2217 passed (2218)
+   Start at  01:09:36
+   Duration  21.34s (tests 51%, environment 37%, import 8%, transform 2%, worker 1%, setup 1%)
+
+```
+
+```text
+    Isolate  77 workers spawned · ~866ms startup each (spawn + environment, per file)
+             at least ~8.66s faster with isolate: false — reuses workers across files instead of one per file
+```
+
+`npx playwright test tests/e2e/task-editor.spec.js tests/e2e/wireframes.spec.js tests/e2e/sharing.spec.js tests/e2e/shell.spec.js --reporter=line` (exit 0)
+
+[... 94 lines omitted ...]
+
+```text
+[57/90] [chromium] › tests\e2e\task-editor.spec.js:526:1 › the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start
+[58/90] [chromium] › tests\e2e\task-editor.spec.js:567:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22)
+[59/90] [chromium] › tests\e2e\task-editor.spec.js:617:1 › typing a due date by keyboard saves nothing until focus leaves the due fields
+[60/90] [chromium] › tests\e2e\task-editor.spec.js:645:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8)
+[61/90] [chromium] › tests\e2e\task-editor.spec.js:671:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5)
+[62/90] [chromium] › tests\e2e\task-editor.spec.js:705:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6)
+[63/90] [chromium] › tests\e2e\task-editor.spec.js:737:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20)
+[64/90] [chromium] › tests\e2e\task-editor.spec.js:784:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration
+[65/90] [chromium] › tests\e2e\task-editor.spec.js:805:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over
+[66/90] [chromium] › tests\e2e\task-editor.spec.js:841:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global
+[67/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark
+[68/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark
+[69/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark
+[70/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark
+[71/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark
+[72/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark
+[73/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark
+[74/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark
+[75/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark
+[76/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark
+[77/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark
+[78/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark
+[79/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark
+[80/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark
+[81/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark
+[82/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark
+[83/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark
+[84/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark
+[85/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark
+[86/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark
+[87/90] [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark
+[88/90] [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview
+[89/90] [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone
+[90/90] [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app
+  90 passed (1.2m)
+```
