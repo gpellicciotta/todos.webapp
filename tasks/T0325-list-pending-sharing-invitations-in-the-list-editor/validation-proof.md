@@ -275,3 +275,76 @@ Command: `lint-markdown check docs/specs/ui-design.md 2>&1 | Tee-Object -FilePat
 ```text
 A
 ```
+
+Command: `npx vitest run 2>&1 | Tee-Object -FilePath .tmp/merge-unit-output.txt; exit $LASTEXITCODE`; exit code: 0.
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0325-list-pending-sharing-invitations-in-the-list-editor
+
+
+ Test Files  77 passed (77)
+      Tests  2223 passed (2223)
+   Start at  01:37:17
+   Duration  21.82s (tests 51%, environment 37%, import 9%, transform 2%, setup 1%, worker 1%)
+
+    Isolate  77 workers spawned · ~896ms startup each (spawn + environment, per file)
+             at least ~8.96s faster with isolate: false — reuses workers across files instead of one per file
+
+```
+
+Command: `npx playwright test tests/e2e/sharing.spec.js tests/e2e/wireframes.spec.js 2>&1 | Tee-Object -FilePath .tmp/merge-browser-output.txt; exit $LASTEXITCODE`; exit code: 0.
+
+```text
+[... 17 lines omitted ...]
+(node:29644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests\e2e\sharing.spec.js:143:1 › the list editor ends with a Danger zone: its note above Delete list, which aligns right (LST-6) (5.8s)
+  ✓   3 [chromium] › tests\e2e\sharing.spec.js:156:1 › Share list opens the list editor at its Sharing section (SHR-1) (5.8s)
+  ✓   2 [chromium] › tests\e2e\sharing.spec.js:166:1 › a list shared with the user names its owner under the description, on a phone and a desktop (SHR-3) (6.2s)
+  ✓   5 [chromium] › tests\e2e\sharing.spec.js:183:1 › a viewer sees the list read-only, without edit, move, or delete controls (SHR-3, SHR-4) (3.0s)
+  ✓   4 [chromium] › tests\e2e\sharing.spec.js:112:1 › an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2) (8.8s)
+  ✓   6 [chromium] › tests\e2e\sharing.spec.js:213:1 › offline, the sharing controls are disabled and a banner says sharing needs a connection (SHR-6) (3.0s)
+  ✓   7 [chromium] › tests\e2e\sharing.spec.js:228:1 › the Shared filter of All tasks shows only the tasks of shared lists while connected (TV-7) (3.0s)
+  ✓   9 [chromium] › tests\e2e\sharing.spec.js:263:1 › All tasks offers no Shared filter in local mode (TV-7) (1.1s)
+  ✓  10 [chromium] › tests\e2e\wireframes.spec.js:91:3 › first-launch draws every state on a phone and a desktop, in light and dark (1.6s)
+  ✓   8 [chromium] › tests\e2e\sharing.spec.js:247:1 › a task added under Shared: yes names the filter in the toast, and Show reveals it (TV-7) (2.7s)
+  ✓  11 [chromium] › tests\e2e\wireframes.spec.js:91:3 › all-tasks draws every state on a phone and a desktop, in light and dark (2.6s)
+  ✓  12 [chromium] › tests\e2e\wireframes.spec.js:91:3 › user-menu draws every state on a phone and a desktop, in light and dark (2.7s)
+  ✓  13 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list draws every state on a phone and a desktop, in light and dark (2.5s)
+  ✓  14 [chromium] › tests\e2e\wireframes.spec.js:91:3 › view-options draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  15 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  16 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-many draws every state on a phone and a desktop, in light and dark (1.3s)
+  ✓  17 [chromium] › tests\e2e\wireframes.spec.js:91:3 › lists-find draws every state on a phone and a desktop, in light and dark (1.8s)
+  ✓  20 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (1.5s)
+  ✓  19 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-notes draws every state on a phone and a desktop, in light and dark (2.0s)
+  ✓  18 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor draws every state on a phone and a desktop, in light and dark (2.3s)
+  ✓  21 [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  23 [chromium] › tests\e2e\wireframes.spec.js:91:3 › foods draws every state on a phone and a desktop, in light and dark (2.1s)
+  ✓  22 [chromium] › tests\e2e\wireframes.spec.js:91:3 › quick-log draws every state on a phone and a desktop, in light and dark (2.6s)
+  ✓  24 [chromium] › tests\e2e\wireframes.spec.js:91:3 › list-editor draws every state on a phone and a desktop, in light and dark (2.8s)
+  ✓  25 [chromium] › tests\e2e\wireframes.spec.js:91:3 › recycle-bin draws every state on a phone and a desktop, in light and dark (2.2s)
+  ✓  27 [chromium] › tests\e2e\wireframes.spec.js:91:3 › help draws every state on a phone and a desktop, in light and dark (1.3s)
+  ✓  26 [chromium] › tests\e2e\wireframes.spec.js:91:3 › settings draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  29 [chromium] › tests\e2e\wireframes.spec.js:91:3 › connect draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  28 [chromium] › tests\e2e\wireframes.spec.js:91:3 › sync-log draws every state on a phone and a desktop, in light and dark (2.4s)
+  ✓  30 [chromium] › tests\e2e\wireframes.spec.js:91:3 › import draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  31 [chromium] › tests\e2e\wireframes.spec.js:91:3 › nav-rail draws every state on a phone and a desktop, in light and dark (1.7s)
+  ✓  32 [chromium] › tests\e2e\wireframes.spec.js:122:1 › the page itself fits a phone and a desktop, and its size switch shows one preview (1.1s)
+  ✓  33 [chromium] › tests\e2e\wireframes.spec.js:139:1 › a link to a screen shows the top of the page on a desktop, and the screen itself on a phone (1.2s)
+  ✓  34 [chromium] › tests\e2e\wireframes.spec.js:155:1 › links and tabs inside a preview move between the screens, like the app (1.3s)
+
+  34 passed (25.0s)
+```
+
+Command: `npm run check:sw 2>&1 | Tee-Object -FilePath .tmp/merge-sw-output.txt; exit $LASTEXITCODE`; exit code: 0.
+
+```text
+
+> todos-webapp@0.7.3-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 168 precached files match VERSION 2026-12-01.7.
+```

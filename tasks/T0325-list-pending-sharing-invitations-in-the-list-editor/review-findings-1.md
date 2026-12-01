@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-12-01T00:32:36Z
+reviewed_at: 2026-12-01T00:36:15Z
 reviewed_commit: "c9ba639"
 base_commit: "8a6e467"
 branch: task/T0325-list-pending-sharing-invitations-in-the-list-editor
+session: claude-20261201-079b48
+session_agent: claude-code
+session_created_at: 2026-12-01T00:32:36Z
 ---
 # Review Findings: Task T0325 (Round 1)
 

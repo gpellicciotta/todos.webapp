@@ -13,10 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 844.0, input: 176046, output: 27142, cache_read: 13258112, cache_write: 0}
-work_duration: 261.6
-review_status: pending
+  review: {turns: 1, duration_s: 215.3, input: 52, output: 10443, cache_read: 1633639, cache_write: 61657}
+work_duration: 18144.5
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T00:32:35Z"
+reviewed_by: "@claude"
+review_session: claude-20261201-079b48
 ---
 # T0325: List pending sharing invitations in the list editor, with Cancel invitation, once the service supports it
 
@@ -36,7 +39,7 @@ The design is in T0320's proposal page; see technical-spec.md.
 - [x] **[Verify]**    Run the affected unit tests, sharing.spec.js, the contract tests, and wireframes.spec.js until they pass.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-11-30] **[Doc]**
@@ -94,4 +97,11 @@ The design is in T0320's proposal page; see technical-spec.md.
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @claude: Approved: the Pending invitations part meets every goal and passes its checks.
+  - Findings: [review-findings-1.md](T0325-list-pending-sharing-invitations-in-the-list-editor/review-findings-1.md).
+
+- [2026-12-01] **[Verify]**
+  Merged main into the task branch; the full unit suite passed 2,223 tests, and 34 browser tests passed with Playwright server PID 28876.
 
