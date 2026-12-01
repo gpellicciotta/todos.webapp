@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 480.8, input: 96513, output: 14272, cache_read: 4179584, cache_write: 0}
-work_duration: 495.4
+  worker: {turns: 2, duration_s: 1273.0, input: 155193, output: 34409, cache_read: 16461440, cache_write: 0}
+work_duration: 1273.0
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T17:14:46Z"
+reviewed_by: "@giova"
 ---
 # T0340: Show the same food picker in the quick log and the task editor Log form of a kcal goal
 
@@ -82,4 +86,28 @@ It shows only while the Foods setting is on, and suggests only foods with units.
 
 - [2026-12-01] **[Verify]**
   The browser regression was authored after implementation, then verified against original assets; the unit regression preceded implementation.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @giova: First review: quick log band does not reach the right edge; suggestions lack unit kcal.
+  - Findings: [review-findings-1.md](T0340-show-the-same-food-picker-in-the-quick/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Addressed review findings: aligned the quick-log band, included unit calories in suggestions, and right-aligned both Amount fields.
+
+- [2026-12-01] **[Verify]**
+  Round 1 regressions failed before the fix; 176 unit tests and 53 browser tests passed afterward. Service worker check passed.
+
+- [2026-12-01] **[Visual]**
+  Inspected the updated suggestion and alignment in both themes at 390 and 1280 pixels.
+  - [Before](T0340-show-the-same-food-picker-in-the-quick/review-1-quick-390-dark.png), [after](T0340-show-the-same-food-picker-in-the-quick/compact-dark.png).
+  - [Before](T0340-show-the-same-food-picker-in-the-quick/review-1-quick-1280.png), [after](T0340-show-the-same-food-picker-in-the-quick/wide-light.png).
+
+- [2026-12-01] **[Verify]**
+  Recorded updated outcomes after review rework.
+  - Files touched: 12.
+  - Lines touched: 342.
+  - Reopenings: 0.
 
