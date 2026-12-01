@@ -5,12 +5,20 @@ session: codex-20261201-0678ca
 needs: []
 branch: task/T0337-add-a-foods-setting-off-by-default-that
 worktree: .plan/work/T0337-add-a-foods-setting-off-by-default-that
-status: active
+status: completed
 started_at: "2026-12-01T09:18:53Z"
-ended_at: —
+ended_at: "2026-12-01T09:49:15Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 629.4, input: 186829, output: 16268, cache_read: 5167744, cache_write: 0}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-01T09:29:33Z"
+work_duration: 642.0
+reviewed_by: "@giova"
+completion-commit: fa97b22e133377417f16aa477a2a6341e9ab3904
 ---
 # T0337: Add a Foods setting, off by default, that shows Foods in the sidebar and bottom bar instead of the account menu
 
@@ -30,7 +38,7 @@ The design is foods-proposal.html in this task's folder; see technical-spec.md.
 - [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the specs, the wireframe page, and CHANGELOG.md, as technical-spec.md lists.
 - [x] **[Verify]**    Bump the service worker VERSION, update its hashes, and confirm npm run check:sw passes.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -62,4 +70,13 @@ The design is foods-proposal.html in this task's folder; see technical-spec.md.
   - Files touched: 19.
   - Lines touched: 248.
   - Reopenings: 0.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-01] **[Review]**
+  Round 1 approved by @giova.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
