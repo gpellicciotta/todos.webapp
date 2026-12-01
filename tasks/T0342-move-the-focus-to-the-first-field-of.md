@@ -5,22 +5,23 @@ session: antigravity-20261201-b21d03
 needs: []
 branch: task/T0342-move-the-focus-to-the-first-field-of
 worktree: .plan/work/T0342-move-the-focus-to-the-first-field-of
-status: active
+status: completed
 started_at: "2026-12-01T14:59:29Z"
-ended_at: —
+ended_at: "2026-12-01T16:12:58Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1435.3, input: 331478, output: 38168, cache_read: 13967005, cache_write: 0}
+  worker: {turns: 3, duration_s: 1752.6, input: 402561, output: 49777, cache_read: 18623995, cache_write: 0}
   review: {turns: 2, duration_s: 847.2, input: 385191, output: 30663, cache_read: 6290930}
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T15:56:25Z"
 review_session: antigravity-20261201-f45f5b
-work_duration: 3781.2
+work_duration: 4408.3
 contributors: "@codex"
 reviewed_by: "@gemini"
+completion-commit: 9de7bbcb1004ec98d69aa7185c160828b1e21d3f
 ---
 # T0342: Move the focus to the first field of whatever an Add or + button adds, across every view
 
@@ -91,4 +92,7 @@ The owner set this rule on 2026-12-01 while reviewing T0339; AGENTS.md and the v
 
 - [2026-12-01] **[Verify]**
   Merged main (3de7537) into fe4a305, dropped obsolete quick log More changes, updated service worker hashes (2026-12-01.28), and verified lint, 2,291 unit tests, and 31 Playwright tests.
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
