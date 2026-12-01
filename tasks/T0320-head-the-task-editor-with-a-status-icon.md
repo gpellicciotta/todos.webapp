@@ -5,12 +5,15 @@ session: codex-20261130-a07987
 needs: []
 branch: task/T0320-head-the-task-editor-with-a-status-icon
 worktree: .plan/work/T0320-head-the-task-editor-with-a-status-icon
-status: suspended
+status: active
 started_at: "2026-11-30T17:40:53Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 138.6, input: 42857, output: 4673, cache_read: 880000, cache_write: 0}
+work_duration: 146.8
 ---
 # T0320: Head the task editor with a status icon, restyle its tab strip, and name days as today or with years
 
@@ -23,13 +26,13 @@ Show the exact date and time only in a tooltip.
 The approved design is the proposal page in this task's folder; see technical-spec.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md and the proposal page screens Status, Notes, Configuration, and History.
-- [ ] **[Implement]** Author failing unit and browser tests for the heading, the tab strip, and day names.
-- [ ] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
-- [ ] **[Implement]** Build the heading, the tab strip styles, and the shared day-name helper.
-- [ ] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
-- [ ] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
+- [x] **[Read]**      Read technical-spec.md and the proposal page screens Status, Notes, Configuration, and History.
+- [x] **[Implement]** Author failing unit and browser tests for the heading, the tab strip, and day names.
+- [x] **[Verify]**    Run the new tests and record their failure output in validation-proof.md.
+- [x] **[Implement]** Build the heading, the tab strip styles, and the shared day-name helper.
+- [x] **[Verify]**    Run the affected unit tests, task-editor.spec.js, and wireframes.spec.js until they pass.
+- [x] **[Visual]**    Capture before and after screenshots in light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update ui-design.md, the wireframe page, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -38,4 +41,33 @@ The approved design is the proposal page in this task's folder; see technical-sp
 
 - [2026-11-30] **[Verify]**
   The heading unit and browser checks failed as expected. Date tests, implementation, visual captures, and final verification remain incomplete.
+
+- [2026-12-01] **[Blocked]**
+  Unblocked: no external blocker remained. Merge main first for the service worker fix, then continue from the uncommitted failing tests in this worktree.
+
+- [2026-12-01] **[Implement]**
+  Added editor-day.js and task-history.js for shared dates, plus index.html, service-worker.js, and generated precache hashes for offline loading.
+
+- [2026-12-01] **[Decided]**
+  Size note: History and offline shell changes keep the shared formatter usable throughout the editor and without a network.
+
+- [2026-12-01] **[Visual]**
+  Captured and inspected light and dark editor screenshots at 390 and 1280 pixels before and after the change.
+  - Screenshots: companion before-*.png and after-*.png.
+  - HTTP 200; no browser console, page, or network errors.
+
+- [2026-12-01] **[Implement]**
+  Updated design-system.test.js to acknowledge the intentional sticky tab band while retaining all other conformance checks.
+
+- [2026-12-01] **[Doc]**
+  Updated the style gallery specimen for the heading and dates; its responsive gallery checks passed.
+
+- [2026-12-01] **[Verify]**
+  Fast suite passed 2211 tests; editor and wireframe browser suites passed 48. Markdown lint found five pre-existing changelog issues.
+
+- [2026-12-01] **[Verify]**
+  Recorded task outcomes before review.
+  - Files touched: 13.
+  - Lines touched: 383.
+  - Reopenings: 0.
 

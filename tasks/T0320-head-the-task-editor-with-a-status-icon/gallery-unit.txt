@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0320-head-the-task-editor-with-a-status-icon
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  01:01:29
+   Duration  1.21s (import 89%, tests 7%, transform 2%, setup 2%, worker 1%)
+

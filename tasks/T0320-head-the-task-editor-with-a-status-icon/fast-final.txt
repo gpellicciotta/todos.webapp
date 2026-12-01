@@ -1,0 +1,16 @@
+
+> todos-webapp@0.7.3-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0320-head-the-task-editor-with-a-status-icon
+
+
+ Test Files  77 passed (77)
+      Tests  2211 passed (2211)
+   Start at  00:56:45
+   Duration  21.40s (tests 52%, environment 36%, import 9%, transform 2%, worker 1%, setup 1%)
+
+    Isolate  77 workers spawned · ~869ms startup each (spawn + environment, per file)
+             at least ~8.69s faster with isolate: false — reuses workers across files instead of one per file
+

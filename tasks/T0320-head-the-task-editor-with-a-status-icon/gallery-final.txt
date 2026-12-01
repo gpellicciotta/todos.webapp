@@ -1,0 +1,81 @@
+
+[WebServer] (node:22436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 38 tests using 2 workers
+
+(node:18000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:28360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+(node:18000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+(node:28360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/38] [chromium] › tests\e2e\gallery-app.spec.js:82:5 › task row, status, and task list sections render at 390 px in the dark theme
+[2/38] [chromium] › tests\e2e\gallery-app.spec.js:82:5 › task row, status, and task list sections render at 390 px in the light theme
+[3/38] [chromium] › tests\e2e\gallery-app.spec.js:105:3 › task rows are at least 48 px, with a description of at most 2 lines over the meta line, at 390 px
+[4/38] [chromium] › tests\e2e\gallery-app.spec.js:82:5 › task row, status, and task list sections render at 1440 px in the light theme
+[5/38] [chromium] › tests\e2e\gallery-app.spec.js:82:5 › task row, status, and task list sections render at 1440 px in the dark theme
+[6/38] [chromium] › tests\e2e\gallery-app.spec.js:105:3 › task rows are at least 48 px, with a description of at most 2 lines over the meta line, at 1440 px
+[7/38] [chromium] › tests\e2e\gallery-app.spec.js:140:3 › completed and cancelled rows are muted and struck through, in the light theme
+[8/38] [chromium] › tests\e2e\gallery-app.spec.js:140:3 › completed and cancelled rows are muted and struck through, in the dark theme
+[9/38] [chromium] › tests\e2e\gallery-app.spec.js:167:1 › every status has its own icon from the sprite
+[10/38] [chromium] › tests\e2e\gallery-app.spec.js:194:3 › interactive task row, status, and task list specimens are at least 44 by 44 px at 390 px
+[11/38] [chromium] › tests\e2e\gallery-app.spec.js:221:3 › every keyboard stop in the task row, status, and task list sections shows a focus ring at 390 px
+[12/38] [chromium] › tests\e2e\gallery-app.spec.js:194:3 › interactive task row, status, and task list specimens are at least 44 by 44 px at 1440 px
+[13/38] [chromium] › tests\e2e\gallery-app.spec.js:221:3 › every keyboard stop in the task row, status, and task list sections shows a focus ring at 1440 px
+[14/38] [chromium] › tests\e2e\gallery-app.spec.js:256:1 › the status button and task row sections show forced focus-visible specimens with a focus ring
+[15/38] [chromium] › tests\e2e\gallery-app.spec.js:270:1 › task row specimens cover every documented state
+[16/38] [chromium] › tests\e2e\gallery-app.spec.js:331:3 › overdue due text is orange at 4.5:1, in-time due text stays muted, in the light theme (OVD-2)
+[17/38] [chromium] › tests\e2e\gallery-app.spec.js:346:3 › count badges take the status tint with dark text at 4.5:1 and at least 10 px, in the light theme
+[18/38] [chromium] › tests\e2e\gallery-app.spec.js:331:3 › overdue due text is orange at 4.5:1, in-time due text stays muted, in the dark theme (OVD-2)
+[19/38] [chromium] › tests\e2e\gallery-app.spec.js:346:3 › count badges take the status tint with dark text at 4.5:1 and at least 10 px, in the dark theme
+[20/38] [chromium] › tests\e2e\gallery-app.spec.js:368:1 › a read-only row keeps its disabled status button flat on hover, and a selected row shows press feedback
+[21/38] [chromium] › tests\e2e\gallery-app.spec.js:391:1 › the task list pattern shows only open rows under the Status: open of its info line
+[22/38] [chromium] › tests\e2e\gallery-app.spec.js:399:3 › status icons take the status colors, and To do keeps the muted text color, in the light theme
+[23/38] [chromium] › tests\e2e\gallery-app.spec.js:430:3 › status icon colors survive hover in the light theme
+[24/38] [chromium] › tests\e2e\gallery-app.spec.js:399:3 › status icons take the status colors, and To do keeps the muted text color, in the dark theme
+[25/38] [chromium] › tests\e2e\gallery-app.spec.js:430:3 › status icon colors survive hover in the dark theme
+[26/38] [chromium] › tests\e2e\gallery.spec.js:62:5 › gallery renders cleanly at 390 px in the light theme
+[27/38] [chromium] › tests\e2e\gallery.spec.js:62:5 › gallery renders cleanly at 390 px in the dark theme
+[28/38] [chromium] › tests\e2e\gallery.spec.js:62:5 › gallery renders cleanly at 1440 px in the light theme
+[29/38] [chromium] › tests\e2e\gallery.spec.js:62:5 › gallery renders cleanly at 1440 px in the dark theme
+[30/38] [chromium] › tests\e2e\gallery.spec.js:106:1 › gallery follows the system theme when System is selected
+[31/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 390 light
+[chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 390 light
+
+
+
+
+[32/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery after 390 light
+[33/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 390 dark
+
+[chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 390 dark
+
+
+
+[34/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery after 390 dark
+[35/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 1440 light
+[chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 1440 light
+
+
+
+
+[36/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery after 1440 light
+[37/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 1440 dark
+
+[chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery before 1440 dark
+
+
+
+[38/38] [chromium] › tests\e2e\t0320-capture.spec.js:8:7 › gallery after 1440 dark
+  38 passed (25.7s)

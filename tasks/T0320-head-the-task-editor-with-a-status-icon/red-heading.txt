@@ -1,0 +1,47 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0320-head-the-task-editor-with-a-status-icon
+
+ ❯ tests/unit/task-editor.test.js (129 tests | 2 failed | 126 skipped) 1235ms
+   ❯ mountTaskEditor (68)
+     × heads the editor with the status icon and words outside the Status tab 105ms
+     × updates the heading when the occurrence status changes 1054ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > heads the editor with the status icon and words outside the Status tab
+TypeError: Cannot read properties of null (reading 'getAttribute')
+ ❯ tests/unit/task-editor.test.js:167:40
+    165|   it('heads the editor with the status icon and words outside the Stat…
+    166|     const heading = document.querySelector('[data-part="heading"]');
+    167|     expect(heading.querySelector('use').getAttribute('href')).toBe('im…
+       |                                        ^
+    168|     expect(heading.textContent).toContain('To do');
+    169|     expect(document.querySelector('[data-tab="status"] .task-editor__s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > updates the heading when the occurrence status changes
+AssertionError: expected undefined to be 'img/icons.svg#status-completed' // Object.is equality
+
+- Expected:
+"img/icons.svg#status-completed"
+
++ Received:
+undefined
+
+ ❯ tests/unit/task-editor.test.js:176:8
+    174|     store.listeners.forEach((listener) => listener({ operation: 'postE…
+    175|     await vi.waitFor(() => expect(document.querySelector('[data-part="…
+    176|       .toBe('img/icons.svg#status-completed'));
+       |        ^
+    177|     expect(document.querySelector('[data-part="heading"]').textContent…
+    178|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 126 skipped (129)
+   Start at  00:48:33
+   Duration  2.34s (tests 57%, environment 30%, transform 8%, import 4%)
+

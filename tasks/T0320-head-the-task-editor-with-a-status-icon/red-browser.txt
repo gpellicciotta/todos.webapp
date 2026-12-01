@@ -1,0 +1,51 @@
+
+[WebServer] (node:27192) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:32464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+
+(node:32464) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/1] [chromium] › tests\e2e\task-editor.spec.js:63:1 › shows status in the heading and pins the tab band
+  1) [chromium] › tests\e2e\task-editor.spec.js:63:1 › shows status in the heading and pins the tab band 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: locator('[data-editor-slot] .editor-panel').locator('[data-part="heading"] use')
+    Expected pattern: /status-/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" locator('[data-editor-slot] .editor-panel').locator('[data-part="heading"] use') with timeout 5000ms
+      - waiting for locator('[data-editor-slot] .editor-panel').locator('[data-part="heading"] use')
+
+
+      64 |   await seed(page);
+      65 |   const panel = await openEditor(page);
+    > 66 |   await expect(panel.locator('[data-part="heading"] use')).toHaveAttribute('href', /status-/);
+         |                                                            ^
+      67 |   await expect(panel.locator('[data-tab="status"] .task-editor__status')).toHaveCount(0);
+      68 |   await expect(panel.getByRole('tablist', { name: 'Task sections' })).toHaveCSS('position', 'sticky');
+      69 |   await showTab(panel, 'Notes');
+        at C:\Dev-Projects\todos.webapp\.plan\work\T0320-head-the-task-editor-with-a-status-icon\tests\e2e\task-editor.spec.js:66:60
+
+    Error Context: test-results\task-editor-shows-status-i-42b8e-ading-and-pins-the-tab-band-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\task-editor-shows-status-i-42b8e-ading-and-pins-the-tab-band-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\task-editor-shows-status-i-42b8e-ading-and-pins-the-tab-band-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › tests\e2e\task-editor.spec.js:63:1 › shows status in the heading and pins the tab band 
