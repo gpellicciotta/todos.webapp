@@ -5,20 +5,21 @@ session: antigravity-20261201-16aaac
 needs: []
 branch: task/T0343-let-units-in-the-food-editor-be-reordered
 worktree: .plan/work/T0343-let-units-in-the-food-editor-be-reordered
-status: active
+status: completed
 started_at: "2026-12-01T14:48:20Z"
-ended_at: —
+ended_at: "2026-12-01T16:07:07Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1602.0, input: 313663, output: 46522, cache_read: 13717284, cache_write: 0}
+  worker: {turns: 4, duration_s: 1849.9, input: 364967, output: 51701, cache_read: 17657589, cache_write: 0}
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T15:42:48Z"
 work_duration: 3269.9
 contributors: "@codex"
 reviewed_by: "@giova"
+completion-commit: 3de7537c9732374da67267085dd29e6777d7b548
 ---
 # T0343: Let units in the food editor be reordered by dragging or Alt+arrow keys, keeping that order everywhere
 
@@ -101,4 +102,7 @@ Units reorder in the food editor the way list rows reorder; the new order holds 
 
 - [2026-12-01] **[Verify]**
   Merged main at 499d4c3 resolving changelog and SW conflicts; verified 2,288 unit tests, 44 browser tests, and check:sw (173 files, 2026-12-01.27).
+
+- [2026-12-01] **[Complete]**
+  Task completed successfully.
 
