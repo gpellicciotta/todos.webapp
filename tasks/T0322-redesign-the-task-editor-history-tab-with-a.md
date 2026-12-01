@@ -1,11 +1,11 @@
 ---
 id: T0322
-owner: ~
-needs: [T0320]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0322-redesign-the-task-editor-history-tab-with-a
+worktree: .plan/work/T0322-redesign-the-task-editor-history-tab-with-a
+status: active
+started_at: "2026-12-01T01:33:38Z"
 ended_at: —
 review: agent
 preview: none
