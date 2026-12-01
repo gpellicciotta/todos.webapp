@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('logs a food snapshot and shows it in history', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
   const problems = [];
   page.on('console', (message) => {
     if (message.type() === 'error') {

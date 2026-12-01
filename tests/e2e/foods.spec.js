@@ -1,10 +1,28 @@
 import { expect, test } from '@playwright/test';
 
-test('manages foods from the user menu', async ({ page }) => {
+test('requires the food catalogue setting for navigation', async ({ page }) => {
+  await page.goto('/#/foods');
+  await expect(page).toHaveURL(/#\/tasks$/);
+  for (const hash of ['#/foods/new', '#/foods/example']) {
+    await page.goto(`/${hash}`);
+    await expect(page).toHaveURL(/#\/tasks$/);
+  }
+  await expect(page.locator('.app__sidebar [href="#/foods"]')).toHaveCount(0);
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: 'Use a food catalogue' }).check();
+  await expect(page.locator('.app__sidebar [href="#/foods"]')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.app__bottom-nav [href="#/foods"]')).toBeVisible();
+  await page.locator('.app__bottom-nav [href="#/foods"]').click();
+  await expect(page.locator('#app-title')).toHaveText('Food catalogue');
+  await expect(page.locator('.app__bottom-nav [href="#/foods"]')).toHaveAttribute('aria-current', 'page');
+});
+
+test('manages foods from navigation', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
-  await page.locator('.account-menu__button').click();
-  await page.getByRole('menuitem', { name: 'Foods' }).click();
+  await page.locator('.app__sidebar [href="#/foods"]').click();
   await page.getByRole('link', { name: 'Add food' }).first().click();
   await page.getByLabel('Name', { exact: true }).first().fill('Potato');
   await page.getByLabel('Unit name').first().fill('100g baked');
@@ -25,6 +43,7 @@ test('manages foods from the user menu', async ({ page }) => {
 });
 
 test('imports counters foods and exports a round trip', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
   await page.goto('/#/foods');
   await page.getByRole('button', { name: 'Import foods' }).first().click();
   await page.locator('input[type=file]').setInputFiles('tests/fixtures/counters-food-export.json');

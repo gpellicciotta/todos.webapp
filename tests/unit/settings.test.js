@@ -872,6 +872,33 @@ describe('Adding tasks in Settings', () => {
   });
 });
 
+describe('Food catalogue setting', () => {
+  it('starts off and stores the choice for sync', () => {
+    const view = document.body.appendChild(document.createElement('div'));
+    const data = new Map();
+    const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: (key) => data.delete(key) };
+    const session = { state: () => 'local', account: () => null, serverUrl: () => '', subscribe: () => () => {} };
+    mountSettings(view, { session, getStorage: () => storage });
+    const control = view.querySelector('#settings-foods').parentElement.querySelector('input');
+    expect(control.checked).toBe(false);
+    control.click();
+    expect(data.get('todos.food-catalogue')).toBe('true');
+    expect(JSON.parse(data.get('todos.settings.pending'))).toContain('todos.food-catalogue');
+  });
+
+  it('restores a choice that cannot be stored and reports the failure', () => {
+    const view = document.body.appendChild(document.createElement('div'));
+    const toaster = { show: vi.fn() };
+    const session = { state: () => 'local', account: () => null, serverUrl: () => '', subscribe: () => () => {} };
+    mountSettings(view, { session, toaster, getStorage: () => null });
+    const control = view.querySelector('#settings-foods').parentElement.querySelector('input');
+    control.click();
+    expect(control.checked).toBe(false);
+    expect(toaster.show).toHaveBeenCalled();
+    expect(view.querySelector('#settings-foods-hint').textContent).toContain('Shows Foods in the sidebar');
+  });
+});
+
 describe('sections that moved to Help', () => {
   /** @returns {HTMLElement} a freshly mounted Settings screen */
   function mountScreen() {
@@ -883,7 +910,7 @@ describe('sections that moved to Help', () => {
 
   it('keeps Appearance, Adding tasks, Reminders, Data, and Connection, with no Keyboard shortcuts or About section', () => {
     const titles = [...mountScreen().querySelectorAll('section > h2')].map((heading) => heading.textContent);
-    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Reminders', 'Data', 'Connection']);
+    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Reminders', 'Food catalogue', 'Data', 'Connection']);
   });
 
   it('shows no shortcut list, version line, add field syntax, or source link', () => {

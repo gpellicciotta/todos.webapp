@@ -22,7 +22,7 @@ import { watchWorkerUpdates } from '../vendor/design/js/sw-update.js';
 import { createToast } from '../vendor/design/js/toast.js';
 import { createListSnapshot } from './core/list-snapshot.js';
 import { startOverdueTimer } from './core/overdue.js';
-import { readPreference, readReminderLead, readReminders, readRemindersSince, writePreference } from './core/preferences.js';
+import { onSettingsChange, readFoodCatalogue, readPreference, readReminderLead, readReminders, readRemindersSince, touchesSetting, writePreference } from './core/preferences.js';
 import { createReminders } from './core/reminders.js';
 import { openStore } from './store/db.js';
 import { createApi } from './sync/api.js';
@@ -251,6 +251,10 @@ async function start() {
    * @returns {Promise<void>}
    */
   async function onRoute(route) {
+    if (route.view === 'foods' && !readFoodCatalogue()) {
+      router.navigate(DEFAULT_HASH, { replace: true });
+      return;
+    }
     let title = route.name === 'list-new' ? STRINGS.newList : STRINGS.titles[route.view];
     if (route.params.listId) {
       const list = await store.getList(route.params.listId);
@@ -288,6 +292,11 @@ async function start() {
     scroller: shell.main,
     onRoute,
     onUnknown: (hash) => toaster.show(`Nothing found at ${hash}. Showing All tasks.`),
+  });
+  onSettingsChange((names) => {
+    if (touchesSetting(names, 'todos.food-catalogue') && !readFoodCatalogue() && router.current()?.view === 'foods') {
+      router.navigate(DEFAULT_HASH, { replace: true });
+    }
   });
   let refreshing = null;
   store.subscribe(() => {

@@ -31,7 +31,6 @@ export const USER_STRINGS = Object.freeze({
 /** Menu items after the status item: the route, the navigation key the shell marks, the icon, and the label. */
 const LINKS = [
   { hash: '#/bin', nav: 'bin', icon: 'bin', label: USER_STRINGS.bin },
-  { hash: '#/foods', nav: 'foods', icon: 'lists', label: USER_STRINGS.foods },
   { hash: '#/settings', nav: 'settings', icon: 'settings', label: USER_STRINGS.settings },
   { hash: '#/help', nav: 'help', icon: 'help', label: USER_STRINGS.help },
 ];

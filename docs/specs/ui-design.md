@@ -227,7 +227,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - Click, Enter, Space, or ArrowDown open the menu at its first item.
   The menu hangs under the button, its end edge lined up with the button's.
 - ArrowUp and ArrowDown move between the items; Escape, an outside click, Tab, or choosing an item closes the menu.
-- The menu shows the user name, then five items with icons: connection state, Recycle bin, Foods, Settings, and Help.
+- The menu shows the user name, then connection state, Recycle bin, Settings, and Help with icons.
 - The state item reads "Local only", "Connected", or "Sign in needed" (`CON-13`) and opens Settings at the Connection section.
   The item of the current route is marked; Settings is current on `#/settings` and `#/connect`, and Help on `#/help`.
 - Expired session: the menu says Sign in needed; the Sign in button sits in the session banner (see Sync Indicator).
@@ -1060,7 +1060,10 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
 ### Foods
 Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../design/ui-wireframes.html#quick-log).
 
-- The user menu opens Foods, where Add food, Export foods, and Import foods appear in the header.
+- Settings enables the Food catalogue, off by default and synced with the account.
+- When enabled, Foods appears below sidebar lists and after Lists in the bottom bar.
+- When disabled, food routes redirect to All tasks and the quick log food picker is hidden.
+- The Food catalogue offers Add food, Export foods, and Import foods in the header.
 - Foods sort by name with `localeCompare`; each row shows its name and units on one truncated line.
   For example, a row reads "122 kcal per 100g baked · 93 kcal per 100g boiled".
 - Find filters names ignoring case and accents and announces the match count politely.

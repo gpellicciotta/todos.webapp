@@ -113,6 +113,10 @@ a { color: var(--wf-accent) }
 
 <!-- icons:begin -->
 <template id="wf-sprite"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="app-food" viewBox="0 0 24 24">
+    <path d="M12 7c-1.6-1.2-4-1.4-5.6-.2C4.7 8.1 4.5 11 5.6 14c1 2.8 3 5.6 4.8 5.6.7 0 1-.4 1.6-.4s.9.4 1.6.4c1.8 0 3.8-2.8 4.8-5.6 1.1-3 .9-5.9-.8-7.2C16 5.6 13.6 5.8 12 7Z"/>
+    <path d="M12 7c0-1.8.8-3.2 2.4-4"/>
+  </symbol>
   <symbol id="app-status-ready" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9"/>
   </symbol>
@@ -485,7 +489,7 @@ function topBar(o) {
     : '<p class="sync-panel__state">Local only</p><p class="sync-panel__time">Your data stays on this device.</p>'
       + '<div class="sync-panel__actions"><a class="button" href="#/connect">Connect</a></div>';
   const account = [['#/connect', o.connected ? 'icon-sync-synced' : 'icon-sync-local', o.connected ? 'Connected' : 'Local only'],
-    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/foods', 'icon-lists', 'Foods'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
+    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
   const actions = o.actions
     ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
     : '';
@@ -519,12 +523,12 @@ function sidebar(o) {
     + `<ul class="nav-list app__nav-list">${page('All tasks', 'tasks', '#/tasks')}${page('Lists', 'lists', '#/lists')}</ul>${find}`
     + '<div class="sidebar__scroll"><ul class="nav-list app__nav-list" aria-label="Lists">'
     + shown.map(([name, open]) => `<li><a class="app__nav-item nav-item nav-item--list" href="#/lists/${name.toLowerCase()}" title="${name}"${current(o.current === name)}><span class="nav-item__mark" aria-hidden="true">${name[0]}</span><span class="nav-item__label">${name}</span>${count(open)}</a></li>`).join('')
-    + '</ul></div></nav>';
+    + `</ul></div>${o.foods ? `<ul class="nav-list app__nav-list sidebar__foot">${page('Foods', 'food', '#/foods')}</ul>` : ''}</nav>`;
 }
 
-function bottomNav(tab) {
+function bottomNav(tab, foods) {
   const item = (name, glyph, href) => `<li><a class="app__nav-item bottom-nav__item" href="${href}"${current(tab === name)}>${icon(glyph)}${name}</a></li>`;
-  return `<nav class="bottom-nav app__bottom-nav" aria-label="Main"><ul class="bottom-nav__list app__nav-list">${item('Tasks', 'tasks', '#/tasks')}${item('Lists', 'lists', '#/lists')}</ul></nav>`;
+  return `<nav class="bottom-nav app__bottom-nav" aria-label="Main"><ul class="bottom-nav__list app__nav-list">${item('Tasks', 'tasks', '#/tasks')}${item('Lists', 'lists', '#/lists')}${foods ? item('Foods', 'food', '#/foods') : ''}</ul></nav>`;
 }
 
 /** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
@@ -534,7 +538,7 @@ function shell(o) {
     + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${o.view}</div></main>`
     + (o.panel ? `<aside class="app__side-panel">${o.panel}</aside>` : '')
     + (o.action ? `<div class="app__action-bar">${o.action}</div>` : '')
-    + bottomNav(o.tab ?? 'Tasks')
+    + bottomNav(o.tab ?? 'Tasks', o.foods)
     + `<div class="app__overlays"><div class="toast-region" role="region" aria-label="Notifications">${o.toast ?? ''}</div>${o.fab ?? ''}</div>`
     + `</div>${o.overlay ?? ''}`;
 }
@@ -954,7 +958,7 @@ function foods(o) {
     + `${field('Name', '100g boiled')}${field('kcal', '93', { type: 'number' })}${field('Description', '')}`
     + `${button('Remove', 'button--secondary')}${button('Add unit', 'button--secondary')}`
     + `<div class="settings__actions">${button('Save', 'button--primary')}${button('Cancel', 'button--secondary', 'data-wf-go="foods"')}${button('Delete', 'button--danger')}</div>`;
-  return shell({ ...o, title: 'Foods', dataView: 'foods', view: `<div class="settings">${actions}${list}</div>`, panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '' });
+  return shell({ ...o, title: 'Food catalogue', current: 'Foods', tab: 'Foods', foods: true, dataView: 'foods', view: `<div class="settings">${actions}${list}</div>`, panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '' });
 }
 
 function recycleBin(o) {
@@ -984,10 +988,11 @@ function settings(o) {
     + block('appearance', 'Appearance', segmented('Theme', ['System', 'Light', 'Dark'], 'System'))
     + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
     + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 4 hours before they are due.") : ''}`)
+    + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
     + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
     + block('connection', 'Connection', connection)
     + '</div>';
-  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, view });
+  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, foods: o.state === 'foods-on', view });
 }
 
 /** Settings scrolled to its Connection section, as the connect route opens it. */
@@ -1114,7 +1119,7 @@ const SCREENS = [
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor for units and kcal.', states: [state('entries', 'Foods'), state('editor', 'Editor'), state('empty', 'Empty')], render: foods },
-  { id: 'settings', caption: 'Appearance, adding tasks, reminders, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected')], render: settings },
+  { id: 'settings', caption: 'Appearance, adding tasks, reminders, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected'), state('foods-on', 'Food catalogue on')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },

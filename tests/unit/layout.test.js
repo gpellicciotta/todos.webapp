@@ -44,6 +44,18 @@ describe('applyTheme', () => {
 });
 
 describe('renderShell navigation', () => {
+  it('follows changes to the food catalogue setting in both navigation bars', async () => {
+    const { announceSettings } = await import('../../src/js/core/preferences.js');
+    const { root, shell } = render();
+    expect(root.querySelectorAll('[data-nav="foods"]')).toHaveLength(0);
+    localStorage.setItem('todos.food-catalogue', 'true');
+    announceSettings(['todos.food-catalogue']);
+    expect(root.querySelectorAll('[data-nav="foods"]')).toHaveLength(2);
+    localStorage.setItem('todos.food-catalogue', 'false');
+    announceSettings(['todos.food-catalogue']);
+    expect(root.querySelectorAll('[data-nav="foods"]')).toHaveLength(0);
+    shell.destroy();
+  });
   it('keeps list creation out of the sidebar', () => {
     const { root } = render();
     expect(root.querySelectorAll('.app__sidebar .nav-item__label')).toHaveLength(2);
@@ -95,7 +107,7 @@ describe('renderShell navigation', () => {
     const bottom = [...root.querySelectorAll('.app__bottom-nav a')].map((link) => link.getAttribute('href'));
     expect(sidebar).toEqual(['#/tasks', '#/lists']);
     expect(bottom).toEqual(['#/tasks', '#/lists']);
-    expect([...root.querySelectorAll('.account-menu__panel .menu__item')].map((link) => link.getAttribute('href'))).toEqual(['#/connect', '#/bin', '#/foods', '#/settings', '#/help']);
+    expect([...root.querySelectorAll('.account-menu__panel .menu__item')].map((link) => link.getAttribute('href'))).toEqual(['#/connect', '#/bin', '#/settings', '#/help']);
   });
 
   it('marks the panel link of the current route, also for the screens under Settings', () => {

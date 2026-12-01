@@ -18,8 +18,8 @@
 
 import { backupFileName, exportBackup } from '../core/backup.js';
 import {
-  DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl, readEnterAdds, readReminderLead, readReminders, readServerUrl, readTheme,
-  touchesSetting, writeEnterAdds, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
+  DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl, readEnterAdds, readFoodCatalogue, readReminderLead, readReminders, readServerUrl, readTheme,
+  touchesSetting, writeEnterAdds, writeFoodCatalogue, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
 } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
@@ -121,7 +121,7 @@ const STRINGS = Object.freeze({
 });
 
 /** The sections that a link such as `#/settings?section=data` may name. */
-const SECTIONS = Object.freeze(['appearance', 'adding', 'reminders', 'data', 'connection']);
+const SECTIONS = Object.freeze(['appearance', 'adding', 'reminders', 'foods', 'data', 'connection']);
 
 /**
  * Create a settings section with its heading.
@@ -229,6 +229,34 @@ function addingSection(doc, getStorage, toaster) {
     }
   });
   label.append(control, doc.createTextNode(STRINGS.enterAdds));
+  element.append(label, hint);
+  return { element, destroy: stop };
+}
+
+/** Create the account-synced food catalogue switch. */
+function foodsSection(doc, getStorage, toaster) {
+  const element = section(doc, 'foods', 'Food catalogue');
+  const label = make(doc, 'label', 'switch');
+  const control = doc.createElement('input');
+  control.className = 'switch__control';
+  control.type = 'checkbox';
+  control.setAttribute('role', 'switch');
+  control.checked = readFoodCatalogue(getStorage);
+  const hint = make(doc, 'p', 'settings__hint', 'Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.');
+  hint.id = 'settings-foods-hint';
+  control.setAttribute('aria-describedby', hint.id);
+  control.addEventListener('change', () => {
+    if (!writeFoodCatalogue(control.checked, getStorage)) {
+      control.checked = !control.checked;
+      toaster?.show('The food catalogue choice could not be saved on this device, so it stays as it was.');
+    }
+  });
+  const stop = onSettingsChange((names) => {
+    if (touchesSetting(names, 'todos.food-catalogue')) {
+      control.checked = readFoodCatalogue(getStorage);
+    }
+  });
+  label.append(control, doc.createTextNode('Use a food catalogue'));
   element.append(label, hint);
   return { element, destroy: stop };
 }
@@ -946,7 +974,8 @@ export function mountSettings(view, {
   const data = dataSection(doc, store, toaster, { session, sync }, url);
   const adding = addingSection(doc, getStorage, toaster);
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
-  root.append(appearanceSection(doc, getStorage, toaster), adding.element, reminders.element, data.element, connection.element);
+  const foods = foodsSection(doc, getStorage, toaster);
+  root.append(appearanceSection(doc, getStorage, toaster), adding.element, reminders.element, foods.element, data.element, connection.element);
   view.replaceChildren(root);
   return {
     /**
@@ -973,6 +1002,7 @@ export function mountSettings(view, {
     destroy() {
       adding.destroy();
       reminders.destroy();
+      foods.destroy();
       connection.destroy();
       data.destroy();
     },

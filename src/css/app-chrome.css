@@ -202,6 +202,11 @@
   overflow: hidden;
 }
 
+.sidebar__foot:not([hidden]) {
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
 .sidebar__scroll {
   flex: 1 1 auto;
   min-block-size: 0;

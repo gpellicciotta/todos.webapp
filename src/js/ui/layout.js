@@ -37,7 +37,7 @@ import { FIND_MAX_LENGTH, findLists } from '../core/list-find.js';
 import {
   applyListOrder, movedMessage, moveList, moveListToEnd, onListOrderChange, readListOrder, writeListOrder,
 } from '../core/list-order.js';
-import { readNavState, readTheme, writeNavState } from '../core/preferences.js';
+import { onSettingsChange, readFoodCatalogue, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
 import { attachSyncIndicator } from '../views/sync-indicator.js';
 import { attachInbox } from './inbox.js';
@@ -91,7 +91,7 @@ export const STRINGS = Object.freeze({
   }),
   titles: Object.freeze({
     tasks: 'All tasks', lists: 'Lists', list: 'List', bin: 'Recycle bin',
-    foods: 'Foods', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log',
+    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log',
   }),
 });
 
@@ -225,6 +225,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
         <p class="sidebar__find-empty" hidden>${STRINGS.noListMatches}</p>
         <ul class="nav-list app__nav-list" aria-label="${STRINGS.lists}" data-nav-lists></ul>
       </div>
+      <ul class="nav-list app__nav-list sidebar__foot" data-food-nav></ul>
     </nav>
     <div class="app__banners"><div data-session-banner hidden></div><div data-notice hidden></div><div class="app__broadcasts" hidden></div></div>
     <main class="app__main" id="main" tabindex="-1" aria-labelledby="app-title"></main>
@@ -270,6 +271,26 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
   const findCount = root.querySelector('.sidebar__find-count');
   const findEmpty = root.querySelector('.sidebar__find-empty');
   const listScroll = root.querySelector('.sidebar__scroll');
+
+  /** Follow the opt-in navigation on this tab and across devices. */
+  function updateFoods() {
+    const foot = root.querySelector('[data-food-nav]');
+    const bottom = root.querySelector('.bottom-nav__list');
+    const old = bottom.querySelector('[data-nav="foods"]')?.parentElement;
+    foot.innerHTML = readFoodCatalogue() ? sidebarItem({ key: 'foods', hash: '#/foods', icon: 'food', label: 'Foods' }) : '';
+    old?.remove();
+    if (readFoodCatalogue()) {
+      bottom.insertAdjacentHTML('beforeend', `<li><a class="app__nav-item bottom-nav__item" href="#/foods" data-nav="foods">${icon('food')}Foods</a></li>`);
+    }
+    foot.hidden = !readFoodCatalogue();
+    markCurrent();
+  }
+  const stopFoods = onSettingsChange((names) => {
+    if (touchesSetting(names, 'todos.food-catalogue')) {
+      updateFoods();
+    }
+  });
+  updateFoods();
 
   /** Mark the links of the current route with `aria-current="page"`. */
   function markCurrent() {
@@ -690,6 +711,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
 
     /** Tear the shell down: remove the shared label tooltip and its listeners. */
     destroy() {
+      stopFoods();
       labelTooltips.destroy();
     },
   };

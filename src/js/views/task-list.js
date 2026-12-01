@@ -39,6 +39,7 @@ import { can, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, progressOf, trackOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
 import { listFoods } from '../core/foods.js';
+import { readFoodCatalogue } from '../core/preferences.js';
 import { createQuickLog } from './quick-log.js';
 
 export { make };
@@ -780,7 +781,7 @@ export function createTaskList({
       document: doc,
       description: task.description,
       goal: { measure, unit },
-      foods: listFoods().filter((entry) => !entry.errors),
+      foods: readFoodCatalogue() ? listFoods().filter((entry) => !entry.errors) : [],
       submit: async (entry) => {
         try {
           const { event } = await store.logEntry(task.id, entry);
