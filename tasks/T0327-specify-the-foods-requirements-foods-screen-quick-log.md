@@ -5,15 +5,15 @@ session: codex-20261130-80f714
 needs: []
 branch: task/T0327-specify-the-foods-requirements-foods-screen-quick-log
 worktree: .plan/work/T0327-specify-the-foods-requirements-foods-screen-quick-log
-status: suspended
+status: active
 started_at: "2026-11-30T21:23:47Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 174.0, input: 41736, output: 6087, cache_read: 1296896, cache_write: 0}
-work_duration: 182.5
+  worker: {turns: 2, duration_s: 542.8, input: 76301, output: 9508, cache_read: 3689984, cache_write: 0}
+work_duration: 542.8
 ---
 # T0327: Specify the Foods requirements, Foods screen, quick log food picker, and foods file format, with wireframes
 
@@ -40,7 +40,7 @@ Completion check: `python scripts/devops.py check` passes, including the Markdow
 - [x] **[Doc]**       Add the Foods screen, routes, user menu item, and quick log picker to ui-design.md.
 - [x] **[Doc]**       Write foods-format.md and link it from docs/index.md.
 - [x] **[Doc]**       Add the Foods screen and quick log picker wireframes.
-- [ ] **[Verify]**    Run the devops check, including Markdown lint and the wireframes test.
+- [x] **[Verify]**    Run the devops check, including Markdown lint and the wireframes test.
 - [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
@@ -65,4 +65,10 @@ Completion check: `python scripts/devops.py check` passes, including the Markdow
 
 - [2026-12-01] **[Verify]**
   Rebased onto main and reran the full check: 2,214 unit tests and 340 browser tests passed; two unrelated layout tests failed. Inspected foods-after.png.
+
+- [2026-12-01] **[Blocked]**
+  Unblocked: T0334 on main fixed both failing browser tests: a midnight-dependent overdue row and separators that T0323 now extends to the window bottom. Merge main and rerun the check.
+
+- [2026-12-01] **[Verify]**
+  The devops check passed: 2,218 unit tests, 343 browser tests, and 89 Python tests. Inspected before and after screenshots.
 

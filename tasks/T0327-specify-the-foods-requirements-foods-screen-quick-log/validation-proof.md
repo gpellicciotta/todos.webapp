@@ -1,5 +1,37 @@
 ## Walkthrough & Validation
 
+`python scripts/devops.py check` — exit 0. The wireframe correction was made during the run, before its browser tests.
+```text
+[... earlier output omitted ...]
+  343 passed (4.4m)
+Command: C:\Users\giova\AppData\Local\Programs\Python\Python315\python.exe -m ruff check scripts tests
+Process ID: 16532
+All checks passed!
+Command: C:\Users\giova\AppData\Local\Programs\Python\Python315\python.exe -m ruff format --check scripts tests
+Process ID: 24388
+2 files already formatted
+Command: C:\Users\giova\AppData\Local\Programs\Python\Python315\python.exe -m pytest -q tests
+Process ID: 27276
+........................................................................ [ 80%]
+.................                                                        [100%]
+89 passed in 107.18s (0:01:47)
+```
+
+`npm test -- tests/unit/wireframes.test.js` — exit 0, after the wireframe correction.
+```text
+> todos-webapp@0.7.3-pre test
+> vitest run tests/unit/wireframes.test.js
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0327-specify-the-foods-requirements-foods-screen-quick-log
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:19:50
+   Duration  289ms (tests 45%, transform 19%, import 15%, setup 12%, worker 8%)
+```
+
 `python scripts/devops.py check` — exit 1, after rebasing onto the manifest fix.
 ```text
 [... earlier output omitted ...]
@@ -35,8 +67,9 @@
 **[ERROR]** Finished devops check in 320.3s with status: failed
 ```
 
+The quick log previews show the [before](quick-log-before.png) and [after](quick-log-after.png) states.
+The before image was reconstructed from main, since it was not captured before the change.
 The Foods editor preview was inspected in [foods-after.png](foods-after.png).
-The pre-change screenshot was not captured before the new screen was added.
 
 `python scripts/devops.py check` — exit 1.
 ```text
