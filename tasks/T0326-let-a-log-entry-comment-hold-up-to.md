@@ -5,7 +5,7 @@ session: codex-20261201-cba340
 needs: []
 branch: task/T0326-let-a-log-entry-comment-hold-up-to
 worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
-status: active
+status: suspended
 started_at: "2026-12-01T02:27:28Z"
 ended_at: —
 review: agent
@@ -13,12 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 5, duration_s: 686.0, input: 231578, output: 15836, cache_read: 8649728, cache_write: 0}
-  review: {turns: 1, duration_s: 89.0, input: 54755, output: 1902, cache_read: 328576, cache_write: 0}
-work_duration: 11478.6
-review_status: pending
+  review: {turns: 2, duration_s: 139.9, input: 83128, output: 3325, cache_read: 580736, cache_write: 0}
+work_duration: 11872.9
+review_status: rejected
 review_round: 2
 review_requested_at: "2026-12-01T05:39:48Z"
-review_session: codex-20261201-a2429d
+review_session: codex-20261201-e0598e
+reviewed_by: "@codex"
 ---
 # T0326: Let a log entry comment hold up to 500 characters over several lines
 
@@ -88,4 +89,11 @@ This needs todos.server T0321, which raises the service limit; until then the se
 
 - [2026-12-01] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 2 rejected by @codex: The release gate is documented, but the required human decision remains unverified.
+  - Findings: [review-findings-2.md](T0326-let-a-log-entry-comment-hold-up-to/review-findings-2.md).
+
+- [2026-12-01] **[Review]**
+  Round 2 requires a verified human waiver or server deployment; no human waiver is evidenced in this session.
 
