@@ -1,7 +1,7 @@
 ---
 id: T0342
-owner: "@codex"
-session: codex-20261201-0b477f
+owner: "@gemini"
+session: antigravity-20261201-b21d03
 needs: []
 branch: task/T0342-move-the-focus-to-the-first-field-of
 worktree: .plan/work/T0342-move-the-focus-to-the-first-field-of
@@ -13,9 +13,14 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 643.1, input: 94465, output: 12272, cache_read: 7029888, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 492.0, input: 275779, output: 21049, cache_read: 4854326}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-01T15:10:26Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261201-23a912
+work_duration: 1156.2
+contributors: "@codex"
 ---
 # T0342: Move the focus to the first field of whatever an Add or + button adds, across every view
 
@@ -61,4 +66,19 @@ The owner set this rule on 2026-12-01 while reviewing T0339; AGENTS.md and the v
 
 - [2026-12-01] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-01] **[Review]**
+  Round 1 rejected by @gemini: Rejected with 2 blocking defects.
+  - Findings: [review-findings-1.md](T0342-move-the-focus-to-the-first-field-of/review-findings-1.md).
+
+- [2026-12-01] **[Implement]**
+  Addressed round 1 findings: kept editor focus on cross-view editor routes and focused first revealed quick log field after + More.
+  - Undeclared files: app.js, router.js, quick-log.js, and their tests.
+  - Size note: rework added focus fixes and tests across 15 files, 127 lines.
+
+- [2026-12-01] **[Verify]**
+  Verified lint, service worker hashes (2026-12-01.25), 2,278 unit tests, and 14 focused Playwright tests at 390px and 1280px.
+  - Files touched: 15.
+  - Lines touched: 127.
+  - Reopenings: 0.
 

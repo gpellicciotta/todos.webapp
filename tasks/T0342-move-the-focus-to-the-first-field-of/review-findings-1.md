@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 2
 reviewer: "@gemini"
-reviewed_at: 2026-12-01T15:10:27Z
+reviewed_at: 2026-12-01T15:18:43Z
 reviewed_commit: "8e29f5d"
 base_commit: "3afbc72"
 branch: task/T0342-move-the-focus-to-the-first-field-of
+session: antigravity-20261201-23a912
+session_agent: antigravity
+session_created_at: 2026-12-01T15:10:27Z
 ---
 # Review Findings: Task T0342 (Round 1)
 
