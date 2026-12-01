@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 630.4, input: 89893, output: 19388, cache_read: 6681984, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T00:57:38Z"
 ---
 # T0329: Add the Foods screen with find, add, edit, and delete, reachable from the user menu
 
@@ -65,4 +70,7 @@ See [technical-spec.md](T0329-add-the-foods-screen-with-find-add-edit/technical-
 
 - [2026-12-01] **[Verify]**
   Correction: the committed diff has 351 changed lines across 17 files, including new files.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
