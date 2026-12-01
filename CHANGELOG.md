@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Enabled accessible food unit reordering by touch, dragging, or keyboard, preserving order in catalogues and pickers.
 - FrontEnd: Simplified quick logging and synchronized reversible entry removal across task rows and editors.
 - FrontEnd: Made food edits save on change and added compact units with focused insertion and undoable removal.
 - FrontEnd: Redesigned the food catalogue with aligned units, a responsive search-or-add bar, and an actions menu.

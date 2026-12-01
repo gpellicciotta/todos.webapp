@@ -9,6 +9,7 @@ import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { readEnterAdds } from '../core/preferences.js';
 import { spriteIcon } from './task-list.js';
+import { attachReorder } from './reorder.js';
 
 /** Mount the food list and keep it current with settings changes. */
 export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = null, toaster, navigate = () => {} } = {}) {
@@ -286,7 +287,9 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   area.setAttribute('role', 'table');
   area.setAttribute('aria-label', 'Units');
   const unitsError = make(doc, 'p', 'field__error');
-  unitsSection.append(header, area, unitsError);
+  const announcement = make(doc, 'span', 'visually-hidden');
+  announcement.setAttribute('aria-live', 'polite');
+  unitsSection.append(header, area, unitsError, announcement);
   if (!units.length) {
     units.push({ saved: false });
   }
@@ -306,6 +309,14 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     units.forEach((unit, index) => {
       const row = make(doc, 'div', 'food-units__row');
       row.setAttribute('role', 'row');
+      row.dataset.unitIndex = String(index);
+      if (unit.saved) {
+        row.dataset.saved = 'true';
+        const handle = make(doc, 'span', 'food-units__handle');
+        handle.setAttribute('aria-hidden', 'true');
+        handle.append(spriteIcon(doc, 'grip'));
+        row.append(handle);
+      }
       for (const [label, prop, part] of [['Unit name', 'name', 'unit'], ['kcal', 'kcal', 'kcal'], ['Note', 'description', 'note']]) {
         const wrap = make(doc, 'div', `food-units__${part}`);
         const input = make(doc, 'input', 'field__control');
@@ -351,7 +362,12 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
             element.setAttribute('aria-invalid', message ? 'true' : 'false');
           }
           if (!Object.keys(errors).length && persist({ ...food, units: prior })) {
+            const wasSaved = Boolean(unit.saved);
             Object.assign(unit, clean, { saved: clean });
+            if (!wasSaved) {
+              drawUnits();
+              area.querySelectorAll('.food-units__row')[index]?.querySelectorAll('input')[['name', 'kcal', 'description'].indexOf(prop)]?.focus();
+            }
           }
         });
       }
@@ -395,6 +411,31 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     drawUnits();
     area.querySelector('.food-units__row input[aria-label="Unit name"]').focus();
   });
+  const reorder = attachReorder(area, {
+    enabled: () => true,
+    row: '.food-units__row[data-saved]', handle: '.food-units__handle', idKey: 'unitIndex', ends: true, holdHandle: true,
+    onMove: (unitId, move) => {
+      const active = doc.activeElement;
+      const focusedRow = active?.closest('.food-units__row');
+      const controlIndex = focusedRow ? [...focusedRow.querySelectorAll('input, button')].indexOf(active) : -1;
+      const unit = units[Number(unitId)];
+      const previous = units;
+      const saved = units.filter((item) => item.saved);
+      saved.splice(saved.indexOf(unit), 1);
+      saved.splice(move.index, 0, unit);
+      let next = 0;
+      units = units.map((item) => item.saved ? saved[next++] : item);
+      if (!persist({ ...food, units: storedUnits() })) {
+        units = previous;
+        return;
+      }
+      drawUnits();
+      if (controlIndex >= 0) {
+        area.querySelectorAll('.food-units__row')[units.indexOf(unit)]?.querySelectorAll('input, button')[controlIndex]?.focus();
+      }
+      announcement.textContent = `Moved ${unit.name} to position ${move.index + 1} of ${saved.length}.`;
+    },
+  });
   drawUnits();
   const danger = section('danger', 'Danger zone');
   danger.hidden = !id;
@@ -413,5 +454,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   danger.append(actions);
   body.replaceChildren(root);
   name.focus();
-  return { destroy() {} };
+  return { destroy() {
+    reorder.destroy();
+  } };
 }

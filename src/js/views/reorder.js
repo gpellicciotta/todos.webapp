@@ -94,6 +94,7 @@ export function slotAt(midpoints, y) {
  * @param {string} [options.idKey] the `data-` key holding a row's identifier, `taskId` by default
  * @param {boolean} [options.press] whether a press on a row, or a touch hold, drags it too; off by default
  * @param {boolean} [options.ends] whether Alt+Home and Alt+End move the focused row to the top or bottom; off by default
+ * @param {boolean} [options.holdHandle] whether touch must hold the handle before dragging; off by default
  * @param {() => void} [options.onEnd] called once a drag ends, after its move is stored or once it is cancelled
  * @returns {{step: (taskId: string, step: -1|1) => void, jump: (taskId: string, end: -1|1) => void, dragging: () => boolean,
  *   destroy: () => void}} the controller
@@ -101,7 +102,7 @@ export function slotAt(midpoints, y) {
 export function attachReorder(list, {
   enabled, onMove, scroller = () => list.closest('.app__main'), ids = null, midpoints = null,
   row: rowSelector = '.task-row', handle: handleSelector = '.task-row__handle', idKey = 'taskId',
-  press = false, ends = false, onEnd = () => {},
+  press = false, ends = false, holdHandle = false, onEnd = () => {},
 }) {
   let drag = null;
   /** A row press or touch hold that has not turned into a drag yet. */
@@ -239,6 +240,12 @@ export function attachReorder(list, {
     }
     const handle = event.target.closest?.(handleSelector);
     if (handle) {
+      if (holdHandle && event.pointerType === 'touch') {
+        const row = handle.closest(rowSelector);
+        pending = { row, capture: handle, pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastY: event.clientY, touch: true, timer: null };
+        pending.timer = setTimeout(hold, HOLD_MS);
+        return;
+      }
       event.preventDefault();
       begin(handle.closest(rowSelector), { startY: event.clientY, y: event.clientY, pointerId: event.pointerId, capture: handle });
       return;
@@ -262,7 +269,7 @@ export function attachReorder(list, {
     if (!current.row.isConnected || !enabled()) {
       return;
     }
-    begin(current.row, { startY: current.y, y: current.lastY, pointerId: current.pointerId, capture: current.row });
+    begin(current.row, { startY: current.y, y: current.lastY, pointerId: current.pointerId, capture: current.capture ?? current.row });
     try {
       list.ownerDocument.defaultView?.navigator.vibrate?.(VIBRATE_MS);
     }

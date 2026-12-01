@@ -6,6 +6,27 @@ import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 afterEach(() => localStorage.clear());
 
 describe('foods screen', () => {
+  it('moves saved units with Alt keys and keeps focus on the moved control', () => {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const food = createFood({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] });
+    const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    let input = body.querySelector('input[aria-label="Unit name"]');
+    input.focus();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }));
+    expect(listFoods()[0].food.units.map((unit) => unit.name)).toEqual(['slice', 'piece']);
+    expect(document.activeElement.value).toBe('piece');
+    expect(body.textContent).toContain('Moved piece to position 2 of 2.');
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', altKey: true, bubbles: true }));
+    expect(listFoods()[0].food.units.map((unit) => unit.name)).toEqual(['piece', 'slice']);
+    body.querySelector('.food-units__header button').click();
+    input = document.activeElement;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect([...body.querySelectorAll('input[aria-label="Unit name"]')].map((element) => element.value)).toEqual(['', 'piece', 'slice']);
+    editor.destroy();
+    body.remove();
+  });
   it('inserts a new unit first and focuses its name', () => {
     const body = document.createElement('div');
     document.body.append(body);

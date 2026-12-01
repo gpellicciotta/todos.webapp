@@ -1073,6 +1073,9 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - The empty state explains how to add or import foods.
 - The editor saves valid changes and keeps Name and Info link in a shared label column.
 - Units have compact Unit, kcal, and Note fields, with Add unit beside the section heading.
+- Drag a unit's gutter handle or use Alt+arrow keys, Alt+Home, or Alt+End to reorder saved units.
+- Touch devices show each saved unit's handle with a 44-pixel target; dragging lifts the row and marks its destination.
+- The saved order appears in the catalogue and pickers; the first unit is the picker default.
 - Add unit inserts a row first and focuses its Unit name; saved units appear first in the catalogue.
 - Narrow units sections put each Note below its unit and kcal; removing a unit offers Undo.
 - A Danger zone explains that deleting food keeps its logged entries and provides Delete food.

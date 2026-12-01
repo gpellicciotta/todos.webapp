@@ -1,6 +1,111 @@
 import { expect, test } from '@playwright/test';
 import { expectTopAligned, expectRightAligned, expectCloserThan } from './geometry.js';
 
+test.describe('food unit drag feedback', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('shows a full touch target on every saved unit', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const handles = page.locator('.food-units__handle');
+    await expect(handles).toHaveCount(2);
+    for (const handle of await handles.all()) {
+      await expect(handle).toBeVisible();
+      const target = await handle.evaluate((element) => {
+        const style = getComputedStyle(element, '::after');
+        const box = element.getBoundingClientRect();
+        const right = box.right - parseFloat(style.right);
+        const top = box.top + parseFloat(style.top);
+        const width = parseFloat(style.width);
+        const height = parseFloat(style.height);
+        const corners = [[right - width + 1, top + 1], [right - 1, top + 1], [right - width + 1, top + height - 1], [right - 1, top + height - 1]];
+        return { width, height, hits: corners.every(([x, y]) => element.contains(document.elementFromPoint(x, y))) };
+      });
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
+      expect(target.hits).toBe(true);
+    }
+  });
+  test('moves a unit after holding its touch handle', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const rows = page.locator('.food-units__row');
+    const handle = await rows.nth(1).locator('.food-units__handle').boundingBox();
+    const first = await rows.first().boundingBox();
+    const client = await page.context().newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: handle.x + 2, y: handle.y + 2 }] });
+    await expect(rows.nth(1)).toHaveAttribute('data-dragging', 'true');
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: handle.x + 2, y: first.y + 1 }] });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
+  });
+});
+
+test('lifts the dragged unit and marks its destination without shifting rows', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.food-catalogue', 'true');
+    localStorage.setItem('todos.food.a', JSON.stringify({
+      name: 'Apple',
+      units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }, { name: 'cup', kcal: 65 }],
+    }));
+  });
+  await page.goto('/#/foods/a');
+  const rows = page.locator('.food-units__row');
+  const first = rows.first();
+  const second = rows.nth(1);
+  const third = rows.nth(2);
+  const tops = [await first.boundingBox(), await second.boundingBox()].map((box) => box.y);
+  await third.hover();
+  const handle = await third.locator('.food-units__handle').boundingBox();
+  await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + handle.width / 2, tops[0] + 1);
+  await expect(third).toHaveAttribute('data-dragging', 'true');
+  await expect(first).toHaveAttribute('data-drop', 'before');
+  expect(await third.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none');
+  expect([await first.boundingBox(), await second.boundingBox()].map((box) => box.y)).toEqual(tops);
+  const line = await first.evaluate((element) => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-primary)';
+    element.append(probe);
+    const result = { color: getComputedStyle(element, '::before').backgroundColor, primary: getComputedStyle(probe).color };
+    probe.remove();
+    return result;
+  });
+  expect(line.color).toBe(line.primary);
+  await page.mouse.up();
+});
+
+for (const width of [390, 1280]) {
+  test(`reorders food units at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const rows = page.locator('.food-units__row');
+    if (width === 390) {
+      await rows.nth(1).getByLabel('Unit name').focus();
+      await page.keyboard.press('Alt+ArrowUp');
+      await expect(rows.first().getByLabel('Unit name')).toBeFocused();
+    }
+    else {
+      const handle = rows.nth(1).locator('.food-units__handle');
+      await rows.nth(1).hover();
+      await handle.dragTo(rows.first().getByLabel('Unit name'), { targetPosition: { x: 5, y: 1 } });
+    }
+    await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units.map((unit) => unit.name))).toEqual(['slice', 'piece']);
+  });
+}
+
 for (const width of [390, 1280]) {
   test(`adds and focuses the first unit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
