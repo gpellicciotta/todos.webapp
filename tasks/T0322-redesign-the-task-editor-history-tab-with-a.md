@@ -12,12 +12,15 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1827.6, input: 187473, output: 45874, cache_read: 22400512, cache_write: 0}
+  worker: {turns: 3, duration_s: 1843.4, input: 337681, output: 46111, cache_read: 22833408, cache_write: 0}
 work_duration: 3213.8
 size_status: approved
 size_approved: 9 files, 1080 lines
 size_approved_by: "@giova"
 size_approved_at: "2026-12-01T02:27:45Z"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T02:28:51Z"
 ---
 # T0322: Redesign the task editor History tab with a summary table, filters, and two-line occurrences and events
 
@@ -78,4 +81,7 @@ The design is in T0320's proposal page; see technical-spec.md.
   Size approved by @giova for 9 files, 1080 lines: Approved 9 files and 1080 lines; the History redesign is one coherent change and already verified.
   - Recorded by Claude under the owner's delegated authority to steer the loop.
   - Splitting finished, tested work would cost more than the 8% overrun.
+
+- [2026-12-01] **[Review]**
+  Round 1 requested (mode: agent).
 
