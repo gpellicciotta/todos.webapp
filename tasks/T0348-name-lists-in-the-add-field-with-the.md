@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 482.1, input: 60315, output: 10261, cache_read: 3874304, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-01T23:19:10Z"
 ---
 # T0348: Name lists in the add field with the literal name in square brackets, such as [Dev & AI], instead of #tags
 
@@ -62,4 +67,7 @@ The full rules, examples, and test plan are in [technical-spec.md](T0348-name-li
 
 - [2026-12-02] **[Implement]**
   Updated list-view and all-tasks scenarios to use bracketed names.
+
+- [2026-12-02] **[Review]**
+  Round 1 requested (mode: agent).
 
