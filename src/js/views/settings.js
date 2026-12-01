@@ -170,7 +170,7 @@ function formatDay(iso) {
  * @param {Document} doc the document
  * @param {() => Storage} [getStorage] returns the storage of the preference
  * @param {{show: (message: string) => void}} [toaster] reports a theme that could not be saved
- * @returns {HTMLElement} the section
+ * @returns {{element: HTMLElement, destroy: () => void}} the section and its listener cleanup
  */
 function appearanceSection(doc, getStorage, toaster) {
   const element = section(doc, 'appearance', STRINGS.appearance);
@@ -195,7 +195,15 @@ function appearanceSection(doc, getStorage, toaster) {
     options.append(option);
   }
   element.append(fieldset);
-  return element;
+  const stop = onSettingsChange((names) => {
+    if (touchesSetting(names, 'todos.theme')) {
+      const currentTheme = readTheme(getStorage);
+      options.querySelectorAll('input').forEach((input) => {
+        input.checked = input.value === currentTheme;
+      });
+    }
+  });
+  return { element, destroy: stop };
 }
 
 /**
@@ -974,8 +982,9 @@ export function mountSettings(view, {
   const data = dataSection(doc, store, toaster, { session, sync }, url);
   const adding = addingSection(doc, getStorage, toaster);
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
+  const appearance = appearanceSection(doc, getStorage, toaster);
   const foods = foodsSection(doc, getStorage, toaster);
-  root.append(appearanceSection(doc, getStorage, toaster), adding.element, reminders.element, foods.element, data.element, connection.element);
+  root.append(appearance.element, adding.element, reminders.element, foods.element, data.element, connection.element);
   view.replaceChildren(root);
   return {
     /**
@@ -1000,6 +1009,7 @@ export function mountSettings(view, {
 
     /** Stop following the session; the controls go with the view. */
     destroy() {
+      appearance.destroy();
       adding.destroy();
       reminders.destroy();
       foods.destroy();

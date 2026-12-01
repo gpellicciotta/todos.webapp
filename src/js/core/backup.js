@@ -25,12 +25,13 @@ import { OVERDUE_HANDLINGS, RECURRENCE_UNITS, DESCRIPTION_MAX as TASK_DESCRIPTIO
 import { isValidKey, keyBetween, MAX_KEY_LENGTH } from '../lib/fractional-index.js';
 import { uuid7 } from '../lib/uuid7.js';
 import { importEntries } from '../sync/queue.js';
+import { changedSettings, exportSettings, importSettings, validBackupSetting } from './backup-settings.js';
 
 export const FORMAT = 'todos-backup';
 /** The format version that export writes. */
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 /** The format versions that import reads. */
-export const FORMAT_VERSIONS = [1, 2, 3];
+export const FORMAT_VERSIONS = [1, 2, 3, 4];
 export const MODES = ['merge', 'overwrite'];
 
 /** The rule fields of format 3, in file order: the window, the goal, and the recurrence. */
@@ -657,7 +658,15 @@ export function validateBackup(data) {
   }
   const exportTime = checkTime(data['export-time'], 'export-time');
   const one = version === 1;
-  const three = version === 3;
+  const three = version >= 3;
+  if (data.settings !== undefined) {
+    checkObject(data.settings, 'settings');
+    for (const [name, value] of Object.entries(data.settings)) {
+      if (!validBackupSetting(name, value)) {
+        fail(`settings.${name}`, 'is not a valid setting');
+      }
+    }
+  }
 
   const lists = checkRecords(data, 'lists', (raw, path) => ({
     id: checkId(raw.id, `${path}.id`),
@@ -781,6 +790,7 @@ export function validateBackup(data) {
     'format-version': version,
     'app-version': data['app-version'],
     'export-time': exportTime,
+    ...(version === 4 && data.settings !== undefined ? { settings: data.settings } : {}),
     lists,
     tasks,
     ...parts,
@@ -956,7 +966,7 @@ function logFormEvents(task, occurrences, events) {
  * @param {{now?: Date, appVersion: string}} options the export time and the app version
  * @returns {Promise<object>} the backup object; `JSON.stringify(backup, null, 2)` gives the file text
  */
-export async function exportBackup(store, { now = new Date(), appVersion }) {
+export async function exportBackup(store, { now = new Date(), appVersion, getStorage }) {
   if (typeof appVersion !== 'string' || !appVersion) {
     throw new TypeError('exportBackup needs the app version.');
   }
@@ -985,6 +995,7 @@ export async function exportBackup(store, { now = new Date(), appVersion }) {
     'format-version': FORMAT_VERSION,
     'app-version': appVersion,
     'export-time': now.toISOString(),
+    settings: exportSettings(getStorage),
     lists: data.lists.map((list) => pick(list, FIELDS.lists)).sort((a, b) => compare(a.id, b.id)),
     tasks: tasks.map((task) => pick(task, FIELDS.tasks)),
     'lifecycle-rules': tasks.map((task) => ({ 'task-id': task.id, ...rulesOf(task['lifecycle-rules']) })),
@@ -1438,7 +1449,7 @@ export function planImport(store, backupFile, mode, { now, ownerId = null, conne
   // A format 2 file converts to format 3 first, so everything below reads format 1 or 3.
   const converting = backupFile['format-version'] === 2 ? convertFormat2(backupFile, time) : null;
   const skippedEvents = converting ? [...converting.skipped] : [];
-  let file = converting ? converting.file : backupFile;
+  let file = converting ? converting.file : backupFile['format-version'] === 4 ? { ...backupFile, 'format-version': 3 } : backupFile;
   if (file['format-version'] === 3) {
     // An undo-log whose target is in neither the file nor the store has nothing to undo: skip it and report it.
     const known = new Set([...file.events, ...(store.events ?? [])].map((event) => event.id));
@@ -1710,10 +1721,19 @@ function checkMode(mode, connected = false) {
  *   and whether the device is connected
  * @returns {Promise<object>} counts of added, updated, binned, removed, and skipped records
  */
-export async function previewImport(store, backup, mode, { ownerId = null, connected = false } = {}) {
+export async function previewImport(store, backup, mode, { ownerId = null, connected = false, choice = 'data', getStorage } = {}) {
   checkMode(mode, connected);
   const valid = validateBackup(backup);
-  return planImport(await store.snapshot(), valid, mode, { now: new Date(), ownerId, connected }).result;
+  checkChoice(choice, valid);
+  const snapshot = await store.snapshot();
+  const plan = choice === 'settings' ? null : planImport(snapshot, valid, mode, { now: new Date(), ownerId, connected });
+  const result = plan?.result ?? emptyCounts();
+  if (choice !== 'data') {
+    const lists = new Map(snapshot.lists.map((list) => [list.id, list]));
+    plan?.changes.put.lists.forEach((list) => lists.set(list.id, list));
+    result.settings = changedSettings(valid.settings, [...lists.values()], getStorage).length;
+  }
+  return result;
 }
 
 /**
@@ -1725,8 +1745,38 @@ export async function previewImport(store, backup, mode, { ownerId = null, conne
  *   `connected` queues the changes for upload in the same transaction (`BAK-6`), and only merge works
  * @returns {Promise<object>} counts of added, updated, binned, removed, and skipped records
  */
-export async function importBackup(store, backup, mode, { ownerId = null, connected = false } = {}) {
+export async function importBackup(store, backup, mode, { ownerId = null, connected = false, choice = 'data', getStorage } = {}) {
   checkMode(mode, connected);
   const valid = validateBackup(backup);
-  return store.applyChanges((data, now) => planImport(data, valid, mode, { now, ownerId, connected }), connected ? { queue: true } : undefined);
+  checkChoice(choice, valid);
+  let entries = [];
+  let result;
+  if (choice === 'settings') {
+    const snapshot = await store.snapshot();
+    entries = changedSettings(valid.settings, snapshot.lists, getStorage);
+    result = emptyCounts();
+  }
+  else {
+    result = await store.applyChanges((data, now) => {
+      const plan = planImport(data, valid, mode, { now, ownerId, connected });
+      if (choice !== 'data') {
+        const lists = new Map(data.lists.map((list) => [list.id, list]));
+        plan.changes.put.lists.forEach((list) => lists.set(list.id, list));
+        entries = changedSettings(valid.settings, [...lists.values()], getStorage);
+      }
+      return plan;
+    }, connected ? { queue: true } : undefined);
+  }
+  if (choice !== 'data') {
+    importSettings(entries, getStorage);
+    result.settings = entries.length;
+  }
+  return result;
+}
+
+/** Reject an unavailable import choice before changing anything. */
+function checkChoice(choice, backup) {
+  if (!['data', 'both', 'settings'].includes(choice) || (choice !== 'data' && backup.settings === undefined)) {
+    fail('choice', 'must be an available import choice');
+  }
 }

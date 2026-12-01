@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v0.7.3-pre
+- FrontEnd: Included settings in backups and added choices for importing data, settings, or both.
 - FrontEnd: Added an opt-in synced food catalogue setting and moved Foods into navigation.
 - FrontEnd: Expanded log comments to 500 characters and preserved line breaks throughout entries and history.
 - FrontEnd: Redesigned task history with local summary counts, filters, and paged two-line records.

@@ -23,16 +23,19 @@ const STRINGS = Object.freeze({
   file: 'Backup file',
   fileHint: 'Choose a todos-backup file exported from ToDo\'s.',
   mode: 'Import mode',
+  choice: 'What to import',
+  noSettings: 'This file holds no settings.',
+  choices: Object.freeze({ data: 'Data only', both: 'Data and settings', settings: 'Settings only' }),
   modes: Object.freeze({
     merge: Object.freeze({ label: 'Merge', hint: 'Add and update items; keep the rest.' }),
     overwrite: Object.freeze({ label: 'Overwrite', hint: 'Replace your data; missing items go to the recycle bin.' }),
   }),
   overwriteConnected: 'Replacing data is not available while connected: an import never removes data from your account.',
   summary: (date, lists, tasks) => `Exported ${date} · ${plural(lists, 'list')} · ${plural(tasks, 'task')}`,
-  counts: ({ added, updated, binned, removed }) => [`${added} added`, `${updated} updated`, `${binned} to recycle bin`,
-    ...(removed > 0 ? [`${removed} removed`] : [])].join(' · '),
+  counts: ({ added, updated, binned, removed, settings }) => [`${added} added`, `${updated} updated`, `${binned} to recycle bin`,
+    ...(removed > 0 ? [`${removed} removed`] : []), ...(settings !== undefined ? [plural(settings, 'setting')] : [])].join(' · '),
   unreadable: 'The file could not be read. Choose it again.',
-  failed: 'The import failed, and nothing changed. Try again.',
+  failed: 'The import failed. Check your data and settings before trying again.',
   imported: (name, counts) => `Imported ${name}: ${STRINGS.counts(counts)}.`,
   unrebuilt: (tasks) => `Progress beyond ${MISSING_CHECKS_MAX.toLocaleString('en-US')} missing checks per period is not imported, so these tasks show less progress than the backup: `
     + `${tasks.map(({ description, missing }) => `${description} (${missing.toLocaleString('en-US')} checks)`).join(', ')}.`,
@@ -175,6 +178,19 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
   modes.append(make(doc, 'legend', 'visually-hidden', STRINGS.mode));
   const options = ['merge', 'overwrite'].map((mode) => modeOption(doc, id, mode, mode === 'overwrite' && connected() ? STRINGS.overwriteConnected : ''));
   modes.append(...options.map((option) => option.element));
+  const choices = make(doc, 'fieldset', 'choice-group import-dialog__choices');
+  choices.append(make(doc, 'legend', 'field__label', STRINGS.choice));
+  const choiceOptions = Object.entries(STRINGS.choices).map(([value, text]) => {
+    const label = make(doc, 'label', 'choice');
+    const radio = doc.createElement('input');
+    Object.assign(radio, { type: 'radio', name: `${id}-choice`, value, checked: value === 'data' });
+    label.append(radio, doc.createTextNode(text));
+    choices.append(label);
+    return radio;
+  });
+  const noSettings = make(doc, 'p', 'field__hint', STRINGS.noSettings);
+  noSettings.hidden = true;
+  choices.append(noSettings);
   const counts = make(doc, 'p', 'import-dialog__counts');
   counts.setAttribute('role', 'status');
   const warning = make(doc, 'p', 'import-dialog__warning');
@@ -185,7 +201,7 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
   syncStatus.hidden = true;
   const preview = make(doc, 'div', 'import-dialog__preview');
   preview.hidden = true;
-  preview.append(summary, modes, counts, warning, syncStatus);
+  preview.append(summary, choices, modes, counts, warning, syncStatus);
 
   const body = make(doc, 'div', 'dialog__body import-dialog__body');
   body.append(field, preview);
@@ -220,7 +236,8 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
    * @returns {Promise<{connected?: boolean, ownerId?: number|string|null}>} the options of `previewImport` and `importBackup`
    */
   async function importOptions() {
-    return connected() ? { connected: true, ownerId: (await store.queue.getState('user-id')) ?? null } : {};
+    const choice = choiceOptions.find((option) => option.checked).value;
+    return connected() ? { choice, connected: true, ownerId: (await store.queue.getState('user-id')) ?? null } : { choice };
   }
 
   /**
@@ -252,6 +269,7 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
     finished = true;
     field.hidden = true;
     modes.hidden = true;
+    choices.hidden = true;
     cancelButton.hidden = true;
     importButton.textContent = STRINGS.done;
     counts.textContent = STRINGS.imported(name, result);
@@ -344,6 +362,13 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
       return;
     }
     name = file.name;
+    const hasSettings = backup.settings !== undefined;
+    choiceOptions[0].checked = true;
+    choiceOptions.slice(1).forEach((option) => {
+      option.disabled = !hasSettings;
+    });
+    noSettings.hidden = hasSettings;
+    modes.hidden = false;
     fileName.textContent = name;
     fileMeta.textContent = STRINGS.summary(formatDate(backup['export-time']), backup.lists.length, backup.tasks.length);
     counts.textContent = '';
@@ -356,7 +381,7 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
    * @returns {Promise<void>}
    */
   async function onImport() {
-    const locked = [input, ...options.map((option) => option.input), closeButton, cancelButton, importButton].filter((control) => !control.disabled);
+    const locked = [input, ...options.map((option) => option.input), ...choiceOptions, closeButton, cancelButton, importButton].filter((control) => !control.disabled);
     importing = true;
     locked.forEach((control) => {
       control.disabled = true;
@@ -396,6 +421,14 @@ export function openImportDialog(doc, { store, toaster, opener, session, sync })
   input.addEventListener('change', () => importing || onFile());
   for (const option of options) {
     option.input.addEventListener('change', () => importing || refreshCounts());
+  }
+  for (const option of choiceOptions) {
+    option.addEventListener('change', () => {
+      modes.hidden = choiceOptions[2].checked;
+      if (!importing) {
+        refreshCounts();
+      }
+    });
   }
   importButton.addEventListener('click', () => importing || (finished ? close('import') : onImport()));
   /**

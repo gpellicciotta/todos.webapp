@@ -86,6 +86,27 @@ function viewport(compact) {
 }
 
 describe('openImportDialog on a wide layout', () => {
+  it('defaults to data and disables settings choices for older files', async () => {
+    const { dialog, input } = open();
+    pick(input, async () => BACKUP);
+    await settle();
+    expect(dialog.querySelector('input[value="data"]').checked).toBe(true);
+    expect(dialog.querySelector('input[value="both"]').disabled).toBe(true);
+    expect(dialog.querySelector('input[value="settings"]').disabled).toBe(true);
+    expect(dialog.querySelector('.import-dialog__choices').textContent).toContain('This file holds no settings.');
+  });
+
+  it('hides data modes when settings only is chosen', async () => {
+    const { dialog, input } = open();
+    const file = { ...JSON.parse(BACKUP), 'format-version': 4, 'lifecycle-rules': [], events: [], settings: {} };
+    pick(input, async () => JSON.stringify(file));
+    await settle();
+    const radio = dialog.querySelector('input[value="settings"]');
+    expect(radio.disabled).toBe(false);
+    radio.checked = true;
+    radio.dispatchEvent(new Event('change'));
+    expect(dialog.querySelector('.import-dialog__modes').hidden).toBe(true);
+  });
   it('opens a modal dialog on the body', () => {
     viewport(false);
     document.body.innerHTML = '<div class="app"></div>';
@@ -230,7 +251,7 @@ describe('openImportDialog', () => {
     imports[0].reject(new Error('disk full'));
     await settle();
     expect(error.hidden).toBe(false);
-    expect([...radios, input, closeButton, importButton].some((control) => control.disabled)).toBe(false);
+    expect([...radios.filter((control) => !['both', 'settings'].includes(control.value)), input, closeButton, importButton].some((control) => control.disabled)).toBe(false);
     expect(document.activeElement).toBe(importButton);
   });
 
@@ -298,7 +319,8 @@ describe('openImportDialog while connected', () => {
 
   it('disables Overwrite with a reason, keeps Merge chosen, and previews the merge', async () => {
     const { radios, dialog } = await openConnected();
-    const [merge, overwrite] = radios;
+    const merge = radios.find((radio) => radio.value === 'merge');
+    const overwrite = radios.find((radio) => radio.value === 'overwrite');
     expect(merge.checked).toBe(true);
     expect(overwrite.disabled).toBe(true);
     expect(dialog.querySelector(`#${overwrite.getAttribute('aria-describedby')}`).textContent).toMatch(/not available while connected/);

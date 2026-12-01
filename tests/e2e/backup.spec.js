@@ -111,6 +111,30 @@ async function pickFile(page, file) {
   return dialog;
 }
 
+test('settings only restores the exported list sort and theme', async ({ page }) => {
+  const problems = watch(page);
+  await openSeeded(page);
+  await page.evaluate(() => {
+    localStorage.setItem('todos.view.lists', JSON.stringify({ sort: 'name' }));
+    localStorage.setItem('todos.theme', 'dark');
+  });
+  const file = await exportFile(page);
+  await page.evaluate(() => {
+    localStorage.removeItem('todos.view.lists');
+    localStorage.removeItem('todos.theme');
+  });
+  const dialog = await pickFile(page, file);
+  await dialog.getByLabel('Settings only').check();
+  await expect(dialog.getByLabel('Merge')).toBeHidden();
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => [localStorage.getItem('todos.view.lists'), localStorage.getItem('todos.theme')]))
+    .toEqual(['{"sort":"name"}', 'dark']);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked();
+  expect(problems).toEqual([]);
+});
+
 test('on a compact layout Import backup fills the main view between the bars, and the bars still work', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -202,7 +226,7 @@ test('Export backup downloads todos-backup-{{date}}.json holding the stored data
   const file = await exportFile(page);
   expect(file.name).toBe(`todos-backup-${today}.json`);
   const backup = JSON.parse(file.text);
-  expect(backup).toMatchObject({ format: 'todos-backup', 'format-version': 3, 'app-version': VERSION });
+  expect(backup).toMatchObject({ format: 'todos-backup', 'format-version': 4, 'app-version': VERSION });
   expect(backup.lists.map((list) => [list.id, list.name])).toEqual([[ids.listId, 'Home']]);
   expect(backup.tasks.map((task) => task.id).sort()).toEqual([ids.waterId, ids.billId].sort());
   expect(backup.memberships.map((m) => m['task-id'])).toEqual([ids.waterId, ids.billId]);
@@ -269,7 +293,7 @@ test('a target-3 task with two completions shows 2/3 after an export and an impo
   });
   const file = await exportFile(page);
   const backup = JSON.parse(file.text);
-  expect(backup['format-version']).toBe(3);
+  expect(backup['format-version']).toBe(4);
   expect(backup.occurrences).toEqual([expect.objectContaining({ 'goal-measure': 'checks', 'goal-target': 3, progress: 2, status: 'in-progress' })]);
   const types = ['create', 'edit-lifecycle-rules', 'log', 'log'];
   expect(backup.events.map((event) => event.type)).toEqual(types);
@@ -315,7 +339,7 @@ test('a goal task with entries exports in format 3 and imports into an empty app
   const before = await snapshot(page);
   const file = await exportFile(page);
   const backup = JSON.parse(file.text);
-  expect(backup['format-version']).toBe(3);
+  expect(backup['format-version']).toBe(4);
   expect(backup['lifecycle-rules']).toEqual([expect.objectContaining({
     'task-id': taskId, 'start-time': '2020-01-01T00:00:00.000Z', 'goal-direction': 'at-least', 'goal-measure': 'amount',
     'goal-target': 10, 'goal-unit': 'km', 'overdue-handling': 'fail',

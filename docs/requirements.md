@@ -246,8 +246,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - BAK-11: Before applying an import, the app shows counts of added, updated, and binned items.
 - BAK-12: The user confirms or cancels an import; cancelling changes nothing.
 - BAK-13: An invalid or unsupported file changes nothing and reports the reason.
-- BAK-14: An exported backup re-imported in overwrite mode reproduces the same data.
+- BAK-14: An exported backup re-imported in overwrite mode with data and settings reproduces the same data and settings.
 - BAK-15: Users erase all data on this device after typing DELETE, with an offer to export a backup first; while connected it also erases the lists, tasks, and notes the user owns from the account, queued while offline. In local mode the erase reaches the account on the next connect: automatically for the account this device was last connected to, otherwise only if the user agrees.
+- BAK-16: Backups hold synced settings and theme, excluding layouts, server address, sign-in, and reminder state.
+- BAK-17: Import offers Data only, Data and settings, and Settings only; Data only is the default.
 
 ### Connecting
 - CON-1: Users connect from the settings by signing in through the Auth service.

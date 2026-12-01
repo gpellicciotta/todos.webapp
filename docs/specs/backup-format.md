@@ -14,9 +14,10 @@ The JSON file that holds a full backup of the app's data, and how importing it m
 ```json
 {
   "format": "todos-backup",
-  "format-version": 3,
+  "format-version": 4,
   "app-version": "0.6.1-pre",
   "export-time": "2026-11-04T09:00:00.000Z",
+  "settings": { "todos.theme": "dark" },
   "lists": [],
   "tasks": [],
   "lifecycle-rules": [],
@@ -27,7 +28,8 @@ The JSON file that holds a full backup of the app's data, and how importing it m
 }
 ```
 
-- Export writes format 3; import reads formats 1, 2, and 3.
+- Export writes format 4; import reads formats 1 through 4.
+- Format 4 adds settings to the format 3 data; older formats import data only.
 - Formats 2 and 3 follow the todos.server JSON format: tasks embed nothing, and their parts are top-level arrays.
 - Format 3 adds goals, start times, the log, and the `failed` status of ADR-0006 of todos.server.
 - [backup-v1.json](../../tests/fixtures/backup-v1.json), [backup-v2.json](../../tests/fixtures/backup-v2.json),
@@ -124,7 +126,8 @@ Format 1 keeps the former task and note shape; import maps it onto the store.
 ## Validation
 An import first validates the whole file; any failure changes nothing and names the reason (`BAK-13`).
 - The text must be valid JSON holding one object with `format` set to `todos-backup`.
-- `format-version` must be 1, 2, or 3; other values fail with code `unsupported-version`.
+- `format-version` must be 1, 2, 3, or 4; other values fail with code `unsupported-version`.
+- Optional `settings` must be an object containing only synced setting names and `todos.theme`, with valid values.
 - `app-version` must be a non-empty string, and `export-time` a valid time.
 - `lists`, `tasks`, `memberships`, and `notes` must be arrays of objects.
   Formats 2 and 3 also need `lifecycle-rules` and `events` arrays, and read `occurrences` when present.
@@ -166,6 +169,13 @@ An import first validates the whole file; any failure changes nothing and names 
 
 ## Import Modes
 Both modes run in one store transaction, so a failure leaves no partial change (`BAK-5`).
+
+The user chooses Data only, Data and settings, or Settings only before the data mode.
+Data only is the default; files without settings cannot select either settings choice.
+Settings only hides the data modes and leaves the data untouched.
+Import writes only the settings present in the file, skipping list views whose lists are absent after import.
+Synced settings record local edits for upload; the theme applies immediately.
+Settings exclude layouts, server address, sign-in, reminders, and sync bookkeeping.
 
 ### Merge
 Matches lists, tasks, and notes by `id`; the most recently updated version wins (`BAK-6`).
@@ -284,6 +294,7 @@ A format 2 file converts first, so the replay always runs on goals and the log.
 - `binned`: lists and tasks the import moves to the recycle bin.
 - `removed`: memberships and notes that overwrite deletes.
 - `skipped`: backup records that change nothing, being identical, older, or not owned.
+- `settings`: changed settings when the chosen import includes settings; unchanged values do not count.
 - Each count covers lists, tasks, memberships, and notes; the `lists`, `tasks`, `memberships`, and `notes` fields break them down.
   Rules, occurrences, and events have no counts of their own.
 - `skippedEvents`: the identifiers of events that conversion or import left out, present only when there are some.

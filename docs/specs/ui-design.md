@@ -1268,10 +1268,13 @@ Wireframe: [Import](../design/ui-wireframes.html#import).
 1. The user selects Import backup and picks a file in the Backup file field, which has focus.
    On phones this is the main view with an Import backup header and close button; wide screens show a dialog.
 2. An invalid file shows the reason under the field, keeps Import disabled, and changes nothing (`BAK-13`).
-3. A valid file shows its name, export date, and counts, and the mode choice: Merge or Overwrite (`BAK-5`).
+3. A valid file shows its name, export date, counts, and import choices (`BAK-17`).
+   Data only is selected by default; Data and settings and Settings only require a settings part.
+   Settings only hides the Merge and Overwrite choices.
 4. Merge is the default; Overwrite explains that missing own items move to the recycle bin (`BAK-9`).
 5. The dialog shows the counts of added, updated, and binned items for the chosen mode (`BAK-11`).
-   They update when the mode changes; overwrite adds "N removed" when it deletes memberships or notes.
+   They update when the choice or mode changes; settings choices add a changed-settings count.
+   Overwrite adds "N removed" when it deletes memberships or notes.
 6. Import applies the change and a toast repeats the counts; Cancel, Close, and Escape change nothing (`BAK-12`).
    The actions follow the dialog component: Cancel, then Import at the end.
 7. When connected, the dialog notes that lists of other owners stay unchanged (`BAK-10`).

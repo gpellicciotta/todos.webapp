@@ -104,6 +104,15 @@ afterEach(() => {
 });
 
 describe('exportBackup', () => {
+  it('exports stored settings in format 4 while excluding device state', async () => {
+    const values = new Map([['todos.enter-adds', 'false'], ['todos.food-catalogue', 'true'], ['todos.theme', 'dark'], ['todos.server-url', '"https://example.com"']]);
+    const storage = { get length() {
+      return values.size;
+    }, key: (i) => [...values.keys()][i], getItem: (key) => values.get(key) ?? null };
+    const backup = await exportBackup(store, { appVersion: '1', getStorage: () => storage });
+    expect(backup['format-version']).toBe(4);
+    expect(backup.settings).toEqual({ 'todos.enter-adds': false, 'todos.food-catalogue': true, 'todos.theme': 'dark' });
+  });
   it('holds the version fields, lists, tasks, memberships with positions, notes, and bin entries', async () => {
     const home = await store.createList({ name: 'Home' });
     const old = await store.createList({ name: 'Old' });
@@ -119,7 +128,7 @@ describe('exportBackup', () => {
 
     expect(backup).toMatchObject({
       format: 'todos-backup',
-      'format-version': 3,
+      'format-version': 4,
       'app-version': '0.1.0-pre',
       'export-time': '2026-11-04T12:00:00.000Z',
     });
@@ -194,7 +203,7 @@ describe('exportBackup', () => {
   it('exports an empty store as empty arrays', async () => {
     const backup = await exportBackup(store, { now: new Date('2026-11-04T12:00:00.000Z'), appVersion: '1.0.0' });
     expect(backup).toEqual({
-      format: 'todos-backup', 'format-version': 3, 'app-version': '1.0.0', 'export-time': '2026-11-04T12:00:00.000Z',
+      format: 'todos-backup', 'format-version': 4, 'app-version': '1.0.0', 'export-time': '2026-11-04T12:00:00.000Z', settings: { 'todos.theme': 'system' },
       lists: [], tasks: [], 'lifecycle-rules': [], occurrences: [], events: [], memberships: [], notes: [],
     });
   });
@@ -297,11 +306,11 @@ describe('parseBackup', () => {
 
   it('rejects an unknown format version', () => {
     const error = failure((d) => {
-      d['format-version'] = 4;
+      d['format-version'] = 5;
     });
     expect(error).toBeInstanceOf(BackupError);
     expect(error).toMatchObject({ code: 'unsupported-version', path: 'format-version' });
-    expect(error.message).toMatch(/version 4; this app reads versions 1, 2, and 3/);
+    expect(error.message).toMatch(/version 5; this app reads versions 1, 2, 3, and 4/);
   });
 
   it('rejects a version 1 file with format 2 tasks, and a version 2 file with format 1 tasks', () => {
@@ -1320,7 +1329,7 @@ describe('format 3 export', () => {
     await store.updateRules(task.id, { 'goal-target': 12 });
     const backup = await exportBackup(store, options);
 
-    expect(backup['format-version']).toBe(3);
+    expect(backup['format-version']).toBe(4);
     expect(backup['lifecycle-rules']).toEqual([{
       'task-id': task.id, 'start-time': '2026-11-01T00:00:00.000Z', 'due-time': '2026-11-20T18:00:00.000Z', 'overdue-handling': 'fail',
       'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 12, 'goal-unit': 'km',
@@ -1500,7 +1509,7 @@ describe('format 3 sample file', () => {
     expect(parseBackup(sample)).toEqual(file);
     await importBackup(store, parseBackup(sample), 'overwrite');
     const again = await exportBackup(store, { now: new Date(file['export-time']), appVersion: file['app-version'] });
-    expect(again).toEqual(file);
+    expect(again).toEqual({ ...file, 'format-version': 4, settings: { 'todos.theme': 'system' } });
   });
 
   it('gives the same store as the format 2 sample that it was made from', async () => {
@@ -1560,7 +1569,7 @@ describe('format 2 conversion on import', () => {
     ]);
     expect(stored['current-occurrence']).toMatchObject({ progress: 0, status: 'ready' });
     const backup = await exportBackup(store, { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '0.1.0-pre' });
-    expect(backup['format-version']).toBe(3);
+    expect(backup['format-version']).toBe(4);
     expect(backup.events.some((event) => event.type === 'complete' || event.type === 'uncomplete')).toBe(false);
   });
 

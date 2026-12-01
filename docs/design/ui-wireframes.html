@@ -1035,6 +1035,7 @@ function importDialog(o) {
   const id = nextId();
   const mode = (name, on, text) => `<div class="import-dialog__mode"><label class="choice"><input type="radio" name="${id}"${on ? ' checked' : ''}>${name}</label><p class="field__hint import-dialog__mode-hint">${text}</p></div>`;
   const preview = '<div class="import-dialog__preview"><div class="import-dialog__summary"><p class="import-dialog__file-name">todos-backup-2026-11-14.json</p><p class="import-dialog__file-meta">Exported 14 Nov, 21:03 · 3 lists, 24 tasks, 6 notes</p></div>'
+    + `<fieldset class="choice-group import-dialog__choices"><legend class="field__label">What to import</legend><label class="choice"><input type="radio" name="${id}-choice" checked>Data only</label><label class="choice"><input type="radio" name="${id}-choice">Data and settings</label><label class="choice"><input type="radio" name="${id}-choice">Settings only</label></fieldset>`
     + `<fieldset class="choice-group import-dialog__modes"><legend class="visually-hidden">Import mode</legend>${mode('Merge', true, 'Add and update items; keep the rest.')}${mode('Overwrite', false, 'Replace your data; missing items go to the recycle bin.')}</fieldset>`
     + '<p class="import-dialog__counts" role="status">5 added · 2 updated · 0 to recycle bin</p></div>';
   const dialog = `<dialog class="dialog import-dialog" aria-labelledby="${id}-title" data-wf-open><div class="dialog__header import-dialog__header"><h2 class="dialog__title" id="${id}-title">Import backup</h2>${iconButton('close', 'Close', 'data-wf-go="settings"')}</div>`
