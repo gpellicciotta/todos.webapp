@@ -4,7 +4,18 @@ Baseline and current screenshots: [390 light before](before-390-light.png), [390
 [1280 light before](before-1280-light.png), [1280 light after](after-1280-light.png),
 [390 dark before](before-390-dark.png), [390 dark after](after-390-dark.png),
 [1280 dark before](before-1280-dark.png), [1280 dark after](after-1280-dark.png).
-The after images show the suggestions clipped below the viewport.
+The after images were recaptured after review and show suggestions above the field.
+
+`npx playwright test tests/e2e/review-screenshots.spec.js` (exit 0; temporary capture test):
+
+```text
+  ✓  2 [chromium] › tests\e2e\review-screenshots.spec.js:5:5 › 1280 dark (4.9s)
+  ✓  1 [chromium] › tests\e2e\review-screenshots.spec.js:5:5 › 1280 light (5.0s)
+  ✓  4 [chromium] › tests\e2e\review-screenshots.spec.js:5:5 › 390 light (6.1s)
+  ✓  3 [chromium] › tests\e2e\review-screenshots.spec.js:5:5 › 390 dark (9.7s)
+
+  4 passed (16.6s)
+```
 
 Before implementation, `npx vitest run tests/unit/quick-add.test.js tests/unit/add-bar.test.js` exited 1:
 
@@ -40,6 +51,46 @@ Before implementation, `npx vitest run tests/unit/quick-add.test.js tests/unit/a
 ```
 
 Playwright scrolled the options into view, so this passing test did not detect the clipped initial presentation.
+
+Round 1 regression: `npx vitest run tests/unit/add-bar.test.js` exited 1 before the fix:
+
+```text
+ ❯ tests/unit/add-bar.test.js (40 tests | 2 failed) 597ms
+   ❯ createAddBar (39)
+     × replaces the rest of the current list name without consuming the next group 15ms
+     × skips escaped closing brackets and leaves an unmatched next group intact 4ms
+```
+
+The first full rework run executed unit and browser suites concurrently. The unit suite had one 30-second timeout
+in the staging test, and the 390 px browser case raced the post-add focus restoration. The browser test now waits
+for focus and the empty field before typing again. A sequential unit run also failed an unrelated timing assertion:
+
+```text
+ FAIL  tests/unit/query.test.js > performance > filters and sorts 5000 tasks in under 50 ms
+AssertionError: took 58.8 ms: expected 58.81699999999955 to be less than 50
+```
+
+`npm test -- --maxWorkers=4` (exit 0):
+
+```text
+ Test Files  85 passed (85)
+      Tests  2318 passed (2318)
+   Start at  08:07:22
+   Duration  34.35s (tests 46%, environment 41%, import 8%, transform 2%, worker 2%, setup 1%)
+```
+
+`npm run test:e2e -- tests/e2e/add-bar-lists.spec.js tests/e2e/all-tasks.spec.js` (exit 0):
+
+```text
+  39 passed (54.1s)
+```
+
+`npm run lint` (exit 0):
+
+```text
+> todos-webapp@1.0.1-pre lint
+> eslint .
+```
 
 After the placement decision, the final captures show the options above the input:
 [390 light](final-390-light.png), [390 dark](final-390-dark.png),

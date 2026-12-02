@@ -27,8 +27,8 @@
 
 ### Choosing
 - Choosing replaces the text from the `[` to the caret with `[{{name}}]`.
+- When the current group has a closing unescaped `]` before the next `[`, replace through that closing bracket.
 - Escape any `]` in the name as `\]`.
-- When the character after the caret is `]`, replace through it, so no `]]` remains.
 - Add one space after the `]` unless a space already follows; put the caret after that space.
 - Then close the suggestions, update the preview, and report the search text as typing does.
 - Focus stays in the field.

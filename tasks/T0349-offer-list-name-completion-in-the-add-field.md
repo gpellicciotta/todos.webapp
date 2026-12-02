@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 313.4, input: 54693, output: 9889, cache_read: 2266368, cache_write: 0}
-work_duration: 322.3
+  worker: {turns: 2, duration_s: 734.8, input: 84288, output: 20604, cache_read: 7819776, cache_write: 0}
+work_duration: 734.8
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-01T23:56:17Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0349: Offer list name completion in the add field after an unescaped [
 
@@ -65,5 +69,21 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
   Recorded outcomes and existing Markdown lint findings.
   - Files touched: 13.
   - Lines touched: 283.
+  - Reopenings: 1.
+
+- [2026-12-02] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-02] **[Review]**
+  Round 1 rejected by @gpellicciotta: Review by Claude at your request: npm cache committed, completion inside a name leaves debris, stale screenshots.
+  - Findings: [review-findings-1.md](T0349-offer-list-name-completion-in-the-add-field/review-findings-1.md).
+
+- [2026-12-02] **[Verify]**
+  Addressed all three review findings: removed the tracked cache, fixed completion within names, and recaptured four screenshots. Regression, unit, browser, and lint evidence is recorded.
+
+- [2026-12-02] **[Verify]**
+  Confirmed no cache files remain tracked and the branch diff contains 14 project files. Completion validation passed.
+  - Files touched: 14.
+  - Lines touched: 329.
   - Reopenings: 1.
 
