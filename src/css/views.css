@@ -1522,6 +1522,17 @@
   color: var(--color-link);
 }
 
+.calendar-feed > * + * {
+  margin-block-start: var(--space-3);
+}
+
+.calendar-feed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-2);
+}
+
 .sharing__part {
   display: grid;
   gap: var(--space-2);

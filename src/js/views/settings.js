@@ -30,6 +30,7 @@ import { openImportDialog, plural } from './import-dialog.js';
 import { SYNC_STRINGS } from './sync-indicator.js';
 import { spriteIcon } from './task-list.js';
 import { make } from '../ui/dom.js';
+import { mountCalendarFeed } from './calendar-feed.js';
 
 /** Event on the window that tells the reminders of this tab that a Reminders choice changed. */
 export const REMINDERS_EVENT = 'todos-reminders-changed';
@@ -984,7 +985,9 @@ export function mountSettings(view, {
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
   const appearance = appearanceSection(doc, getStorage, toaster);
   const foods = foodsSection(doc, getStorage, toaster);
-  root.append(appearance.element, adding.element, reminders.element, foods.element, data.element, connection.element);
+  const calendar = section(doc, 'calendar-feed', 'Calendar feed');
+  const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
+  root.append(appearance.element, adding.element, reminders.element, calendar, foods.element, data.element, connection.element);
   view.replaceChildren(root);
   return {
     /**
@@ -1012,6 +1015,7 @@ export function mountSettings(view, {
       appearance.destroy();
       adding.destroy();
       reminders.destroy();
+      calendarFeed.destroy();
       foods.destroy();
       connection.destroy();
       data.destroy();

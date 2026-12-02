@@ -15,6 +15,7 @@ import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { DEFAULT_HASH } from '../ui/router.js';
 import { createEditorField } from './editor-panel.js';
 import { mountSharing } from './sharing.js';
+import { mountCalendarFeed } from './calendar-feed.js';
 import { make as el, spriteIcon } from './task-list.js';
 
 /** Editor strings, for the strings module of TEC-13 to absorb. */
@@ -163,6 +164,8 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   root.prepend(banner);
   const sharingSection = section('sharing', STRINGS.sharing);
   let sharing = null;
+  const calendarSection = section('calendar-feed', 'Calendar feed');
+  let calendarFeed = null;
   // The Danger zone comes last: its note, then Delete list at the right.
   const danger = section('danger', STRINGS.danger);
   const actions = el(doc, 'div', 'editor-panel__danger');
@@ -172,7 +175,7 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   actions.append(remove);
   danger.append(el(doc, 'p', 'editor-panel__details', STRINGS.deleteHint), actions);
   // Details, Sharing, and the Danger zone appear once the list exists.
-  const later = [detailsSection, sharingSection, danger];
+  const later = [detailsSection, sharingSection, calendarSection, danger];
   panel.body.append(root);
   put(name.control, '');
   put(description.control, '');
@@ -216,6 +219,9 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
     }
     else if (api || session.state() === 'local') {
       sharing = mountSharing(sharingSection, { list, api, session, sync });
+    }
+    if (!calendarFeed && (api || session.state() === 'local')) {
+      calendarFeed = mountCalendarFeed(calendarSection, { listId: list.id, api, session, sync, toaster });
     }
   }
 
@@ -405,6 +411,7 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
       destroyed = true;
       unsubscribe();
       sharing?.destroy();
+      calendarFeed?.destroy();
       root.querySelector('dialog[open]')?.close('cancel');
     },
   };

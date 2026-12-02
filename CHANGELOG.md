@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.0.1-pre
+- FrontEnd: Added private calendar subscription link controls for all tasks and accessible lists.
 - FrontEnd: Accepted fractional food quantities and converted weight, volume, and kcal to calories with rounded approximations.
 - FrontEnd: Added list name suggestions to the task add field.
 - FrontEnd: Changed quick-add list syntax to bracketed literal names, including names with spaces and punctuation.

@@ -312,6 +312,11 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SHR-7: Edits to shared lists made offline queue and sync like other changes.
 - SHR-8: A user who loses access to a shared list no longer sees it after the next sync.
 
+### Calendar feeds
+- CAL-1: Connected users manage private calendar links for all tasks and each accessible saved list.
+- CAL-2: Users can copy links again, create them, reset them after confirmation, and remove them after confirmation.
+- CAL-3: Offline users can copy loaded links; changes require a connection. Local users see a Connect link.
+
 ### Help
 - HLP-1: The user menu has a Help item, after Settings, that opens the Help screen at `#/help`.
 - HLP-2: Help shows Application Info & Support, Welcome to ToDo's, Getting Started Tutorial, FAQ, and Release notes, in this order.

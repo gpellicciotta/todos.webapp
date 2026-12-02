@@ -910,6 +910,13 @@ function quickLogForm(o) {
     + '</form>';
 }
 
+/** Example private calendar link controls for connected and local users. */
+function calendarFeed(connected) {
+  return connected
+    ? `<div class="calendar-feed"><p class="settings__hint">Subscribe to your tasks in a calendar app with a private link.</p><input class="field__control" aria-label="Calendar link" value="https://todos.example.com/feed.ics" readonly><div class="calendar-feed__actions">${button('Copy link', 'button--secondary')}${button('Reset link', 'button--secondary')}${button('Remove link', 'button--secondary')}</div></div>`
+    : '<div class="calendar-feed"><a class="sharing__connect" href="#/connect">Connect to create a calendar link.</a></div>';
+}
+
 /** Sharing starts with Invite someone on a card, then People with access: the owner, then each person with a role drop-down and Stop sharing. */
 function listEditor(o) {
   const connected = o.state !== 'local';
@@ -934,6 +941,7 @@ function listEditor(o) {
     + section(`<div class="editor-columns">${field('Name', 'Home')}${field('Description', 'Chores and repairs around the house', { control: 'textarea', counter: '35 / 1000' })}</div>`, 'fields')
     + section(`${sectionTitle('Details')}${details('Created 2 Nov, 19:12')}`, 'details')
     + section(`${sectionTitle('Sharing')}${sharing}`, 'sharing')
+    + section(`${sectionTitle('Calendar feed')}${calendarFeed(connected)}`, 'calendar-feed')
     + section(danger, 'danger') + '</div>';
   return homeList({ ...o, state: '' }, { connected, panel: editorPanel('List', body, { close: 'list' }) });
 }
@@ -1008,6 +1016,7 @@ function settings(o) {
     + block('appearance', 'Appearance', segmented('Theme', ['System', 'Light', 'Dark'], 'System'))
     + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
     + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 4 hours before they are due.") : ''}`)
+    + block('calendar-feed', 'Calendar feed', calendarFeed(connected))
     + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
     + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
     + block('connection', 'Connection', connection)

@@ -1015,6 +1015,7 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - Details show the creation time and, when connected, the owner.
 - A role below editor sees the name and description read-only under a banner naming the owner (`SHR-4`).
 - A Sharing section follows the details; see below.
+- A Calendar feed section follows Sharing for every saved list role.
 - The final Danger zone places "Deleting a list never deletes its tasks." above the right-aligned Delete list button.
 - Deleting a list asks for confirmation and states that its tasks stay (`LST-6`, `LST-7`).
 - The description shows a counter, such as "36 / 1000" (`LST-2`); `aria-describedby` links it to the field.
@@ -1120,6 +1121,10 @@ Settings is one page with these sections:
   It applies at once; a choice the browser cannot store shows a toast and the switch turns back.
   While connected, the choice follows the account, and a download updates the open switch (`SYN-13`).
 - Reminders: the Remind me when tasks come due switch, off by default, and a Remind me list of lead times (`REM-1` to `REM-3`).
+- Calendar feed: create, copy, reset, or remove a private subscription link for all tasks.
+- The list editor offers the same controls for the selected saved list, including to viewers.
+- Local mode links to Connect; offline mode permits copying an already loaded link but disables changes.
+- Resetting or removing a link requires confirmation because existing calendar subscriptions stop updating.
   The list is off until the switch is on. Turning the switch on asks for notification permission; a denial or a browser without support leaves it off,
   with a status line that names the reason. The hint says reminders work while ToDo's is open, and that a date-only task reminds at 9:00.
   While connected with reminders on, a second line (`data-reminders="push"`) says how pushes to a closed app stand (`REM-11` to `REM-14`):

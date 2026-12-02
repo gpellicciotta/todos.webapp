@@ -910,7 +910,7 @@ describe('sections that moved to Help', () => {
 
   it('keeps Appearance, Adding tasks, Reminders, Data, and Connection, with no Keyboard shortcuts or About section', () => {
     const titles = [...mountScreen().querySelectorAll('section > h2')].map((heading) => heading.textContent);
-    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Reminders', 'Food catalogue', 'Data', 'Connection']);
+    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Reminders', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
   });
 
   it('shows no shortcut list, version line, add field syntax, or source link', () => {

@@ -369,8 +369,8 @@ describe('mountListEditor by role (SHR-3, SHR-4)', () => {
     expect(panel.body.querySelector('textarea[name="description"]').disabled).toBe(true);
     expect(panel.body.querySelector('.banner').textContent).toContain('Sam Roe');
     expect(panel.body.querySelector('[data-sharing="owner"]').textContent).toContain('Sam Roe');
-    expect(buttons()).toEqual([]);
-    expect(api.send).not.toHaveBeenCalled();
+    expect(buttons()).toEqual(['Create calendar link']);
+    expect(api.send).toHaveBeenCalledWith('GET', '/api/calendar-feeds', {});
   });
 
   it('scrolls to the Sharing section when opened with Share list', async () => {
