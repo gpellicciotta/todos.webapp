@@ -5,17 +5,20 @@ session: codex-20261201-6f42a7
 needs: []
 branch: task/T0345-let-connected-users-copy-create-rotate-and-remove
 worktree: .plan/work/T0345-let-connected-users-copy-create-rotate-and-remove
-status: suspended
-started_at: "2026-12-01T23:33:53Z"
+status: active
+started_at: "2026-12-02T07:17:17Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 57.0, input: 35053, output: 1599, cache_read: 304256, cache_write: 0}
-work_duration: 68.7
-size_status: requested
+  worker: {turns: 2, duration_s: 945.8, input: 112144, output: 25686, cache_read: 11902976, cache_write: 0}
+work_duration: 945.8
+size_status: approved
 size_estimate: 10 files, 55 lines
+size_approved: 10 files, 55 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-02T06:59:05Z"
 ---
 # T0345: Let connected users copy, create, rotate, and remove private calendar feed links in Settings and the list editor
 
@@ -93,4 +96,7 @@ UI behavior, layout checks, declared files, and tests live in [technical-spec.md
 
 - [2026-12-02] **[Review]**
   Human size approval is needed for ten counted files; the combined Settings and list editor change exceeds the typical eight-file line.
+
+- [2026-12-02] **[Size]**
+  Size approved by @gpellicciotta for 10 files, 55 lines.
 
