@@ -1,7 +1,7 @@
 ## Technical Specifications
 
 ### Background
-- The food picker in [food-picker.js](../../../src/js/views/food-picker.js) accepts only a positive number.
+- The food picker in [food-picker.js](../../../../src/js/views/food-picker.js) accepts only a positive number.
 - It multiplies that number by the selected unit's kcal.
 - Counters converts richer input in `calculateKcal` of
   `../counters.server/webapp/js/view/counter-value-panel.mjs`, tested in `clients/js/test/unit.test.mjs`.
@@ -83,7 +83,7 @@
 ### Layout
 - No new elements; keep the Food, Unit, and Quantity row and its alignment.
 - A longer status may wrap; it must not push Add out of the sum row at 390 px.
-- Follow the [Layout and Alignment Rules](../../../docs/specs/visual-style-guide.md#layout-and-alignment-rules).
+- Follow the [Layout and Alignment Rules](../../../../docs/specs/visual-style-guide.md#layout-and-alignment-rules).
 
 ### Declared Files
 - src/js/core/food-quantity.js (new)

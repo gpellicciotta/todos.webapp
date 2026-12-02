@@ -16,7 +16,7 @@ usage:
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-01T11:54:13Z"
-work_duration: 1098.0
+work_duration: 1261.4
 reviewed_by: "@giova"
 completion-commit: 02c6eccd9381b598b8bd4561f24ae58edc92b99a
 ---

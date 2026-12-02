@@ -3,7 +3,7 @@
 ### Context
 - On 2026-12-01 the owner decided that backups carry settings, and that import offers three choices.
 - Today a backup holds only data: lists, tasks with rules, occurrences and events, memberships, and notes.
-- View options and other settings live in `localStorage` through [preferences.js](../../../src/js/core/preferences.js).
+- View options and other settings live in `localStorage` through [preferences.js](../../../../src/js/core/preferences.js).
 
 ### Settings in a Backup
 - Export writes a top-level `settings` object, keyed by the full setting name, such as `todos.view.tasks`.

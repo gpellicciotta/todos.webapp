@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 4, duration_s: 1785.8, input: 245071, output: 28907, cache_read: 15669248, cache_write: 0}
-work_duration: 1009.9
+work_duration: 1785.8
 size_status: approved
 size_estimate: 10 files, 55 lines
 size_approved: 10 files, 55 lines

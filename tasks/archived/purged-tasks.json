@@ -38,5 +38,29 @@
   "T0284": {
     "description": "Fix the Ruff format check failing on main in tests/test_draw_wireframes.py near line 207.",
     "purged_at": "2026-11-23"
+  },
+  "T0334": {
+    "description": "Fix two browser tests: the overdue row test fails after midnight, and separators now reach the window bottom.",
+    "purged_at": "2026-12-01"
+  },
+  "T0333": {
+    "description": "Keep the contract test scratch folder inside the repository instead of the system temp directory.",
+    "purged_at": "2026-12-01"
+  },
+  "T0332": {
+    "description": "Bump the service worker VERSION that T0324 missed, so the precache check passes again.",
+    "purged_at": "2026-12-01"
+  },
+  "T0335": {
+    "description": "Release the webapp with pending invitations and 500-character comments, after todos.server 5.1.0 is deployed.",
+    "purged_at": "2026-12-01"
+  },
+  "T0351": {
+    "description": "Open new tasks on Configuration, right-align list Create with space, and add room around the action bar and history.",
+    "purged_at": "2026-12-02"
+  },
+  "T0350": {
+    "description": "Give the stage-site copy tests room under a loaded full suite, which blocks the release checks.",
+    "purged_at": "2026-12-02"
   }
 }

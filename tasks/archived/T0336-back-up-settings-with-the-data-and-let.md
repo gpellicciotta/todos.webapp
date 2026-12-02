@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1255.0, input: 293569, output: 30224, cache_read: 15056512, cache_write: 0}
-work_duration: 1058.1
+work_duration: 1255.0
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-01T09:16:25Z"

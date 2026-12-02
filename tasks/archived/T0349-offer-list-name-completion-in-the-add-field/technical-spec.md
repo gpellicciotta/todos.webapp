@@ -3,9 +3,9 @@
 ### Background
 - T0348 makes `[List name]` in the add field name a list.
 - The user asked on 2026-12-02 for list name completion once an unescaped `[` is typed.
-- The food picker in [food-picker.js](../../../src/js/views/food-picker.js) already has a combobox with suggestions.
+- The food picker in [food-picker.js](../../../../src/js/views/food-picker.js) already has a combobox with suggestions.
   Reuse its ARIA pattern and look; do not change the food picker itself.
-- [add-bar.js](../../../src/js/views/add-bar.js) receives lists through `setLists` and handles Enter and Escape at line 184.
+- [add-bar.js](../../../../src/js/views/add-bar.js) receives lists through `setLists` and handles Enter and Escape at line 184.
 
 ### When Suggestions Open
 - The query group is the last `[` before the caret, when:
@@ -59,19 +59,19 @@
   Options keep their order top to bottom; ArrowDown still moves down the list.
 - It sits above the task list and the add hint (z-index), and does not move the layout.
 - Match the food picker options: surface ground, border, `--space-2` padding, sunken hover and active rows.
-- Share those rules by extending their selectors in [app-components.css](../../../src/css/app-components.css).
+- Share those rules by extending their selectors in [app-components.css](../../../../src/css/app-components.css).
 - Each option shows the list name on one line; a name too long ends in an ellipsis (…).
-- Follow the [Layout and Alignment Rules](../../../docs/specs/visual-style-guide.md#layout-and-alignment-rules).
-- Assert with [geometry.js](../../../tests/e2e/geometry.js) at 390 and 1280 px:
+- Follow the [Layout and Alignment Rules](../../../../docs/specs/visual-style-guide.md#layout-and-alignment-rules).
+- Assert with [geometry.js](../../../../tests/e2e/geometry.js) at 390 and 1280 px:
   - the list's left edge aligns with the input's left edge;
   - the list's bottom touches the input's top, and the whole list lies inside the viewport;
   - option text aligns left with the input text.
 
 ### Documentation
-- [ui-design.md](../../../docs/specs/ui-design.md) Search and Add: describe opening, choosing, keys, and closing.
-- [ui-wireframes.html](../../../docs/design/ui-wireframes.html) All tasks: add a state with suggestions open after `Fix bug [de`.
-- [visual-style-gallery.html](../../../src/demo/visual-style-gallery.html): add an add-bar specimen with open suggestions.
-- [getting-started.md](../../../docs/tutorial/getting-started.md) step 2 and [faq.md](../../../docs/tutorial/faq.md):
+- [ui-design.md](../../../../docs/specs/ui-design.md) Search and Add: describe opening, choosing, keys, and closing.
+- [ui-wireframes.html](../../../../docs/design/ui-wireframes.html) All tasks: add a state with suggestions open after `Fix bug [de`.
+- [visual-style-gallery.html](../../../../src/demo/visual-style-gallery.html): add an add-bar specimen with open suggestions.
+- [getting-started.md](../../../../docs/tutorial/getting-started.md) step 2 and [faq.md](../../../../docs/tutorial/faq.md):
   add "Type `[` to pick a list from its name."
 
 ### Declared Files

@@ -1,7 +1,7 @@
 ## Technical Specifications
 
 ### Background
-- [quick-add.js](../../../src/js/core/quick-add.js) reads list tags as one word matching `#(\S+)`.
+- [quick-add.js](../../../../src/js/core/quick-add.js) reads list tags as one word matching `#(\S+)`.
 - `tagKey` drops case, accents, spaces, dashes, and underscores, then compares.
 - A list such as "Dev & AI" therefore needs `#dev&ai`.
 - `#Dev & AI` splits into three words, and `#devai` keeps no `&`, so neither matches.
@@ -53,15 +53,15 @@ With addable lists "Dev & AI", "Home", and "Today list":
 - The preview line keeps its form, such as "Due tomorrow 18:00 · List: Dev & AI".
 - Search keeps the raw typed text, as today.
 - The add hint and Add anyway use the parsed description, as today.
-- Update doc comments in [add-bar.js](../../../src/js/views/add-bar.js) lines 14 and 247.
+- Update doc comments in [add-bar.js](../../../../src/js/views/add-bar.js) lines 14 and 247.
 
 ### Tutorial
-- [getting-started.md](../../../docs/tutorial/getting-started.md) step 2 must teach the new syntax:
+- [getting-started.md](../../../../docs/tutorial/getting-started.md) step 2 must teach the new syntax:
   - Example: `Buy brushes tomorrow 18:00 [Home]`.
   - Lists bullet: "`[Home]` adds the task to the list named Home; names may hold spaces, such as `[Dev & AI]`."
   - Backslash bullet: also mention `\[Home]` keeps the brackets as text.
-- [faq.md](../../../docs/tutorial/faq.md) lines 29–32 get the same example and bullets.
-- [capture-help-images.mjs](../../../scripts/capture-help-images.mjs) line 119 types the new example.
+- [faq.md](../../../../docs/tutorial/faq.md) lines 29–32 get the same example and bullets.
+- [capture-help-images.mjs](../../../../scripts/capture-help-images.mjs) line 119 types the new example.
 - Rerun it so `docs/tutorial/img/add-task` light and dark screenshots show `[Home]` and "List: Home".
 - Check no `#home` or `#name` list syntax remains: `rg -n "#home|#name|#list" docs src scripts tests`.
 

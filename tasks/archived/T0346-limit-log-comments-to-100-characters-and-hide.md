@@ -14,7 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1364.8, input: 196236, output: 38986, cache_read: 22536192, cache_write: 0}
   review: {turns: 1, duration_s: 284.8, input: 145833, output: 12238, cache_read: 1674499}
-work_duration: 1633.2
+work_duration: 1649.6
 size_status: approved
 size_approved: 23 files, 380 lines
 size_approved_by: "@gpellicciotta"

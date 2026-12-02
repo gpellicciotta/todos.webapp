@@ -8,7 +8,7 @@ worktree: .plan/work/T0326-let-a-log-entry-comment-hold-up-to
 status: completed
 started_at: "2026-12-01T02:27:28Z"
 ended_at: "2026-12-01T07:12:51Z"
-review: agent
+review: human
 preview: none
 protocol: standard
 usage:
