@@ -227,7 +227,7 @@ async function mockAccount(page) {
  */
 async function addTask(page, description) {
   await open(page, '#/tasks');
-  await page.getByRole('textbox', { name: 'Search or add a task' }).fill(description);
+  await page.getByRole('combobox', { name: 'Search or add a task' }).fill(description);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('link', { name: description })).toBeVisible();
 }
@@ -307,7 +307,7 @@ test('an expired session asks to sign in again and keeps local work going', asyn
   await expect(card).toContainText('Your session expired.');
   await expect(card.getByRole('button', { name: 'Sign in again' })).toBeVisible();
   await open(page, '#/tasks');
-  await page.getByRole('textbox', { name: 'Search or add a task' }).fill('Water the plants');
+  await page.getByRole('combobox', { name: 'Search or add a task' }).fill('Water the plants');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Water the plants' })).toBeVisible();
 });

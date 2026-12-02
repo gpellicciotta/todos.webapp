@@ -741,7 +741,7 @@ for (const [viewport, compact] of [[COMPACT, true], [WIDE, false]]) {
     const listId = await createList(page, 'Home');
     await page.goto(`/#/lists/${listId}`);
     const actionBar = page.locator('.app > .app__action-bar');
-    await expect(actionBar.locator('.add-block').getByRole('textbox', { name: 'Search or add a task' })).toBeVisible();
+    await expect(actionBar.locator('.add-block').getByRole('combobox', { name: 'Search or add a task' })).toBeVisible();
     // The action bar ends the main column, under the rows and above the bottom bar when compact.
     await expect(actionBar).toBeVisible();
     await expect(page.locator('.app__main')).toBeVisible();
