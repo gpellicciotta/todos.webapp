@@ -5,19 +5,20 @@ session: codex-20261202-450195
 needs: []
 branch: task/T0349-offer-list-name-completion-in-the-add-field
 worktree: .plan/work/T0349-offer-list-name-completion-in-the-add-field
-status: active
+status: completed
 started_at: "2026-12-01T23:28:16Z"
-ended_at: —
+ended_at: "2026-12-02T07:33:56Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 734.8, input: 84288, output: 20604, cache_read: 7819776, cache_write: 0}
-work_duration: 734.8
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T23:56:17Z"
+  worker: {turns: 3, duration_s: 1229.2, input: 207583, output: 28400, cache_read: 13940352, cache_write: 0}
+work_duration: 1229.1
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-02T07:10:12Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: fa36873973d9c9e60d8db13b0ea833aa5a9357bc
 ---
 # T0349: Offer list name completion in the add field after an unescaped [
 
@@ -38,7 +39,7 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
 - [x] **[Implement]** Add the query helper, the suggestion list in add-bar.js, and its styles.
 - [x] **[Doc]**       Update ui-design.md, the wireframe, the gallery, getting-started.md, faq.md, and CHANGELOG.md.
 - [x] **[Verify]**    Run unit, e2e, and lint suites; capture after screenshots at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-02] **[Doc]**
@@ -86,4 +87,13 @@ The full behavior and test plan are in [technical-spec.md](T0349-offer-list-name
   - Files touched: 14.
   - Lines touched: 329.
   - Reopenings: 1.
+
+- [2026-12-02] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-02] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-02] **[Complete]**
+  Task completed successfully.
 
