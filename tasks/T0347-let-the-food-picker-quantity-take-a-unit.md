@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 299.4, input: 52740, output: 8384, cache_read: 2330752, cache_write: 0}
+  worker: {turns: 2, duration_s: 725.1, input: 86842, output: 16546, cache_read: 6770944, cache_write: 0}
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-01T22:47:55Z"
-work_duration: 311.0
+review_round: 2
+review_requested_at: "2026-12-01T23:10:33Z"
+work_duration: 725.2
 reviewed_by: "@gpellicciotta"
 ---
 # T0347: Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal
@@ -96,4 +96,17 @@ The full grammar, examples, and test plan are in [technical-spec.md](T0347-let-t
 
 - [2026-12-02] **[Verify]**
   Fraction and browser tests passed; the full suite passed with one worker after timing failures.
+
+- [2026-12-02] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-02] **[Review]**
+  Round 2 rejected by @gpellicciotta: Review by Claude at your request: the approximate weight or volume in the sum is not rounded.
+  - Findings: [review-findings-2.md](T0347-let-the-food-picker-quantity-take-a-unit/review-findings-2.md).
+
+- [2026-12-02] **[Implement]**
+  Rounded displayed cross-family equivalents to three decimals and added regression cases.
+
+- [2026-12-02] **[Verify]**
+  Focused tests reproduced the defect; unit, browser, lint, and precache checks passed after the fix.
 

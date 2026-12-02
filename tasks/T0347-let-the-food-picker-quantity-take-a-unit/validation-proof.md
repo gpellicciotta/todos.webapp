@@ -1,5 +1,62 @@
 ## Walkthrough & Validation
 
+### Review round 2 rework
+
+`npx vitest run tests/unit/food-quantity.test.js tests/unit/food-picker.test.js` (exit 1), before the fix:
+
+```text
+ ❯ tests/unit/food-quantity.test.js (32 tests | 2 failed) 20ms
+   × rounds the approximate equivalent for 1/3 l 8ms
+   × rounds the approximate equivalent for ⅓ l 1ms
+ ❯ tests/unit/food-picker.test.js (12 tests | 1 failed) 57ms
+   × handles quantity 1/3 l for 100 g 10ms
+Expected: "1/3 l ≈ 333.333 g ÷ 100 g × 77 kcal = 256.667 kcal"
+Received: "1/3 l ≈ 333.3333333333333 g ÷ 100 g × 77 kcal = 256.667 kcal"
+ Test Files  2 failed (2)
+      Tests  3 failed | 41 passed (44)
+```
+
+`npx vitest run tests/unit/food-quantity.test.js tests/unit/food-picker.test.js` (exit 0):
+
+```text
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+   Start at  08:12:38
+   Duration  2.12s (environment 81%, tests 7%, transform 6%, import 3%, setup 2%, worker 1%)
+```
+
+`npm test -- --maxWorkers=1` (exit 0):
+
+```text
+ Test Files  86 passed (86)
+      Tests  2351 passed (2351)
+   Start at  08:13:00
+   Duration  33.76s (tests 49%, environment 40%, import 8%, transform 2%, worker 1%, setup 1%)
+```
+
+`npm run test:e2e -- tests/e2e/quick-log-food.spec.js` (exit 0):
+
+```text
+  ✓  1 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px (4.6s)
+  ✓  3 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px (4.1s)
+  ✓  2 [chromium] › tests\e2e\quick-log-food.spec.js:77:1 › logs a food snapshot and shows it in history (7.4s)
+
+  3 passed (9.6s)
+```
+
+`npm run lint` (exit 0):
+
+```text
+> todos-webapp@1.0.1-pre lint
+> eslint .
+```
+
+`npm run check:sw` (exit 0):
+
+```text
+OK: 176 precached files match VERSION 2026-12-02.2.
+```
+
 `npx vitest run tests/unit/food-quantity.test.js tests/unit/food-picker.test.js` (exit 1):
 
 ```text
