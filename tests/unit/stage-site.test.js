@@ -53,6 +53,9 @@ describe('HELP_FILES', () => {
   });
 });
 
+// The copies take milliseconds alone, but exceed 5 s on Windows while 85 test files start together.
+const COPY_TIMEOUT_MS = 30_000;
+
 describe('stageSite', () => {
   it('copies src/ and each help file to its served path', async () => {
     const out = join(work, 'out');
@@ -61,19 +64,19 @@ describe('stageSite', () => {
     expect(await readFile(join(out, 'css', 'style.css'), 'utf8')).toBe('body {}');
     expect(await readFile(join(out, 'help', 'CHANGELOG.md'), 'utf8')).toBe('# Changelog');
     expect(await readFile(join(out, 'help', 'faq.md'), 'utf8')).toBe('# docs/tutorial/faq.md');
-  });
+  }, COPY_TIMEOUT_MS);
 
   it('accepts an existing empty output folder', async () => {
     const out = join(work, 'empty');
     await mkdir(out);
     await stageSite({ repoRoot: repo, outDir: out });
     expect(existsSync(join(out, 'help', 'welcome.md'))).toBe(true);
-  });
+  }, COPY_TIMEOUT_MS);
 
   it('fails naming the file when a source is missing', async () => {
     await rm(join(repo, 'docs', 'tutorial', 'faq.md'));
     await expect(stageSite({ repoRoot: repo, outDir: join(work, 'out') })).rejects.toThrow('docs/tutorial/faq.md');
-  });
+  }, COPY_TIMEOUT_MS);
 
   it('refuses an output folder that is not empty', async () => {
     const out = join(work, 'busy');
