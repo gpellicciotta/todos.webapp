@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 725.1, input: 86842, output: 16546, cache_read: 6770944, cache_write: 0}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-01T23:10:33Z"
-work_duration: 725.2
+  worker: {turns: 3, duration_s: 1108.8, input: 179656, output: 19284, cache_read: 8639232, cache_write: 0}
+review_status: approved
+review_round: 3
+review_requested_at: "2026-12-02T07:16:59Z"
+work_duration: 1108.9
 reviewed_by: "@gpellicciotta"
 ---
 # T0347: Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal
@@ -39,7 +39,7 @@ The full grammar, examples, and test plan are in [technical-spec.md](T0347-let-t
 - [x] **[Implement]** Add the new module to the service worker precache and modulepreload list.
 - [x] **[Verify]**    Run unit, e2e, and lint suites; check geometry at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md Quick Log, requirements FOOD-3, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-01] **[Doc]**
@@ -109,4 +109,13 @@ The full grammar, examples, and test plan are in [technical-spec.md](T0347-let-t
 
 - [2026-12-02] **[Verify]**
   Focused tests reproduced the defect; unit, browser, lint, and precache checks passed after the fix.
+
+- [2026-12-02] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-02] **[Review]**
+  Round 3 approved by @gpellicciotta.
+
+- [2026-12-02] **[Verify]**
+  Merged main and verified unit, browser, lint, and precache checks; task validation passed.
 

@@ -1,5 +1,41 @@
 ## Walkthrough & Validation
 
+### Merge verification
+
+`npm test -- --maxWorkers=1` (exit 0):
+
+```text
+ Test Files  86 passed (86)
+      Tests  2358 passed (2358)
+   Start at  09:06:47
+   Duration  48.23s (tests 49%, environment 38%, import 8%, transform 2%, worker 1%, setup 1%)
+```
+
+`npm run test:e2e -- tests/e2e/quick-log-food.spec.js tests/e2e/add-bar-lists.spec.js` (exit 0):
+
+```text
+  ✓  4 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px (8.7s)
+  ✓  3 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px (10.4s)
+  ✓  1 [chromium] › tests\e2e\add-bar-lists.spec.js:5:3 › completes list names at 390px (22.4s)
+  ✓  2 [chromium] › tests\e2e\add-bar-lists.spec.js:5:3 › completes list names at 1280px (23.0s)
+  ✓  5 [chromium] › tests\e2e\quick-log-food.spec.js:77:1 › logs a food snapshot and shows it in history (23.7s)
+
+  5 passed (1.2m)
+```
+
+`npm run lint` (exit 0):
+
+```text
+> todos-webapp@1.0.1-pre lint
+> eslint .
+```
+
+`npm run check:sw` (exit 0):
+
+```text
+OK: 176 precached files match VERSION 2026-12-02.4.
+```
+
 ### Review round 2 rework
 
 `npx vitest run tests/unit/food-quantity.test.js tests/unit/food-picker.test.js` (exit 1), before the fix:
