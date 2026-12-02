@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.0.1-pre
+## v1.1.0 [released: 2026-12-02]
 - FrontEnd: Added private calendar subscription link controls for all tasks and accessible lists.
 - FrontEnd: Accepted fractional food quantities and converted weight, volume, and kcal to calories with rounded approximations.
 - FrontEnd: Added list name suggestions to the task add field.
