@@ -17,7 +17,8 @@
 
 import { readEnterAdds } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
-import { describeQuickAdd, parseQuickAdd } from '../core/quick-add.js';
+import { describeQuickAdd, listQueryAt, parseQuickAdd, tagKey } from '../core/quick-add.js';
+import { can, listRole } from '../core/permissions.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { spriteIcon } from './task-list.js';
 import { describeFilters } from './view-controls.js';
@@ -70,7 +71,9 @@ export function createAddBar({
   element.innerHTML = `<div class="field add-bar__field">
       <label class="field__label visually-hidden" for="${id}"></label>
       <input class="field__control" id="${id}" type="text" maxlength="${DESCRIPTION_MAX}"
-        autocomplete="off" enterkeyhint="done" data-shortcut="add search" aria-describedby="${id}-counter ${id}-preview">
+        autocomplete="off" enterkeyhint="done" data-shortcut="add search" aria-describedby="${id}-counter ${id}-preview"
+        role="combobox" aria-autocomplete="list" aria-controls="${id}-options" aria-expanded="false">
+      <div class="add-bar__options" id="${id}-options" role="listbox" hidden></div>
       <p class="field__counter add-bar__counter" id="${id}-counter" hidden></p>
     </div>
     <button class="button" type="submit"></button>
@@ -90,6 +93,71 @@ export function createAddBar({
   let known = new Set();
   let readOnly = viewer;
   let lists = [];
+  const options = element.querySelector('.add-bar__options');
+  let active = -1;
+
+  function closeOptions() {
+    options.hidden = true;
+    active = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function choose(list) {
+    const caret = input.selectionStart;
+    const group = listQueryAt(input.value, caret);
+    if (!group) {
+      return;
+    }
+    let tail = input.value.slice(caret);
+    for (let index = caret; index < input.value.length; index += 1) {
+      if (input.value[index] === '[') {
+        break;
+      }
+      if (input.value[index] === ']' && input.value[index - 1] !== '\\') {
+        tail = input.value.slice(index + 1);
+        break;
+      }
+    }
+    const completion = `[${list.name.replace(/\]/g, '\\]')}]`;
+    const space = tail.startsWith(' ') ? '' : ' ';
+    input.value = input.value.slice(0, group.start) + completion + space + tail;
+    const position = group.start + completion.length + 1;
+    input.focus();
+    input.setSelectionRange(position, position);
+    closeOptions();
+    updateCounter();
+    updateLabels();
+    clearTimeout(timer);
+    timer = setTimeout(emit, SEARCH_DELAY_MS);
+  }
+
+  function showOptions() {
+    const group = !readOnly && doc.activeElement === input && listQueryAt(input.value, input.selectionStart);
+    if (!group) {
+      closeOptions();
+      return;
+    }
+    const key = tagKey(group.query);
+    const matches = lists.filter((list) => can(listRole(list), 'add-to-list') && tagKey(list.name ?? '').includes(key));
+    matches.sort ( (a, b) => Number(tagKey(b.name).startsWith(key)) - Number(tagKey(a.name).startsWith(key)) );
+    options.replaceChildren();
+    matches.slice(0, 8).forEach((list, index) => {
+      const option = doc.createElement('div');
+      option.className = 'add-bar__option';
+      option.id = `${id}-option-${index}`;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.textContent = list.name;
+      option.addEventListener('pointerdown', (event) => event.preventDefault());
+      option.addEventListener('click', () => choose(list));
+      options.append(option);
+    });
+    active = -1;
+    options.hidden = !options.children.length;
+    input.setAttribute('aria-expanded', String(!options.hidden));
+    input.removeAttribute('aria-activedescendant');
+  }
 
   /**
    * Parse typed text against the current lists and time.
@@ -142,6 +210,7 @@ export function createAddBar({
 
   /** Empty the field after an add or Escape, and remove the filter at once. */
   function clear() {
+    closeOptions();
     input.value = '';
     updateCounter();
     updateLabels();
@@ -176,13 +245,39 @@ export function createAddBar({
   input.addEventListener('input', () => {
     updateCounter();
     updateLabels();
+    showOptions();
     clearTimeout(timer);
     timer = setTimeout(emit, SEARCH_DELAY_MS);
   });
   // Settings may change the choice while this view stays mounted, so focus reads it again.
   input.addEventListener('focus', updateShortcuts);
+  input.addEventListener('click', showOptions);
+  input.addEventListener('keyup', (event) => {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+      showOptions();
+    }
+  });
+  input.addEventListener('blur', () => closeOptions());
   input.addEventListener('keydown', (event) => {
     if (event.isComposing) {
+      return;
+    }
+    if (!options.hidden && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      active = event.key === 'ArrowDown' ? (active + 1) % options.children.length : (active <= 0 ? options.children.length - 1 : active - 1);
+      [...options.children].forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
+      input.setAttribute('aria-activedescendant', options.children[active].id);
+      return;
+    }
+    if (!options.hidden && active >= 0 && (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey && !event.altKey))) {
+      event.preventDefault();
+      options.children[active].click();
+      return;
+    }
+    if (!options.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeOptions();
       return;
     }
     // Shift+Enter and Alt+Enter add, like the Add button; Enter does too while Make Enter add is on.
@@ -239,6 +334,7 @@ export function createAddBar({
      */
     setViewer(next) {
       readOnly = next;
+      closeOptions();
       updateLabels();
       updateShortcuts();
     },
@@ -250,6 +346,7 @@ export function createAddBar({
     setLists(next) {
       lists = next;
       updateLabels();
+      showOptions();
     },
 
     /**

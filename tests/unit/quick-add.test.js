@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { describeQuickAdd, parseQuickAdd } from '../../src/js/core/quick-add.js';
+import { describeQuickAdd, listQueryAt, parseQuickAdd } from '../../src/js/core/quick-add.js';
+
+describe('listQueryAt', () => {
+  it('finds an unclosed unescaped bracket at the caret', () => {
+    expect(listQueryAt('Fix [de', 7)).toEqual({ start: 4, query: 'de' });
+    expect(listQueryAt('Fix \\[de', 8)).toBeNull();
+    expect(listQueryAt('Fix [Home] x', 12)).toBeNull();
+    expect(listQueryAt('[a\\]b', 5)).toEqual({ start: 0, query: 'a]b' });
+    expect(listQueryAt('[Home]', 3)).toEqual({ start: 0, query: 'Ho' });
+    expect(listQueryAt('[Home]', 0)).toBeNull();
+  });
+});
 
 // Monday, November 16, 2026, at 10:00 local time.
 const NOW = new Date(2026, 10, 16, 10, 0);

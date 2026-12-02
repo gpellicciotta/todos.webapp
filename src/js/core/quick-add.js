@@ -92,8 +92,24 @@ function isTokenLike(word) {
  * @param {string} name the name
  * @returns {string} the key
  */
-function tagKey(name) {
+export function tagKey(name) {
   return foldText(name.trim()).replace(/\s+/g, ' ');
+}
+
+/** Find the unclosed list query before the caret. */
+export function listQueryAt(text, caret) {
+  if (caret <= 0) {
+    return null;
+  }
+  const start = text.lastIndexOf('[', caret - 1);
+  if (start < 0 || text[start - 1] === '\\') {
+    return null;
+  }
+  const query = text.slice(start + 1, caret);
+  if (/(^|[^\\])\]/.test(query)) {
+    return null;
+  }
+  return { start, query: query.replace(/\\\]/g, ']') };
 }
 
 /**

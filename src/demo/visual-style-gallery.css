@@ -622,3 +622,4 @@
     display: none;
   }
 }
+.pattern-frame--completion { margin-block-start: calc(2 * var(--target-min)); }

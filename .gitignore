@@ -4,6 +4,7 @@
 
 # Ignore installed dependencies
 node_modules/
+.npm-cache/
 
 # Ignore task worktrees
 work/

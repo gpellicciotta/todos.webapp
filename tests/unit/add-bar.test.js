@@ -92,6 +92,78 @@ describe('createAddBar', () => {
     return event;
   }
 
+  it('offers addable lists and completes the active suggestion without adding', () => {
+    bar.setLists([{ name: 'Design' }, { name: 'Dev & AI' }, { name: 'Home' }, { name: 'Shared', role: 'viewer' }]);
+    input.focus();
+    type('Fix [de');
+    expect([...bar.element.querySelectorAll('[role="option"]')].map((item) => item.textContent)).toEqual(['Design', 'Dev & AI']);
+    press('ArrowDown');
+    press('Enter');
+    expect(input.value).toBe('Fix [Design] ');
+    expect(onAdd).not.toHaveBeenCalled();
+  });
+
+  it('filters candidates, supports Tab and Escape, and excludes viewers', () => {
+    bar.setLists([{ name: 'Design' }, { name: 'Dev & AI' }, { name: 'Home' }, { name: 'Shared', role: 'viewer' }]);
+    input.focus();
+    type('[');
+    expect(bar.element.querySelectorAll('[role="option"]')).toHaveLength(3);
+    type('\\[de');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+    type('[de');
+    press('ArrowDown');
+    press('Tab');
+    expect(input.value).toBe('[Design] ');
+    type('[de');
+    press('Escape');
+    expect(input.value).toBe('[de');
+    press('Escape');
+    expect(input.value).toBe('');
+    bar.setViewer(true);
+    type('[');
+    expect(input.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('escapes a closing bracket and replaces an existing closing bracket', () => {
+    bar.setLists([{ name: 'A]B' }]);
+    input.focus();
+    type('Task [A]');
+    input.setSelectionRange(7, 7);
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    press('ArrowDown');
+    press('Enter');
+    expect(input.value).toBe('Task [A\\]B] ');
+  });
+
+  it('replaces the rest of the current list name without consuming the next group', () => {
+    bar.setLists([{ name: 'Design' }, { name: 'Home' }]);
+    input.focus();
+    type('Paint [Design] [Home]');
+    input.setSelectionRange(9, 9);
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    press('ArrowDown');
+    press('Tab');
+    expect(input.value).toBe('Paint [Design] [Home]');
+    expect(input.selectionStart).toBe(15);
+  });
+
+  it('skips escaped closing brackets and leaves an unmatched next group intact', () => {
+    bar.setLists([{ name: 'Design' }]);
+    input.focus();
+    type('Paint [De\\]tail] next');
+    input.setSelectionRange(9, 9);
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    press('ArrowDown');
+    press('Tab');
+    expect(input.value).toBe('Paint [Design] next');
+    type('Paint [De next [Other]');
+    input.setSelectionRange(9, 9);
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    press('ArrowDown');
+    press('Tab');
+    expect(input.value).toBe('Paint [Design] next [Other]');
+  });
+
   describe('search (VO-3)', () => {
     beforeEach(() => {
       vi.useFakeTimers();

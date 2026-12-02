@@ -30,6 +30,7 @@ Type the task in [All tasks](https://todos.pellicciotta.com/#/tasks) or in a lis
 - A backslash keeps text literal, such as `\tomorrow` or `\[Home]`.
 
 For example, `Buy brushes tomorrow 18:00 [Home]`.
+Type `[` to pick a list from its name.
 A date alone means 23:59 that day. A preview line shows what Add will set.
 
 ## How do I search, filter, group, or sort tasks?

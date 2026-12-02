@@ -459,6 +459,12 @@ Home                                                              3
 - **[Decided]** The add field doubles as search (`VO-3`): its placeholder reads "Search or add a task".
   Typing filters the rows to tasks whose description or notes match, on top of the view options (`TV-6`, `TV-8`).
   A duplicate is hard to miss, since an existing task appears while the user types.
+- **[Decided]** An unescaped, unclosed `[` opens matching addable list names above the field.
+  Typing filters the names; selecting one completes the bracketed name and keeps focus in the field.
+  When the caret is inside a closed name, the selection replaces the whole bracketed name.
+  Arrow keys move the selection, and Enter or Tab chooses it.
+  Escape closes suggestions without clearing the field; focus leaving the field also closes them.
+  With suggestions closed, Enter and Escape retain their usual field behavior.
 - **[Decided]** Enter adds by default, like the Add button, so a grocery list needs no extra step per task.
   Enter in a field without a description, or for a viewer, applies the search instead.
   **[Decided]** The Make Enter add switch in Settings turns this off for users who only want Enter to search.

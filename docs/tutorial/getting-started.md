@@ -10,6 +10,7 @@ Press `n` or `/` to jump to the field.
 
 ## 2. Set a due date, time, and list by typing
 Type the details with the task, such as `Buy brushes tomorrow 18:00 [Home]`.
+Type `[` to pick a list from its name.
 A preview line shows what ToDo's will set before you add the task.
 
 ![The search and add field with a typed task, and the preview of its due time and list](img/add-task.png)

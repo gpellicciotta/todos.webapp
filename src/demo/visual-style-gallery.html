@@ -1274,6 +1274,17 @@
         <p>The view title with its actions button, as the top bar shows them, the search field, the add bar with its info line, and the task rows.</p>
         <p>The info line names the count and every active option, and ends with Reset while any option differs from its default.</p>
         <p>Compact layouts move the add bar below the rows, show Add as a plus button, and leave out the info line.</p>
+        <p>List suggestions appear above the add field while a bracketed name is being typed.</p>
+        <div class="pattern-frame pattern-frame--completion">
+          <div class="add-bar">
+            <div class="field add-bar__field">
+              <label class="field__label visually-hidden" for="pattern-list-completion">Search or add a task</label>
+              <input class="field__control" id="pattern-list-completion" value="Fix bug [de" role="combobox" aria-expanded="true" aria-controls="pattern-list-options" aria-autocomplete="list">
+              <div class="add-bar__options" id="pattern-list-options" role="listbox"><div class="add-bar__option" role="option" aria-selected="false">Design</div><div class="add-bar__option" role="option" aria-selected="false">Dev &amp; AI</div></div>
+            </div>
+            <button class="button" type="button">Add</button>
+          </div>
+        </div>
         <div class="pattern-frame">
           <div class="task-view">
             <div class="view-header">
