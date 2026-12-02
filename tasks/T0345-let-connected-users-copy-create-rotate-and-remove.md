@@ -5,14 +5,14 @@ session: codex-20261201-6f42a7
 needs: []
 branch: task/T0345-let-connected-users-copy-create-rotate-and-remove
 worktree: .plan/work/T0345-let-connected-users-copy-create-rotate-and-remove
-status: active
+status: completed
 started_at: "2026-12-02T07:17:17Z"
-ended_at: —
+ended_at: "2026-12-02T08:38:16Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1009.9, input: 232344, output: 25956, cache_read: 12189056, cache_write: 0}
+  worker: {turns: 4, duration_s: 1785.8, input: 245071, output: 28907, cache_read: 15669248, cache_write: 0}
 work_duration: 1009.9
 size_status: approved
 size_estimate: 10 files, 55 lines
@@ -23,6 +23,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-02T07:18:35Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: d7d60b573d0b3588337b0e59cbc592dcffd4b72b
 ---
 # T0345: Let connected users copy, create, rotate, and remove private calendar feed links in Settings and the list editor
 
@@ -112,4 +113,7 @@ UI behavior, layout checks, declared files, and tests live in [technical-spec.md
 
 - [2026-12-02] **[Verify]**
   Merged main into the reviewed branch and verified 2,368 unit tests, 27 browser checks, lint, service-worker hashes, and task validation.
+
+- [2026-12-02] **[Complete]**
+  Task completed successfully.
 
