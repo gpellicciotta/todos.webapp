@@ -80,6 +80,19 @@ Sharing needs a connection, so [connect](https://todos.pellicciotta.com/#/connec
 Open the list from [Lists](https://todos.pellicciotta.com/#/lists), choose ![the actions button](img/icons/more-vertical.svg) and then **Share list**, and enter an email address and a role.
 Viewers can only look at the list, task editors can also work on its tasks, and editors can also edit the list.
 
+## How do I see my tasks in Google Calendar or another calendar app?
+Connect first, then choose **Create calendar link** under **Calendar feed** in [Settings](https://todos.pellicciotta.com/#/settings).
+For one list, open it from [Lists](https://todos.pellicciotta.com/#/lists), choose ![the actions button](img/icons/more-vertical.svg) and then **Edit list** or **List details**.
+Its **Calendar feed** section works the same way.
+Choose **Copy link**, then subscribe to it in your calendar app:
+- Google Calendar: on the web, choose **+** next to **Other calendars**, then **From URL**, and paste the link.
+- Apple Calendar: choose **File**, then **New Calendar Subscription**.
+- Outlook: choose **Add calendar**, then **Subscribe from web**.
+
+The calendar shows tasks with a due date, and repeating tasks up to a year ahead.
+It is read-only, and your calendar app decides how often it refreshes, which can take hours.
+Anyone with the link can see these tasks, so **Reset link** if it leaks; the old link stops working.
+
 ## What happens when I delete a task or a list?
 It goes to the ![](img/icons/bin.svg) [recycle bin](https://todos.pellicciotta.com/#/bin), where you can restore it for 30 days.
 After 30 days, ToDo's deletes it for good.

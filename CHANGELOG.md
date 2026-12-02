@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.1.1-pre
+- Docs: Explained in the Help FAQ how to subscribe to calendar links in Google, Apple, and Outlook calendars.
 
 ## v1.1.0 [released: 2026-12-02]
 - FrontEnd: Added private calendar subscription link controls for all tasks and accessible lists.
