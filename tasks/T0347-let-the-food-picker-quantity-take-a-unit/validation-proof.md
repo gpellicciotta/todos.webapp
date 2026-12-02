@@ -1,5 +1,44 @@
 ## Walkthrough & Validation
 
+### Second merge verification
+
+`npm test -- --maxWorkers=1` (exit 0):
+
+```text
+ Test Files  86 passed (86)
+      Tests  2359 passed (2359)
+   Start at  09:21:47
+   Duration  24.83s (tests 51%, environment 37%, import 8%, transform 3%, worker 1%, setup 1%)
+```
+
+`npm run test:e2e -- tests/e2e/quick-log-food.spec.js tests/e2e/editor-spacing.spec.js` (exit 0):
+
+```text
+  ✓  4 [chromium] › tests\e2e\editor-spacing.spec.js:53:3 › the list editor puts Create at the right, below the fields with room, at 390 px (3.6s)
+  ✓  2 [chromium] › tests\e2e\editor-spacing.spec.js:53:3 › the list editor puts Create at the right, below the fields with room, at 1280 px (3.7s)
+  ✓  3 [chromium] › tests\e2e\editor-spacing.spec.js:64:3 › the action bar and the History sections have room above and below at 390 px (5.0s)
+  ✓  1 [chromium] › tests\e2e\editor-spacing.spec.js:34:1 › a task added through the add field opens its editor on Configuration, and a row click opens Status, at 1280 px (5.0s)
+  ✓  5 [chromium] › tests\e2e\editor-spacing.spec.js:64:3 › the action bar and the History sections have room above and below at 1280 px (3.1s)
+  ✓  7 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 1280px (3.6s)
+  ✓  6 [chromium] › tests\e2e\quick-log-food.spec.js:7:5 › Food suggestion pointer behavior › closes quick log food suggestions after a tap at 390px (5.0s)
+  ✓  8 [chromium] › tests\e2e\quick-log-food.spec.js:77:1 › logs a food snapshot and shows it in history (6.9s)
+
+  8 passed (16.7s)
+```
+
+`npm run lint` (exit 0):
+
+```text
+> todos-webapp@1.0.1-pre lint
+> eslint .
+```
+
+`npm run check:sw` (exit 0):
+
+```text
+OK: 176 precached files match VERSION 2026-12-02.5.
+```
+
 ### Merge verification
 
 `npm test -- --maxWorkers=1` (exit 0):

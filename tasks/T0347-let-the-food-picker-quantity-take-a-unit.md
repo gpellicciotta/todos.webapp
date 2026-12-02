@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1108.8, input: 179656, output: 19284, cache_read: 8639232, cache_write: 0}
+  worker: {turns: 4, duration_s: 2909.1, input: 179656, output: 19284, cache_read: 8639232, cache_write: 0}
 review_status: approved
 review_round: 3
 review_requested_at: "2026-12-02T07:16:59Z"
-work_duration: 1108.9
+work_duration: 34608.8
 reviewed_by: "@gpellicciotta"
 ---
 # T0347: Let the food picker Quantity take a unit, such as 250 g or 120 kcal, and convert it to kcal
@@ -118,4 +118,7 @@ The full grammar, examples, and test plan are in [technical-spec.md](T0347-let-t
 
 - [2026-12-02] **[Verify]**
   Merged main and verified unit, browser, lint, and precache checks; task validation passed.
+
+- [2026-12-02] **[Verify]**
+  Merged updated main and verified unit, browser, lint, cache, and task validation checks.
 
