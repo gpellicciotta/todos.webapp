@@ -1,5 +1,6 @@
 import { make } from '../ui/dom.js';
 import { foldText } from '../core/list-find.js';
+import { calculateFoodQuantity, parseFoodQuantity } from '../core/food-quantity.js';
 
 export function growLogComment(comment) {
   comment.style.blockSize = 'auto';
@@ -33,7 +34,7 @@ export function createFoodPicker({ document: doc = globalThis.document, foods, a
   food.parentElement.append(list);
   const unit = field('unit', 'Unit', 'select');
   const quantity = field('quantity', 'Quantity', 'input');
-  Object.assign(quantity, { type: 'number', min: '0.001', step: '0.001', value: '1', inputMode: 'decimal' });
+  Object.assign(quantity, { type: 'text', value: '1', inputMode: 'text', autocomplete: 'off', placeholder: '1, 250 g, 120 kcal', title: 'Enter a count or fraction, with optional mg, g, kg, ml, cl, dl, l, or kcal.' });
   const sum = make(doc, 'div', 'food-picker__sum');
   const status = make(doc, 'p', 'food-picker__text');
   status.setAttribute('aria-live', 'polite');
@@ -51,19 +52,27 @@ export function createFoodPicker({ document: doc = globalThis.document, foods, a
     active = -1;
   }
   function update() {
-    const q = quantity.value.trim();
-    const valid = /^\d+(\.\d{1,3})?$/.test(q) && Number(q) > 0;
-    add.disabled = !chosen || !valid;
+    const parsed = parseFoodQuantity(quantity.value);
+    const selected = chosen?.units[Number(unit.value)];
+    const result = selected && calculateFoodQuantity(quantity.value, selected);
+    const max = amount.max ? Number(amount.max) : 999_999_999_999.999;
+    const exceedsMax = result && (result.total > max || (Number(amount.value) || 0) + result.total > max);
+    add.disabled = !result || exceedsMax;
     if (!chosen) {
       status.textContent = 'Choose a food to see its kcal.';
     }
-    else if (!valid) {
-      status.textContent = 'Enter a quantity above 0.';
+    else if (!parsed) {
+      status.textContent = 'Enter a quantity above 0, such as 2, 250 g, or 120 kcal.';
+    }
+    else if (!result) {
+      status.textContent = `${selected.name} has no weight or volume; enter a count or kcal.`;
+    }
+    else if (exceedsMax) {
+      status.textContent = 'Amount exceeds the maximum.';
     }
     else {
-      const kcal = chosen.units[Number(unit.value)].kcal;
-      status.textContent = `${q} × ${kcal} kcal = `;
-      status.append(make(doc, 'strong', '', `${Math.round(Number(q) * kcal * 1000) / 1000} kcal`));
+      status.textContent = result.prefix;
+      status.append(make(doc, 'strong', '', `${result.total} kcal`));
     }
   }
   function clearUnit() {
@@ -138,9 +147,9 @@ export function createFoodPicker({ document: doc = globalThis.document, foods, a
       return; 
     }
     const selected = chosen.units[Number(unit.value)];
-    const total = Math.round(Number(quantity.value) * selected.kcal * 1000) / 1000;
-    amount.value = String(Math.round(((Number(amount.value) || 0) + total) * 1000) / 1000);
-    comment.value = [comment.value, `${quantity.value} × ${chosen.name} (${selected.name})`].filter(Boolean).join('\n');
+    const result = calculateFoodQuantity(quantity.value, selected);
+    amount.value = String(Math.round(((Number(amount.value) || 0) + result.total) * 1000) / 1000);
+    comment.value = [comment.value, `${result.text}${result.measured ? '' : ' ×'} ${chosen.name} (${selected.name})`].filter(Boolean).join('\n');
     comment.dispatchEvent(new Event('input', { bubbles: true }));
     chosen = null; food.value = ''; quantity.value = '1'; clearUnit(); update(); food.focus();
   });

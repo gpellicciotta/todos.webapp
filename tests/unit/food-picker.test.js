@@ -2,6 +2,35 @@
 import { expect, it } from 'vitest';
 import { createFoodPicker } from '../../src/js/views/food-picker.js';
 
+it.each([
+  ['2', '100g', '2 × 77 kcal = 154 kcal', '154', '2 × Bread (100g)'],
+  ['250g', '100g', '250 g ÷ 100 g × 77 kcal = 192.5 kcal', '192.5', '250 g Bread (100g)'],
+  ['250 ml', '100g', '250 ml ≈ 250 g ÷ 100 g × 77 kcal = 192.5 kcal', '192.5', '250 ml Bread (100g)'],
+  ['1/3 l', '100 g', '1/3 l ≈ 333.333 g ÷ 100 g × 77 kcal = 256.667 kcal', '256.667', '1/3 l Bread (100 g)'],
+  ['1/2', 'piece', '1/2 × 77 kcal = 38.5 kcal', '38.5', '1/2 × Bread (piece)'],
+  ['1  1/2 kg', '100g', '1 1/2 kg ÷ 100 g × 77 kcal = 1155 kcal', '1155', '1 1/2 kg Bread (100g)'],
+  ['120 kcal', '100g', '120 kcal', '120', '120 kcal Bread (100g)'],
+  ['250 g', '1 slice', '1 slice has no weight or volume; enter a count or kcal.', '', ''],
+])('handles quantity %s for %s', (value, name, status, expectedAmount, expectedComment) => {
+  const amount = document.createElement('input');
+  const comment = document.createElement('textarea');
+  const picker = createFoodPicker({ document, amount, comment, foods: [
+    { food: { name: 'Bread', units: [{ name, kcal: 77 }] } },
+  ] });
+  const food = picker.querySelector('[name="food"]');
+  food.value = 'Bread';
+  food.dispatchEvent(new Event('input'));
+  picker.querySelector('[role="option"]').click();
+  const quantity = picker.querySelector('[name="quantity"]');
+  quantity.value = value;
+  quantity.dispatchEvent(new Event('input'));
+  expect(picker.querySelector('[aria-live]').textContent).toBe(status);
+  expect(picker.querySelector('button').disabled).toBe(!expectedAmount);
+  picker.querySelector('button').click();
+  expect(amount.value).toBe(expectedAmount);
+  expect(comment.value).toBe(expectedComment);
+});
+
 it('adds a chosen food only when Add is pressed', () => {
   const amount = document.createElement('input');
   const comment = document.createElement('textarea');

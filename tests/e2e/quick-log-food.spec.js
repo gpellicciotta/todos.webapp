@@ -96,6 +96,7 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
     const { createFood } = await import('/js/core/foods.js');
     createFood({ name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }, { name: '100g boiled', kcal: 93 }] });
     createFood({ name: 'Rice', units: [{ name: '100g cooked', kcal: 130 }] });
+    createFood({ name: 'Bread', units: [{ name: '100g', kcal: 77 }, { name: 'piece', kcal: 77 }] });
     const { openStore } = await import('/js/store/db.js');
     const store = await openStore({ broadcast: true });
     const task = await store.createTask({ description: 'Calories' });
@@ -128,13 +129,34 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
     assertRightAligned(await quick.locator('[aria-label="Close the quick log"] svg').boundingBox(), await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
     expect((await quick.getByLabel('Comment').boundingBox()).height).toBe((await quick.getByLabel('Amount').boundingBox()).height);
   }
+  await quick.getByRole('combobox', { name: 'Food' }).fill('Bread');
+  await quick.getByRole('option', { name: /Bread/ }).click();
+  await quick.getByLabel('Quantity').fill('250g');
+  await expect(quick.locator('.food-picker__text')).toHaveText('250 g ÷ 100 g × 77 kcal = 192.5 kcal');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    assertTopAligned(await quick.getByLabel('Unit').boundingBox(), await quick.getByLabel('Quantity').boundingBox());
+    assertRightAligned(await quick.getByLabel('Quantity').boundingBox(), await quick.getByRole('button', { name: '↓ Add' }).boundingBox());
+    assertCloserThan(await quick.locator('.food-picker__quantity span').boundingBox(), await quick.getByLabel('Quantity').boundingBox(), await quick.getByRole('button', { name: '↓ Add' }).boundingBox());
+  }
+  await quick.getByRole('button', { name: '↓ Add' }).click();
+  await expect(quick.getByLabel('Amount')).toHaveValue('192.5');
+  await expect(quick.getByLabel('Comment')).toHaveValue('250 g Bread (100g)');
+  await quick.getByRole('combobox', { name: 'Food' }).fill('Bread');
+  await quick.getByRole('option', { name: /Bread/ }).click();
+  await quick.getByLabel('Unit').selectOption('1');
+  await quick.getByLabel('Quantity').fill('1/2');
+  await expect(quick.locator('.food-picker__text')).toHaveText('1/2 × 77 kcal = 38.5 kcal');
+  await quick.getByRole('button', { name: '↓ Add' }).click();
+  await expect(quick.getByLabel('Amount')).toHaveValue('231');
+  await expect(quick.getByLabel('Comment')).toHaveValue('250 g Bread (100g)\n1/2 × Bread (piece)');
   for (const [food, quantity] of [['Potatoes', '1.5'], ['Rice', '1']]) {
     await quick.getByRole('combobox', { name: 'Food' }).fill(food);
     await quick.getByRole('option', { name: new RegExp(food) }).click();
     await quick.getByLabel('Quantity').fill(quantity);
     await quick.getByRole('button', { name: '↓ Add' }).click();
   }
-  await expect(quick.getByLabel('Amount')).toHaveValue('313');
+  await expect(quick.getByLabel('Amount')).toHaveValue('544');
   if (process.env.SCREENSHOT_DIR) {
     await quick.getByRole('combobox', { name: 'Food' }).fill('Pot');
     for (const [name, viewport] of [['compact', { width: 390, height: 844 }], ['wide', { width: 1280, height: 900 }]]) {
@@ -150,7 +172,7 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
     await quick.getByRole('combobox', { name: 'Food' }).press('Escape');
   }
   await quick.getByRole('button', { name: 'Log', exact: true }).click();
-  await expect(row.locator('.task-row__progress')).toContainText('313');
+  await expect(row.locator('.task-row__progress')).toContainText('544');
   await row.locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
   const editorLog = panel.locator('[data-part="log-form"]');
@@ -178,5 +200,7 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
   await panel.getByRole('tab', { name: 'History' }).click();
   await expect(panel).toContainText('1.5 × Potatoes (100g baked)');
   await expect(panel).toContainText('1 × Rice (100g cooked)');
+  await expect(panel).toContainText('250 g Bread (100g)');
+  await expect(panel).toContainText('1/2 × Bread (piece)');
   expect(problems).toEqual([]);
 });

@@ -406,6 +406,8 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
   Food filters names ignoring case and accents; suggestions show each unit and its calories.
   Suggestions close on selection, focus loss, or Escape; Escape keeps the typed food text.
   Unit defaults to the first, and Quantity defaults to 1.
+  Quantity accepts counts and fractions, kcal, or mg, g, kg, ml, cl, dl, and l against a measured unit.
+  Weight and volume convert at 1 g per ml, marked as approximate and rounded to three decimals; incompatible units disable Add.
   The sum changes neither field until Add adds it to Amount and appends a food line to Comment.
   Add clears the picker and returns focus to Food; logging posts a normal amount and comment.
 - Comment always follows the goal field; the task editor offers the other measures.

@@ -290,7 +290,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - FOOD-1: Users keep a personal food catalogue with named units and kcal per unit, locally and across connected devices.
 - FOOD-2: Users add, edit, find, and delete foods on the Food catalogue screen, with Undo after deletion.
 - FOOD-5: Users enable the food catalogue in Settings; it is off by default and follows the account.
-- FOOD-3: A kcal amount goal can fill its amount from a food, unit, and quantity, with a snapshot label.
+- FOOD-3: A kcal amount goal can fill its amount from a food, unit, and count, weight, volume, or kcal quantity.
 - FOOD-4: Users export and import foods as JSON, including counters data exports, with a preview before import.
 
 ### Notifications
