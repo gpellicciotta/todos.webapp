@@ -105,7 +105,7 @@ test.describe('List screen', () => {
     await expect(page.locator('.add-hint')).toHaveText('No task matches. Add creates it.');
     await field.press('Enter');
     await expect(field).toHaveValue('');
-    await expect(page).toHaveURL(new RegExp('#/lists/[0-9a-f-]+/tasks/[0-9a-f-]+$'));
+    await expect(page).toHaveURL(new RegExp('#/lists/[0-9a-f-]+/tasks/[0-9a-f-]+\\?tab=configuration$'));
     await expect(page.getByLabel('Description')).toHaveValue('Paint the door');
     await expect(field).toBeFocused();
     await expect(page.locator('.list-view .task-row')).toHaveCount(4);
@@ -141,7 +141,7 @@ test.describe('List screen', () => {
       await field.fill('Paint the door');
       await field.press(shortcut);
       await expect(field).toHaveValue('');
-      await expect(page).toHaveURL(new RegExp('#/lists/[0-9a-f-]+/tasks/[0-9a-f-]+$'));
+      await expect(page).toHaveURL(new RegExp('#/lists/[0-9a-f-]+/tasks/[0-9a-f-]+\\?tab=configuration$'));
       await expect(page.getByLabel('Description')).toHaveValue('Paint the door');
       await expect(field).toBeFocused();
       await page.keyboard.type('Paint the gate');

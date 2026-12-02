@@ -864,7 +864,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - **[Decided]** Four tabs with underline styling follow the WAI-ARIA tabs pattern, using the vendored tabs.js.
   The tabs are Status, Notes, Configuration, and History, each as wide as its name (`TSK-18`).
   The sunken tab band stays pinned while the tab scrolls; the selected tab uses the panel surface.
-- **[Decided]** The editor always opens on Status, the most used tab.
+- **[Decided]** The editor opens on Status, the most used tab, except for a task just added.
+  A task added from the add field opens on Configuration, through the route query `?tab=configuration`.
   Arrow keys move between the tabs, and Home and End jump to the first and last.
 - A field error on a hidden tab, such as a late validation failure, selects that tab and focuses the field.
 - **[Decided]** The description heads the panel above the tabs, on every tab (`TSK-23`).

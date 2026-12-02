@@ -970,6 +970,15 @@ describe('mountTaskEditor', () => {
       expect(document.querySelector('.task-editor__tabs [role="tablist"] button:not([role="tab"])')).toBeNull();
     });
 
+    it('opens a new task on Configuration when its route asks for it with tab=configuration', async () => {
+      panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't2' }, query: 'tab=configuration' });
+      await editor.idle();
+      expect(selected()).toBe('Configuration');
+      expect(tabs().map((item) => item.tabIndex)).toEqual([-1, -1, 0, -1]);
+      expect(['Status', 'Notes', 'Configuration', 'History'].map((name) => panelOf(name).hidden)).toEqual([true, true, false, true]);
+      expect(document.activeElement).toBe(tab('Configuration'));
+    });
+
     it('holds the status on Status, the notes on Notes, and Details then History on History', () => {
       expect(parts('Status')).toEqual(['status', 'rule', 'rule']);
       expect(parts('Notes')).toEqual(['notes']);

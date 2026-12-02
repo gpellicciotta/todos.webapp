@@ -35,9 +35,18 @@
   display: none;
 }
 
-/* The bar keeps at least 0.5rem above the add field, more than the shell's default. */
-.app__action-bar:has(> .add-block) {
-  padding-block-start: var(--space-2);
+/* The bar keeps 0.75rem above and below its content, more than the shell's default; a bottom nav takes the safe area. */
+.app > .app__action-bar {
+  padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+.app:has(> .app__bottom-nav) > .app__action-bar {
+  padding-block-end: var(--space-3);
+}
+
+@media (width >= 64rem) {
+  .app:has(> .app__bottom-nav) > .app__action-bar {
+    padding-block-end: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
 }
 
 /* The add block fills the action bar at the width of the view above it: full for row views, 45rem otherwise. */
@@ -581,7 +590,7 @@
 
 .task-history__body {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
   inline-size: 100%;
 }
 
@@ -665,6 +674,7 @@
   display: grid;
   gap: var(--space-2);
   min-inline-size: 0;
+  padding-block: var(--space-3);
 }
 
 .task-history__summary {
@@ -1453,6 +1463,14 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
+}
+
+/* Create of a new list sits at the right, below the rule under the fields. */
+.list-editor > .button:not([hidden]) {
+  display: flex;
+  inline-size: fit-content;
+  margin-block-start: var(--space-4);
+  margin-inline-start: auto;
 }
 
 /* A new list hides its later sections, so the fields end the editor without a divider. */

@@ -408,7 +408,7 @@ describe('mountAllTasks', () => {
     document.querySelector('.add-bar button[type="submit"]').focus();
     field.value = 'Paint the door';
     document.querySelector('.add-bar').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('#/tasks/t2'));
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('#/tasks/t2?tab=configuration'));
     await vi.waitFor(() => expect(field.value).toBe(''));
     await vi.waitFor(() => expect(document.activeElement).toBe(field));
   });

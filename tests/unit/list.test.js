@@ -281,7 +281,7 @@ describe('mountList', () => {
     view.querySelector('.add-bar').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
     const [task] = (await store.snapshot()).tasks;
-    expect(navigate).toHaveBeenCalledWith(`#/lists/${view.dataset.listId}/tasks/${task.id}`);
+    expect(navigate).toHaveBeenCalledWith(`#/lists/${view.dataset.listId}/tasks/${task.id}?tab=configuration`);
     await vi.waitFor(() => expect(field.value).toBe(''));
     await vi.waitFor(() => expect(document.activeElement).toBe(field));
   });

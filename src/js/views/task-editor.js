@@ -203,7 +203,7 @@ async function readServerEvents(api, taskId) {
 /**
  * Mount the task editor of a task route into an editor panel.
  * @param {{body: HTMLElement, document: Document, setTitle: Function, setHeading: Function, close: Function}} panel the panel
- * @param {{params: {taskId: string}}} route the editor route
+ * @param {{params: {taskId: string}, query?: string}} route the editor route; `tab=configuration` opens on Configuration
  * @param {object} context the editor context
  * @param {object} context.store the store facade
  * @param {{show: Function}} context.toaster the toaster
@@ -301,6 +301,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   tabsRoot.append(tabList);
   const tabs = {};
   const panels = {};
+  // A task just added opens on Configuration, to set it up; any other opening starts on Status.
+  const startTab = new URLSearchParams(route.query ?? '').get('tab') === 'configuration' ? 'configuration' : 'status';
   let tabChosen = false;
   for (const type of ['click', 'focusin']) {
     tabList.addEventListener(type, (event) => {
@@ -316,14 +318,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     tab.dataset.tabsTab = '';
     tab.setAttribute('role', 'tab');
     tab.setAttribute('aria-controls', `task-editor-${n}-panel-${name}`);
-    tab.setAttribute('aria-selected', String(name === 'status'));
+    tab.setAttribute('aria-selected', String(name === startTab));
     const tabPanel = el(doc, 'div', 'tabs__panel task-editor__panel');
     tabPanel.id = `task-editor-${n}-panel-${name}`;
     tabPanel.dataset.tabsPanel = '';
     tabPanel.dataset.tab = name;
     tabPanel.setAttribute('role', 'tabpanel');
     tabPanel.setAttribute('aria-labelledby', tab.id);
-    tabPanel.hidden = name !== 'status';
+    tabPanel.hidden = name !== startTab;
     tabList.append(tab);
     tabsRoot.append(tabPanel);
     tabs[name] = tab;
@@ -1785,7 +1787,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       fill(notes, occurrences);
       history.showNotes(notes);
       if (first && !tabChosen && !addFieldKeepsFocus(doc)) {
-        (task['deletion-time'] ? restore : tabs.status).focus();
+        (task['deletion-time'] ? restore : tabs[startTab]).focus();
       }
     }).catch((error) => console.error('Task editor failed to render:', error));
     return pending;

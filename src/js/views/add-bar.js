@@ -377,6 +377,9 @@ export function editorOpensAfterAdd(doc) {
   return !doc.defaultView?.matchMedia?.(COMPACT).matches;
 }
 
+/** The route query that opens the editor of a task just added on Configuration, where the user sets it up. */
+export const NEW_TASK_QUERY = '?tab=configuration';
+
 /**
  * Name a new task for the polite live region, since the focus stays in the add field.
  * @param {string} description the description

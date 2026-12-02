@@ -25,7 +25,7 @@ import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { formatRoute } from '../ui/router.js';
-import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, notifyIfHidden } from './add-bar.js';
+import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, notifyIfHidden } from './add-bar.js';
 import { createTaskList, make, spriteIcon } from './task-list.js';
 import { createInfoLine, createViewModel, describeFilters } from './view-controls.js';
 
@@ -203,7 +203,7 @@ export function mountAllTasks(view, {
     added = task.id;
     showAdded();
     if (editorOpensAfterAdd(doc)) {
-      navigate(formatRoute('task', { taskId: task.id }));
+      navigate(`${formatRoute('task', { taskId: task.id })}${NEW_TASK_QUERY}`);
     }
   }
 

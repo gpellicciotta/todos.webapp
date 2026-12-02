@@ -197,7 +197,7 @@ test('Enter or Add adds a task, opens it beside the add bar, keeps the focus the
   await expect(page.locator('.task-row')).toHaveCount(1);
   await expect(page.locator('.task-row__description')).toHaveText('Buy paint');
   await expect(page.locator('.empty-state')).toBeHidden();
-  await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+$/);
+  await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+\?tab=configuration$/);
   await expect(page.getByLabel('Description')).toHaveValue('Buy paint');
   await expect(add).toBeFocused();
   await expect(add).toHaveValue('');
@@ -733,7 +733,7 @@ test('typing in the add field searches, Enter never adds once Make Enter add is 
   await field.fill('paint');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(field).toHaveValue('');
-  await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+$/);
+  await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+\?tab=configuration$/);
   await expect(page.getByLabel('Description')).toHaveValue('paint');
   await expect(field).toBeFocused();
   await expect(page.locator('.task-row')).toHaveCount(7);
@@ -766,7 +766,7 @@ test('a due day, a time, and a list tag typed in the add field set the new task,
     const store = await openStore();
     const snapshot = await store.snapshot();
     store.close();
-    const id = location.hash.split('/').pop();
+    const id = location.hash.split('?')[0].split('/').pop();
     const task = snapshot.tasks.find((candidate) => candidate.id === id);
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
@@ -790,7 +790,7 @@ for (const shortcut of ['Shift+Enter', 'Alt+Enter']) {
     await field.fill('Paint the fence');
     await field.press(shortcut);
     await expect(field).toHaveValue('');
-    await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+$/);
+    await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+\?tab=configuration$/);
     await expect(description).toHaveValue('Paint the fence');
     await expect(field).toBeFocused();
     await page.keyboard.type('Paint the gate');

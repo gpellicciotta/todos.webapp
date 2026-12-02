@@ -19,7 +19,7 @@ import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { DEFAULT_HASH, formatRoute } from '../ui/router.js';
-import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, notifyIfHidden } from './add-bar.js';
+import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, notifyIfHidden } from './add-bar.js';
 import { can, listRole, ROLE_LABELS } from '../core/permissions.js';
 import { createListMenu, fillListMenu, runListAction } from './list-actions.js';
 import { becameStale, displayTasks } from '../core/occurrences.js';
@@ -170,7 +170,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
     added = task.id;
     showAdded();
     if (editorOpensAfterAdd(doc)) {
-      navigate(formatRoute('list-task', { listId, taskId: task.id }));
+      navigate(`${formatRoute('list-task', { listId, taskId: task.id })}${NEW_TASK_QUERY}`);
     }
   }
 
