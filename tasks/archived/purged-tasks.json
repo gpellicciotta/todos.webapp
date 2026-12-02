@@ -62,5 +62,9 @@
   "T0350": {
     "description": "Give the stage-site copy tests room under a loaded full suite, which blocks the release checks.",
     "purged_at": "2026-12-02"
+  },
+  "T0352": {
+    "description": "Find the add field by its combobox role in the browser tests broken by list name suggestions.",
+    "purged_at": "2026-12-02"
   }
 }
