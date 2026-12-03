@@ -1,11 +1,11 @@
 ---
 id: T0361
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0361-vendor-support-webapp-0-5-2-and-draw
+worktree: .plan/work/T0361-vendor-support-webapp-0-5-2-and-draw
+status: active
+started_at: "2026-12-03T22:30:26Z"
 ended_at: —
 review: agent
 preview: none
