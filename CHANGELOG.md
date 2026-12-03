@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Grouped and filtered recurring tasks by the last day of their period, so daily tasks show under Today.
 - FrontEnd: Drew Status entries as History records with a remove button, and dated notes before their author.
 - FrontEnd: Dropped the occurrence mark from notes on the current occurrence, and named one-day periods once.
 - Docs: Wireframed the inbox as a full view and a full-width broadcast bar under the top bar, as a proposal.

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.12",
+  "version": "2026-12-03.13",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -35,7 +35,7 @@
     "js/core/permissions.js": "4fc3031d3f9e5087019360c035c093affab254915ea68e82adc6ec2862856018",
     "js/core/progress.js": "3327f916e61bedde52151a246a3616b7b05c3d094cb78580eab423568f590054",
     "js/core/preferences.js": "709427c847d56703b0ae5d5dfa4b6e662b31c70095584963f43808d8251f6038",
-    "js/core/query.js": "d117d0e718dcd07e46f08db9c20e42c80659de622e96816e9dbc8090b21b9d5f",
+    "js/core/query.js": "80a13b947c73491fe2e7bd5067112cba16d05d6ba9ca431b0639434c04302ab0",
     "js/core/quick-add.js": "7bda8728c3800b99bf90176cec0d14d4ad3d01b9a8a7d1b537c51218feeefcfe",
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",
     "js/lib/fractional-index.js": "e39a5ed6180057968b422dd56afff61094024e7c70e1854accb5b381efb64cbe",

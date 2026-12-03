@@ -46,6 +46,23 @@ function local(...parts) {
 }
 
 /**
+ * Build an open recurring task whose current occurrence covers one period.
+ * @param {string} id the task identifier
+ * @param {string} unit the recurrence unit
+ * @param {string} start the period start
+ * @param {string} end the period end, which is exclusive
+ * @returns {object} the task
+ */
+function recurring(id, unit, start, end) {
+  const periodic = task(id);
+  periodic['lifecycle-rules'] = {
+    ...periodic['lifecycle-rules'], 'recurrence-unit': unit, 'recurrence-interval': 1, timezone: 'UTC', 'overdue-handling': null,
+  };
+  Object.assign(periodic['current-occurrence'], { 'start-time': start, 'due-time': end });
+  return periodic;
+}
+
+/**
  * Return the identifiers of tasks.
  * @param {object[]} tasks the tasks
  * @returns {string[]} their identifiers
@@ -243,6 +260,14 @@ describe('the Finished today only choice (TV-14)', () => {
     const old = task('r2', { status: 'completed', 'last-update-time': local(2026, 10, 2, 8) });
     old['current-occurrence']['close-time'] = null;
     expect(ids(filterTasks([weekly, old], { statuses: ['completed'], finishedToday: true }, ctx))).toEqual(['r1']);
+  });
+
+  it('filters a recurring task by the last day of its period, since its due time is the exclusive period end', () => {
+    const daily = recurring('daily', 'day', local(2026, 10, 4), local(2026, 10, 5));
+    const weekly = recurring('weekly', 'week', local(2026, 10, 2), local(2026, 10, 9));
+    expect(ids(filterTasks([daily, weekly], { due: ['today'] }, ctx))).toEqual(['daily']);
+    expect(ids(filterTasks([daily, weekly], { due: ['this-week'] }, ctx))).toEqual(['daily', 'weekly']);
+    expect(ids(filterTasks([daily, weekly], { due: [{ from: '2026-11-04', to: '2026-11-04' }] }, ctx))).toEqual(['daily']);
   });
 
   it('never hides a new task, and Show clears it with the statuses', () => {
@@ -539,6 +564,17 @@ describe('groupTasks (VO-9 to VO-12)', () => {
       task('old', { status: 'completed', 'due-time': local(2026, 10, 1, 9) }),
     ];
     expect(summary(groupTasks(past, 'due', { now: NOW }))).toEqual([['overdue', ['open']], ['earlier', ['old']], ['today', ['done']]]);
+  });
+
+  it('groups a recurring task by the last day of its period, since its due time is the exclusive period end', () => {
+    const periodic = [
+      recurring('daily', 'day', local(2026, 10, 4), local(2026, 10, 5)),
+      recurring('weekly', 'week', local(2026, 10, 2), local(2026, 10, 9)),
+      recurring('monthly', 'month', local(2026, 10, 1), local(2026, 11, 1)),
+    ];
+    expect(summary(groupTasks(periodic, 'due', { now: NOW }))).toEqual([
+      ['today', ['daily']], ['this-week', ['weekly']], ['later', ['monthly']],
+    ]);
   });
 
   it('follows the first day of the week for This week', () => {

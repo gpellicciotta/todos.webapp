@@ -469,6 +469,7 @@ The next download starts a fresh snapshot, replaces the rows from the service as
 - An upcoming task shows only while `showUpcoming` is not false and it starts within 24 hours (`TV-15`); `isUpcoming(task, now)` computes the flag.
 - `overdue` uses `isOverdue` from overdue.js, so the filter and the flag agree (`OVD-1`).
 - Today and this week use local midnights; weeks start on Monday unless `ctx.weekStart` says otherwise.
+- A recurring task counts by the last day of its period: its due time is the exclusive period end, so a daily task is due today.
 - Ranges are inclusive; a date-only bound covers that whole local day.
 - `ctx` supplies `now`, `listsByTask`, `notesByTask`, `sharedListIds`, and optionally `weekStart`.
 - Callers pass tasks from `listTasks()`, which already leaves out the recycle bin.

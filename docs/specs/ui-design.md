@@ -606,6 +606,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
   - Due date: Overdue, Earlier, Today, Tomorrow, This week, Later, No due date.
     Earlier holds finished tasks due before today, since a finished task is never overdue.
     This week runs to the end of the week that starts on Monday.
+    A recurring task goes by the last day of its period, so a daily task is in Today.
   - Status: To do, In progress, Completed, Failed, Cancelled.
 - Search, filters, and sort apply inside each group; empty groups are left out.
 - While a list view is grouped, drag handles and move entries are hidden, as for any sort (`LV-8`).

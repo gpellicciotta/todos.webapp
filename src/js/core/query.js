@@ -7,7 +7,7 @@
  * Callers pass live tasks from `listTasks()`; the store already leaves out tasks in the recycle bin.
  */
 
-import { dueTimeOf, isUpcoming, STATUSES, statusOf } from './occurrences.js';
+import { dueTimeOf, isRecurring, isUpcoming, STATUSES, statusOf } from './occurrences.js';
 import { isOverdue } from './overdue.js';
 
 /** The value of the Lists filter that selects tasks in no list. */
@@ -110,6 +110,18 @@ function toRange(range) {
  */
 function timeOf(value) {
   return value ? Date.parse(value) : null;
+}
+
+/**
+ * Return the moment a task is due by, for the Due filter and the due date groups, or null without a due time.
+ * A recurring task's due time is the exclusive end of its period, so it counts one millisecond earlier:
+ * a daily task due at midnight belongs to the day that ends there.
+ * @param {object} task the task
+ * @returns {number|null} the time in milliseconds
+ */
+function dueMomentOf(task) {
+  const due = timeOf(dueTimeOf(task));
+  return due !== null && isRecurring(task['lifecycle-rules']) ? due - 1 : due;
 }
 
 /**
@@ -241,7 +253,7 @@ export function filterTasks(tasks, filter = {}, ctx = {}) {
     const windows = dueWindows(now, ctx.weekStart ?? 1);
     const options = filter.due.map((option) => dueTest(option, now.getTime(), windows));
     tests.push((task) => {
-      const due = timeOf(dueTimeOf(task));
+      const due = dueMomentOf(task);
       return options.some((test) => test(due, task));
     });
   }
@@ -326,7 +338,7 @@ export function clearFilters(filter, keys) {
  * @returns {string} the group key
  */
 function dueGroupOf(task, now, windows) {
-  const due = timeOf(dueTimeOf(task));
+  const due = dueMomentOf(task);
   if (due === null) {
     return 'no-due';
   }

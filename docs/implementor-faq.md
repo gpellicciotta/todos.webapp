@@ -26,3 +26,15 @@ Screens read the unit from the task's current rules, not from the occurrence.
 - The unit is trimmed, and a blank one reads as none.
 
 Details: [progress.js](../src/js/core/progress.js) `progressOf`, and the server's data model spec on occurrences.
+
+## Recurring tasks
+
+### Why is a daily task's due time midnight of the next day?
+A recurring occurrence's `due-time` is the exclusive end of its period.
+- A daily occurrence on 3 December runs from 3 December 00:00 to 4 December 00:00 in the rule's timezone.
+- Roll-over closes the occurrence at that moment and opens the next period, as the service does.
+- Due date groups and the Due filter count a recurring task one millisecond before that end.
+- So a daily task is due today, and a weekly task is due in the week its period covers.
+- A recurring task is never overdue; its due times only end periods.
+
+Details: [occurrences.js](../src/js/core/occurrences.js) `opened`, [query.js](../src/js/core/query.js) `dueMomentOf`.
