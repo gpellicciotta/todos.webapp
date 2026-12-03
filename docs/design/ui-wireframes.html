@@ -824,17 +824,24 @@ function calorieHistory(days) {
     events.push(...logs.map(([clock, value]) => ({ back, clock, type: 'Log', who: 'You', values: `${kcal(value)} kcal`, n, ...LONG_LOGS[`${back} ${clock}`] })));
   }
   events.push({ back: days - 1, clock: '07:30', type: 'Created', who: 'You', values: 'Calories · at most 1,600 kcal a day', n: 1 });
+  if (days > 2) {
+    events.push({ back: 2, clock: '09:12', type: 'Edit', who: 'Sam Roe', values: 'Goal: max 1,500 → max 1,600 kcal', n: days - 2 });
+  }
   return { occurrences, events };
 }
+
+/** Example notes linked to occurrences, by how many days back their occurrence lies. */
+const OCCURRENCE_NOTES = {
+  1: [['21:30', 'Late meeting, so dinner stayed light.\nTry to prepare lunch tomorrow.']],
+  2: [['18:20', 'Birthday cake at the office; raised the limit for the summer.']],
+};
+
+/** Proposed: a time of day that names its full date in its tooltip, for entries inside an occurrence. */
+const clockAt = (back, clock) => when(back, clock).replace(/>[^<]*</, `>${clock}<`);
 
 /** Proposed: a filter control with its label beside it. */
 const filterField = (label, controlHtml) => `<label class="task-history__filter-field"><span class="task-history__filter-label">${label}</span>${controlHtml}</label>`;
 const filterBar = (name, fields) => `<div class="task-history__filter task-history__filter--${name}" role="group" aria-label="Filter ${name}">${fields}</div>`;
-
-/** Proposed: each occurrence or event takes two lines: which one or when, then what it holds. */
-const historyItems = (label, items) => `<ol class="task-history__items" aria-label="${label}">`
-  + items.map(([head, detail, classes = '']) => `<li class="task-history__item${classes}"><p class="task-history__item-head">${head}</p><div class="task-history__item-detail">${detail}</div></li>`).join('')
-  + '</ol>';
 
 /** Proposed: a count beside its status icon, such as the completed occurrences. */
 /** Proposed: one row of the Summary table, its name beside its value. */
@@ -842,44 +849,89 @@ const fact = (name, value) => `<tr><th scope="row">${name}</th><td>${value}</td>
 const percent = (part, whole) => `${Math.round((part / whole) * 100)}%`;
 const statusCount = (status, value) => `<span class="task-history__count" data-status="${status}">${icon(`status-${status}`, 'icon--sm')}${value}${hidden(` ${STATUS_NAMES[status].toLowerCase()}`)}</span>`;
 
+/** Proposed: the rule changes, cancels, and reopens of one occurrence, each with its author and time. */
+function historyMarkers(markers) {
+  if (!markers.length) {
+    return '';
+  }
+  return '<ul class="task-history__markers" aria-label="Changes">'
+    + markers.map((event) => `<li class="task-history__marker">${icon('settings', 'icon--sm')}<span class="task-history__marker-text">${esc(event.values)}</span>`
+      + `<span class="task-history__marker-meta">${event.who} · ${clockAt(event.back, event.clock)}</span></li>`).join('')
+    + '</ul>';
+}
+
+/** Proposed: the live entries of one occurrence, newest first: time, values, author, then the comment. */
+function historyEntries(entries) {
+  if (!entries.length) {
+    return '';
+  }
+  return `<div class="task-history__group"><p class="task-history__group-title">Entries</p><ul class="task-history__entries" aria-label="Entries">`
+    + entries.map((event) => `<li class="task-history__entry"><span class="task-history__entry-time">${clockAt(event.back, event.clock)}</span>`
+      + `<span class="task-history__entry-value">${event.values}</span><span class="task-history__entry-who">${event.who}</span>`
+      + `${event.comment ? `<span class="task-history__entry-comment">${esc(event.comment)}</span>` : ''}</li>`).join('')
+    + '</ul></div>';
+}
+
+/** Proposed: the notes of one occurrence, newest first, as today but under their own title. */
+function historyNotes(back) {
+  const notes = OCCURRENCE_NOTES[back] ?? [];
+  if (!notes.length) {
+    return '';
+  }
+  return `<div class="task-history__group"><p class="task-history__group-title">Notes</p><ul class="task-history__notes" aria-label="Notes">`
+    + notes.map(([clock, text]) => `<li class="task-history__note"><span class="task-history__note-time">${clockAt(back, clock)}</span> · ${esc(text)}</li>`).join('')
+    + '</ul></div>';
+}
+
+/**
+ * Proposed: the History tab without Events. Occurrences filter by date; each shows its changes, live entries, and notes.
+ * Alternative A (`open`) shows every occurrence open; alternative B (`folded`) folds each one, the newest open.
+ */
 function historyTab(o) {
-  const long = o.state === 'long';
+  const folded = o.state.startsWith('folded');
+  const long = o.state.endsWith('long');
   const { occurrences, events } = calorieHistory(long ? 124 : 3);
   const current = occurrences[0].n;
   const first = occurrences.at(-1).back;
   const completed = occurrences.filter((entry) => entry.verdict === 'Completed').length;
   const failed = occurrences.filter((entry) => entry.verdict === 'Failed').length;
+  const live = events.filter((event) => event.type === 'Log' && !event.undone);
 
-  // Summary: the task's dates, the totals of occurrences and events, and Refresh.
+  // Summary: the task's dates, the totals of occurrences and of live entries, and Refresh.
   const summary = `${sectionTitle('Summary')}<div class="task-history__summary">`
     + '<table class="task-history__facts"><tbody>'
     + fact('Created', when(first, '07:30'))
     + fact('Last updated', when(0, '12:30'))
     + fact('Occurrences', `${kcal(current)} · ${statusCount('completed', `${completed} (${percent(completed, current)})`)} · ${statusCount('failed', `${failed} (${percent(failed, current)})`)}`)
-    + fact('Events', `${kcal(events.length)} · ${kcal(events.filter((event) => event.type === 'Log').length)} logs`)
+    + fact('Entries', kcal(live.length))
     + '</tbody></table>'
     + `${button('Refresh', 'button--secondary')}</div>`;
 
-  // Occurrences: numbers from (current − 4) to current, newest first.
-  const from = Math.max(1, current - 4);
-  const number = (value) => `<input class="field__control task-history__filter-number" type="number" min="1" max="${current}" value="${value}">`;
-  const occurrenceList = `${sectionTitle('Occurrences')}${filterBar('occurrences', filterField('From #', number(from)) + filterField('to #', number(current)))}`
-    + historyItems('Occurrences, newest first', occurrences.filter((entry) => entry.n >= from)
-      .map((entry) => [`<span class="task-history__item-number">#${entry.n}</span><span class="task-history__item-outcome">${entry.verdict}</span><span class="task-history__item-date">${when(entry.back)}</span>`,
-        `${kcal(entry.total)} / max 1,600 kcal`, ' task-history__item--occurrence']));
-
-  // Events: Log events from 3 days ago until today, newest first.
-  const types = ['All types', 'Log', 'Undo', 'Start', 'Tick', 'Cancel', 'Reopen', 'Edit', 'Period ended', 'Created'];
+  // Occurrences whose period overlaps the date range, newest first: by default the last five periods.
+  const from = long ? Math.min(29, first) : Math.min(4, first);
   const date = (back) => `<input class="field__control task-history__filter-date" type="date" value="${isoDay(back)}">`;
-  const eventFilter = filterField('Type', `<select class="field__control task-history__filter-type">${types.map((type) => `<option${type === 'Log' ? ' selected' : ''}>${type}</option>`).join('')}</select>`)
-    + `<span class="task-history__filter-range">${filterField('From', date(3))}${filterField('to', date(0))}</span>`;
-  const eventList = `${sectionTitle('Events')}${filterBar('events', eventFilter)}`
-    + historyItems('Events, newest first', events.filter((event) => event.type === 'Log' && event.back <= 3)
-      .map((event) => [`<span class="task-history__item-type">${event.type}</span><span class="task-history__item-who">${event.who}</span><span class="task-history__item-date">${when(event.back, event.clock)}</span>`,
-        `<p class="task-history__item-values">${event.values}</p>${event.comment ? `<p class="task-history__item-comment">${esc(event.comment)}</p>` : ''}`,
-        ` task-history__item--event${event.undone ? ' task-history__event is-undone' : ''}`]));
+  const filter = filterBar('occurrences', `<span class="task-history__filter-range">${filterField('From', date(from))}${filterField('to', date(0))}</span>`);
+  const shown = occurrences.filter((entry) => entry.back <= from);
+  const items = shown.slice(0, 20).map((entry, index) => {
+    const own = (event) => event.n === entry.n && event.back === entry.back;
+    const entries = live.filter((event) => own(event));
+    const markers = events.filter((event) => event.type === 'Edit' && own(event));
+    const notes = OCCURRENCE_NOTES[entry.back] ?? [];
+    const head = `<span class="task-history__item-head"><span class="task-history__item-number">#${entry.n}</span><span class="task-history__item-outcome">${entry.verdict}</span><span class="task-history__item-date">${when(entry.back)}</span></span>`;
+    const progress = `<span class="task-history__item-detail">${kcal(entry.total)} / max 1,600 kcal</span>`;
+    const parts = historyMarkers(markers) + historyEntries(entries) + historyNotes(entry.back);
+    if (!folded) {
+      return `<li class="task-history__item task-history__item--occurrence">${head}${progress}${parts}</li>`;
+    }
+    const counts = [`${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`, ...(notes.length ? [`${notes.length} ${notes.length === 1 ? 'note' : 'notes'}`] : []), ...(markers.length ? [`${markers.length} ${markers.length === 1 ? 'change' : 'changes'}`] : [])].join(' · ');
+    return `<li class="task-history__item task-history__item--occurrence"><details class="task-history__fold"${index === 0 ? ' open' : ''}>`
+      + `<summary class="task-history__fold-summary"><span class="task-history__fold-text">${head}${progress}<span class="task-history__fold-counts">${counts}</span></span>${icon('chevron-down', 'task-history__fold-icon')}</summary>`
+      + `<div class="task-history__fold-body">${parts}</div></details></li>`;
+  });
+  const more = shown.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
+  const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
 
-  const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}${section(eventList, 'events')}</div></div>`;
+  const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div>`;
   return taskEditor(o, 'History', 'Calories', body);
 }
 
@@ -1144,7 +1196,10 @@ const SCREENS = [
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
-  { id: 'task-editor-history', caption: 'Summary and filtered occurrences and events, newest first, with 20 matches per page.', states: [state('short', 'Short history'), state('long', 'Long history')], render: historyTab },
+  {
+    id: 'task-editor-history', caption: 'Proposed: Summary and occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, and notes. A shows all open; B folds them.',
+    states: [state('open', 'A · All open'), state('open-long', 'A · Long range'), state('folded', 'B · Folded'), state('folded-long', 'B · Long range')], render: historyTab,
+  },
   {
     id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food catalogue'), state('finding-food', 'Finding a food')],
     render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: ['food', 'finding-food'].includes(o.state) ? 'Calories' : 'Sport' })) }),
