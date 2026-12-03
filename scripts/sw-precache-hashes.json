@@ -1,13 +1,13 @@
 {
-  "version": "2026-12-03.12",
+  "version": "2026-12-03.13",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "e0468a04204586da3f643a64ad867a170d39317045419b2797d3b3092c02e0a0",
     "css/app-components.css": "928f1da90d04d47dcc037ff95986679a011b70f63b0a7cc97ac17e48c6d4891f",
-    "css/app-chrome.css": "e4562bdaebd29330a5eb62f9fb53b5a028989308715d44dc939b058d4c300a68",
-    "css/views.css": "3923d2b6d4dc1488ee2c6d351dfd25e2f4612c2e77d39bd63f20d6510beed180",
+    "css/app-chrome.css": "a4670f791c218318c2290ee60ed582f3286b36aaedbd0482043a8060fa161c78",
+    "css/views.css": "231ef74fce0f2735ff7199e7f2ad2eb080181df65a3a39f10698df02444228f5",
     "img/icons.svg": "452bf79a18711d3dacbdb0d1760f0dc3b0f8a1f0efbfc685cda964eb8db7ea94",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
