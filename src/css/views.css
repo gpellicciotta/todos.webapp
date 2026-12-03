@@ -1819,6 +1819,7 @@
  * Inbox view: the toolbar heads the rows and stays at the top of the scrolling main column: Select all, the selected count,
  * the bulk actions, and Clear all at the end. Its ground hides the rows that scroll under it.
  * Sticky offsets count from the main column's padding, so the toolbar reaches back over it to meet the column's top edge.
+ * Its inline padding matches the rows', so Select all lines up with the row checkboxes and Clear all with the row actions.
  */
 .inbox-view__toolbar {
   position: sticky;
@@ -1828,7 +1829,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding-block: var(--space-2);
+  padding: var(--space-2);
   background-color: var(--color-bg);
 }
 
@@ -1851,6 +1852,10 @@
   .inbox-view .inbox__list {
     display: grid;
     gap: var(--space-3);
+  }
+
+  .inbox-view__toolbar {
+    padding-inline: calc(var(--space-2) + var(--border-width));
   }
 
   .inbox-view .inbox__list > .inbox__item {

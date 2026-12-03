@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectStackedBelow } from './geometry.js';
+import { expectLeftAligned, expectRightAligned, expectStackedBelow } from './geometry.js';
 
 // The inbox against a mock of the ToDo's service on the app's own origin: bell, badge, the inbox view, the broadcast bar,
 // and local mode. Nothing reaches a live service.
@@ -173,6 +173,9 @@ for (const width of [390, 1280]) {
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('0 selected');
     await expect(toolbar.getByRole('button', { name: 'Clear all' })).toBeVisible();
     await expectStackedBelow(toolbar, view.locator('[data-inbox-item]').first(), { label: 'toolbar above the rows' });
+    const firstRow = view.locator('[data-inbox-item]').first();
+    await expectLeftAligned(toolbar.getByRole('checkbox', { name: 'Select all' }), firstRow.getByRole('checkbox'), { tolerance: 1, label: 'Select all over the row checkboxes' });
+    await expectRightAligned(toolbar.getByRole('button', { name: 'Clear all' }), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'Clear all over the row actions' });
     const rows = await view.locator('[data-inbox-item]').evaluateAll((items) => items.slice(0, 2).map((item) => ({
       ...item.getBoundingClientRect().toJSON(), radius: parseFloat(getComputedStyle(item).borderTopLeftRadius), border: parseFloat(getComputedStyle(item).borderTopWidth),
     })));
