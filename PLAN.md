@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [~] T0362 [owner: @claude-code] Show Status entries exactly like History entries with a remove button, and note lines as time then author.
+- [!] T0362 [reason: awaiting human review] [owner: @claude-code] Show Status entries exactly like History entries with a remove button, and note lines as time then author.
 - [ ] T0361 Vendor support.webapp 0.5.2 and draw Cancelled icons with its now-gray --color-status-cancelled again.
 - [ ] T0356 Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open.
 - [x] T0360 Move the task heading into the editor header in place of the Task title, as one ellipsized description line over the status.
