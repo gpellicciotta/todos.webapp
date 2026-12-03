@@ -398,7 +398,10 @@ async function convertCompletions(ctx, tx, task, events) {
  */
 async function refoldStored(ctx, tx, task, occurrence) {
   const all = await request(tx.objectStore(STORES.events).getAll(ctx.keyRange.bound([task.id], [task.id, []])));
-  return foldLogCache(occurrence, all, task['lifecycle-rules']);
+  const previous = occurrence['goal-measure'] === 'reading' && occurrence.occurrence > 1
+    ? await request(tx.objectStore(STORES.occurrences).get([task.id, occurrence.occurrence - 1])) : null;
+  const carried = previous?.['goal-measure'] === 'reading' ? previous.progress : null;
+  return foldLogCache(occurrence, all, task['lifecycle-rules'], carried);
 }
 
 /**

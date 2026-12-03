@@ -231,7 +231,7 @@ function opened(rules, number, period) {
     'goal-measure': rules['goal-measure'],
     'goal-target': rules['goal-target'] ?? GOAL_DEFAULTS['goal-target'],
     'goal-unit': rules['goal-unit'],
-    progress: 0,
+    progress: rules['goal-measure'] === 'reading' ? null : 0,
     status: 'ready',
     'close-time': null,
   });
@@ -384,12 +384,16 @@ function applyEventInPlace(occurrence, event, rules) {
       next['close-time'] = null;
       break;
     case 'roll-over':
-      // The occurrence keeps its status; staying in the same closed status keeps the close time.
+      if (occurrence['goal-direction'] === 'at-most' && OPEN_STATUSES.includes(status)) {
+        next.status = occurrence.progress !== null && occurrence.progress <= target ? 'completed' : 'failed';
+      }
       next['close-time'] = occurrence['close-time'] ?? time;
       return next;
     case 'end-recurrence':
       // Below target, the series ended unmet.
-      next.status = status === 'failed' ? 'failed' : count >= target ? 'completed' : 'cancelled';
+      next.status = occurrence['goal-direction'] === 'at-most' && OPEN_STATUSES.includes(status)
+        ? (occurrence.progress !== null && occurrence.progress <= target ? 'completed' : 'failed')
+        : status === 'failed' ? 'failed' : count >= target ? 'completed' : 'cancelled';
       next['close-time'] = next.status === status && occurrence['close-time'] ? occurrence['close-time'] : time;
       return next;
     default:
@@ -425,6 +429,9 @@ export function planRollOver(rules, current, now) {
       return { occurrences, events, current: closed };
     }
     occurrence = opened(rules, occurrence.occurrence + 1, next);
+    if (occurrence['goal-measure'] === 'reading') {
+      occurrence.progress = closed.progress;
+    }
   }
   if (occurrence !== current) {
     occurrences.push(occurrence);
@@ -769,13 +776,14 @@ export function logForm(occurrence, events, rules) {
  * @param {object} occurrence the occurrence, whose goal snapshot and number the fold uses
  * @param {object[]} events the events of the task; only those naming this occurrence count
  * @param {object} rules the lifecycle rules
+ * @param {number|null} [carriedReading] the previous occurrence's reading
  * @returns {object} the occurrence with its refolded cache; `progress` is null for a reading goal without a reading
  */
-export function foldLogCache(occurrence, events, rules) {
+export function foldLogCache(occurrence, events, rules, carriedReading = null) {
   const full = fullOccurrence(occurrence);
   const own = logForm(full, events.filter((event) => event.occurrence === full.occurrence), rules);
   const goal = { direction: full['goal-direction'], measure: full['goal-measure'], target: full['goal-target'] };
-  const folded = foldLog({ goal, recurring: isRecurring(rules), events: own });
+  const folded = foldLog({ goal, recurring: isRecurring(rules), events: own, carriedReading });
   const byId = new Map(own.map((event) => [event.id, event]));
   return {
     ...full,

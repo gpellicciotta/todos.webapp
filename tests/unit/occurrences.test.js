@@ -296,6 +296,16 @@ describe('recurring tasks', () => {
     expect(applyEvent(partly, { type: 'end-recurrence', 'creation-time': WEEK_1.end }, WEEKLY)).toMatchObject({ status: 'cancelled', 'close-time': WEEK_1.end });
   });
 
+  it('gives at-most periods a verdict at their end', () => {
+    const rules = normalizeRules({ ...WEEKLY, 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 3 });
+    for (const [progress, status] of [[0, 'completed'], [2, 'completed'], [3, 'completed'], [4, 'failed'], [null, 'failed']]) {
+      const occurrence = { ...firstOccurrence(rules, CREATED), progress, status: 'in-progress' };
+      for (const type of ['roll-over', 'end-recurrence']) {
+        expect(applyEvent(occurrence, { type, 'creation-time': WEEK_1.end }, rules)).toMatchObject({ status, 'close-time': WEEK_1.end });
+      }
+    }
+  });
+
   it('refolds a closed occurrence with a late event: it stays closed and lifts its count', () => {
     const closed = planRollOver(WEEKLY, firstOccurrence(WEEKLY, CREATED), '2026-06-24T10:00:00Z').occurrences[0];
     const events = [

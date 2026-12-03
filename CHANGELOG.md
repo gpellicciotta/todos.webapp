@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Closed recurring at-most periods with a completed or failed verdict, including existing periods and carried readings.
 - FrontEnd: Moved the inbox from the bell's popover to a full `#/inbox` view, which the bell and View all open (NTF-1).
 - FrontEnd: Gave the inbox a sticky top toolbar whose Mark read and Discard act on checked rows, with a card per notification when wide.
 - FrontEnd: Showed the broadcast banner in a full-width bar under the top bar, above the sidebar and the views (NTF-3).

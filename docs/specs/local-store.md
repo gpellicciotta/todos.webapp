@@ -21,6 +21,7 @@ The IndexedDB schema that holds the app's data in the browser.
 - Version 6 adds goals, the log, and the `failed` status, as ADR-0006 of todos.server says; see Store Upgrade.
   It adds no store and no index; it rewrites the records of `tasks`, `occurrences`, `events`, and `sync-queue`.
 - Version 7 asks stores that synced before for a fresh download; see Download After the Upgrade.
+- Version 8 repairs closed at-most period verdicts and current caches after earlier migrations finish.
   - Records hold no `target-count` or `completion-count`; readers use `goal-target` and `progress`.
     Queued changes, stored rule edits, and backups made before the upgrade may still name them; see Store Upgrade and Sync.
 - Records use the field names of the service's `List`, `Task`, `Note`, `Occurrence`, and `TaskEvent` schemas, in kebab-case.
@@ -344,6 +345,8 @@ Every entry is one append-only `log` event; the store never edits or removes it.
 ### Closing Recurring Occurrences
 - A recurring occurrence stays open until its period ends, or until `cancel`.
 - At its period end, `roll-over` or `end-recurrence` gives the verdict from the progress, including a carried reading:
+  The local occurrence cache stores this verdict for summaries and History.
+  Refolding a reading carries the previous reading, including after an entry is undone.
   - `at-least`: `completed` at or above the target, else `failed`.
   - `at-most`: `completed` at or within the target, else `failed`.
   - **[Decided]** An `at-most` sum with nothing logged has progress 0, so it ends `completed`.

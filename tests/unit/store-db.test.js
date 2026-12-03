@@ -37,6 +37,45 @@ function open(factory, options = {}) {
 }
 
 describe('openStore connection handling', () => {
+  it('repairs old closed at-most occurrences and the cached current occurrence on upgrade', async () => {
+    const factory = new IDBFactory();
+    const db = await new Promise((resolve, reject) => {
+      const req = factory.open('test', 7);
+      req.onupgradeneeded = () => {
+        for (const name of ['lists', 'tasks']) {
+          req.result.createObjectStore(name, { keyPath: 'id' });
+        }
+        for (const name of ['memberships', 'notes', 'occurrences', 'events']) {
+          req.result.createObjectStore(name);
+        }
+        req.result.createObjectStore('sync-queue', { keyPath: 'seq', autoIncrement: true });
+        req.result.createObjectStore('sync-log', { keyPath: 'id' }).createIndex('time', 'time');
+        req.result.createObjectStore('sync-state', { keyPath: 'key' });
+        const closed = { 'task-id': 't1', occurrence: 1, 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 3,
+          progress: 4, status: 'in-progress', 'close-time': '2026-01-02T00:00:00Z', 'due-time': '2026-01-02T00:00:00Z' };
+        req.transaction.objectStore('occurrences').put(closed, ['t1', 1]);
+        req.transaction.objectStore('events').put({ id: 'e1', 'task-id': 't1', occurrence: 1, type: 'end-recurrence',
+          'creation-time': closed['close-time'] }, ['t1', 'e1']);
+        const missing = { ...closed, 'task-id': 't2', 'goal-measure': 'reading', progress: 0, status: 'ready' };
+        req.transaction.objectStore('occurrences').put(missing, ['t2', 1]);
+        req.transaction.objectStore('events').put({ id: 'e2', 'task-id': 't2', occurrence: 1, type: 'roll-over',
+          'creation-time': missing['close-time'] }, ['t2', 'e2']);
+        req.transaction.objectStore('occurrences').put({ ...closed, 'task-id': 't3', progress: 3 }, ['t3', 1]);
+        req.transaction.objectStore('events').put({ id: 'e3', 'task-id': 't3', occurrence: 1, type: 'roll-over',
+          'creation-time': closed['close-time'] }, ['t3', 'e3']);
+        req.transaction.objectStore('tasks').put({ id: 't1', 'current-occurrence': closed });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    const store = await open(factory);
+    expect((await store.occurrencesOfTask('t1'))[0].status).toBe('failed');
+    expect((await store.getTask('t1'))['current-occurrence'].status).toBe('failed');
+    expect((await store.occurrencesOfTask('t2'))[0]).toMatchObject({ status: 'failed', progress: null });
+    expect((await store.occurrencesOfTask('t3'))[0].status).toBe('completed');
+    store.close();
+  });
   it('closes its connection when a newer version opens, and reports it', async () => {
     const factory = new IDBFactory();
     const onVersionChange = vi.fn();
@@ -159,7 +198,7 @@ describe('the version 4 migration', () => {
     raw.close();
     const store = await open(factory);
     expect((await store.listLists()).map((list) => list.name)).toEqual(['Home']);
-    expect(DB_VERSION).toBe(7);
+    expect(DB_VERSION).toBe(8);
     store.close();
     const upgraded = await new Promise((resolve, reject) => {
       const req = factory.open('test');
@@ -347,8 +386,39 @@ describe('the version 6 upgrade', () => {
     raw.close();
   }
 
-  it('is version 7', () => {
-    expect(DB_VERSION).toBe(7);
+  it('is version 8', () => {
+    expect(DB_VERSION).toBe(8);
+  });
+
+  it('repairs carried at-most reading verdicts when upgrading directly from version 5', async () => {
+    const factory = new IDBFactory();
+    await version5Database(factory);
+    const db = await rawOpen(factory, 5);
+    const tx = db.transaction(['tasks', 'occurrences', 'events'], 'readwrite');
+    const rules = { ...DEFAULT_RULES, 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 3,
+      'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' };
+    const first = { occurrence: 1, 'start-time': T0, 'due-time': '2026-10-02T00:00:00.000Z', 'goal-direction': 'at-most',
+      'goal-measure': 'reading', 'goal-target': 3, progress: 2, status: 'in-progress', 'close-time': '2026-10-02T00:00:00.000Z' };
+    const second = { ...first, occurrence: 2, 'start-time': first['due-time'], 'due-time': '2026-10-03T00:00:00.000Z',
+      'close-time': '2026-10-03T00:00:00.000Z' };
+    tx.objectStore('tasks').put({ id: 'reading', 'lifecycle-rules': rules, 'current-occurrence': second });
+    tx.objectStore('occurrences').put({ 'task-id': 'reading', ...first }, ['reading', 1]);
+    tx.objectStore('occurrences').put({ 'task-id': 'reading', ...second }, ['reading', 2]);
+    for (const event of [
+      { id: 'a', 'task-id': 'reading', occurrence: 1, type: 'log', amount: 2, 'creation-time': T0 },
+      { id: 'b', 'task-id': 'reading', occurrence: 1, type: 'roll-over', 'creation-time': first['due-time'] },
+      { id: 'c', 'task-id': 'reading', occurrence: 2, type: 'roll-over', 'creation-time': second['due-time'] },
+    ]) {
+      tx.objectStore('events').put(event, ['reading', event.id]);
+    }
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    const store = await open(factory);
+    expect((await store.occurrencesOfTask('reading'))[1]).toMatchObject({ progress: 2, status: 'completed' });
+    store.close();
   });
 
   it('turns the counts into the goal fields of rules and occurrences, and keeps the statuses', async () => {

@@ -999,7 +999,6 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The summary shows a status icon, number, and period above progress, then counts such as "3 entries · 1 note".
   - The icon names the outcome in its tooltip; the current occurrence turns orange when not on track.
   - A missed period shows the To do icon, and a partly done one the In progress icon.
-  - A closed "at most" period still open in status takes its verdict from its progress.
   - A one-day period shows its day; a longer one shows its first and last day, such as "26 Oct – 1 Nov 2026".
 - An open occurrence lists its Changes, then its live Entries, then its Notes, each newest first.
   - Each record takes a time line, then its contents indented below, so long values and comments keep the width.

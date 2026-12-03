@@ -383,17 +383,12 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   /**
-   * Tell the outcome of an occurrence. A closed period still open in status was missed, or partly done;
-   * a closed "at most" period gets its verdict from its progress, which the local roll-over leaves open.
+   * Tell the outcome of an occurrence. A closed period still open in status was missed, or partly done.
    */
   function outcome(item) {
     const closed = item['close-time'] !== null && item['close-time'] !== undefined;
     const open = item.status === 'ready' || item.status === 'in-progress';
     if (closed && open && item['due-time']) {
-      if (item['goal-direction'] === 'at-most' && typeof item.progress === 'number') {
-        const verdict = progressOf(item, rules()).share <= 1 ? 'completed' : 'failed';
-        return { status: verdict, label: STATUS_LABELS[verdict] };
-      }
       return item.status === 'ready' ? { status: 'ready', label: STRINGS.missed } : { status: 'in-progress', label: STRINGS.partly, track: 'partly' };
     }
     if (!closed && open) {

@@ -26,6 +26,32 @@ async function weeklyTask({ connected = false, rules = {} } = {}) {
 }
 
 describe('local roll-over', () => {
+  it('restores a carried reading after undo and closes within the limit', async () => {
+    const { task, clock } = await weeklyTask({ rules: { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 3 } });
+    await store.logEntry(task.id, { amount: 2 });
+    clock.tick(7 * DAY_MS);
+    await store.rollOverTask(task.id);
+    const { event } = await store.logEntry(task.id, { amount: 4 });
+    await store.undoLog(task.id, event.id);
+    expect((await store.getTask(task.id))['current-occurrence']).toMatchObject({ progress: 2, status: 'ready' });
+    clock.tick(7 * DAY_MS);
+    await store.rollOverTask(task.id);
+    expect((await store.occurrencesOfTask(task.id))[1]).toMatchObject({ progress: 2, status: 'completed' });
+  });
+  it('fails missing readings across skipped periods and carries an actual reading forward', async () => {
+    const { task, clock } = await weeklyTask({ rules: { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 3 } });
+    clock.tick(14 * DAY_MS);
+    await store.rollOverTask(task.id);
+    expect((await store.occurrencesOfTask(task.id)).map((o) => [o.status, o.progress])).toEqual([
+      ['failed', null], ['failed', null], ['ready', null],
+    ]);
+    await store.logEntry(task.id, { amount: 2 });
+    clock.tick(14 * DAY_MS);
+    await store.rollOverTask(task.id);
+    expect((await store.occurrencesOfTask(task.id)).slice(2).map((o) => [o.status, o.progress])).toEqual([
+      ['completed', 2], ['completed', 2], ['ready', 2],
+    ]);
+  });
   it('opens occurrence 1 over the current week', async () => {
     const { task } = await weeklyTask();
     expect(task['current-occurrence']).toMatchObject({ occurrence: 1, 'start-time': '2026-11-01T23:00:00.000Z', 'due-time': WEEK_ENDS[0] });

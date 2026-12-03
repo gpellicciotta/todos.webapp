@@ -2128,11 +2128,10 @@ describe('task history of occurrences (TSK-17)', () => {
 
   it('names a missed and a partly done period', async () => {
     await show({ occurrences: [CURRENT, day(4, 26, { status: 'ready', progress: 0, 'goal-direction': 'at-least' }),
-      day(3, 25, { status: 'in-progress', progress: 10, 'goal-direction': 'at-least' }), day(2, 24, { status: 'in-progress', progress: 1700 })] });
+      day(3, 25, { status: 'in-progress', progress: 10, 'goal-direction': 'at-least' }), day(2, 24, { status: 'failed', progress: 1700 })] });
     expect(item(4).querySelector('.task-history__fold-status').title).toBe('Missed');
     expect(item(4).querySelector('.task-history__fold-status').dataset.status).toBe('ready');
     expect(item(3).querySelector('.task-history__fold-status').title).toBe('Partly done');
-    // A closed "at most" period that the local roll-over left open takes its verdict from its progress.
     expect(item(2).querySelector('.task-history__fold-status').title).toBe('Failed');
   });
 

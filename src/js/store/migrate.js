@@ -19,6 +19,68 @@ import { STORES } from './idb.js';
 
 const RULE_FIELDS = ['due-time', 'overdue-handling'];
 
+/** Repair the old local period-end caches while upgrading the database. */
+export function repairPeriodVerdicts(tx, refoldReadings = false) {
+  const occurrences = tx.objectStore(STORES.occurrences);
+  const tasks = tx.objectStore(STORES.tasks);
+  const eventsRequest = tx.objectStore(STORES.events).getAll();
+  eventsRequest.onsuccess = () => {
+    const events = new Map();
+    for (const event of eventsRequest.result) {
+      const key = JSON.stringify([event['task-id'], event.occurrence]);
+      if (!events.has(key)) {
+        events.set(key, []);
+      }
+      events.get(key).push(event);
+    }
+    const cursorRequest = occurrences.openCursor();
+    let previousTask = null;
+    let carried = null;
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result;
+      if (!cursor) {
+        return;
+      }
+      const occurrence = cursor.value;
+      const taskId = cursor.key[0];
+      if (taskId !== previousTask) {
+        previousTask = taskId;
+        carried = null;
+      }
+      const own = events.get(JSON.stringify([taskId, occurrence.occurrence])) ?? [];
+      const periodEnd = own.some((event) => isPeriodEnd(event.type));
+      const needsVerdict = periodEnd && occurrence['goal-direction'] === 'at-most'
+        && (OPEN_STATUSES.includes(occurrence.status) || (refoldReadings && occurrence['goal-measure'] === 'reading'
+          && ['completed', 'failed'].includes(occurrence.status)))
+        && occurrence['close-time'] !== null && occurrence['close-time'] !== undefined;
+      if (occurrence['goal-measure'] === 'reading') {
+        const folded = foldLog({ goal: { direction: occurrence['goal-direction'], measure: 'reading', target: occurrence['goal-target'] },
+          recurring: true, events: own, carriedReading: carried });
+        carried = folded.progress;
+        if (needsVerdict) {
+          occurrence.progress = carried;
+        }
+      }
+      else {
+        carried = null;
+      }
+      if (needsVerdict) {
+        occurrence.status = occurrence.progress !== null && occurrence.progress !== undefined && occurrence.progress <= occurrence['goal-target'] ? 'completed' : 'failed';
+        cursor.update(occurrence);
+        const taskRequest = tasks.get(taskId);
+        taskRequest.onsuccess = () => {
+          const task = taskRequest.result;
+          if (task?.['current-occurrence']?.occurrence === occurrence.occurrence) {
+            task['current-occurrence'] = { ...task['current-occurrence'], progress: occurrence.progress, status: occurrence.status };
+            tasks.put(task);
+          }
+        };
+      }
+      cursor.continue();
+    };
+  };
+}
+
 /**
  * Return a new identifier for an event at a time.
  * @param {string} time the ISO event time
@@ -275,14 +337,16 @@ export function upgradeQueuedRules(entry) {
  * also embeds its live `entries`. An occurrence without events keeps its stored cache. The counts go to the console.
  * @param {IDBTransaction} tx the version-change transaction, after the goal fields exist
  * @param {(error: Error) => void} [fail] called with the cause before the transaction aborts
+ * @param {() => void} [done] called after the converted writes are requested
  */
-export function migrateToLog(tx, fail = () => {}) {
+export function migrateToLog(tx, fail = () => {}, done = () => {}) {
   const names = [STORES.tasks, STORES.occurrences, STORES.events, STORES.queue];
   const loaded = {};
   const next = (index) => {
     if (index === names.length) {
       try {
         convertStores(tx, loaded);
+        done();
       }
       catch (error) {
         console.error('The upgrade to version 6 failed and keeps version 5:', error.message);
