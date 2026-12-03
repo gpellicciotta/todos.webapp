@@ -12,6 +12,7 @@
 - After: [390 px](after-history-390.png), [1280 px](after-history-1280.png)
 - After, two days open: [390 px](after-history-open-390.png), [1280 px](after-history-open-1280.png)
 - After, day 1 open: [390 px](after-history-day-one-390.png), [1280 px](after-history-day-one-1280.png)
+- The after screenshots were retaken on the final code: the description header, "time · author" lines, and gray Cancelled.
 
 ### Red: unit tests before the implementation
 `npx vitest run tests/unit/task-editor.test.js` (exit 1)
