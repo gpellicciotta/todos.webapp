@@ -4,16 +4,18 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-03T07:20:12Z"
-ended_at: —
+ended_at: "2026-12-03T07:40:31Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T07:36:50Z"
-review_session: antigravity-20261203-0df0e3
+review_session: antigravity-20261203-1bb3b6
+reviewed_by: "@gemini"
+completion-commit: 8ec3ea6825e62a1b508ee7fd76c31cc8812628bb
 ---
 # T0353: Read goal units from the task rules, trimmed, so synced kcal goals show their unit and Food picker
 
@@ -32,7 +34,7 @@ The behavior and test plan are in [technical-spec.md](T0353-read-goal-units-from
 - [x] **[Implement]** Pass task rules to progressOf in the list, editor, and history, and trim units.
 - [x] **[Doc]**       Update ui-design.md, the implementor FAQ, and CHANGELOG.md.
 - [x] **[Verify]**    Run unit, affected e2e, and lint suites; capture after screenshots at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -63,4 +65,11 @@ The behavior and test plan are in [technical-spec.md](T0353-read-goal-units-from
 
 - [2026-12-03] **[Review]**
   Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 4b9e28b.
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gemini: Approved.
+  - Findings: [review-findings-2.md](T0353-read-goal-units-from-the-task-rules-trimmed/review-findings-2.md).
+
+- [2026-12-03] **[Complete]**
+  Synced goals read their trimmed unit from the task rules, so kcal goals show the unit and the Food picker.
 
