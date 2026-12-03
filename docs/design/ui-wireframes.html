@@ -1206,22 +1206,24 @@ function inboxRow([type, title, message, time, full, unread, link], checked) {
     + `${unread ? action('Mark read', '') : ''}${action('Discard', ' button--danger')}</span></li>`;
 }
 
-/** The inbox as a view of its own: the summary, Select all, the rows, and Clear all, without the panel's header. */
+/** The inbox as a view of its own: the summary, then a sticky toolbar over the rows, without the panel's header. */
 function inboxView(o) {
   const items = o.state === 'empty' ? [] : NOTIFICATIONS;
   const selected = o.state === 'selected' ? 2 : 0;
   const unread = items.filter((item) => item[5]).length;
+  const toolbar = '<div class="inbox-view__toolbar">'
+    + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
+    + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
+    + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}${button('Clear selection', 'button--quiet')}</div>`
+    + `${button('Clear all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div>`;
   const body = items.length
     ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
       + (o.state === 'offline' ? '<p class="inbox-view__note">Offline. Showing the last inbox.</p>' : '')
-      + '<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>'
-      + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
-      + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul>`
-      + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
-      + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}${button('Clear selection', 'button--quiet')}</div></fieldset>`
-    : `<div class="empty-state inbox__empty">${look('icon-bell')}<h2 class="empty-state__title">No notifications</h2><p class="empty-state__text">Announcements and messages from the service show here.</p></div>`;
-  const view = `<div class="inbox">${body}<div class="inbox__footer">${button('Clear all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div></div>`;
-  return shell({ ...o, title: 'Inbox', dataView: 'inbox', connected: true, inbox: true, unread, view });
+      + `<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>${toolbar}`
+      + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul></fieldset>`
+    : `<div class="empty-state inbox__empty">${look('icon-bell')}<h2 class="empty-state__title">No notifications</h2><p class="empty-state__text">Announcements and messages from the service show here.</p></div>`
+      + `<fieldset class="selection inbox__selection" hidden><legend class="visually-hidden">Inbox</legend>${toolbar}</fieldset>`;
+  return shell({ ...o, title: 'Inbox', dataView: 'inbox', connected: true, inbox: true, unread, view: `<div class="inbox inbox-view">${body}</div>` });
 }
 
 /** Example broadcasts, one per severity: [variant, role, icon, title, message, action link]. */
@@ -1280,7 +1282,7 @@ const SCREENS = [
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
-    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. The summary heads Select all, the rows, and Clear all; checked rows take Mark read and Discard together.',
+    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all, the selected count, and Clear all stays at the top; wide, each notification is a card. Checked rows take Mark read and Discard together.',
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {

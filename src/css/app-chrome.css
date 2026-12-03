@@ -572,6 +572,50 @@
 }
 
 /*
+ * The toolbar heads the rows and stays at the top of the scrolling main column: Select all, the selected count,
+ * the bulk actions, and Clear all at the end. Its ground hides the rows that scroll under it.
+ * Sticky offsets count from the main column's padding, so the toolbar reaches back over it to meet the column's top edge.
+ */
+.inbox-view__toolbar {
+  position: sticky;
+  inset-block-start: calc(-1 * var(--space-4));
+  z-index: var(--layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: var(--space-2);
+  background-color: var(--color-bg);
+}
+
+.inbox-view__toolbar > .inbox__count {
+  margin-inline-end: auto;
+}
+
+.inbox-view__toolbar > .selection__bar {
+  order: 1;
+  flex-basis: 100%;
+}
+
+/* Wide, each notification is a card of its own, and the selection loses its frame. */
+@media (min-width: 64rem) {
+  .inbox-view > .inbox__selection {
+    padding: 0;
+    border: 0;
+  }
+
+  .inbox-view .inbox__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .inbox-view .inbox__list > .inbox__item {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
+}
+
+/*
  * Broadcast bar: a row of its own under the top bar, across the whole screen, holding the one broadcast banner.
  * Deviation from the vendored shell.css, whose banners sit above the main column (see visual-style-guide.md).
  * The bar is a surface like the top bar and the sidebar; the banner sits inset in it, as the nav items sit in the sidebar.

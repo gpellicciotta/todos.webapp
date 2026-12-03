@@ -243,7 +243,7 @@ test('the inbox fills the main column as a view of its own, which the bell opens
       if (title === 'Desktop preview') {
         expect(box, `${tag} wider than the old panel`).toBeGreaterThan(420);
       }
-      await expect(inbox.locator('.inbox__footer [data-inbox-discard-all]'), tag).toBeVisible();
+      await expect(inbox.locator('.inbox-view__toolbar [data-inbox-discard-all]'), tag).toBeVisible({ visible: state !== 'empty' });
     }
   }
   const desktop = page.frameLocator('iframe[title="Desktop preview"]');
@@ -257,6 +257,11 @@ test('the inbox fills the main column as a view of its own, which the bell opens
   await show(page, 'inbox', 'empty', 'light');
   await expect(desktop.locator('.inbox__empty')).toBeVisible();
   await expect(desktop.locator('[data-inbox-discard-all]')).toBeDisabled();
+  await show(page, 'inbox', 'unread', 'light');
+  const cards = await desktop.locator('.inbox__item').evaluateAll((items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().toJSON()));
+  expect(cards[1].y - cards[0].bottom, 'a card per notification when wide').toBeGreaterThan(4);
+  await expectStackedBelow(desktop.locator('.inbox-view__toolbar'), desktop.locator('.inbox__item').first(), { label: 'toolbar above the cards' });
+  expect(await desktop.locator('.inbox-view__toolbar').evaluate((node) => getComputedStyle(node).position)).toBe('sticky');
   await show(page, 'inbox', 'offline', 'light');
   await expect(desktop.locator('.inbox-view__note')).toHaveText('Offline. Showing the last inbox.');
   await show(page, 'broadcast-banners', 'error', 'light');

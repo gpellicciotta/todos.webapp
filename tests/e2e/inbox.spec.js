@@ -161,6 +161,38 @@ for (const width of [390, 1280]) {
   });
 }
 
+for (const width of [390, 1280]) {
+  test(`the inbox toolbar stays at the top while the rows scroll, with a card per notification when wide, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await connect(page);
+    await mockInbox(page, Array.from({ length: 12 }, (_, index) => notification(12 - index)));
+    await page.goto('/#/inbox');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const view = page.locator('.app__main .inbox');
+    const toolbar = view.locator('.inbox-view__toolbar');
+    await expect(toolbar.locator('[data-selection-count]')).toHaveText('0 selected');
+    await expect(toolbar.getByRole('button', { name: 'Clear all' })).toBeVisible();
+    await expectStackedBelow(toolbar, view.locator('[data-inbox-item]').first(), { label: 'toolbar above the rows' });
+    const rows = await view.locator('[data-inbox-item]').evaluateAll((items) => items.slice(0, 2).map((item) => ({
+      ...item.getBoundingClientRect().toJSON(), radius: parseFloat(getComputedStyle(item).borderTopLeftRadius), border: parseFloat(getComputedStyle(item).borderTopWidth),
+    })));
+    if (width >= 1024) {
+      expect(rows[1].y - rows[0].bottom, 'a gap between the cards').toBeGreaterThan(4);
+      expect(rows[0].radius, 'rounded cards').toBeGreaterThan(0);
+      expect(rows[0].border, 'bordered cards').toBeGreaterThan(0);
+    }
+    else {
+      expect(Math.abs(rows[1].y - rows[0].bottom), 'rows share one card').toBeLessThanOrEqual(1);
+    }
+    await page.locator('.app__main').evaluate((main) => main.scrollTo(0, main.scrollHeight));
+    const [bar, main] = await Promise.all([toolbar.boundingBox(), page.locator('.app__main').boundingBox()]);
+    expect(Math.abs(bar.y - main.y), 'toolbar stuck to the top of the main column').toBeLessThanOrEqual(1);
+    await view.getByRole('checkbox', { name: 'Select Title 1', exact: true }).check();
+    await expect(toolbar.locator('[data-selection-count]')).toHaveText('1 selected');
+    await expect(toolbar.getByRole('group', { name: 'Bulk actions' })).toBeInViewport();
+  });
+}
+
 test('local mode shows no bell, opens All tasks for the inbox route, and sends no request', async ({ page }) => {
   const { calls } = await mockInbox(page, [notification(1, { banner: true })]);
   await page.goto('/#/inbox');

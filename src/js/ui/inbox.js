@@ -240,6 +240,9 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
 
 /**
  * Mount the inbox view: the package inbox without its heading, with the offline note under the summary.
+ * A toolbar heads the rows, and stays at the top of the main column while they scroll: Select all,
+ * the selected count, the bulk actions, and Clear all. It sits inside the selection fieldset, whose controls
+ * the package's selection.js follows, so it hides with the rows when the inbox is empty.
  * @param {HTMLElement} view the view element of the main column
  * @param {object} options the dependencies
  * @param {object} options.inbox the inbox
@@ -250,9 +253,17 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
 export function mountInbox(view, { inbox, toaster, session }) {
   const doc = view.ownerDocument;
   const list = createInbox(doc, { labels: INBOX_LABELS, showHeader: false });
+  list.element.classList.add('inbox-view');
   const note = make(doc, 'p', 'inbox-view__note', INBOX_STRINGS.offline);
   list.element.querySelector('[data-inbox-summary]').after(note);
   const discardAll = list.element.querySelector('[data-inbox-discard-all]');
+  const selection = list.element.querySelector('[data-inbox-selection]');
+  const toolbar = make(doc, 'div', 'inbox-view__toolbar');
+  const footer = discardAll.parentElement;
+  toolbar.append(selection.querySelector('[data-selection-all]').closest('label'), selection.querySelector('[data-selection-count]'),
+    selection.querySelector('[data-selection-bar]'), discardAll);
+  selection.querySelector('[data-inbox-list]').before(toolbar);
+  footer.remove();
   view.append(list.element);
 
   /**
