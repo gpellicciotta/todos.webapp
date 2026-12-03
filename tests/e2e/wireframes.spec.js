@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectRightAligned, expectStackedBelow } from './geometry.js';
+import { expectLeftAligned, expectStackedBelow } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -284,22 +284,26 @@ test('the broadcast bar spans the screen under the top bar, with the most severe
       await expect(banner.locator('.banner__text strong'), tag).not.toBeEmpty();
       await expect(banner.getByRole('button', { name: 'Dismiss' }), tag).toBeVisible();
       await expect(banner.locator('[data-notices-all]'), tag).toHaveCount(state === 'several' ? 1 : 0);
-      const [bar, top, width] = await Promise.all([
-        banner.evaluate((node) => node.getBoundingClientRect().toJSON()),
-        frame.locator('.app__top-bar').evaluate((node) => node.getBoundingClientRect().toJSON()),
-        banner.evaluate((node) => node.ownerDocument.documentElement.clientWidth),
-      ]);
-      expect(bar.x, `${tag} starts at the screen edge`).toBe(0);
-      expect(Math.abs(bar.right - width), `${tag} ends at the screen edge`).toBeLessThanOrEqual(1);
-      expect(Math.abs(bar.y - top.bottom), `${tag} right under the top bar`).toBeLessThanOrEqual(1);
-      await expectStackedBelow(banner, frame.locator('.app__main'), { label: `${tag} above the main column` });
+      const box = (locator) => locator.evaluate((node) => node.getBoundingClientRect().toJSON());
+      const barLocator = frame.locator('.app > .app__broadcast-bar');
+      const [bar, edge, top, width] = await Promise.all([box(barLocator), box(banner), box(frame.locator('.app__top-bar')),
+        banner.evaluate((node) => node.ownerDocument.documentElement.clientWidth)]);
+      expect(bar.x, `${tag} bar starts at the screen edge`).toBe(0);
+      expect(Math.abs(bar.right - width), `${tag} bar ends at the screen edge`).toBeLessThanOrEqual(1);
+      expect(Math.abs(bar.y - top.bottom), `${tag} bar right under the top bar`).toBeLessThanOrEqual(1);
+      expect(Math.abs(edge.x - (width - edge.right)), `${tag} banner inset alike at both ends`).toBeLessThanOrEqual(1);
+      await expectStackedBelow(barLocator, frame.locator('.app__main'), { label: `${tag} above the main column` });
       if (title === 'Desktop preview') {
-        await expectStackedBelow(banner, frame.locator('.app__sidebar'), { label: `${tag} above the sidebar` });
+        await expectStackedBelow(barLocator, frame.locator('.app__sidebar'), { label: `${tag} above the sidebar` });
+        // The banner's colored edge lines up with the current nav item's edge bar.
+        await expectLeftAligned(frame.locator('.app__sidebar .nav-item[aria-current="page"]'), banner, { tolerance: 1, label: `${tag} edge over the current nav item's bar` });
+        await expectLeftAligned(frame.locator('.app__nav-toggle .icon'), banner.locator(':scope > .icon'), { label: `${tag} icon under the nav glyph` });
       }
-      // The phone hides the nav toggle, so its title starts the top bar.
-      const start = title === 'Desktop preview' ? frame.locator('.app__nav-toggle .icon') : frame.locator('.app__title');
-      await expectLeftAligned(start, banner.locator(':scope > .icon'), { label: `${tag} icon under the start of the top bar` });
-      await expectRightAligned(frame.locator('.account-menu__button'), banner.locator('[data-notices-dismiss]'), { label: `${tag} Dismiss under the user button` });
+      else {
+        // The phone has no sidebar: the banner lines up with the top bar's title and the task list.
+        await expectLeftAligned(frame.locator('.app__title'), banner, { tolerance: 1, label: `${tag} edge under the title` });
+        await expectLeftAligned(frame.locator('.task-list-frame'), banner, { tolerance: 1, label: `${tag} edge over the task list` });
+      }
     }
   }
   const desktop = page.frameLocator('iframe[title="Desktop preview"]');

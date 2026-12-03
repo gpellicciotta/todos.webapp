@@ -82,7 +82,8 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
   So the add bar sits between the sidebar and the editor panel, under the rows it adds to.
 - **[Decided]** Deviation from the vendored shell.css: a broadcast banner gets its own `.app__broadcast-bar` row under the top bar.
   The row spans every column, so a service-wide message reads as part of the window, not of one view.
-  app-chrome.css adds the row only while the bar is present, and squares the banner to full bleed.
+  app-chrome.css adds the row only while the bar is present; the banner sits inset, as nav items sit in the sidebar.
+  Wide, the banner's colored edge lines up with the current nav item's bar (T0358 review, round 2).
   Rejected: the vendored banners area, which sits above the main column only (T0358 review).
   The sidebar starts with All tasks, without a logo or app name, which would not be clickable.
   The top bar starts with the `app__nav-toggle` and the route title.

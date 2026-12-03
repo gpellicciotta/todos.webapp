@@ -585,7 +585,9 @@
 /*
  * Broadcast bar: a row of its own under the top bar, across the whole screen, holding the one broadcast banner.
  * Deviation from the vendored shell.css, whose banners sit above the main column (see visual-style-guide.md).
- * The banner is square and full-bleed; its icon lines up under the nav toggle's glyph and Dismiss under the user button.
+ * The bar is a surface like the top bar and the sidebar; the banner sits inset in it, as the nav items sit in the sidebar.
+ * Wide, the banner's edge lines up with the current nav item's bar, and its icon with the nav glyphs.
+ * Compact, the banner lines up with the top bar's title and the content.
  * Without a broadcast the bar is absent, and the shell keeps its own rows.
  */
 .app:has(> .app__broadcast-bar) {
@@ -594,21 +596,12 @@
 }
 
 .app__broadcast-bar {
-  --_broadcast-start: max(var(--gutter), env(safe-area-inset-left));
-  --_broadcast-end: max(var(--gutter), env(safe-area-inset-right));
   display: grid;
   grid-area: broadcast;
-}
-
-.app__broadcast-bar > .banner {
-  padding-inline: calc(var(--_broadcast-start) - var(--border-width-strong)) var(--_broadcast-end);
-  border-block-start: 0;
-  border-inline-end: 0;
-  border-radius: 0;
-}
-
-.app__broadcast-bar > .banner:not(.banner--success, .banner--warning, .banner--danger) {
-  padding-inline-start: calc(var(--_broadcast-start) - var(--border-width));
+  padding-block: var(--space-2);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
+  border-block-end: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
 }
 
 /* As in the shell's banners area: Dismiss keeps the end edge, and an action wrapped beside it keeps the start. */
@@ -626,8 +619,17 @@
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   }
 
+  /* The sidebar's inset, so the banner's edge meets the current nav item's bar and its icon the nav glyphs. */
   .app:has(> .app__sidebar) > .app__broadcast-bar {
-    --_broadcast-start: calc(max(var(--space-2), env(safe-area-inset-left)) + var(--space-3));
+    padding-inline: max(var(--space-2), env(safe-area-inset-left)) max(var(--space-2), env(safe-area-inset-right));
+  }
+
+  .app:has(> .app__sidebar) > .app__broadcast-bar > .banner {
+    padding-inline-start: calc(var(--space-3) - var(--border-width-strong));
+  }
+
+  .app:has(> .app__sidebar) > .app__broadcast-bar > .banner:not(.banner--success, .banner--warning, .banner--danger) {
+    padding-inline-start: calc(var(--space-3) - var(--border-width));
   }
 }
 

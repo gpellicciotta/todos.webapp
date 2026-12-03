@@ -259,7 +259,8 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - Proposal (T0358): the bell opens the inbox as a full view, `#/inbox`, in place of the panel; the bell is current there.
   The view keeps the panel's summary, rows, bulk actions, and Clear all, without its header, since the top bar names it.
 - Proposal (T0358): the broadcast banner moves to a bar of its own under the top bar, across the whole screen.
-  Its icon lines up under the nav toggle's glyph, or the title on a phone, and Dismiss under the user button.
+  The banner sits inset in the bar: wide, its colored edge meets the current nav item's bar, and its icon the nav glyphs.
+  On a phone, the banner lines up with the title and the content.
   Session banners and app notices stay above the main column.
 
 Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](../design/ui-wireframes.html#broadcast-banners).
