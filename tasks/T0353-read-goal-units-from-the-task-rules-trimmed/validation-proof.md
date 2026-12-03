@@ -128,3 +128,58 @@ The synced kcal row and quick log, before and after, at 390 and 1280 px:
 - 390 px dark: [before](before-390-dark.png), [after](after-390-dark.png)
 - 1280 px light: [before](before-1280-light.png), [after](after-1280-light.png)
 - 1280 px dark: [before](before-1280-dark.png), [after](after-1280-dark.png)
+
+### Round 2: trimmed unit in the editor goal settings
+
+Review round 1 noted the goal line read the stored unit untrimmed; the unit field did too.
+
+`npx vitest run tests/unit/task-editor.test.js -t "trims a stored unit"` exit code 1:
+
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp
+ ❯ tests/unit/task-editor.test.js (149 tests | 1 failed | 148 skipped) 282ms
+   ❯ mountTaskEditor (72)
+     ❯ status actions and lifecycle rules (30)
+       ❯ goal (13)
+         × trims a stored unit in the unit field and the goal line 278ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/task-editor.test.js > mountTaskEditor > status actions and lifecycle rules > goal > trims a stored unit in the unit field and the goal line
+AssertionError: expected ' kcal ' to be 'kcal' // Object.is equality
+Expected: "kcal"
+Received: " kcal "
+ ❯ tests/unit/task-editor.test.js:373:44
+    371|       it('trims a stored unit in the unit field and the goal line', as…
+    372|         await refillWith({ 'goal-direction': 'at-most', 'goal-measure'…
+    373|         expect(control('goal-unit').value).toBe('kcal');
+       |                                            ^
+    374|         expect(part('goal-line').textContent).toBe(`The task succeeds …
+    375|       });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 148 skipped (149)
+   Start at  08:33:17
+   Duration  1.78s (environment 58%, tests 18%, transform 15%, import 8%, setup 1%)
+```
+
+`npx vitest run` exit code 0:
+
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp
+ Test Files  87 passed (87)
+      Tests  2373 passed (2373)
+   Start at  08:35:09
+   Duration  30.89s (tests 52%, environment 37%, import 7%, transform 3%, worker 1%, setup 1%)
+    Isolate  87 workers spawned · ~1.12s startup each (spawn + environment, per file)
+             at least ~12.85s faster with isolate: false — reuses workers across files instead of one per file
+```
+
+`npx playwright test tests/e2e/task-editor.spec.js tests/e2e/quick-log-food.spec.js` exit code 0:
+
+```text
+[... 32 lines omitted ...]
+  ok 32 [chromium] › tests\e2e\task-editor.spec.js:952:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over (4.2s)
+  ok 33 [chromium] › tests\e2e\task-editor.spec.js:989:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (5.1s)
+  33 passed (44.2s)
+```
+
+`npx eslint .` exit code 0, with no output.

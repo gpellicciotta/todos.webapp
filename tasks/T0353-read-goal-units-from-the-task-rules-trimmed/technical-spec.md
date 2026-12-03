@@ -31,6 +31,7 @@
 - tests/unit/progress.test.js
 - tests/e2e/quick-log-food.spec.js
 - tests/unit/task-list.test.js
+- tests/unit/task-editor.test.js
 - docs/specs/ui-design.md
 - docs/implementor-faq.md
 
@@ -42,6 +43,6 @@
 
 Completion check: `npx vitest run tests/unit/progress.test.js` and `npx playwright test tests/e2e/quick-log-food.spec.js`.
 
-Size estimate: 9 files, 160 lines
+Size estimate: 10 files, 170 lines
 
-Size note: 9 counted files exceed 8, but each change is a few lines of one fix; splitting would ship a half-fixed unit.
+Size note: 10 counted files exceed 8, but each change is a few lines of one fix; splitting would ship a half-fixed unit.

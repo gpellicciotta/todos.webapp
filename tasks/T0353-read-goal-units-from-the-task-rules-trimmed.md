@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-03T07:28:38Z"
+review_round: 2
+review_requested_at: "2026-12-03T07:36:50Z"
+review_session: antigravity-20261203-0df0e3
 ---
 # T0353: Read goal units from the task rules, trimmed, so synced kcal goals show their unit and Food picker
 
@@ -49,4 +50,17 @@ The behavior and test plan are in [technical-spec.md](T0353-read-goal-units-from
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0353-read-goal-units-from-the-task-rules-trimmed/review-findings-1.md).
+
+- [2026-12-03] **[Implement]**
+  Trimmed the stored unit in the editor's unit field and goal line, after a round 1 review observation.
+  - Files touched: 10.
+  - Lines touched: 151.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Review]**
+  Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 4b9e28b.
 
