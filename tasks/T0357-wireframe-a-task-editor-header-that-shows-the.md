@@ -17,11 +17,12 @@ review_requested_at: "2026-12-03T10:30:07Z"
 # T0357: Wireframe a task editor header that shows the description and status instead of the Task title, moving the tabs up
 
 ## Goals
-Wireframe a task editor header without the "Task" title, for the user to judge.
+Wireframe a task editor header without the "Task" title.
 The status icon, description, and status words take its place beside Close, so the tabs move up.
-Alternative A wraps the description up to three lines; B keeps one line and an ellipsis.
-Keep the current header as a state to compare against; implement nothing in task-editor.js yet.
-Completion check: `npx vitest run tests/unit/wireframes.test.js` and `npx playwright test tests/e2e/wireframes.spec.js -g "header proposals|task-editor-header"` pass.
+**[Decided]** The user chose two lines: the description in one line, ending in an ellipsis, over the status words.
+The description never wraps; its tooltip holds the whole text. Every task editor wireframe shows this header.
+T0360 implements it in task-editor.js.
+Completion check: `npx vitest run tests/unit/wireframes.test.js` and `npx playwright test tests/e2e/wireframes.spec.js -g "task editor header"` pass.
 Size estimate: 7 files, 150 lines
 
 ### Declared Files
@@ -33,10 +34,9 @@ Size estimate: 7 files, 150 lines
 
 ### Screenshots
 - Before: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/before-header-over-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/before-header-over-1280.png)
-- After, A: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-two-lines-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-two-lines-1280.png)
-- After, A long: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-two-lines-long-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-two-lines-long-1280.png)
-- After, B: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-one-line-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-one-line-1280.png)
-- After, B long: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-one-line-long-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-one-line-long-1280.png)
+- After: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-short-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-short-1280.png)
+- After, long description: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-long-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-long-1280.png)
+- After, History tab: [390 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-history-390.png), [1280 px](T0357-wireframe-a-task-editor-header-that-shows-the/after-header-history-1280.png)
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the task editor heading code, its CSS, and the wireframe page.
@@ -45,7 +45,7 @@ Size estimate: 7 files, 150 lines
 - [x] **[Implement]** Add the header proposal screen with states A and B, and their styles.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot the current header and both alternatives at 390 and 1280 px.
-- [ ] **[Review]**    Ask the user to choose an alternative or keep the current header.
+- [x] **[Decided]**   User chose A with one description line; drop B and update the spec.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -63,4 +63,16 @@ Size estimate: 7 files, 150 lines
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-03] **[Decided]**
+  User chose alternative A, with the description kept to one ellipsized line instead of wrapping.
+
+- [2026-12-03] **[Implement]**
+  Dropped alternative B; every task editor wireframe shows the one-line header; T0360 implements it.
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 7.
+  - Lines touched: 230.
+  - Reopenings: 0.
 
