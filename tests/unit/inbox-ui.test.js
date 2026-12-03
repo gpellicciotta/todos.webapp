@@ -117,6 +117,14 @@ function select(slot, id) {
 }
 
 /**
+ * Tick Select all.
+ * @param {HTMLElement} slot the inbox view
+ */
+function selectAll(slot) {
+  slot.querySelector('[data-selection-all]').click();
+}
+
+/**
  * Find the bell.
  * @param {HTMLElement} slot the inbox slot
  * @returns {HTMLElement} the bell button
@@ -204,17 +212,32 @@ describe('inbox view', () => {
     expect(screen.querySelector('.inbox__footer')).toBeNull();
   });
 
-  it('heads the rows with a toolbar of Select all, the selected count, the bulk actions, and Discard all', async () => {
+  it('heads the rows with a toolbar of Select all, the selected count, and the bulk Mark read and Discard', async () => {
     const { screen } = await mount();
     const toolbar = screen.querySelector('[data-inbox-selection] > .inbox-view__toolbar');
     expect(toolbar.nextElementSibling.matches('[data-inbox-list]')).toBe(true);
     expect([...toolbar.children].map((child) => (child.matches('label') ? 'select-all' : child.dataset.selectionCount !== undefined ? 'count'
-      : child.dataset.selectionBar !== undefined ? 'bar' : child.dataset.inboxDiscardAll !== undefined ? 'clear-all' : child.className))).toEqual(['select-all', 'count', 'bar', 'clear-all']);
+      : child.dataset.selectionBar !== undefined ? 'bar' : child.className))).toEqual(['select-all', 'count', 'bar']);
     expect(toolbar.querySelector('[data-selection-count]').textContent).toBe('0 selected');
-    expect(toolbar.querySelector('[data-inbox-discard-all]').textContent).toBe('Discard all');
+    expect([...toolbar.querySelectorAll('[data-selection-bar] button')].map((button) => button.textContent)).toEqual([INBOX_STRINGS.markRead, INBOX_STRINGS.discard]);
   });
 
-  it('lists the notifications most recent first, unread ones marked, Mark read only on those', async () => {
+  it('shows no Discard all, no Clear selection, and no per-row Mark read or Discard', async () => {
+    const { screen } = await mount();
+    expect(screen.querySelector('[data-inbox-discard-all]')).toBeNull();
+    expect(screen.querySelector('[data-selection-clear]')).toBeNull();
+    expect(screen.querySelector('[data-inbox-action="mark-read"], [data-inbox-action="discard"]')).toBeNull();
+  });
+
+  it('shows the bulk actions only while rows are checked', async () => {
+    const { screen } = await mount();
+    const bar = screen.querySelector('[data-selection-bar]');
+    expect(bar.hidden).toBe(true);
+    select(screen, 2);
+    expect(bar.hidden).toBe(false);
+  });
+
+  it('lists the notifications most recent first, unread ones marked', async () => {
     const { screen } = await mount({ notifications: [raw(2), raw(1, { read: true, 'read-time': '2026-11-07T08:30:00Z' })] });
     expect(rowIds(screen)).toEqual(['2', '1']);
     const rows = screen.querySelectorAll('[data-inbox-item]');
@@ -222,40 +245,39 @@ describe('inbox view', () => {
     expect(rows[0].textContent).toContain('Message 2');
     expect(rows[0].dataset.inboxUnread).toBe('true');
     expect(rows[1].hasAttribute('data-inbox-unread')).toBe(false);
-    expect(rows[1].querySelector('[data-inbox-action="mark-read"]')).toBeNull();
-    expect(rows[0].querySelector('[data-inbox-action="mark-read"]').textContent).toBe(INBOX_STRINGS.markRead);
   });
 
-  it('says so when the inbox is empty, with the toolbar and Discard all hidden', async () => {
+  it('says so when the inbox is empty, with the toolbar hidden', async () => {
     const { screen } = await mount({ notifications: [] });
     const empty = screen.querySelector('[data-inbox-empty]');
     expect(empty.hidden).toBe(false);
     expect(empty.textContent).toContain(INBOX_STRINGS.empty);
-    const clearAll = screen.querySelector('[data-inbox-discard-all]');
-    expect(clearAll.disabled).toBe(true);
-    expect(clearAll.closest('[hidden]')).not.toBeNull();
+    expect(screen.querySelector('.inbox-view__toolbar').closest('[hidden]')).not.toBeNull();
   });
 
-  it('marks a notification read from its button', async () => {
+  it('marks a checked notification read, and updates the bell', async () => {
     const { screen, slot, inbox } = await mount();
-    await click(screen.querySelector('[data-inbox-item="2"] [data-inbox-action="mark-read"]'));
+    select(screen, 2);
+    await click(screen.querySelector('[data-selection-action="mark-read"]'));
     expect(inbox.unreadCount()).toBe(1);
     expect(screen.querySelector('[data-inbox-item="2"]').hasAttribute('data-inbox-unread')).toBe(false);
     expect(bell(slot).querySelector('[data-inbox-count]').textContent).toBe('1');
   });
 
-  it('discards a notification from its button', async () => {
-    const { screen } = await mount();
-    await click(screen.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
-    expect(rowIds(screen)).toEqual(['2']);
+  it('sends Mark read only for the checked notifications still unread', async () => {
+    const { screen, service } = await mount({ notifications: [raw(2), raw(1, { read: true, 'read-time': '2026-11-07T08:30:00Z' })] });
+    selectAll(screen);
+    await click(screen.querySelector('[data-selection-action="mark-read"]'));
+    expect(service.calls.filter((call) => call.startsWith('POST'))).toEqual(['POST /api/notifications/2/read']);
   });
 
-  it('discards everything with Discard all', async () => {
+  it('discards everything in one request after Select all', async () => {
     const { screen, service } = await mount();
-    await click(screen.querySelector('[data-inbox-discard-all]'));
+    selectAll(screen);
+    await click(screen.querySelector('[data-selection-action="discard"]'));
     expect(rowIds(screen)).toEqual([]);
     expect(screen.querySelector('[data-inbox-empty]').hidden).toBe(false);
-    expect(service.calls).toContain('POST /api/notifications/clear-all');
+    expect(service.calls.filter((call) => !call.startsWith('GET'))).toEqual(['POST /api/notifications/clear-all']);
   });
 
   it('marks the selected notifications read, one request each, and clears the selection', async () => {
@@ -278,8 +300,9 @@ describe('inbox view', () => {
 
   it('shows a toast and keeps the row when an action fails', async () => {
     const { screen, service, toaster } = await mount();
+    select(screen, 1);
     service.down = true;
-    await click(screen.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
+    await click(screen.querySelector('[data-selection-action="discard"]'));
     expect(toaster.show).toHaveBeenCalledWith(INBOX_STRINGS.failed);
     expect(rowIds(screen)).toEqual(['2', '1']);
   });
@@ -324,11 +347,13 @@ describe('inbox view', () => {
 
   it('keeps focus in the view when the focused row goes away', async () => {
     const { screen } = await mount();
-    const discard = screen.querySelector('[data-inbox-item="2"] [data-inbox-action="discard"]');
+    select(screen, 2);
+    const discard = screen.querySelector('[data-selection-action="discard"]');
     discard.focus();
     await click(discard);
     expect(screen.contains(document.activeElement)).toBe(true);
     expect(document.activeElement.closest('[data-inbox-item]')?.dataset.inboxItem).toBe('1');
+    expect(document.activeElement.matches('[data-selection-item]')).toBe(true);
   });
 });
 

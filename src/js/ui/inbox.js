@@ -6,9 +6,9 @@
  * `inbox:action` events with its requests.
  * The bell sits before the user button, shows the unread count in a badge, and appears only while connected,
  * so local mode shows nothing of it (`LOC-1`). It links to the inbox view, and is the current page there.
- * The view lists the notifications, most recent first, under the unread and total summary, each with
- * Open for a safe action link, Mark read while unread, and Discard; checked rows take the same actions in bulk,
- * one request each, and Discard all discards every one. The top bar names the view, so the inbox has no heading.
+ * The view lists the notifications, most recent first, under the unread and total summary, each with Open
+ * for a safe action link. Checked rows take Mark read and Discard from the toolbar, one request each;
+ * Discard with every row checked clears the inbox in one request. The top bar names the view, so it has no heading.
  * An unread notification that asks for a banner also shows as a banner with Dismiss, which marks it read.
  * The banner, in the shell's full-width broadcast bar, shows the most severe, then newest, one;
  * with more, its "View all" link opens the inbox view.
@@ -32,12 +32,10 @@ export const INBOX_STRINGS = Object.freeze({
   empty: 'No notifications',
   emptyText: 'Announcements and messages from the service show here.',
   offline: 'Offline. Showing the last inbox.',
-  discardAll: 'Discard all',
   open: 'Open',
   markRead: 'Mark read',
   discard: 'Discard',
   selectAll: 'Select all',
-  clearSelection: 'Clear selection',
   dismiss: 'Dismiss',
   viewAll: (count) => `View all ${count} alerts`,
   failed: 'The service could not be reached. Try again.',
@@ -49,12 +47,10 @@ const INBOX_LABELS = Object.freeze({
   listLabel: INBOX_STRINGS.title,
   emptyTitle: INBOX_STRINGS.empty,
   emptyText: INBOX_STRINGS.emptyText,
-  discardAll: INBOX_STRINGS.discardAll,
   open: INBOX_STRINGS.open,
   markRead: INBOX_STRINGS.markRead,
   discard: INBOX_STRINGS.discard,
   selectAll: INBOX_STRINGS.selectAll,
-  clearSelection: INBOX_STRINGS.clearSelection,
   unreadButton: INBOX_STRINGS.button,
   unreadButtonCount: (count) => INBOX_STRINGS.buttonUnread(count),
 });
@@ -241,8 +237,10 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
 /**
  * Mount the inbox view: the package inbox without its heading, with the offline note under the summary.
  * A toolbar heads the rows, and stays at the top of the main column while they scroll: Select all,
- * the selected count, the bulk actions, and Discard all. It sits inside the selection fieldset, whose controls
- * the package's selection.js follows, so it hides with the rows when the inbox is empty.
+ * the selected count, and, while rows are checked, Mark read and Discard. It sits inside the selection fieldset,
+ * whose controls the package's selection.js follows, so it hides with the rows when the inbox is empty.
+ * The rows keep only their Open links: the package's row Mark read and Discard, its Clear selection,
+ * and its Discard all footer are left out, as Select all and the toolbar cover them.
  * @param {HTMLElement} view the view element of the main column
  * @param {object} options the dependencies
  * @param {object} options.inbox the inbox
@@ -256,15 +254,24 @@ export function mountInbox(view, { inbox, toaster, session }) {
   list.element.classList.add('inbox-view');
   const note = make(doc, 'p', 'inbox-view__note', INBOX_STRINGS.offline);
   list.element.querySelector('[data-inbox-summary]').after(note);
-  const discardAll = list.element.querySelector('[data-inbox-discard-all]');
   const selection = list.element.querySelector('[data-inbox-selection]');
   const toolbar = make(doc, 'div', 'inbox-view__toolbar');
-  const footer = discardAll.parentElement;
   toolbar.append(selection.querySelector('[data-selection-all]').closest('label'), selection.querySelector('[data-selection-count]'),
-    selection.querySelector('[data-selection-bar]'), discardAll);
+    selection.querySelector('[data-selection-bar]'));
   selection.querySelector('[data-inbox-list]').before(toolbar);
-  footer.remove();
+  toolbar.querySelector('[data-selection-clear]').remove();
+  list.element.querySelector('[data-inbox-discard-all]').parentElement.remove();
   view.append(list.element);
+
+  /** Leave out the package's row Mark read and Discard, which the toolbar's bulk actions replace, and empty action groups. */
+  function dropRowActions() {
+    for (const button of list.element.querySelectorAll('[data-inbox-item] :is([data-inbox-action="mark-read"], [data-inbox-action="discard"])')) {
+      button.remove();
+    }
+    for (const actions of list.element.querySelectorAll('[data-inbox-item] .inbox__actions:empty')) {
+      actions.remove();
+    }
+  }
 
   /**
    * Run a change; a refusal shows a toast.
@@ -284,9 +291,8 @@ export function mountInbox(view, { inbox, toaster, session }) {
    */
   function restoreFocus(id, control) {
     const row = id ? [...list.element.querySelectorAll('[data-inbox-item]')].find((item) => item.dataset.inboxItem === id) : null;
-    const target = (row && ((control && row.querySelector(control)) ?? row.querySelector('[data-inbox-action]')))
-      ?? list.element.querySelector('[data-inbox-item] [data-inbox-action]')
-      ?? (discardAll.disabled ? null : discardAll);
+    const target = (row && ((control && row.querySelector(control)) ?? row.querySelector('[data-selection-item]')))
+      ?? list.element.querySelector('[data-inbox-item] [data-selection-item]');
     if (target) {
       target.focus();
     }
@@ -302,6 +308,7 @@ export function mountInbox(view, { inbox, toaster, session }) {
     const id = focused?.closest('[data-inbox-item]')?.dataset.inboxItem ?? null;
     const control = controlSelector(focused);
     list.setNotifications(inbox.list().map((item) => toPackage(item, session?.account()?.server)));
+    dropRowActions();
     openInNewTab(list.element, '[data-inbox-action="open"]');
     note.hidden = inbox.status() !== 'offline';
     if (focused && (!focused.isConnected || focused.disabled || focused.closest('[hidden]'))) {
@@ -311,11 +318,13 @@ export function mountInbox(view, { inbox, toaster, session }) {
 
   list.element.addEventListener(INBOX_ACTION_EVENT, (event) => {
     const { action, ids } = event.detail;
-    if (action === 'discard-all') {
-      settle(inbox.clearAll());
+    const items = inbox.list();
+    const checked = new Set(ids.map(String));
+    if (action === 'mark-read') {
+      settle(each(items.filter((item) => !item.read && checked.has(String(item.id))).map((item) => item.id), inbox.markRead));
     }
-    else if (action === 'mark-read') {
-      settle(each(ids, inbox.markRead));
+    else if (action === 'discard' && items.length > 0 && items.every((item) => checked.has(String(item.id)))) {
+      settle(inbox.clearAll());
     }
     else if (action === 'discard') {
       settle(each(ids, inbox.discard));

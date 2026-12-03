@@ -1196,14 +1196,12 @@ const BADGES = { error: 'badge--danger', warning: 'badge--warning', success: 'ba
 
 /** One inbox row, in the markup of the package's inbox. */
 function inboxRow([type, title, message, time, full, unread, link], checked) {
-  const action = (text, classes) => `<button class="button button--secondary${classes} button--small" type="button" aria-label="${text}: ${esc(title)}">${text}</button>`;
   return `<li class="row inbox__item${unread ? ' inbox__item--unread' : ''}"${unread ? ' data-inbox-unread="true"' : ''}>`
     + `<label class="inbox__select"><input class="selection__control" type="checkbox"${checked ? ' checked' : ''}>${hidden(`Select ${title}`)}</label>`
     + `<span class="row__main inbox__main"><span class="inbox__heading"><span class="inbox__title">${esc(title)}</span>`
     + `<span class="badge${BADGES[type] ? ` ${BADGES[type]}` : ''}">${type[0].toUpperCase()}${type.slice(1)}</span>${unread ? '<span class="badge inbox__unread">Unread</span>' : ''}</span>`
     + `<p class="inbox__message">${esc(message)}</p><span class="inbox__meta"><span class="chip" title="${full}">${look('icon-clock')}<time>${time}</time></span></span></span>`
-    + `<span class="row__actions inbox__actions">${link ? `<a class="button button--secondary button--small" href="#/help" aria-label="Open: ${esc(title)}">Open</a>` : ''}`
-    + `${unread ? action('Mark read', '') : ''}${action('Discard', ' button--danger')}</span></li>`;
+    + `${link ? `<span class="row__actions inbox__actions"><a class="button button--secondary button--small" href="#/help" aria-label="Open: ${esc(title)}">Open</a></span>` : ''}</li>`;
 }
 
 /** The inbox as a view of its own: the summary, then a sticky toolbar over the rows, without the panel's header. */
@@ -1214,8 +1212,7 @@ function inboxView(o) {
   const toolbar = '<div class="inbox-view__toolbar">'
     + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
     + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
-    + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}${button('Clear selection', 'button--quiet')}</div>`
-    + `${button('Discard all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div>`;
+    + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}</div></div>`;
   const body = items.length
     ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
       + (o.state === 'offline' ? '<p class="inbox-view__note">Offline. Showing the last inbox.</p>' : '')
@@ -1282,7 +1279,7 @@ const SCREENS = [
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
-    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all, the selected count, and Discard all stays at the top; wide, each notification is a card. Checked rows take Mark read and Discard together.',
+    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all and the selected count stays at the top; checked rows take its Mark read and Discard. Wide, each notification is a card.',
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {

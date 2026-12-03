@@ -29,11 +29,11 @@ Details: [progress.js](../src/js/core/progress.js) `progressOf`, and the server'
 
 ## Inbox
 
-### What does the inbox's Discard all do?
-It discards every notification in the inbox, read or unread.
-- It sends one `POST /api/notifications/clear-all`, and the list then shows the empty state.
-- The button read "Clear all" until T0359, which renamed it to match the row Discard action.
-- Discard on a row, or on checked rows, removes only those notifications.
-- Mark read keeps a notification and only clears its Unread badge.
+### How do I discard every inbox notification?
+Check Select all, then press Discard in the toolbar.
+- With every row checked, Discard sends one `POST /api/notifications/clear-all` instead of one request per row.
+- The view has no Discard all button, no Clear selection, and no per-row Mark read or Discard; T0359 removed them.
+- Mark read sends a request only for checked notifications that are still unread.
+- Unchecking Select all clears the selection.
 
 Details: [inbox.js](../src/js/ui/inbox.js) `mountInbox`, and [sync/inbox.js](../src/js/sync/inbox.js) `clearAll`.

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectRightAligned, expectStackedBelow } from './geometry.js';
+import { expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The inbox against a mock of the ToDo's service on the app's own origin: bell, badge, the inbox view, the broadcast bar,
 // and local mode. Nothing reaches a live service.
@@ -100,24 +100,30 @@ test('the bell opens the inbox as a view of its own, which lists the notificatio
   await expect(bell).not.toHaveAttribute('aria-current', 'page');
 });
 
-test('mark read, discard, bulk mark read, and clear all change the inbox and the badge', async ({ page }) => {
+test('checked rows take Mark read and Discard from the toolbar, and Select all with Discard empties the inbox in one request', async ({ page }) => {
   await connect(page);
-  await mockInbox(page, [notification(4), notification(3), notification(2), notification(1)]);
+  const { calls } = await mockInbox(page, [notification(4), notification(3), notification(2), notification(1)]);
   await page.goto('/#/inbox');
   await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
   const view = page.locator('.app__main .inbox');
-  await view.getByRole('button', { name: 'Mark read: Title 4' }).click();
+  const bulk = view.getByRole('group', { name: 'Bulk actions' });
+  await expect(view.locator('[data-inbox-item] button')).toHaveCount(0);
+  await expect(view.getByRole('button', { name: /Discard all|Clear selection/ })).toHaveCount(0);
+  await expect(bulk).toBeHidden();
+  await view.getByRole('checkbox', { name: 'Select Title 4' }).check();
+  await bulk.getByRole('button', { name: 'Mark read' }).click();
   await expect(view.locator('[data-inbox-item="4"]')).not.toHaveAttribute('data-inbox-unread', 'true');
   await expect(page.getByRole('link', { name: 'Inbox, 3 unread' })).toBeVisible();
-  await view.getByRole('button', { name: 'Discard: Title 3' }).click();
+  await view.getByRole('checkbox', { name: 'Select Title 3' }).check();
+  await bulk.getByRole('button', { name: 'Discard' }).click();
   await expect(view.locator('[data-inbox-item]')).toHaveCount(3);
-  await view.getByRole('checkbox', { name: 'Select Title 2' }).check();
-  await view.getByRole('checkbox', { name: 'Select Title 1' }).check();
-  await view.getByRole('group', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark read' }).click();
-  await expect(page.getByRole('link', { name: 'Inbox', exact: true })).toBeVisible();
-  await view.getByRole('button', { name: 'Discard all' }).click();
+  await view.getByRole('checkbox', { name: 'Select all' }).check();
+  await bulk.getByRole('button', { name: 'Discard' }).click();
   await expect(view.locator('[data-inbox-item]')).toHaveCount(0);
   await expect(view).toContainText('No notifications');
+  expect(calls.filter((call) => call.method !== 'GET').map((call) => `${call.method} ${call.path}`)).toEqual([
+    'POST /api/notifications/4/read', 'DELETE /api/notifications/3', 'POST /api/notifications/clear-all',
+  ]);
 });
 
 for (const width of [390, 1280]) {
@@ -171,11 +177,9 @@ for (const width of [390, 1280]) {
     const view = page.locator('.app__main .inbox');
     const toolbar = view.locator('.inbox-view__toolbar');
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('0 selected');
-    await expect(toolbar.getByRole('button', { name: 'Discard all' })).toBeVisible();
     await expectStackedBelow(toolbar, view.locator('[data-inbox-item]').first(), { label: 'toolbar above the rows' });
     const firstRow = view.locator('[data-inbox-item]').first();
     await expectLeftAligned(toolbar.getByRole('checkbox', { name: 'Select all' }), firstRow.getByRole('checkbox'), { tolerance: 1, label: 'Select all over the row checkboxes' });
-    await expectRightAligned(toolbar.getByRole('button', { name: 'Discard all' }), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'Discard all over the row actions' });
     const rows = await view.locator('[data-inbox-item]').evaluateAll((items) => items.slice(0, 2).map((item) => ({
       ...item.getBoundingClientRect().toJSON(), radius: parseFloat(getComputedStyle(item).borderTopLeftRadius), border: parseFloat(getComputedStyle(item).borderTopWidth),
     })));
@@ -194,7 +198,18 @@ for (const width of [390, 1280]) {
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('1 selected');
     await expect(toolbar.getByRole('group', { name: 'Bulk actions' })).toBeInViewport();
     const bulk = toolbar.locator('[data-selection-bar]');
-    await expectRightAligned(bulk.locator('button').last(), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'bulk actions at the end, over the row actions' });
+    const [discard, rowEnd] = await Promise.all([bulk.getByRole('button', { name: 'Discard' }).boundingBox(), firstRow.evaluate((row) => {
+      const style = getComputedStyle(row);
+      return row.getBoundingClientRect().right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    })]);
+    expect(Math.abs(discard.x + discard.width - rowEnd), 'bulk actions end at the row content edge').toBeLessThanOrEqual(1);
+    const selectAll = toolbar.locator('label').first();
+    if (width >= 1024) {
+      await expectTopAligned(selectAll, bulk, { label: 'one toolbar line when wide' });
+    }
+    else {
+      await expectStackedBelow(selectAll, bulk, { label: 'bulk actions on a line of their own on a phone' });
+    }
   });
 }
 

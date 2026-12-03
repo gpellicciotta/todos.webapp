@@ -1817,9 +1817,9 @@
 
 /*
  * Inbox view: the toolbar heads the rows and stays at the top of the scrolling main column: Select all, the selected count,
- * the bulk actions, and Clear all at the end. Its ground hides the rows that scroll under it.
+ * and the bulk actions at the end. Its ground hides the rows that scroll under it.
  * Sticky offsets count from the main column's padding, so the toolbar reaches back over it to meet the column's top edge.
- * Its inline padding matches the rows', so Select all lines up with the row checkboxes and Clear all with the row actions.
+ * Its inline padding matches the rows', so Select all lines up with the row checkboxes.
  */
 .inbox-view__toolbar {
   position: sticky;
@@ -1837,19 +1837,17 @@
   margin-inline-end: auto;
 }
 
-/* The bulk actions drop their own frame inside the toolbar and end at the row actions' edge. */
+/*
+ * The bulk actions show while rows are checked. They drop their own frame inside the toolbar and keep to its end,
+ * also when a narrow toolbar wraps them onto a line of their own, where they end at the row edge.
+ */
 .inbox-view__toolbar > .selection__bar {
-  order: 1;
-  flex-basis: 100%;
+  margin-inline-start: auto;
   justify-content: flex-end;
+  gap: var(--space-2);
   padding: 0;
   border: 0;
   background: none;
-}
-
-/* Discard all keeps to the end, also when a narrow toolbar wraps it onto a line of its own. */
-.inbox-view__toolbar > [data-inbox-discard-all] {
-  margin-inline-start: auto;
 }
 
 /* Wide, each notification is a card of its own, and the selection loses its frame. */

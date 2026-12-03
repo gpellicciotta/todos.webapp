@@ -6,7 +6,7 @@ All notable changes to this project are documented here.
 
 ## v1.2.0-pre
 - FrontEnd: Moved the inbox from the bell's popover to a full `#/inbox` view, which the bell and View all open (NTF-1).
-- FrontEnd: Gave the inbox a sticky top toolbar with the selected count and Discard all, and a card per notification when wide.
+- FrontEnd: Gave the inbox a sticky top toolbar whose Mark read and Discard act on checked rows, with a card per notification when wide.
 - FrontEnd: Showed the broadcast banner in a full-width bar under the top bar, above the sidebar and the views (NTF-3).
 - FrontEnd: Drew Status entries as History records with a remove button, and dated notes before their author.
 - Docs: Wireframed the inbox as a full view and a full-width broadcast bar under the top bar, as a proposal.
