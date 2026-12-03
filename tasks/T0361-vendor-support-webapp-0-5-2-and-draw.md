@@ -33,11 +33,11 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 - tests/e2e/gallery-app.spec.js
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the vendoring steps in docs/devops.md and the support.webapp 0.6.0 changelog.
-- [ ] **[Implement]** Vendor support.webapp 0.6.0 with the neutral look and update the service-worker precache.
-- [ ] **[Implement]** Point the Cancelled icon rules back at `--color-status-cancelled`, and update the docs.
-- [ ] **[Verify]**    Run the vendor check, the unit tests, and the status color e2e tests.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Read]**      Read the vendoring steps in docs/devops.md and the support.webapp 0.6.0 changelog.
+- [x] **[Implement]** Vendor support.webapp 0.6.0 with the neutral look and update the service-worker precache.
+- [x] **[Implement]** Point the Cancelled icon rules back at `--color-status-cancelled`, and update the docs.
+- [x] **[Verify]**    Run the vendor check, the unit tests, and the status color e2e tests.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -49,4 +49,16 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 
 - [2026-12-03] **[Decided]**
   Target support.webapp v0.6.0 as directed by the user. It contains the Cancelled token change.
+
+- [2026-12-03] **[Verify]**
+  The independent token regression failed in both themes before implementation, as expected.
+
+- [2026-12-04] **[Verify]**
+  Vendor integrity, 2386 unit tests, five status tests, and two history geometry tests passed. Gallery captures cover both themes and widths.
+
+- [2026-12-04] **[Verify]**
+  Markdown lint reported existing historical references, an unresolved sibling link, and an external HTTP 429. The release export remains untracked for safe cleanup.
+  - Files touched: 13.
+  - Lines touched: 66.
+  - Reopenings: 1.
 
