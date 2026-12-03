@@ -59,3 +59,26 @@ they reach back to the oldest one shown
 ```text
 OK: 177 precached files match VERSION 2026-12-03.1.
 ```
+
+### First review by Claude, at the owner's request
+Live on the dev server at 390 and 1280 px, with a daily kcal task over 37 days and a weekly time task.
+Checked the default range, filters, Load more, Refresh, folding by pointer and keyboard, tooltips, markers, and live notes.
+Finding: once Load more showed the last occurrences, the focus jumped back to Refresh; it now moves to the first one added.
+
+Red: `npx vitest run tests/unit/task-editor.test.js -t "moves the focus to the first occurrence"` (exit 1)
+```text
+ FAIL  tests/unit/task-editor.test.js > task history paging (TSK-17) > moves the focus to the first occurrence Load 
+more added, not back to Refresh once no more remain
+AssertionError: expected <button …(3)></button> to be <summary …(1)>…(2)</summary> // Object.is equality
+      Tests  1 failed | 149 skipped (150)
+```
+Green: `npx vitest run` (exit 0)
+```text
+ Test Files  87 passed (87)
+      Tests  2374 passed (2374)
+```
+Green: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/editor-spacing.spec.js tests/e2e/gallery.spec.js tests/e2e/behaviors.spec.js --reporter=line` (exit 0)
+```text
+  47 passed (56.9s)
+```
+`npm run lint` (exit 0) and `npm run check:sw` (exit 0): `OK: 177 precached files match VERSION 2026-12-03.6.`

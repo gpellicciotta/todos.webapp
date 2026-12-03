@@ -4,8 +4,8 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-03T13:49:27Z"
 ended_at: —
 review: human
 preview: none
@@ -76,4 +76,7 @@ The task-events admin view moves to todos.server T0330.
 
 - [2026-12-03] **[Size]**
   Size approved by @giova for 9 files, 1211 lines.
+
+- [2026-12-03] **[Review]**
+  First review by Claude on the dev server at 390 and 1280 px; fixed the Load more focus, which jumped back to Refresh.
 
