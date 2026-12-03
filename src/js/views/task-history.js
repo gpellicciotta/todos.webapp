@@ -617,7 +617,9 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
       draw();
       status.textContent = '';
       if (more) {
-        (body.querySelector('[data-action="more-occurrences"]') ?? button).focus({ preventScroll: true });
+        // The focus moves to the first occurrence Load more added, so the keyboard keeps its place in the list.
+        const added = body.querySelectorAll('[data-history="occurrences"] > li')[count - PAGE_SIZE];
+        (added?.querySelector('summary') ?? body.querySelector('[data-action="more-occurrences"]') ?? button).focus();
       }
       else if (focusName) {
         body.querySelector(`[name="${focusName}"]`)?.focus({ preventScroll: true });

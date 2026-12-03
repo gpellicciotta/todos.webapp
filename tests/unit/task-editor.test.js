@@ -2237,6 +2237,15 @@ describe('task history paging (TSK-17)', () => {
     expect(more()).toBeNull();
   });
 
+  it('moves the focus to the first occurrence Load more added, not back to Refresh once no more remain', async () => {
+    await show({ occurrences: range(30).map(period).reverse() });
+    more().click();
+    await vi.waitFor(() => expect(rows()).toHaveLength(30));
+    expect(more()).toBeNull();
+    expect(document.activeElement).toBe(rows()[20].querySelector('summary'));
+    expect(document.activeElement.textContent).toContain('#10');
+  });
+
   it('shows no Load more for 20 or fewer, and says Nothing yet for none', async () => {
     await show({ occurrences: [] });
     expect(more()).toBeNull();
