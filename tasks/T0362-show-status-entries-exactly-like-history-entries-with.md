@@ -52,3 +52,6 @@ See [technical-spec.md](T0362-show-status-entries-exactly-like-history-entries-w
 - [2026-12-03] **[Implement]**
   Showed a one-day occurrence once in note marks, after the user saw Today – Today.
 
+- [2026-12-03] **[Implement]**
+  Dropped the occurrence mark from notes on the current occurrence, as the user asked.
+

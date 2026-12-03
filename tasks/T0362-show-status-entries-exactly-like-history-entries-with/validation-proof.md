@@ -64,4 +64,10 @@ Captured on the dev server, 390 and 1280 px, light and dark; no console errors, 
 ### Round 1 follow-up: one-day occurrence mark
 The user saw "#1 · Today – Today" on a note line; `occurrenceLabel` now names a one-day period by its day once.
 `npx vitest run tests/unit/task-editor.test.js -t "names a one-day occurrence"` failed first with `expected '#1 · D3 – D3' to be '#1 · D3'`, then passed.
-`npx vitest run` (exit 0): 2376 passed. After: [note](after2-note-light-390.png), no console errors at 390 and 1280 px.
+`npx vitest run` (exit 0): 2376 passed. After: no console errors at 390 and 1280 px.
+
+### Round 1 follow-up: no mark on current-occurrence notes
+Notes on the current occurrence drop their mark; notes on earlier occurrences keep it, such as "#1 · Yesterday".
+The rewritten unit test failed first with `expected [ null, null, <span …(2)></span> ] to deeply equal [ null, null, null ]`.
+`npx vitest run` (exit 0): 2376 passed. `npx playwright test tests/e2e/task-editor.spec.js -g "note"` (exit 0): 6 passed.
+After: [note](after3-note-dark-390.png), no console errors at 390 and 1280 px.
