@@ -4,16 +4,17 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-03T14:16:21Z"
-ended_at: —
-review: human
+ended_at: "2026-12-03T22:29:43Z"
+review: none
 preview: none
 protocol: standard
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T17:40:14Z"
 reviewed_by: "@giova"
+completion-commit: a918c2a56ee1316e06e032816ab950ba91a49466
 ---
 # T0359: Move the inbox from the bell popover to a full #/inbox view that the bell and View all open
 
@@ -38,8 +39,7 @@ Size note: above the typical line; the view and bar share inbox.js, layout.js, a
 - [x] **[Verify]**    Run the unit and e2e suites, lint, and the service-worker check.
 - [x] **[Doc]**       Update ui-design.md, visual-style-guide.md, the wireframe, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot the inbox view and broadcast bar at 390 and 1280 px.
-- [ ] **[Implement]** Rework: one card per notification when wide, and a sticky top toolbar, tests first.
-- [x] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Implement]** Rework: one card per notification when wide, and a sticky top toolbar, tests first.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -85,4 +85,10 @@ Size note: above the typical line; the view and bar share inbox.js, layout.js, a
 
 - [2026-12-03] **[Review]**
   Round 2 approved by @giova.
+
+- [2026-12-03] **[Review]**
+  Review lowered from human to none by @gpellicciotta: Approved in round 2; the gate tripped on another session's unrelated commit to main.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
