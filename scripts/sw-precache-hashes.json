@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.3",
+  "version": "2026-12-03.4",
   "files": {
     "index.html": "e65d0420a14525810537703369fb2f028d093e50c5a86ff668f7afdd1663ad31",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "e0468a04204586da3f643a64ad867a170d39317045419b2797d3b3092c02e0a0",
     "css/app-components.css": "92d9589a4d04ae56ffff1116b9146f633d6db5dd86ecb96c93e8ea9c897c0b94",
     "css/app-chrome.css": "4629a95781c687df4bcbfaf1299d176edec94f57dee465d21535663eca8d1f4d",
-    "css/views.css": "e4cae03870731beb5e23677dbd12130b5e76b3018e456dec9a964dfe072b476a",
+    "css/views.css": "778ecda8178a8c5d9fd739647d85ea10aaaea4b2e99d9242c16ac1bd357b7ccd",
     "img/icons.svg": "452bf79a18711d3dacbdb0d1760f0dc3b0f8a1f0efbfc685cda964eb8db7ea94",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -73,7 +73,7 @@
     "js/views/add-bar.js": "2fe056251019579eef8080d81435ec2aa1d958b80b17ff7d8d3767d1279b9bc9",
     "js/views/calendar-feed.js": "69385e2fcadb7b84910ae81c527688b882952610712a211a1ad383d10c4918bf",
     "js/views/all-tasks.js": "42df2c09491990161a79a1940127b81a0ab165a1566f28674859d73322686800",
-    "js/views/editor-panel.js": "137b84d3bc774e55423fa2cc6b5ca7c7dd3c2231da593ccef0e1598ba17b7fe0",
+    "js/views/editor-panel.js": "2a958f5bfa196fd955b95126fdbdda3ea6aba36f121e090d64c35bb18441d345",
     "js/views/editor-day.js": "aee17a49a8a2e094bea2483fb6522e5382de9bd36f729fedfeab40b275ffffcd",
     "js/views/help.js": "48230f5662c48ae674c5b9c48a79aeb81cf2e5273bdd213959859e6d55c97322",
     "js/views/import-dialog.js": "50386b1c40f58ffd97c333e8602dfd2bf8504f3878d61126110a6545e6ffb78e",
@@ -92,7 +92,7 @@
     "js/views/sharing.js": "99b71079df8e51afecfc0f6a59b1d28ea0bcdce0808b125cb4b48a6e51b7cf25",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "21014495ee8a44416cb995dc2dcd88a8148b5d3df81e40aba4912ded577ed1ae",
-    "js/views/task-editor.js": "303757704547b04f008d1e46b25db24a11b17d8c130742c6e1a4265b5a0748fd",
+    "js/views/task-editor.js": "7c781eb9c41f85d50f779c5468d4dac35bc2cbc1512654c673551a0844c615ee",
     "js/views/task-history.js": "48b99b3346d019297613af36d5e2912520c43ec902e5e4c67bc37dec099d1135",
     "js/views/task-list.js": "ff69fe67aded42c8bd311842c286b7461a60cd8651dc2cc9299a337437405997",
     "js/views/view-controls.js": "5392299dd521f6765f41a5e78d612f7cadce3dc509d65f57ac91215c117aced6",

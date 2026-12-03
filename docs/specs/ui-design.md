@@ -877,7 +877,6 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The description keeps to one line, centered on Close, and never wraps.
     A long one ends in an ellipsis, and its tooltip holds the whole text.
   - It stays in place while a tab scrolls; Configuration edits it.
-  - Until T0360 ships, the app shows a "Task" title and the description under it, in at most three lines.
 - Editor dates use the task timezone and name Today, Yesterday, or Tomorrow, otherwise a date with its year.
   A tooltip gives the full date and time; mid-sentence day names use lowercase.
 - **[Decided]** Labels sit in a left column; fields, choices, and buttons sit in a right-hand column (`TSK-18`).

@@ -46,7 +46,7 @@ import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
 
 /** Editor strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  title: 'Task', sections: 'Task sections', status: 'Status', notes: 'Notes', configuration: 'Configuration', history: 'History',
+  sections: 'Task sections', status: 'Status', notes: 'Notes', configuration: 'Configuration', history: 'History',
   description: 'Description', completions: 'Completions', stepDown: 'Undo a completion', stepUp: 'Add a completion',
   count: (done, target) => `${done} of ${target}`,
   previousPeriod: (day) => `Check off previous period (${day})`,
@@ -276,7 +276,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
   }
 
-  panel.setTitle(STRINGS.title);
   const banner = el(doc, 'div', 'banner');
   banner.setAttribute('role', 'status');
   banner.append(spriteIcon(doc, 'bin', 'icon banner__icon'), el(doc, 'p', 'banner__text', STRINGS.inBin));
@@ -407,7 +406,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
   });
 
-  const statusLine = el(doc, 'p', 'task-editor__status');
+  const statusLine = el(doc, 'h2', 'task-editor__status');
   statusLine.tabIndex = -1;
   const statusIcon = spriteIcon(doc, 'status-ready');
   const statusText = el(doc, 'span', 'task-editor__status-text');
@@ -1190,14 +1189,15 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }, fail));
   danger.append(cancelTask, remove);
   dangerSection.append(danger);
-  // The description heads every tab, so the panel always says which task it edits (`TSK-23`).
+  // The description names the panel in its header, in one line over the status words, on every tab (`TSK-23`).
   const heading = el(doc, 'div', 'task-editor__heading');
   heading.dataset.part = 'heading';
   statusLine.classList.add('task-editor__heading-line');
   const headingText = statusLine.appendChild(el(doc, 'span', 'task-editor__heading-text'));
+  headingText.id = `task-editor-heading-${taskId}`;
   statusText.className = 'task-editor__heading-status';
   heading.append(statusLine, statusText);
-  panel.setHeading(heading);
+  panel.setHeading(heading, { labelId: headingText.id, headerClass: 'task-editor__header' });
   panel.body.append(banner, lock, tabsRoot);
   const tabControl = attachTabs(tabsRoot);
   let historyShown = false;

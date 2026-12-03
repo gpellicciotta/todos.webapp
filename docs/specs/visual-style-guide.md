@@ -404,7 +404,8 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   It holds the progress box, actions, Log form, and two-line entries with remove controls and Undo toasts.
   A checks goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
   Configuration keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
-  A `.task-editor__heading` above the scrolling body holds the description, clamped to three lines.
+  A `.task-editor__heading` takes the title's place in the header, `.task-editor__header`, beside Close.
+  It holds the description in one ellipsized line, over the status words.
   History uses a summary table and a date-filtered list of folding occurrences, with a `.task-history__more` button under a longer list.
   Check off previous period is a secondary button there, shown only during the grace period.
   Configuration ends with the Danger zone: Cancel task, which reads Uncancel once cancelled, and Delete task.

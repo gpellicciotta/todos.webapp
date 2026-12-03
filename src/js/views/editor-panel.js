@@ -110,9 +110,19 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
       setTitle: (text) => {
         title.textContent = text;
       },
-      // A heading sits between the header and the body, so it stays in view while the body scrolls.
-      setHeading: (node) => {
-        body.before(node);
+      /**
+       * Put a heading in place of the title, beside Close, where it stays in view while the body scrolls (`TSK-23`).
+       * @param {HTMLElement} node the heading
+       * @param {{labelId?: string, headerClass?: string}} [options] the element that names the panel, and a header class
+       */
+      setHeading: (node, { labelId, headerClass } = {}) => {
+        title.replaceWith(node);
+        if (labelId) {
+          element.setAttribute('aria-labelledby', labelId);
+        }
+        if (headerClass) {
+          header.classList.add(headerClass);
+        }
       },
       close: () => close(),
     };

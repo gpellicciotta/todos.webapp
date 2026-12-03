@@ -128,6 +128,24 @@ describe('createEditorPanel', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('puts a heading in place of the title, which then names the panel (TSK-23)', () => {
+    const slot = document.querySelector('[data-editor-slot]');
+    panel = createEditorPanel({
+      slot, close: vi.fn(), editors: { task: (view) => {
+        const heading = Object.assign(document.createElement('div'), { innerHTML: '<h2><span id="name">Buy paint</span></h2>' });
+        view.setHeading(heading, { labelId: 'name', headerClass: 'task-editor__header' });
+        return { destroy: vi.fn() };
+      } },
+    });
+    panel.update(route('task'));
+    const header = slot.querySelector('.editor-panel__header');
+    expect(header.querySelector('.editor-panel__title')).toBeNull();
+    expect(header.classList.contains('task-editor__header')).toBe(true);
+    expect(header.firstElementChild.textContent).toBe('Buy paint');
+    expect(header.lastElementChild.getAttribute('aria-label')).toBe('Close the task editor');
+    expect(slot.querySelector('.editor-panel').getAttribute('aria-labelledby')).toBe('name');
+  });
+
   it('leaves the slot hidden for an editor that is not built yet', () => {
     const slot = document.querySelector('[data-editor-slot]');
     panel = createEditorPanel({ slot, close: vi.fn(), editors: {} });
@@ -987,12 +1005,17 @@ describe('mountTaskEditor', () => {
       expect(parts('History')).toEqual(['history']);
     });
 
-    it('shows the description above the tabs, on every tab, and follows a change of it (TSK-23)', async () => {
-      const heading = () => document.querySelector('.editor-panel > [data-part="heading"]');
+    it('names the panel with the description in its header, beside Close, on every tab, and follows a change of it (TSK-23)', async () => {
+      const heading = () => document.querySelector('.editor-panel__header > [data-part="heading"]');
+      const name = () => document.getElementById(document.querySelector('.editor-panel').getAttribute('aria-labelledby'))?.textContent;
       expect(heading().querySelector('.task-editor__heading-text').textContent).toBe('Buy paint');
+      expect(heading().querySelector('h2 > .task-editor__heading-text')).not.toBeNull();
       expect(heading().title).toBe('Buy paint');
-      expect(heading().previousElementSibling.classList.contains('editor-panel__header')).toBe(true);
-      expect(heading().nextElementSibling.querySelector('.task-editor__tabs')).not.toBeNull();
+      expect(name()).toBe('Buy paint');
+      expect(document.querySelector('.editor-panel__title')).toBeNull();
+      expect(heading().parentElement.classList.contains('task-editor__header')).toBe(true);
+      expect(heading().nextElementSibling.getAttribute('aria-label')).toBe('Close the task editor');
+      expect(heading().parentElement.nextElementSibling.querySelector('.task-editor__tabs')).not.toBeNull();
       for (const name of ['Notes', 'Configuration', 'History', 'Status']) {
         tab(name).click();
         expect(heading().closest('[hidden]'), name).toBeNull();
@@ -1000,6 +1023,8 @@ describe('mountTaskEditor', () => {
       store.getTask.mockImplementation(async () => ({ ...TASK, description: 'Buy blue paint' }));
       store.listeners.forEach((listener) => listener({ operation: 'updateTask', remote: true }));
       await vi.waitFor(() => expect(heading().querySelector('.task-editor__heading-text').textContent).toBe('Buy blue paint'));
+      expect(heading().title).toBe('Buy blue paint');
+      expect(name()).toBe('Buy blue paint');
     });
 
     it('holds Description, Lists, Goal, Recurrence, Time window, and the Danger zone on Configuration, with a rule between each', () => {

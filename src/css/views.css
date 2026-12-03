@@ -305,19 +305,30 @@
   color: var(--color-text);
 }
 
-/* The description heads every tab, in at most three lines, above the scrolling body of the panel. */
+/*
+ * The heading takes the place of the "Task" title, beside Close, on every tab (`TSK-23`): the description keeps to one line,
+ * ending in an ellipsis and centered on Close, over the status words. A long description never grows the header.
+ */
+.editor-panel__header.task-editor__header {
+  flex: none;
+  align-items: flex-start;
+  padding-block: var(--space-2);
+}
+
 .task-editor__heading {
   display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
-  flex: none;
+  min-inline-size: 0;
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-block-end: var(--border-width) solid var(--color-border);
+  padding-block-start: calc((var(--target-min) - var(--text-lg) * var(--leading-normal)) / 2);
 }
 
 .task-editor__heading-line.task-editor__status {
   margin: 0;
   align-items: flex-start;
+  line-height: var(--leading-normal);
 }
 
 .task-editor__heading-line > .icon {
@@ -331,42 +342,11 @@
 }
 
 .task-editor__heading-text {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-medium);
-  overflow-wrap: anywhere;
-}
-
-/*
- * The heading takes the place of the "Task" title, beside Close (T0357): the description keeps to one line,
- * ending in an ellipsis and centered on Close, over the status words. A long description never grows the header.
- */
-.editor-panel__header.task-editor__header {
-  flex: none;
-  align-items: flex-start;
-  padding-block: var(--space-2);
-}
-
-.task-editor__header > .task-editor__heading {
-  flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr);
-  min-inline-size: 0;
-  padding: calc((var(--target-min) - var(--text-lg) * var(--leading-normal)) / 2) 0 0;
-  border-block-end: 0;
-}
-
-.task-editor__header .task-editor__heading-line {
-  line-height: var(--leading-normal);
-}
-
-.task-editor__header .task-editor__heading-text {
   display: block;
   min-inline-size: 0;
   overflow: hidden;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

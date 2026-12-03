@@ -546,8 +546,56 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
   });
 }
 
+for (const width of [390, 1280]) {
+  test(`the header names the task in one line over its status, beside Close, at ${width} px (TSK-23)`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const description = 'Calories: stay under the daily limit, and log every meal and snack with its portion right after eating';
+    const id = await page.evaluate(async (text) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: text, 'lifecycle-rules': { 'goal-target': 1 } });
+      store.close();
+      return task.id;
+    }, description);
+    await page.goto(`/#/tasks/${id}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const header = panel.locator('.editor-panel__header');
+    const text = header.locator('.task-editor__heading-text');
+    const status = header.locator('.task-editor__heading-status');
+    const close = header.getByRole('button', { name: 'Close the task editor' });
+    const band = panel.getByRole('tablist', { name: 'Task sections' });
+    await expect(band).toBeVisible();
+    if (process.env.HEADER_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.HEADER_SCREENSHOTS}-${width}.png` });
+    }
+    await expect(panel).toHaveAccessibleName(description);
+    await expect(header.locator('.editor-panel__title')).toHaveCount(0);
+    await expect(header.locator('[data-part="heading"]')).toHaveAttribute('title', description);
+    await expect(status).toHaveText('To do');
+    const line = await text.evaluate((node) => {
+      const range = node.ownerDocument.createRange();
+      range.selectNodeContents(node);
+      const rects = [...range.getClientRects()];
+      return { lines: new Set(rects.map((rect) => Math.round(rect.y))).size, y: rects[0].y, height: rects[0].height, cut: node.scrollWidth > node.clientWidth };
+    });
+    expect(line.lines, 'one line').toBe(1);
+    expect(line.cut, 'an ellipsis').toBe(true);
+    const button = await close.boundingBox();
+    expect(Math.abs(line.y + line.height / 2 - (button.y + button.height / 2)), 'centered on Close').toBeLessThanOrEqual(2);
+    await expectStackedBelow(text, status, { label: 'status under the description' });
+    await expectStackedBelow(status, band, { label: 'tabs under the status words' });
+    expect((await header.boundingBox()).height, 'header height').toBeLessThanOrEqual(80);
+    const [icon, tab] = await Promise.all([header.locator('.task-editor__heading-line > .icon').boundingBox(), band.getByRole('tab').first().boundingBox()]);
+    expect(Math.abs(icon.x - tab.x), 'icon over the first tab').toBeLessThanOrEqual(17);
+    expect(problems).toEqual([]);
+  });
+}
+
 for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], ['wide screen', WIDE]]) {
-  test(`the description stays above the tabs while a long history scrolls, on a ${name}`, async ({ page }) => {
+  test(`the description stays in the header while a long history scrolls, on a ${name}`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize(viewport);
     await page.goto('/#/tasks');
@@ -565,7 +613,7 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     }, description);
     await page.goto(`/#/tasks/${id}`);
     const panel = page.locator('[data-editor-slot] .editor-panel');
-    const heading = panel.locator('[data-part="heading"]');
+    const heading = panel.locator('.editor-panel__header [data-part="heading"]');
     await expect(heading.locator('.task-editor__heading-text')).toHaveText(description);
     await showTab(panel, 'History');
     // The newest occurrence starts open, with all its entries.
@@ -580,9 +628,6 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     const [bandTop, bodyTop] = await Promise.all([band.evaluate((element) => element.getBoundingClientRect().top),
       panel.locator('.editor-panel__body').evaluate((element) => element.getBoundingClientRect().top)]);
     expect(Math.abs(bandTop - bodyTop)).toBeLessThan(2);
-    // The heading keeps at most three lines.
-    const box = await heading.locator('.task-editor__heading-text').evaluate((element) => ({ height: element.clientHeight, line: parseFloat(getComputedStyle(element).lineHeight) }));
-    expect(box.height).toBeLessThanOrEqual(box.line * 3 + 1);
     expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
     for (const table of ['occurrences']) {
       const [right, room] = await panel.locator(`[data-history="${table}"]`)
