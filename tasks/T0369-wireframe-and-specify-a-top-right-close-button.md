@@ -1,6 +1,7 @@
 ---
 id: T0369
 owner: "@codex"
+session: codex-20261204-bad465
 needs: []
 branch: task/T0369-wireframe-and-specify-a-top-right-close-button
 worktree: .plan/work/T0369-wireframe-and-specify-a-top-right-close-button
@@ -22,13 +23,13 @@ Completion check: `npx vitest run tests/unit/wireframes.test.js` and `npx playwr
 Size estimate: 8 files, 200 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read utility view rules in [ui-design.md](../../docs/specs/ui-design.md), [visual-style-guide.md](../../docs/specs/visual-style-guide.md), and [ui-wireframes.html](../../docs/design/ui-wireframes.html).
-- [ ] **[Implement]** Author failing wireframe unit and e2e tests for the five utility view close buttons.
-- [ ] **[Verify]**    Run the wireframe tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Draw and style the top-right `.app__view` close button on all five utility wireframes.
-- [ ] **[Doc]**       Update [requirements.md](../../docs/requirements.md), [ui-design.md](../../docs/specs/ui-design.md), [visual-style-guide.md](../../docs/specs/visual-style-guide.md), and [CHANGELOG.md](../../CHANGELOG.md).
-- [ ] **[Verify]**    Run wireframe unit and e2e tests, geometry checks, lint, and the service-worker check.
-- [ ] **[Visual]**    Screenshot the five changed utility wireframes at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read utility view rules in [ui-design.md](../../docs/specs/ui-design.md), [visual-style-guide.md](../../docs/specs/visual-style-guide.md), and [ui-wireframes.html](../../docs/design/ui-wireframes.html).
+- [x] **[Implement]** Author failing wireframe unit and e2e tests for the five utility view close buttons.
+- [x] **[Verify]**    Run the wireframe tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Draw and style the top-right `.app__view` close button on all five utility wireframes.
+- [x] **[Doc]**       Update [requirements.md](../../docs/requirements.md), [ui-design.md](../../docs/specs/ui-design.md), [visual-style-guide.md](../../docs/specs/visual-style-guide.md), and [CHANGELOG.md](../../CHANGELOG.md).
+- [x] **[Verify]**    Run wireframe unit and e2e tests, geometry checks, lint, and the service-worker check.
+- [x] **[Visual]**    Screenshot the five changed utility wireframes at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +38,27 @@ Size estimate: 8 files, 200 lines
 
 - [2026-12-04] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-04] **[Verify]**
+  Unit and browser wireframe suites passed; ESLint and service-worker checks passed. Markdown lint reported eight existing link and reference issues.
+
+- [2026-12-04] **[Visual]**
+  Captured before and after screenshots for all five views at both widths and themes; inspected the contact sheet.
+  - [Review page](T0369-wireframe-and-specify-a-top-right-close-button/review.html).
+  - [Contact sheet](T0369-wireframe-and-specify-a-top-right-close-button/contact-sheet.png).
+
+- [2026-12-04] **[Implement]**
+  Added utility close wireframes and documented return targets and Escape precedence.
+
+- [2026-12-04] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 8.
+  - Lines touched: 70.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Verify]**
+  Corrected measured outcome: 8 counted files and 69 changed lines; generated hashes and changelog are excluded.
+
+- [2026-12-04] **[Visual]**
+  Compared [before](T0369-wireframe-and-specify-a-top-right-close-button/before-inbox-390-dark.png) and [after](T0369-wireframe-and-specify-a-top-right-close-button/after-inbox-390-dark.png) captures.
 

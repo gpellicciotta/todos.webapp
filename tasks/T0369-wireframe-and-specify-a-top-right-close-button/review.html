@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Utility view close review</title>
+<style>body{font:16px system-ui;margin:2rem}section{border-top:1px solid #888;padding:1rem 0}.images{display:flex;gap:1rem}.images img{width:48%;object-fit:contain;object-position:top}iframe{width:100%;height:650px}textarea{width:100%}</style></head>
+<body><h1>Utility view close review</h1><p>Use arrow keys to move between entries and A, C, D, or S to decide. Decisions remain in this browser.</p><button id="export">Export Markdown</button><div id="entries"></div><textarea id="output" aria-label="Exported decisions" rows="8"></textarea>
+<script>
+const screens = ['settings', 'help', 'recycle-bin', 'inbox', 'sync-log'];
+const root = document.getElementById('entries');
+for (const [index, screen] of screens.entries()) {
+  const section = document.createElement('section');
+  section.tabIndex = 0;
+  section.innerHTML = `<h2>U${index + 1}: ${screen} — severity: moderate</h2><p>Observed: no direct exit. Proposed: add a top-right close control.</p><div class="images"><img src="before-${screen}-390-light.png" alt="Before"><img src="after-${screen}-390-light.png" alt="After"></div><p><a href="../../work/T0369-wireframe-and-specify-a-top-right-close-button/docs/design/ui-wireframes.html#${screen}">Open wireframe</a></p><iframe title="${screen} wireframe" src="../../work/T0369-wireframe-and-specify-a-top-right-close-button/docs/design/ui-wireframes.html#${screen}"></iframe><p><label>Decision <select><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p><label>Note <textarea></textarea></label>`;
+  root.append(section);
+  const select = section.querySelector('select');
+  const note = section.querySelector('textarea');
+  const key = `t0369-${screen}`;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  select.value = saved.decision || '';
+  note.value = saved.note || '';
+  const save = () => localStorage.setItem(key, JSON.stringify({ decision: select.value, note: note.value }));
+  select.onchange = save; note.oninput = save;
+  section.onkeydown = (event) => {
+    if (event.target.matches('textarea, select')) return;
+    const decision = { a: 'Accept', c: 'Change', d: 'Drop', s: 'Discuss' }[event.key.toLowerCase()];
+    if (decision) { select.value = decision; save(); }
+    if (event.key === 'ArrowDown') section.nextElementSibling?.focus();
+    if (event.key === 'ArrowUp') section.previousElementSibling?.focus();
+  };
+}
+document.getElementById('export').onclick = () => {
+  document.getElementById('output').value = screens.map((screen, i) => { const data = JSON.parse(localStorage.getItem(`t0369-${screen}`) || '{}'); return `- U${i + 1} ${screen}: ${data.decision || 'Undecided'} — ${data.note || ''}`; }).join('\n');
+  document.getElementById('output').select();
+};
+</script></body></html>
+
