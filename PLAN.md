@@ -8,7 +8,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0365 Add an All tasks view option that hides list groups without open tasks.
 - [ ] T0364 Add the Show ended view option, off by default, hiding ended recurring series.
 - [x] T0363 Wireframe and specify the Show ended view option and hiding lists without open tasks.
-- [~] T0361 [owner: @codex] Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
+- [x] T0361 Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 - [x] T0356 Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open.
 - [x] T0359 Move the inbox from the bell popover to a full #/inbox view that the bell and View all open.
 

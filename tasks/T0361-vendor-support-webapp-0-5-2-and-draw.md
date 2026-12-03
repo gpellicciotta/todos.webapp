@@ -5,21 +5,22 @@ session: codex-20261203-31f8b1
 needs: []
 branch: task/T0361-vendor-support-webapp-0-5-2-and-draw
 worktree: .plan/work/T0361-vendor-support-webapp-0-5-2-and-draw
-status: active
+status: completed
 started_at: "2026-12-03T22:56:07Z"
-ended_at: —
+ended_at: "2026-12-03T23:08:40Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 423.0, input: 67165, output: 11168, cache_read: 4226432, cache_write: 0}
+  worker: {turns: 4, duration_s: 532.1, input: 76255, output: 13148, cache_read: 6030848, cache_write: 0}
   review: {turns: 2, duration_s: 182.2, input: 54901, output: 4370, cache_read: 842368, cache_write: 0}
-work_duration: 2160.7
+work_duration: 2294.0
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T23:04:45Z"
 review_session: codex-20261204-7ad2c4
 reviewed_by: "@codex"
+completion-commit: d764e0e9ce5aeeaeaf15495bc8f8f83b3edbd01b
 ---
 # T0361: Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 
@@ -90,4 +91,7 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 
 - [2026-12-04] **[Verify]**
   Merged main and refreshed precache version. Vendor, precache, and five status tests passed; Vitest has one existing mainline DB_VERSION assertion failure.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
