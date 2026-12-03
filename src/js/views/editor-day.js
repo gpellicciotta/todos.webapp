@@ -4,7 +4,7 @@ import { isValidTimezone } from '../core/periods.js';
  * Name a calendar day in the task timezone and supply its exact time for a tooltip.
  * @param {string|number|Date} value the instant
  * @param {{locale?: string, timeZone?: string, now?: Date, lower?: boolean}} [options] display options
- * @returns {{text: string, title: string}} the day name and full date and time
+ * @returns {{text: string, clock: string, title: string}} the day name, the clock, and the full date and time
  */
 export function editorDay(value, { locale = 'en-GB', timeZone, now = new Date(), lower = false } = {}) {
   const zone = isValidTimezone(timeZone ?? '') ? timeZone : undefined;
@@ -19,7 +19,7 @@ export function editorDay(value, { locale = 'en-GB', timeZone, now = new Date(),
   const fields = parts(instant, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const date = `${fields.day} ${fields.month} ${fields.year}`;
   const near = { '-1': 'Yesterday', 0: 'Today', 1: 'Tomorrow' }[numeric(instant) - numeric(now)];
-  return { text: near && lower ? near.toLowerCase() : near ?? date, title: `${fields.weekday} ${date}, ${fields.hour}:${fields.minute}` };
+  return { text: near && lower ? near.toLowerCase() : near ?? date, clock: `${fields.hour}:${fields.minute}`, title: `${fields.weekday} ${date}, ${fields.hour}:${fields.minute}` };
 }
 
 /** Create a time element with a day name and an exact tooltip. */

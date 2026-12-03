@@ -1085,47 +1085,53 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   display: none;
 }
 
-/* Entries place their comment below the time, value, author, and remove control. */
-.task-editor__entries {
+/*
+ * Records: an entry, a change, or a note in the task editor's Status and History tabs, in a list with a rule on its start.
+ * Each takes its time line, with the author after the time, then its contents indented below (`TSK-17`).
+ */
+.records {
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding: 0;
+  padding-inline-start: var(--space-3);
+  border-inline-start: var(--border-width) solid var(--color-border);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
   list-style: none;
 }
 
-.task-editor__entries > li {
-  position: relative;
+.record {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.record__time,
+.record__comment {
+  color: var(--color-text-muted);
+}
+
+.record__text,
+.record__comment {
+  padding-inline-start: var(--space-3);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.record__who {
+  overflow-wrap: anywhere;
+}
+
+/* A Status entry adds a remove button at the end of its time line, its glyph on the panel's text edge. */
+.task-editor__entries > .record {
+  position: relative;
   padding-inline-end: var(--icon-md);
 }
 
 .task-editor__entry-remove {
   position: absolute;
-  inset-block-start: calc((var(--text-sm) * var(--leading-normal) - var(--target-min)) / 2);
+  inset-block-start: calc((1em * var(--leading-normal) - var(--target-min)) / 2);
   inset-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
   color: var(--color-text-muted);
-}
-
-.task-editor__entry-time,
-.task-editor__entry-author {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.task-editor__entry-value {
-  font-variant-numeric: tabular-nums;
-}
-
-.task-editor__entry-label {
-  grid-column: 1 / -1;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 
 /*

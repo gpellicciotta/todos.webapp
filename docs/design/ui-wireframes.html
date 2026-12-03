@@ -732,9 +732,10 @@ function logForm(fields, picker = '') {
     + `${field('Comment', '', { control: 'textarea' })}</div><div class="task-editor__log-actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
 }
 
-function entryList(rows, total) {
-  return '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="task-editor__entries">'
-    + rows.map(([back, clock, value, label]) => `<li><span class="task-editor__entry-time">${when(back, clock)}</span><span class="task-editor__entry-value">${value}</span>${iconButton('close', `Remove ${value}`, 'title="Remove this entry"', 'task-editor__entry-remove')}${label ? `<span class="task-editor__entry-label">${label}</span>` : ''}</li>`).join('')
+/** Entries look like History records, plus a remove button; a longer period adds the weekday and day to each time. */
+function entryList(rows, total, { oneDay = true } = {}) {
+  return '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="records task-editor__entries">'
+    + rows.map(([back, clock, value, label, who = 'You']) => `<li class="record"><span class="record__time"><time title="${when(back, clock).match(/title="([^"]*)"/)[1]}">${oneDay ? clock : `${when(back, clock).match(/title="(\w+ \d+)/)[1]}, ${clock}`}</time><span class="record__who"> · ${who}</span></span>${iconButton('close', `Remove ${value}`, 'title="Remove this entry"', 'task-editor__entry-remove')}<span class="record__text">${value}</span>${label ? `<span class="record__comment">${label}</span>` : ''}</li>`).join('')
     + `</ul><p class="task-editor__part editor-panel__details">Total: ${total}</p></div>`;
 }
 
@@ -747,7 +748,7 @@ function statusTab(o) {
       + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="200" aria-valuenow="170" data-color="yellow" style="--meter-share: 85%;"><div class="progress-meter__fill"></div></div></div>'
       + '<p class="progress-box__next">30 min to go this week.</p></div>';
     const log = logForm([duration('Time spent'), field('Amount')]);
-    const entries = entryList([[0, '07:15', '1 h 10 min', 'Run'], [1, '19:10', '1 h 40 min', 'Swim']], '2 h 50 min');
+    const entries = entryList([[0, '07:15', '1 h 10 min', 'Run'], [1, '19:10', '1 h 40 min', 'Swim']], '2 h 50 min', { oneDay: false });
     return taskEditor(o, 'Status', 'Sport', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">This week, 16 – 22 Nov 2026</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
   }
   const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
@@ -768,10 +769,11 @@ function hiddenLabelArea(label) {
 }
 
 function notesTab(o) {
-  const notes = o.state === 'empty' ? [] : [['You', when(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', when(2, '18:05'), 'Two tins are enough for both coats.']];
+  const stamp = (back, clock) => when(back, clock).replace(/>([^<]*)<\/time>$/, `>$1, ${clock}</time>`);
+  const notes = o.state === 'empty' ? [] : [['You', stamp(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', stamp(2, '18:05'), 'Two tins are enough for both coats.']];
   const thread = `<div class="note-thread"><div class="note-thread__add">${hiddenLabelArea('Add or search notes')}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
     + (notes.length
-      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta"><span class="note__author">${author}</span> · ${time}</p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
+      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta">${time} · <span class="note__author">${author}</span></p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
       : '<p class="note-thread__empty">No notes yet.</p>')
     + '</div>';
   return taskEditor(o, 'Notes', 'Buy paint for the hallway', `<fieldset class="task-editor__fields">${section(thread, 'notes')}</fieldset>`);
@@ -943,11 +945,11 @@ function historyGroup(title, records, days) {
   if (!records.length) {
     return '';
   }
-  return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="task-history__records" aria-label="${title}">`
-    + records.map((record) => `<li class="task-history__record"><span class="task-history__record-time">${stampAt(record.back, record.clock, record.who, days)}`
-      + `<span class="task-history__record-who" aria-hidden="true"> · ${esc(record.who)}</span></span>`
-      + `<span class="task-history__record-text">${esc(record.text)}</span>`
-      + `${record.comment ? `<span class="task-history__record-comment">${esc(record.comment)}</span>` : ''}</li>`).join('')
+  return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="records" aria-label="${title}">`
+    + records.map((record) => `<li class="record"><span class="record__time">${stampAt(record.back, record.clock, record.who, days)}`
+      + `<span class="record__who" aria-hidden="true"> · ${esc(record.who)}</span></span>`
+      + `<span class="record__text">${esc(record.text)}</span>`
+      + `${record.comment ? `<span class="record__comment">${esc(record.comment)}</span>` : ''}</li>`).join('')
     + '</ul></div>';
 }
 

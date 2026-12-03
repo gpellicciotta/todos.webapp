@@ -922,7 +922,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - An amount or reading takes at most 3 decimals and shows the goal's unit.
     The unit is the task rules' current one, trimmed, since the service sends occurrences without one.
 - The entries follow, under a rule: the live entries of the current period, newest first, with their total.
-  - Each entry shows its time, value, author when connected, and remove button, with its comment below.
+  - Each entry looks like its History record, with a remove button at the end of its time line.
+  - Times follow the History rules, so a longer period adds weekday and day, such as "Mon 16, 19:10".
   - Remove hides the entry, updates the task row and editor, and offers Undo; dismissal posts `undo-log`.
   - Closing the editor or leaving the page posts pending removals immediately.
   - Entries of earlier periods sit in the History tab.
@@ -1006,8 +1007,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   [task-history.js](../../src/js/views/task-history.js) builds it.
 
 #### Shared Editor Rules
-- Each note shows its author when connected: You for own notes, Collaborator for others, Former member for a deleted account.
-- Each note shows its time, and "edited" after a change; only own notes have Edit and Delete.
+- Each note names its author: You for own notes, Collaborator for others, Former member for a deleted account.
+- Each note line reads date and time, then author, such as "Today, 09:40 · You", then "edited" after a change.
+- Only own notes have Edit and Delete.
 - The user's own notes have Edit and Delete in a More menu; deleting a note asks in place first.
 - The note edit form has a Belongs to select: Whole task, then occurrences 1 to the current one, newest first.
   Options carry the history labels; while connected, the edit form reads earlier periods from the server.

@@ -40,6 +40,7 @@ import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
+import { periodDays, recordAuthor, recordItem } from './records.js';
 import { createTaskHistory, readServerOccurrences } from './task-history.js';
 import { createNoteThread } from './notes.js';
 import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
@@ -558,7 +559,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
 
   // The entries of the current period, newest first, under their own rule.
   const entriesBlock = part('entries-block');
-  const entriesList = el(doc, 'ul', 'task-editor__entries');
+  const entriesList = el(doc, 'ul', 'records task-editor__entries');
   entriesList.dataset.part = 'entries';
   const entriesEmpty = part('entries-empty', 'p', STRINGS.entriesEmpty);
   entriesEmpty.classList.add('editor-panel__details');
@@ -1319,28 +1320,20 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {boolean} carried whether the progress is a reading carried in from the last period
    */
   function showEntries(p, carried) {
-    const connected = Boolean(api) && session?.state?.() === 'connected';
     const focusedUndo = entriesList.contains(doc.activeElement);
+    // Entries look as History draws them, plus a remove button on the time line.
+    const options = dayOptions();
+    const oneDay = shownOccurrence ? periodDays(shownOccurrence, options).oneDay : true;
     entriesList.replaceChildren(...liveEntries.map((entry) => {
-      const item = doc.createElement('li');
-      item.dataset.entry = entry.id;
-      const time = editorTime(doc, entry['creation-time'], dayOptions());
-      time.className = 'task-editor__entry-time';
       const words = entryWords(entry, p, locale);
-      const value = el(doc, 'span', 'task-editor__entry-value', words);
+      const item = recordItem(doc, { time: entry['creation-time'], who: recordAuthor(entry, userId), text: words, comment: entry.label, oneDay, options });
+      item.dataset.entry = entry.id;
       const remove = iconButton('close', `Remove ${words}`);
       remove.classList.add('task-editor__entry-remove');
       remove.dataset.action = 'remove-entry';
       remove.title = 'Remove this entry';
       remove.hidden = readOnly;
-      item.append(time, value);
-      if (connected) {
-        item.append(el(doc, 'span', 'task-editor__entry-author', (entry['owner-id'] ?? null) === null || entry['owner-id'] === userId ? STRINGS.you : STRINGS.collaborator));
-      }
-      item.append(remove);
-      if (entry.label) {
-        item.append(el(doc, 'span', 'task-editor__entry-label', entry.label));
-      }
+      item.querySelector('.record__time').after(remove);
       return item;
     }));
     entriesEmpty.hidden = liveEntries.length > 0;

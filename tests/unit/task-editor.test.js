@@ -15,7 +15,7 @@ describe('editor day names', () => {
   it('uses the task timezone across midnight and includes years and full tooltips', async () => {
     const { editorDay } = await import('../../src/js/views/editor-day.js');
     const options = { locale: 'en-GB', timeZone: 'Europe/Brussels', now: new Date('2026-11-17T23:30:00Z') };
-    expect(editorDay('2026-11-18T12:30:00Z', options)).toEqual({ text: 'Today', title: 'Wed 18 Nov 2026, 13:30' });
+    expect(editorDay('2026-11-18T12:30:00Z', options)).toEqual({ text: 'Today', clock: '13:30', title: 'Wed 18 Nov 2026, 13:30' });
     expect(editorDay('2026-11-17T12:30:00Z', options).text).toBe('Yesterday');
     expect(editorDay('2026-11-19T12:30:00Z', options).text).toBe('Tomorrow');
     expect(editorDay('2026-11-15T12:30:00Z', options).text).toBe('15 Nov 2026');
@@ -1425,6 +1425,11 @@ describe('mountTaskEditor by role (SHR-4, SHR-5)', () => {
       item.dataset.noteId, item.querySelector('.note__author').textContent, Boolean(item.querySelector('[data-role="more"]')),
     ]);
     expect(shown).toEqual([['mine', 'You', true], ['theirs', 'Collaborator', false], ['orphan', 'Former member', false], ['draft', 'You', true]]);
+    // Each note line starts with its date and time, then its author.
+    const meta = document.querySelector('.note .note__meta');
+    expect(meta.firstElementChild.tagName).toBe('TIME');
+    expect(meta.firstElementChild.textContent).toMatch(/, \d{2}:\d{2}$/);
+    expect(meta.textContent.startsWith(`${meta.firstElementChild.textContent} · You`)).toBe(true);
   });
 
   it('builds each list chip from the package skeleton, with a .chip__remove button', async () => {
@@ -1920,6 +1925,20 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] });
     const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
 
+    it('draws each entry as History does: time and author, then the value and comment indented, plus a remove button', async () => {
+      await open(cake(), { events: EVENTS });
+      const list = document.querySelector('[data-section="status"] [data-part="entries"]');
+      expect(list.classList.contains('records')).toBe(true);
+      const [first] = items();
+      expect(first.classList.contains('record')).toBe(true);
+      expect([...first.children].map((child) => child.className)).toEqual(['record__time', 'icon-button task-editor__entry-remove', 'record__text', 'record__comment']);
+      expect(first.querySelector('.record__time time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+      expect(first.querySelector('.record__who').textContent).toBe(' · You');
+      expect(first.querySelector('.record__text').textContent).toBe('300 kcal');
+      expect(first.querySelector('.record__comment').textContent).toBe('Cake');
+      expect(first.querySelector('[data-action="remove-entry"]').getAttribute('aria-label')).toBe('Remove 300 kcal');
+    });
+
     it('reopens a completed one-off when its completing entry is pending removal', async () => {
       const event = logged('done', { amount: 0.3 }, '2026-11-26T08:00:00.000Z');
       await open(goalTask({ measure: 'amount', target: 0.3, unit: 'g' }, { status: 'completed', progress: 0.3, 'close-time': event['creation-time'], entries: ['done'] }), { events: [event] });
@@ -1940,7 +1959,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       const toaster = { show: vi.fn() };
       await open(cake(), { events: EVENTS, toaster });
       const originalTime = items()[0].querySelector('time').textContent;
-      expect(items()[0].lastElementChild.classList.contains('task-editor__entry-label')).toBe(true);
+      expect(items()[0].lastElementChild.classList.contains('record__comment')).toBe(true);
       await click(items()[0].querySelector('[data-action="remove-entry"]'));
       expect(items()).toHaveLength(1);
       expect(q('[data-part="entries-total"]').textContent).toContain('320 kcal');
@@ -2116,27 +2135,27 @@ describe('task history of occurrences (TSK-17)', () => {
     const titles = [...item(4).querySelectorAll('.task-history__group-title')].map((title) => title.textContent);
     expect(titles).toEqual(['Changes', 'Entries', 'Notes']);
     const [change] = records(4, 'change');
-    expect(change.querySelector('.task-history__record-time time').textContent).toBe('10:30');
-    expect(change.querySelector('.task-history__record-text').textContent).toBe('Goal: max 1,500 kcal → max 1,600 kcal');
+    expect(change.querySelector('.record__time time').textContent).toBe('10:30');
+    expect(change.querySelector('.record__text').textContent).toBe('Goal: max 1,500 kcal → max 1,600 kcal');
     expect(records(4, 'entry').map((entry) => entry.dataset.event)).toEqual(['e1']);
     const [entry] = records(4, 'entry');
     expect(entry.querySelector('time').title).toBe('Thu 26 Nov 2026, 08:00');
-    expect(entry.querySelector('.task-history__record-text').textContent).toBe('1,910 kcal');
-    expect(entry.querySelector('.task-history__record-comment').textContent).toBe('Lunch');
-    expect(records(4, 'note').map((record) => record.querySelector('.task-history__record-text').textContent)).toEqual(['Office party']);
-    expect(records(3, 'change').map((record) => record.querySelector('.task-history__record-text').textContent)).toEqual(['Reopened', 'Cancelled']);
-    expect(records(5, 'entry')[0].querySelector('.task-history__record-comment').textContent).toBe('Breakfast\nand coffee');
+    expect(entry.querySelector('.record__text').textContent).toBe('1,910 kcal');
+    expect(entry.querySelector('.record__comment').textContent).toBe('Lunch');
+    expect(records(4, 'note').map((record) => record.querySelector('.record__text').textContent)).toEqual(['Office party']);
+    expect(records(3, 'change').map((record) => record.querySelector('.record__text').textContent)).toEqual(['Reopened', 'Cancelled']);
+    expect(records(5, 'entry')[0].querySelector('.record__comment').textContent).toBe('Breakfast\nand coffee');
   });
 
   it('always shows the author after the time, also in local mode', async () => {
     await show();
-    expect(records(4, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · Collaborator');
-    expect(records(5, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · You');
-    expect([...item(4).querySelectorAll('[data-record]')].every((record) => record.querySelector('.task-history__record-who'))).toBe(true);
+    expect(records(4, 'entry')[0].querySelector('.record__who').textContent).toBe(' · Collaborator');
+    expect(records(5, 'entry')[0].querySelector('.record__who').textContent).toBe(' · You');
+    expect([...item(4).querySelectorAll('[data-record]')].every((record) => record.querySelector('.record__who'))).toBe(true);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await show({ session: { state: () => 'connected' }, api: { send: async () => ({ ok: false, status: 503, body: null }) } });
-    expect(records(4, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · Collaborator');
-    expect(records(5, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · You');
+    expect(records(4, 'entry')[0].querySelector('.record__who').textContent).toBe(' · Collaborator');
+    expect(records(5, 'entry')[0].querySelector('.record__who').textContent).toBe(' · You');
     expect(records(4, 'entry')[0].querySelector('.visually-hidden')).toBeNull();
     vi.restoreAllMocks();
   });
@@ -2147,7 +2166,7 @@ describe('task history of occurrences (TSK-17)', () => {
     await show({ occurrences: [week], events: [{ ...EVENTS[0], occurrence: 2, 'creation-time': at(26, 8) }], task });
     expect(item(2).querySelector('.task-history__fold-period').textContent).toBe('23 – 29 Nov 2026');
     expect(item(2).querySelector('.task-history__fold-period time').title).toBe('Mon 23 Nov 2026 – Sun 29 Nov 2026');
-    expect(records(2, 'entry')[0].querySelector('.task-history__record-time time').textContent).toBe('Thu 26, 08:00');
+    expect(records(2, 'entry')[0].querySelector('.record__time time').textContent).toBe('Thu 26, 08:00');
   });
 
   it('filters by date, by default from the first day of the fifth newest period through today in the task timezone', async () => {

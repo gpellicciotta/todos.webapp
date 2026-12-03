@@ -745,37 +745,6 @@
   letter-spacing: 0.04em;
 }
 
-.task-history__records {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline-start: var(--space-3);
-  border-inline-start: var(--border-width) solid var(--color-border);
-  list-style: none;
-}
-
-/* A record: its time line with the author after the time, then its contents indented below. */
-.task-history__record {
-  display: grid;
-  min-inline-size: 0;
-}
-
-.task-history__record-time,
-.task-history__record-comment {
-  color: var(--color-text-muted);
-}
-
-.task-history__record-text,
-.task-history__record-comment {
-  padding-inline-start: var(--space-3);
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.task-history__record-who {
-  overflow-wrap: anywhere;
-}
-
 /* Each occurrence folds; its summary keeps the head, progress, and counts, with a chevron at the end. */
 .task-history__fold-summary {
   display: grid;

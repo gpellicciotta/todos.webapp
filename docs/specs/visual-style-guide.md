@@ -372,7 +372,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   It fills the shell's side panel: the right column from 64rem, framed by the panel's start border; below, a full-window sheet.
   Its body scrolls; sections stack with dividers, and the danger zone sits apart at the end.
 - [Note thread](../../src/demo/visual-style-gallery.html#note-thread): the add note field above an `<ol>` of notes, newest first.
-  Each `.note` shows its author, its time, an "edited" mark, its text, and a More button for own notes.
+  Each `.note` shows its date and time, then its author, an "edited" mark, its text, and a More button for own notes.
   The add field reads "Add or search notes"; its text also filters the notes.
   A `.note-thread__empty` status line in muted `--text-sm` says "No notes match." for an empty result.
 - [Empty state](../../src/demo/visual-style-gallery.html#empty-state): a short sentence, an optional icon, and at most two actions.
@@ -407,7 +407,8 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Status and Configuration use an `hr.task-editor__rule` between their parts; Notes keeps section dividers.
   The header and the tab strip hold no More button.
   Status shows the status as an icon and text, with no state buttons, since logging decides it.
-  It holds the progress box, actions, Log form, and two-line entries with remove controls and Undo toasts.
+  It holds the progress box, actions, Log form, and entries with remove controls and Undo toasts.
+  Entries form a `.records` list, the History record look, with the remove button after each `.record__time` line.
   A checks goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
   Configuration keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
   A `.task-editor__heading` takes the title's place in the header, `.task-editor__header`, beside Close.

@@ -15,6 +15,7 @@
 import { entryWords, formatMeasure, progressOf, trackOf } from '../core/progress.js';
 import { isValidTimezone } from '../core/periods.js';
 import { editorDay, editorTime } from './editor-day.js';
+import { periodDays as daysOf, recordAuthor, recordItem } from './records.js';
 import { countWords, make as el, STATUS_LABELS } from './task-list.js';
 
 /** History strings, for the strings module of TEC-13 to absorb. */
@@ -228,12 +229,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   /** The first and last calendar day of an occurrence's period; an open period without due time runs until now. */
-  function periodDays(occurrence) {
-    const end = occurrence['due-time'] ?? occurrence['close-time'] ?? now().toISOString();
-    const first = calendarDay(occurrence['start-time']);
-    const last = calendarDay(Math.max(Date.parse(occurrence['start-time']), Date.parse(end) - 1));
-    return { first, last, oneDay: first === last };
-  }
+  const periodDays = (occurrence) => daysOf(occurrence, { ...dayOptions(), timeZone: zone(), now: now() });
 
   /** Move an ISO calendar date by a number of recurrence units. */
   function shiftDay(day, unit, amount) {
@@ -303,14 +299,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   /** Name the author of an event or a note: You, Collaborator, or Former member for a deleted account. */
-  function author(record) {
-    const user = userId();
-    const owner = record['owner-id'] ?? null;
-    if (user === null || user === undefined || (owner !== null && String(owner) === String(user)) || (owner === null && record.revision === undefined)) {
-      return STRINGS.you;
-    }
-    return owner === null ? STRINGS.formerMember : STRINGS.collaborator;
-  }
+  const author = (record) => recordAuthor(record, userId());
 
   function fact(name, value) {
     const row = el(doc, 'tr');
@@ -433,18 +422,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     return time;
   }
 
-  /** The time of a record: the clock in a one-day period, else weekday and day before it, such as `Mon 16, 19:10`. */
-  function recordTime(value, oneDay) {
-    const time = doc.createElement('time');
-    time.dateTime = new Date(value).toISOString();
-    time.title = editorDay(value, dayOptions()).title;
-    const fields = Object.fromEntries(new Intl.DateTimeFormat(dayOptions().locale ?? 'en-GB', {
-      timeZone: zone(), weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(new Date(value)).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
-    const clock = `${fields.hour}:${fields.minute}`;
-    time.textContent = oneDay ? clock : `${fields.weekday} ${fields.day}, ${clock}`;
-    return time;
-  }
+
 
   /** Name what a change event changed: one line for the goal, and one for each other rule field. */
   function changeLines(event) {
@@ -492,17 +470,11 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     return lines;
   }
 
-  /** One record of an occurrence: its time line, with the author after the time, then its contents indented below. */
+  /** One record of an occurrence: its time line with the author after the time, then its contents indented below. */
   function record(kind, id, time, who, text, comment, oneDay) {
-    const item = el(doc, 'li', 'task-history__record');
+    const item = recordItem(doc, { time, who, text, comment, oneDay, options: { ...dayOptions(), timeZone: zone() } });
     item.dataset.record = kind;
     item.dataset[kind === 'note' ? 'note' : 'event'] = id;
-    const line = el(doc, 'span', 'task-history__record-time');
-    line.append(recordTime(time, oneDay), el(doc, 'span', 'task-history__record-who', ` · ${who}`));
-    item.append(line, el(doc, 'span', 'task-history__record-text', text));
-    if (comment) {
-      item.append(el(doc, 'span', 'task-history__record-comment', comment));
-    }
     return item;
   }
 
@@ -511,7 +483,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
       return null;
     }
     const wrapper = el(doc, 'div', 'task-history__group');
-    const list = el(doc, 'ul', 'task-history__records');
+    const list = el(doc, 'ul', 'records');
     list.setAttribute('aria-label', label);
     list.append(...records);
     wrapper.append(el(doc, 'p', 'task-history__group-title', title), list);

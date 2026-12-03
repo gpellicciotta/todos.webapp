@@ -322,10 +322,11 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     author.textContent = own ? STRINGS.you : (note['owner-id'] ?? null) === null ? STRINGS.formerMember : STRINGS.other;
     const time = doc.createElement('time');
     time.dateTime = note['creation-time'];
-    time.textContent = when;
+    time.textContent = `${when}, ${formatted.clock}`;
     time.title = formatted.title;
     const edited = Boolean(note['last-update-time']) && note['last-update-time'] !== note['creation-time'];
-    meta.append(author, ' · ', time, ...(edited ? [` · ${STRINGS.edited}`] : []));
+    // The note line names its date and time first, then its author, as History records do.
+    meta.append(time, ' · ', author, ...(edited ? [` · ${STRINGS.edited}`] : []));
     if (Number.isInteger(note.occurrence)) {
       const mark = doc.createElement('span');
       mark.className = 'note__occurrence';

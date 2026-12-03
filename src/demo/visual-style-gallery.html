@@ -963,7 +963,7 @@
             <div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment<textarea class="field__control" rows="2"></textarea></label></div>
             <div class="quick-log__actions"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
           </form>
-          <ul class="task-editor__entries"><li><span class="task-editor__entry-time">Today</span><span class="task-editor__entry-value">30 min</span><button class="icon-button task-editor__entry-remove" type="button" aria-label="Remove 30 min" title="Remove this entry"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button><span class="task-editor__entry-label">Morning run in the park</span></li></ul>
+          <ul class="records task-editor__entries"><li class="record"><span class="record__time"><time title="Tue 3 Nov 2026, 07:15">07:15</time><span class="record__who"> · You</span></span><button class="icon-button task-editor__entry-remove" type="button" aria-label="Remove 30 min" title="Remove this entry"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button><span class="record__text">30 min</span><span class="record__comment">Morning run in the park</span></li></ul>
         </div>
       </section>
 
@@ -1186,7 +1186,7 @@
               <ol class="note-thread__list" aria-label="Notes, newest first">
                 <li class="note">
                   <div class="note__header">
-                    <p class="note__meta"><span class="note__author">You</span> · <time datetime="2026-11-03T09:12">3 Nov 09:12</time> · edited</p>
+                    <p class="note__meta"><time datetime="2026-11-03T09:12">3 Nov 2026, 09:12</time> · <span class="note__author">You</span> · edited</p>
                     <button class="icon-button is-focus" type="button" aria-haspopup="menu" aria-label="More actions for your note of 3 Nov 09:12"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#more"/></svg></button>
                   </div>
                   <p class="note__text">Hardware store closes at 18:00.
@@ -1194,13 +1194,13 @@
                 </li>
                 <li class="note">
                   <div class="note__header">
-                    <p class="note__meta"><span class="note__author">Ann Example</span> · <time datetime="2026-11-02T14:05">2 Nov 14:05</time></p>
+                    <p class="note__meta"><time datetime="2026-11-02T14:05">2 Nov 2026, 14:05</time> · <span class="note__author">Ann Example</span></p>
                   </div>
                   <p class="note__text">Get the matte white, not the gloss.</p>
                 </li>
                 <li class="note">
                   <div class="note__header">
-                    <p class="note__meta"><span class="note__author">You</span> · <time datetime="2026-11-01T18:30">1 Nov 18:30</time></p>
+                    <p class="note__meta"><time datetime="2026-11-01T18:30">1 Nov 2026, 18:30</time> · <span class="note__author">You</span></p>
                   </div>
                   <p class="note__text">Two coats should be enough.</p>
                   <div class="inline-confirm" role="group" aria-label="Delete your note of 1 Nov 18:30">
@@ -1481,7 +1481,7 @@
                       <ol class="note-thread__list" aria-label="Notes, newest first">
                         <li class="note">
                           <div class="note__header">
-                            <p class="note__meta"><span class="note__author">You</span> · <time datetime="2026-11-03T09:12" title="Tue 3 Nov 2026, 09:12">Today</time> · edited</p>
+                            <p class="note__meta"><time datetime="2026-11-03T09:12" title="Tue 3 Nov 2026, 09:12">Today, 09:12</time> · <span class="note__author">You</span> · edited</p>
                             <button class="icon-button" type="button" aria-haspopup="menu" aria-label="More actions for your note of Today"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#more"/></svg></button>
                           </div>
                           <p class="note__text">Hardware store closes at 18:00.
@@ -1489,7 +1489,7 @@
                         </li>
                         <li class="note">
                           <div class="note__header">
-                            <p class="note__meta"><span class="note__author">Ann Example</span> · <time datetime="2026-11-02T14:05" title="Mon 2 Nov 2026, 14:05">Yesterday</time></p>
+                            <p class="note__meta"><time datetime="2026-11-02T14:05" title="Mon 2 Nov 2026, 14:05">Yesterday, 14:05</time> · <span class="note__author">Ann Example</span></p>
                           </div>
                           <p class="note__text">Get the matte white, not the gloss.</p>
                         </li>
@@ -1576,8 +1576,8 @@
                       <ol class="task-history__items" aria-label="Occurrences, newest first"><li class="task-history__item task-history__item--occurrence"><details class="task-history__fold" open>
                         <summary class="task-history__fold-summary"><span class="task-history__fold-text"><span class="task-history__fold-head"><span class="task-history__fold-status" data-status="in-progress" data-track="on-track" title="In progress"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#status-in-progress"/></svg><span class="visually-hidden">In progress</span></span><span class="task-history__item-number">#1</span><span class="task-history__fold-period"><time title="Sun 1 Nov 2026 – Sat 7 Nov 2026">1 – 7 Nov 2026</time></span></span><span class="task-history__item-detail">1 of 3 done</span><span class="task-history__fold-counts">1 entry · 1 change</span></span><svg class="icon task-history__fold-icon" aria-hidden="true"><use href="../img/icons.svg#chevron-down"/></svg></summary>
                         <div class="task-history__fold-body">
-                          <div class="task-history__group"><p class="task-history__group-title">Changes</p><ul class="task-history__records" aria-label="Changes"><li class="task-history__record"><span class="task-history__record-time"><time title="Sun 1 Nov 2026, 09:10">Sun 1, 09:10</time><span class="task-history__record-who"> · You</span></span><span class="task-history__record-text">Goal: at least 1 check → at least 3 checks</span></li></ul></div>
-                          <div class="task-history__group"><p class="task-history__group-title">Entries</p><ul class="task-history__records" aria-label="Entries"><li class="task-history__record"><span class="task-history__record-time"><time title="Mon 2 Nov 2026, 18:30">Mon 2, 18:30</time><span class="task-history__record-who"> · You</span></span><span class="task-history__record-text">Check</span><span class="task-history__record-comment">A note about this check.</span></li></ul></div>
+                          <div class="task-history__group"><p class="task-history__group-title">Changes</p><ul class="records" aria-label="Changes"><li class="record"><span class="record__time"><time title="Sun 1 Nov 2026, 09:10">Sun 1, 09:10</time><span class="record__who"> · You</span></span><span class="record__text">Goal: at least 1 check → at least 3 checks</span></li></ul></div>
+                          <div class="task-history__group"><p class="task-history__group-title">Entries</p><ul class="records" aria-label="Entries"><li class="record"><span class="record__time"><time title="Mon 2 Nov 2026, 18:30">Mon 2, 18:30</time><span class="record__who"> · You</span></span><span class="record__text">Check</span><span class="record__comment">A note about this check.</span></li></ul></div>
                         </div></details></li></ol>
                     </section>
                   </div></div>

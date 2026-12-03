@@ -185,12 +185,12 @@ test.describe('History of a daily kcal task', () => {
       await expect(first.locator('details')).not.toHaveAttribute('open', '');
       await first.locator('summary').click();
       await expect(first.locator('[data-record="entry"]')).toHaveCount(2);
-      await expect(first.locator('[data-record="entry"] .task-history__record-text')).toHaveText(['700 kcal', '900 kcal']);
-      await expect(first.locator('[data-record="entry"] .task-history__record-time')).toHaveText(['12:00 · You', '07:00 · You']);
-      await expect(first.locator('[data-record="entry"] .task-history__record-comment')).toHaveText(['Lunch', 'Breakfast']);
+      await expect(first.locator('[data-record="entry"] .record__text')).toHaveText(['700 kcal', '900 kcal']);
+      await expect(first.locator('[data-record="entry"] .record__time')).toHaveText(['12:00 · You', '07:00 · You']);
+      await expect(first.locator('[data-record="entry"] .record__comment')).toHaveText(['Lunch', 'Breakfast']);
       await second.locator('summary').click();
-      await expect(second.locator('[data-record="change"] .task-history__record-text')).toHaveText('Goal: max 1,600 kcal → max 1,800 kcal');
-      await expect(second.locator('[data-record="entry"] .task-history__record-comment')).toHaveText('Pasta salad\nand an apple');
+      await expect(second.locator('[data-record="change"] .record__text')).toHaveText('Goal: max 1,600 kcal → max 1,800 kcal');
+      await expect(second.locator('[data-record="entry"] .record__comment')).toHaveText('Pasta salad\nand an apple');
       if (process.env.HISTORY_SCREENSHOTS) {
         await page.screenshot({ path: `${process.env.HISTORY_SCREENSHOTS}/history-open-${viewport.width}.png`, fullPage: true });
         await first.scrollIntoViewIfNeeded();
@@ -199,7 +199,7 @@ test.describe('History of a daily kcal task', () => {
 
       // Each record puts its contents under its time line, indented; records sit further apart than their lines.
       const entry = first.locator('[data-record="entry"]').first();
-      await expectStackedBelow(entry.locator('.task-history__record-time'), entry.locator('.task-history__record-text'), { label: 'entry value under its time' });
+      await expectStackedBelow(entry.locator('.record__time'), entry.locator('.record__text'), { label: 'entry value under its time' });
       // The indent is padding, so compare where the text itself starts.
       const indent = await entry.evaluate((item) => {
         const left = (selector) => {
@@ -207,10 +207,10 @@ test.describe('History of a daily kcal task', () => {
           range.selectNodeContents(item.querySelector(selector));
           return range.getBoundingClientRect().left;
         };
-        return left('.task-history__record-text') - left('.task-history__record-time');
+        return left('.record__text') - left('.record__time');
       });
       expect(indent, 'entry value indented').toBeGreaterThanOrEqual(8);
-      await expectCloserThan(entry.locator('.task-history__record-text'), entry.locator('.task-history__record-comment'), first.locator('[data-record="entry"]').nth(1),
+      await expectCloserThan(entry.locator('.record__text'), entry.locator('.record__comment'), first.locator('[data-record="entry"]').nth(1),
         { label: 'entry lines closer than entries' });
       // The status icon sits on the head's text line, and the head's parts share their top edge.
       const head = first.locator('.task-history__fold-head');
@@ -234,7 +234,7 @@ test('shows status in the heading and pins the tab band', async ({ page }) => {
   await showTab(panel, 'Notes');
   await panel.getByRole('textbox', { name: 'Add or search notes' }).fill('A note');
   await panel.getByRole('button', { name: 'Add note' }).click();
-  await expect(panel.locator('.note time')).toHaveText('Today');
+  await expect(panel.locator('.note time')).toHaveText(/^Today, \d{2}:\d{2}$/);
   await expect(panel.locator('.note time')).toHaveAttribute('title', /\d{4}.*\d{2}:\d{2}/);
 });
 
@@ -530,9 +530,9 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     expect(entry.ends).toEqual({ '.task-editor__entries [data-action="remove-entry"] svg': entry.right });
     const entryGeometry = await panel.locator('.task-editor__entries > li').evaluate((item) => {
       const box = (selector) => item.querySelector(selector).getBoundingClientRect();
-      return { time: box('time'), value: box('.task-editor__entry-value'), comment: box('.task-editor__entry-label'), icon: box('button svg') };
+      return { time: box('time'), value: box('.record__text'), comment: box('.record__comment'), icon: box('button svg') };
     });
-    expect(Math.abs(entryGeometry.time.top - entryGeometry.value.top)).toBeLessThanOrEqual(4);
+    expect(entryGeometry.value.top - entryGeometry.time.bottom).toBeLessThan(8);
     expect(entryGeometry.comment.top - entryGeometry.value.bottom).toBeLessThan(8);
     expect(Math.abs(entryGeometry.icon.right - entry.right)).toBeLessThanOrEqual(2);
 
@@ -542,6 +542,53 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await showTab(panel, 'History');
     await expect(panel.locator('.task-history__summary > .button')).toBeVisible();
     expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`a Status entry looks like its History entry, plus a remove button, at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.clock.install({ time: new Date('2026-11-25T12:30:00Z') });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const id = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: 'Calories' });
+      await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+      await store.logEntry(task.id, { amount: 640, label: 'Lunch: pasta salad and an apple, with a long comment that wraps in a narrow panel' });
+      store.close();
+      return task.id;
+    });
+    await page.goto(`/#/tasks/${id}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const status = panel.locator('[data-part="entries"] > li').first();
+    await expect(status).toBeVisible();
+    /** Read the look of a record: styles of its parts, and where its text starts against its time. */
+    const look = (record) => record.evaluate((item) => {
+      const part = (selector) => {
+        const node = item.querySelector(selector);
+        const style = getComputedStyle(node);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return { size: style.fontSize, color: style.color, weight: style.fontWeight, left: range.getBoundingClientRect().left, top: node.getBoundingClientRect().top, height: range.getClientRects()[0].height };
+      };
+      const time = part('.record__time');
+      const parts = { time, who: part('.record__who'), text: part('.record__text'), comment: part('.record__comment') };
+      return Object.fromEntries(Object.entries(parts).map(([name, value]) => [name, { size: value.size, color: value.color, weight: value.weight, indent: Math.round(value.left - time.left), below: Math.round(value.top - time.top) }]));
+    });
+    const statusLook = await look(status);
+    const button = await status.locator('[data-action="remove-entry"] svg').boundingBox();
+    const timeLine = await status.locator('.record__time').boundingBox();
+    expect(Math.abs(button.y + button.height / 2 - (timeLine.y + timeLine.height / 2)), 'remove button on the time line').toBeLessThanOrEqual(2);
+    const textRight = await status.locator('.record__comment').evaluate((node) => node.getBoundingClientRect().right);
+    expect(textRight, 'comment clear of the remove button').toBeLessThanOrEqual(button.x + 0.5);
+    await showTab(panel, 'History');
+    const history = panel.locator('[data-history="occurrences"] [data-record="entry"]').first();
+    await expect(history).toBeVisible();
+    expect(statusLook, 'same look as History').toEqual(await look(history));
     expect(problems).toEqual([]);
   });
 }
@@ -849,8 +896,8 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
     await page.setViewportSize(WIDE);
     await page.emulateMedia({ colorScheme: 'light' });
   }
-  await expect(panel.locator('.task-editor__entry-label').first()).toHaveText(commentText);
-  await expect(panel.locator('.task-editor__entry-label').first()).toHaveCSS('white-space', 'pre-line');
+  await expect(panel.locator('.task-editor__entries .record__comment').first()).toHaveText(commentText);
+  await expect(panel.locator('.task-editor__entries .record__comment').first()).toHaveCSS('white-space', 'pre-line');
   await expect(box).toHaveAttribute('data-state', 'normal');
   await expect(panel.locator('[data-part="meter"]')).toHaveAttribute('data-color', 'orange');
   await log('220', 'Pizza');
@@ -881,7 +928,7 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(1);
 
   await showTab(panel, 'History');
-  const multiline = panel.locator('[data-record="entry"]', { hasText: 'Second line' }).locator('.task-history__record-comment');
+  const multiline = panel.locator('[data-record="entry"]', { hasText: 'Second line' }).locator('.record__comment');
   await expect(multiline).toHaveText(commentText);
   await expect(multiline).toHaveCSS('white-space', 'pre-line');
   // The undone entry never shows.
@@ -1143,7 +1190,7 @@ test.describe('note links in local mode', () => {
     }
     await showTab(panel, 'History');
     const firstOccurrence = panel.locator('[data-history="occurrences"] [data-occurrence="1"]');
-    await expect(firstOccurrence.locator('[data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./, /Watered the roses\./]);
+    await expect(firstOccurrence.locator('[data-record="note"] .record__text')).toHaveText([/Pruned the hedge\./, /Watered the roses\./]);
     await showTab(panel, 'Notes');
 
     // While the note is edited its text sits in a field, so find it by its identifier.
@@ -1161,7 +1208,7 @@ test.describe('note links in local mode', () => {
     await expect(panel.locator('.note').first()).toContainText('Watered the roses.');
     await showTab(panel, 'History');
     await panel.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(firstOccurrence.locator('[data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./]);
+    await expect(firstOccurrence.locator('[data-record="note"] .record__text')).toHaveText([/Pruned the hedge\./]);
 
     // The next day the task rolls over: the global note leads, and the note of the past day follows, marked with it.
     await page.keyboard.press('Escape');
@@ -1174,7 +1221,7 @@ test.describe('note links in local mode', () => {
     await expect(hedge.locator('.note__occurrence')).toContainText('#1');
     await expect(hedge.getByRole('button', { name: /More actions for your note/ })).toBeVisible();
     await showTab(reopened, 'History');
-    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="1"] [data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./]);
+    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="1"] [data-record="note"] .record__text')).toHaveText([/Pruned the hedge\./]);
     await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="2"] [data-record="note"]')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
