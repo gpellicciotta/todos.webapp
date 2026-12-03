@@ -1,10 +1,11 @@
 ---
 id: T0361
 owner: "@codex"
+session: codex-20261203-31f8b1
 needs: []
 branch: task/T0361-vendor-support-webapp-0-5-2-and-draw
 worktree: .plan/work/T0361-vendor-support-webapp-0-5-2-and-draw
-status: active
+status: suspended
 started_at: "2026-12-03T22:30:26Z"
 ended_at: —
 review: agent
@@ -39,3 +40,7 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 ## Execution Log
 - [2026-12-03] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-03] **[Blocked]**
+  Upstream skipped 0.5.2; its changelog places the required cancelled token change in released 0.6.0. The assigned release cannot be vendored.
+
