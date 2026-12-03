@@ -1213,7 +1213,7 @@ function inboxView(o) {
   const unread = items.filter((item) => item[5]).length;
   const body = items.length
     ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
-      + (o.state === 'offline' ? '<p class="inbox-panel__note">Offline. Showing the last inbox.</p>' : '')
+      + (o.state === 'offline' ? '<p class="inbox-view__note">Offline. Showing the last inbox.</p>' : '')
       + '<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>'
       + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
       + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul>`
@@ -1280,7 +1280,7 @@ const SCREENS = [
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
-    id: 'inbox', caption: 'Proposal: the bell opens the inbox as a view of its own, in place of its panel. The summary heads Select all, the rows, and Clear all; checked rows take Mark read and Discard together.',
+    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. The summary heads Select all, the rows, and Clear all; checked rows take Mark read and Discard together.',
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {

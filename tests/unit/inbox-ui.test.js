@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInbox } from '../../src/js/sync/inbox.js';
 import { createSession } from '../../src/js/sync/session.js';
-import { attachInbox, INBOX_STRINGS } from '../../src/js/ui/inbox.js';
+import { attachInbox, INBOX_HASH, INBOX_STRINGS, mountInbox } from '../../src/js/ui/inbox.js';
 
 const SERVER = 'https://todos.example.com';
 const NOW = Date.UTC(2026, 10, 7, 9, 0, 0);
@@ -70,7 +70,7 @@ function fakeService(initial) {
 }
 
 /**
- * Mount the inbox view over a fake service.
+ * Mount the bell, the banners, and the inbox view over a fake service.
  * @param {object} [options] the stored session record and the notifications
  * @param {object|null} [options.record] the session record, null for local mode
  * @param {object[]} [options.notifications] the raw notifications
@@ -88,9 +88,12 @@ async function mount({ record = ACCOUNT, notifications = [raw(2), raw(1)] } = {}
   const banners = document.body.appendChild(document.createElement('div'));
   const toaster = { show: vi.fn() };
   const announce = vi.fn();
-  const view = attachInbox(slot, { inbox, session, banners, toaster, announce });
+  const navigate = vi.fn();
+  const view = attachInbox(slot, { inbox, session, banners, toaster, announce, navigate });
+  const screen = document.body.appendChild(document.createElement('div'));
+  const page = mountInbox(screen, { inbox, toaster, session });
   await inbox.refresh();
-  return { slot, banners, inbox, session, service, toaster, announce, view };
+  return { slot, banners, screen, page, inbox, session, service, toaster, announce, navigate, view };
 }
 
 /**
@@ -104,7 +107,7 @@ async function click(target) {
 
 /**
  * Tick the selection checkbox of a row.
- * @param {HTMLElement} slot the inbox slot
+ * @param {HTMLElement} slot the inbox view
  * @param {number} id the notification identifier
  */
 function select(slot, id) {
@@ -122,10 +125,10 @@ const bell = (slot) => slot.querySelector('.app__notifications-button');
 
 /**
  * List the rendered row identifiers.
- * @param {HTMLElement} slot the inbox slot
+ * @param {HTMLElement} screen the inbox view
  * @returns {string[]} the identifiers, in order
  */
-const rowIds = (slot) => [...slot.querySelectorAll('.inbox-panel [data-inbox-item]')].map((row) => row.dataset.inboxItem);
+const rowIds = (screen) => [...screen.querySelectorAll('[data-inbox-item]')].map((row) => row.dataset.inboxItem);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
@@ -174,24 +177,37 @@ describe('inbox button', () => {
     expect(bell(slot).hidden).toBe(true);
   });
 
-  it('opens the panel with the inbox inside, and holds no inbox in the closed panel', async () => {
+  it('links to the inbox view, and is current only while the view shows', async () => {
+    const { slot, view } = await mount();
+    expect(bell(slot).tagName).toBe('A');
+    expect(bell(slot).getAttribute('href')).toBe(`${location.pathname}${INBOX_HASH}`);
+    expect(bell(slot).hasAttribute('aria-current')).toBe(false);
+    view.setCurrent(true);
+    expect(bell(slot).getAttribute('aria-current')).toBe('page');
+    view.setCurrent(false);
+    expect(bell(slot).hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('adds no popover panel to the page', async () => {
     const { slot } = await mount();
-    expect(slot.querySelector('.inbox-panel .inbox')).toBeNull();
-    await click(bell(slot));
-    expect(bell(slot).getAttribute('aria-expanded')).toBe('true');
-    expect(slot.querySelector('.inbox-panel .inbox')).not.toBeNull();
-    expect(slot.querySelector('.inbox-panel').contains(document.activeElement)).toBe(true);
-    await click(bell(slot));
-    expect(slot.querySelector('.inbox-panel .inbox')).toBeNull();
+    expect(document.querySelector('.inbox-panel, .popover')).toBeNull();
+    expect(bell(slot).hasAttribute('aria-expanded')).toBe(false);
   });
 });
 
-describe('inbox panel', () => {
+describe('inbox view', () => {
+  it('fills its view with the summary, rows, and Clear all, without a heading of its own', async () => {
+    const { screen } = await mount();
+    expect(screen.querySelector('.inbox')).not.toBeNull();
+    expect(screen.querySelector('.view-header')).toBeNull();
+    expect(screen.querySelector('[data-inbox-summary]').textContent).toBe('2 unread · 2 total');
+    expect(screen.querySelector('[data-inbox-discard-all]').textContent).toBe(INBOX_STRINGS.clearAll);
+  });
+
   it('lists the notifications most recent first, unread ones marked, Mark read only on those', async () => {
-    const { slot } = await mount({ notifications: [raw(2), raw(1, { read: true, 'read-time': '2026-11-07T08:30:00Z' })] });
-    await click(bell(slot));
-    expect(rowIds(slot)).toEqual(['2', '1']);
-    const rows = slot.querySelectorAll('[data-inbox-item]');
+    const { screen } = await mount({ notifications: [raw(2), raw(1, { read: true, 'read-time': '2026-11-07T08:30:00Z' })] });
+    expect(rowIds(screen)).toEqual(['2', '1']);
+    const rows = screen.querySelectorAll('[data-inbox-item]');
     expect(rows[0].textContent).toContain('Title 2');
     expect(rows[0].textContent).toContain('Message 2');
     expect(rows[0].dataset.inboxUnread).toBe('true');
@@ -201,120 +217,107 @@ describe('inbox panel', () => {
   });
 
   it('says so when the inbox is empty, with Clear all disabled', async () => {
-    const { slot } = await mount({ notifications: [] });
-    await click(bell(slot));
-    const empty = slot.querySelector('[data-inbox-empty]');
+    const { screen } = await mount({ notifications: [] });
+    const empty = screen.querySelector('[data-inbox-empty]');
     expect(empty.hidden).toBe(false);
     expect(empty.textContent).toContain(INBOX_STRINGS.empty);
-    const clearAll = slot.querySelector('[data-inbox-discard-all]');
+    const clearAll = screen.querySelector('[data-inbox-discard-all]');
     expect(clearAll.textContent).toBe(INBOX_STRINGS.clearAll);
     expect(clearAll.disabled).toBe(true);
   });
 
   it('marks a notification read from its button', async () => {
-    const { slot, inbox } = await mount();
-    await click(bell(slot));
-    await click(slot.querySelector('[data-inbox-item="2"] [data-inbox-action="mark-read"]'));
+    const { screen, slot, inbox } = await mount();
+    await click(screen.querySelector('[data-inbox-item="2"] [data-inbox-action="mark-read"]'));
     expect(inbox.unreadCount()).toBe(1);
-    expect(slot.querySelector('[data-inbox-item="2"]').hasAttribute('data-inbox-unread')).toBe(false);
+    expect(screen.querySelector('[data-inbox-item="2"]').hasAttribute('data-inbox-unread')).toBe(false);
     expect(bell(slot).querySelector('[data-inbox-count]').textContent).toBe('1');
   });
 
   it('discards a notification from its button', async () => {
-    const { slot } = await mount();
-    await click(bell(slot));
-    await click(slot.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
-    expect(rowIds(slot)).toEqual(['2']);
+    const { screen } = await mount();
+    await click(screen.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
+    expect(rowIds(screen)).toEqual(['2']);
   });
 
   it('discards everything with Clear all', async () => {
-    const { slot, service } = await mount();
-    await click(bell(slot));
-    await click(slot.querySelector('[data-inbox-discard-all]'));
-    expect(rowIds(slot)).toEqual([]);
-    expect(slot.querySelector('[data-inbox-empty]').hidden).toBe(false);
+    const { screen, service } = await mount();
+    await click(screen.querySelector('[data-inbox-discard-all]'));
+    expect(rowIds(screen)).toEqual([]);
+    expect(screen.querySelector('[data-inbox-empty]').hidden).toBe(false);
     expect(service.calls).toContain('POST /api/notifications/clear-all');
   });
 
   it('marks the selected notifications read, one request each, and clears the selection', async () => {
-    const { slot, inbox, service } = await mount({ notifications: [raw(3), raw(2), raw(1)] });
-    await click(bell(slot));
-    select(slot, 3);
-    select(slot, 1);
-    await click(slot.querySelector('[data-selection-action="mark-read"]'));
+    const { screen, inbox, service } = await mount({ notifications: [raw(3), raw(2), raw(1)] });
+    select(screen, 3);
+    select(screen, 1);
+    await click(screen.querySelector('[data-selection-action="mark-read"]'));
     expect(inbox.list().filter((item) => item.read).map((item) => item.id)).toEqual([3, 1]);
     expect(service.calls.filter((call) => call.startsWith('POST'))).toEqual(['POST /api/notifications/3/read', 'POST /api/notifications/1/read']);
-    expect(slot.querySelectorAll('[data-selection-item]:checked')).toHaveLength(0);
+    expect(screen.querySelectorAll('[data-selection-item]:checked')).toHaveLength(0);
   });
 
   it('discards the selected notifications', async () => {
-    const { slot } = await mount({ notifications: [raw(3), raw(2), raw(1)] });
-    await click(bell(slot));
-    select(slot, 3);
-    select(slot, 2);
-    await click(slot.querySelector('[data-selection-action="discard"]'));
-    expect(rowIds(slot)).toEqual(['1']);
+    const { screen } = await mount({ notifications: [raw(3), raw(2), raw(1)] });
+    select(screen, 3);
+    select(screen, 2);
+    await click(screen.querySelector('[data-selection-action="discard"]'));
+    expect(rowIds(screen)).toEqual(['1']);
   });
 
   it('shows a toast and keeps the row when an action fails', async () => {
-    const { slot, service, toaster } = await mount();
-    await click(bell(slot));
+    const { screen, service, toaster } = await mount();
     service.down = true;
-    await click(slot.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
+    await click(screen.querySelector('[data-inbox-item="1"] [data-inbox-action="discard"]'));
     expect(toaster.show).toHaveBeenCalledWith(INBOX_STRINGS.failed);
-    expect(rowIds(slot)).toEqual(['2', '1']);
+    expect(rowIds(screen)).toEqual(['2', '1']);
   });
 
   it('shows one toast when a bulk action fails', async () => {
-    const { slot, service, toaster } = await mount();
-    await click(bell(slot));
-    select(slot, 2);
-    select(slot, 1);
+    const { screen, service, toaster } = await mount();
+    select(screen, 2);
+    select(screen, 1);
     service.down = true;
-    await click(slot.querySelector('[data-selection-action="discard"]'));
+    await click(screen.querySelector('[data-selection-action="discard"]'));
     expect(toaster.show).toHaveBeenCalledTimes(1);
-    expect(rowIds(slot)).toEqual(['2', '1']);
+    expect(rowIds(screen)).toEqual(['2', '1']);
   });
 
   it('notes that it shows the last inbox while the service is unreachable', async () => {
-    const { slot, service, inbox } = await mount();
-    await click(bell(slot));
-    expect(slot.querySelector('.inbox-panel__note').hidden).toBe(true);
-    await click(bell(slot));
+    const { screen, service, inbox } = await mount();
+    expect(screen.querySelector('.inbox-view__note').hidden).toBe(true);
     service.down = true;
     await inbox.refresh();
-    await click(bell(slot));
-    const note = slot.querySelector('.inbox-panel__note');
+    const note = screen.querySelector('.inbox-view__note');
     expect(note.hidden).toBe(false);
     expect(note.textContent).toBe(INBOX_STRINGS.offline);
+    expect(note.previousElementSibling.matches('[data-inbox-summary]')).toBe(true);
   });
 
   it('opens a safe action link in a new tab, and shows no link for an unsafe one', async () => {
-    const { slot } = await mount({ notifications: [
+    const { screen } = await mount({ notifications: [
       raw(2, { 'action-url': '/index.html#about' }), raw(1, { 'action-url': 'javascript:alert(1)' }),
     ] });
-    await click(bell(slot));
-    const link = slot.querySelector('[data-inbox-item="2"] [data-inbox-action="open"]');
+    const link = screen.querySelector('[data-inbox-item="2"] [data-inbox-action="open"]');
     expect(link.href).toBe(`${SERVER}/index.html#about`);
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener noreferrer');
-    expect(slot.querySelector('[data-inbox-item="1"] a')).toBeNull();
+    expect(screen.querySelector('[data-inbox-item="1"] a')).toBeNull();
   });
 
   it('renders service text as text, never as markup', async () => {
-    const { slot } = await mount({ notifications: [raw(1, { title: '<img src=x onerror=alert(1)>', message: '<b>bold</b>' })] });
-    await click(bell(slot));
-    expect(slot.querySelector('[data-inbox-item] img, [data-inbox-item] b')).toBeNull();
-    expect(slot.querySelector('[data-inbox-item]').textContent).toContain('<b>bold</b>');
+    const { screen } = await mount({ notifications: [raw(1, { title: '<img src=x onerror=alert(1)>', message: '<b>bold</b>' })] });
+    expect(screen.querySelector('[data-inbox-item] img, [data-inbox-item] b')).toBeNull();
+    expect(screen.querySelector('[data-inbox-item]').textContent).toContain('<b>bold</b>');
   });
 
-  it('keeps focus in the panel when the focused row goes away', async () => {
-    const { slot } = await mount();
-    await click(bell(slot));
-    const discard = slot.querySelector('[data-inbox-item="2"] [data-inbox-action="discard"]');
+  it('keeps focus in the view when the focused row goes away', async () => {
+    const { screen } = await mount();
+    const discard = screen.querySelector('[data-inbox-item="2"] [data-inbox-action="discard"]');
     discard.focus();
     await click(discard);
-    expect(slot.querySelector('.inbox-panel').contains(document.activeElement)).toBe(true);
+    expect(screen.contains(document.activeElement)).toBe(true);
     expect(document.activeElement.closest('[data-inbox-item]')?.dataset.inboxItem).toBe('1');
   });
 });
@@ -332,14 +335,15 @@ describe('broadcast banners', () => {
     expect(banners.querySelector('[data-notices-all]')).toBeNull();
   });
 
-  it('shows the most severe banner first, with a link that opens the inbox for the rest', async () => {
-    const { slot, banners } = await mount({ notifications: [raw(3, { banner: true }), raw(2, { banner: true, type: 'warning' })] });
+  it('shows the most severe banner first, with a link that opens the inbox view for the rest', async () => {
+    const { banners, navigate } = await mount({ notifications: [raw(3, { banner: true }), raw(2, { banner: true, type: 'warning' })] });
     expect(banners.querySelector('[data-notices-banner]').dataset.noticesId).toBe('2');
     expect(banners.querySelector('[data-notices-banner]').classList.contains('banner--warning')).toBe(true);
     const all = banners.querySelector('[data-notices-all]');
     expect(all.textContent).toBe(INBOX_STRINGS.viewAll(2));
+    expect(all.getAttribute('href')).toBe(`${location.pathname}${INBOX_HASH}`);
     await click(all);
-    expect(bell(slot).getAttribute('aria-expanded')).toBe('true');
+    expect(navigate).toHaveBeenCalledWith(INBOX_HASH);
   });
 
   it('announces a new banner once', async () => {
@@ -386,10 +390,18 @@ describe('broadcast banners', () => {
 });
 
 describe('destroy', () => {
-  it('removes the button, the panel, and the banners', async () => {
+  it('removes the button and the banners', async () => {
     const { slot, banners, view } = await mount({ notifications: [raw(3, { banner: true })] });
     view.destroy();
-    expect(slot.querySelector('.app__notifications-button, .inbox-panel')).toBeNull();
+    expect(slot.querySelector('.app__notifications-button')).toBeNull();
     expect(banners.querySelector('[data-notices-banner]')).toBeNull();
+  });
+
+  it('empties the inbox view and stops following the inbox', async () => {
+    const { screen, page, inbox } = await mount();
+    page.destroy();
+    expect(screen.childElementCount).toBe(0);
+    await inbox.refresh();
+    expect(screen.childElementCount).toBe(0);
   });
 });

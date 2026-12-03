@@ -258,7 +258,7 @@ test('the inbox fills the main column as a view of its own, which the bell opens
   await expect(desktop.locator('.inbox__empty')).toBeVisible();
   await expect(desktop.locator('[data-inbox-discard-all]')).toBeDisabled();
   await show(page, 'inbox', 'offline', 'light');
-  await expect(desktop.locator('.inbox-panel__note')).toHaveText('Offline. Showing the last inbox.');
+  await expect(desktop.locator('.inbox-view__note')).toHaveText('Offline. Showing the last inbox.');
   await show(page, 'broadcast-banners', 'error', 'light');
   await desktop.locator('.app__notifications-button').click();
   await expect(page).toHaveURL(/#inbox$/);

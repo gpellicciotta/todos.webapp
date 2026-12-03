@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { expectLeftAligned, expectStackedBelow } from './geometry.js';
 
-// The inbox against a mock of the ToDo's service on the app's own origin: bell, badge, panel, broadcast banner,
+// The inbox against a mock of the ToDo's service on the app's own origin: bell, badge, the inbox view, the broadcast bar,
 // and local mode. Nothing reaches a live service.
 
 const SERVER = `http://127.0.0.1:${process.env.E2E_PORT ?? 8754}`;
@@ -75,62 +76,99 @@ async function connect(page) {
   await page.addInitScript((session) => localStorage.setItem('todos.session', JSON.stringify(session)), SESSION);
 }
 
-test('a connected app shows the bell with the unread count, and the panel lists the notifications', async ({ page }) => {
+test('the bell opens the inbox as a view of its own, which lists the notifications', async ({ page }) => {
   await connect(page);
   const { calls } = await mockInbox(page, [notification(2), notification(1, { read: true })]);
   await open(page);
-  const bell = page.getByRole('button', { name: 'Inbox, 1 unread' });
+  const bell = page.getByRole('link', { name: 'Inbox, 1 unread' });
   await expect(bell).toBeVisible();
   await expect(bell.locator('[data-inbox-count]')).toHaveText('1');
   await bell.click();
-  const rows = page.locator('.inbox-panel [data-inbox-item]');
+  await expect(page).toHaveURL(/#\/inbox$/);
+  await expect(page.locator('#app-title')).toHaveText('Inbox');
+  await expect(bell).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.inbox-panel, .popover:popover-open')).toHaveCount(0);
+  const view = page.locator('.app__main .inbox');
+  const rows = view.locator('[data-inbox-item]');
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toContainText('Title 2');
   await expect(rows.first()).toContainText('Message 2');
   await expect(rows.first()).toHaveAttribute('data-inbox-unread', 'true');
+  await expect(view.locator('[data-inbox-summary]')).toHaveText('1 unread · 2 total');
   expect(calls[0]).toEqual({ method: 'GET', path: '/api/notifications', authorization: 'Bearer session-1' });
+  await page.goto('/#/lists');
+  await expect(bell).not.toHaveAttribute('aria-current', 'page');
 });
 
 test('mark read, discard, bulk mark read, and clear all change the inbox and the badge', async ({ page }) => {
   await connect(page);
   await mockInbox(page, [notification(4), notification(3), notification(2), notification(1)]);
-  await open(page);
-  await page.getByRole('button', { name: 'Inbox, 4 unread' }).click();
-  const panel = page.locator('.inbox-panel');
-  await panel.getByRole('button', { name: 'Mark read: Title 4' }).click();
-  await expect(panel.locator('[data-inbox-item="4"]')).not.toHaveAttribute('data-inbox-unread', 'true');
-  await expect(page.getByRole('button', { name: 'Inbox, 3 unread' })).toBeVisible();
-  await panel.getByRole('button', { name: 'Discard: Title 3' }).click();
-  await expect(panel.locator('[data-inbox-item]')).toHaveCount(3);
-  await panel.getByRole('checkbox', { name: 'Select Title 2' }).check();
-  await panel.getByRole('checkbox', { name: 'Select Title 1' }).check();
-  await panel.getByRole('group', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark read' }).click();
-  await expect(page.getByRole('button', { name: 'Inbox', exact: true })).toBeVisible();
-  await panel.getByRole('button', { name: 'Clear all' }).click();
-  await expect(panel.locator('[data-inbox-item]')).toHaveCount(0);
-  await expect(panel).toContainText('No notifications');
+  await page.goto('/#/inbox');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  const view = page.locator('.app__main .inbox');
+  await view.getByRole('button', { name: 'Mark read: Title 4' }).click();
+  await expect(view.locator('[data-inbox-item="4"]')).not.toHaveAttribute('data-inbox-unread', 'true');
+  await expect(page.getByRole('link', { name: 'Inbox, 3 unread' })).toBeVisible();
+  await view.getByRole('button', { name: 'Discard: Title 3' }).click();
+  await expect(view.locator('[data-inbox-item]')).toHaveCount(3);
+  await view.getByRole('checkbox', { name: 'Select Title 2' }).check();
+  await view.getByRole('checkbox', { name: 'Select Title 1' }).check();
+  await view.getByRole('group', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark read' }).click();
+  await expect(page.getByRole('link', { name: 'Inbox', exact: true })).toBeVisible();
+  await view.getByRole('button', { name: 'Clear all' }).click();
+  await expect(view.locator('[data-inbox-item]')).toHaveCount(0);
+  await expect(view).toContainText('No notifications');
 });
 
-test('a broadcast with a banner shows above the view until it is dismissed', async ({ page }) => {
-  await connect(page);
-  const { calls } = await mockInbox(page, [notification(5, { title: 'Scheduled Maintenance', message: 'Sunday at 02:00 UTC.', banner: true })]);
-  await open(page);
-  const banner = page.locator('.app__broadcasts [data-notices-banner]');
-  await expect(banner).toContainText('Scheduled Maintenance');
-  await expect(banner).toContainText('Sunday at 02:00 UTC.');
-  await page.goto('/#/lists');
-  await expect(banner).toBeVisible();
-  await banner.getByRole('button', { name: 'Dismiss' }).click();
-  await expect(banner).toHaveCount(0);
-  expect(calls.some((call) => call.method === 'POST' && call.path === '/api/notifications/5/read')).toBe(true);
-  await expect(page.getByRole('button', { name: 'Inbox', exact: true })).toBeVisible();
-});
+for (const width of [390, 1280]) {
+  test(`an error broadcast shows in the full-width bar under the top bar until dismissed, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await connect(page);
+    const { calls } = await mockInbox(page, [
+      notification(5, { type: 'error', title: 'Sync outage', message: 'Sync is paused.', banner: true }),
+      notification(4, { type: 'warning', title: 'Scheduled maintenance', message: 'Sunday at 02:00 UTC.', banner: true }),
+    ]);
+    await open(page);
+    const bar = page.locator('.app > .app__broadcast-bar');
+    const banner = bar.locator('[data-notices-banner]');
+    await expect(banner).toHaveCount(1);
+    await expect(banner).toHaveAttribute('role', 'alert');
+    await expect(banner).toHaveClass(/banner--danger/);
+    await expect(banner).toContainText('Sync outage');
+    await expect(page.locator('.app__banners [data-notices-banner]')).toHaveCount(0);
+    const [box, top, viewport] = await Promise.all([bar.boundingBox(), page.locator('.app__top-bar').boundingBox(), page.evaluate(() => document.documentElement.clientWidth)]);
+    expect(box.x).toBe(0);
+    expect(Math.abs(box.x + box.width - viewport)).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.y - (top.y + top.height))).toBeLessThanOrEqual(1);
+    await expectStackedBelow(bar, page.locator('.app__main'), { label: 'bar above the main column' });
+    if (width >= 1024) {
+      await expectStackedBelow(bar, page.locator('.app__sidebar'), { label: 'bar above the sidebar' });
+      await expectLeftAligned(page.locator('.app__sidebar .nav-item[aria-current="page"]'), banner, { tolerance: 1, label: 'banner edge over the current nav item' });
+      await expectLeftAligned(page.locator('.app__nav-toggle .icon'), banner.locator(':scope > .icon'), { label: 'banner icon under the nav glyph' });
+    }
+    else {
+      await expectLeftAligned(page.locator('#app-title'), banner, { tolerance: 1, label: 'banner edge under the title' });
+    }
+    await banner.getByRole('link', { name: 'View all 2 alerts' }).click();
+    await expect(page).toHaveURL(/#\/inbox$/);
+    await expect(page.locator('.app__main .inbox [data-inbox-item]')).toHaveCount(2);
+    await banner.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(banner).toContainText('Scheduled maintenance');
+    await banner.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(bar).toBeHidden();
+    expect(calls.filter((call) => call.method === 'POST').map((call) => call.path)).toEqual(['/api/notifications/5/read', '/api/notifications/4/read']);
+    await expect(page.getByRole('link', { name: 'Inbox', exact: true })).toBeVisible();
+  });
+}
 
-test('local mode shows no bell and sends no request to the service', async ({ page }) => {
+test('local mode shows no bell, opens All tasks for the inbox route, and sends no request', async ({ page }) => {
   const { calls } = await mockInbox(page, [notification(1, { banner: true })]);
-  await open(page);
+  await page.goto('/#/inbox');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  await expect(page).toHaveURL(/#\/tasks$/);
   await expect(page.locator('.app__notifications-button')).toBeHidden();
   await expect(page.locator('.banner')).toHaveCount(0);
+  await expect(page.locator('.app__broadcast-bar')).toBeHidden();
   expect(calls).toEqual([]);
 });
 

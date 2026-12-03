@@ -22,6 +22,7 @@ const ROUTES = [
   ['#/settings', 'settings', {}, 'settings', null],
   ['#/help', 'help', {}, 'help', null],
   ['#/settings/sync-log', 'sync-log', {}, 'sync-log', null],
+  ['#/inbox', 'inbox', {}, 'inbox', null],
   ['#/connect', 'connect', {}, 'settings', null],
 ];
 

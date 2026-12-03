@@ -1,7 +1,7 @@
 /**
  * App shell layout: the areas of the vendored shell.css (ADR-0004 of support.webapp) in the main scroll mode.
  *
- * A skip link, the top bar, the sidebar, the banners, the main column, the side panel of the editors, the action bar,
+ * A skip link, the top bar, the broadcast bar, the sidebar, the banners, the main column, the side panel of the editors, the action bar,
  * the bottom bar, and the overlay layer with the toast region and the floating button.
  * Both layouts live in one DOM; shell.css shows the compact one below 64rem and the wide one from 64rem.
  * Each route gets an empty `[data-view]` element in the main column for its screen to fill.
@@ -12,7 +12,7 @@
  * The current route is marked with `aria-current="page"` in the sidebar, the bottom bar, and the user menu.
  * A view's three-dot actions button sits just before the user button (see view-actions.js).
  * The sync indicator opens the end of the top bar, before the bell of the inbox and the user button (see views/sync-indicator.js).
- * The bell of the inbox joins the user menu while connected, and broadcast banners show above every view (see inbox.js).
+ * The bell of the inbox joins the user menu while connected, and the broadcast banner shows in a full-width bar under the top bar (see inbox.js).
  * A session banner above the views offers Sign in while the session expired.
  * The sidebar lists follow the order of this device; Alt+Up and Alt+Down on a list link move it one place, and
  * Alt+Home and Alt+End to the top or bottom (`LST-8`, `LST-13`).
@@ -91,7 +91,7 @@ export const STRINGS = Object.freeze({
   }),
   titles: Object.freeze({
     tasks: 'All tasks', lists: 'Lists', list: 'List', bin: 'Recycle bin',
-    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log',
+    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log', inbox: 'Inbox',
   }),
 });
 
@@ -214,6 +214,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
       <h1 class="app__title" id="app-title"></h1>
       <div class="app__top-actions" data-user-menu></div>
     </header>
+    <div class="app__broadcast-bar" hidden></div>
     <nav class="sidebar app__sidebar" id="app-nav" aria-label="${STRINGS.main}" popover="auto">
       <ul class="nav-list app__nav-list">${DESTINATIONS.map(sidebarItem).join('')}</ul>
       <div class="sidebar__find" hidden>
@@ -227,7 +228,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
       </div>
       <ul class="nav-list app__nav-list sidebar__foot" data-food-nav></ul>
     </nav>
-    <div class="app__banners"><div data-session-banner hidden></div><div data-notice hidden></div><div class="app__broadcasts" hidden></div></div>
+    <div class="app__banners"><div data-session-banner hidden></div><div data-notice hidden></div></div>
     <main class="app__main" id="main" tabindex="-1" aria-labelledby="app-title"></main>
     <aside class="app__side-panel" data-editor-slot hidden></aside>
     <nav class="bottom-nav app__bottom-nav" aria-label="${STRINGS.main}">
@@ -244,7 +245,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
   const actionBar = doc.createElement('div');
   actionBar.className = 'app__action-bar';
   const notice = root.querySelector('[data-notice]');
-  const broadcasts = root.querySelector('.app__broadcasts');
+  const broadcasts = root.querySelector('.app__broadcast-bar');
   const sessionBanner = root.querySelector('[data-session-banner]');
   const listNav = root.querySelector('[data-nav-lists]');
   const menuSlot = root.querySelector('[data-user-menu]');
@@ -257,6 +258,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
   attachPanelResize(root);
   let viewKey = null;
   let route = null;
+  let inboxView = null;
   let view = null;
   let announcer = null;
   let shownLists = [];
@@ -517,9 +519,9 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
     }
   }
 
-  /** Show each banner slot only while it holds a banner, and the action bar only while it holds content. */
+  /** Show each banner slot and the broadcast bar only while it holds a banner, and the action bar only while it holds content. */
   function fitAreas() {
-    for (const slot of banners.children) {
+    for (const slot of [...banners.children, broadcasts]) {
       slot.hidden = slot.childElementCount === 0;
     }
     if (actionBar.childElementCount === 0) {
@@ -531,7 +533,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
   }
 
   const observer = new doc.defaultView.MutationObserver(fitAreas);
-  for (const target of [...banners.children, actionBar]) {
+  for (const target of [...banners.children, broadcasts, actionBar]) {
     observer.observe(target, { childList: true });
   }
   // The skip link focuses the main column itself, since a `#main` hash would leave the route.
@@ -623,6 +625,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
         revealId = listId;
       }
       markCurrent();
+      inboxView?.setCurrent(next.view === 'inbox');
       revealCurrent();
       syncTabStop();
       return view;
@@ -682,7 +685,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
     },
 
     /**
-     * Show the inbox: the bell before the user button and the broadcast banners above every view.
+     * Show the inbox: the bell before the user button, and the broadcast banner in the full-width bar under the top bar.
      * @param {object} options the dependencies
      * @param {object} options.inbox the inbox
      * @param {{show: (message: string) => void}} options.toaster the toaster
@@ -690,7 +693,9 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
      */
     showInbox({ inbox, toaster }) {
       announcer ??= createLiveRegion({ document: doc });
-      return attachInbox(menuSlot, { inbox, session, banners: broadcasts, toaster, announce: (message) => announcer.announce(message) });
+      inboxView = attachInbox(menuSlot, { inbox, session, banners: broadcasts, toaster, announce: (message) => announcer.announce(message) });
+      inboxView.setCurrent(route?.view === 'inbox');
+      return inboxView;
     },
 
     /**

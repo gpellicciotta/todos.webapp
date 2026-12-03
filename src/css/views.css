@@ -16,11 +16,6 @@
   max-inline-size: var(--width-main);
 }
 
-.app__broadcasts {
-  display: grid;
-  gap: var(--space-2);
-}
-
 /*
  * The app's sidebar block sets its own display, so the compact layout hides it again, as shell.css does,
  * and so does the wide hidden state of the nav toggle, which sets the sidebar's `hidden` attribute.
