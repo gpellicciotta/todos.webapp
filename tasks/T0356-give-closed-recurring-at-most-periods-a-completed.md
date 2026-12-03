@@ -12,14 +12,13 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 424.3, input: 80716, output: 11992, cache_read: 4641024, cache_write: 0}
+  worker: {turns: 3, duration_s: 580.7, input: 97943, output: 17251, cache_read: 7232000, cache_write: 0}
   review: {turns: 2, duration_s: 108.5, input: 55313, output: 3308, cache_read: 480896, cache_write: 0}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-03T22:40:24Z"
+review_status: pending
+review_round: 3
+review_requested_at: "2026-12-03T22:44:15Z"
 review_session: codex-20261203-e2b7d9
 work_duration: 573.8
-reviewed_by: "@codex"
 ---
 # T0356: Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open
 
@@ -110,4 +109,7 @@ Size estimate: 3 files, 120 lines
   - Files touched: 11.
   - Lines touched: 226.
   - Reopenings: 0.
+
+- [2026-12-03] **[Review]**
+  Round 3 requested (mode: agent).
 
