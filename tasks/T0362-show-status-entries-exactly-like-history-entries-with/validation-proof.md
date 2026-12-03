@@ -55,7 +55,7 @@ AssertionError: expected false to be true // Object.is equality
 ### Visual verification
 Captured on the dev server, 390 and 1280 px, light and dark; no console errors, page errors, or failed requests.
 - Entries: [before](before-entries-light-390.png), [after](after-entries-light-390.png), [after dark 1280](after-entries-dark-1280.png).
-- Notes: [before](before-note-dark-1280.png), [after](after-note-dark-1280.png).
+- Notes: [before](before-note-dark-1280.png), [after](after-note-dark-1280.png), retaken after the round 1 follow-ups.
 
 ### First review
 - Keyboard at 390 and 1280 px: Tab reaches the remove button with a 2 px solid ring; Enter removes the entry and offers Undo.
@@ -70,4 +70,4 @@ The user saw "#1 · Today – Today" on a note line; `occurrenceLabel` now names
 Notes on the current occurrence drop their mark; notes on earlier occurrences keep it, such as "#1 · Yesterday".
 The rewritten unit test failed first with `expected [ null, null, <span …(2)></span> ] to deeply equal [ null, null, null ]`.
 `npx vitest run` (exit 0): 2376 passed. `npx playwright test tests/e2e/task-editor.spec.js -g "note"` (exit 0): 6 passed.
-After: [note](after3-note-dark-390.png), no console errors at 390 and 1280 px.
+After: [note](after-note-dark-390.png), no console errors at 390 and 1280 px.
