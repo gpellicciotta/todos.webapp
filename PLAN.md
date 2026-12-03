@@ -3,12 +3,12 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [ ] T0370 [needs: T0369] Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
-- [~] T0369 [owner: @codex] Wireframe and specify a top-right close button and Escape exit for the five utility views
+- [!] T0369 [reason: awaiting human review] [owner: @codex] Wireframe and specify a top-right close button and Escape exit for the five utility views
 - [ ] T0368 [needs: T0367] Replace the floating New list button and find block with a Search or add a list bar.
 - [!] T0367 [reason: awaiting human review] [owner: @claude-code] Wireframe and specify a Search or add a list bar that replaces the floating New list button.
 - [!] T0366 [reason: Full suite failures and outstanding visual geometry verification] [owner: @codex] Add a Settings switch that hides sidebar lists without open tasks.
 - [!] T0365 [reason: Visual verification evidence remains incomplete] [owner: @codex] Add an All tasks view option that hides list groups without open tasks.
-- [ ] T0364 Add the Show ended view option, off by default, hiding ended recurring series.
+- [~] T0364 [owner: @codex] Add the Show ended view option, off by default, hiding ended recurring series.
 - [x] T0363 Wireframe and specify the Show ended view option and hiding lists without open tasks.
 - [x] T0361 Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 - [x] T0356 Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open.
