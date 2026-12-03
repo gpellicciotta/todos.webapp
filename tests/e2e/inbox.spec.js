@@ -178,6 +178,8 @@ for (const width of [390, 1280]) {
     const toolbar = view.locator('.inbox-view__toolbar');
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('0 selected');
     await expectStackedBelow(toolbar, view.locator('[data-inbox-item]').first(), { label: 'toolbar above the rows' });
+    const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+    expect(await toolbar.evaluate((node) => parseFloat(getComputedStyle(node).paddingBottom)), 'at least 1rem under the toolbar controls').toBeGreaterThanOrEqual(rem);
     const firstRow = view.locator('[data-inbox-item]').first();
     await expectLeftAligned(toolbar.getByRole('checkbox', { name: 'Select all' }), firstRow.getByRole('checkbox'), { tolerance: 1, label: 'Select all over the row checkboxes' });
     const rows = await view.locator('[data-inbox-item]').evaluateAll((items) => items.slice(0, 2).map((item) => ({

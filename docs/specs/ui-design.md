@@ -244,7 +244,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
   Without a connection, `#/inbox` opens All tasks instead and sends no request.
 - The view fills the main column, at most `--width-main` wide, with no heading of its own, since the top bar names it.
   An unread and total summary opens it, such as "2 unread · 3 total".
-- A toolbar follows and stays at the top of the main column while the rows scroll.
+- A toolbar follows and stays at the top of the main column while the rows scroll, with 1rem under its controls.
   It holds Select all and the selected count, such as "0 selected".
   With rows checked, Mark read and Discard show at its end; on a phone they take a line of their own.
   They end at the rows' content edge, as Select all lines up with the row checkboxes.
