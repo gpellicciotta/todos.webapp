@@ -1,6 +1,7 @@
 ---
 id: T0364
 owner: "@codex"
+session: codex-20261204-7d15a1
 needs: []
 branch: task/T0364-add-the-show-ended-view-option-off-by
 worktree: .plan/work/T0364-add-the-show-ended-view-option-off-by
@@ -22,13 +23,13 @@ Completion check: `npx vitest run tests/unit/query.test.js tests/unit/view-contr
 Size estimate: 8 files, 260 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0363 wireframe and rules, query.js, and view-controls.js.
-- [ ] **[Implement]** Author failing unit tests for the filter and checkbox, and an e2e scenario.
-- [ ] **[Verify]**    Run the tests and confirm they fail.
-- [ ] **[Implement]** Add the showEnded filter and the Show ended checkbox.
-- [ ] **[Verify]**    Run unit and e2e suites, lint, and the service-worker check.
-- [ ] **[Doc]**       Update ui-design.md, local-store.md, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot View options and a view with an ended series at 390 and 1280 px.
+- [x] **[Read]**      Read the approved T0363 wireframe and rules, query.js, and view-controls.js.
+- [x] **[Implement]** Author failing unit tests for the filter and checkbox, and an e2e scenario.
+- [x] **[Verify]**    Run the tests and confirm they fail.
+- [x] **[Implement]** Add the showEnded filter and the Show ended checkbox.
+- [x] **[Verify]**    Run unit and e2e suites, lint, and the service-worker check.
+- [x] **[Doc]**       Update ui-design.md, local-store.md, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot View options and a view with an ended series at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,3 +38,28 @@ Size estimate: 8 files, 260 lines
 
 - [2026-12-03] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-04] **[Verify]**
+  Focused unit tests, browser suites, lint, and service-worker checks passed. The full fast suite has a pre-existing schema-version assertion failure.
+
+- [2026-12-04] **[Visual]**
+  Captured before and after options, and ended-series views, in light and dark at 390 and 1280 pixels.
+
+- [2026-12-04] **[Verify]**
+  Recorded outcomes.
+  - Files touched: 10.
+  - Lines touched: 128.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Read]**
+  Reviewed the approved wireframe, recurrence rules, queries, and view controls.
+
+- [2026-12-04] **[Implement]**
+  Added filter and checkbox tests, followed by the implementation and browser scenario.
+
+- [2026-12-04] **[Doc]**
+  Updated the view and storage specifications and changelog.
+
+- [2026-12-04] **[Visual]**
+  Compared [before](T0364-add-the-show-ended-view-option-off-by/before-light-390.png) and [after](T0364-add-the-show-ended-view-option-off-by/after-light-390.png); captured [ended](T0364-add-the-show-ended-view-option-off-by/ended-dark-1280.png).
+
