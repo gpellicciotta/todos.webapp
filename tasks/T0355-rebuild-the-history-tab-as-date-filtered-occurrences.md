@@ -1,15 +1,20 @@
 ---
 id: T0355
-owner: ~
-needs: ['T0354']
+owner: "@claude-code"
+needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: suspended
+started_at: "2026-12-03T09:54:51Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+size_status: requested
+size_estimate: 9 files, 1211 lines
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T10:16:12Z"
 ---
 # T0355: Rebuild the History tab as date-filtered occurrences with live entries, rule-change markers, and notes, dropping Events
 
@@ -22,16 +27,21 @@ Undone entries never show; entries come from the server events route while conne
 The task-events admin view moves to todos.server T0330.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the chosen T0354 wireframe and the updated History Tab spec.
-- [ ] **[Implement]** Author failing unit tests: date filter, live entries, markers, notes, summary, paging.
-- [ ] **[Verify]**    Run the new unit tests and confirm they fail.
-- [ ] **[Implement]** Author a failing e2e scenario: a kcal task's past day shows entries adding to its total.
-- [ ] **[Verify]**    Run the e2e scenario and confirm it fails.
-- [ ] **[Implement]** Rebuild task-history.js and adjust views.css and task-editor.js.
-- [ ] **[Verify]**    Run the unit and e2e tests, with geometry checks at 390 and 1280 px.
-- [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
-- [ ] **[Doc]**       Update CHANGELOG.md, the getting-started tutorial, and the implementor FAQ when affected.
+- [x] **[Read]**      Read the chosen T0354 wireframe and the updated History Tab spec.
+- [x] **[Implement]** Author failing unit tests: date filter, live entries, markers, notes, summary, paging.
+- [x] **[Verify]**    Run the new unit tests and confirm they fail.
+- [x] **[Implement]** Author a failing e2e scenario: a kcal task's past day shows entries adding to its total.
+- [x] **[Verify]**    Run the e2e scenario and confirm it fails.
+- [x] **[Implement]** Rebuild task-history.js and adjust views.css and task-editor.js.
+- [x] **[Verify]**    Run the unit and e2e tests, with geometry checks at 390 and 1280 px.
+- [x] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
+- [x] **[Doc]**       Update CHANGELOG.md, the getting-started tutorial, and the implementor FAQ when affected.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Screenshots
+- Before: [390 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/before-history-390.png), [1280 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/before-history-1280.png)
+- After: [390 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/after-history-390.png), [1280 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/after-history-1280.png)
+- After, day 1 open: [390 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/after-history-day-one-390.png), [1280 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/after-history-day-one-1280.png)
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -39,3 +49,25 @@ The task-events admin view moves to todos.server T0330.
 
 - [2026-12-03] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-03] **[Implement]**
+  Rebuilt task-history.js as folding, date-filtered occurrences with changes, live entries, and notes; dropped Events.
+
+- [2026-12-03] **[Verify]**
+  Unit, e2e with geometry at 390 and 1280 px, lint, and service-worker checks pass; see validation-proof.md.
+
+- [2026-12-03] **[Doc]**
+  Size: 9 counted files, about 1,211 changed lines, above the large line; size approval requested.
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 9.
+  - Lines touched: 1211.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Size]**
+  Size approval requested for 9 files, 1211 lines.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: human).
+
