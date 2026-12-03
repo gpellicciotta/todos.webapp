@@ -4,7 +4,7 @@
 - On 2026-12-03 production showed no Food picker for a synced `at-most 1600 kcal` goal.
 - The task rules held `goal-unit: "kcal"`, but its current occurrence held `goal-unit: null`.
 - The server data model spec says occurrences have no `goal-unit`; clients show the rule's current one.
-- [progress.js](../../../src/js/core/progress.js) `progressOf` reads the unit from the occurrence only.
+- [progress.js](../../../../src/js/core/progress.js) `progressOf` reads the unit from the occurrence only.
 - Only occurrences the app opens itself carry a unit, so every synced amount or reading goal loses it.
 - The same missing unit hides `kcal` in the row meter, the editor progress, the Log form label, and history.
 
@@ -17,9 +17,9 @@
   Server history occurrences are fetched outside the merge and would still lack it.
   It also matches the server spec, where a unit edit relabels past occurrences.
 - Callers that show a unit pass `task['lifecycle-rules']`:
-  - the task row meter and the quick log in [task-list.js](../../../src/js/views/task-list.js);
-  - the progress, entries, Log form, and Food picker in [task-editor.js](../../../src/js/views/task-editor.js);
-  - progress and entry words in [task-history.js](../../../src/js/views/task-history.js).
+  - the task row meter and the quick log in [task-list.js](../../../../src/js/views/task-list.js);
+  - the progress, entries, Log form, and Food picker in [task-editor.js](../../../../src/js/views/task-editor.js);
+  - progress and entry words in [task-history.js](../../../../src/js/views/task-history.js).
 - The Food picker shows for an `amount` goal whose trimmed unit is `kcal`, case ignored.
 - Writing units already trims them in the store, editor, and backup import; keep that.
 
