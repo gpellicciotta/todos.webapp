@@ -761,7 +761,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     timePart.hidden = !detailed || kind !== 'time';
     unitPart.hidden = !detailed || !['amount', 'reading'].includes(kind);
     const amount = rules['goal-target'];
-    const unitName = rules['goal-unit'] ?? '';
+    const unitName = rules['goal-unit']?.trim() ?? '';
     const words = kind === 'checks' ? STRINGS.checkWord(amount) : kind === 'time' ? durationWords(amount)
       : `${amount.toLocaleString(locale, { maximumFractionDigits: 3 })}${unitName ? ` ${unitName}` : ''}`;
     goalLine.textContent = STRINGS.succeeds(STRINGS.subject(isRecurring(rules) ? rules['recurrence-unit'] : ''), words, mode === 'at-most');
@@ -850,7 +850,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   for (const [field, name] of [[target, 'goal-target'], [unit, 'goal-unit']]) {
     field.control.addEventListener('blur', () => {
       if (task && field.control.value === shown.get(field.control)) {
-        put(field.control, String(task['lifecycle-rules'][name] ?? ''));
+        put(field.control, String(task['lifecycle-rules'][name] ?? '').trim());
       }
     });
   }
@@ -1644,7 +1644,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       put(minutes.control, String(Math.floor((amount % 3600) / 60)));
     }
     if (!busy(unit.control)) {
-      put(unit.control, rules['goal-unit'] ?? '');
+      put(unit.control, rules['goal-unit']?.trim() ?? '');
     }
     showGoal();
     const recurring = isRecurring(rules);

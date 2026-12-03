@@ -368,6 +368,12 @@ describe('mountTaskEditor', () => {
         expect(control('goal-unit').closest('[data-part]').hidden).toBe(false);
       });
 
+      it('trims a stored unit in the unit field and the goal line', async () => {
+        await refillWith({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': ' kcal ' });
+        expect(control('goal-unit').value).toBe('kcal');
+        expect(part('goal-line').textContent).toBe(`The task succeeds at ${(1600).toLocaleString()} kcal or less.`);
+      });
+
       it('offers the four measures, and the unit only for Amount and Reading', async () => {
         choose('goal-mode', 'at-least');
         expect([...control('goal-measure').options].map((option) => [option.value, option.textContent])).toEqual([
