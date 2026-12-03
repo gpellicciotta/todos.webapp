@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.10",
+  "version": "2026-12-03.11",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -94,7 +94,7 @@
     "js/views/sync-log.js": "21014495ee8a44416cb995dc2dcd88a8148b5d3df81e40aba4912ded577ed1ae",
     "js/views/task-editor.js": "a8972ea0e6351236a69ec1741fe49fb327b0b9606a3c0da456ec9dc808566512",
     "js/views/records.js": "e69319ed283a28c35f1b4b2dc23bdc58ef5b68a8dbcf6307c520bcde6a0d45b9",
-    "js/views/task-history.js": "fc3ec5c21a705af651d7a8acbed0dbf2617b4ef1eb3827740814b8ce37493bee",
+    "js/views/task-history.js": "9f9f08bf855b8e49747a2855a6836771d496e870adae30be69e197337dfe4043",
     "js/views/task-list.js": "ff69fe67aded42c8bd311842c286b7461a60cd8651dc2cc9299a337437405997",
     "js/views/view-controls.js": "5392299dd521f6765f41a5e78d612f7cadce3dc509d65f57ac91215c117aced6",
     "vendor/design/css/base.css": "46b65af8acf470f4e01723f93a0150ce111c3877592518b0fa120e20656f63a5",

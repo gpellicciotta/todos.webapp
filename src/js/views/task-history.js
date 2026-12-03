@@ -75,15 +75,16 @@ function goalWords(goal, locale = undefined) {
 }
 
 /**
- * Name an occurrence by its number and period, as the note link choice shows it, such as `#12 · 3 Nov – 9 Nov`.
+ * Name an occurrence by its number and period, as the note link choice shows it, such as `#12 · 3 Nov – 9 Nov`, or `#1 · Today` for a one-day period.
  * @param {object} occurrence the occurrence
  * @param {Intl.DateTimeFormat} day the day format
  * @returns {string} the label
  */
 export function occurrenceLabel(occurrence, day) {
   const start = new Date(occurrence['start-time']);
-  const period = occurrence['due-time']
-    ? `${day.format(start)} – ${day.format(new Date(Date.parse(occurrence['due-time']) - 1))}` : `${STRINGS.from}${day.format(start)}`;
+  const first = day.format(start);
+  const last = occurrence['due-time'] ? day.format(new Date(Date.parse(occurrence['due-time']) - 1)) : null;
+  const period = last === null ? `${STRINGS.from}${first}` : last === first ? first : `${first} – ${last}`;
   return `#${occurrence.occurrence} · ${period}`;
 }
 

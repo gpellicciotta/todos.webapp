@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditorPanel } from '../../src/js/views/editor-panel.js';
 import { resetBody } from './dom-reset.js';
 import { mountTaskEditor } from '../../src/js/views/task-editor.js';
-import { createTaskHistory } from '../../src/js/views/task-history.js';
+import { createTaskHistory, occurrenceLabel } from '../../src/js/views/task-history.js';
 import { shapeTask } from './task-shape.js';
 
 const TASK = shapeTask({
@@ -755,6 +755,12 @@ describe('mountTaskEditor', () => {
       store.listeners.forEach((listener) => listener({ operation: 'addNote', remote: true }));
       await vi.waitFor(() => expect(document.querySelectorAll('.note')).toHaveLength(5));
     }
+
+    it('names a one-day occurrence by its day once, and a longer one by its first and last day', () => {
+      const day = { format: (value) => `D${new Date(value).getUTCDate()}` };
+      expect(occurrenceLabel({ occurrence: 1, 'start-time': '2026-11-03T00:00:00Z', 'due-time': '2026-11-04T00:00:00Z' }, day)).toBe('#1 · D3');
+      expect(occurrenceLabel({ occurrence: 2, 'start-time': '2026-11-03T00:00:00Z', 'due-time': '2026-11-10T00:00:00Z' }, day)).toBe('#2 · D3 – D9');
+    });
 
     it('lists the global notes, then the current occurrence, then earlier ones, each linked note marked with its occurrence', async () => {
       await showDaily();
