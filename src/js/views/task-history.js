@@ -1,39 +1,47 @@
 /**
- * Task history: the occurrences and events of one task, newest first, inside the task editor.
+ * Task history: the occurrences of one task in a date range, newest first, inside the task editor.
  *
  * The history loads once the editor asks for it, as its History tab first shows, and again on Refresh.
- * A summary counts local records; filters select occurrences and events, and each list pages 20 matches at a time.
+ * A summary counts local records; a From and To date filter selects the occurrences whose period overlaps the range,
+ * and the list pages 20 at a time. Each occurrence folds, the newest open: its summary shows a status icon, its number,
+ * its period, its progress, and its counts; open, it lists its rule changes, its live entries, and its notes.
+ * Each record takes a time line, with its author while connected, and its contents indented below.
  * While connected it reads the server routes `GET /api/tasks/{{task-id}}/occurrences` and `/events` page by page,
  * since the change feed carries neither; in local mode, or when the server cannot answer, it reads the local stores.
- * An occurrence shows its number, day, status, and progress; a closed recurring occurrence still `ready` was missed,
- * and one still `in-progress` was partly done. Below it come the notes linked to it, newest first, from the local store,
- * which the change feed fills, and which follow note changes without a refresh (`NOT-6`). Events show their author and details.
- * See docs/specs/ui-design.md, Task Editor.
+ * Notes come from the local store, which the change feed fills, and follow note changes without a refresh (`NOT-6`).
+ * Raw task events belong to the admin console. See docs/specs/ui-design.md, Task Editor.
  */
 
-import { entryWords, formatMeasure, progressOf } from '../core/progress.js';
+import { entryWords, formatMeasure, progressOf, trackOf } from '../core/progress.js';
 import { isValidTimezone } from '../core/periods.js';
-import { editorTime } from './editor-day.js';
+import { editorDay, editorTime } from './editor-day.js';
 import { countWords, make as el, STATUS_LABELS } from './task-list.js';
 
 /** History strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  show: 'Show history', refresh: 'Refresh history', loading: 'Loading the history…', occurrences: 'Occurrences', events: 'Events',
-  none: 'Nothing yet.', local: 'Showing the history kept on this device.', failed: 'The history could not be loaded.',
-  number: '#', period: 'Period', status: 'Status', progress: 'Progress', when: 'When', event: 'Event',
-  moreOccurrences: 'Load more occurrences', moreEvents: 'Load more events',
-  missed: 'Missed', partly: 'Partly done', from: 'from ', notesOf: 'Notes of occurrence ',
-  you: 'You', collaborator: 'Collaborator', logged: 'logged', undid: 'undid', anEntry: 'an entry', max: 'max ',
+  loading: 'Loading the history…', occurrences: 'Occurrences', none: 'Nothing yet.', local: 'Showing the history kept on this device.',
+  failed: 'The history could not be loaded.', more: 'Load more occurrences', missed: 'Missed', partly: 'Partly done', notOnTrack: ', not on track',
+  from: 'from ', notesOf: 'Notes of occurrence ', you: 'You', collaborator: 'Collaborator', formerMember: 'Former member', max: 'max ', atLeast: 'at least ',
+  changes: 'Changes', entries: 'Entries', notes: 'Notes', cancelled: 'Cancelled', reopened: 'Reopened', none2: 'none',
 });
 
-/** How many occurrences and events the history shows at first, and how many each Load more adds. */
+/** How many occurrences the history shows at first, and how many each Load more adds. */
 const PAGE_SIZE = 20;
 
-/** What each event type says in the history. */
-export const EVENT_LABELS = Object.freeze({
-  create: 'Created', complete: 'Ticked', uncomplete: 'Unticked', start: 'Started', unstart: 'Undid start',
-  log: 'Log', 'undo-log': 'Undo', cancel: 'Cancelled', reopen: 'Reopened', 'edit-task': 'Edited', 'edit-lifecycle-rules': 'Changed the rules',
-  expire: 'Expired', 'roll-over': 'Period ended', 'end-recurrence': 'Recurrence ended',
+/** The event types that an occurrence lists as changes. */
+const CHANGE_TYPES = Object.freeze(['edit-lifecycle-rules', 'cancel', 'reopen']);
+
+/** The goal fields, which a change names together as the goal. */
+const GOAL_FIELDS = Object.freeze(['goal-direction', 'goal-measure', 'goal-target', 'goal-unit']);
+
+/** How a change names the other rule fields and their values. */
+const RULE_LABELS = Object.freeze({
+  'recurrence-unit': 'Recurrence', 'recurrence-interval': 'Every', 'recurrence-end-date': 'Ends on', 'recurrence-end-count': 'Ends after',
+  timezone: 'Timezone', 'due-time': 'Due', 'start-time': 'Starts', 'overdue-handling': 'When overdue',
+});
+const RULE_VALUES = Object.freeze({
+  'recurrence-unit': { day: 'Day', week: 'Week', month: 'Month', year: 'Year' },
+  'overdue-handling': { keep: 'Keep open', fail: 'Fail', cancel: 'Cancel' },
 });
 
 /**
@@ -50,12 +58,20 @@ function progressWords(occurrence, rules, locale = undefined) {
   }
   return `${formatMeasure(p.measure, p.value, null, locale)} / ${p.direction === 'at-most' ? STRINGS.max : ''}${formatMeasure(p.measure, p.target, p.unit, locale)}`;
 }
+
 /**
- * Compare records by a time field, newest first.
- * @param {string} field the time field
- * @returns {(a: object, b: object) => number} the comparator
+ * Name a goal, such as `max 1,600 kcal`, `at least 3 h 20 min`, or `at least 3 checks`.
+ * @param {object} goal the goal fields of the rules
+ * @param {string} [locale] the locale of numbers
+ * @returns {string} the words
  */
-const newestFirst = (field) => (a, b) => Date.parse(b[field]) - Date.parse(a[field]) || (a.id && b.id ? (a.id < b.id ? 1 : -1) : 0);
+function goalWords(goal, locale = undefined) {
+  const measure = goal['goal-measure'] ?? 'checks';
+  const target = goal['goal-target'] ?? 1;
+  const unit = ['amount', 'reading'].includes(measure) ? (goal['goal-unit'] ?? '').trim() || null : null;
+  const value = measure === 'checks' ? `${target.toLocaleString(locale)} ${target === 1 ? 'check' : 'checks'}` : formatMeasure(measure, target, unit, locale);
+  return `${goal['goal-direction'] === 'at-most' ? STRINGS.max : STRINGS.atLeast}${value}`;
+}
 
 /**
  * Name an occurrence by its number and period, as the note link choice shows it, such as `#12 · 3 Nov – 9 Nov`.
@@ -135,6 +151,30 @@ function storedRecords(items) {
 }
 
 /**
+ * Compare records by a time field, newest first.
+ * @param {string} field the time field
+ * @returns {(a: object, b: object) => number} the comparator
+ */
+const newestFirst = (field) => (a, b) => Date.parse(b[field]) - Date.parse(a[field]) || (a.id && b.id ? (a.id < b.id ? 1 : -1) : 0);
+
+/**
+ * Create an SVG icon from the app sprite.
+ * @param {Document} doc the document
+ * @param {string} name the icon name
+ * @param {string[]} [classes] extra classes
+ * @returns {SVGSVGElement} the icon
+ */
+function spriteIcon(doc, name, classes = []) {
+  const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.classList.add('icon', ...classes);
+  icon.setAttribute('aria-hidden', 'true');
+  const use = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', `img/icons.svg#${name}`);
+  icon.append(use);
+  return icon;
+}
+
+/**
  * Create the history of a task.
  * @param {object} options the history options
  * @param {Document} options.document the document
@@ -144,7 +184,8 @@ function storedRecords(items) {
  * @param {{state: () => string}} [options.session] the session; without one, the app is in local mode
  * @param {string} [options.locale] the locale of times, the user's by default
  * @param {() => (string|number|null)} [options.userId] reads the user's identifier, which tells own entries from a collaborator's
- * @param {() => object|null} [options.task] reads the current task for dates and default occurrence filters
+ * @param {() => object} [options.dayOptions] reads the day options: locale, task timezone, and now
+ * @param {() => object|null} [options.task] reads the current task for dates, rules, and the default date range
  * @param {() => string|null} [options.ownerName] reads the connected task owner's name
  * @returns {{element: HTMLElement, load: () => Promise<void>, showNotes: (notes: object[]) => void}} the history;
  *   `showNotes` redraws the notes of a shown history without reading the occurrences and events again
@@ -159,76 +200,116 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   button.type = 'button';
   button.dataset.action = 'history';
   element.append(button, status, body);
-  const count = { occurrences: PAGE_SIZE, events: PAGE_SIZE };
-  const filters = { from: '', to: '', type: 'log', eventFrom: '', eventTo: '' };
+  const filters = { from: '', to: '' };
+  let count = PAGE_SIZE;
   let source = null;
   let local = null;
   let shownNotes = [];
   let initialized = false;
+  /** The occurrences shown open; null until the first draw opens the newest. */
+  let opened = null;
 
-  const types = {
-    all: null, log: ['log'], undo: ['undo-log'], start: ['start', 'unstart'], tick: ['complete', 'uncomplete'],
-    cancel: ['cancel'], reopen: ['reopen'], edit: ['edit-task', 'edit-lifecycle-rules'],
-    'period-ended': ['roll-over', 'expire', 'end-recurrence'], created: ['create'],
-  };
-  const choices = { all: 'All types', log: 'Log', undo: 'Undo', start: 'Start', tick: 'Tick', cancel: 'Cancel',
-    reopen: 'Reopen', edit: 'Edit', 'period-ended': 'Period ended', created: 'Created' };
+  const connected = () => Boolean(api) && session?.state?.() === 'connected';
+  const now = () => dayOptions().now ?? new Date();
+  const rules = () => task()?.['lifecycle-rules'] ?? null;
+
+  /** The time zone of the task, or the browser's. */
+  function zone() {
+    const timeZone = dayOptions().timeZone;
+    return isValidTimezone(timeZone ?? '') ? timeZone : undefined;
+  }
 
   /** ISO calendar date in the task's timezone. */
   function calendarDay(value) {
-    const options = dayOptions();
-    const timeZone = isValidTimezone(options.timeZone ?? '') ? options.timeZone : undefined;
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone(), year: 'numeric', month: '2-digit', day: '2-digit' })
       .formatToParts(new Date(value));
     const fields = Object.fromEntries(parts.map((part) => [part.type, part.value]));
     return `${fields.year}-${fields.month}-${fields.day}`;
   }
 
+  /** The first and last calendar day of an occurrence's period; an open period without due time runs until now. */
+  function periodDays(occurrence) {
+    const end = occurrence['due-time'] ?? occurrence['close-time'] ?? now().toISOString();
+    const first = calendarDay(occurrence['start-time']);
+    const last = calendarDay(Math.max(Date.parse(occurrence['start-time']), Date.parse(end) - 1));
+    return { first, last, oneDay: first === last };
+  }
+
+  /** Move an ISO calendar date by a number of recurrence units. */
+  function shiftDay(day, unit, amount) {
+    const date = new Date(`${day}T00:00:00Z`);
+    if (unit === 'week') {
+      date.setUTCDate(date.getUTCDate() + 7 * amount);
+    }
+    else if (unit === 'month') {
+      date.setUTCMonth(date.getUTCMonth() + amount);
+    }
+    else if (unit === 'year') {
+      date.setUTCFullYear(date.getUTCFullYear() + amount);
+    }
+    else {
+      date.setUTCDate(date.getUTCDate() + amount);
+    }
+    return date.toISOString().slice(0, 10);
+  }
+
+  /** Default the range to the first day of the occurrence four before the current one, through today. */
   function initialize() {
     if (initialized) {
       return;
     }
-    const current = task()?.['current-occurrence']?.occurrence ?? Math.max(1, ...local.occurrences.map((item) => item.occurrence));
-    filters.from = String(Math.max(1, current - 4));
-    filters.to = String(current);
-    filters.eventTo = calendarDay(dayOptions().now ?? new Date());
-    const date = new Date(`${filters.eventTo}T00:00:00Z`);
-    date.setUTCDate(date.getUTCDate() - 3);
-    filters.eventFrom = date.toISOString().slice(0, 10);
+    const today = calendarDay(now());
+    const current = task()?.['current-occurrence'] ?? local.occurrences[0] ?? null;
+    filters.to = today;
+    filters.from = today;
+    if (current?.['start-time']) {
+      const first = Math.max(1, current.occurrence - 4);
+      const stored = local.occurrences.find((item) => item.occurrence === first);
+      const r = rules();
+      filters.from = stored ? calendarDay(stored['start-time'])
+        : shiftDay(calendarDay(current['start-time']), r?.['recurrence-unit'], -(current.occurrence - first) * (r?.['recurrence-interval'] ?? 1));
+    }
+    if (filters.from > filters.to) {
+      filters.from = filters.to;
+    }
     initialized = true;
   }
 
-  function matches(kind, item) {
-    if (kind === 'occurrences') {
-      return (!filters.from || item.occurrence >= Number(filters.from)) && (!filters.to || item.occurrence <= Number(filters.to));
-    }
-    const day = calendarDay(item['creation-time']);
-    return (!types[filters.type] || types[filters.type].includes(item.type))
-      && (!filters.eventFrom || day >= filters.eventFrom) && (!filters.eventTo || day <= filters.eventTo);
+  function matches(occurrence) {
+    const { first, last } = periodDays(occurrence);
+    return (!filters.to || first <= filters.to) && (!filters.from || last >= filters.from);
   }
 
-  function matched(kind, from = source) {
-    return from[kind].items.filter((item) => matches(kind, item));
+  function matched(from = source) {
+    return from.occurrences.items.filter(matches);
   }
 
-  function canHaveMore(kind, from = source) {
-    const records = from[kind];
+  function canHaveMore(from = source) {
+    const records = from.occurrences;
     if (!records.more || !records.items.length) {
       return records.more;
     }
-    const last = records.items.at(-1);
-    return kind === 'occurrences' ? !filters.from || last.occurrence >= Number(filters.from)
-      : !filters.eventFrom || calendarDay(last['creation-time']) >= filters.eventFrom;
+    return !filters.from || periodDays(records.items.at(-1)).last >= filters.from;
   }
 
+  /** Read occurrences for the page, then events until they reach back to the start of the oldest occurrence shown. */
   async function read(from) {
-    await from.occurrences.until(() => matched('occurrences', from).length >= count.occurrences || !canHaveMore('occurrences', from));
-    await from.events.until(() => matched('events', from).length >= count.events || !canHaveMore('events', from));
-    const events = matched('events', from).slice(0, count.events);
-    const targets = events.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']);
-    await from.events.until((items) => targets.every((id) => items.some((event) => event.id === id)));
-    const needed = new Set(events.filter((event) => event.type === 'log' || event.type === 'undo-log').map((event) => event.occurrence));
-    await from.occurrences.until((items) => [...needed].every((number) => items.some((occurrence) => occurrence.occurrence === number)));
+    await from.occurrences.until(() => matched(from).length >= count || !canHaveMore(from));
+    const oldest = matched(from).slice(0, count).at(-1);
+    if (oldest) {
+      const start = Date.parse(oldest['start-time']);
+      await from.events.until((items) => items.length > 0 && Date.parse(items.at(-1)['creation-time']) < start);
+    }
+  }
+
+  /** Name the author of an event or a note: You, Collaborator, or Former member for a deleted account. */
+  function author(record) {
+    const user = userId();
+    const owner = record['owner-id'] ?? null;
+    if (user === null || user === undefined || (owner !== null && String(owner) === String(user)) || (owner === null && record.revision === undefined)) {
+      return STRINGS.you;
+    }
+    return owner === null ? STRINGS.formerMember : STRINGS.collaborator;
   }
 
   function fact(name, value) {
@@ -249,16 +330,17 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   function statusCount(name, total, whole) {
     const span = el(doc, 'span', 'task-history__count');
     span.dataset.status = name;
-    const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    icon.classList.add('icon', 'icon--sm');
-    icon.setAttribute('aria-hidden', 'true');
-    const use = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', `img/icons.svg#status-${name}`);
-    icon.append(use);
     const hidden = el(doc, 'span', 'visually-hidden', ` ${name}`);
-    span.append(icon, `${total} (${whole ? Math.round(total * 100 / whole) : 0}%)`, hidden);
+    span.append(spriteIcon(doc, `status-${name}`, ['icon--sm']), `${total} (${whole ? Math.round(total * 100 / whole) : 0}%)`, hidden);
     return span;
   }
+
+  /** The events that undo entries, read so far. */
+  const undoneIds = () => new Set(source.events.items.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
+  const liveCount = (events) => {
+    const undone = new Set(events.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
+    return events.filter((event) => event.type === 'log' && !undone.has(event.id)).length;
+  };
 
   function summary() {
     const section = el(doc, 'section', 'task-history__section');
@@ -274,155 +356,250 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     }
     if (session?.state?.() === 'connected' && currentTask) {
       const owner = currentTask['owner-id'];
-      const label = ownerName() || (owner === null || owner === undefined ? 'Former member' : String(owner) === String(userId()) ? 'You' : 'Collaborator');
+      const label = ownerName() || (owner === null || owner === undefined ? STRINGS.formerMember : String(owner) === String(userId()) ? STRINGS.you : STRINGS.collaborator);
       rows.append(fact('Owner', label));
     }
     const total = local.occurrences.length;
-    const completed = local.occurrences.filter((item) => item.status === 'completed').length;
-    const failed = local.occurrences.filter((item) => item.status === 'failed').length;
+    const outcomes = local.occurrences.map((item) => outcome(item).status);
+    const completed = outcomes.filter((name) => name === 'completed').length;
+    const failed = outcomes.filter((name) => name === 'failed').length;
     const values = doc.createDocumentFragment();
     values.append(`${total.toLocaleString(locale)} · `, statusCount('completed', completed, total), ' · ', statusCount('failed', failed, total));
     rows.append(fact('Occurrences', values));
-    rows.append(fact('Events', `${local.events.length.toLocaleString(locale)} · ${local.events.filter((event) => event.type === 'log').length.toLocaleString(locale)} logs`));
+    rows.append(fact(STRINGS.entries, liveCount(local.events).toLocaleString(locale)));
     table.append(rows);
     wrapper.append(table, button);
     section.append(wrapper);
     return section;
   }
 
-  function filterField(label, name, value, type, key, kind) {
+  function filterField(label, name, key) {
     const wrapper = el(doc, 'label', 'task-history__filter-field');
     wrapper.append(el(doc, 'span', 'task-history__filter-label', label));
-    const input = el(doc, type === 'select' ? 'select' : 'input', `field__control task-history__filter-${type}`);
+    const input = el(doc, 'input', 'field__control task-history__filter-date');
     input.name = name;
-    if (type === 'select') {
-      for (const [optionValue, text] of Object.entries(choices)) {
-        const option = el(doc, 'option', '', text);
-        option.value = optionValue;
-        input.append(option);
-      }
-    }
-    else {
-      input.type = type;
-      if (type === 'number') {
-        input.min = '1';
-      }
-    }
-    input.value = value;
+    input.type = 'date';
+    input.value = filters[key];
     input.addEventListener('change', () => {
       if (filters[key] === input.value) {
         return;
       }
       filters[key] = input.value;
-      count[kind] = PAGE_SIZE;
-      update(kind, false, doc.activeElement === input ? name : null);
+      count = PAGE_SIZE;
+      update(false, doc.activeElement === input ? name : null);
     });
     wrapper.append(input);
     return wrapper;
   }
 
-  function author(event) {
-    const user = userId();
-    const owner = event['owner-id'] ?? null;
-    if (user === null || user === undefined || (owner !== null && String(owner) === String(user)) || (owner === null && event.revision === undefined)) {
-      return 'You';
+  /**
+   * Tell the outcome of an occurrence. A closed period still open in status was missed, or partly done;
+   * a closed "at most" period gets its verdict from its progress, which the local roll-over leaves open.
+   */
+  function outcome(item) {
+    const closed = item['close-time'] !== null && item['close-time'] !== undefined;
+    const open = item.status === 'ready' || item.status === 'in-progress';
+    if (closed && open && item['due-time']) {
+      if (item['goal-direction'] === 'at-most' && typeof item.progress === 'number') {
+        const verdict = progressOf(item, rules()).share <= 1 ? 'completed' : 'failed';
+        return { status: verdict, label: STATUS_LABELS[verdict] };
+      }
+      return item.status === 'ready' ? { status: 'ready', label: STRINGS.missed } : { status: 'in-progress', label: STRINGS.partly, track: 'partly' };
     }
-    return owner === null ? 'Former member' : 'Collaborator';
+    if (!closed && open) {
+      const track = trackOf(item, now());
+      return { status: item.status, label: `${STATUS_LABELS[item.status]}${track === 'on-track' ? '' : STRINGS.notOnTrack}`, track };
+    }
+    return { status: item.status, label: STATUS_LABELS[item.status] ?? item.status };
   }
 
-  function occurrenceItem(item) {
-    const closed = item['close-time'] !== null && item['close-time'] !== undefined;
-    const recurring = Boolean(item['due-time']) && closed && (item.status === 'ready' || item.status === 'in-progress');
-    const label = recurring ? (item.status === 'ready' ? STRINGS.missed : STRINGS.partly) : STATUS_LABELS[item.status];
+  /** A period of several days, such as `16 – 22 Nov 2026`, with its full dates in the tooltip; one day shows its day. */
+  function periodTime(item) {
+    const days = periodDays(item);
+    if (days.oneDay) {
+      return editorTime(doc, item['start-time'], dayOptions());
+    }
+    // The parts compose in one order, as editorDay does, whatever the locale's own order.
+    const parts = (day) => Object.fromEntries(new Intl.DateTimeFormat(dayOptions().locale ?? 'en-GB', {
+      timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+    }).formatToParts(new Date(`${day}T12:00:00Z`)).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+    const [first, last] = [parts(days.first), parts(days.last)];
+    const time = doc.createElement('time');
+    time.dateTime = new Date(item['start-time']).toISOString();
+    const sameMonth = days.first.slice(0, 7) === days.last.slice(0, 7);
+    time.textContent = `${first.day}${sameMonth ? '' : ` ${first.month}`} – ${last.day} ${last.month} ${last.year}`;
+    const full = (day) => `${day.weekday} ${day.day} ${day.month} ${day.year}`;
+    time.title = `${full(first)} – ${full(last)}`;
+    return time;
+  }
+
+  /** The time of a record: the clock in a one-day period, else weekday and day before it, such as `Mon 16, 19:10`. */
+  function recordTime(value, oneDay) {
+    const time = doc.createElement('time');
+    time.dateTime = new Date(value).toISOString();
+    time.title = editorDay(value, dayOptions()).title;
+    const fields = Object.fromEntries(new Intl.DateTimeFormat(dayOptions().locale ?? 'en-GB', {
+      timeZone: zone(), weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date(value)).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+    const clock = `${fields.hour}:${fields.minute}`;
+    time.textContent = oneDay ? clock : `${fields.weekday} ${fields.day}, ${clock}`;
+    return time;
+  }
+
+  /** Name what a change event changed: one line for the goal, and one for each other rule field. */
+  function changeLines(event) {
+    if (event.type === 'cancel') {
+      return [STRINGS.cancelled];
+    }
+    if (event.type === 'reopen') {
+      return [STRINGS.reopened];
+    }
+    const details = event.details;
+    if (typeof details === 'string') {
+      return [details];
+    }
+    if (!details || typeof details !== 'object') {
+      return [];
+    }
+    const lines = [];
+    const changed = (value) => value && typeof value === 'object' && 'old' in value && 'new' in value;
+    const goalChanges = GOAL_FIELDS.filter((field) => changed(details[field]));
+    if (goalChanges.length) {
+      const current = rules() ?? {};
+      const side = (which) => Object.fromEntries(GOAL_FIELDS.map((field) => [field, changed(details[field]) ? details[field][which] : current[field] ?? null]));
+      lines.push(`Goal: ${goalWords(side('old'), locale)} → ${goalWords(side('new'), locale)}`);
+    }
+    for (const [field, value] of Object.entries(details)) {
+      if (GOAL_FIELDS.includes(field)) {
+        continue;
+      }
+      const label = RULE_LABELS[field] ?? field.replaceAll('-', ' ');
+      if (!changed(value)) {
+        lines.push(`${label}: ${typeof value === 'object' ? JSON.stringify(value) : String(value)}`);
+        continue;
+      }
+      const words = (raw) => {
+        if (raw === null || raw === undefined || raw === '') {
+          return field === 'recurrence-unit' ? 'Never' : STRINGS.none2;
+        }
+        if (field === 'due-time' || field === 'start-time') {
+          return editorDay(raw, dayOptions()).title;
+        }
+        return RULE_VALUES[field]?.[raw] ?? (typeof raw === 'number' ? raw.toLocaleString(locale) : String(raw));
+      };
+      lines.push(`${label}: ${words(value.old)} → ${words(value.new)}`);
+    }
+    return lines;
+  }
+
+  /** One record of an occurrence: its time line, with the author while connected, then its contents indented below. */
+  function record(kind, id, time, who, text, comment, oneDay) {
+    const item = el(doc, 'li', 'task-history__record');
+    item.dataset.record = kind;
+    item.dataset[kind === 'note' ? 'note' : 'event'] = id;
+    const line = el(doc, 'span', 'task-history__record-time');
+    line.append(recordTime(time, oneDay));
+    if (connected()) {
+      line.append(el(doc, 'span', 'task-history__record-who', ` · ${who}`));
+    }
+    item.append(line, el(doc, 'span', 'task-history__record-text', text));
+    if (comment) {
+      item.append(el(doc, 'span', 'task-history__record-comment', comment));
+    }
+    return item;
+  }
+
+  function group(title, records, label = title) {
+    if (!records.length) {
+      return null;
+    }
+    const wrapper = el(doc, 'div', 'task-history__group');
+    const list = el(doc, 'ul', 'task-history__records');
+    list.setAttribute('aria-label', label);
+    list.append(...records);
+    wrapper.append(el(doc, 'p', 'task-history__group-title', title), list);
+    return wrapper;
+  }
+
+  const plural = (number, one, many) => `${number.toLocaleString(locale)} ${number === 1 ? one : many}`;
+
+  function occurrenceItem(item, undone) {
+    const { oneDay } = periodDays(item);
+    const own = source.events.items.filter((event) => event.occurrence === item.occurrence);
+    const changes = own.filter((event) => CHANGE_TYPES.includes(event.type));
+    const entries = own.filter((event) => event.type === 'log' && !undone.has(event.id));
+    const notes = shownNotes.filter((note) => note.occurrence === item.occurrence);
+    const goal = progressOf(item, rules());
+    const result = outcome(item);
+
     const row = el(doc, 'li', 'task-history__item task-history__item--occurrence');
     row.dataset.occurrence = String(item.occurrence);
-    const head = el(doc, 'p', 'task-history__item-head');
-    const date = el(doc, 'span', 'task-history__item-date');
-    date.append(editorTime(doc, item['start-time'], dayOptions()));
-    head.append(el(doc, 'span', 'task-history__item-number', `#${item.occurrence}`), el(doc, 'span', 'task-history__item-outcome', label), date);
-    row.append(head, el(doc, 'div', 'task-history__item-detail', progressWords(item, task()?.['lifecycle-rules'] ?? null, locale)));
-    const notes = shownNotes.filter((note) => note.occurrence === item.occurrence);
-    if (notes.length) {
-      const list = el(doc, 'ul', 'task-history__notes');
-      list.setAttribute('aria-label', `${STRINGS.notesOf}${item.occurrence}`);
-      for (const note of notes) {
-        const entry = el(doc, 'li', 'task-history__note');
-        const time = editorTime(doc, note['creation-time'], dayOptions());
-        time.className = 'task-history__note-time';
-        entry.append(time, ` · ${note.text}`);
-        list.append(entry);
+    const fold = el(doc, 'details', 'task-history__fold');
+    fold.open = opened.has(item.occurrence);
+    fold.addEventListener('toggle', () => {
+      if (fold.open) {
+        opened.add(item.occurrence);
       }
-      row.append(list);
+      else {
+        opened.delete(item.occurrence);
+      }
+    });
+    const head = el(doc, 'span', 'task-history__fold-head');
+    const mark = el(doc, 'span', 'task-history__fold-status');
+    mark.dataset.status = result.status;
+    if (result.track) {
+      mark.dataset.track = result.track;
     }
+    mark.title = result.label;
+    const icon = result.status === 'ready' ? 'status-ready' : `status-${result.status}`;
+    mark.append(spriteIcon(doc, icon), el(doc, 'span', 'visually-hidden', result.label));
+    const period = el(doc, 'span', 'task-history__fold-period');
+    period.append(periodTime(item));
+    head.append(mark, el(doc, 'span', 'task-history__item-number', `#${item.occurrence}`), period);
+    const counts = [plural(entries.length, 'entry', 'entries'), ...(notes.length ? [plural(notes.length, 'note', 'notes')] : []),
+      ...(changes.length ? [plural(changes.length, 'change', 'changes')] : [])].join(' · ');
+    const text = el(doc, 'span', 'task-history__fold-text');
+    text.append(head, el(doc, 'span', 'task-history__item-detail', progressWords(item, rules(), locale)), el(doc, 'span', 'task-history__fold-counts', counts));
+    const summaryLine = el(doc, 'summary', 'task-history__fold-summary');
+    summaryLine.append(text, spriteIcon(doc, 'chevron-down', ['task-history__fold-icon']));
+    const parts = el(doc, 'div', 'task-history__fold-body');
+    parts.append(...[
+      group(STRINGS.changes, changes.map((event) => record('change', event.id, event['creation-time'], author(event), changeLines(event).join('\n'), '', oneDay))),
+      group(STRINGS.entries, entries.map((event) => record('entry', event.id, event['creation-time'], author(event), entryWords(event, goal, locale), event.label, oneDay))),
+      group(STRINGS.notes, notes.map((note) => record('note', note.id, note['creation-time'], author(note), note.text, '', oneDay)), `${STRINGS.notesOf}${item.occurrence}`),
+    ].filter(Boolean));
+    fold.append(summaryLine, parts);
+    row.append(fold);
     return row;
   }
 
-  function eventItem(event, undone) {
-    const row = el(doc, 'li', 'task-history__item task-history__item--event task-history__event');
-    row.dataset.event = event.id;
-    row.classList.toggle('is-undone', event.type === 'log' && undone.has(event.id));
-    const head = el(doc, 'p', 'task-history__item-head');
-    const date = el(doc, 'span', 'task-history__item-date');
-    date.append(editorTime(doc, event['creation-time'], dayOptions()));
-    head.append(el(doc, 'span', 'task-history__item-type', EVENT_LABELS[event.type] ?? event.type),
-      el(doc, 'span', 'task-history__item-who', author(event)), date);
-    const detail = el(doc, 'div', 'task-history__item-detail');
-    const entry = event.type === 'undo-log' ? source.events.items.find((other) => other.id === event['target-event-id']) : event;
-    if (entry && (event.type === 'log' || event.type === 'undo-log')) {
-      const goal = progressOf(source.occurrences.items.find((item) => item.occurrence === entry.occurrence) ?? {}, task()?.['lifecycle-rules'] ?? null);
-      const words = entryWords(entry, goal, locale);
-      if (words) {
-        detail.append(el(doc, 'p', 'task-history__item-values', words));
-      }
-      if (entry.label) {
-        detail.append(el(doc, 'p', 'task-history__item-comment', entry.label));
-      }
-    }
-    else if (typeof event.details === 'string') {
-      detail.append(el(doc, 'p', '', event.details));
-    }
-    else if (event.details && typeof event.details === 'object') {
-      for (const [field, value] of Object.entries(event.details)) {
-        const words = value && typeof value === 'object' && 'old' in value && 'new' in value
-          ? `${String(value.old)} → ${String(value.new)}` : typeof value === 'object' ? JSON.stringify(value) : String(value);
-        detail.append(el(doc, 'p', '', `${field.replaceAll('-', ' ')}: ${words}`));
-      }
-    }
-    row.append(head, detail);
-    return row;
-  }
-
-  function listSection(kind) {
+  function listSection() {
     const section = el(doc, 'section', 'task-history__section');
-    section.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS[kind]));
-    const bar = el(doc, 'div', `task-history__filter task-history__filter--${kind}`);
-    if (kind === 'occurrences') {
-      bar.append(filterField('From #', 'occurrence-from', filters.from, 'number', 'from', kind),
-        filterField('to #', 'occurrence-to', filters.to, 'number', 'to', kind));
-    }
-    else {
-      const range = el(doc, 'span', 'task-history__filter-range');
-      range.append(filterField('From', 'event-from', filters.eventFrom, 'date', 'eventFrom', kind),
-        filterField('to', 'event-to', filters.eventTo, 'date', 'eventTo', kind));
-      bar.append(filterField('Type', 'event-type', filters.type, 'select', 'type', kind), range);
-    }
+    section.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.occurrences));
+    const bar = el(doc, 'div', 'task-history__filter task-history__filter--occurrences');
+    const range = el(doc, 'span', 'task-history__filter-range');
+    range.append(filterField('From', 'history-from', 'from'), filterField('to', 'history-to', 'to'));
+    bar.append(range);
     const list = el(doc, 'ol', 'task-history__items');
-    list.dataset.history = kind;
-    list.setAttribute('aria-label', `${STRINGS[kind]}, newest first`);
-    const undone = new Set(source.events.items.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
-    const items = matched(kind).slice(0, count[kind]);
-    list.append(...items.map((item) => kind === 'occurrences' ? occurrenceItem(item) : eventItem(item, undone)));
+    list.dataset.history = 'occurrences';
+    list.setAttribute('aria-label', `${STRINGS.occurrences}, newest first`);
+    const items = matched().slice(0, count);
+    if (opened === null) {
+      opened = new Set(items.length ? [items[0].occurrence] : []);
+    }
+    const undone = undoneIds();
+    list.append(...items.map((item) => occurrenceItem(item, undone)));
     section.append(bar, list);
     if (!items.length) {
       section.append(el(doc, 'p', 'task-history__empty', STRINGS.none));
     }
-    if (matched(kind).length > count[kind] || canHaveMore(kind)) {
-      const more = el(doc, 'button', 'button button--secondary task-history__more', kind === 'events' ? STRINGS.moreEvents : STRINGS.moreOccurrences);
+    if (matched().length > count || canHaveMore()) {
+      const more = el(doc, 'button', 'button button--secondary task-history__more', STRINGS.more);
       more.type = 'button';
-      more.dataset.action = `more-${kind}`;
+      more.dataset.action = 'more-occurrences';
       more.addEventListener('click', () => {
-        count[kind] += PAGE_SIZE;
-        update(kind, true);
+        count += PAGE_SIZE;
+        update(true);
       });
       section.append(more);
     }
@@ -430,17 +607,17 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   function draw() {
-    body.replaceChildren(summary(), listSection('occurrences'), listSection('events'));
+    body.replaceChildren(summary(), listSection());
   }
 
-  async function update(kind, more = false, focusName = null) {
+  async function update(more = false, focusName = null) {
     status.textContent = STRINGS.loading;
     try {
       await read(source);
       draw();
       status.textContent = '';
       if (more) {
-        (body.querySelector(`[data-action="more-${kind}"]`) ?? button).focus({ preventScroll: true });
+        (body.querySelector('[data-action="more-occurrences"]') ?? button).focus({ preventScroll: true });
       }
       else if (focusName) {
         body.querySelector(`[name="${focusName}"]`)?.focus({ preventScroll: true });
@@ -449,7 +626,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     catch (error) {
       console.error('Loading history failed:', error);
       if (more) {
-        count[kind] -= PAGE_SIZE;
+        count -= PAGE_SIZE;
       }
       status.textContent = STRINGS.failed;
     }
@@ -465,9 +642,8 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
       };
       shownNotes = await store.notesOfTask(taskId);
       initialize();
-      const connected = Boolean(api) && session?.state?.() === 'connected';
       let fallback = false;
-      if (connected) {
+      if (connected()) {
         source = { events: pagedRecords(api, `/api/tasks/${taskId}/events`), occurrences: pagedRecords(api, `/api/tasks/${taskId}/occurrences`) };
         try {
           await read(source);
@@ -476,12 +652,12 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
           fallback = true;
         }
       }
-      if (!connected || fallback) {
+      if (!connected() || fallback) {
         source = { events: storedRecords(local.events), occurrences: storedRecords(local.occurrences) };
         await read(source);
       }
       draw();
-      status.textContent = connected && fallback ? STRINGS.local : '';
+      status.textContent = connected() && fallback ? STRINGS.local : '';
     }
     catch (error) {
       console.error('Task history failed to load:', error);

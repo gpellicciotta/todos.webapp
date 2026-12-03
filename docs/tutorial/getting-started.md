@@ -33,7 +33,7 @@ Click a task to open its editor. Its description stays above the tabs.
 - **Status:** the progress, the log form, and the entries.
 - **Notes:** what you want to remember about the task.
 - **Configuration:** the description, lists, goal, recurrence, and due time.
-- **History:** what happened to the task, and when.
+- **History:** how each period went: its changes, its entries, and its notes.
 
 ![The task editor, with the description above its tabs, the progress of the task, and the log form](img/task-editor.png)
 

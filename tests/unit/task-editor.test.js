@@ -648,28 +648,24 @@ describe('mountTaskEditor', () => {
         { id: 'e1', 'task-id': 't1', occurrence: 1, 'creation-time': '2026-11-04T09:00:00.000Z', 'owner-id': null, type: 'create', details: null },
       ];
       const OCCURRENCES = [{ 'task-id': 't1', ...TASK['current-occurrence'], progress: 1, status: 'completed' }];
-      const entries = (kind) => [...document.querySelectorAll(`[data-section="history"] [data-history="${kind}"] > li`)].map((row) => row.textContent);
 
       it('shows a summary of local history counts', async () => {
         store.eventsOfTask = vi.fn(async () => [...EVENTS, { ...EVENTS[0], id: 'log', type: 'log' }]);
         store.occurrencesOfTask = vi.fn(async () => OCCURRENCES);
         document.querySelector('[data-section="history"] button[data-action="history"]').click();
-        await vi.waitFor(() => expect(document.querySelector('[data-history="summary"]')?.textContent).toContain('1 logs'));
+        await vi.waitFor(() => expect(document.querySelector('[data-history="summary"]')?.textContent).toContain('Entries1'));
         expect(document.querySelector('[data-history="summary"]').textContent).toContain('100%');
       });
 
-      it('lists the events and occurrences of the local stores in local mode, newest first', async () => {
+      it('lists the occurrences of the local stores in local mode, without an events list', async () => {
         store.eventsOfTask = vi.fn(async () => [...EVENTS].reverse());
         store.occurrencesOfTask = vi.fn(async () => OCCURRENCES);
         document.querySelector('[data-section="history"] button[data-action="history"]').click();
-        await vi.waitFor(() => expect(document.querySelector('[name="event-type"]')).not.toBeNull());
-        change(document.querySelector('[name="event-from"]'), '');
-        change(document.querySelector('[name="event-type"]'), 'all');
-        await vi.waitFor(() => expect(entries('events')).toHaveLength(2));
-        expect(entries('events')[0]).toContain('Ticked');
-        expect(entries('events')[1]).toContain('Created');
-        expect(document.querySelector('[data-history="occurrences"] [data-occurrence="1"] .task-history__item-number').textContent).toBe('#1');
-        expect(entries('occurrences')[0]).toContain('Completed');
+        const first = () => document.querySelector('[data-history="occurrences"] [data-occurrence="1"]');
+        await vi.waitFor(() => expect(first()).not.toBeNull());
+        expect(first().querySelector('.task-history__item-number').textContent).toBe('#1');
+        expect(first().querySelector('.task-history__fold-status').title).toBe('Completed');
+        expect(document.querySelector('[data-history="events"]')).toBeNull();
       });
     });
   });
@@ -778,7 +774,7 @@ describe('mountTaskEditor', () => {
       await showDaily();
       store.eventsOfTask = vi.fn(async () => []);
       document.querySelector('[data-section="history"] button[data-action="history"]').click();
-      const notesOf = (number) => [...document.querySelectorAll(`[data-history="occurrences"] [data-occurrence="${number}"] .task-history__note`)]
+      const notesOf = (number) => [...document.querySelectorAll(`[data-history="occurrences"] [data-occurrence="${number}"] [data-record="note"]`)]
         .map((item) => item.textContent);
       await vi.waitFor(() => expect(notesOf(1)).toHaveLength(2));
       store.notesOfTask.mockImplementation(async () => [note('n5', 1, '2026-11-05T13:00:00.000Z'), ...NOTES]);
@@ -819,7 +815,7 @@ describe('mountTaskEditor', () => {
       await showDaily();
       store.eventsOfTask = vi.fn(async () => []);
       document.querySelector('[data-section="history"] button[data-action="history"]').click();
-      const notesOf = (number) => [...document.querySelectorAll(`[data-history="occurrences"] [data-occurrence="${number}"] .task-history__note`)]
+      const notesOf = (number) => [...document.querySelectorAll(`[data-history="occurrences"] [data-occurrence="${number}"] [data-record="note"]`)]
         .map((item) => item.textContent);
       await vi.waitFor(() => expect(notesOf(1)).toHaveLength(2));
       expect(notesOf(1)[0]).toContain('Note n3');
@@ -1171,19 +1167,16 @@ describe('mountTaskEditor history while connected', () => {
     panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
     await editor.idle();
     document.querySelector('[data-section="history"] button[data-action="history"]').click();
-    const entries = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] > li`)].map((row) => row.textContent);
-    await vi.waitFor(() => expect(document.querySelector('[name="event-type"]')).not.toBeNull());
-    change(document.querySelector('[name="event-from"]'), '');
-    change(document.querySelector('[name="event-type"]'), 'all');
-    change(document.querySelector('[name="occurrence-to"]'), '2');
-    await vi.waitFor(() => expect(entries('events')).toHaveLength(1));
+    const second = () => document.querySelector('[data-history="occurrences"] [data-occurrence="2"]');
+    await vi.waitFor(() => expect(document.querySelector('[name="history-from"]')).not.toBeNull());
+    change(document.querySelector('[name="history-from"]'), '2026-11-01');
+    await vi.waitFor(() => expect(second()).not.toBeNull());
     const calls = api.send.mock.calls.map(([method, path]) => [method, path]);
     expect(calls).toContainEqual(['GET', '/api/tasks/t1/events?page=first&page-size=20']);
     expect(calls).toContainEqual(['GET', '/api/tasks/t1/occurrences?page=first&page-size=20']);
-    expect(document.querySelector('[data-history="summary"]').textContent).toContain('0 · 0 logs');
-    expect(entries('events')[0]).toContain('Period ended');
-    expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"] .task-history__item-number').textContent).toBe('#2');
-    expect(entries('occurrences')[0]).toContain('0 of 3 done');
+    expect(document.querySelector('[data-history="summary"]').textContent).toContain('Entries0');
+    expect(second().querySelector('.task-history__item-number').textContent).toBe('#2');
+    expect(second().querySelector('.task-history__item-detail').textContent).toBe('0 of 3 done');
   });
 
   it('shows Starts as text once the server holds a user event of the first period, and as a field before', async () => {
@@ -2025,146 +2018,156 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   });
 });
 
-describe('task history of log entries (TSK-17)', () => {
-  const CURRENT = {
-    occurrence: 2, 'start-time': new Date(2026, 10, 27).toISOString(), 'due-time': new Date(2026, 10, 28).toISOString(), 'close-time': null, status: 'in-progress',
-    'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', progress: 320,
-  };
-  const CLOSED = {
-    ...CURRENT, occurrence: 1, 'start-time': new Date(2026, 10, 26).toISOString(), 'due-time': new Date(2026, 10, 27).toISOString(),
-    'close-time': new Date(2026, 10, 27).toISOString(), status: 'failed', progress: 1910,
-  };
+describe('task history of occurrences (TSK-17)', () => {
+  const now = new Date('2026-11-27T12:00:00Z');
+  const RULES = { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' };
+  /** @returns {object} a daily kcal occurrence on a day of November 2026 */
+  const day = (number, date, extra = {}) => ({
+    occurrence: number, 'start-time': new Date(Date.UTC(2026, 10, date)).toISOString(), 'due-time': new Date(Date.UTC(2026, 10, date + 1)).toISOString(),
+    'close-time': new Date(Date.UTC(2026, 10, date + 1)).toISOString(), status: 'completed',
+    'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, progress: 1500, ...extra,
+  });
+  const CURRENT = day(5, 27, { 'close-time': null, status: 'in-progress', progress: 1700 });
+  const DAYS = [CURRENT, day(4, 26, { status: 'failed', progress: 1910 }), day(3, 25), day(2, 24), day(1, 23)];
+  const at = (date, hour, minute = 0) => new Date(Date.UTC(2026, 10, date, hour, minute)).toISOString();
   const EVENTS = [
-    { id: 'e1', 'task-id': 't1', type: 'log', occurrence: 1, 'creation-time': '2026-11-26T08:00:00.000Z', amount: 1610, label: 'Lunch', 'owner-id': null },
-    { id: 'e2', 'task-id': 't1', type: 'log', occurrence: 1, 'creation-time': '2026-11-26T10:00:00.000Z', amount: 300, label: 'Cake', 'owner-id': 4 },
-    { id: 'u2', 'task-id': 't1', type: 'undo-log', occurrence: 1, 'creation-time': '2026-11-26T11:00:00.000Z', 'target-event-id': 'e2', 'owner-id': 4 },
-    { id: 'e3', 'task-id': 't1', type: 'log', occurrence: 2, 'creation-time': '2026-11-27T08:00:00.000Z', amount: 320, label: 'Croissant', 'owner-id': null },
+    { id: 'e5', 'task-id': 't1', type: 'log', occurrence: 5, 'creation-time': at(27, 8), amount: 1700, label: 'Breakfast\nand coffee', 'owner-id': null },
+    { id: 'u2', 'task-id': 't1', type: 'undo-log', occurrence: 4, 'creation-time': at(26, 11), 'target-event-id': 'e2', 'owner-id': 4 },
+    { id: 'r1', 'task-id': 't1', type: 'edit-lifecycle-rules', occurrence: 4, 'creation-time': at(26, 10, 30), 'owner-id': 4,
+      details: { 'goal-target': { old: 1500, new: 1600 } } },
+    { id: 'e2', 'task-id': 't1', type: 'log', occurrence: 4, 'creation-time': at(26, 10), amount: 300, label: 'Cake', 'owner-id': 4 },
+    { id: 'e1', 'task-id': 't1', type: 'log', occurrence: 4, 'creation-time': at(26, 8), amount: 1910, label: 'Lunch', 'owner-id': 4 },
+    { id: 'c1', 'task-id': 't1', type: 'cancel', occurrence: 3, 'creation-time': at(25, 9), 'owner-id': null },
+    { id: 'o1', 'task-id': 't1', type: 'reopen', occurrence: 3, 'creation-time': at(25, 10), 'owner-id': null },
   ];
-  let history;
-
-  beforeEach(async () => {
-    resetBody('<div></div>');
-    const store = { eventsOfTask: async () => EVENTS, occurrencesOfTask: async () => [CLOSED, CURRENT], notesOfTask: async () => [] };
-    history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', userId: () => 3,
-      dayOptions: () => ({ timeZone: 'UTC', now: new Date('2026-11-27T12:00:00Z') }) });
-    document.body.append(history.element);
-    await history.load();
-  });
-
-  it('shows each occurrence with its outcome and day above its progress', () => {
-    const items = [...document.querySelectorAll('[data-history="occurrences"] > li')];
-    expect(items.map((item) => item.querySelector('.task-history__item-number').textContent)).toEqual(['#2', '#1']);
-    expect(items[0].querySelector('.task-history__item-head').textContent).toContain('In progress');
-    expect(items[0].querySelector('.task-history__item-detail').textContent).toBe('320 / max 1,600 kcal');
-    expect(items[1].querySelector('.task-history__item-detail').textContent).toBe('1,910 / max 1,600 kcal');
-  });
-
-  it('shows event type, author, day, and details on separate lines', () => {
-    const first = document.querySelector('[data-history="events"] > li');
-    expect(first.querySelector('.task-history__item-head').textContent).toContain('Log');
-    expect(first.querySelector('.task-history__item-head').textContent).toContain('You');
-    expect(first.querySelector('.task-history__item-detail').textContent).toContain('320 kcal');
-    expect(first.querySelector('.task-history__item-comment').textContent).toBe('Croissant');
-  });
-
-  it('shows what each entry logged, and an undo naming the undone entry, which stays listed struck through', async () => {
-    change(document.querySelector('[name="event-type"]'), 'all');
-    await vi.waitFor(() => expect(document.querySelectorAll('[data-history="events"] > li')).toHaveLength(4));
-    const items = [...document.querySelectorAll('[data-history="events"] > li')];
-    const text = (id) => items.find((item) => item.dataset.event === id)?.textContent;
-    expect(text('e3')).toContain('320 kcal');
-    expect(text('e1')).toContain('1,610 kcal');
-    expect(text('u2')).toContain('Collaborator');
-    expect(text('u2')).toContain('Cake');
-    expect(items.find((item) => item.dataset.event === 'e2').classList.contains('is-undone')).toBe(true);
-    expect(items.find((item) => item.dataset.event === 'e1').classList.contains('is-undone')).toBe(false);
-  });
-});
-
-describe('redesigned task history', () => {
-  const now = new Date('2026-11-30T12:00:00Z');
-  const occurrence = (number, status = 'completed') => ({ occurrence: number, status, progress: 1, 'goal-target': 1,
-    'start-time': '2026-11-29T12:00:00Z', 'close-time': null });
-  const event = (id, type = 'log') => ({ id: String(id), type, occurrence: 25, 'creation-time': '2026-11-29T12:00:00Z',
-    amount: 640, checked: true, label: 'First line\nSecond line', 'owner-id': null });
+  const items = () => [...document.querySelectorAll('[data-history="occurrences"] > li')];
+  const item = (number) => document.querySelector(`[data-history="occurrences"] [data-occurrence="${number}"]`);
+  const records = (number, kind) => [...item(number).querySelectorAll(`[data-record="${kind}"]`)];
   const field = (name) => document.querySelector(`[name="${name}"]`);
-  const set = (name, value) => {
-    field(name).value = value;
-    field(name).dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  const items = (kind) => document.querySelectorAll(`[data-history="${kind}"] [data-${kind === 'events' ? 'event' : 'occurrence'}]`);
-  async function show(occurrences, events) {
+
+  /**
+   * Show the history of a task with these occurrences and events.
+   * @param {object} [options] the occurrences, events, notes, task, and a connected session
+   * @returns {Promise<object>} the history
+   */
+  async function show({ occurrences = DAYS, events = EVENTS, notes = [], task = null, session = null, api = null } = {}) {
     resetBody('<div></div>');
-    const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => [] };
-    const task = { ...TASK, 'current-occurrence': occurrence(occurrences.length || 1) };
-    const history = createTaskHistory({ document, store, taskId: 't1', task: () => task, dayOptions: () => ({ timeZone: 'UTC', now }) });
+    const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => notes };
+    const shown = task ?? { ...TASK, 'lifecycle-rules': { ...TASK['lifecycle-rules'], ...RULES }, 'current-occurrence': occurrences[0] ?? CURRENT };
+    const history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', api, session, userId: () => 3, task: () => shown,
+      dayOptions: () => ({ timeZone: 'UTC', now }) });
     document.body.append(history.element);
     await history.load();
+    return history;
   }
-  it('defaults the filters in the task timezone and clamps the first occurrence', async () => {
-    await show([occurrence(1)], [event(1)]);
-    expect([field('occurrence-from').value, field('occurrence-to').value]).toEqual(['1', '1']);
-    expect([field('event-type').value, field('event-from').value, field('event-to').value]).toEqual(['log', '2026-11-27', '2026-11-30']);
+
+  it('shows each occurrence folded under its status icon, number, period, progress, and counts, the newest open', async () => {
+    await show();
+    expect(items().map((li) => li.querySelector('.task-history__item-number').textContent)).toEqual(['#5', '#4', '#3', '#2', '#1']);
+    const status = (number) => item(number).querySelector('.task-history__fold-status');
+    expect([status(5).dataset.status, status(5).dataset.track, status(5).title]).toEqual(['in-progress', 'over-limit', 'In progress, not on track']);
+    expect([status(4).dataset.status, status(4).title, status(4).textContent]).toEqual(['failed', 'Failed', 'Failed']);
+    expect(item(4).querySelector('.task-history__fold-period').textContent).toBe('Yesterday');
+    expect(item(4).querySelector('.task-history__item-detail').textContent).toBe('1,910 / max 1,600 kcal');
+    expect(item(4).querySelector('.task-history__fold-counts').textContent).toBe('1 entry · 1 change');
+    expect(item(3).querySelector('.task-history__fold-counts').textContent).toBe('0 entries · 2 changes');
+    expect(items().map((li) => li.querySelector('details').open)).toEqual([true, false, false, false, false]);
+    expect(document.querySelector('[data-history="events"]')).toBeNull();
   });
-  it('maps every event type option and preserves multiline entry details', async () => {
-    const types = ['log', 'undo-log', 'start', 'unstart', 'complete', 'uncomplete', 'cancel', 'reopen', 'edit-task', 'edit-lifecycle-rules', 'roll-over', 'expire', 'end-recurrence', 'create'];
-    await show([occurrence(1)], types.map((type, i) => event(i, type)));
-    for (const [option, expected] of [['all', 14], ['log', 1], ['undo', 1], ['start', 2], ['tick', 2], ['cancel', 1], ['reopen', 1], ['edit', 2], ['period-ended', 3], ['created', 1]]) {
-      set('event-type', option);
-      await vi.waitFor(() => expect(items('events')).toHaveLength(expected));
-    }
-    set('event-type', 'log');
-    await vi.waitFor(() => expect(items('events')[0].textContent).toContain('First line\nSecond line'));
-    expect(items('events')[0].querySelector('.task-history__item-values').textContent).toContain('640');
-    expect(items('events')[0].querySelector('.task-history__item-values').textContent).toContain('Check');
+
+  it('names a missed and a partly done period', async () => {
+    await show({ occurrences: [CURRENT, day(4, 26, { status: 'ready', progress: 0, 'goal-direction': 'at-least' }),
+      day(3, 25, { status: 'in-progress', progress: 10, 'goal-direction': 'at-least' }), day(2, 24, { status: 'in-progress', progress: 1700 })] });
+    expect(item(4).querySelector('.task-history__fold-status').title).toBe('Missed');
+    expect(item(4).querySelector('.task-history__fold-status').dataset.status).toBe('ready');
+    expect(item(3).querySelector('.task-history__fold-status').title).toBe('Partly done');
+    // A closed "at most" period that the local roll-over left open takes its verdict from its progress.
+    expect(item(2).querySelector('.task-history__fold-status').title).toBe('Failed');
   });
-  it('calculates shares from all local occurrences, including the open occurrence', async () => {
-    await show([occurrence(1), occurrence(2, 'failed'), occurrence(3, 'in-progress')], [event(1), event(2, 'create')]);
+
+  it('lists the changes, then the live entries, then the notes of an occurrence, each a time line above its contents', async () => {
+    const note = { id: 'n1', 'task-id': 't1', occurrence: 4, text: 'Office party', 'owner-id': null, 'creation-time': at(26, 21, 30), 'last-update-time': at(26, 21, 30) };
+    await show({ notes: [note] });
+    const titles = [...item(4).querySelectorAll('.task-history__group-title')].map((title) => title.textContent);
+    expect(titles).toEqual(['Changes', 'Entries', 'Notes']);
+    const [change] = records(4, 'change');
+    expect(change.querySelector('.task-history__record-time').textContent).toBe('10:30');
+    expect(change.querySelector('.task-history__record-text').textContent).toBe('Goal: max 1,500 kcal → max 1,600 kcal');
+    expect(records(4, 'entry').map((entry) => entry.dataset.event)).toEqual(['e1']);
+    const [entry] = records(4, 'entry');
+    expect(entry.querySelector('time').title).toBe('Thu 26 Nov 2026, 08:00');
+    expect(entry.querySelector('.task-history__record-text').textContent).toBe('1,910 kcal');
+    expect(entry.querySelector('.task-history__record-comment').textContent).toBe('Lunch');
+    expect(records(4, 'note').map((record) => record.querySelector('.task-history__record-text').textContent)).toEqual(['Office party']);
+    expect(records(3, 'change').map((record) => record.querySelector('.task-history__record-text').textContent)).toEqual(['Reopened', 'Cancelled']);
+    expect(records(5, 'entry')[0].querySelector('.task-history__record-comment').textContent).toBe('Breakfast\nand coffee');
+  });
+
+  it('shows the author after the time only while connected', async () => {
+    await show();
+    expect(item(4).querySelector('.task-history__record-who')).toBeNull();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await show({ session: { state: () => 'connected' }, api: { send: async () => ({ ok: false, status: 503, body: null }) } });
+    expect(records(4, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · Collaborator');
+    expect(records(5, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · You');
+    expect(records(4, 'entry')[0].querySelector('.visually-hidden')).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it('names the days of a weekly period and of its records', async () => {
+    const week = { ...day(2, 23), 'due-time': new Date(Date.UTC(2026, 10, 30)).toISOString(), 'close-time': null, status: 'in-progress', progress: 600 };
+    const task = { ...TASK, 'lifecycle-rules': { ...TASK['lifecycle-rules'], ...RULES, 'recurrence-unit': 'week' }, 'current-occurrence': week };
+    await show({ occurrences: [week], events: [{ ...EVENTS[0], occurrence: 2, 'creation-time': at(26, 8) }], task });
+    expect(item(2).querySelector('.task-history__fold-period').textContent).toBe('23 – 29 Nov 2026');
+    expect(item(2).querySelector('.task-history__fold-period time').title).toBe('Mon 23 Nov 2026 – Sun 29 Nov 2026');
+    expect(records(2, 'entry')[0].querySelector('.task-history__record-time').textContent).toBe('Thu 26, 08:00');
+  });
+
+  it('filters by date, by default from the first day of the fifth newest period through today in the task timezone', async () => {
+    const many = Array.from({ length: 8 }, (_, index) => day(8 - index, 27 - index, index === 0 ? { 'close-time': null, status: 'in-progress' } : {}));
+    await show({ occurrences: many, events: [] });
+    expect([field('history-from').value, field('history-to').value]).toEqual(['2026-11-23', '2026-11-27']);
+    expect(items().map((li) => li.dataset.occurrence)).toEqual(['8', '7', '6', '5', '4']);
+    change(field('history-from'), '2026-11-20');
+    change(field('history-to'), '2026-11-21');
+    await vi.waitFor(() => expect(items().map((li) => li.dataset.occurrence)).toEqual(['2', '1']));
+  });
+
+  it('counts the live entries and the occurrence shares in the summary', async () => {
+    await show();
     const summary = document.querySelector('[data-history="summary"]');
-    expect(summary.textContent).toContain('3 ·');
-    expect(summary.querySelector('[data-status="completed"]').textContent).toContain('1 (33%)');
-    expect(summary.querySelector('[data-status="failed"]').textContent).toContain('1 (33%)');
-    expect(summary.textContent).toContain('2 · 1 logs');
+    expect(summary.textContent).toContain('Entries2');
+    expect(summary.querySelector('[data-status="completed"]').textContent).toContain('3 (60%)');
+    expect(summary.querySelector('[data-status="failed"]').textContent).toContain('1 (20%)');
   });
-  it('shows changed lifecycle rule values in event details', async () => {
-    await show([occurrence(1)], [{ ...event(1, 'edit-lifecycle-rules'), details: { 'goal-target': { old: 1, new: 3 } } }]);
-    set('event-type', 'edit');
-    await vi.waitFor(() => expect(items('events')[0].textContent).toContain('goal target: 1 → 3'));
-  });
-  it('pages matching occurrences and events and resets paging when a filter changes', async () => {
-    await show(Array.from({ length: 25 }, (_, i) => occurrence(i + 1)), Array.from({ length: 45 }, (_, i) => event(i)));
-    expect([field('occurrence-from').value, field('occurrence-to').value]).toEqual(['21', '25']);
-    set('occurrence-from', '1');
-    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(20));
-    document.querySelector('[data-action="more-occurrences"]').click();
-    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(25));
-    set('occurrence-from', '2');
-    await vi.waitFor(() => expect(items('occurrences')).toHaveLength(20));
-    expect(items('events')).toHaveLength(20);
-    document.querySelector('[data-action="more-events"]').click();
-    await vi.waitFor(() => expect(items('events')).toHaveLength(40));
-    set('event-type', 'all');
-    await vi.waitFor(() => expect(items('events')).toHaveLength(20));
+
+  it('keeps an occurrence open or closed across redraws', async () => {
+    const history = await show();
+    item(4).querySelector('details').open = true;
+    item(4).querySelector('details').dispatchEvent(new Event('toggle'));
+    item(5).querySelector('details').open = false;
+    item(5).querySelector('details').dispatchEvent(new Event('toggle'));
+    history.showNotes([]);
+    expect([item(5).querySelector('details').open, item(4).querySelector('details').open]).toEqual([false, true]);
   });
 });
 
 describe('task history paging (TSK-17)', () => {
-  const at = (minutes) => new Date(Date.UTC(2026, 9, 1, 0, minutes)).toISOString();
-  /** @returns {object} a check entry, numbered from the oldest */
-  const logged = (number, extra = {}) => ({
-    id: `e${number}`, 'task-id': 't1', type: 'log', occurrence: 1, 'creation-time': at(number), checked: true, label: `Entry ${number}`, 'owner-id': null, ...extra,
-  });
-  /** @returns {object} a daily occurrence */
+  /** @returns {object} a daily check occurrence of October 2026 */
   const period = (number) => ({
-    occurrence: number, 'start-time': new Date(Date.UTC(2026, 9, number, 12)).toISOString(), 'due-time': new Date(Date.UTC(2026, 9, number + 1, 12)).toISOString(),
-    'close-time': null, status: 'completed', 'goal-target': 1, progress: 1,
+    occurrence: number, 'start-time': new Date(Date.UTC(2026, 9, number)).toISOString(), 'due-time': new Date(Date.UTC(2026, 9, number + 1)).toISOString(),
+    'close-time': new Date(Date.UTC(2026, 9, number + 1)).toISOString(), status: 'completed', 'goal-target': 1, progress: 1,
+  });
+  const logged = (number, occurrence) => ({
+    id: `e${number}`, 'task-id': 't1', type: 'log', occurrence, 'creation-time': new Date(Date.UTC(2026, 9, occurrence, 12, number % 60)).toISOString(),
+    checked: true, label: `Entry ${number}`, 'owner-id': null,
   });
   const range = (count) => Array.from({ length: count }, (_, index) => index + 1);
-  const rows = (kind) => [...document.querySelectorAll(`[data-history="${kind}"] > li`)];
-  const more = (kind) => document.querySelector(`button[data-action="more-${kind}"]`);
+  const rows = () => [...document.querySelectorAll('[data-history="occurrences"] > li')];
+  const more = () => document.querySelector('button[data-action="more-occurrences"]');
 
   /**
-   * Show the history of a store that holds a number of entries and occurrences.
+   * Show the history of a month of daily occurrences, filtered to all of October.
    * @param {object} options the contents, and an API with a session while connected
    * @returns {Promise<object>} the history
    */
@@ -2172,12 +2175,10 @@ describe('task history paging (TSK-17)', () => {
     resetBody('<div></div>');
     const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => [] };
     const history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', api, session, userId: () => null,
-      dayOptions: () => ({ timeZone: 'UTC', now: new Date('2026-10-01T12:00:00Z') }) });
+      dayOptions: () => ({ timeZone: 'UTC', now: new Date('2026-10-31T12:00:00Z') }) });
     document.body.append(history.element);
     await history.load();
-    change(document.querySelector('[name="occurrence-from"]'), '1');
-    change(document.querySelector('[name="occurrence-to"]'), '31');
-    change(document.querySelector('[name="event-type"]'), 'all');
+    change(document.querySelector('[name="history-from"]'), '2026-10-01');
     await new Promise((resolve) => setTimeout(resolve, 0));
     return history;
   }
@@ -2201,80 +2202,63 @@ describe('task history paging (TSK-17)', () => {
     };
   }
 
-  it('shows the newest 20 of each, and Load more adds 20 until all show', async () => {
-    await show({ events: range(45).map((number) => logged(number)), occurrences: range(25).map(period) });
-    expect([rows('events').length, rows('occurrences').length]).toEqual([20, 20]);
-    expect(rows('events')[0].textContent).toContain('Entry 45');
-    expect(rows('occurrences')[0].querySelector('.task-history__item-number').textContent).toBe('#25');
-    expect(more('events').textContent).toBe('Load more events');
-    expect(more('occurrences').textContent).toBe('Load more occurrences');
-    more('events').click();
-    await vi.waitFor(() => expect(rows('events')).toHaveLength(40));
-    expect(rows('occurrences')).toHaveLength(20);
-    await vi.waitFor(() => expect(more('events').disabled).toBe(false));
-    more('events').click();
-    await vi.waitFor(() => expect(rows('events')).toHaveLength(45));
-    expect(more('events')).toBeNull();
-    more('occurrences').click();
-    await vi.waitFor(() => expect(rows('occurrences')).toHaveLength(25));
-    expect(more('occurrences')).toBeNull();
+  it('shows the newest 20 occurrences, and Load more adds 20 until all show', async () => {
+    await show({ occurrences: range(30).map(period).reverse() });
+    expect(rows()).toHaveLength(20);
+    expect(rows()[0].querySelector('.task-history__item-number').textContent).toBe('#30');
+    expect(more().textContent).toBe('Load more occurrences');
+    more().click();
+    await vi.waitFor(() => expect(rows()).toHaveLength(30));
+    expect(more()).toBeNull();
   });
 
   it('shows no Load more for 20 or fewer, and says Nothing yet for none', async () => {
-    await show({ events: range(20).map((number) => logged(number)) });
-    expect(rows('events')).toHaveLength(20);
-    expect(more('events')).toBeNull();
+    await show({ occurrences: [] });
+    expect(more()).toBeNull();
     expect(document.querySelector('[data-history="occurrences"]').nextElementSibling.textContent).toContain('Nothing yet.');
   });
 
-  it('keeps the number shown across Refresh history', async () => {
-    await show({ events: range(45).map((number) => logged(number)) });
-    more('events').click();
-    await vi.waitFor(() => expect(rows('events')).toHaveLength(40));
+  it('keeps the number shown across Refresh, and resets it when a filter changes', async () => {
+    await show({ occurrences: range(30).map(period).reverse() });
+    more().click();
+    await vi.waitFor(() => expect(rows()).toHaveLength(30));
     const refresh = document.querySelector('button[data-action="history"]');
     await vi.waitFor(() => expect(refresh.disabled).toBe(false));
     refresh.click();
     await vi.waitFor(() => expect(refresh.disabled).toBe(false));
-    expect(rows('events')).toHaveLength(40);
+    expect(rows()).toHaveLength(30);
+    change(document.querySelector('[name="history-to"]'), '2026-10-30');
+    await vi.waitFor(() => expect(rows()).toHaveLength(20));
   });
 
-  it('reads one page of each route, and the next one only on Load more', async () => {
-    const api = pagedApi({ events: range(45).map((number) => logged(number)).reverse(), occurrences: [period(1)] });
+  it('reads one page of occurrences, and events until they reach back to the oldest one shown', async () => {
+    const occurrences = range(30).map(period).reverse();
+    const events = range(30).flatMap((number) => [logged(number * 2, number), logged(number * 2 + 1, number)]).reverse();
+    const api = pagedApi({ events, occurrences });
     await show({ api, session: { state: () => 'connected' } });
-    expect(api.send.mock.calls.map(([, path]) => path).sort()).toEqual([
-      '/api/tasks/t1/events?page=first&page-size=20', '/api/tasks/t1/occurrences?page=first&page-size=20',
-    ]);
-    expect(rows('events')).toHaveLength(20);
-    expect(more('occurrences')).toBeNull();
-    more('events').click();
-    await vi.waitFor(() => expect(rows('events')).toHaveLength(40));
-    expect(api.send.mock.calls.at(-1)[1]).toBe('/api/tasks/t1/events?page=next&page-size=20&page-bookmark=20');
-  });
-
-  it('reads on until it finds the entry that a shown undo names, and the goal of each shown entry', async () => {
-    const undo = { id: 'u', 'task-id': 't1', type: 'undo-log', occurrence: 1, 'creation-time': at(100), 'target-event-id': 'e1', 'owner-id': null };
-    const entries = range(25).map((number) => logged(number, { occurrence: number === 1 ? 1 : 30, amount: 5, checked: false })).reverse();
-    const occurrences = range(30).map((number) => ({ ...period(number), 'goal-measure': 'amount', 'goal-unit': 'kcal', 'goal-target': 100 })).reverse();
-    await show({ api: pagedApi({ events: [undo, ...entries], occurrences }), session: { state: () => 'connected' } });
-    expect(rows('events')).toHaveLength(20);
-    expect(rows('events')[0].textContent).toContain('Entry 1');
-    expect(rows('occurrences')).toHaveLength(20);
+    const paths = api.send.mock.calls.map(([, path]) => path);
+    expect(paths.filter((path) => path.includes('/occurrences'))).toEqual(['/api/tasks/t1/occurrences?page=first&page-size=20']);
+    expect(rows()).toHaveLength(20);
+    const oldest = rows().at(-1);
+    expect(oldest.dataset.occurrence).toBe('11');
+    expect(oldest.querySelectorAll('[data-record="entry"]')).toHaveLength(2);
+    expect(paths.filter((path) => path.includes('/events'))).toHaveLength(3);
   });
 
   it('says that more could not load, and keeps Load more for another try', async () => {
-    const api = pagedApi({ events: range(45).map((number) => logged(number)).reverse(), occurrences: [] });
+    const api = pagedApi({ events: [], occurrences: range(30).map(period).reverse() });
     await show({ api, session: { state: () => 'connected' } });
     const serve = api.send.getMockImplementation();
     api.send.mockImplementation(async () => ({ status: 500, ok: false, body: null }));
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    more('events').click();
+    more().click();
     const status = () => document.querySelector('.task-history__status').textContent;
     await vi.waitFor(() => expect(status()).toBe('The history could not be loaded.'));
-    expect(rows('events')).toHaveLength(20);
+    expect(rows()).toHaveLength(20);
     api.send.mockImplementation(serve);
-    expect(more('events').disabled).toBe(false);
-    more('events').click();
-    await vi.waitFor(() => expect(rows('events')).toHaveLength(40));
+    expect(more().disabled).toBe(false);
+    more().click();
+    await vi.waitFor(() => expect(rows()).toHaveLength(30));
     expect(status()).toBe('');
     vi.restoreAllMocks();
   });

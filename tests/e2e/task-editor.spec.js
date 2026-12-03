@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The task editor: fields that save on change, lists, notes, delete, and the read-only deleted task.
 
@@ -122,18 +123,106 @@ async function openEditor(page) {
   return panel;
 }
 
-test('filters the redesigned History lists', async ({ page }) => {
-  await seed(page);
-  const panel = await openEditor(page);
-  await showTab(panel, 'History');
-  await expect(panel.locator('[data-history="summary"]')).toContainText('Occurrences');
-  await expect(panel.locator('[data-history="summary"]')).toContainText('Events');
-  await expect(panel.locator('[data-history="occurrences"] [data-occurrence]')).toHaveCount(1);
-  await panel.getByLabel('From #').fill('2');
-  await panel.getByLabel('From #').dispatchEvent('change');
-  await expect(panel.locator('[data-history="occurrences"] [data-occurrence]')).toHaveCount(0);
-  await panel.getByRole('combobox', { name: 'Type', exact: true }).selectOption('all');
-  await expect(panel.locator('[data-history="events"] [data-event]')).toHaveCount(1);
+test.describe('History of a daily kcal task', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`shows how each day reached its total, with undone entries left out, at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      // Day 1 is Wednesday 25 November 2026; the task logs three entries and undoes one.
+      await page.clock.install({ time: new Date('2026-11-25T07:00:00Z') });
+      const id = await seed(page);
+      // Each step edits the rules, logs an entry, or logs one and undoes it, through a broadcasting store.
+      const store = (steps) => page.evaluate(async ([taskId, list]) => {
+        const { openStore } = await import('/js/store/db.js');
+        const opened = await openStore({ broadcast: true });
+        for (const [op, input] of list) {
+          if (op === 'rules') {
+            await opened.updateRules(taskId, input);
+          }
+          else {
+            const { event } = await opened.logEntry(taskId, input);
+            if (op === 'log-undo') {
+              await opened.undoLog(taskId, event.id);
+            }
+          }
+        }
+        opened.close();
+      }, [id, steps]);
+      await store([['rules', { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' }], ['log', { amount: 900, label: 'Breakfast' }]]);
+      await page.clock.fastForward(5 * 3_600_000);
+      await store([['log', { amount: 700, label: 'Lunch' }]]);
+      await page.clock.fastForward(3 * 3_600_000);
+      await store([['log-undo', { amount: 300, label: 'Cake' }]]);
+      // Day 2: the limit rises to 1,800 kcal, and one entry follows.
+      await page.clock.fastForward(18 * 3_600_000);
+      await store([['rules', { 'goal-target': 1800 }]]);
+      await page.clock.fastForward(3.5 * 3_600_000);
+      await store([['log', { amount: 640, label: 'Pasta salad\nand an apple' }]]);
+      // Day 3, Friday 27 November.
+      await page.clock.fastForward(22 * 3_600_000);
+      await page.reload();
+      const panel = await openEditor(page);
+      await showTab(panel, 'History');
+      if (process.env.HISTORY_SCREENSHOTS) {
+        await panel.locator('[data-history="summary"]').waitFor();
+        await page.screenshot({ path: `${process.env.HISTORY_SCREENSHOTS}/history-${viewport.width}.png`, fullPage: true });
+      }
+      const occurrences = panel.locator('[data-history="occurrences"] > li');
+      await expect(occurrences).toHaveCount(3);
+      await expect(panel.locator('[data-history="events"]')).toHaveCount(0);
+      await expect(panel.locator('[data-history="summary"]')).toContainText('Entries3');
+      const first = panel.locator('[data-occurrence="1"]');
+      const second = panel.locator('[data-occurrence="2"]');
+      await expect(first.locator('.task-history__fold-status')).toHaveAttribute('title', 'Completed');
+      await expect(first.locator('.task-history__fold-period')).toHaveText('25 Nov 2026');
+      await expect(first.locator('.task-history__item-detail')).toHaveText('1,600 / max 1,600 kcal');
+      // Day 1 also holds the rule edit that set the goal up.
+      await expect(first.locator('.task-history__fold-counts')).toHaveText('2 entries · 1 change');
+      await expect(second.locator('.task-history__fold-counts')).toHaveText('1 entry · 1 change');
+      await expect(first.locator('details')).not.toHaveAttribute('open', '');
+      await first.locator('summary').click();
+      await expect(first.locator('[data-record="entry"]')).toHaveCount(2);
+      await expect(first.locator('[data-record="entry"] .task-history__record-text')).toHaveText(['700 kcal', '900 kcal']);
+      await expect(first.locator('[data-record="entry"] .task-history__record-time')).toHaveText(['12:00', '07:00']);
+      await expect(first.locator('[data-record="entry"] .task-history__record-comment')).toHaveText(['Lunch', 'Breakfast']);
+      await second.locator('summary').click();
+      await expect(second.locator('[data-record="change"] .task-history__record-text')).toHaveText('Goal: max 1,600 kcal → max 1,800 kcal');
+      await expect(second.locator('[data-record="entry"] .task-history__record-comment')).toHaveText('Pasta salad\nand an apple');
+      if (process.env.HISTORY_SCREENSHOTS) {
+        await page.screenshot({ path: `${process.env.HISTORY_SCREENSHOTS}/history-open-${viewport.width}.png`, fullPage: true });
+        await first.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${process.env.HISTORY_SCREENSHOTS}/history-day-one-${viewport.width}.png` });
+      }
+
+      // Each record puts its contents under its time line, indented; records sit further apart than their lines.
+      const entry = first.locator('[data-record="entry"]').first();
+      await expectStackedBelow(entry.locator('.task-history__record-time'), entry.locator('.task-history__record-text'), { label: 'entry value under its time' });
+      // The indent is padding, so compare where the text itself starts.
+      const indent = await entry.evaluate((item) => {
+        const left = (selector) => {
+          const range = document.createRange();
+          range.selectNodeContents(item.querySelector(selector));
+          return range.getBoundingClientRect().left;
+        };
+        return left('.task-history__record-text') - left('.task-history__record-time');
+      });
+      expect(indent, 'entry value indented').toBeGreaterThanOrEqual(8);
+      await expectCloserThan(entry.locator('.task-history__record-text'), entry.locator('.task-history__record-comment'), first.locator('[data-record="entry"]').nth(1),
+        { label: 'entry lines closer than entries' });
+      // The status icon sits on the head's text line, and the head's parts share their top edge.
+      const head = first.locator('.task-history__fold-head');
+      await expectTopAligned(head.locator('.task-history__item-number'), head.locator('.task-history__fold-period'), { label: 'number and period' });
+      const [icon, number] = await Promise.all([head.locator('.task-history__fold-status svg').boundingBox(), head.locator('.task-history__item-number').boundingBox()]);
+      expect(Math.abs((icon.y + icon.height / 2) - (number.y + number.height / 2)), 'status icon centered on the head line').toBeLessThanOrEqual(2);
+      // The chevron ends at the item's right edge, like the list rules.
+      await expectRightAligned(first.locator('.task-history__fold-icon'), first, { label: 'chevron and item edge' });
+      expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect(problems).toEqual([]);
+    });
+  }
 });
 
 test('shows status in the heading and pins the tab band', async ({ page }) => {
@@ -293,8 +382,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await expect(reopened.getByLabel('Description')).toHaveValue('Buy blue paint');
     await expect(reopened.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
     await showTab(reopened, 'History');
-    await reopened.getByRole('combobox', { name: 'Type', exact: true }).selectOption('all');
-    await expect(reopened.locator('[data-history="events"] > li').first()).toContainText('Changed the rules');
+    await expect(reopened.locator('[data-history="occurrences"] [data-record="change"]').first()).toContainText('Goal: at least 1 check → at least 3 checks');
     await reopened.getByRole('button', { name: 'Refresh', exact: true }).click();
     await expect(reopened.locator('[data-history="occurrences"] > li').first()).toContainText('0 of 3');
     await expect(reopened.locator('[data-history="summary"]')).toContainText('Created');
@@ -459,7 +547,7 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
 }
 
 for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], ['wide screen', WIDE]]) {
-  test(`the description stays above the tabs while a long history scrolls and loads more, on a ${name}`, async ({ page }) => {
+  test(`the description stays above the tabs while a long history scrolls, on a ${name}`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize(viewport);
     await page.goto('/#/tasks');
@@ -480,14 +568,10 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     const heading = panel.locator('[data-part="heading"]');
     await expect(heading.locator('.task-editor__heading-text')).toHaveText(description);
     await showTab(panel, 'History');
-    const events = panel.locator('[data-history="events"] > li');
-    await expect(events).toHaveCount(20);
-    await expect(panel.locator('[data-tab="history"] h3')).toHaveText(['Summary', 'Occurrences', 'Events']);
-    await panel.getByRole('button', { name: 'Load more events' }).click();
-    await expect(events).toHaveCount(40);
-    await panel.getByRole('button', { name: 'Load more events' }).click();
+    // The newest occurrence starts open, with all its entries.
+    const events = panel.locator('[data-history="occurrences"] [data-record="entry"]');
     await expect(events).toHaveCount(45);
-    await expect(panel.getByRole('button', { name: 'Load more events' })).toHaveCount(0);
+    await expect(panel.locator('[data-tab="history"] h3')).toHaveText(['Summary', 'Occurrences']);
     await events.last().scrollIntoViewIfNeeded();
     await expect(events.last()).toBeInViewport();
     await expect(heading).toBeInViewport({ ratio: 1 });
@@ -500,7 +584,7 @@ for (const [name, viewport] of [['narrow phone', { width: 360, height: 740 }], [
     const box = await heading.locator('.task-editor__heading-text').evaluate((element) => ({ height: element.clientHeight, line: parseFloat(getComputedStyle(element).lineHeight) }));
     expect(box.height).toBeLessThanOrEqual(box.line * 3 + 1);
     expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
-    for (const table of ['occurrences', 'events']) {
+    for (const table of ['occurrences']) {
       const [right, room] = await panel.locator(`[data-history="${table}"]`)
         .evaluate((element) => [element.getBoundingClientRect().right, element.closest('.task-history').getBoundingClientRect().right]);
       expect(right).toBeLessThanOrEqual(room + 0.5);
@@ -752,12 +836,11 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(1);
 
   await showTab(panel, 'History');
-  await panel.getByRole('combobox', { name: 'Type', exact: true }).selectOption('all');
-  const multiline = panel.locator('[data-history="events"] li', { hasText: 'Second line' }).locator('.task-history__item-comment');
+  const multiline = panel.locator('[data-record="entry"]', { hasText: 'Second line' }).locator('.task-history__record-comment');
   await expect(multiline).toHaveText(commentText);
   await expect(multiline).toHaveCSS('white-space', 'pre-line');
-  await expect(panel.locator('[data-history="events"] li', { hasText: 'Pizza' }).filter({ hasText: 'Log' })).toHaveClass(/is-undone/);
-  await expect(panel.locator('[data-history="events"] li', { hasText: 'Pizza' }).filter({ hasText: 'Undo' })).toBeVisible();
+  // The undone entry never shows.
+  await expect(panel.locator('[data-record="entry"]', { hasText: 'Pizza' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 
@@ -975,10 +1058,8 @@ test.describe('recurring tasks in local mode', () => {
     await expect(row).toHaveAttribute('data-status', 'ready');
     const reopened = await openEditor(page);
     await showTab(reopened, 'History');
-    await reopened.getByRole('combobox', { name: 'Type', exact: true }).selectOption('all');
-    await expect(reopened.locator('[data-history="events"] > li').first()).toContainText('Period ended');
     await expect(reopened.locator('[data-history="occurrences"] [data-occurrence]')).toHaveCount(2);
-    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence]').nth(1)).toContainText('Completed');
+    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence]').nth(1).locator('.task-history__fold-status')).toHaveAttribute('title', 'Completed');
     expect(problems).toEqual([]);
   });
 });
@@ -1003,7 +1084,7 @@ test.describe('note links in local mode', () => {
     }
     await showTab(panel, 'History');
     const firstOccurrence = panel.locator('[data-history="occurrences"] [data-occurrence="1"]');
-    await expect(firstOccurrence.locator('.task-history__note')).toHaveText([/Pruned the hedge\./, /Watered the roses\./]);
+    await expect(firstOccurrence.locator('[data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./, /Watered the roses\./]);
     await showTab(panel, 'Notes');
 
     // While the note is edited its text sits in a field, so find it by its identifier.
@@ -1021,7 +1102,7 @@ test.describe('note links in local mode', () => {
     await expect(panel.locator('.note').first()).toContainText('Watered the roses.');
     await showTab(panel, 'History');
     await panel.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(firstOccurrence.locator('.task-history__note')).toHaveText([/Pruned the hedge\./]);
+    await expect(firstOccurrence.locator('[data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./]);
 
     // The next day the task rolls over: the global note leads, and the note of the past day follows, marked with it.
     await page.keyboard.press('Escape');
@@ -1034,8 +1115,8 @@ test.describe('note links in local mode', () => {
     await expect(hedge.locator('.note__occurrence')).toContainText('#1');
     await expect(hedge.getByRole('button', { name: /More actions for your note/ })).toBeVisible();
     await showTab(reopened, 'History');
-    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="1"] .task-history__note')).toHaveText([/Pruned the hedge\./]);
-    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="2"] .task-history__note')).toHaveCount(0);
+    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="1"] [data-record="note"] .task-history__record-text')).toHaveText([/Pruned the hedge\./]);
+    await expect(reopened.locator('[data-history="occurrences"] [data-occurrence="2"] [data-record="note"]')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 });

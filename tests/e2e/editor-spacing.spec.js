@@ -72,7 +72,7 @@ for (const viewport of VIEWPORTS) {
     const panel = page.locator('[data-editor-slot] .editor-panel');
     await panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab', { name: 'History' }).click();
     const sections = panel.locator('.task-history__section');
-    await expect(sections).toHaveCount(3);
+    await expect(sections).toHaveCount(2);
     const [sectionTop, sectionBottom] = await pixels(sections.first(), ['padding-top', 'padding-bottom']);
     expect(sectionTop).toBeGreaterThanOrEqual(12);
     expect(sectionBottom).toBeGreaterThanOrEqual(12);

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Rebuilt History as folding, date-filtered occurrences with their changes, live entries, and notes, without the Events list.
 - FrontEnd: Lined up the History summary's occurrence total with its completed and failed counts.
 - Docs: Wireframed and specified the History tab as folding, date-filtered occurrences with changes, entries, and notes.
 - FrontEnd: Read goal units from the task rules, trimmed, so synced goals show their unit and kcal goals the food picker.

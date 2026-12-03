@@ -561,13 +561,7 @@
   display: none;
 }
 
-/* An undone log entry stays in the history, struck through. */
-.task-history__event.is-undone {
-  color: var(--color-text-muted);
-  text-decoration: line-through;
-}
-
-/* The history shows occurrences and events as tables, newest first, in small text under Show history. */
+/* The history shows a summary and the occurrences of a date range, newest first, in small text. */
 .task-history {
   display: grid;
   justify-items: start;
@@ -598,78 +592,7 @@
   justify-self: end;
 }
 
-.task-history__table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.task-history__title {
-  margin-block-start: var(--space-2);
-  padding-block-end: var(--space-1);
-  font-weight: var(--weight-semibold);
-  text-align: start;
-}
-
-.task-history__table th,
-.task-history__table td {
-  padding: var(--space-1) var(--space-2) var(--space-1) 0;
-  text-align: start;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-.task-history__table tr > :last-child {
-  padding-inline-end: 0;
-}
-
-.task-history__table thead th {
-  border-block-end: var(--border-width) solid var(--color-border);
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-  overflow-wrap: normal;
-}
-
-.task-history__table tbody tr:not(.task-history__notes-row) {
-  border-block-start: var(--border-width) solid var(--color-border);
-}
-
-.task-history__table tbody th {
-  font-weight: var(--weight-regular);
-}
-
-/* Numbers and times stay whole, and the other columns share the rest of the width. */
-.task-history__table .task-history__number {
-  inline-size: 1%;
-  white-space: nowrap;
-}
-
-.task-history__when {
-  inline-size: 1%;
-  white-space: nowrap;
-}
-
-/* The notes of an occurrence sit under it, indented behind a rule, keeping their line breaks. */
-.task-history__notes {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-inline-start: var(--space-3);
-  border-inline-start: var(--border-width) solid var(--color-border);
-  list-style: none;
-}
-
-.task-history__note {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-.task-history__note-time {
-  color: var(--color-text-muted);
-}
-
-/* History summary, filters, and two-line records. */
+/* History summary, filter, and folding occurrences. */
 .task-history__section {
   display: grid;
   gap: var(--space-2);
@@ -739,11 +662,6 @@
   font-size: var(--text-sm);
 }
 
-.task-history__filter--events {
-  display: grid;
-  justify-items: start;
-}
-
 .task-history__filter--occurrences {
   justify-content: flex-start;
 }
@@ -765,14 +683,6 @@
   inline-size: auto;
   min-inline-size: 0;
   padding-inline: var(--space-1);
-}
-
-.task-history__filter .task-history__filter-number {
-  inline-size: calc(4ch + var(--space-5) + var(--space-2) + var(--space-2));
-}
-
-.task-history__filter .task-history__filter-type {
-  inline-size: auto;
 }
 
 .task-history__filter .task-history__filter-date {
@@ -797,39 +707,13 @@
   border-block-start: var(--border-width) solid var(--color-border);
 }
 
-.task-history__item-head {
-  display: grid;
-  grid-template-columns: 5ch minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.task-history__item--event .task-history__item-head {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-}
-
-.task-history__item-outcome,
-.task-history__item-type,
-.task-history__item-values {
-  overflow-wrap: anywhere;
-}
-
 .task-history__item-number,
-.task-history__item-date,
-.task-history__item-who,
-.task-history__item-comment,
 .task-history__empty {
   color: var(--color-text-muted);
 }
 
-.task-history__item-detail > p,
 .task-history__empty {
   margin: 0;
-}
-
-.task-history__item-comment {
-  overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 
 .task-history__item-detail {
@@ -933,6 +817,12 @@
 
 .task-history__fold-status[data-status='failed'] {
   color: var(--color-status-failed);
+}
+
+/* A missed period and a cancelled one stay gray, as the task list draws them. */
+.task-history__fold-status[data-status='ready'],
+.task-history__fold-status[data-status='cancelled'] {
+  color: var(--color-text-muted);
 }
 
 .task-history__fold-period {
