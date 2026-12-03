@@ -115,7 +115,7 @@ test('mark read, discard, bulk mark read, and clear all change the inbox and the
   await view.getByRole('checkbox', { name: 'Select Title 1' }).check();
   await view.getByRole('group', { name: 'Bulk actions' }).getByRole('button', { name: 'Mark read' }).click();
   await expect(page.getByRole('link', { name: 'Inbox', exact: true })).toBeVisible();
-  await view.getByRole('button', { name: 'Clear all' }).click();
+  await view.getByRole('button', { name: 'Discard all' }).click();
   await expect(view.locator('[data-inbox-item]')).toHaveCount(0);
   await expect(view).toContainText('No notifications');
 });
@@ -171,11 +171,11 @@ for (const width of [390, 1280]) {
     const view = page.locator('.app__main .inbox');
     const toolbar = view.locator('.inbox-view__toolbar');
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('0 selected');
-    await expect(toolbar.getByRole('button', { name: 'Clear all' })).toBeVisible();
+    await expect(toolbar.getByRole('button', { name: 'Discard all' })).toBeVisible();
     await expectStackedBelow(toolbar, view.locator('[data-inbox-item]').first(), { label: 'toolbar above the rows' });
     const firstRow = view.locator('[data-inbox-item]').first();
     await expectLeftAligned(toolbar.getByRole('checkbox', { name: 'Select all' }), firstRow.getByRole('checkbox'), { tolerance: 1, label: 'Select all over the row checkboxes' });
-    await expectRightAligned(toolbar.getByRole('button', { name: 'Clear all' }), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'Clear all over the row actions' });
+    await expectRightAligned(toolbar.getByRole('button', { name: 'Discard all' }), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'Discard all over the row actions' });
     const rows = await view.locator('[data-inbox-item]').evaluateAll((items) => items.slice(0, 2).map((item) => ({
       ...item.getBoundingClientRect().toJSON(), radius: parseFloat(getComputedStyle(item).borderTopLeftRadius), border: parseFloat(getComputedStyle(item).borderTopWidth),
     })));
@@ -193,6 +193,8 @@ for (const width of [390, 1280]) {
     await view.getByRole('checkbox', { name: 'Select Title 1', exact: true }).check();
     await expect(toolbar.locator('[data-selection-count]')).toHaveText('1 selected');
     await expect(toolbar.getByRole('group', { name: 'Bulk actions' })).toBeInViewport();
+    const bulk = toolbar.locator('[data-selection-bar]');
+    await expectRightAligned(bulk.locator('button').last(), firstRow.getByRole('button', { name: 'Discard' }), { tolerance: 1, label: 'bulk actions at the end, over the row actions' });
   });
 }
 

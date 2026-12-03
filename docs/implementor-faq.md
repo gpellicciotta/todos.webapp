@@ -29,10 +29,10 @@ Details: [progress.js](../src/js/core/progress.js) `progressOf`, and the server'
 
 ## Inbox
 
-### Does the inbox's Clear all mean Discard all?
-Yes. Clear all discards every notification in the inbox, read or unread.
+### What does the inbox's Discard all do?
+It discards every notification in the inbox, read or unread.
 - It sends one `POST /api/notifications/clear-all`, and the list then shows the empty state.
-- The vendored design package labels the button "Discard All"; the app relabels it "Clear all".
+- The button read "Clear all" until T0359, which renamed it to match the row Discard action.
 - Discard on a row, or on checked rows, removes only those notifications.
 - Mark read keeps a notification and only clears its Unread badge.
 

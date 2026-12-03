@@ -8,7 +8,7 @@
  * so local mode shows nothing of it (`LOC-1`). It links to the inbox view, and is the current page there.
  * The view lists the notifications, most recent first, under the unread and total summary, each with
  * Open for a safe action link, Mark read while unread, and Discard; checked rows take the same actions in bulk,
- * one request each, and Clear all discards every one. The top bar names the view, so the inbox has no heading.
+ * one request each, and Discard all discards every one. The top bar names the view, so the inbox has no heading.
  * An unread notification that asks for a banner also shows as a banner with Dismiss, which marks it read.
  * The banner, in the shell's full-width broadcast bar, shows the most severe, then newest, one;
  * with more, its "View all" link opens the inbox view.
@@ -32,7 +32,7 @@ export const INBOX_STRINGS = Object.freeze({
   empty: 'No notifications',
   emptyText: 'Announcements and messages from the service show here.',
   offline: 'Offline. Showing the last inbox.',
-  clearAll: 'Clear all',
+  discardAll: 'Discard all',
   open: 'Open',
   markRead: 'Mark read',
   discard: 'Discard',
@@ -49,7 +49,7 @@ const INBOX_LABELS = Object.freeze({
   listLabel: INBOX_STRINGS.title,
   emptyTitle: INBOX_STRINGS.empty,
   emptyText: INBOX_STRINGS.emptyText,
-  discardAll: INBOX_STRINGS.clearAll,
+  discardAll: INBOX_STRINGS.discardAll,
   open: INBOX_STRINGS.open,
   markRead: INBOX_STRINGS.markRead,
   discard: INBOX_STRINGS.discard,
@@ -241,7 +241,7 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
 /**
  * Mount the inbox view: the package inbox without its heading, with the offline note under the summary.
  * A toolbar heads the rows, and stays at the top of the main column while they scroll: Select all,
- * the selected count, the bulk actions, and Clear all. It sits inside the selection fieldset, whose controls
+ * the selected count, the bulk actions, and Discard all. It sits inside the selection fieldset, whose controls
  * the package's selection.js follows, so it hides with the rows when the inbox is empty.
  * @param {HTMLElement} view the view element of the main column
  * @param {object} options the dependencies

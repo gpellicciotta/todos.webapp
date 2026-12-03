@@ -1837,9 +1837,19 @@
   margin-inline-end: auto;
 }
 
+/* The bulk actions drop their own frame inside the toolbar and end at the row actions' edge. */
 .inbox-view__toolbar > .selection__bar {
   order: 1;
   flex-basis: 100%;
+  justify-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Discard all keeps to the end, also when a narrow toolbar wraps it onto a line of its own. */
+.inbox-view__toolbar > [data-inbox-discard-all] {
+  margin-inline-start: auto;
 }
 
 /* Wide, each notification is a card of its own, and the selection loses its frame. */

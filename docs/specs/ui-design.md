@@ -245,7 +245,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - The view fills the main column, at most `--width-main` wide, with no heading of its own, since the top bar names it.
   An unread and total summary opens it, such as "2 unread · 3 total".
 - A toolbar follows and stays at the top of the main column while the rows scroll.
-  It holds Select all, the selected count, such as "0 selected", and Clear all at its end.
+  It holds Select all, the selected count, such as "0 selected", and Discard all at its end.
   With rows checked, the bulk Mark read and Discard show on a line of their own under it.
 - Rows follow, most recent first; each shows its title, type and Unread badges, message, and a relative time chip.
   Wide, each notification is a card of its own; on a phone, the rows share one card.
@@ -253,7 +253,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - Each row offers Open for a safe action link (`NTF-7`), Mark read while unread, and Discard; unread rows carry a signal edge.
   Open opens a new tab without access to the app.
 - Row checkboxes and Select all choose rows for the bulk Mark read and Discard, which send one request per notification.
-- Clear all discards every notification.
+- Discard all discards every notification, read or unread.
 - An empty inbox reads "No notifications"; the toolbar hides with the rows.
   An unreachable service adds "Offline. Showing the last inbox." under the summary (`NTF-6`).
 - A change the service does not accept leaves the view as it was and shows a toast, "The service could not be reached. Try again."

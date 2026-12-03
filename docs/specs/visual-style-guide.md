@@ -241,7 +241,7 @@ The app keeps its own rules only where the package has no counterpart, in [app-c
   Errors use `--error`, `role="alert"`, the danger outline, and an alert icon.
 - Inbox: the package bell, inbox, and notices, from [inbox.js](../../src/vendor/design/js/inbox.js) and [notices.js](../../src/vendor/design/js/notices.js).
   `createUnreadButton` draws the bell with a danger count badge, capped at "99+", whose name carries the count.
-  `createInbox` draws selectable rows with type and Unread badges, time chips, row actions, a bulk bar, and Clear all.
+  `createInbox` draws selectable rows with type and Unread badges, time chips, row actions, a bulk bar, and Discard all.
   Unread rows add a signal edge and bold titles, so unread never relies on color alone.
   The rows emit `inbox:action` events; the app's inbox view answers them with service requests.
   The app shows the inbox as the `#/inbox` view, with an offline note under the summary.

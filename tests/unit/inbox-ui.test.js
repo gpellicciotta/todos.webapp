@@ -204,14 +204,14 @@ describe('inbox view', () => {
     expect(screen.querySelector('.inbox__footer')).toBeNull();
   });
 
-  it('heads the rows with a toolbar of Select all, the selected count, the bulk actions, and Clear all', async () => {
+  it('heads the rows with a toolbar of Select all, the selected count, the bulk actions, and Discard all', async () => {
     const { screen } = await mount();
     const toolbar = screen.querySelector('[data-inbox-selection] > .inbox-view__toolbar');
     expect(toolbar.nextElementSibling.matches('[data-inbox-list]')).toBe(true);
     expect([...toolbar.children].map((child) => (child.matches('label') ? 'select-all' : child.dataset.selectionCount !== undefined ? 'count'
       : child.dataset.selectionBar !== undefined ? 'bar' : child.dataset.inboxDiscardAll !== undefined ? 'clear-all' : child.className))).toEqual(['select-all', 'count', 'bar', 'clear-all']);
     expect(toolbar.querySelector('[data-selection-count]').textContent).toBe('0 selected');
-    expect(toolbar.querySelector('[data-inbox-discard-all]').textContent).toBe(INBOX_STRINGS.clearAll);
+    expect(toolbar.querySelector('[data-inbox-discard-all]').textContent).toBe('Discard all');
   });
 
   it('lists the notifications most recent first, unread ones marked, Mark read only on those', async () => {
@@ -226,7 +226,7 @@ describe('inbox view', () => {
     expect(rows[0].querySelector('[data-inbox-action="mark-read"]').textContent).toBe(INBOX_STRINGS.markRead);
   });
 
-  it('says so when the inbox is empty, with the toolbar and Clear all hidden', async () => {
+  it('says so when the inbox is empty, with the toolbar and Discard all hidden', async () => {
     const { screen } = await mount({ notifications: [] });
     const empty = screen.querySelector('[data-inbox-empty]');
     expect(empty.hidden).toBe(false);
@@ -250,7 +250,7 @@ describe('inbox view', () => {
     expect(rowIds(screen)).toEqual(['2']);
   });
 
-  it('discards everything with Clear all', async () => {
+  it('discards everything with Discard all', async () => {
     const { screen, service } = await mount();
     await click(screen.querySelector('[data-inbox-discard-all]'));
     expect(rowIds(screen)).toEqual([]);

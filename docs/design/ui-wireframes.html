@@ -1215,7 +1215,7 @@ function inboxView(o) {
     + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
     + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
     + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}${button('Clear selection', 'button--quiet')}</div>`
-    + `${button('Clear all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div>`;
+    + `${button('Discard all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div>`;
   const body = items.length
     ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
       + (o.state === 'offline' ? '<p class="inbox-view__note">Offline. Showing the last inbox.</p>' : '')
@@ -1282,7 +1282,7 @@ const SCREENS = [
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
-    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all, the selected count, and Clear all stays at the top; wide, each notification is a card. Checked rows take Mark read and Discard together.',
+    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all, the selected count, and Discard all stays at the top; wide, each notification is a card. Checked rows take Mark read and Discard together.',
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {
