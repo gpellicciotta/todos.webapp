@@ -1,0 +1,17 @@
+[WebServer] (node:29028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [chromium] › tests\e2e\task-editor.spec.js:130:5 › History of a daily kcal task › shows how each day reached its total, with undone entries left out, at 390 px (3.3s)
+  ✓  1 [chromium] › tests\e2e\task-editor.spec.js:130:5 › History of a daily kcal task › shows how each day reached its total, with undone entries left out, at 1280 px (3.5s)
+
+  2 passed (5.4s)

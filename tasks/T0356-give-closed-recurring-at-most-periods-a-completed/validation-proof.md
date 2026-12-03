@@ -80,3 +80,123 @@ Command: `npx eslint src/js/core/occurrences.js src/js/views/task-history.js tes
 ```text
 (no output)
 ```
+
+Command: `npx vitest run tests/unit/store-recurrence.test.js tests/unit/store-db.test.js -t 'fails missing readings|repairs old closed'`; exit code: 1
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+ ❯ tests/unit/store-db.test.js (23 tests | 1 failed | 22 skipped) 23ms
+   ❯ openStore connection handling (3)
+     × repairs old closed at-most occurrences and the cached current occurrence on upgrade 21ms
+ ❯ tests/unit/store-recurrence.test.js (16 tests | 1 failed | 15 skipped) 58ms
+   ❯ local roll-over (8)
+     × fails missing readings across skipped periods and carries an actual reading forward 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/store-db.test.js > openStore connection handling > repairs old closed at-most occurrences and the cached current occurrence on upgrade
+AssertionError: expected 'in-progress' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "in-progress"
+
+ ❯ tests/unit/store-db.test.js:60:61
+     58|     db.close();
+     59|     const store = await open(factory);
+     60|     expect((await store.occurrencesOfTask('t1'))[0].status).toBe('fail…
+       |                                                             ^
+     61|     expect((await store.getTask('t1'))['current-occurrence'].status).t…
+     62|     store.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/store-recurrence.test.js > local roll-over > fails missing readings across skipped periods and carries an actual reading forward
+AssertionError: expected [ [ 'completed', +0 ], …(2) ] to deeply equal [ [ 'failed', null ], …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "failed",
+-     null,
++     "completed",
++     0,
+```
+
+```text
+    ],
+    [
+-     "failed",
+-     null,
++     "completed",
++     0,
+    ],
+    [
+      "ready",
+-     null,
++     0,
+    ],
+  ]
+
+ ❯ tests/unit/store-recurrence.test.js:33:89
+     31|     clock.tick(14 * DAY_MS);
+     32|     await store.rollOverTask(task.id);
+     33|     expect((await store.occurrencesOfTask(task.id)).map((o) => [o.stat…
+       |                                                                                         ^
+     34|       ['failed', null], ['failed', null], ['ready', null],
+     35|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 37 skipped (39)
+   Start at  23:37:24
+   Duration  594ms (transform 52%, import 31%, tests 11%, setup 3%, worker 2%)
+
+```
+
+Command: `npx vitest run tests/unit/occurrences.test.js tests/unit/task-editor.test.js tests/unit/store-recurrence.test.js tests/unit/store-db.test.js`; exit code: 0
+
+```text
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+
+ Test Files  4 passed (4)
+      Tests  246 passed (246)
+   Start at  23:39:28
+   Duration  12.27s (tests 82%, environment 8%, import 5%, transform 4%)
+
+```
+
+Command: `npx playwright test tests/e2e/task-editor.spec.js -g 'History of a daily kcal task'`; exit code: 0
+
+```text
+[WebServer] (node:29028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 2 workers
+
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [chromium] › tests\e2e\task-editor.spec.js:130:5 › History of a daily kcal task › shows how each day reached its total, with undone entries left out, at 390 px (3.3s)
+  ✓  1 [chromium] › tests\e2e\task-editor.spec.js:130:5 › History of a daily kcal task › shows how each day reached its total, with undone entries left out, at 1280 px (3.5s)
+
+  2 passed (5.4s)
+```
+
+Command: `npx eslint src/js/core/occurrences.js src/js/store/db.js src/js/store/migrate.js tests/unit/store-db.test.js tests/unit/store-recurrence.test.js`; exit code: 0
+
+```text
+(no output)
+```

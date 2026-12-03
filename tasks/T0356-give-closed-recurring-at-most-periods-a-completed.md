@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 195.0, input: 54884, output: 4683, cache_read: 1839744, cache_write: 0}
-review_status: pending
+  review: {turns: 1, duration_s: 59.8, input: 30326, output: 1857, cache_read: 323584, cache_write: 0}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-03T22:35:09Z"
+reviewed_by: "@codex"
+review_session: codex-20261203-37b39e
+work_duration: 269.8
 ---
 # T0356: Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open
 
@@ -70,4 +74,22 @@ Size estimate: 3 files, 120 lines
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: missing readings receive the wrong verdict, and previously closed periods lose their History verdict.
+  - Findings: [review-findings-1.md](T0356-give-closed-recurring-at-most-periods-a-completed/review-findings-1.md).
+
+- [2026-12-03] **[Implement]**
+  Review rework repairs existing period verdicts in the version 8 upgrade and carries readings through skipped periods.
+  - Undeclared files: src/js/store/db.js, src/js/store/migrate.js, tests/unit/store-db.test.js, tests/unit/store-recurrence.test.js.
+
+- [2026-12-03] **[Verify]**
+  Both new regressions failed before rework; 246 unit tests, two browser tests, and ESLint passed afterward.
+  - Size note: Upgrade and its regression tests are required to repair existing records.
+  - Files touched: 9.
+  - Lines touched: 162.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Verify]**
+  Correction: The final diff touches 10 counted files; documentation and migration tests are included.
 

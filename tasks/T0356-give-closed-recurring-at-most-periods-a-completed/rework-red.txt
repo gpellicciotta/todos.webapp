@@ -1,0 +1,70 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+ ❯ tests/unit/store-db.test.js (23 tests | 1 failed | 22 skipped) 23ms
+   ❯ openStore connection handling (3)
+     × repairs old closed at-most occurrences and the cached current occurrence on upgrade 21ms
+ ❯ tests/unit/store-recurrence.test.js (16 tests | 1 failed | 15 skipped) 58ms
+   ❯ local roll-over (8)
+     × fails missing readings across skipped periods and carries an actual reading forward 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/store-db.test.js > openStore connection handling > repairs old closed at-most occurrences and the cached current occurrence on upgrade
+AssertionError: expected 'in-progress' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "in-progress"
+
+ ❯ tests/unit/store-db.test.js:60:61
+     58|     db.close();
+     59|     const store = await open(factory);
+     60|     expect((await store.occurrencesOfTask('t1'))[0].status).toBe('fail…
+       |                                                             ^
+     61|     expect((await store.getTask('t1'))['current-occurrence'].status).t…
+     62|     store.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/store-recurrence.test.js > local roll-over > fails missing readings across skipped periods and carries an actual reading forward
+AssertionError: expected [ [ 'completed', +0 ], …(2) ] to deeply equal [ [ 'failed', null ], …(2) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     "failed",
+-     null,
++     "completed",
++     0,
+    ],
+    [
+-     "failed",
+-     null,
++     "completed",
++     0,
+    ],
+    [
+      "ready",
+-     null,
++     0,
+    ],
+  ]
+
+ ❯ tests/unit/store-recurrence.test.js:33:89
+     31|     clock.tick(14 * DAY_MS);
+     32|     await store.rollOverTask(task.id);
+     33|     expect((await store.occurrencesOfTask(task.id)).map((o) => [o.stat…
+       |                                                                                         ^
+     34|       ['failed', null], ['failed', null], ['ready', null],
+     35|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 37 skipped (39)
+   Start at  23:37:24
+   Duration  594ms (transform 52%, import 31%, tests 11%, setup 3%, worker 2%)
+
