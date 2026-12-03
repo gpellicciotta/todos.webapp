@@ -4,15 +4,17 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: completed
 started_at: "2026-12-03T11:15:00Z"
-ended_at: —
+ended_at: "2026-12-03T11:50:07Z"
 review: human
 preview: none
 protocol: standard
-review_status: pending
-review_round: 1
+review_status: approved
+review_round: 2
 review_requested_at: "2026-12-03T11:22:49Z"
+reviewed_by: "@gpellicciotta"
+completion-commit: d094113ebf910ffcadabb959a36433450ad6a369
 ---
 # T0360: Move the task heading into the editor header in place of the Task title, as one ellipsized description line over the status
 
@@ -48,7 +50,7 @@ Size estimate: 7 files, 200 lines
 - [x] **[Verify]**    Run the unit and affected e2e suites, lint, and the service-worker check.
 - [x] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
 - [x] **[Doc]**       Drop the "Until T0360 ships" line in ui-design.md and update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -71,4 +73,22 @@ Size estimate: 7 files, 200 lines
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @giova.
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-03] **[Visual]**
+  Saved before and after header screenshots at 390 and 1280 px in the task folder.
+
+- [2026-12-03] **[Doc]**
+  Updated ui-design.md, the visual style guide, the gallery specimen, and CHANGELOG.md.
+
+- [2026-12-03] **[Review]**
+  User approved the header in the running app.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
