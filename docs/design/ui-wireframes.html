@@ -549,7 +549,7 @@ function bottomNav(tab, foods) {
 function shell(o) {
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
-    + (o.banners ? `<div class="app__banners"><div class="app__broadcasts">${o.banners}</div></div>` : '')
+    + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
     + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${o.view}</div></main>`
     + (o.panel ? `<aside class="app__side-panel">${o.panel}</aside>` : '')
     + (o.action ? `<div class="app__action-bar">${o.action}</div>` : '')
@@ -1239,10 +1239,10 @@ function broadcast(kind, all = 1) {
     + `<button class="icon-button" type="button" data-notices-dismiss aria-label="Dismiss" title="Dismiss"${all > 1 ? '' : ' data-wf-go="all-tasks"'}>${look('icon-close')}</button></div>`;
 }
 
-/** All tasks under the broadcast banner of one severity, or under the most severe of several. */
+/** All tasks under the broadcast bar, with the banner of one severity, or the most severe of several. */
 function broadcastBanners(o) {
   const several = o.state === 'several';
-  return allTasks(o, { connected: true, unread: several ? 3 : 1, banners: broadcast(several ? 'error' : o.state, several ? 3 : 1) });
+  return allTasks(o, { connected: true, unread: several ? 3 : 1, broadcast: broadcast(several ? 'error' : o.state, several ? 3 : 1) });
 }
 
 /* ---------- The screens, in the order of the list above ---------- */
@@ -1282,7 +1282,7 @@ const SCREENS = [
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {
-    id: 'broadcast-banners', caption: 'An unread broadcast that asks for a banner shows above every view until dismissed; an error is announced at once. Of several, only the most severe shows, with View all.',
+    id: 'broadcast-banners', caption: 'An unread broadcast that asks for a banner shows in a bar across the screen, under the top bar, until dismissed; an error is announced at once. Of several, only the most severe shows, with View all.',
     states: [state('error', 'Error'), state('warning', 'Warning'), state('info', 'Info'), state('several', 'Several')], render: broadcastBanners,
   },
   {
