@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.1.1-pre
+- FrontEnd: Read goal units from the task rules, trimmed, so synced goals show their unit and kcal goals the food picker.
 - Docs: Explained in the Help FAQ how to subscribe to calendar links in Google, Apple, and Outlook calendars.
 
 ## v1.1.0 [released: 2026-12-02]

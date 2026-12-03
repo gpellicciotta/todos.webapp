@@ -1162,8 +1162,11 @@ describe('createTaskList', () => {
  */
 function goalTask(fields, occurrence) {
   const base = shapeTask({ id: 'g1', description: 'Sport', status: 'in-progress', ...fields });
+  // The rules name the unit, as on a real task; the occurrence's copy is not read.
+  const unit = occurrence?.['goal-unit'] ?? null;
   return {
     ...base,
+    'lifecycle-rules': { ...base['lifecycle-rules'], 'goal-unit': unit },
     'current-occurrence': { 'start-time': at(2, 0), 'due-time': at(8, 0), entries: [], ...base['current-occurrence'], ...occurrence },
   };
 }

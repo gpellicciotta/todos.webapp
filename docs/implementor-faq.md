@@ -7,7 +7,7 @@ Add a question when someone asks it; fix its answer when the code changes it.
 ### When does the Log form show a Food picker?
 The Food picker shows only when three conditions hold on the current device.
 - The Food catalogue setting is on; it is opt-in and off by default.
-- The goal measures an amount whose unit is `kcal`, case ignored.
+- The goal measures an amount whose unit, trimmed and case ignored, is `kcal`.
 - At least one valid food in the catalogue has a unit.
 - Foods and the setting live in the browser's `localStorage`, so they never sync between origins or devices.
 - A fresh origin, such as production after local development, starts with the setting off and no foods.
@@ -15,3 +15,14 @@ The Food picker shows only when three conditions hold on the current device.
 
 Details: [quick-log.js](../src/js/views/quick-log.js), [task-editor.js](../src/js/views/task-editor.js),
 [foods.js](../src/js/core/foods.js), [backup-settings.js](../src/js/core/backup-settings.js).
+
+## Goals
+
+### Where does an occurrence's goal unit come from?
+Screens read the unit from the task's current rules, not from the occurrence.
+- The service sends occurrences without `goal-unit`; its data model treats the unit as a label of the rules.
+- A unit edit therefore relabels past occurrences too, on every client.
+- Only occurrences the app opens itself store a copy, which screens ignore when rules are at hand.
+- The unit is trimmed, and a blank one reads as none.
+
+Details: [progress.js](../src/js/core/progress.js) `progressOf`, and the server's data model spec on occurrences.

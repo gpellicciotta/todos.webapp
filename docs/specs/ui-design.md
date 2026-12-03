@@ -403,6 +403,7 @@ Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
 - It is a non-modal pop-up, the row's width on compact layouts, titled after the task, such as "Log for Sport".
 - The goal's own field comes first, except for the food picker described below.
 - A shared food picker appears above Amount in both log forms for kcal amount goals when the catalogue is enabled and foods have units.
+  A kcal goal is one whose trimmed unit is `kcal`, case ignored.
   Food filters names ignoring case and accents; suggestions show each unit and its calories.
   Suggestions close on selection, focus loss, or Escape; Escape keeps the typed food text.
   Unit defaults to the first, and Quantity defaults to 1.
@@ -909,6 +910,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The goal's measure comes first; one entry may hold any mix of measures.
   - Time uses compact hours and minutes fields; above 12 hours, Log asks in place first.
   - An amount or reading takes at most 3 decimals and shows the goal's unit.
+    The unit is the task rules' current one, trimmed, since the service sends occurrences without one.
 - The entries follow, under a rule: the live entries of the current period, newest first, with their total.
   - Each entry shows its time, value, author when connected, and remove button, with its comment below.
   - Remove hides the entry, updates the task row and editor, and offers Undo; dismissal posts `undo-log`.

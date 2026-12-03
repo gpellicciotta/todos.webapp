@@ -329,7 +329,7 @@ function goalOf(task, now, locale) {
   const occurrence = task['current-occurrence'];
   const when = new Date(now ?? Date.now());
   const track = trackOf(occurrence, when);
-  const p = progressOf(occurrence);
+  const p = progressOf(occurrence, task['lifecycle-rules']);
   const seconds = occurrence['time-spent-seconds'];
   const spent = p.measure !== 'time' && seconds > 0 ? STRINGS.spent(durationWords(seconds)) : null;
   const marks = { track, over: p.direction === 'at-most' && p.share > 1, behind: track === 'behind-pace', spent, progress: null };
@@ -776,7 +776,7 @@ export function createTaskList({
       return;
     }
     closeQuick(true);
-    const { measure, unit } = progressOf(task['current-occurrence']);
+    const { measure, unit } = progressOf(task['current-occurrence'], task['lifecycle-rules']);
     const form = createQuickLog({
       document: doc,
       description: task.description,

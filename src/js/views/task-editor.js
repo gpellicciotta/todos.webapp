@@ -668,7 +668,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!entry || button.disabled) {
       return;
     }
-    const words = entryWords(entry, progressOf(shownOccurrence), locale);
+    const words = entryWords(entry, progressOf(shownOccurrence, task['lifecycle-rules']), locale);
     pendingRemovals.set(entry.id, { entry, committing: false });
     fillStatus();
     toaster.show(`Removed ${words}.`, {
@@ -1403,7 +1403,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       pendingProgress?.clear(taskId);
     }
     const { status } = occurrence;
-    const p = progressOf(occurrence);
+    const p = progressOf(occurrence, rules);
     const track = trackOf(occurrence, now());
     const closed = occurrence['close-time'] !== null;
     const stale = shownTask !== task;

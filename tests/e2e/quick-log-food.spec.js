@@ -204,3 +204,74 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
   await expect(panel).toContainText('1/2 × Bread (piece)');
   expect(problems).toEqual([]);
 });
+
+test('shows the unit and food pickers of a synced kcal goal whose occurrence has no unit', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+  const problems = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      problems.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('requestfailed', (request) => problems.push(request.url()));
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      problems.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  expect((await page.goto('/#/tasks')).status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
+  // The service sends occurrences without `goal-unit`; its rules may hold a unit with stray spaces.
+  await page.evaluate(async () => {
+    const { createFood } = await import('/js/core/foods.js');
+    createFood({ name: 'Bread', units: [{ name: 'piece', kcal: 77 }] });
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const task = await store.createTask({ description: 'Synced calories' });
+    await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+    store.close();
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('todos');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tasks = db.transaction('tasks', 'readwrite').objectStore('tasks');
+    const record = await new Promise((resolve) => {
+      tasks.get(task.id).onsuccess = (event) => resolve(event.target.result);
+    });
+    record['lifecycle-rules']['goal-unit'] = ' kcal ';
+    record['current-occurrence']['goal-unit'] = null;
+    await new Promise((resolve) => {
+      db.transaction('tasks', 'readwrite').objectStore('tasks').put(record).onsuccess = resolve;
+    });
+    db.close();
+  });
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const row = page.locator('.task-row', { hasText: 'Synced calories' });
+    await row.getByRole('button', { name: /^Log amount for Synced calories/ }).click();
+    const quick = row.locator('.quick-log');
+    await expect(quick).toBeVisible();
+    if (process.env.T0353_SCREENSHOTS) {
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+        await page.screenshot({ path: `${process.env.T0353_SCREENSHOTS}-${width}-${theme}.png` });
+      }
+      await page.evaluate(() => delete document.documentElement.dataset.theme);
+    }
+    await expect(row.locator('.task-row__progress')).toContainText('1,600 kcal');
+    await expect(quick.locator('.quick-log__unit')).toHaveText('kcal');
+    await expect(quick.getByRole('combobox', { name: 'Food' })).toBeVisible();
+    await quick.getByRole('button', { name: 'Close the quick log' }).click();
+  }
+  await page.locator('.task-row', { hasText: 'Synced calories' }).locator('.task-row__open').click();
+  const editorLog = page.locator('[data-editor-slot] .editor-panel [data-part="log-form"]');
+  await expect(editorLog.getByLabel('Amount (kcal)')).toBeVisible();
+  await expect(editorLog.getByRole('combobox', { name: 'Food' })).toBeVisible();
+  expect(problems).toEqual([]);
+});

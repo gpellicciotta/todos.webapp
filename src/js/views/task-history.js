@@ -39,11 +39,12 @@ export const EVENT_LABELS = Object.freeze({
 /**
  * Describe the progress of an occurrence against its goal: `2 of 3 done` for checks, else `1,910 / max 1,600 kcal`.
  * @param {object} occurrence the occurrence
+ * @param {object|null} rules the task's lifecycle rules, which name the unit
  * @param {string} [locale] the locale of numbers
  * @returns {string} the words
  */
-function progressWords(occurrence, locale = undefined) {
-  const p = progressOf(occurrence);
+function progressWords(occurrence, rules, locale = undefined) {
+  const p = progressOf(occurrence, rules);
   if (p.measure === 'checks') {
     return countWords(occurrence);
   }
@@ -339,7 +340,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const date = el(doc, 'span', 'task-history__item-date');
     date.append(editorTime(doc, item['start-time'], dayOptions()));
     head.append(el(doc, 'span', 'task-history__item-number', `#${item.occurrence}`), el(doc, 'span', 'task-history__item-outcome', label), date);
-    row.append(head, el(doc, 'div', 'task-history__item-detail', progressWords(item, locale)));
+    row.append(head, el(doc, 'div', 'task-history__item-detail', progressWords(item, task()?.['lifecycle-rules'] ?? null, locale)));
     const notes = shownNotes.filter((note) => note.occurrence === item.occurrence);
     if (notes.length) {
       const list = el(doc, 'ul', 'task-history__notes');
@@ -368,7 +369,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const detail = el(doc, 'div', 'task-history__item-detail');
     const entry = event.type === 'undo-log' ? source.events.items.find((other) => other.id === event['target-event-id']) : event;
     if (entry && (event.type === 'log' || event.type === 'undo-log')) {
-      const goal = progressOf(source.occurrences.items.find((item) => item.occurrence === entry.occurrence) ?? {});
+      const goal = progressOf(source.occurrences.items.find((item) => item.occurrence === entry.occurrence) ?? {}, task()?.['lifecycle-rules'] ?? null);
       const words = entryWords(entry, goal, locale);
       if (words) {
         detail.append(el(doc, 'p', 'task-history__item-values', words));

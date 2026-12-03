@@ -40,6 +40,28 @@ describe('progressOf', () => {
     expect(progressOf(occurrence({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 0, progress: 0 })).share).toBe(1);
     expect(progressOf(occurrence({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 0, progress: 5 })).share).toBe(Infinity);
   });
+
+  it('takes the unit from the task rules, since synced occurrences carry none', () => {
+    const synced = occurrence({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': null });
+    expect(progressOf(synced, { 'goal-unit': 'kcal' }).unit).toBe('kcal');
+    expect(progressOf(occurrence({ 'goal-measure': 'reading', 'goal-unit': 'lb' }), { 'goal-unit': 'kg' }).unit).toBe('kg');
+    expect(progressOf(occurrence({ 'goal-measure': 'amount', 'goal-unit': 'kcal' }), { 'goal-unit': null }).unit).toBeNull();
+  });
+
+  it('keeps the occurrence unit without rules', () => {
+    expect(progressOf(occurrence({ 'goal-measure': 'amount', 'goal-unit': 'km' })).unit).toBe('km');
+  });
+
+  it('trims the unit and reads a blank one as none', () => {
+    expect(progressOf(occurrence({ 'goal-measure': 'amount' }), { 'goal-unit': ' kcal ' }).unit).toBe('kcal');
+    expect(progressOf(occurrence({ 'goal-measure': 'amount', 'goal-unit': '\tkm ' })).unit).toBe('km');
+    expect(progressOf(occurrence({ 'goal-measure': 'amount' }), { 'goal-unit': '   ' }).unit).toBeNull();
+  });
+
+  it('gives checks and time goals no unit, whatever the rules hold', () => {
+    expect(progressOf(occurrence({ 'goal-measure': 'checks' }), { 'goal-unit': 'kcal' }).unit).toBeNull();
+    expect(progressOf(occurrence({ 'goal-measure': 'time' }), { 'goal-unit': 'kcal' }).unit).toBeNull();
+  });
 });
 
 describe('meterColor and overage', () => {

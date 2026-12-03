@@ -18,10 +18,13 @@ const OPEN = Object.freeze(['ready', 'in-progress']);
 /**
  * Read the goal and progress of an occurrence.
  * `share` is the progress over the target: 0 without a value, 1 for a limit of 0 not yet passed, Infinity above it.
+ * The unit is the task rules' current one when given, since the service sends occurrences without a unit.
+ * It is trimmed, and `null` when blank or when the goal measures checks or time.
  * @param {object} occurrence the occurrence
+ * @param {object|null} [rules] the task's lifecycle rules, whose `goal-unit` names the unit
  * @returns {{direction: string, measure: string, target: number, value: number|null, unit: string|null, share: number}} the progress
  */
-export function progressOf(occurrence) {
+export function progressOf(occurrence, rules = null) {
   const target = occurrence['goal-target'] ?? 1;
   const value = occurrence.progress === undefined ? 0 : occurrence.progress;
   let share = 0;
@@ -31,12 +34,14 @@ export function progressOf(occurrence) {
   else if (value !== null) {
     share = value > 0 ? Infinity : 1;
   }
+  const measure = occurrence['goal-measure'] ?? 'checks';
+  const unit = ['amount', 'reading'].includes(measure) ? (rules ?? occurrence)['goal-unit'] : null;
   return {
     direction: occurrence['goal-direction'] ?? 'at-least',
-    measure: occurrence['goal-measure'] ?? 'checks',
+    measure,
     target,
     value,
-    unit: occurrence['goal-unit'] ?? null,
+    unit: typeof unit === 'string' ? unit.trim() || null : null,
     share,
   };
 }
