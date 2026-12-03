@@ -124,7 +124,8 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.
   A reached "at least" target turns green; an "at most" overage shows in orange with an alert icon.
   Red marks Failed only; in progress shows orange when not on track, judged by the share of the window gone.
-- TSK-17: Users see a task's history: its occurrences and events, newest first, each in a table of 20 that loads more on request.
+- TSK-17: Users see a task's history: its occurrences in a date range, newest first, 20 at a time with more on request.
+  Each occurrence holds its rule changes, its live entries, and its notes.
   It reads the server while connected, and the local stores in local mode.
 
 ### Notes

@@ -706,10 +706,15 @@
   white-space: nowrap;
 }
 
+/* The count's text gives its baseline, so it lines up with the total before it; the icon centers on it. */
 .task-history__count {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-1);
+}
+
+.task-history__count > .icon {
+  align-self: center;
 }
 
 .task-history__count[data-status='completed'] > .icon {
@@ -894,6 +899,11 @@
   column-gap: var(--space-2);
 }
 
+/* In a period of several days, the time names its weekday and day too, such as "Mon 16, 19:10". */
+.task-history__entries--days .task-history__entry {
+  grid-template-columns: 13ch minmax(0, 1fr) auto;
+}
+
 .task-history__entry-value {
   overflow-wrap: anywhere;
 }
@@ -910,7 +920,7 @@
   white-space: pre-line;
 }
 
-/* Alternative B: each occurrence folds; its summary keeps the head, progress, and counts, with a chevron at the end. */
+/* Each occurrence folds; its summary keeps the head, progress, and counts, with a chevron at the end. */
 .task-history__fold-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -969,19 +969,26 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   A reading goal shows the carried reading instead, such as "79.8 kg (carried)".
 
 #### History Tab
-- Summary lists creation and update days, occurrence totals and shares, and event and log counts.
+- **[Decided]** History shows occurrences only; raw task events belong to the admin console.
+  Until T0355 ships, the built tab still lists events below the occurrences.
+- Summary lists creation and update days, occurrence totals and shares, and the live entry count.
   Counts come from local stores, including while connected, and can lag behind synchronization.
 - History loads when its tab first shows; Refresh reloads the records and counts.
-- Occurrences show number, outcome, and day above progress, with linked notes below.
-  The number filter defaults to the current occurrence and its four predecessors.
-- Events show type, author, and day above details and a multiline comment.
-  The default filter selects Log events from three days ago through today in the task timezone.
-  Type choices group related lifecycle events; an undone log stays listed, struck through.
-- **[Decided]** Each list shows 20 matches; Load more adds 20.
+- A From and To date filter in the task timezone selects occurrences whose period overlaps the range.
+  It defaults to the first day of the occurrence four before the current one, through today.
+- **[Decided]** Each occurrence folds; the newest starts open, and the others open on demand.
+  - The summary shows number, outcome, and period above progress, then counts such as "3 entries · 1 note · 1 change".
+  - A one-day period shows its day; a longer one shows its first and last day, such as "26 Oct – 1 Nov 2026".
+- An open occurrence lists its changes, then its live entries, then its notes, each newest first.
+  - Changes are rule edits, cancels, and reopens, with author and time, such as "Goal: max 1,500 → max 1,600 kcal".
+  - Entries show time, values, and author, with the multiline comment below; undone entries never show.
+  - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
+  - Tooltips name the full date.
+- **[Decided]** The list shows 20 occurrences; Load more adds 20.
   Filter changes reset paging; Refresh keeps the number shown.
 - An open history shows note changes without a refresh.
 - While connected it reads the server routes page by page; in local mode, or when they fail, it reads the local stores.
-  It reads further pages only for the rows shown, such as the entry an undo names.
+  It reads further pages only until the shown occurrences hold all their events.
   [task-history.js](../../src/js/views/task-history.js) builds it.
 
 #### Shared Editor Rules

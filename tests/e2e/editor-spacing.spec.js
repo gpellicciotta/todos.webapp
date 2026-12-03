@@ -79,5 +79,21 @@ for (const viewport of VIEWPORTS) {
     const [gap] = await pixels(panel.locator('.task-history__body'), ['row-gap']);
     expect(gap).toBeGreaterThanOrEqual(16);
     await expectStackedBelow(sections.nth(0), sections.nth(1), { minGap: 16, label: 'Summary and Occurrences' });
+
+    // The occurrence total and its status counts share one text line in the Summary.
+    const value = panel.locator('.task-history__facts tr', { hasText: 'Occurrences' }).locator('td');
+    const tops = await value.evaluate((cell) => {
+      const top = (node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect().top;
+      };
+      const texts = [cell.firstChild, ...[...cell.querySelectorAll('.task-history__count')].map((count) => [...count.childNodes].find((node) => node.nodeType === Node.TEXT_NODE))];
+      return texts.map(top);
+    });
+    expect(tops).toHaveLength(3);
+    for (const top of tops.slice(1)) {
+      expect(Math.abs(top - tops[0]), 'Occurrences total and counts on one text line').toBeLessThanOrEqual(0.5);
+    }
   });
 }
