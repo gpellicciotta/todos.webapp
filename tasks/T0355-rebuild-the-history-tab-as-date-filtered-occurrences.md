@@ -4,20 +4,22 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: completed
 started_at: "2026-12-03T13:49:27Z"
-ended_at: —
+ended_at: "2026-12-03T22:13:03Z"
 review: human
 preview: none
 protocol: standard
 size_status: approved
 size_estimate: 9 files, 1211 lines
-review_status: pending
-review_round: 2
+review_status: approved
+review_round: 3
 review_requested_at: "2026-12-03T14:13:48Z"
 size_approved: 9 files, 1211 lines
 size_approved_by: "@giova"
 size_approved_at: "2026-12-03T11:24:58Z"
+reviewed_by: "@gpellicciotta"
+completion-commit: 5aedc0d98ae77a9aa59ef801850db6e4b4be1653
 ---
 # T0355: Rebuild the History tab as date-filtered occurrences with live entries, rule-change markers, and notes, dropping Events
 
@@ -39,7 +41,7 @@ The task-events admin view moves to todos.server T0330.
 - [x] **[Verify]**    Run the unit and e2e tests, with geometry checks at 390 and 1280 px.
 - [x] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
 - [x] **[Doc]**       Update CHANGELOG.md, the getting-started tutorial, and the implementor FAQ when affected.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Screenshots
 - Before: [390 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/before-history-390.png), [1280 px](T0355-rebuild-the-history-tab-as-date-filtered-occurrences/before-history-1280.png)
@@ -88,4 +90,17 @@ The task-events admin view moves to todos.server T0330.
 
 - [2026-12-03] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @giova.
+
+- [2026-12-03] **[Review]**
+  Round 3 approved by @gpellicciotta.
+
+- [2026-12-03] **[Review]**
+  User approved T0355 round 2 with the retaken screenshots.
+  - Reopenings: 1.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
