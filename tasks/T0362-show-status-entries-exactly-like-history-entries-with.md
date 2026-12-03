@@ -4,15 +4,17 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: completed
 started_at: "2026-12-03T14:14:38Z"
-ended_at: —
+ended_at: "2026-12-03T21:43:02Z"
 review: human
 preview: none
 protocol: standard
-review_status: pending
-review_round: 1
+review_status: approved
+review_round: 2
 review_requested_at: "2026-12-03T14:38:16Z"
+reviewed_by: "@gpellicciotta"
+completion-commit: 5aedc0d98ae77a9aa59ef801850db6e4b4be1653
 ---
 # T0362: Show Status entries exactly like History entries with a remove button, and note lines as time then author
 
@@ -26,7 +28,7 @@ See [technical-spec.md](T0362-show-status-entries-exactly-like-history-entries-w
 - [x] **[Implement]** Implement required changes for T0362.
 - [x] **[Verify]**    Verify implementation with automated test suites.
 - [x] **[Doc]**       Update documentation and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -54,4 +56,18 @@ See [technical-spec.md](T0362-show-status-entries-exactly-like-history-entries-w
 
 - [2026-12-03] **[Implement]**
   Dropped the occurrence mark from notes on the current occurrence, as the user asked.
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @giova.
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-03] **[Review]**
+  User approved T0362 in the running app.
+  - Files touched: 19.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
