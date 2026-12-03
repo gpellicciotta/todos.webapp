@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-03.6",
+  "version": "2026-12-03.7",
   "files": {
     "index.html": "e65d0420a14525810537703369fb2f028d093e50c5a86ff668f7afdd1663ad31",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "e0468a04204586da3f643a64ad867a170d39317045419b2797d3b3092c02e0a0",
     "css/app-components.css": "62d17585d27deb08a7a65b71ac886df49602e7ea252c98d5b12b7f4bc054f66a",
-    "css/app-chrome.css": "4629a95781c687df4bcbfaf1299d176edec94f57dee465d21535663eca8d1f4d",
+    "css/app-chrome.css": "4b3c69f887f37157d753278ee9dcdd16cb44728db747e57e66fa931428620eeb",
     "css/views.css": "30a775320830b29060505d88c8168558f462148ec07a82e22d7d48f97ef6e04d",
     "img/icons.svg": "452bf79a18711d3dacbdb0d1760f0dc3b0f8a1f0efbfc685cda964eb8db7ea94",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",

@@ -224,3 +224,91 @@ test('the task editor header names the task beside Close in one line over its st
   }
   expect(problems).toEqual([]);
 });
+
+test('the inbox fills the main column as a view of its own, which the bell opens', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const state of ['unread', 'selected', 'empty', 'offline']) {
+    await show(page, 'inbox', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      await expect(frame.locator('.app__title'), tag).toHaveText('Inbox');
+      await expect(frame.locator('.app__notifications-button'), tag).toHaveAttribute('aria-current', 'page');
+      await expect(frame.locator('.popover.inbox-panel'), `${tag} no popover`).toHaveCount(0);
+      const inbox = frame.locator('.app__main .inbox');
+      const [box, main] = await Promise.all([inbox.evaluate((node) => node.getBoundingClientRect().width),
+        frame.locator('.app__view').evaluate((node) => node.clientWidth - parseFloat(getComputedStyle(node).paddingLeft) - parseFloat(getComputedStyle(node).paddingRight))]);
+      expect(Math.abs(box - main), `${tag} fills the view`).toBeLessThanOrEqual(1);
+      if (title === 'Desktop preview') {
+        expect(box, `${tag} wider than the old panel`).toBeGreaterThan(420);
+      }
+      await expect(inbox.locator('.inbox__footer [data-inbox-discard-all]'), tag).toBeVisible();
+    }
+  }
+  const desktop = page.frameLocator('iframe[title="Desktop preview"]');
+  await show(page, 'inbox', 'unread', 'light');
+  await expect(desktop.locator('.inbox__item')).toHaveCount(4);
+  await expect(desktop.locator('.inbox__item--unread')).toHaveCount(2);
+  await expect(desktop.locator('.inbox__item .badge--danger')).toHaveText('Error');
+  await show(page, 'inbox', 'selected', 'light');
+  await expect(desktop.locator('[data-selection-bar]')).toBeVisible();
+  await expect(desktop.locator('[data-selection-count]')).toHaveText('2 selected');
+  await show(page, 'inbox', 'empty', 'light');
+  await expect(desktop.locator('.inbox__empty')).toBeVisible();
+  await expect(desktop.locator('[data-inbox-discard-all]')).toBeDisabled();
+  await show(page, 'inbox', 'offline', 'light');
+  await expect(desktop.locator('.inbox-panel__note')).toHaveText('Offline. Showing the last inbox.');
+  await show(page, 'broadcast-banners', 'error', 'light');
+  await desktop.locator('.app__notifications-button').click();
+  await expect(page).toHaveURL(/#inbox$/);
+  expect(problems).toEqual([]);
+});
+
+test('the broadcast bar spans the screen under the top bar, with the most severe broadcast and View all for several', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  const expected = { error: ['banner--danger', 'alert'], warning: ['banner--warning', 'status'], info: [null, 'status'], several: ['banner--danger', 'alert'] };
+  for (const [state, [variant, role]] of Object.entries(expected)) {
+    await show(page, 'broadcast-banners', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      await expect(frame.locator('.app__banners'), `${tag} no banner in the main column`).toHaveCount(0);
+      const banner = frame.locator('.app > .app__broadcast-bar > [data-notices-banner]');
+      await expect(banner, tag).toHaveCount(1);
+      await expect(banner, tag).toHaveAttribute('role', role);
+      for (const other of ['banner--danger', 'banner--warning']) {
+        await expect(banner, `${tag} ${other}`).toHaveClass(other === variant ? new RegExp(other) : new RegExp(`^(?!.*${other})`));
+      }
+      await expect(banner.locator('.banner__text strong'), tag).not.toBeEmpty();
+      await expect(banner.getByRole('button', { name: 'Dismiss' }), tag).toBeVisible();
+      await expect(banner.locator('[data-notices-all]'), tag).toHaveCount(state === 'several' ? 1 : 0);
+      const box = (locator) => locator.evaluate((node) => node.getBoundingClientRect().toJSON());
+      const barLocator = frame.locator('.app > .app__broadcast-bar');
+      const [bar, edge, top, width] = await Promise.all([box(barLocator), box(banner), box(frame.locator('.app__top-bar')),
+        banner.evaluate((node) => node.ownerDocument.documentElement.clientWidth)]);
+      expect(bar.x, `${tag} bar starts at the screen edge`).toBe(0);
+      expect(Math.abs(bar.right - width), `${tag} bar ends at the screen edge`).toBeLessThanOrEqual(1);
+      expect(Math.abs(bar.y - top.bottom), `${tag} bar right under the top bar`).toBeLessThanOrEqual(1);
+      expect(Math.abs(edge.x - (width - edge.right)), `${tag} banner inset alike at both ends`).toBeLessThanOrEqual(1);
+      await expectStackedBelow(barLocator, frame.locator('.app__main'), { label: `${tag} above the main column` });
+      if (title === 'Desktop preview') {
+        await expectStackedBelow(barLocator, frame.locator('.app__sidebar'), { label: `${tag} above the sidebar` });
+        // The banner's colored edge lines up with the current nav item's edge bar.
+        await expectLeftAligned(frame.locator('.app__sidebar .nav-item[aria-current="page"]'), banner, { tolerance: 1, label: `${tag} edge over the current nav item's bar` });
+        await expectLeftAligned(frame.locator('.app__nav-toggle .icon'), banner.locator(':scope > .icon'), { label: `${tag} icon under the nav glyph` });
+      }
+      else {
+        // The phone has no sidebar: the banner lines up with the top bar's title and the task list.
+        await expectLeftAligned(frame.locator('.app__title'), banner, { tolerance: 1, label: `${tag} edge under the title` });
+        await expectLeftAligned(frame.locator('.task-list-frame'), banner, { tolerance: 1, label: `${tag} edge over the task list` });
+      }
+    }
+  }
+  const desktop = page.frameLocator('iframe[title="Desktop preview"]');
+  await expect(desktop.locator('[data-notices-all]')).toHaveText('View all 3 alerts');
+  await desktop.locator('[data-notices-all]').click();
+  await expect(page).toHaveURL(/#inbox$/);
+  expect(problems).toEqual([]);
+});

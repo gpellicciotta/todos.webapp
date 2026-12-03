@@ -5,6 +5,8 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- Docs: Wireframed the inbox as a full view and a full-width broadcast bar under the top bar, as a proposal.
+- FrontEnd: Added the `.app__broadcast-bar` shell row under the top bar, spanning the screen, for the broadcast banner.
 - FrontEnd: Rebuilt History as folding, date-filtered occurrences with their changes, live entries, and notes, without the Events list.
 - FrontEnd: Lined up the History summary's occurrence total with its completed and failed counts.
 - FrontEnd: Drew Cancelled status icons gray in task rows and Help, as the editor header and History do.

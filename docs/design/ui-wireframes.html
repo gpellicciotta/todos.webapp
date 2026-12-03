@@ -73,6 +73,8 @@ a { color: var(--wf-accent) }
       <li id="first-launch"><a href="#first-launch">First launch</a></li>
       <li id="all-tasks"><a href="#all-tasks">All tasks</a></li>
       <li id="user-menu"><a href="#user-menu">User menu</a></li>
+      <li id="inbox"><a href="#inbox">Inbox</a></li>
+      <li id="broadcast-banners"><a href="#broadcast-banners">Broadcast banners</a></li>
       <li id="list"><a href="#list">List</a></li>
       <li id="view-options"><a href="#view-options">View options</a></li>
       <li id="lists"><a href="#lists">Lists</a></li>
@@ -481,6 +483,13 @@ function menu(id, label, entries, open) {
 const LISTS = [['Home', 2], ['Travel', 1], ['Work', 3]];
 const MANY = ['Errands', 'Garage', 'Garden', 'Gifts', 'Home', 'Legal', 'Movies', 'Music', 'Reading', 'Recipes', 'Taxes', 'Travel', 'Work', 'Yoga'].map((name, i) => [name, (i * 5) % 7]);
 
+/** The inbox bell: a link to the inbox view, with the unread count in its badge, and current while the view shows. */
+function bell(o) {
+  const name = o.unread ? `Inbox, ${o.unread} unread` : 'Inbox';
+  return `<a class="icon-button app__notifications-button" href="#/inbox" aria-label="${name}"${o.inbox ? ' aria-current="page"' : ''}>${look('icon-bell')}`
+    + `${o.unread ? `<span class="badge badge--count app__notifications-count" aria-hidden="true">${o.unread}</span>` : ''}</a>`;
+}
+
 function topBar(o) {
   const nav = !o.wide ? ['Open navigation', 'icon-nav-menu', false]
     : o.nav === 'rail' ? ['Hide navigation', 'icon-nav-hide', false]
@@ -504,7 +513,7 @@ function topBar(o) {
     + '<div class="app__top-actions user-menu">'
     + `<button class="sync-indicator" type="button" aria-expanded="false" aria-controls="sync-panel" data-state="${sync[0]}" data-wf-go="user-menu/sync">${icon(sync[1])}${hidden('Sync state: ')}<span class="sync-indicator__label">${sync[2]}</span></button>`
     + `<div class="popover sync-panel" id="sync-panel" role="group" aria-label="Sync" popover="auto"${o.syncOpen ? ' data-wf-open' : ''}>${syncPanel}</div>`
-    + (o.connected ? `<button class="icon-button app__notifications-button" type="button" aria-label="Inbox">${look('icon-bell')}</button>` : '')
+    + (o.connected ? bell(o) : '')
     + actions
     + `<div class="account-menu"><button class="account-menu__button" type="button" aria-expanded="false" aria-controls="user-panel" aria-haspopup="menu" aria-label="${user}" data-wf-go="user-menu${o.connected ? '/connected' : ''}">`
     + (o.connected ? '<span class="avatar avatar--sm avatar--initials" aria-hidden="true">JD</span>' : `<span class="avatar avatar--sm" aria-hidden="true">${look('icon-user')}</span>`)
@@ -540,6 +549,7 @@ function bottomNav(tab, foods) {
 function shell(o) {
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
+    + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
     + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${o.view}</div></main>`
     + (o.panel ? `<aside class="app__side-panel">${o.panel}</aside>` : '')
     + (o.action ? `<div class="app__action-bar">${o.action}</div>` : '')
@@ -1171,6 +1181,70 @@ function importDialog(o) {
   return settings({ ...o, state: '' }).replace(/$/, dialog);
 }
 
+/* ---------- Inbox and broadcast banners ---------- */
+
+/** Example notifications of the service, most recent first: [type, title, message, time, full time, unread, action link]. */
+const NOTIFICATIONS = [
+  ['error', 'Sync outage', 'Sync is paused. Your changes stay on this device until the service is back.', '10 minutes ago', 'Today 09:50', true, false],
+  ['warning', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', '2 hours ago', 'Today 08:00', true, true],
+  ['info', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', 'yesterday', 'Yesterday 17:30', false, true],
+  ['success', 'Backup restored', 'Your lists and tasks from 14 November are back.', 'last week', '26 Nov 2026 10:15', false, false],
+];
+const BADGES = { error: 'badge--danger', warning: 'badge--warning', success: 'badge--success' };
+
+/** One inbox row, in the markup of the package's inbox. */
+function inboxRow([type, title, message, time, full, unread, link], checked) {
+  const action = (text, classes) => `<button class="button button--secondary${classes} button--small" type="button" aria-label="${text}: ${esc(title)}">${text}</button>`;
+  return `<li class="row inbox__item${unread ? ' inbox__item--unread' : ''}"${unread ? ' data-inbox-unread="true"' : ''}>`
+    + `<label class="inbox__select"><input class="selection__control" type="checkbox"${checked ? ' checked' : ''}>${hidden(`Select ${title}`)}</label>`
+    + `<span class="row__main inbox__main"><span class="inbox__heading"><span class="inbox__title">${esc(title)}</span>`
+    + `<span class="badge${BADGES[type] ? ` ${BADGES[type]}` : ''}">${type[0].toUpperCase()}${type.slice(1)}</span>${unread ? '<span class="badge inbox__unread">Unread</span>' : ''}</span>`
+    + `<p class="inbox__message">${esc(message)}</p><span class="inbox__meta"><span class="chip" title="${full}">${look('icon-clock')}<time>${time}</time></span></span></span>`
+    + `<span class="row__actions inbox__actions">${link ? `<a class="button button--secondary button--small" href="#/help" aria-label="Open: ${esc(title)}">Open</a>` : ''}`
+    + `${unread ? action('Mark read', '') : ''}${action('Discard', ' button--danger')}</span></li>`;
+}
+
+/** The inbox as a view of its own: the summary, Select all, the rows, and Clear all, without the panel's header. */
+function inboxView(o) {
+  const items = o.state === 'empty' ? [] : NOTIFICATIONS;
+  const selected = o.state === 'selected' ? 2 : 0;
+  const unread = items.filter((item) => item[5]).length;
+  const body = items.length
+    ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
+      + (o.state === 'offline' ? '<p class="inbox-panel__note">Offline. Showing the last inbox.</p>' : '')
+      + '<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>'
+      + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
+      + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul>`
+      + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
+      + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}${button('Clear selection', 'button--quiet')}</div></fieldset>`
+    : `<div class="empty-state inbox__empty">${look('icon-bell')}<h2 class="empty-state__title">No notifications</h2><p class="empty-state__text">Announcements and messages from the service show here.</p></div>`;
+  const view = `<div class="inbox">${body}<div class="inbox__footer">${button('Clear all', 'button--secondary button--danger', `data-inbox-discard-all${items.length ? '' : ' disabled'}`)}</div></div>`;
+  return shell({ ...o, title: 'Inbox', dataView: 'inbox', connected: true, inbox: true, unread, view });
+}
+
+/** Example broadcasts, one per severity: [variant, role, icon, title, message, action link]. */
+const BROADCASTS = {
+  error: ['banner--danger', 'alert', 'alert', 'Sync outage', 'Sync is paused. Your changes stay on this device until the service is back.', false],
+  warning: ['banner--warning', 'status', 'alert', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', true],
+  info: ['', 'status', 'note', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', true],
+};
+
+/** The one broadcast banner, in the markup of the package's notices; `all` counts the unread broadcasts behind it. */
+function broadcast(kind, all = 1) {
+  const [variant, role, glyph, title, message, link] = BROADCASTS[kind];
+  return `<div class="banner${variant ? ` ${variant}` : ''}" role="${role}" data-notices-banner data-notices-source="inbox">${look(`icon-${glyph}`)}`
+    + `<p class="banner__text"><strong>${esc(title)}:</strong> ${esc(message)}</p>`
+    + (all > 1 ? `<a class="link-button" href="#/inbox" data-notices-all>View all ${all} alerts</a>` : '')
+    + (link ? '<a class="button button--quiet" href="#/help" data-notices-action>Open</a>' : '')
+    + `<button class="icon-button" type="button" data-notices-dismiss aria-label="Dismiss" title="Dismiss"${all > 1 ? '' : ' data-wf-go="all-tasks"'}>${look('icon-close')}</button></div>`;
+}
+
+/** All tasks under the broadcast bar, with the banner of one severity, or the most severe of several. */
+function broadcastBanners(o) {
+  const several = o.state === 'several';
+  return allTasks(o, { connected: true, unread: several ? 3 : 1, broadcast: broadcast(several ? 'error' : o.state, several ? 3 : 1) });
+}
+
 /* ---------- The screens, in the order of the list above ---------- */
 
 const state = (id, label) => ({ id, label });
@@ -1202,6 +1276,14 @@ const SCREENS = [
     id: 'user-menu', caption: 'The user button ends the top bar; its panel holds the name, the state, Recycle bin, Foods, Settings, and Help. The sync button explains the state.',
     states: [state('local', 'Local user'), state('connected', 'Connected'), state('sync', 'Sync state')],
     render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
+  },
+  {
+    id: 'inbox', caption: 'Proposal: the bell opens the inbox as a view of its own, in place of its panel. The summary heads Select all, the rows, and Clear all; checked rows take Mark read and Discard together.',
+    states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
+  },
+  {
+    id: 'broadcast-banners', caption: 'An unread broadcast that asks for a banner shows in a bar across the screen, under the top bar, until dismissed; an error is announced at once. Of several, only the most severe shows, with View all.',
+    states: [state('error', 'Error'), state('warning', 'Warning'), state('info', 'Info'), state('several', 'Several')], render: broadcastBanners,
   },
   {
     id: 'list', caption: 'One list in manual order, all statuses shown; the actions button holds the list and view actions that the role allows.',
@@ -1298,7 +1380,7 @@ function screenOf(route) {
   const rules = [
     [/^#\/tasks\/view-options/, 'view-options'], [/^#\/tasks\/sport/, 'task-editor-configuration'], [/^#\/tasks\/./, 'task-editor'], [/^#\/tasks/, 'all-tasks'],
     [/^#\/lists\/new/, 'list-editor'], [/^#\/lists\/./, 'list'], [/^#\/lists/, 'lists'], [/^#\/bin/, 'recycle-bin'],
-    [/^#\/settings\/sync-log/, 'sync-log'], [/^#\/settings/, 'settings'], [/^#\/connect/, 'connect'], [/^#\/help/, 'help'],
+    [/^#\/settings\/sync-log/, 'sync-log'], [/^#\/settings/, 'settings'], [/^#\/connect/, 'connect'], [/^#\/help/, 'help'], [/^#\/inbox/, 'inbox'],
   ];
   return rules.find(([pattern]) => pattern.test(route))?.[1];
 }

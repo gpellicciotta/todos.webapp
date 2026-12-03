@@ -80,6 +80,11 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
 - **[Decided]** Deviation from the vendored shell.css: from 64rem the action bar fills only the main column.
   The vendored action row spans all columns; views.css overrides the wide grid areas and leaves the vendored file untouched.
   So the add bar sits between the sidebar and the editor panel, under the rows it adds to.
+- **[Decided]** Deviation from the vendored shell.css: a broadcast banner gets its own `.app__broadcast-bar` row under the top bar.
+  The row spans every column, so a service-wide message reads as part of the window, not of one view.
+  app-chrome.css adds the row only while the bar is present; the banner sits inset, as nav items sit in the sidebar.
+  Wide, the banner's colored edge lines up with the current nav item's bar (T0358 review, round 2).
+  Rejected: the vendored banners area, which sits above the main column only (T0358 review).
   The sidebar starts with All tasks, without a logo or app name, which would not be clickable.
   The top bar starts with the `app__nav-toggle` and the route title.
   From 64rem the toggle cycles the sidebar through open, an icon rail, and hidden; below 64rem the bottom bar navigates.
