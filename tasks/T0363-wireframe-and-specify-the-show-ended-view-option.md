@@ -1,6 +1,7 @@
 ---
 id: T0363
 owner: "@codex"
+session: codex-20261203-dff5ec
 needs: []
 branch: task/T0363-wireframe-and-specify-the-show-ended-view-option
 worktree: .plan/work/T0363-wireframe-and-specify-the-show-ended-view-option
@@ -23,13 +24,13 @@ Completion check: `npx vitest run tests/unit/wireframes.test.js` and `npx playwr
 Size estimate: 5 files, 200 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read View options, Grouping, Sidebar, and Settings in ui-design.md and the wireframe page.
-- [ ] **[Implement]** Author failing wireframe unit and e2e tests for the three new controls.
-- [ ] **[Verify]**    Run the tests and confirm they fail.
-- [ ] **[Implement]** Draw the controls in the View options and Settings wireframes, with ended and hidden examples.
-- [ ] **[Doc]**       Add requirements, ui-design.md rules, and a CHANGELOG.md entry.
-- [ ] **[Verify]**    Run the wireframe unit and e2e tests and lint.
-- [ ] **[Visual]**    Screenshot the changed wireframes at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read View options, Grouping, Sidebar, and Settings in ui-design.md and the wireframe page.
+- [x] **[Implement]** Author failing wireframe unit and e2e tests for the three new controls.
+- [x] **[Verify]**    Run the tests and confirm they fail.
+- [x] **[Implement]** Draw the controls in the View options and Settings wireframes, with ended and hidden examples.
+- [x] **[Doc]**       Add requirements, ui-design.md rules, and a CHANGELOG.md entry.
+- [x] **[Verify]**    Run the wireframe unit and e2e tests and lint.
+- [x] **[Visual]**    Screenshot the changed wireframes at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -44,4 +45,22 @@ Size estimate: 5 files, 200 lines
 
 - [2026-12-03] **[Decided]**
   The user chose account sync for the sidebar switch, and a muted hidden-lists count line in the sidebar.
+
+- [2026-12-03] **[Read]**
+  Read the task specification, view options, grouping, sidebar, settings, and wireframe.
+
+- [2026-12-03] **[Implement]**
+  Added wireframe coverage and states for visibility choices; failing tests preceded the changes.
+
+- [2026-12-03] **[Doc]**
+  Specified visibility, persistence, syncing, and exceptions; updated the changelog.
+
+- [2026-12-03] **[Verify]**
+  Unit and browser tests passed; ESLint passed. Markdown lint reported seven pre-existing link and reference issues.
+
+- [2026-12-03] **[Visual]**
+  Captured before and after wireframes in both themes at 390 and 1280 pixels; review page holds the comparison.
+  - Before: [view options](T0363-wireframe-and-specify-the-show-ended-view-option/before-view-options-1280-light.png).
+  - After: [view options](T0363-wireframe-and-specify-the-show-ended-view-option/after-view-options-1280-light.png).
+  - [Review page](T0363-wireframe-and-specify-the-show-ended-view-option/review.html).
 

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Visibility options review</title>
+<style>body{font:16px system-ui;max-width:1400px;margin:auto;padding:1rem} section{border-top:1px solid #888;padding:1rem 0}.pair{display:flex;gap:1rem}.pair>*{width:50%;object-fit:contain;object-position:top}iframe{height:700px;border:1px solid #888}textarea{width:100%;height:4rem}button,select{font:inherit}</style>
+<h1>Visibility options review</h1><p>Choose Accept, Change, Drop, or Discuss and add a note. Use J and K to move, A/C/D/S to decide.</p>
+<main id="entries"></main><button id="export">Export Markdown</button><textarea id="output" aria-label="Exported decisions"></textarea>
+<script>
+const entries = [
+  ['F1', 'Show ended and list groups', 'The existing options omit both choices.', 'Add the ended checkbox and the conditional list-group checkbox.', 'view-options'],
+  ['F2', 'Sidebar visibility', 'Settings has no sidebar visibility choice.', 'Add the account-synced switch and a hidden count.', 'settings'],
+];
+const main = document.querySelector('#entries');
+for (const [id, title, observed, proposed, screen] of entries) {
+  const section = document.createElement('section');
+  section.innerHTML = `<h2>${id}: ${title}</h2><p>Severity: enhancement. Observed: ${observed} Proposed: ${proposed}</p><div class="pair"><img src="before-${screen}-1280-light.png" alt="Previous wireframe"><img src="after-${screen}-1280-light.png" alt="New wireframe"></div><p>Interactive wireframe:</p><iframe title="${title}" src="../../work/T0363-wireframe-and-specify-the-show-ended-view-option/docs/design/ui-wireframes.html#${screen}"></iframe><p><label>Decision <select><option>Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p><label>Note<textarea></textarea></label>`;
+  main.append(section);
+  const select = section.querySelector('select');
+  const note = section.querySelector('textarea');
+  const saved = JSON.parse(localStorage.getItem(id) || '{}');
+  select.value = saved.decision || 'Undecided'; note.value = saved.note || '';
+  const save = () => localStorage.setItem(id, JSON.stringify({ decision: select.value, note: note.value }));
+  select.addEventListener('change', save); note.addEventListener('input', save);
+}
+let index = 0;
+document.addEventListener('keydown', (event) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+  if (event.key === 'j') index = Math.min(entries.length - 1, index + 1);
+  if (event.key === 'k') index = Math.max(0, index - 1);
+  const section = main.children[index];
+  const choice = { a: 'Accept', c: 'Change', d: 'Drop', s: 'Discuss' }[event.key];
+  if (choice) { section.querySelector('select').value = choice; section.querySelector('select').dispatchEvent(new Event('change')); }
+  section.scrollIntoView();
+});
+document.querySelector('#export').addEventListener('click', () => {
+  document.querySelector('#output').value = entries.map(([id, title], i) => `- ${id}: ${title} — ${main.children[i].querySelector('select').value}\n  ${main.children[i].querySelector('textarea').value}`).join('\n');
+  document.querySelector('#output').select();
+});
+</script></html>
