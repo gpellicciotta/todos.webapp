@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 48.9, input: 29086, output: 1476, cache_read: 252032, cache_write: 0}
+  worker: {turns: 2, duration_s: 361.6, input: 60550, output: 9137, cache_read: 3206656, cache_write: 0}
 work_duration: 60.6
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T23:01:32Z"
 ---
 # T0361: Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 
@@ -61,4 +64,7 @@ Size estimate: 6 files, 60 lines plus the vendored copy
   - Files touched: 13.
   - Lines touched: 66.
   - Reopenings: 1.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: agent).
 
