@@ -4,15 +4,17 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: completed
 started_at: "2026-12-03T10:17:24Z"
-ended_at: —
+ended_at: "2026-12-03T11:14:49Z"
 review: human
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-03T10:30:07Z"
+reviewed_by: "@gpellicciotta"
+completion-commit: 2d4fa3003957e8dc8037367810cdd15fde88c455
 ---
 # T0357: Wireframe a task editor header that shows the description and status instead of the Task title, moving the tabs up
 
@@ -46,7 +48,7 @@ Size estimate: 7 files, 150 lines
 - [x] **[Verify]**    Run the wireframe unit and e2e tests, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot the current header and both alternatives at 390 and 1280 px.
 - [x] **[Decided]**   User chose A with one description line; drop B and update the spec.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -75,4 +77,10 @@ Size estimate: 7 files, 150 lines
   - Files touched: 7.
   - Lines touched: 230.
   - Reopenings: 0.
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
