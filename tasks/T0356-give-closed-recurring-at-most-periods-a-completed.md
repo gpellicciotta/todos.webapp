@@ -1,11 +1,11 @@
 ---
 id: T0356
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0356-give-closed-recurring-at-most-periods-a-completed
+worktree: .plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+status: active
+started_at: "2026-12-03T22:31:43Z"
 ended_at: —
 review: agent
 preview: none
