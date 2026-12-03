@@ -4,12 +4,15 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: suspended
 started_at: "2026-12-03T08:30:15Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T08:46:49Z"
 ---
 # T0354: Wireframe the reworked History tab: date-filtered occurrences with entries, rule-change markers, and notes, in two alternatives
 
@@ -26,8 +29,8 @@ After the choice, drop the other alternative and its CSS, and record the decisio
 - [x] **[Verify]**    Run the wireframe unit and e2e tests for the History screen.
 - [x] **[Visual]**    Screenshot both alternatives at 390 and 1280 px into the task folder.
 - [ ] **[Review]**    Ask the user to choose an alternative.
-- [ ] **[Decided]**   Drop the other alternative and its CSS; update the History Tab spec and TSK-17.
-- [ ] **[Verify]**    Rerun the wireframe tests and the Markdown lint.
+- [x] **[Decided]**   Drop the other alternative and its CSS; update the History Tab spec and TSK-17.
+- [x] **[Verify]**    Rerun the wireframe tests and the Markdown lint.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -48,4 +51,18 @@ After the choice, drop the other alternative and its CSS, and record the decisio
   Wireframe unit tests and History wireframe e2e tests passed.
   - vitest wireframes.test.js: 7 passed.
   - playwright wireframes.spec.js history and tabs: 2 passed.
+
+- [2026-12-03] **[Decided]**
+  User chose the folded alternative; dropped all-open, added a weekly example, and updated the History Tab spec and TSK-17.
+
+- [2026-12-03] **[Implement]**
+  Fixed the Summary occurrence count alignment in views.css with a failing-first editor-spacing test, as the user asked.
+  - Undeclared files: CHANGELOG.md, visual-style-guide.md, editor-spacing.spec.js.
+
+- [2026-12-03] **[Verify]**
+  Wireframe, editor-spacing, and History e2e tests pass; Markdown lint has no project config.
+  - Proof: validation-proof.md.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: human).
 
