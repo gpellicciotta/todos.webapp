@@ -13,12 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 424.3, input: 80716, output: 11992, cache_read: 4641024, cache_write: 0}
-  review: {turns: 1, duration_s: 59.8, input: 30326, output: 1857, cache_read: 323584, cache_write: 0}
-review_status: pending
+  review: {turns: 2, duration_s: 108.5, input: 55313, output: 3308, cache_read: 480896, cache_write: 0}
+review_status: rejected
 review_round: 2
 review_requested_at: "2026-12-03T22:40:24Z"
-review_session: codex-20261203-37b39e
-work_duration: 269.8
+review_session: codex-20261203-e2b7d9
+work_duration: 573.8
+reviewed_by: "@codex"
 ---
 # T0356: Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open
 
@@ -94,4 +95,19 @@ Size estimate: 3 files, 120 lines
 
 - [2026-12-03] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 2 rejected by @codex: [Decided]** Reject: two paths still lose the required verdict or carried reading.
+  - Findings: [review-findings-2.md](T0356-give-closed-recurring-at-most-periods-a-completed/review-findings-2.md).
+
+- [2026-12-03] **[Implement]**
+  Review rework chains verdict repair after older upgrades and preserves the previous reading during refolds.
+  - Undeclared file: src/js/store/tasks.js.
+
+- [2026-12-03] **[Verify]**
+  Both regressions failed before rework; 312 unit tests, two browser tests, and ESLint passed afterward.
+  - Size note: Upgrade sequencing and reading refolds require store-level regression coverage.
+  - Files touched: 11.
+  - Lines touched: 226.
+  - Reopenings: 0.
 

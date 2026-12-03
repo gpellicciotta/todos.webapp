@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+
+ Test Files  5 passed (5)
+      Tests  312 passed (312)
+   Start at  23:43:13
+   Duration  15.26s (tests 85%, environment 7%, import 4%, transform 3%)
+

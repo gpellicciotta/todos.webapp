@@ -1,0 +1,68 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+stdout | tests/unit/store-db.test.js > the version 6 upgrade > repairs carried at-most reading verdicts when upgrading directly from version 5
+Store upgrade to version 6: 2 occurrences refolded, 0 events converted, 0 uncompletes dropped, 2 occurrences refolded differently.
+
+ ❯ tests/unit/store-db.test.js (24 tests | 1 failed | 23 skipped) 37ms
+   ❯ the version 6 upgrade (3)
+     × repairs carried at-most reading verdicts when upgrading directly from version 5 35ms
+ ❯ tests/unit/store-recurrence.test.js (17 tests | 1 failed | 16 skipped) 64ms
+   ❯ local roll-over (9)
+     × restores a carried reading after undo and closes within the limit 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/store-db.test.js > the version 6 upgrade > repairs carried at-most reading verdicts when upgrading directly from version 5
+AssertionError: expected { 'task-id': 'reading', …(11) } to match object { progress: 2, status: 'completed' }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "progress": 2,
+-   "status": "completed",
++   "progress": 0,
++   "status": "failed",
+  }
+
+ ❯ tests/unit/store-db.test.js:417:59
+    415|     db.close();
+    416|     const store = await open(factory);
+    417|     expect((await store.occurrencesOfTask('reading'))[1]).toMatchObjec…
+       |                                                           ^
+    418|     store.close();
+    419|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/store-recurrence.test.js > local roll-over > restores a carried reading after undo and closes within the limit
+AssertionError: expected { occurrence: 2, …(11) } to match object { progress: 2, status: 'ready' }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "progress": 2,
++   "progress": null,
+    "status": "ready",
+  }
+
+ ❯ tests/unit/store-recurrence.test.js:36:66
+     34|     const { event } = await store.logEntry(task.id, { amount: 4 });
+     35|     await store.undoLog(task.id, event.id);
+     36|     expect((await store.getTask(task.id))['current-occurrence']).toMat…
+       |                                                                  ^
+     37|     clock.tick(7 * DAY_MS);
+     38|     await store.rollOverTask(task.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 39 skipped (41)
+   Start at  23:42:30
+   Duration  588ms (import 40%, transform 35%, tests 18%, setup 4%, worker 3%)
+
