@@ -49,3 +49,15 @@ A recurring occurrence's `due-time` is the exclusive end of its period.
 - A recurring task is never overdue; its due times only end periods.
 
 Details: [occurrences.js](../src/js/core/occurrences.js) `opened`, [query.js](../src/js/core/query.js) `dueMomentOf`.
+
+### Why does a recurring task that passed its end date show as failed, not cancelled?
+An ended series keeps the status of its last occurrence.
+- When the end date or count is reached, `end-recurrence` closes the last occurrence instead of `roll-over`.
+- It gives the same verdict as a roll-over: `completed` when the goal was met, else `failed`.
+- `cancelled` means only that a user cancelled the occurrence.
+- So a daily task left unchecked on its last day ends `failed`; checked, it ends `completed`.
+- The task's row keeps that status and count but no longer takes a click.
+- The rule mirrors todos.server ADR-0006 and its fold test vectors.
+
+Details: [occurrences.js](../src/js/core/occurrences.js) `planRollOver` and `continuesAfter`, and
+[local-store.md](specs/local-store.md#closing-recurring-occurrences).
