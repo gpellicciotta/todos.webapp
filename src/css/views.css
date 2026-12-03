@@ -836,38 +836,7 @@
   display: block;
 }
 
-/* Inside an occurrence: its rule changes, then its live entries, then its notes, each list under the progress. */
-.task-history__markers {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--color-text-muted);
-}
-
-.task-history__marker {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-2);
-}
-
-/* The small icon sits on the first text line. */
-.task-history__marker > .icon {
-  inline-size: var(--icon-sm);
-  block-size: var(--icon-sm);
-  margin-block-start: calc((1lh - var(--icon-sm)) / 2);
-}
-
-.task-history__marker-text {
-  overflow-wrap: anywhere;
-}
-
-.task-history__marker-meta {
-  white-space: nowrap;
-}
-
+/* Inside an occurrence: its changes, then its live entries, then its notes, each a titled list under the progress. */
 .task-history__group {
   display: grid;
   margin-block-start: var(--space-1);
@@ -882,42 +851,35 @@
   letter-spacing: 0.04em;
 }
 
-.task-history__entries {
+.task-history__records {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding-inline-start: var(--space-3);
   border-inline-start: var(--border-width) solid var(--color-border);
   list-style: none;
 }
 
-/* An entry: time, values, and author on one line, its comment below the values. */
-.task-history__entry {
+/* A record: its time line, the author in the tooltip or after the time, then its contents indented below. */
+.task-history__record {
   display: grid;
-  grid-template-columns: 5ch minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--space-2);
+  min-inline-size: 0;
 }
 
-/* In a period of several days, the time names its weekday and day too, such as "Mon 16, 19:10". */
-.task-history__entries--days .task-history__entry {
-  grid-template-columns: 13ch minmax(0, 1fr) auto;
-}
-
-.task-history__entry-value {
-  overflow-wrap: anywhere;
-}
-
-.task-history__entry-time,
-.task-history__entry-who,
-.task-history__entry-comment {
+.task-history__record-time,
+.task-history__record-comment {
   color: var(--color-text-muted);
 }
 
-.task-history__entry-comment {
-  grid-column: 2 / -1;
+.task-history__record-text,
+.task-history__record-comment {
+  padding-inline-start: var(--space-3);
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+.task-history__record-who {
+  overflow-wrap: anywhere;
 }
 
 /* Each occurrence folds; its summary keeps the head, progress, and counts, with a chevron at the end. */
@@ -943,6 +905,38 @@
   display: grid;
   gap: var(--space-1);
   min-inline-size: 0;
+}
+
+/* The head: the status icon, which names the outcome in its tooltip, then the number and the period. */
+.task-history__fold-head {
+  display: grid;
+  grid-template-columns: auto 5ch minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.task-history__fold-status {
+  display: inline-flex;
+  block-size: 1lh;
+  align-items: center;
+  color: var(--color-status-in-progress);
+}
+
+/* The current occurrence turns orange when not on track, as the task's own status does (`TSK-22`). */
+.task-history__fold-status[data-status='in-progress'][data-track]:not([data-track='on-track']) {
+  color: var(--color-danger);
+}
+
+.task-history__fold-status[data-status='completed'] {
+  color: var(--color-status-completed);
+}
+
+.task-history__fold-status[data-status='failed'] {
+  color: var(--color-status-failed);
+}
+
+.task-history__fold-period {
+  overflow-wrap: anywhere;
 }
 
 .task-history__fold-counts {

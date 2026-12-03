@@ -977,13 +977,16 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - A From and To date filter in the task timezone selects occurrences whose period overlaps the range.
   It defaults to the first day of the occurrence four before the current one, through today.
 - **[Decided]** Each occurrence folds; the newest starts open, and the others open on demand.
-  - The summary shows number, outcome, and period above progress, then counts such as "3 entries · 1 note · 1 change".
+  - The summary shows a status icon, number, and period above progress, then counts such as "3 entries · 1 note".
+  - The icon names the outcome in its tooltip; the current occurrence turns orange when not on track.
+  - A missed period shows the To do icon, and a partly done one the In progress icon.
   - A one-day period shows its day; a longer one shows its first and last day, such as "26 Oct – 1 Nov 2026".
-- An open occurrence lists its changes, then its live entries, then its notes, each newest first.
-  - Changes are rule edits, cancels, and reopens, with author and time, such as "Goal: max 1,500 → max 1,600 kcal".
-  - Entries show time, values, and author, with the multiline comment below; undone entries never show.
+- An open occurrence lists its Changes, then its live Entries, then its Notes, each newest first.
+  - Each record takes a time line, then its contents indented below, so long values and comments keep the width.
+  - Entries show values, then the multiline comment; undone entries never show.
+  - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
   - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
-  - Tooltips name the full date.
+  - The time's tooltip names the full date and the author; changes also show the author after the time.
 - **[Decided]** The list shows 20 occurrences; Load more adds 20.
   Filter changes reset paging; Refresh keeps the number shown.
 - An open history shows note changes without a refresh.

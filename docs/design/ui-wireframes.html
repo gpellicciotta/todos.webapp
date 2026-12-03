@@ -840,20 +840,27 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayOf = (back) => new Date(Date.UTC(2026, 10, 17 - back));
 
-/** Proposed: the time of an entry in a one-day period, such as `12:30`, its full date in the tooltip. */
-const clockAt = (back, clock) => when(back, clock).replace(/>[^<]*</, `>${clock}<`);
+const fullDay = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
 
-/** Proposed: the time of an entry in a longer period: its weekday and day before the clock, such as `Mon 16, 19:10`. */
-const dayClockAt = (back, clock) => when(back, clock).replace(/>[^<]*</, `>${WEEKDAYS[dayOf(back).getUTCDay()]} ${dayOf(back).getUTCDate()}, ${clock}<`);
+/**
+ * Proposed: when an entry, change, or note happened, its author in the tooltip and for screen readers only.
+ * A one-day period shows the clock, such as `12:30`; a longer one adds weekday and day, such as `Mon 16, 19:10`.
+ */
+function stampAt(back, clock, who, days) {
+  const day = dayOf(back);
+  const text = days ? `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()}, ${clock}` : clock;
+  return `<time title="${fullDay(day)}, ${clock} · ${esc(who)}">${text}</time>${hidden(`, by ${who}`)}`;
+}
 
 /** Proposed: a period of several days, such as `16 – 22 Nov 2026` or `26 Oct – 1 Nov 2026`, with its full dates in the tooltip. */
 function periodOf(firstBack, lastBack) {
   const [start, end] = [dayOf(firstBack), dayOf(lastBack)];
   const sameMonth = start.getUTCMonth() === end.getUTCMonth();
   const text = `${start.getUTCDate()}${sameMonth ? '' : ` ${MONTHS[start.getUTCMonth()]}`} – ${end.getUTCDate()} ${MONTHS[end.getUTCMonth()]} ${end.getUTCFullYear()}`;
-  const full = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
-  return `<time title="${full(start)} – ${full(end)}">${text}</time>`;
+  return `<time title="${fullDay(start)} – ${fullDay(end)}">${text}</time>`;
 }
+
+const STATUS_OF = { 'In progress': 'in-progress', Completed: 'completed', Failed: 'failed' };
 
 /** The daily "at most 1,600 kcal" task as the History tab shows it. */
 function dailyHistory(long) {
@@ -865,10 +872,10 @@ function dailyHistory(long) {
   return {
     heading: 'Calories', created: first, from, entries: live.length,
     occurrences: occurrences.filter((entry) => entry.back <= from).map((entry) => ({
-      n: entry.n, verdict: entry.verdict, period: when(entry.back), progress: `${kcal(entry.total)} / max 1,600 kcal`,
-      markers: events.filter((event) => event.type === 'Edit' && own(entry)(event)).map((event) => ({ text: event.values, who: event.who, time: clockAt(event.back, event.clock) })),
-      entries: live.filter(own(entry)).map((event) => ({ time: clockAt(event.back, event.clock), values: event.values, who: event.who, comment: event.comment })),
-      notes: (OCCURRENCE_NOTES[entry.back] ?? []).map(([clock, text]) => ({ time: clockAt(entry.back, clock), text })),
+      n: entry.n, verdict: entry.verdict, track: entry.back === 0 ? 'over' : '', period: when(entry.back), progress: `${kcal(entry.total)} / max 1,600 kcal`,
+      markers: events.filter((event) => event.type === 'Edit' && own(entry)(event)).map((event) => ({ back: event.back, clock: event.clock, who: event.who, text: event.values })),
+      entries: live.filter(own(entry)).map((event) => ({ back: event.back, clock: event.clock, who: event.who, text: event.values, comment: event.comment })),
+      notes: (OCCURRENCE_NOTES[entry.back] ?? []).map(([clock, text]) => ({ back: entry.back, clock, who: 'You', text })),
     })),
     counts: { total: occurrences.length, completed: occurrences.filter((entry) => entry.verdict === 'Completed').length, failed: occurrences.filter((entry) => entry.verdict === 'Failed').length },
   };
@@ -894,10 +901,10 @@ function weeklyHistory() {
   return {
     heading: 'Sport', created: 29, from: 29, days: true, entries: SPORT_WEEKS.reduce((sum, week) => sum + week.entries.length, 0),
     occurrences: SPORT_WEEKS.map((week) => ({
-      n: week.n, verdict: week.verdict, period: periodOf(...week.days), progress: `${week.total} / 3 h 20 min`, open: week.n === 3,
-      markers: (week.markers ?? []).map(([back, clock, text, who]) => ({ text, who, time: dayClockAt(back, clock) })),
-      entries: week.entries.map(([back, clock, values, who, comment]) => ({ time: dayClockAt(back, clock), values, who, comment })),
-      notes: (week.notes ?? []).map(([back, clock, text]) => ({ time: dayClockAt(back, clock), text })),
+      n: week.n, verdict: week.verdict, track: week.n === 5 ? 'on-track' : '', period: periodOf(...week.days), progress: `${week.total} / 3 h 20 min`, open: week.n === 3,
+      markers: (week.markers ?? []).map(([back, clock, text, who]) => ({ back, clock, who, text })),
+      entries: week.entries.map(([back, clock, text, who, comment]) => ({ back, clock, who, text, comment })),
+      notes: (week.notes ?? []).map(([back, clock, text]) => ({ back, clock, who: 'You', text })),
     })),
     counts: { total: 5, completed: 3, failed: 1 },
   };
@@ -914,43 +921,26 @@ const percent = (part, whole) => `${Math.round((part / whole) * 100)}%`;
 const statusCount = (status, value) => `<span class="task-history__count" data-status="${status}">${icon(`status-${status}`, 'icon--sm')}${value}${hidden(` ${STATUS_NAMES[status].toLowerCase()}`)}</span>`;
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
-/** Proposed: the rule changes, cancels, and reopens of one occurrence, each with its author and time. */
-function historyMarkers(markers) {
-  if (!markers.length) {
+/**
+ * Proposed: one titled list of an occurrence, such as its changes, entries, or notes, newest first.
+ * Each record takes a time line, its author in the tooltip unless `showWho`, then its contents indented below.
+ */
+function historyGroup(title, records, days, showWho = false) {
+  if (!records.length) {
     return '';
   }
-  return '<ul class="task-history__markers" aria-label="Changes">'
-    + markers.map((marker) => `<li class="task-history__marker">${icon('settings', 'icon--sm')}<span class="task-history__marker-text">${esc(marker.text)}</span>`
-      + `<span class="task-history__marker-meta">${marker.who} · ${marker.time}</span></li>`).join('')
-    + '</ul>';
-}
-
-/** Proposed: the live entries of one occurrence, newest first: time, values, author, then the comment. */
-function historyEntries(entries, days) {
-  if (!entries.length) {
-    return '';
-  }
-  return `<div class="task-history__group"><p class="task-history__group-title">Entries</p><ul class="task-history__entries${days ? ' task-history__entries--days' : ''}" aria-label="Entries">`
-    + entries.map((entry) => `<li class="task-history__entry"><span class="task-history__entry-time">${entry.time}</span>`
-      + `<span class="task-history__entry-value">${entry.values}</span><span class="task-history__entry-who">${entry.who}</span>`
-      + `${entry.comment ? `<span class="task-history__entry-comment">${esc(entry.comment)}</span>` : ''}</li>`).join('')
-    + '</ul></div>';
-}
-
-/** Proposed: the notes of one occurrence, newest first, under their own title. */
-function historyNotes(notes) {
-  if (!notes.length) {
-    return '';
-  }
-  return `<div class="task-history__group"><p class="task-history__group-title">Notes</p><ul class="task-history__notes" aria-label="Notes">`
-    + notes.map((note) => `<li class="task-history__note"><span class="task-history__note-time">${note.time}</span> · ${esc(note.text)}</li>`).join('')
+  return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="task-history__records" aria-label="${title}">`
+    + records.map((record) => `<li class="task-history__record"><span class="task-history__record-time">${stampAt(record.back, record.clock, record.who, days)}`
+      + `${showWho ? `<span class="task-history__record-who" aria-hidden="true"> · ${esc(record.who)}</span>` : ''}</span>`
+      + `<span class="task-history__record-text">${esc(record.text)}</span>`
+      + `${record.comment ? `<span class="task-history__record-comment">${esc(record.comment)}</span>` : ''}</li>`).join('')
     + '</ul></div>';
 }
 
 /**
- * Proposed: the History tab without Events. Occurrences filter by date and fold, the newest open;
- * each holds its changes, live entries, and notes. A period of several days names its first and last day,
- * and its entries name their day.
+ * Proposed: the History tab without Events. Occurrences filter by date and fold, the newest open; a status icon
+ * names each outcome. An open occurrence lists its changes, live entries, and notes. A period of several days names
+ * its first and last day, and its records name their day.
  */
 function historyTab(o) {
   const model = o.state === 'weekly' ? weeklyHistory() : dailyHistory(o.state === 'long');
@@ -970,13 +960,15 @@ function historyTab(o) {
   const date = (back) => `<input class="field__control task-history__filter-date" type="date" value="${isoDay(back)}">`;
   const filter = filterBar('occurrences', `<span class="task-history__filter-range">${filterField('From', date(model.from))}${filterField('to', date(0))}</span>`);
   const items = model.occurrences.slice(0, 20).map((entry, index) => {
-    const head = `<span class="task-history__item-head"><span class="task-history__item-number">#${entry.n}</span><span class="task-history__item-outcome">${entry.verdict}</span><span class="task-history__item-date">${entry.period}</span></span>`;
+    const status = STATUS_OF[entry.verdict];
+    const head = `<span class="task-history__fold-head"><span class="task-history__fold-status" data-status="${status}"${entry.track ? ` data-track="${entry.track}"` : ''} title="${entry.verdict}${entry.track === 'over' ? ', not on track' : ''}">${icon(`status-${status}`)}${hidden(`${entry.verdict}${entry.track === 'over' ? ', not on track' : ''}`)}</span>`
+      + `<span class="task-history__item-number">#${entry.n}</span><span class="task-history__fold-period">${entry.period}</span></span>`;
     const counts = [plural(entry.entries.length, 'entry', 'entries'), ...(entry.notes.length ? [plural(entry.notes.length, 'note', 'notes')] : []),
       ...(entry.markers.length ? [plural(entry.markers.length, 'change', 'changes')] : [])].join(' · ');
     return `<li class="task-history__item task-history__item--occurrence"><details class="task-history__fold"${index === 0 || entry.open ? ' open' : ''}>`
       + `<summary class="task-history__fold-summary"><span class="task-history__fold-text">${head}<span class="task-history__item-detail">${entry.progress}</span>`
       + `<span class="task-history__fold-counts">${counts}</span></span>${icon('chevron-down', 'task-history__fold-icon')}</summary>`
-      + `<div class="task-history__fold-body">${historyMarkers(entry.markers)}${historyEntries(entry.entries, model.days)}${historyNotes(entry.notes)}</div></details></li>`;
+      + `<div class="task-history__fold-body">${historyGroup('Changes', entry.markers, model.days, true)}${historyGroup('Entries', entry.entries, model.days)}${historyGroup('Notes', entry.notes, model.days)}</div></details></li>`;
   });
   const more = model.occurrences.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
   const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
