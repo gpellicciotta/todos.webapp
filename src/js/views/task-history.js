@@ -5,7 +5,7 @@
  * A summary counts local records; a From and To date filter selects the occurrences whose period overlaps the range,
  * and the list pages 20 at a time. Each occurrence folds, the newest open: its summary shows a status icon, its number,
  * its period, its progress, and its counts; open, it lists its rule changes, its live entries, and its notes.
- * Each record takes a time line, with its author while connected, and its contents indented below.
+ * Each record takes a time line, with its author after the time, and its contents indented below.
  * While connected it reads the server routes `GET /api/tasks/{{task-id}}/occurrences` and `/events` page by page,
  * since the change feed carries neither; in local mode, or when the server cannot answer, it reads the local stores.
  * Notes come from the local store, which the change feed fills, and follow note changes without a refresh (`NOT-6`).
@@ -492,16 +492,13 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     return lines;
   }
 
-  /** One record of an occurrence: its time line, with the author while connected, then its contents indented below. */
+  /** One record of an occurrence: its time line, with the author after the time, then its contents indented below. */
   function record(kind, id, time, who, text, comment, oneDay) {
     const item = el(doc, 'li', 'task-history__record');
     item.dataset.record = kind;
     item.dataset[kind === 'note' ? 'note' : 'event'] = id;
     const line = el(doc, 'span', 'task-history__record-time');
-    line.append(recordTime(time, oneDay));
-    if (connected()) {
-      line.append(el(doc, 'span', 'task-history__record-who', ` · ${who}`));
-    }
+    line.append(recordTime(time, oneDay), el(doc, 'span', 'task-history__record-who', ` · ${who}`));
     item.append(line, el(doc, 'span', 'task-history__record-text', text));
     if (comment) {
       item.append(el(doc, 'span', 'task-history__record-comment', comment));

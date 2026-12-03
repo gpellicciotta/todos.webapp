@@ -186,7 +186,7 @@ test.describe('History of a daily kcal task', () => {
       await first.locator('summary').click();
       await expect(first.locator('[data-record="entry"]')).toHaveCount(2);
       await expect(first.locator('[data-record="entry"] .task-history__record-text')).toHaveText(['700 kcal', '900 kcal']);
-      await expect(first.locator('[data-record="entry"] .task-history__record-time')).toHaveText(['12:00', '07:00']);
+      await expect(first.locator('[data-record="entry"] .task-history__record-time')).toHaveText(['12:00 · You', '07:00 · You']);
       await expect(first.locator('[data-record="entry"] .task-history__record-comment')).toHaveText(['Lunch', 'Breakfast']);
       await second.locator('summary').click();
       await expect(second.locator('[data-record="change"] .task-history__record-text')).toHaveText('Goal: max 1,600 kcal → max 1,800 kcal');

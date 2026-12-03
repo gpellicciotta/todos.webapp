@@ -996,7 +996,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Entries show values, then the multiline comment; undone entries never show.
   - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
   - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
-  - While connected, each time line shows the author after the time, such as "Mon 2, 08:05 · Sam Roe".
+  - Each time line shows the author after the time, such as "Mon 2, 08:05 · Sam Roe", or You in local mode.
   - The time's tooltip names the full date.
 - **[Decided]** The list shows 20 occurrences; Load more adds 20 and moves the focus to the first one added.
   Filter changes reset paging; Refresh keeps the number shown.

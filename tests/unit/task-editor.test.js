@@ -2116,7 +2116,7 @@ describe('task history of occurrences (TSK-17)', () => {
     const titles = [...item(4).querySelectorAll('.task-history__group-title')].map((title) => title.textContent);
     expect(titles).toEqual(['Changes', 'Entries', 'Notes']);
     const [change] = records(4, 'change');
-    expect(change.querySelector('.task-history__record-time').textContent).toBe('10:30');
+    expect(change.querySelector('.task-history__record-time time').textContent).toBe('10:30');
     expect(change.querySelector('.task-history__record-text').textContent).toBe('Goal: max 1,500 kcal → max 1,600 kcal');
     expect(records(4, 'entry').map((entry) => entry.dataset.event)).toEqual(['e1']);
     const [entry] = records(4, 'entry');
@@ -2128,9 +2128,11 @@ describe('task history of occurrences (TSK-17)', () => {
     expect(records(5, 'entry')[0].querySelector('.task-history__record-comment').textContent).toBe('Breakfast\nand coffee');
   });
 
-  it('shows the author after the time only while connected', async () => {
+  it('always shows the author after the time, also in local mode', async () => {
     await show();
-    expect(item(4).querySelector('.task-history__record-who')).toBeNull();
+    expect(records(4, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · Collaborator');
+    expect(records(5, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · You');
+    expect([...item(4).querySelectorAll('[data-record]')].every((record) => record.querySelector('.task-history__record-who'))).toBe(true);
     vi.spyOn(console, 'error').mockImplementation(() => {});
     await show({ session: { state: () => 'connected' }, api: { send: async () => ({ ok: false, status: 503, body: null }) } });
     expect(records(4, 'entry')[0].querySelector('.task-history__record-who').textContent).toBe(' · Collaborator');
@@ -2145,7 +2147,7 @@ describe('task history of occurrences (TSK-17)', () => {
     await show({ occurrences: [week], events: [{ ...EVENTS[0], occurrence: 2, 'creation-time': at(26, 8) }], task });
     expect(item(2).querySelector('.task-history__fold-period').textContent).toBe('23 – 29 Nov 2026');
     expect(item(2).querySelector('.task-history__fold-period time').title).toBe('Mon 23 Nov 2026 – Sun 29 Nov 2026');
-    expect(records(2, 'entry')[0].querySelector('.task-history__record-time').textContent).toBe('Thu 26, 08:00');
+    expect(records(2, 'entry')[0].querySelector('.task-history__record-time time').textContent).toBe('Thu 26, 08:00');
   });
 
   it('filters by date, by default from the first day of the fifth newest period through today in the task timezone', async () => {
