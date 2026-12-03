@@ -8,11 +8,11 @@
 - Drop the three-line clamp rules once no heading sits outside the header.
 
 ### Tests
-- Unit, in `tests/unit/task-editor.test.js`:
+- Unit: `tests/unit/task-editor.test.js` checks:
   - the header holds the heading and Close, and no `.editor-panel__title`;
   - the panel's accessible name is the description, and it follows a description edit;
   - the heading's tooltip holds the whole description.
-- Integration, in `tests/e2e/task-editor.spec.js`, at 390 and 1280 px with `geometry.js`:
+- Integration: `tests/e2e/task-editor.spec.js` checks, at 390 and 1280 px with `geometry.js`:
   - a long description stays one line with an ellipsis, centered on Close;
   - status words sit under it and above the tabs; the header stays at most 80 px tall.
 
