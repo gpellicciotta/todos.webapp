@@ -13,10 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 361.6, input: 60550, output: 9137, cache_read: 3206656, cache_write: 0}
-work_duration: 60.6
-review_status: pending
+  review: {turns: 1, duration_s: 89.3, input: 33162, output: 2465, cache_read: 452480, cache_write: 0}
+work_duration: 1969.9
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-03T23:01:32Z"
+reviewed_by: "@codex"
+review_session: codex-20261204-6c3dc2
 ---
 # T0361: Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 
@@ -60,11 +63,21 @@ Size estimate: 6 files, 60 lines plus the vendored copy
   Vendor integrity, 2386 unit tests, five status tests, and two history geometry tests passed. Gallery captures cover both themes and widths.
 
 - [2026-12-04] **[Verify]**
-  Markdown lint reported existing historical references, an unresolved sibling link, and an external HTTP 429. The release export remains untracked for safe cleanup.
+  Markdown lint reported existing historical references, an unresolved sibling link, and an external HTTP 429. The release export was mistakenly committed after this verification.
   - Files touched: 13.
   - Lines touched: 66.
   - Reopenings: 1.
 
 - [2026-12-04] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: the committed deliverable includes the temporary upstream export, contradicting the execution log.
+  - Findings: [review-findings-1.md](T0361-vendor-support-webapp-0-5-2-and-draw/review-findings-1.md).
+
+- [2026-12-04] **[Verify]**
+  Removed 1,104 accidentally committed export files from the index and ignored the local export. Vendor and precache checks passed.
+  - Files touched: 14.
+  - Lines touched: 69.
+  - Reopenings: 2.
 

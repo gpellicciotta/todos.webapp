@@ -56,3 +56,29 @@ OK: 178 precached files match VERSION 2026-12-03.20.
 Gallery captures used the previous committed CSS and gallery for before, and current files for after.
 The capture run passed eight combinations, checked HTTP responses and console errors, and found no horizontal overflow.
 [Before phone](before-390-light.png), [after phone](after-390-light.png), [before desktop](before-1440-dark.png), and [after desktop](after-1440-dark.png).
+
+After review, `git ls-files .support-release | Measure-Object | Select-Object -ExpandProperty Count` exited 0:
+```text
+0
+```
+
+`git check-ignore -v .support-release/package.json` exited 0:
+```text
+.gitignore:27:/.support-release/	.support-release/package.json
+```
+
+`node src/vendor/design/bin/check.mjs` exited 0:
+```text
+integrity: PASS
+conformance: PASS
+src/css/views.css: fixed or sticky position outside shell
+src/css/views.css: fixed or sticky position outside shell
+```
+
+`npm run check:sw` exited 0:
+```text
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 178 precached files match VERSION 2026-12-03.20.
+```

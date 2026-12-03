@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@codex"
-reviewed_at: 2026-12-03T23:01:35Z
+reviewed_at: 2026-12-03T23:03:12Z
 reviewed_commit: "2de6426"
 base_commit: "a918c2a"
 branch: task/T0361-vendor-support-webapp-0-5-2-and-draw
+session: codex-20261204-6c3dc2
+session_agent: codex
+session_created_at: 2026-12-03T23:01:35Z
 ---
 # Review Findings: Task T0361 (Round 1)
 
