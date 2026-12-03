@@ -82,3 +82,22 @@ Green: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/editor-spaci
   47 passed (56.9s)
 ```
 `npm run lint` (exit 0) and `npm run check:sw` (exit 0): `OK: 177 precached files match VERSION 2026-12-03.6.`
+
+### Round 2: the author on every record
+The owner noted that the wireframe always shows the author; the app showed it only while connected.
+Red: `npx vitest run tests/unit/task-editor.test.js -t "always shows the author"` (exit 1)
+```text
+ FAIL  tests/unit/task-editor.test.js > task history of occurrences (TSK-17) > always shows the author after the time: 
+You in local mode, and the named author while connected
+AssertionError: expected false to be true // Object.is equality
+```
+Green: `npx vitest run` (exit 0)
+```text
+ Test Files  87 passed (87)
+      Tests  2374 passed (2374)
+```
+Green: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/editor-spacing.spec.js --reporter=line` (exit 0)
+```text
+  37 passed (1.4m)
+```
+`npm run lint` (exit 0) and `npm run check:sw` (exit 0): `OK: 177 precached files match VERSION 2026-12-03.8.`

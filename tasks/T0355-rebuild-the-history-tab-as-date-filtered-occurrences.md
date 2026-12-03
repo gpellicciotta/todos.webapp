@@ -4,7 +4,7 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: suspended
 started_at: "2026-12-03T13:49:27Z"
 ended_at: —
 review: human
@@ -13,8 +13,8 @@ protocol: standard
 size_status: approved
 size_estimate: 9 files, 1211 lines
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-03T10:16:12Z"
+review_round: 2
+review_requested_at: "2026-12-03T14:13:48Z"
 size_approved: 9 files, 1211 lines
 size_approved_by: "@giova"
 size_approved_at: "2026-12-03T11:24:58Z"
@@ -79,4 +79,13 @@ The task-events admin view moves to todos.server T0330.
 
 - [2026-12-03] **[Review]**
   First review by Claude on the dev server at 390 and 1280 px; fixed the Load more focus, which jumped back to Refresh.
+
+- [2026-12-03] **[Review]**
+  Round 1 rejected by @gpellicciotta: The wireframe always shows the author on each time line; the live view shows it only while connected.
+
+- [2026-12-03] **[Implement]**
+  Showed the author after the time of every History record, also in local mode, as the owner asked.
+
+- [2026-12-03] **[Review]**
+  Round 2 requested (mode: human).
 
