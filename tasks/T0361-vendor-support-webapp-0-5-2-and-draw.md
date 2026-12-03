@@ -12,13 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 361.6, input: 60550, output: 9137, cache_read: 3206656, cache_write: 0}
+  worker: {turns: 3, duration_s: 423.0, input: 67165, output: 11168, cache_read: 4226432, cache_write: 0}
   review: {turns: 1, duration_s: 89.3, input: 33162, output: 2465, cache_read: 452480, cache_write: 0}
 work_duration: 1969.9
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-03T23:01:32Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-03T23:04:45Z"
 review_session: codex-20261204-6c3dc2
 ---
 # T0361: Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
@@ -80,4 +79,7 @@ Size estimate: 6 files, 60 lines plus the vendored copy
   - Files touched: 14.
   - Lines touched: 69.
   - Reopenings: 2.
+
+- [2026-12-04] **[Review]**
+  Round 2 requested (mode: agent).
 
