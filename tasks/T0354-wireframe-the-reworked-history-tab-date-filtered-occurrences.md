@@ -5,7 +5,7 @@ needs: []
 branch: —
 worktree: —
 status: suspended
-started_at: "2026-12-03T08:30:15Z"
+started_at: "2026-12-03T09:06:31Z"
 ended_at: —
 review: human
 preview: none
@@ -65,4 +65,11 @@ After the choice, drop the other alternative and its CSS, and record the decisio
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-03] **[Review]**
+  User asked for status icons, authors in time tooltips, entry contents under their time, and two-line changes.
+
+- [2026-12-03] **[Implement]**
+  Round 2: status icons, authors in time tooltips, records with indented contents, and two-line changes; wireframe and spacing tests pass.
+  - Commit: History compaction on main.
 

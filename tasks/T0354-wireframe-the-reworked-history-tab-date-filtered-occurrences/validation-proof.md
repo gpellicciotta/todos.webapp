@@ -5,6 +5,8 @@
 - States: Daily goal, Weekly goal (periods name their days, entries their weekday), and Long range.
 - The user chose the folded alternative; the all-open alternative was dropped.
 - The Summary's occurrence total now shares its text line with the status counts.
+- Round 2: status icons replace outcome words; records take a time line, then indented contents.
+- Round 2: authors sit in the time tooltip; changes also show the author after the time.
 
 ### Screenshots
 - [Daily, 390 px](history-daily-390.png), [Daily, 1280 px](history-daily-1280.png)
@@ -50,3 +52,14 @@
 
 ### Markdown lint
 The project has no Markdown lint configuration or script; markdownlint-cli2 defaults already fail on the unchanged files.
+
+### Round 2: wireframe and spacing tests
+`npx playwright test tests/e2e/wireframes.spec.js tests/e2e/editor-spacing.spec.js -g "task-editor-history|links and tabs|History sections" --reporter=line` (exit 0)
+```text
+[4/4] [chromium] › tests\e2e\wireframes.spec.js:91:3 › task-editor-history draws every state on a phone and a desktop, in light and dark
+  4 passed (6.6s)
+```
+`npx vitest run tests/unit/wireframes.test.js` (exit 0)
+```text
+      Tests  7 passed (7)
+```
