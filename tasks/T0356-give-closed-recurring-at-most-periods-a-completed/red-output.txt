@@ -1,0 +1,38 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
+
+ ❯ tests/unit/occurrences.test.js (55 tests | 1 failed | 54 skipped) 44ms
+   ❯ recurring tasks (16)
+     × gives at-most periods a verdict at their end 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/occurrences.test.js > recurring tasks > gives at-most periods a verdict at their end
+AssertionError: expected { occurrence: 1, …(10) } to match object { status: 'completed', …(1) }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "close-time": "2026-06-21T22:00:00.000Z",
+-   "status": "completed",
++   "status": "in-progress",
+  }
+
+ ❯ tests/unit/occurrences.test.js:304:86
+    302|       const occurrence = { ...firstOccurrence(rules, CREATED), progres…
+    303|       for (const type of ['roll-over', 'end-recurrence']) {
+    304|         expect(applyEvent(occurrence, { type, 'creation-time': WEEK_1.…
+       |                                                                                      ^
+    305|       }
+    306|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 54 skipped (55)
+   Start at  23:32:35
+   Duration  313ms (tests 39%, import 25%, transform 19%, setup 11%, worker 6%)
+
