@@ -4,17 +4,20 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
-started_at: "2026-12-03T09:54:51Z"
+status: ready
+started_at: —
 ended_at: —
 review: human
 preview: none
 protocol: standard
-size_status: requested
+size_status: approved
 size_estimate: 9 files, 1211 lines
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-03T10:16:12Z"
+size_approved: 9 files, 1211 lines
+size_approved_by: "@giova"
+size_approved_at: "2026-12-03T11:24:58Z"
 ---
 # T0355: Rebuild the History tab as date-filtered occurrences with live entries, rule-change markers, and notes, dropping Events
 
@@ -70,4 +73,7 @@ The task-events admin view moves to todos.server T0330.
 
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-03] **[Size]**
+  Size approved by @giova for 9 files, 1211 lines.
 
