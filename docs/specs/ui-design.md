@@ -235,33 +235,40 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - The menu reads the session each time it opens and when the session changes.
 
 ### Inbox
-- The bell, panel rows, and banner come from the vendored package: `createUnreadButton`, `createInbox`, and `attachNotices`.
-- Connected only: a bell icon button sits before the user button, at least 44 px wide, named "Inbox" (`NTF-1`, `NTF-2`).
+- The bell, the view's rows, and the banner come from the vendored package: `createUnreadButton`, `createInbox`, and `attachNotices`.
+- Connected only: a bell icon link sits before the user button, at least 44 px wide, named "Inbox" (`NTF-1`, `NTF-2`).
   Local mode and an expired session show no bell and send no request (`LOC-1`, `LOC-3`).
 - Unread notifications show their count in a badge on the bell, capped at "99+"; the accessible name reads "Inbox, 3 unread".
-- Click or Enter opens a panel under the bell, its end edge lined up with the bell's; Escape, an outside click, or Tab away closes it.
-  The package inbox sits in the panel only while it is open, so a closed panel adds nothing to the page.
-- The panel header holds the title and an unread and total summary, such as "2 unread · 3 total".
+- The bell opens the inbox view, `#/inbox`, titled "Inbox" in the top bar; the bell is the current page there.
+  The view has no sidebar or bottom-bar destination; the bell and "View all N alerts" lead to it.
+  Without a connection, `#/inbox` opens All tasks instead and sends no request.
+- The view fills the main column, at most `--width-main` wide, with no heading of its own, since the top bar names it.
+  An unread and total summary opens it, such as "2 unread · 3 total".
+- A toolbar follows and stays at the top of the main column while the rows scroll, with 1rem under its controls.
+  It holds Select all and the selected count, such as "0 selected".
+  With rows checked, Mark read and Discard show at its end; on a phone they take a line of their own.
+  They end at the rows' content edge, as Select all lines up with the row checkboxes.
 - Rows follow, most recent first; each shows its title, type and Unread badges, message, and a relative time chip.
+  Wide, each notification is a card of its own; on a phone, the rows share one card.
   The chip's tooltip holds the full time in the device timezone.
-- Each row offers Open for a safe action link (`NTF-7`), Mark read while unread, and Discard; unread rows carry a signal edge.
+- A row offers only Open, for a safe action link (`NTF-7`); unread rows carry a signal edge.
   Open opens a new tab without access to the app.
-- Row checkboxes and Select all choose rows for the bulk Mark read and Discard, which send one request per notification.
-- Clear all, at the end of the panel, discards every notification.
-- An empty inbox reads "No notifications", with Clear all disabled; an unreachable service adds "Offline. Showing the last inbox." (`NTF-6`).
-- A change the service does not accept leaves the panel as it was and shows a toast, "The service could not be reached. Try again."
+- Row checkboxes and Select all choose rows for the toolbar's Mark read and Discard; rows have no buttons of their own.
+  Mark read sends one request per checked unread notification, and Discard one per checked notification.
+  Discard with every row checked clears the inbox in one request; the view has no Discard all or Clear selection.
+- An empty inbox reads "No notifications"; the toolbar hides with the rows.
+  An unreachable service adds "Offline. Showing the last inbox." under the summary (`NTF-6`).
+- A change the service does not accept leaves the view as it was and shows a toast, "The service could not be reached. Try again."
   A bulk action shows one toast, and keeps the changes the service accepted.
-- An unread notification marked as a banner also shows a banner above every view, below any lasting notice (`NTF-3`).
-  Only one shows at a time: the most severe, then the newest. Dismissing it shows the next.
-  It holds the title, the message, Open for a safe link, and Dismiss, which marks the notification read.
-  With more than one, its "View all N alerts" link opens the inbox panel.
-  A newly shown banner is announced through the polite live region once.
-- Proposal (T0358): the bell opens the inbox as a full view, `#/inbox`, in place of the panel; the bell is current there.
-  The view keeps the panel's summary, rows, bulk actions, and Clear all, without its header, since the top bar names it.
-- Proposal (T0358): the broadcast banner moves to a bar of its own under the top bar, across the whole screen.
+- An unread notification marked as a banner also shows a banner, in the broadcast bar under the top bar (`NTF-3`).
+  The bar spans the whole screen, above the sidebar and the main column, and shows only while it holds a banner.
   The banner sits inset in the bar: wide, its colored edge meets the current nav item's bar, and its icon the nav glyphs.
   On a phone, the banner lines up with the title and the content.
   Session banners and app notices stay above the main column.
+- Only one banner shows at a time: the most severe, then the newest. Dismissing it shows the next.
+  It holds the title, the message, Open for a safe link, and Dismiss, which marks the notification read.
+  With more than one, its "View all N alerts" link opens the inbox view.
+  A newly shown banner is announced through the polite live region once; an error banner is an alert.
 
 Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](../design/ui-wireframes.html#broadcast-banners).
 
@@ -281,6 +288,7 @@ Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](
 - `#/foods/{{food-id}}`: Foods with that food's editor open.
 - `#/settings`: settings.
 - `#/settings/sync-log`: sync log.
+- `#/inbox`: the inbox, while connected; otherwise All tasks.
 - `#/connect`: alias of the Auth return and of every link that connects.
   It renders Settings, scrolls the Connection section into view, focuses its heading, and replaces the address with `#/settings`.
   The shell captures the Auth code from `#/connect?...` before routing.

@@ -31,6 +31,7 @@ const ROUTES = [
   { name: 'settings', path: 'settings', view: 'settings', editor: null },
   { name: 'help', path: 'help', view: 'help', editor: null },
   { name: 'sync-log', path: 'settings/sync-log', view: 'sync-log', editor: null },
+  { name: 'inbox', path: 'inbox', view: 'inbox', editor: null },
   // The alias of the Auth return: it opens Settings, which scrolls to the Connection section and replaces the address.
   { name: 'connect', path: 'connect', view: 'settings', editor: null },
 ].map((route) => ({ ...route, segments: route.path.split('/') }));

@@ -561,22 +561,11 @@
 }
 
 /*
- * Inbox: the package bell (`.app__notifications-button`) and the package `.inbox` in a popover panel.
+ * Inbox: the package bell (`.app__notifications-button`) links to the inbox view, which holds the package `.inbox`.
  * The package's inbox.css styles the rows, the bulk bar, the empty state, and the Clear all footer.
- * The panel adds its width, a scroll limit, and the offline note under the header.
+ * The view adds the offline note under the summary; views.css holds its sticky toolbar and wide cards.
  */
-.inbox-panel {
-  inline-size: min(calc(100vw - var(--space-4)), var(--width-side-panel));
-  max-block-size: 70dvh;
-  padding: var(--space-3);
-  overflow-y: auto;
-}
-
-.inbox-panel .view-header__title {
-  font-size: var(--text-base);
-}
-
-.inbox-panel__note {
+.inbox-view__note {
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -588,9 +577,9 @@
  * The bar is a surface like the top bar and the sidebar; the banner sits inset in it, as the nav items sit in the sidebar.
  * Wide, the banner's edge lines up with the current nav item's bar, and its icon with the nav glyphs.
  * Compact, the banner lines up with the top bar's title and the content.
- * Without a broadcast the bar is absent, and the shell keeps its own rows.
+ * Without a broadcast the bar is hidden, and the shell keeps its own rows.
  */
-.app:has(> .app__broadcast-bar) {
+.app:has(> .app__broadcast-bar:not([hidden])) {
   grid-template-areas: 'top' 'broadcast' 'banners' 'main' 'action' 'bottom';
   grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
 }
@@ -604,6 +593,11 @@
   background-color: var(--color-surface);
 }
 
+/* The grid display would override the hidden attribute. */
+.app__broadcast-bar[hidden] {
+  display: none;
+}
+
 /* As in the shell's banners area: Dismiss keeps the end edge, and an action wrapped beside it keeps the start. */
 .app__broadcast-bar > .banner > .icon-button {
   margin-inline-start: auto;
@@ -614,7 +608,7 @@
 }
 
 @media (min-width: 64rem) {
-  .app:has(> .app__broadcast-bar) {
+  .app:has(> .app__broadcast-bar:not([hidden])) {
     grid-template-areas: 'top top top' 'broadcast broadcast broadcast' 'sidebar banners panel' 'sidebar main panel' 'sidebar action panel';
     grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   }

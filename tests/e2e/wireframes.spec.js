@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectStackedBelow } from './geometry.js';
+import { expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -243,7 +243,8 @@ test('the inbox fills the main column as a view of its own, which the bell opens
       if (title === 'Desktop preview') {
         expect(box, `${tag} wider than the old panel`).toBeGreaterThan(420);
       }
-      await expect(inbox.locator('.inbox__footer [data-inbox-discard-all]'), tag).toBeVisible();
+      await expect(inbox.locator('.inbox-view__toolbar [data-selection-count]'), tag).toBeVisible({ visible: state !== 'empty' });
+      await expect(inbox.locator('[data-inbox-discard-all], [data-selection-clear], .inbox__item button'), `${tag} bulk actions only`).toHaveCount(0);
     }
   }
   const desktop = page.frameLocator('iframe[title="Desktop preview"]');
@@ -254,11 +255,18 @@ test('the inbox fills the main column as a view of its own, which the bell opens
   await show(page, 'inbox', 'selected', 'light');
   await expect(desktop.locator('[data-selection-bar]')).toBeVisible();
   await expect(desktop.locator('[data-selection-count]')).toHaveText('2 selected');
+  await expect(desktop.locator('[data-selection-bar] button')).toHaveText(['Mark read', 'Discard']);
+  await expectTopAligned(desktop.locator('.inbox-view__toolbar > label'), desktop.locator('[data-selection-bar]'), { label: 'one toolbar line when wide' });
   await show(page, 'inbox', 'empty', 'light');
   await expect(desktop.locator('.inbox__empty')).toBeVisible();
-  await expect(desktop.locator('[data-inbox-discard-all]')).toBeDisabled();
+  await expect(desktop.locator('.inbox-view__toolbar').locator('xpath=ancestor::fieldset')).toBeHidden();
+  await show(page, 'inbox', 'unread', 'light');
+  const cards = await desktop.locator('.inbox__item').evaluateAll((items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().toJSON()));
+  expect(cards[1].y - cards[0].bottom, 'a card per notification when wide').toBeGreaterThan(4);
+  await expectStackedBelow(desktop.locator('.inbox-view__toolbar'), desktop.locator('.inbox__item').first(), { label: 'toolbar above the cards' });
+  expect(await desktop.locator('.inbox-view__toolbar').evaluate((node) => getComputedStyle(node).position)).toBe('sticky');
   await show(page, 'inbox', 'offline', 'light');
-  await expect(desktop.locator('.inbox-panel__note')).toHaveText('Offline. Showing the last inbox.');
+  await expect(desktop.locator('.inbox-view__note')).toHaveText('Offline. Showing the last inbox.');
   await show(page, 'broadcast-banners', 'error', 'light');
   await desktop.locator('.app__notifications-button').click();
   await expect(page).toHaveURL(/#inbox$/);

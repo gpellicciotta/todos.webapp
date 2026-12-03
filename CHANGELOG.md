@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Moved the inbox from the bell's popover to a full `#/inbox` view, which the bell and View all open (NTF-1).
+- FrontEnd: Gave the inbox a sticky top toolbar whose Mark read and Discard act on checked rows, with a card per notification when wide.
+- FrontEnd: Showed the broadcast banner in a full-width bar under the top bar, above the sidebar and the views (NTF-3).
 - FrontEnd: Grouped and filtered recurring tasks by the last day of their period, so daily tasks show under Today.
 - FrontEnd: Drew Status entries as History records with a remove button, and dated notes before their author.
 - FrontEnd: Dropped the occurrence mark from notes on the current occurrence, and named one-day periods once.

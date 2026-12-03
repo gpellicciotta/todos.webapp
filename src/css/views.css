@@ -16,11 +16,6 @@
   max-inline-size: var(--width-main);
 }
 
-.app__broadcasts {
-  display: grid;
-  gap: var(--space-2);
-}
-
 /*
  * The app's sidebar block sets its own display, so the compact layout hides it again, as shell.css does,
  * and so does the wide hidden state of the nav toggle, which sets the sidebar's `hidden` attribute.
@@ -1818,4 +1813,61 @@
 .foods-editor__table, .foods-editor__units, .foods-editor__cell {
   display: block;
   width: 100%;
+}
+
+/*
+ * Inbox view: the toolbar heads the rows and stays at the top of the scrolling main column: Select all, the selected count,
+ * and the bulk actions at the end. Its ground hides the rows that scroll under it.
+ * Sticky offsets count from the main column's padding, so the toolbar reaches back over it to meet the column's top edge.
+ * Its inline padding matches the rows', so Select all lines up with the row checkboxes; 1rem under it keeps the rows clear.
+ */
+.inbox-view__toolbar {
+  position: sticky;
+  inset-block-start: calc(0px - var(--space-4));
+  z-index: var(--layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-4);
+  background-color: var(--color-bg);
+}
+
+.inbox-view__toolbar > .inbox__count {
+  margin-inline-end: auto;
+}
+
+/*
+ * The bulk actions show while rows are checked. They drop their own frame inside the toolbar and keep to its end,
+ * also when a narrow toolbar wraps them onto a line of their own, where they end at the row edge.
+ */
+.inbox-view__toolbar > .selection__bar {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Wide, each notification is a card of its own, and the selection loses its frame. */
+@media (min-width: 64rem) {
+  .inbox-view > .inbox__selection {
+    padding: 0;
+    border: 0;
+  }
+
+  .inbox-view .inbox__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .inbox-view__toolbar {
+    padding-inline: calc(var(--space-2) + var(--border-width));
+  }
+
+  .inbox-view .inbox__list > .inbox__item {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+  }
 }

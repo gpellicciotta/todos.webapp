@@ -161,11 +161,25 @@ describe('renderShell inbox', () => {
     expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'H1', 'DIV']);
   });
 
-  it('shows the broadcast banners beside a lasting notice, and the notice does not replace them', () => {
+  it('shows the broadcast banner in the full-width bar under the top bar, apart from a lasting notice', async () => {
     const { root, shell } = connected([{ id: 1, title: 'Maintenance', message: 'Sunday 02:00.', read: false, banner: true, actionUrl: null }]);
     shell.showNotice('A newer version is ready.');
-    expect(root.querySelectorAll('.app__banners .banner')).toHaveLength(2);
-    expect(root.querySelector('.app__broadcasts').textContent).toContain('Maintenance');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const bar = root.querySelector('.app > .app__broadcast-bar');
+    expect(bar.previousElementSibling.matches('.app__top-bar')).toBe(true);
+    expect(bar.hidden).toBe(false);
+    expect(bar.textContent).toContain('Maintenance');
+    expect(root.querySelectorAll('.app__banners .banner')).toHaveLength(1);
+    expect(root.querySelector('.app__banners .app__broadcasts')).toBeNull();
+  });
+
+  it('marks the bell current on the inbox route only', () => {
+    const { root, shell } = connected([]);
+    const bell = root.querySelector('.app__notifications-button');
+    shell.update({ view: 'inbox', viewKey: 'inbox', params: {} }, 'Inbox');
+    expect(bell.getAttribute('aria-current')).toBe('page');
+    shell.update({ view: 'tasks', viewKey: 'tasks', params: {} }, 'All tasks');
+    expect(bell.hasAttribute('aria-current')).toBe(false);
   });
 });
 
@@ -439,7 +453,7 @@ describe('renderShell areas (ADR-0004)', () => {
     const { root } = render();
     expect([...root.classList]).toEqual(expect.arrayContaining(['app', 'app--scroll-main']));
     expect([...root.children].filter((child) => !child.classList.contains('panel-resize')).map((child) => child.className.split(' ').find((name) => name.startsWith('app__') || name === 'skip-link'))).toEqual([
-      'skip-link', 'app__top-bar', 'app__sidebar', 'app__banners', 'app__main', 'app__side-panel', 'app__bottom-nav', 'app__overlays',
+      'skip-link', 'app__top-bar', 'app__broadcast-bar', 'app__sidebar', 'app__banners', 'app__main', 'app__side-panel', 'app__bottom-nav', 'app__overlays',
     ]);
     expect([...root.querySelectorAll(':scope > .panel-resize')].map((separator) => separator.dataset.panel)).toEqual(['sidebar', 'editor']);
     expect(root.querySelector('.app__top-bar > .app__top-actions[data-user-menu]')).not.toBeNull();
@@ -492,7 +506,7 @@ describe('renderShell areas (ADR-0004)', () => {
     shell.showNotice('A newer version is ready.');
     await tick();
     expect(root.querySelector('[data-notice]').hidden).toBe(false);
-    expect(root.querySelector('.app__broadcasts').hidden).toBe(true);
+    expect(root.querySelector('.app__broadcast-bar').hidden).toBe(true);
   });
 
   it('opens with a skip link that focuses the main area without changing the route', () => {

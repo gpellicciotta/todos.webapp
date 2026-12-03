@@ -32,6 +32,7 @@ import { createInbox } from './sync/inbox.js';
 import { createPushSubscription } from './sync/push-subscription.js';
 import { createSession } from './sync/session.js';
 import { createServerInfo } from './sync/server-info.js';
+import { mountInbox } from './ui/inbox.js';
 import { applyTheme, readThemePreference, renderShell, STRINGS } from './ui/layout.js';
 import { createRouter, DEFAULT_HASH, formatRoute, shouldFocusMain } from './ui/router.js';
 import { mountAllTasks } from './views/all-tasks.js';
@@ -59,7 +60,7 @@ const MESSAGES = Object.freeze({
 
 /** Screens that fill a view, by view name. */
 const SCREENS = {
-  tasks: mountAllTasks, lists: mountLists, list: mountList, bin: mountRecycleBin, foods: mountFoods, settings: mountSettings, help: mountHelp, 'sync-log': mountSyncLog,
+  tasks: mountAllTasks, lists: mountLists, list: mountList, bin: mountRecycleBin, foods: mountFoods, settings: mountSettings, help: mountHelp, 'sync-log': mountSyncLog, inbox: mountInbox,
 };
 
 /** Editors of the editor panel, by the editor name of their routes. */
@@ -258,7 +259,8 @@ async function start() {
    * @returns {Promise<void>}
    */
   async function onRoute(route) {
-    if (route.view === 'foods' && !readFoodCatalogue()) {
+    // Without a connection the inbox has nothing to show and sends no request (`LOC-3`, `NTF-6`).
+    if ((route.view === 'foods' && !readFoodCatalogue()) || (route.view === 'inbox' && session.state() !== 'connected')) {
       router.navigate(DEFAULT_HASH, { replace: true });
       return;
     }
@@ -278,7 +280,7 @@ async function start() {
       screen?.controller?.destroy();
       const mount = SCREENS[route.view];
       const options = {
-        store, toaster, session, api: createApi({ session }), push, sync: engine, seen, viewModels, pendingProgress, memory: router.memory(), readSnapshot: listSnapshot.read, readRecords: listSnapshot.readData, actionBar: shell.actionBar, actionsSlot: shell.actionsSlot, overlays: shell.overlays,
+        store, toaster, session, inbox, api: createApi({ session }), push, sync: engine, seen, viewModels, pendingProgress, memory: router.memory(), readSnapshot: listSnapshot.read, readRecords: listSnapshot.readData, actionBar: shell.actionBar, actionsSlot: shell.actionsSlot, overlays: shell.overlays,
         navigate: (hash, settings) => router.navigate(hash, settings),
       };
       screen = { element, controller: mount ? mount(element, options) : null };

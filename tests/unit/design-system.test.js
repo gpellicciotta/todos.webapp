@@ -113,8 +113,8 @@ describe('the vendored design system', () => {
     const result = check(ROOT);
     expect(result.integrity.errors).toEqual([]);
     expect(result.conformance.errors).toEqual([]);
-    // The task editor's tab band stays pinned inside its scrolling panel.
-    expect(result.conformance.warnings).toEqual(['src/css/views.css: fixed or sticky position outside shell']);
+    // The task editor's tab band and the inbox view's toolbar stay pinned inside their scrolling columns.
+    expect(result.conformance.warnings).toEqual(Array(2).fill('src/css/views.css: fixed or sticky position outside shell'));
   });
 
   it('loads the package through the public neutral look entry point, before the app stylesheets', () => {

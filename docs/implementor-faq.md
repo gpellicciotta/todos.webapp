@@ -27,6 +27,17 @@ Screens read the unit from the task's current rules, not from the occurrence.
 
 Details: [progress.js](../src/js/core/progress.js) `progressOf`, and the server's data model spec on occurrences.
 
+## Inbox
+
+### How do I discard every inbox notification?
+Check Select all, then press Discard in the toolbar.
+- With every row checked, Discard sends one `POST /api/notifications/clear-all` instead of one request per row.
+- The view has no Discard all button, no Clear selection, and no per-row Mark read or Discard; T0359 removed them.
+- Mark read sends a request only for checked notifications that are still unread.
+- Unchecking Select all clears the selection.
+
+Details: [inbox.js](../src/js/ui/inbox.js) `mountInbox`, and [sync/inbox.js](../src/js/sync/inbox.js) `clearAll`.
+
 ## Recurring tasks
 
 ### Why is a daily task's due time midnight of the next day?
