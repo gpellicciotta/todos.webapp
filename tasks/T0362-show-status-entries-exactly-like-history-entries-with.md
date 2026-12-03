@@ -49,3 +49,6 @@ See [technical-spec.md](T0362-show-status-entries-exactly-like-history-entries-w
 - [2026-12-03] **[Review]**
   Round 1 requested (mode: human).
 
+- [2026-12-03] **[Implement]**
+  Showed a one-day occurrence once in note marks, after the user saw Today – Today.
+
