@@ -537,7 +537,7 @@ function sidebar(o) {
     + `<ul class="nav-list app__nav-list">${page('All tasks', 'tasks', '#/tasks')}${page('Lists', 'lists', '#/lists')}</ul>${find}`
     + '<div class="sidebar__scroll"><ul class="nav-list app__nav-list" aria-label="Lists">'
     + shown.map(([name, open]) => `<li><a class="app__nav-item nav-item nav-item--list" href="#/lists/${name.toLowerCase()}" title="${name}"${current(o.current === name)}><span class="nav-item__mark" aria-hidden="true">${name[0]}</span><span class="nav-item__label">${name}</span>${count(open)}</a></li>`).join('')
-    + `</ul></div>${o.foods ? `<ul class="nav-list app__nav-list sidebar__foot">${page('Foods', 'food', '#/foods')}</ul>` : ''}</nav>`;
+    + `</ul>${o.hiddenLists ? '<p class="settings__hint">1 list hidden</p>' : ''}</div>${o.foods ? `<ul class="nav-list app__nav-list sidebar__foot">${page('Foods', 'food', '#/foods')}</ul>` : ''}</nav>`;
 }
 
 function bottomNav(tab, foods) {
@@ -1057,12 +1057,17 @@ function listEditor(o) {
 }
 
 function viewOptions(o) {
-  const grouped = o.state === 'grouped';
+  const grouped = ['grouped', 'hidden'].includes(o.state);
+  const ended = o.state === 'ended';
+  const hideLists = o.state === 'hidden';
+  const listView = o.state === 'list';
   const row = (label, value) => `<button class="view-options__row" type="button" aria-expanded="false"><span class="view-options__label">${label}</span><span class="view-options__value">${value}</span>${icon('chevron-down')}</button>`;
   const select = (label, options, value, classes) => `<h3 class="view-options__heading">${label}</h3><select class="field__control ${classes}" aria-label="${label}">${options.map((option) => `<option${option === value ? ' selected' : ''}>${option}</option>`).join('')}</select>`;
   const body = `<div class="view-options"><div class="view-options__content"><div class="view-options__top">${button('Reset', 'button--secondary view-options__reset')}</div>`
-    + `<h3 class="view-options__heading">Filter</h3><div class="view-options__rows">${row('Lists', 'All')}${row('Status', 'All')}${row('Due', 'Any')}${row('Created', 'Any')}</div>`
-    + select('Group by', ['None', 'List', 'Due date', 'Status'], grouped ? 'List' : 'None', 'view-options__group')
+    + `<h3 class="view-options__heading">Filter</h3><div class="view-options__rows">${listView ? '' : row('Lists', 'All')}${row('Status', 'All')}${row('Due', 'Any')}${row('Created', 'Any')}</div>`
+    + `<label class="choice"><input type="checkbox" checked>Show upcoming</label><label class="choice"><input type="checkbox"${ended ? ' checked' : ''}>Show ended</label>`
+    + select('Group by', listView ? ['None', 'Due date', 'Status'] : ['None', 'List', 'Due date', 'Status'], grouped ? 'List' : 'None', 'view-options__group')
+    + (grouped ? `<label class="choice"><input type="checkbox"${hideLists ? ' checked' : ''}>Hide lists without open tasks</label>` : '')
     + select('Sort by', ['Due time', 'Created', 'Description', 'Manual order'], grouped ? 'Created' : 'Due time', 'view-options__sort')
     + segmented('Direction', ['Ascending', 'Descending'], grouped ? 'Descending' : 'Ascending', 'view-options__direction')
     + `</div>${button('Show 9 tasks', 'view-options__done', 'data-wf-go="all-tasks"')}</div>`;
@@ -1070,8 +1075,12 @@ function viewOptions(o) {
     const tasks = TASKS.filter((task) => task.lists?.includes(name));
     return groupHeader(name, tasks.length) + tasks.map((task) => taskRow({ ...task, lists: undefined })).join('');
   }).join('');
-  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}</ul>` : taskList('All tasks', TASKS);
-  const info = grouped ? { info: '9 tasks · Grouped by List · Sorted by Created, newest', reset: true } : {};
+  const examples = ended ? [...TASKS, { text: 'Finished weekly review', status: 'completed', repeat: 'Weekly' }] : TASKS;
+  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupHeader('Archive', 1) + taskRow({ text: 'File old papers', status: 'completed' })}</ul>` : taskList('All tasks', examples);
+  const info = grouped ? { info: `${hideLists ? '9' : '10'} tasks · Grouped by List${hideLists ? ' · Hide lists without open tasks' : ''} · Sorted by Created, newest`, reset: true } : ended ? { info: '10 tasks · Show ended', reset: true } : {};
+  if (listView) {
+    return homeList(o, { panel: editorPanel('View options', body, { close: 'list' }) });
+  }
   return allTasks(o, { view: taskView(rows), action: addBar(info), panel: editorPanel('View options', body) });
 }
 
@@ -1125,13 +1134,14 @@ function settings(o) {
   const view = '<div class="settings">'
     + block('appearance', 'Appearance', segmented('Theme', ['System', 'Light', 'Dark'], 'System'))
     + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
+    + block('sidebar', 'Sidebar', `${toggle('Hide lists without open tasks', o.state === 'sidebar-hidden')}${hint('The current list stays visible. Find a list can still find hidden lists.')}`)
     + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 4 hours before they are due.") : ''}`)
     + block('calendar-feed', 'Calendar feed', calendarFeed(connected))
     + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
     + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
     + block('connection', 'Connection', connection)
     + '</div>';
-  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, foods: o.state === 'foods-on', view });
+  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, foods: o.state === 'foods-on', hiddenLists: o.state === 'sidebar-hidden', view });
 }
 
 /** Settings scrolled to its Connection section, as the connect route opens it. */
@@ -1292,7 +1302,7 @@ const SCREENS = [
   },
   {
     id: 'view-options', caption: 'Opens where the editors open; changes apply at once, and the info line reports them.',
-    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list')], render: viewOptions,
+    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view')], render: viewOptions,
   },
   {
     id: 'lists', caption: 'Every list with its counts and sharing state; New list floats at the bottom right.',
@@ -1341,7 +1351,7 @@ const SCREENS = [
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
-  { id: 'settings', caption: 'Appearance, adding tasks, reminders, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected'), state('foods-on', 'Food catalogue on')], render: settings },
+  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },

@@ -18,6 +18,12 @@ const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md',
 describe('the UI wireframe page', () => {
   const page = () => text(PAGE);
 
+  it('includes the ended and empty-list visibility choices', () => {
+    expect(page()).toContain('Show ended');
+    expect(page().match(/Hide lists without open tasks/g).length).toBeGreaterThanOrEqual(2);
+    expect(page()).toContain('1 list hidden');
+  });
+
   it('lists every screen once, with an anchor that specifications can link to', () => {
     const ids = [...page().matchAll(/<li id="([a-z0-9-]+)"><a href="#\1">/g)].map((match) => match[1]);
     expect(ids).toEqual(SCREENS);

@@ -77,6 +77,10 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 - Destinations: All tasks, Lists, each single list, Recycle bin, Settings, and Help.
 - The compact bottom bar holds Tasks and Lists; the wide sidebar holds the same plus every list.
 - The sidebar lists each list with its open task count.
+- **[Decided]** The Sidebar setting can hide lists without ready or in-progress tasks (`LST-16`).
+  The current list remains visible; a list returns when it gains an open task.
+  Find still includes hidden lists, and the Lists screen always shows every list.
+  A muted line after the rows reads "1 list hidden" or "3 lists hidden"; zero hides the line.
   It has no creation action; New list stays on the Lists screen.
 - From 12 lists the sidebar gains a find field and scrolls only its lists; see [Sidebar With Many Lists](#sidebar-with-many-lists).
 - From 64rem the nav toggle collapses the sidebar to an icon rail or hides it; see [Nav Toggle and Icon Rail](#nav-toggle-and-icon-rail).
@@ -196,7 +200,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - Filters, grouping, and sort persist in `localStorage`, such as `todos.view.tasks`, or `todos.view.list.{{list-id}}` for a list (`TV-12`).
   [preferences.js](../../src/js/core/preferences.js) reads and writes these keys; blocked storage falls back to defaults.
 - While connected, some settings follow the account through the service's user settings routes (`SYN-13`).
-  - Synced: the view options, the Lists screen sort, the list order, and Make Enter add.
+  - Synced: the view options, the Lists screen sort, the list order, Make Enter add, and sidebar visibility.
   - Kept on the device: the theme, the server URL, the panel widths, the sidebar state, and reminders.
   - Each setting merges by edit time, so the latest change wins, also after an offline period.
   - [settings.js](../../src/js/sync/settings.js) runs in each sync run, after the feed pull.
@@ -554,7 +558,14 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
     A curly brace ties those last three to the "Finished today only" checkbox at their right (`TV-14`).
     The checkbox middle sits level with the brace tip; see [Finished today only](#finished-today-only).
     A "Show upcoming" checkbox follows, on by default (`TV-15`); see [Task Row](#task-row).
+    **[Decided]** "Show ended" follows it, off by default in both views (`TV-16`).
+    An ended series is a recurring task closed by `end-recurrence` as completed or failed, with no following period.
+    Cancelled recurring tasks remain governed by Status; Show ended does not affect them.
+    The choice persists with view options, appears in the info line, and counts as a change for Reset.
   - Group by: a select with None, List, Due date, and Status (`VO-9`).
+    **[Decided]** All tasks grouped by List shows "Hide lists without open tasks", off by default (`VO-16`).
+    It omits groups without ready or in-progress tasks, including No list, even when finished tasks match filters.
+    The option persists with the view, appears in the info line, and Reset clears it.
   - Sort by: a field select and an Ascending or Descending toggle (`TV-9`).
     Grouped by List, All tasks adds Manual order first; each list group then keeps its list's manual order.
     Tasks in no list then come oldest first. Leaving the List grouping also leaves Manual order for the default sort.
@@ -1153,6 +1164,8 @@ Settings is one page with these sections:
   The hint reads "Shift+Enter and Alt+Enter always add. When this is off, Enter only searches."
   It applies at once; a choice the browser cannot store shows a toast and the switch turns back.
   While connected, the choice follows the account, and a download updates the open switch (`SYN-13`).
+- Sidebar: the Hide lists without open tasks switch, off by default (`LST-16`).
+  While connected it follows the account; a download updates the open switch and sidebar at once (`SYN-13`).
 - Reminders: the Remind me when tasks come due switch, off by default, and a Remind me list of lead times (`REM-1` to `REM-3`).
 - Calendar feed: create, copy, reset, or remove a private subscription link for all tasks.
 - The list editor offers the same controls for the selected saved list, including to viewers.

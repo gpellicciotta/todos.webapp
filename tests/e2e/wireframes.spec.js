@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { expectCloserThan, expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -86,6 +86,27 @@ const inspect = (frame) => frame.evaluate(() => {
     unopened: [...document.querySelectorAll('[data-wf-open]')].filter((node) => !node.matches(':popover-open, [open]')).length,
     text: document.querySelector('.app').innerText.trim().length,
   };
+});
+
+test('shows ended and empty-list choices in their review states', async ({ page }) => {
+  const problems = await open(page);
+  await show(page, 'view-options', 'grouped', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    await expect(frame.getByLabel('Show ended')).not.toBeChecked();
+    await expect(frame.getByLabel('Hide lists without open tasks')).not.toBeChecked();
+  }
+  await show(page, 'settings', 'sidebar-hidden', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const section = frame.locator('#settings-sidebar').locator('..');
+    await expectLeftAligned(section.locator('h2'), section.locator('.settings__hint'));
+    await expectCloserThan(section.locator('.switch'), section.locator('.settings__hint'), frame.locator('#settings-reminders'));
+  }
+  const desktop = page.frameLocator('iframe[title="Desktop preview"]');
+  await expect(desktop.getByRole('switch', { name: 'Hide lists without open tasks' })).toBeChecked();
+  await expect(desktop.getByText('1 list hidden')).toBeVisible();
+  expect(problems).toEqual([]);
 });
 
 for (const screen of SCREENS) {

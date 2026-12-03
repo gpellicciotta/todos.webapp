@@ -198,6 +198,8 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   A task finished when its current occurrence closed.
 - TV-15: While Show upcoming is on, views show tasks starting within 24 hours in a group at the end.
   Show upcoming is on by default; tasks that start later stay hidden.
+- TV-16: Show ended is off by default in All tasks and list views; users can show ended recurring series.
+  An ended series closed through end-recurrence as completed or failed; cancelled tasks remain governed by Status.
 
 ### View Options
 - VO-1: The task view and the list view share one set of options for search, filter, group, and sort.
@@ -208,6 +210,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - VO-5: View options open in the side panel on wide layouts and as a full screen on compact layouts.
 - VO-6: View options hold every filter, the grouping choice, the sort choice, and a Reset button.
 - VO-7: The subtle line, shown on wide layouts only, names the task count, active filters, grouping, and non-default sort.
+- VO-16: All tasks grouped by List can hide groups without open tasks, including No list; this option defaults off.
+- LST-16: A Sidebar setting hides lists without open tasks, defaults off, and follows the account while connected.
+  The current list remains visible, find includes hidden lists, and the Lists screen always shows every list.
+  A muted sidebar line reports the hidden count when nonzero.
 - VO-8: Reset, in the panel or on the subtle line of wide layouts, restores every option to its default.
 - VO-9: Users group the view by list, due date, or status, or not at all; the task view offers all three.
 - VO-10: A group shows its name and its task count; search, filters, and sort apply inside each group.
@@ -282,7 +288,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SYN-11: When the service refuses the app's version or speaks a newer sync protocol, syncing stops and the app asks for an update.
 - SYN-12: Several open tabs sync as one: a single tab uploads changes and polls the service.
 - SYN-13: While connected, the user's settings follow the account to every device, and the latest change wins.
-  They cover view options (`TV-12`), list order (`LST-8`), Lists sort (`LST-12`), Enter adding (`VO-3`), and foods (`FOOD-1`).
+  They cover view options (`TV-12`), list order (`LST-8`), Lists sort (`LST-12`), Enter adding (`VO-3`), foods (`FOOD-1`), and sidebar visibility (`LST-16`).
   Each food syncs separately, including deletion tombstones and offline changes.
   The server URL, the theme, and panel widths stay on the device; in local mode, every setting stays on the device.
   The manual order of tasks in a list is list data, shared with collaborators and synced like other changes (`LV-4`).
