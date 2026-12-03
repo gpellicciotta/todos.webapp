@@ -875,6 +875,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The row's status icon precedes the medium-weight description, with muted status words underneath.
   - It shows at most three lines, and its tooltip holds the whole text.
   - It stays in place while a tab scrolls; Configuration edits it.
+  - Proposed in T0357: the heading replaces the "Task" title beside Close, moving the tabs up.
+    The [header proposal](../design/ui-wireframes.html#task-editor-header) shows two alternatives.
+    A wraps the description up to three lines; B keeps one line, with the whole text in its tooltip.
 - Editor dates use the task timezone and name Today, Yesterday, or Tomorrow, otherwise a date with its year.
   A tooltip gives the full date and time; mid-sentence day names use lowercase.
 - **[Decided]** Labels sit in a left column; fields, choices, and buttons sit in a right-hand column (`TSK-18`).

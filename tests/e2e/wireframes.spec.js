@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { expectLeftAligned, expectStackedBelow } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -170,5 +171,52 @@ test('links and tabs inside a preview move between the screens, like the app', a
   await expect(page.locator('html')).toHaveAttribute('data-wf-ready', /^task-editor-history\//);
   await desktop.getByRole('button', { name: 'Close the task editor' }).click();
   await expect(page).toHaveURL(/#all-tasks$/);
+  expect(problems).toEqual([]);
+});
+
+test('the header proposals name the task beside Close and move the tabs up, on a phone and a desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  const tops = {};
+  for (const state of ['current', 'two-lines', 'two-lines-long', 'one-line', 'one-line-long']) {
+    await show(page, 'task-editor-header', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const header = frame.locator('.editor-panel__header');
+      const close = header.getByRole('button', { name: 'Close the task editor' });
+      const tabs = frame.locator('.task-editor__tabs');
+      tops[`${state} ${title}`] = await tabs.evaluate((node) => node.getBoundingClientRect().y);
+      if (state === 'current') {
+        await expect(header.locator('.editor-panel__title')).toHaveText('Task');
+        continue;
+      }
+      const tag = `${state} ${title}`;
+      await expect(header.locator('.editor-panel__title'), tag).toHaveCount(0);
+      await expect(frame.locator('.editor-panel'), tag).toHaveAccessibleName(/^Calories/);
+      const text = header.locator('.task-editor__heading-text');
+      const status = header.locator('.task-editor__heading-status');
+      await expect(status, tag).toHaveText('In progress, not on track');
+      await expectStackedBelow(text, status, { label: `${tag} status under the description` });
+      await expectStackedBelow(header, tabs, { label: `${tag} tabs under the header` });
+      await expectStackedBelow(status, tabs, { label: `${tag} tabs under the status words` });
+      await expectLeftAligned(header.locator('.task-editor__heading-line > .icon'), frame.locator('.tabs__tab').first(), { tolerance: 17, label: `${tag} icon over the first tab` });
+      const [line, button] = await Promise.all([text.evaluate((node) => {
+        const range = node.ownerDocument.createRange();
+        range.selectNodeContents(node);
+        const first = range.getClientRects()[0];
+        return { y: first.y, height: first.height };
+      }), close.evaluate((node) => node.getBoundingClientRect().toJSON())]);
+      if (state.startsWith('two-lines')) {
+        expect(Math.abs(line.y + line.height / 2 - (button.y + button.height / 2)), `${tag} first line centered on Close`).toBeLessThanOrEqual(2);
+      }
+      if (state === 'one-line-long') {
+        expect(await text.evaluate((node) => node.scrollWidth > node.clientWidth), `${tag} ellipsis`).toBe(true);
+      }
+    }
+  }
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    expect(tops[`current ${title}`] - tops[`two-lines ${title}`], `${title} tabs move up in A`).toBeGreaterThanOrEqual(40);
+    expect(tops[`current ${title}`] - tops[`one-line ${title}`], `${title} tabs move up in B`).toBeGreaterThanOrEqual(60);
+  }
   expect(problems).toEqual([]);
 });

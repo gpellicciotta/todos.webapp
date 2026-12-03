@@ -82,6 +82,7 @@ a { color: var(--wf-accent) }
       <li id="task-editor-notes"><a href="#task-editor-notes">Task editor · Notes</a></li>
       <li id="task-editor-configuration"><a href="#task-editor-configuration">Task editor · Configuration</a></li>
       <li id="task-editor-history"><a href="#task-editor-history">Task editor · History</a></li>
+      <li id="task-editor-header"><a href="#task-editor-header">Task editor · Header proposal</a></li>
       <li id="quick-log"><a href="#quick-log">Quick log</a></li>
       <li id="foods"><a href="#foods">Foods</a></li>
       <li id="list-editor"><a href="#list-editor">List editor</a></li>
@@ -658,22 +659,30 @@ function homeList(o, more = {}) {
 
 /* ---------- Editors ---------- */
 
-function editorPanel(title, body, { heading = '', close = 'all-tasks' } = {}) {
+/**
+ * An editor panel. The header proposal (T0357) puts the task heading in place of the "Task" title:
+ * `two-lines` wraps the description up to three lines, `one-line` ends it in an ellipsis.
+ */
+function editorPanel(title, body, { heading = '', close = 'all-tasks', header = 'title', text = heading } = {}) {
   const id = nextId();
+  const closer = iconButton('close', `Close the ${title.toLowerCase() === 'task' ? 'task editor' : title.toLowerCase()}`, `data-wf-go="${close}"`);
+  if (heading && header !== 'title') {
+    return `<aside class="editor-panel" aria-labelledby="${id}"><div class="editor-panel__header task-editor__header${header === 'one-line' ? ' task-editor__header--line' : ''}">`
+      + `${taskHeading(heading, { id, text })}${closer}</div><div class="editor-panel__body">${body}</div></aside>`;
+  }
   return `<aside class="editor-panel" aria-labelledby="${id}"><div class="editor-panel__header"><h2 class="editor-panel__title" id="${id}">${title}</h2>`
-    + `${iconButton('close', `Close the ${title.toLowerCase() === 'task' ? 'task editor' : title.toLowerCase()}`, `data-wf-go="${close}"`)}</div>`
-    + `${heading ? taskHeading(heading) : ''}`
-    + `<div class="editor-panel__body">${body}</div></aside>`;
+    + `${closer}</div>${heading ? taskHeading(heading) : ''}<div class="editor-panel__body">${body}</div></aside>`;
 }
 
-/** The task row's icon and status head every tab. */
-function taskHeading(text) {
-  const task = TASKS.find((entry) => entry.text === text) ?? {};
+/** The task row's icon and status head every tab; in the header proposal, the description is the panel's heading. */
+function taskHeading(name, { id = '', text = name } = {}) {
+  const task = TASKS.find((entry) => entry.text === name) ?? {};
   const status = task.status ?? 'ready';
   const track = task.track ?? 'on-track';
   const words = `${STATUS_NAMES[status]}${status === 'in-progress' && track !== 'on-track' ? ', not on track' : ''}`;
-  return `<div class="task-editor__heading" title="${esc(text)}"><p class="task-editor__status task-editor__heading-line" data-status="${status === 'upcoming' ? 'ready' : status}" data-track="${track}">${icon(`status-${status}`)}`
-    + `<span class="task-editor__heading-text">${esc(text)}</span></p><span class="task-editor__heading-status">${words}</span></div>`;
+  const tag = id ? 'h2' : 'p';
+  return `<div class="task-editor__heading" title="${esc(text)}"><${tag} class="task-editor__status task-editor__heading-line" data-status="${status === 'upcoming' ? 'ready' : status}" data-track="${track}">${icon(`status-${status}`)}`
+    + `<span class="task-editor__heading-text"${id ? ` id="${id}"` : ''}>${esc(text)}</span></${tag}><span class="task-editor__heading-status">${words}</span></div>`;
 }
 
 /** Example dates use 17 November 2026 as today. */
@@ -687,6 +696,8 @@ function when(back, clock, lower = false) {
   return `<time title="${full}, ${clock}">${text}</time>`;
 }
 
+const LONG_CALORIES = 'Calories: stay under the daily limit, and log every meal and snack with its portion right after eating';
+
 const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
 
 /** The task editor on one of its tabs, beside All tasks on a desktop and over it on a phone. */
@@ -695,7 +706,7 @@ function taskEditor(o, tab, heading, body) {
     + TABS.map(([name, go]) => `<button class="tabs__tab" type="button" role="tab" aria-selected="${name === tab}" data-wf-go="${go}">${name}</button>`).join('')
     + `</div><div class="tabs__panel task-editor__panel" role="tabpanel">${body}</div></div>`;
   const rows = taskView(taskList('All tasks', TASKS, { selected: heading }));
-  return allTasks(o, { connected: true, view: rows, panel: editorPanel('Task', tabs, { heading }) });
+  return allTasks(o, { connected: true, view: rows, panel: editorPanel('Task', tabs, { heading, header: o.header, text: o.text }) });
 }
 
 const section = (body, name) => `<div class="editor-panel__section"${name ? ` data-section="${name}"` : ''}>${body}</div>`;
@@ -1241,6 +1252,11 @@ const SCREENS = [
   {
     id: 'task-editor-history', caption: 'Summary and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, and notes. Weekly periods name their days.',
     states: [state('daily', 'Daily goal'), state('weekly', 'Weekly goal'), state('long', 'Long range')], render: historyTab,
+  },
+  {
+    id: 'task-editor-header', caption: 'Proposal: the description and status replace the "Task" title beside Close, so the tabs move up. A wraps the description up to three lines; B keeps it to one line, with the whole text in its tooltip.',
+    states: [state('current', 'Current'), state('two-lines', 'A: Two lines'), state('two-lines-long', 'A: Long description'), state('one-line', 'B: One line'), state('one-line-long', 'B: Long description')],
+    render: (o) => statusTab({ ...o, state: 'over', header: o.state === 'current' ? 'title' : o.state.replace('-long', ''), text: o.state.endsWith('-long') ? LONG_CALORIES : undefined }),
   },
   {
     id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food catalogue'), state('finding-food', 'Finding a food')],
