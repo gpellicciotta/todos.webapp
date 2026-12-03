@@ -342,9 +342,8 @@
 }
 
 /*
- * Header proposal (T0357): the heading takes the place of the "Task" title, beside Close, and the tabs move up.
- * Two lines: the description wraps up to three lines, its first line centered on Close.
- * One line (--line): the description ends in an ellipsis over the status words, both centered on Close.
+ * The heading takes the place of the "Task" title, beside Close (T0357): the description keeps to one line,
+ * ending in an ellipsis and centered on Close, over the status words. A long description never grows the header.
  */
 .editor-panel__header.task-editor__header {
   flex: none;
@@ -364,31 +363,12 @@
   line-height: var(--leading-normal);
 }
 
-.editor-panel__header.task-editor__header--line {
-  align-items: center;
-  padding-block: var(--space-1);
-}
-
-.task-editor__header--line > .task-editor__heading {
-  gap: 0;
-  padding: 0;
-}
-
-.task-editor__header--line .task-editor__heading-line > .icon {
-  margin-block-start: calc((var(--text-lg) * var(--leading-tight) - var(--icon-md)) / 2);
-}
-
-.task-editor__header--line .task-editor__heading-text {
+.task-editor__header .task-editor__heading-text {
   display: block;
   min-inline-size: 0;
   overflow: hidden;
-  line-height: var(--leading-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.task-editor__header--line .task-editor__heading-status {
-  line-height: var(--leading-tight);
 }
 
 /*
