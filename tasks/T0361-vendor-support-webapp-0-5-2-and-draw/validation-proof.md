@@ -51,6 +51,38 @@ src/css/views.css: fixed or sticky position outside shell
 OK: 178 precached files match VERSION 2026-12-03.20.
 ```
 
+After merging main, `npm run check:sw` exited 0:
+```text
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 178 precached files match VERSION 2026-12-03.21.
+```
+
+`npx vitest run` exited 1 after the merge:
+```text
+ FAIL  tests/unit/store-notes.test.js > schema upgrade > upgrades version 1 with the notes store and positions, without losing lists, tasks, or memberships
+AssertionError: expected 8 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 8
+
+ ❯ tests/unit/store-notes.test.js:205:26
+    203|     });
+    204|     try {
+    205|       expect(DB_VERSION).toBe(7);
+       |                          ^
+    206|       expect(await upgraded.listLists()).toMatchObject([{ id: 'list-1'…
+    207|       expect(await upgraded.listTasks()).toMatchObject([{ id: 'task-1'…
+
+ Test Files  1 failed | 86 passed (87)
+```
+
+The targeted status browser checks passed after the merge: 5 tests in 10.9 seconds.
+
 `npx eslint tests/e2e/gallery-app.spec.js tests/unit/design-system.test.js` exited 0 with no output.
 
 Gallery captures used the previous committed CSS and gallery for before, and current files for after.

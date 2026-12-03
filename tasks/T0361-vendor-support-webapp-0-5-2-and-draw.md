@@ -13,12 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 423.0, input: 67165, output: 11168, cache_read: 4226432, cache_write: 0}
-  review: {turns: 1, duration_s: 89.3, input: 33162, output: 2465, cache_read: 452480, cache_write: 0}
-work_duration: 1969.9
-review_status: pending
+  review: {turns: 2, duration_s: 182.2, input: 54901, output: 4370, cache_read: 842368, cache_write: 0}
+work_duration: 2160.7
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-03T23:04:45Z"
-review_session: codex-20261204-6c3dc2
+review_session: codex-20261204-7ad2c4
+reviewed_by: "@codex"
 ---
 # T0361: Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
 
@@ -43,7 +44,7 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 - [x] **[Implement]** Point the Cancelled icon rules back at `--color-status-cancelled`, and update the docs.
 - [x] **[Verify]**    Run the vendor check, the unit tests, and the status color e2e tests.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -82,4 +83,11 @@ Size estimate: 6 files, 60 lines plus the vendored copy
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approve.
+  - Findings: [review-findings-2.md](T0361-vendor-support-webapp-0-5-2-and-draw/review-findings-2.md).
+
+- [2026-12-04] **[Verify]**
+  Merged main and refreshed precache version. Vendor, precache, and five status tests passed; Vitest has one existing mainline DB_VERSION assertion failure.
 
