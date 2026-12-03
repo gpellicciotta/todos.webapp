@@ -860,7 +860,7 @@
   list-style: none;
 }
 
-/* A record: its time line, the author in the tooltip or after the time, then its contents indented below. */
+/* A record: its time line with the author after the time, then its contents indented below. */
 .task-history__record {
   display: grid;
   min-inline-size: 0;

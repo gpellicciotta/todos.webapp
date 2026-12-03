@@ -843,7 +843,7 @@ const dayOf = (back) => new Date(Date.UTC(2026, 10, 17 - back));
 const fullDay = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
 
 /**
- * Proposed: when an entry, change, or note happened, its author in the tooltip and for screen readers only.
+ * Proposed: when an entry, change, or note happened; the tooltip names the full date and author, and screen readers hear the author.
  * A one-day period shows the clock, such as `12:30`; a longer one adds weekday and day, such as `Mon 16, 19:10`.
  */
 function stampAt(back, clock, who, days) {
@@ -923,15 +923,15 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * Proposed: one titled list of an occurrence, such as its changes, entries, or notes, newest first.
- * Each record takes a time line, its author in the tooltip unless `showWho`, then its contents indented below.
+ * Each record takes a time line with its author after the time, then its contents indented below.
  */
-function historyGroup(title, records, days, showWho = false) {
+function historyGroup(title, records, days) {
   if (!records.length) {
     return '';
   }
   return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="task-history__records" aria-label="${title}">`
     + records.map((record) => `<li class="task-history__record"><span class="task-history__record-time">${stampAt(record.back, record.clock, record.who, days)}`
-      + `${showWho ? `<span class="task-history__record-who" aria-hidden="true"> · ${esc(record.who)}</span>` : ''}</span>`
+      + `<span class="task-history__record-who" aria-hidden="true"> · ${esc(record.who)}</span></span>`
       + `<span class="task-history__record-text">${esc(record.text)}</span>`
       + `${record.comment ? `<span class="task-history__record-comment">${esc(record.comment)}</span>` : ''}</li>`).join('')
     + '</ul></div>';
@@ -968,7 +968,7 @@ function historyTab(o) {
     return `<li class="task-history__item task-history__item--occurrence"><details class="task-history__fold"${index === 0 || entry.open ? ' open' : ''}>`
       + `<summary class="task-history__fold-summary"><span class="task-history__fold-text">${head}<span class="task-history__item-detail">${entry.progress}</span>`
       + `<span class="task-history__fold-counts">${counts}</span></span>${icon('chevron-down', 'task-history__fold-icon')}</summary>`
-      + `<div class="task-history__fold-body">${historyGroup('Changes', entry.markers, model.days, true)}${historyGroup('Entries', entry.entries, model.days)}${historyGroup('Notes', entry.notes, model.days)}</div></details></li>`;
+      + `<div class="task-history__fold-body">${historyGroup('Changes', entry.markers, model.days)}${historyGroup('Entries', entry.entries, model.days)}${historyGroup('Notes', entry.notes, model.days)}</div></details></li>`;
   });
   const more = model.occurrences.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
   const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
