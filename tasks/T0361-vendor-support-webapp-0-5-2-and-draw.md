@@ -1,0 +1,41 @@
+---
+id: T0361
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0361: Vendor support.webapp 0.5.2 and draw Cancelled icons with its now-gray --color-status-cancelled again
+
+## Goals
+support.webapp T0310 turns the neutral look's `--color-status-cancelled` gray, the muted text color.
+Until its 0.5.2 release ships, app rules draw Cancelled icons with `--color-text-muted` directly.
+Vendor the release, point those rules back at `--color-status-cancelled`, and restore its gallery swatch role.
+Completion check: `node src/vendor/design/bin/check.mjs`, `npx vitest run`, and `npx playwright test tests/e2e/gallery-app.spec.js tests/e2e/task-editor.spec.js -g "status icons take|Cancel task cancels"` pass.
+Size estimate: 6 files, 60 lines plus the vendored copy
+
+### Declared Files
+- src/vendor/design/
+- src/css/app-components.css
+- src/css/views.css
+- src/demo/visual-style-gallery.html
+- docs/specs/visual-style-guide.md
+- tests/e2e/gallery-app.spec.js
+
+## Task Execution Steps
+- [ ] **[Read]**      Read the vendoring steps in docs/devops.md and the support.webapp 0.5.2 changelog.
+- [ ] **[Implement]** Vendor support.webapp 0.5.2 with the neutral look and update the service-worker precache.
+- [ ] **[Implement]** Point the Cancelled icon rules back at `--color-status-cancelled`, and update the docs.
+- [ ] **[Verify]**    Run the vendor check, the unit tests, and the status color e2e tests.
+- [ ] **[Doc]**       Update CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-03] **[Doc]**
+  Companion task file scaffolded at task creation.
