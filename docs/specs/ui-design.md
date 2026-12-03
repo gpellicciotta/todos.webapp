@@ -256,6 +256,10 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
   It holds the title, the message, Open for a safe link, and Dismiss, which marks the notification read.
   With more than one, its "View all N alerts" link opens the inbox panel.
   A newly shown banner is announced through the polite live region once.
+- Proposal (T0358): the bell opens the inbox as a full view, `#/inbox`, in place of the panel; the bell is current there.
+  The view keeps the panel's summary, rows, bulk actions, and Clear all, without its header, since the top bar names it.
+
+Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](../design/ui-wireframes.html#broadcast-banners).
 
 ### Routes
 - `#/tasks`: all tasks.

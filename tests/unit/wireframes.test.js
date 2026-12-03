@@ -9,7 +9,7 @@ const root = new URL('../../', import.meta.url);
 const text = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
 const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
-  'first-launch', 'all-tasks', 'user-menu', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
+  'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
   'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'quick-log', 'foods', 'list-editor', 'recycle-bin', 'settings',
   'help', 'sync-log', 'connect', 'import', 'nav-rail',
 ];
