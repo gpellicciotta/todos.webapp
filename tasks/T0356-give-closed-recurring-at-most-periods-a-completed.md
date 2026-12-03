@@ -5,20 +5,22 @@ session: codex-20261203-c5ec8c
 needs: []
 branch: task/T0356-give-closed-recurring-at-most-periods-a-completed
 worktree: .plan/work/T0356-give-closed-recurring-at-most-periods-a-completed
-status: active
+status: completed
 started_at: "2026-12-03T22:31:43Z"
-ended_at: —
+ended_at: "2026-12-03T22:45:03Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 580.7, input: 97943, output: 17251, cache_read: 7232000, cache_write: 0}
-  review: {turns: 2, duration_s: 108.5, input: 55313, output: 3308, cache_read: 480896, cache_write: 0}
-review_status: pending
+  review: {turns: 3, duration_s: 151.5, input: 74877, output: 4400, cache_read: 652672, cache_write: 0}
+review_status: approved
 review_round: 3
 review_requested_at: "2026-12-03T22:44:15Z"
-review_session: codex-20261203-e2b7d9
-work_duration: 573.8
+review_session: codex-20261203-cdd73b
+work_duration: 799.9
+reviewed_by: "@codex"
+completion-commit: 96551aea31fec04191279ebd72360a04f1089fa1
 ---
 # T0356: Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open
 
@@ -43,7 +45,7 @@ Size estimate: 3 files, 120 lines
 - [x] **[Implement]** Give the verdict at roll-over and drop the History derivation.
 - [x] **[Verify]**    Run the occurrence and editor unit tests.
 - [x] **[Doc]**       Update CHANGELOG.md and the local-store spec.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -112,4 +114,11 @@ Size estimate: 3 files, 120 lines
 
 - [2026-12-03] **[Review]**
   Round 3 requested (mode: agent).
+
+- [2026-12-03] **[Review]**
+  Round 3 approved by @codex: [Decided]** Approve.
+  - Findings: [review-findings-3.md](T0356-give-closed-recurring-at-most-periods-a-completed/review-findings-3.md).
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 
