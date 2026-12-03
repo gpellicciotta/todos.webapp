@@ -886,13 +886,10 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   color: var(--color-status-failed);
 }
 
-/*
- * Cancelled is gray everywhere (ADR-0006); the look's --color-status-cancelled is its orange danger color,
- * and tokens.css never redefines a vendored token, so these rules use the muted text color.
- */
+/* Cancelled is gray everywhere (ADR-0006). */
 .status-button[data-status='cancelled'],
 .task-editor__status[data-status='cancelled'] > .icon {
-  color: var(--color-text-muted);
+  color: var(--color-status-cancelled);
 }
 
 /* The status line takes the focus when a control it follows disables, so it shows no ring without the keyboard. */

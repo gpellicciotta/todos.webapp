@@ -1,9 +1,9 @@
 {
-  "version": "0.5.1",
+  "version": "0.6.0",
   "files": {
     "contract.json": {
       "look": null,
-      "sha256": "c036be31c24a2308f103ac1322c8bc569995fba574de8a6f9bed0a665049e6fd"
+      "sha256": "14a398257dbba9142fc78abc66bd5ef684f0ca5fb29f33fdaab7ca57c1e5e1fb"
     },
     "css/base.css": {
       "look": null,
@@ -403,7 +403,7 @@
     },
     "looks/_template/look.css": {
       "look": "_template",
-      "sha256": "63ff5b9183f2c07892fcff44954b1a87364b73615b3929182ec87f7bbdd6afa0"
+      "sha256": "214ac0c938714ac6788902d8fb651ab93e415cd6cc98867864ad0f01bfb2c7a9"
     },
     "looks/_template/primitives.css": {
       "look": "_template",
@@ -471,7 +471,7 @@
     },
     "looks/neutral/look.css": {
       "look": "neutral",
-      "sha256": "f24bb61b1212fe517b05990a242fc271a60c6f5f596e079a4271f66e6d1a6890"
+      "sha256": "1f1fa3ffda1e3d6ba3221df2c59bb7263e602c6700c3bca6289610b02bfaef5f"
     },
     "looks/neutral/primitives.css": {
       "look": "neutral",

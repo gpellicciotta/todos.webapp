@@ -23,6 +23,9 @@ __pycache__/
 # Ignore the scratch files of the contract tests
 /.tmp/
 
+# Ignore local upstream release exports used for vendoring
+/.support-release/
+
 # Ignore Playwright output
 test-results/
 playwright-report/

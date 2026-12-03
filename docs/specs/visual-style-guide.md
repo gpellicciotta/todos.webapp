@@ -6,7 +6,7 @@ The [ui-design.md](ui-design.md) spec defines screens and behavior; this guide d
 
 ## Status of the System
 The tokens, the font, the controls, the app components, and their gallery sections exist.
-- [design.json](../../design.json): pins the vendored [support.webapp](../../../support.webapp/README.md) design system, version 0.5.1, neutral look.
+- [design.json](../../design.json): pins the vendored [support.webapp](../../../support.webapp/README.md) design system, version 0.6.0, neutral look.
 - [src/vendor/design/](../../src/vendor/design/): the vendored copy; its base and neutral look define every contract token, both themes, and the Inter font face.
 - [style.css](../../src/css/style.css): the only stylesheet a page links, with page-wide base styles.
   It imports only the public [looks/neutral/index.css](../../src/vendor/design/looks/neutral/index.css) of the package, which loads every package component.
@@ -123,8 +123,7 @@ Definitions live in the vendored [look.css](../../src/vendor/design/looks/neutra
 - Danger: `--color-danger` for error borders, error text, alert icons, overdue due text, Delete outlines and menu items, filled Delete buttons, and the focus glow of those controls.
 - Danger states: `--color-danger-hover` and `--color-danger-active` for the filled Delete button, `--color-on-danger` for its text.
 - Status: `--color-status-in-progress` (sky blue) and `--color-status-completed` (green) for status icons; each reaches 3:1 on every ground.
-  The look's `--color-status-cancelled` is its orange danger color, so no app rule uses it.
-  ADR-0006 makes Cancelled gray: rows, the editor header, History, and Help draw it in `--color-text-muted`.
+  ADR-0006 makes Cancelled gray: rows, the editor header, History, and Help use `--color-status-cancelled`.
   `--color-status-failed` (red) and `--color-progress-approaching` (yellow, with the dark text variant `--color-progress-approaching-text`) are app-local tokens of [tokens.css](../../src/css/tokens.css); unit tests check their contrast.
   Meters take green from --color-status-completed, and orange from --color-danger.
 - Signal states: `--color-primary-hover` and `--color-primary-active` for the hovered and pressed main action.

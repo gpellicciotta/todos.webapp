@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Updated the shared design system to 0.6.0 and used its gray Cancelled status token for icons.
 - Docs: Wireframed and specified ended-series visibility and hiding lists without open tasks.
 - FrontEnd: Closed recurring at-most periods with a completed or failed verdict, including existing periods and carried readings.
 - FrontEnd: Moved the inbox from the bell's popover to a full `#/inbox` view, which the bell and View all open (NTF-1).

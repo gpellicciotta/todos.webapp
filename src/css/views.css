@@ -794,9 +794,12 @@
 }
 
 /* A missed period and a cancelled one stay gray, as the task list draws them. */
-.task-history__fold-status[data-status='ready'],
-.task-history__fold-status[data-status='cancelled'] {
+.task-history__fold-status[data-status='ready'] {
   color: var(--color-text-muted);
+}
+
+.task-history__fold-status[data-status='cancelled'] {
+  color: var(--color-status-cancelled);
 }
 
 .task-history__fold-period {
@@ -1136,7 +1139,7 @@
 }
 
 .help__icon[data-icon='status-cancelled'] {
-  color: var(--color-text-muted);
+  color: var(--color-status-cancelled);
 }
 
 /* A help table wraps its text between words, keeping each key whole, and scrolls only when it cannot get narrower. */

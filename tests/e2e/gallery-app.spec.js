@@ -137,6 +137,14 @@ for (const viewport of VIEWPORTS) {
 }
 
 for (const theme of THEMES) {
+  test(`status icons take the cancelled token independently in the ${theme.name} theme`, async ({ page }) => {
+    await openGallery(page, VIEWPORTS[1], theme);
+    await page.addStyleTag({ content: ':root { --color-status-cancelled: rgb(1, 2, 3); }' });
+    for (const selector of ['#status-button .status-button[data-status="cancelled"]', '.help__icon[data-icon="status-cancelled"]']) {
+      await expect(page.locator(selector).first()).toHaveCSS('color', 'rgb(1, 2, 3)');
+    }
+  });
+
   test(`completed and cancelled rows are muted and struck through, in the ${theme.name} theme`, async ({ page }) => {
     await openGallery(page, VIEWPORTS[0], theme);
     const text = await tokenColor(page, '--color-text');
@@ -403,7 +411,7 @@ for (const theme of THEMES) {
       ready: await tokenColor(page, '--color-text-muted'),
       'in-progress': await tokenColor(page, '--color-status-in-progress'),
       completed: await tokenColor(page, '--color-status-completed'),
-      cancelled: await tokenColor(page, '--color-text-muted'),
+      cancelled: await tokenColor(page, '--color-status-cancelled'),
     };
     // ADR-0006: Cancelled is gray, told from To do by its filled shape; red marks Failed only.
     expect(new Set(Object.values(expected)).size).toBe(3);

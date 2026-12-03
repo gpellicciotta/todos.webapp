@@ -23,7 +23,7 @@
   --color-on-danger: light-dark(var(--gray-0), var(--gray-950));
   --color-status-in-progress: light-dark(var(--sky-600), var(--sky-400));
   --color-status-completed: light-dark(var(--green-700), var(--green-400));
-  --color-status-cancelled: var(--color-danger);
+  --color-status-cancelled: var(--color-text-muted);
   --color-shadow: light-dark(var(--shadow-tint-light), var(--shadow-tint-dark));
   --color-backdrop: light-dark(var(--scrim-light), var(--scrim-dark));
   --font-body: var(--font-family-inter);

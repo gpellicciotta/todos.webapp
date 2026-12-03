@@ -96,9 +96,9 @@ function vendorReferences() {
 }
 
 describe('the vendored design system', () => {
-  it('is pinned by design.json to release 0.5.1 with the neutral look', () => {
+  it('is pinned by design.json to release 0.6.0 with the neutral look', () => {
     const pin = JSON.parse(readFileSync(join(ROOT, 'design.json'), 'utf8'));
-    expect(pin).toEqual({ version: '0.5.1', look: 'neutral', target: 'src/vendor/design', styles: ['src/css'] });
+    expect(pin).toEqual({ version: '0.6.0', look: 'neutral', target: 'src/vendor/design', styles: ['src/css'] });
   });
 
   it('draws every glyph the nav toggle swaps to from the app sprite', () => {

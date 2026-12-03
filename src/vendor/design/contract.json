@@ -878,7 +878,11 @@
       "group": "color",
       "owner": "look",
       "required": false,
-      "status": true
+      "status": true,
+      "distinctFrom": {
+        "name": "--color-danger",
+        "minimumDistance": 60
+      }
     }
   ],
   "icons": [
