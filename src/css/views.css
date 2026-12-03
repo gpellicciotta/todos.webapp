@@ -1172,7 +1172,7 @@
 }
 
 .help__icon[data-icon='status-cancelled'] {
-  color: var(--color-status-cancelled);
+  color: var(--color-text-muted);
 }
 
 /* A help table wraps its text between words, keeping each key whole, and scrolls only when it cannot get narrower. */

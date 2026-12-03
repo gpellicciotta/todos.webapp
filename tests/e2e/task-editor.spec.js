@@ -1066,6 +1066,20 @@ test('Cancel task cancels the task and Uncancel reopens it, from the Danger zone
   await panel.getByRole('button', { name: 'Cancel task' }).click();
   await expect(row).toHaveAttribute('data-status', 'cancelled');
   await expect(panel.getByRole('button', { name: 'Uncancel' })).toBeEnabled();
+  // Cancelled is gray in the row and in the editor header alike; red marks Failed only.
+  const [rowColor, headerColor, muted] = await Promise.all([
+    row.locator('.status-button > .icon').evaluate((node) => getComputedStyle(node).color),
+    panel.locator('.editor-panel__header .task-editor__heading-line > .icon').evaluate((node) => getComputedStyle(node).color),
+    page.locator('body').evaluate((node) => {
+      const probe = node.appendChild(document.createElement('span'));
+      probe.style.color = 'var(--color-text-muted)';
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    }),
+  ]);
+  expect(rowColor, 'row icon').toBe(muted);
+  expect(headerColor, 'header icon').toBe(muted);
   await showTab(panel, 'Status');
   await expect(panel.getByText('Uncancel in Configuration.')).toBeVisible();
   await showTab(panel, 'Configuration');

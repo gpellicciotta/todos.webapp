@@ -117,10 +117,11 @@ Definitions live in the vendored [look.css](../../src/vendor/design/looks/neutra
 - Signal: `--color-primary` for the main action, `--color-on-primary` for text on it.
 - Danger: `--color-danger` for error borders, error text, alert icons, overdue due text, Delete outlines and menu items, filled Delete buttons, and the focus glow of those controls.
 - Danger states: `--color-danger-hover` and `--color-danger-active` for the filled Delete button, `--color-on-danger` for its text.
-- Status: `--color-status-in-progress` (sky blue), `--color-status-completed` (green), and `--color-status-cancelled` for status icons; each reaches 3:1 on every ground.
-  ADR-0006 turns `--color-status-cancelled` gray and adds tokens for Failed (red) and not on track (orange).
+- Status: `--color-status-in-progress` (sky blue) and `--color-status-completed` (green) for status icons; each reaches 3:1 on every ground.
+  The look's `--color-status-cancelled` is its orange danger color, so no app rule uses it.
+  ADR-0006 makes Cancelled gray: rows, the editor header, History, and Help draw it in `--color-text-muted`.
   `--color-status-failed` (red) and `--color-progress-approaching` (yellow, with the dark text variant `--color-progress-approaching-text`) are app-local tokens of [tokens.css](../../src/css/tokens.css); unit tests check their contrast.
-  Meters take green from --color-status-completed, and orange from --color-danger; the editor's Cancelled icon uses the muted gray.
+  Meters take green from --color-status-completed, and orange from --color-danger.
 - Signal states: `--color-primary-hover` and `--color-primary-active` for the hovered and pressed main action.
 - Links: `--color-link` for links and quiet buttons.
 - Focus: `--focus-glow` on every interactive element, a solid `--color-focus` contour plus a soft halo, on `box-shadow`.

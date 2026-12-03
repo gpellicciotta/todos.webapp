@@ -824,7 +824,7 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
 }
 
 .status-button[data-status='cancelled'] > .task-row__count {
-  --badge-tone: var(--color-status-cancelled);
+  --badge-tone: var(--color-text-muted);
 }
 
 /*
@@ -886,10 +886,11 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   color: var(--color-status-failed);
 }
 
-.status-button[data-status='cancelled'] {
-  color: var(--color-status-cancelled);
-}
-
+/*
+ * Cancelled is gray everywhere (ADR-0006); the look's --color-status-cancelled is its orange danger color,
+ * and tokens.css never redefines a vendored token, so these rules use the muted text color.
+ */
+.status-button[data-status='cancelled'],
 .task-editor__status[data-status='cancelled'] > .icon {
   color: var(--color-text-muted);
 }

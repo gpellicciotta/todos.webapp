@@ -396,16 +396,17 @@ test('the task list pattern shows only open rows under the Status: open of its i
 });
 
 for (const theme of THEMES) {
-  test(`status icons take the status colors, and To do keeps the muted text color, in the ${theme.name} theme`, async ({ page }) => {
+  test(`status icons take the status colors, and To do and Cancelled keep the muted text color, in the ${theme.name} theme`, async ({ page }) => {
     await openGallery(page, VIEWPORTS[1], theme);
     await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
     const expected = {
       ready: await tokenColor(page, '--color-text-muted'),
       'in-progress': await tokenColor(page, '--color-status-in-progress'),
       completed: await tokenColor(page, '--color-status-completed'),
-      cancelled: await tokenColor(page, '--color-status-cancelled'),
+      cancelled: await tokenColor(page, '--color-text-muted'),
     };
-    expect(new Set(Object.values(expected)).size).toBe(4);
+    // ADR-0006: Cancelled is gray, told from To do by its filled shape; red marks Failed only.
+    expect(new Set(Object.values(expected)).size).toBe(3);
 
     const colors = await page.evaluate(() => {
       const read = (selector) => [...document.querySelectorAll(selector)].map((element) => ({

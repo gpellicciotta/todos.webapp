@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ## v1.2.0-pre
 - FrontEnd: Rebuilt History as folding, date-filtered occurrences with their changes, live entries, and notes, without the Events list.
 - FrontEnd: Lined up the History summary's occurrence total with its completed and failed counts.
+- FrontEnd: Drew Cancelled status icons gray in task rows and Help, as the editor header and History do.
 - FrontEnd: Named the task editor by its description and status in the header, in one line beside Close, instead of "Task".
 - Docs: Wireframed the task editor header with the description and status beside Close, in place of the Task title.
 - Docs: Wireframed and specified the History tab as folding, date-filtered occurrences with changes, entries, and notes.
