@@ -762,13 +762,14 @@ describe('mountTaskEditor', () => {
       expect(occurrenceLabel({ occurrence: 2, 'start-time': '2026-11-03T00:00:00Z', 'due-time': '2026-11-10T00:00:00Z' }, day)).toBe('#2 · D3 – D9');
     });
 
-    it('lists the global notes, then the current occurrence, then earlier ones, each linked note marked with its occurrence', async () => {
+    it('lists the global notes, then the current occurrence, then earlier ones, each earlier note marked with its occurrence', async () => {
       await showDaily();
       const shown = [...document.querySelectorAll('.note')];
       expect(shown.map((item) => item.dataset.noteId)).toEqual(['n4', 'n1', 'n2', 'n3', 'n0']);
-      expect(shown[0].querySelector('.note__occurrence')).toBeNull();
-      expect(shown[2].querySelector('.note__occurrence').textContent).toContain('#2');
+      // Global notes and notes on the current occurrence need no mark; earlier ones name theirs.
+      expect(shown.slice(0, 3).map((item) => item.querySelector('.note__occurrence'))).toEqual([null, null, null]);
       expect(shown[3].querySelector('.note__occurrence').textContent).toContain('#1');
+      expect(shown[4].querySelector('.note__occurrence').textContent).toContain('#1');
     });
 
     it('keeps own notes of earlier occurrences editable and deletable', async () => {

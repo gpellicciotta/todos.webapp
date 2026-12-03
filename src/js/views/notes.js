@@ -4,7 +4,7 @@
  * The add field also searches: while it holds text, the thread shows only the notes containing it, ignoring case.
  * A note under edit or a delete question stays shown; "No notes match." stands in for an empty result.
  * The thread shows the global notes, then the notes of the current occurrence, then those of earlier ones (`NOT-6`).
- * Each linked note shows its occurrence, so notes of past periods stay reachable for edits and deletes.
+ * Each note on an earlier occurrence shows it, so notes of past periods stay reachable for edits and deletes.
  * Each note shows its author, its time, and "edited" after a change (`NOT-2`).
  * The edit form of a note also chooses what it belongs to: the whole task, or one occurrence, newest first.
  * It offers every occurrence up to the current one; while connected it labels the earlier ones from the server route.
@@ -327,7 +327,8 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     const edited = Boolean(note['last-update-time']) && note['last-update-time'] !== note['creation-time'];
     // The note line names its date and time first, then its author, as History records do.
     meta.append(time, ' · ', author, ...(edited ? [` · ${STRINGS.edited}`] : []));
-    if (Number.isInteger(note.occurrence)) {
+    // A note on the current occurrence needs no mark; one on an earlier occurrence names it.
+    if (Number.isInteger(note.occurrence) && note.occurrence !== links.current) {
       const mark = doc.createElement('span');
       mark.className = 'note__occurrence';
       mark.textContent = labelOf(note.occurrence);

@@ -939,7 +939,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   The full-width field is named "Add or search notes"; typing also filters the thread to the notes that match.
   The match ignores case; a search without a match shows "No notes match.".
   The thread shows global notes, then those of the current occurrence, then those of earlier ones.
-  Each linked note shows its occurrence and period, such as "#2 · Yesterday – Yesterday".
+  A note on an earlier occurrence shows its number and period, such as "#2 · Yesterday"; current ones need no mark.
 
 #### Configuration Tab
 - **[Decided]** The parts come in this order, with a horizontal rule between each:

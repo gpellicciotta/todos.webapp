@@ -1186,7 +1186,9 @@ test.describe('note links in local mode', () => {
     for (const text of ['Watered the roses.', 'Pruned the hedge.']) {
       await panel.getByRole('textbox', { name: 'Add or search notes' }).fill(text);
       await panel.getByRole('button', { name: 'Add note' }).click();
-      await expect(panel.locator('.note', { hasText: text }).locator('.note__occurrence')).toContainText('#1');
+      // A note on the current occurrence needs no occurrence mark.
+      await expect(panel.locator('.note', { hasText: text })).toBeVisible();
+      await expect(panel.locator('.note', { hasText: text }).locator('.note__occurrence')).toHaveCount(0);
     }
     await showTab(panel, 'History');
     const firstOccurrence = panel.locator('[data-history="occurrences"] [data-occurrence="1"]');
