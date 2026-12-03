@@ -61,3 +61,15 @@ An ended series keeps the status of its last occurrence.
 
 Details: [occurrences.js](../src/js/core/occurrences.js) `planRollOver` and `continuesAfter`, and
 [local-store.md](specs/local-store.md#closing-recurring-occurrences).
+
+## Updates
+
+### Why does a new tab still show the old version after a push?
+A push reaches the site only through a passing Pages run, and the browser then waits for the user.
+- [pages.yml](../.github/workflows/pages.yml) deploys only after the test job passes on `main`.
+- A failed step, such as `npm run check:sw` after a precached file changed without a VERSION bump, deploys nothing.
+- After a deploy, the old service worker keeps serving its cached shell to every tab, new tabs included.
+- The new worker installs and waits; the Update toast, "A new version is ready", activates it (`TEC-19`).
+- Closing every tab of the app also lets it activate on the next visit.
+
+Details: [service-worker.js](../src/service-worker.js) and [devops.md](devops.md#deployment).
