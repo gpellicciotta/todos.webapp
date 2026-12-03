@@ -5,12 +5,20 @@ session: codex-20261203-dff5ec
 needs: []
 branch: task/T0363-wireframe-and-specify-the-show-ended-view-option
 worktree: .plan/work/T0363-wireframe-and-specify-the-show-ended-view-option
-status: active
+status: completed
 started_at: "2026-12-03T22:45:22Z"
-ended_at: —
+ended_at: "2026-12-03T23:03:35Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 404.6, input: 69228, output: 12240, cache_read: 4613120, cache_write: 0}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-03T22:52:15Z"
+work_duration: 414.3
+reviewed_by: "@gpellicciotta"
+completion-commit: 05c2eb7254649ad0a4c6661fe21c7e00570273c5
 ---
 # T0363: Wireframe and specify the Show ended view option and hiding lists without open tasks
 
@@ -31,7 +39,7 @@ Size estimate: 5 files, 200 lines
 - [x] **[Doc]**       Add requirements, ui-design.md rules, and a CHANGELOG.md entry.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests and lint.
 - [x] **[Visual]**    Screenshot the changed wireframes at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -63,4 +71,13 @@ Size estimate: 5 files, 200 lines
   - Before: [view options](T0363-wireframe-and-specify-the-show-ended-view-option/before-view-options-1280-light.png).
   - After: [view options](T0363-wireframe-and-specify-the-show-ended-view-option/after-view-options-1280-light.png).
   - [Review page](T0363-wireframe-and-specify-the-show-ended-view-option/review.html).
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @gpellicciotta: - F1: Show ended and list groups — Accept - F2: Sidebar visibility — Accept.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
