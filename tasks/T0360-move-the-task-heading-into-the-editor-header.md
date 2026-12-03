@@ -1,15 +1,18 @@
 ---
 id: T0360
-owner: ~
-needs: ['T0357']
+owner: "@claude-code"
+needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: suspended
+started_at: "2026-12-03T11:15:00Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T11:22:49Z"
 ---
 # T0360: Move the task heading into the editor header in place of the Task title, as one ellipsized description line over the status
 
@@ -31,16 +34,20 @@ Size estimate: 7 files, 200 lines
 - docs/specs/ui-design.md
 - CHANGELOG.md
 
+### Screenshots
+- Before: [390 px](T0360-move-the-task-heading-into-the-editor-header/before-header-390.png), [1280 px](T0360-move-the-task-heading-into-the-editor-header/before-header-1280.png)
+- After: [390 px](T0360-move-the-task-heading-into-the-editor-header/after-header-390.png), [1280 px](T0360-move-the-task-heading-into-the-editor-header/after-header-1280.png)
+
 ## Task Execution Steps
-- [ ] **[Read]**      Read the T0357 wireframe, its views.css rules, and the Task Editor spec section.
-- [ ] **[Implement]** Author failing unit tests: heading in the header, no Task title, panel name, tooltip.
-- [ ] **[Verify]**    Run the unit tests and confirm they fail.
-- [ ] **[Implement]** Author a failing e2e scenario with geometry checks at 390 and 1280 px.
-- [ ] **[Verify]**    Run the e2e scenario and confirm it fails.
-- [ ] **[Implement]** Let the panel take a heading in place of its title, and use it in task-editor.js.
-- [ ] **[Verify]**    Run the unit and affected e2e suites, lint, and the service-worker check.
-- [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
-- [ ] **[Doc]**       Drop the "Until T0360 ships" line in ui-design.md and update CHANGELOG.md.
+- [x] **[Read]**      Read the T0357 wireframe, its views.css rules, and the Task Editor spec section.
+- [x] **[Implement]** Author failing unit tests: heading in the header, no Task title, panel name, tooltip.
+- [x] **[Verify]**    Run the unit tests and confirm they fail.
+- [x] **[Implement]** Author a failing e2e scenario with geometry checks at 390 and 1280 px.
+- [x] **[Verify]**    Run the e2e scenario and confirm it fails.
+- [x] **[Implement]** Let the panel take a heading in place of its title, and use it in task-editor.js.
+- [x] **[Verify]**    Run the unit and affected e2e suites, lint, and the service-worker check.
+- [x] **[Visual]**    Save before and after screenshots at 390 and 1280 px in the task folder.
+- [x] **[Doc]**       Drop the "Until T0360 ships" line in ui-design.md and update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -49,4 +56,19 @@ Size estimate: 7 files, 200 lines
 
 - [2026-12-03] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-03] **[Implement]**
+  Moved the task heading into the editor header through setHeading; the description names the panel in one ellipsized line.
+
+- [2026-12-03] **[Verify]**
+  Unit, affected e2e with geometry at 390 and 1280 px, lint, and service-worker checks pass; see validation-proof.md.
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 10.
+  - Lines touched: 194.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: human).
 
