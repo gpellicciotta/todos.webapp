@@ -4,15 +4,17 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: completed
 started_at: "2026-12-03T09:52:10Z"
-ended_at: —
+ended_at: "2026-12-03T09:54:33Z"
 review: human
 preview: none
 protocol: standard
-review_status: pending
-review_round: 1
+review_status: approved
+review_round: 2
 review_requested_at: "2026-12-03T08:46:49Z"
+reviewed_by: "@gpellicciotta"
+completion-commit: e6ced6f3f541741ce7a22d1c5e1fded8fbb801e9
 ---
 # T0354: Wireframe the reworked History tab: date-filtered occurrences with entries, rule-change markers, and notes, in two alternatives
 
@@ -23,15 +25,20 @@ Each occurrence keeps its number and shows its live entries, its rule-change mar
 Alternative A shows every occurrence open; alternative B folds each occurrence, the newest open.
 After the choice, drop the other alternative and its CSS, and record the decision in ui-design.md.
 
+### Screenshots
+- Before: [390 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/before-history-short-390.png), [1280 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/before-history-short-1280.png)
+- After, weekly: [390 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/after-history-weekly-390.png), [1280 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/after-history-weekly-1280.png)
+- After, daily: [390 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/after-history-daily-390.png), [1280 px](T0354-wireframe-the-reworked-history-tab-date-filtered-occurrences/after-history-daily-1280.png)
+
 ## Task Execution Steps
 - [x] **[Read]**      Read the History wireframe, task-history.js, and the History Tab spec.
 - [x] **[Implement]** Add wireframe states for alternatives A and B, with styles in views.css.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests for the History screen.
 - [x] **[Visual]**    Screenshot both alternatives at 390 and 1280 px into the task folder.
-- [ ] **[Review]**    Ask the user to choose an alternative.
+- [x] **[Review]**    Ask the user to choose an alternative.
 - [x] **[Decided]**   Drop the other alternative and its CSS; update the History Tab spec and TSK-17.
 - [x] **[Verify]**    Rerun the wireframe tests and the Markdown lint.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -75,4 +82,19 @@ After the choice, drop the other alternative and its CSS, and record the decisio
 
 - [2026-12-03] **[Implement]**
   Round 3: authors show after the time of every change, entry, and note; wireframe and spacing tests pass.
+
+- [2026-12-03] **[Review]**
+  Round 1 approved by @giova.
+
+- [2026-12-03] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-03] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 352.
+  - Reopenings: 0.
+
+- [2026-12-03] **[Complete]**
+  Task completed successfully.
 

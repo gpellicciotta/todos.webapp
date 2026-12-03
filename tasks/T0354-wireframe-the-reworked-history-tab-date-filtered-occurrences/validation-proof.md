@@ -9,9 +9,9 @@
 - Round 2: authors sit in the time tooltip; changes also show the author after the time.
 
 ### Screenshots
-- [Daily, 390 px](history-daily-390.png), [Daily, 1280 px](history-daily-1280.png)
-- [Weekly, 390 px](history-weekly-390.png), [Weekly, 1280 px](history-weekly-1280.png)
-- [Long range, 390 px](history-long-390.png), [Long range, 1280 px](history-long-1280.png)
+- [Daily, 390 px](after-history-daily-390.png), [Daily, 1280 px](after-history-daily-1280.png)
+- [Weekly, 390 px](after-history-weekly-390.png), [Weekly, 1280 px](after-history-weekly-1280.png)
+- [Long range, 390 px](after-history-long-390.png), [Long range, 1280 px](after-history-long-1280.png)
 
 ### Wireframe unit tests
 `npx vitest run tests/unit/wireframes.test.js` (exit 0)
