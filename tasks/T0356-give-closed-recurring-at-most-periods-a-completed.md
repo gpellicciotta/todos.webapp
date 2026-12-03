@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 195.0, input: 54884, output: 4683, cache_read: 1839744, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-03T22:35:09Z"
 ---
 # T0356: Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open
 
@@ -62,4 +67,7 @@ Size estimate: 3 files, 120 lines
 
 - [2026-12-03] **[Doc]**
   Updated the local-store and UI specifications and the changelog.
+
+- [2026-12-03] **[Review]**
+  Round 1 requested (mode: agent).
 
