@@ -8,9 +8,15 @@ worktree: .plan/work/T0365-add-an-all-tasks-view-option-that-hides
 status: suspended
 started_at: "2026-12-03T23:16:02Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 407.8, input: 78741, output: 10652, cache_read: 4939520, cache_write: 0}
+work_duration: 416.4
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-04T07:23:06Z"
 ---
 # T0365: Add an All tasks view option that hides list groups without open tasks
 
@@ -29,7 +35,7 @@ Size estimate: 7 files, 200 lines
 - [x] **[Implement]** Add the grouping rule and the checkbox.
 - [x] **[Verify]**    Run unit and e2e suites, lint, and the service-worker check.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot All tasks grouped by List with the option on and off at 390 and 1280 px.
+- [x] **[Visual]**    Screenshot All tasks grouped by List with the option on and off at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -62,4 +68,25 @@ Size estimate: 7 files, 200 lines
   - Files touched: 10.
   - Lines touched: 123.
   - Reopenings: 0.
+
+- [2026-12-04] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-04] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Initial UI review done; technical follow-up review can be done by agent.
+
+- [2026-12-04] **[Suspended]**
+  Completion refused after approval: task file validation failed (2 issues). Fix the cause, then run 'plan tasks stop T0365 --status completed'.
+  - line 1: TF017 Completed UI task is missing before and after screenshot links.
+  - line 38: TF022 Completed task has unchecked execution step: 'Screenshot All tasks grouped by List...
+
+- [2026-12-04] **[Visual]**
+  Inspected before and after screenshots in both themes and verified alignment and proximity at both widths.
+  - [Before, 390 px](T0365-add-an-all-tasks-view-option-that-hides/before-390-light.png)
+  - [After, 390 px](T0365-add-an-all-tasks-view-option-that-hides/after-on-390-light.png)
+  - [Before, 1280 px](T0365-add-an-all-tasks-view-option-that-hides/before-1280-dark.png)
+  - [After, 1280 px](T0365-add-an-all-tasks-view-option-that-hides/after-on-1280-dark.png)
+
+- [2026-12-04] **[Review]**
+  Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 6c6a5ce.
 
