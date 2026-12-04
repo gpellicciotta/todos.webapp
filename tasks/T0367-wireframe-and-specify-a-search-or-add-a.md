@@ -4,9 +4,9 @@ owner: "@claude-code"
 needs: []
 branch: task/T0367-wireframe-and-specify-a-search-or-add-a
 worktree: .plan/work/T0367-wireframe-and-specify-a-search-or-add-a
-status: active
+status: completed
 started_at: "2026-12-03T22:52:34Z"
-ended_at: —
+ended_at: "2026-12-04T07:30:10Z"
 review: agent
 preview: none
 protocol: standard
@@ -14,9 +14,12 @@ usage:
   worker: {turns: 1, duration_s: 189.2, input: 43149, output: 6282, cache_read: 1338880, cache_write: 0}
 work_duration: 197.1
 contributors: "@codex"
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T07:21:20Z"
+reviewed_by: "@codex"
+review_session: codex-20261204-5c90b8
+completion-commit: b6471b4b4c10a0754ec87fe8fcc692f1cf1f84a5
 ---
 # T0367: Wireframe and specify a Search or add a list bar that replaces the floating New list button
 
@@ -36,7 +39,7 @@ Size estimate: 6 files, 220 lines
 - [x] **[Doc]**       Update requirements, ui-design.md, visual-style-guide.md, and CHANGELOG.md.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests and lint.
 - [x] **[Visual]**    Screenshot the changed wireframes at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -93,4 +96,14 @@ Size estimate: 6 files, 220 lines
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 8c185d0.
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @codex: Approved.
+  - Findings: [review-findings-2.md](T0367-wireframe-and-specify-a-search-or-add-a/review-findings-2.md).
+
+- [2026-12-04] **[Verify]**
+  Merged current main, retained both wireframe test changes, and regenerated the cache manifest. All 35 browser tests, ten unit tests, and the service-worker check passed.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 

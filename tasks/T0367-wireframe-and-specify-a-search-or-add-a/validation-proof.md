@@ -146,3 +146,34 @@ ok 33 [chromium] › tests\e2e\wireframes.spec.js:311:1 › the inbox fills the 
 
 OK: 178 precached files match VERSION 2026-12-04.1.
 ```
+
+
+### Verification after merging main
+
+`$env:E2E_PORT=8768; npx playwright test tests/e2e/wireframes.spec.js --workers=2` (exit 0)
+
+```text
+[... 43 lines omitted ...]
+  ok 35 [chromium] › tests\e2e\wireframes.spec.js:384:1 › the broadcast bar spans the screen under the top bar, with the most severe broadcast and View all for several (3.8s)
+
+  35 passed (37.3s)
+```
+
+`npx vitest run tests/unit/wireframes.test.js` (exit 0)
+
+```text
+[... 3 lines omitted ...]
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  08:29:01
+   Duration  344ms (tests 41%, transform 30%, import 13%, setup 10%, worker 6%)
+```
+
+`npm run check:sw` (exit 0)
+
+```text
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 178 precached files match VERSION 2026-12-04.5.
+```
