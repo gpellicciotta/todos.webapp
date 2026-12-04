@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@codex"
-reviewed_at: 2026-12-04T08:27:20Z
+reviewed_at: 2026-12-04T08:27:58Z
 reviewed_commit: "f853723"
 base_commit: "1e197da"
 branch: task/T0372-fix-the-store-notes-schema-upgrade-test-that
+session: codex-20261204-2ce5d4
+session_agent: codex
+session_created_at: 2026-12-04T08:27:20Z
 ---
 # Review Findings: Task T0372 (Round 1)
 
