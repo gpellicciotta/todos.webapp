@@ -16,4 +16,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0359 Move the inbox from the bell popover to a full #/inbox view that the bell and View all open.
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0372 Fix the store-notes schema upgrade test that still expects database version 7 after the move to 8.
