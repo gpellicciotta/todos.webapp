@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 95.9, input: 24, output: 3819, cache_read: 542812, cache_write: 41329}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-04T08:27:18Z"
 ---
 # T0372: Fix the store-notes schema upgrade test that still expects database version 7 after the move to 8
 
@@ -36,4 +41,7 @@ Fix the store-notes schema upgrade test that still expects database version 7 af
   - Files touched: 1.
   - Lines touched: 2.
   - Reopenings: 0.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: agent).
 
