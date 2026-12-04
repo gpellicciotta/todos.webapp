@@ -4,10 +4,13 @@ round: 1
 verdict: rejected
 blocking: 1
 reviewer: "@codex"
-reviewed_at: 2026-12-04T08:17:38Z
+reviewed_at: 2026-12-04T08:19:16Z
 reviewed_commit: "4b7316a"
 base_commit: "1e197da"
 branch: task/T0371-make-the-hidden-sync-leader-tab-pull-while
+session: codex-20261204-932eba
+session_agent: codex
+session_created_at: 2026-12-04T08:17:38Z
 ---
 # Review Findings: Task T0371 (Round 1)
 

@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1309.2, input: 92, output: 37154, cache_read: 4697279, cache_write: 120035}
-review_status: pending
+  review: {turns: 1, duration_s: 96.3, input: 35645, output: 2824, cache_read: 372224, cache_write: 0}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-04T08:17:37Z"
+reviewed_by: "@codex"
+review_session: codex-20261204-932eba
+work_duration: 1423.1
 ---
 # T0371: Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive
 
@@ -69,4 +73,21 @@ Size estimate: 7 files, 260 lines
 
 - [2026-12-04] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: follower Sync now can sync outside the leader's lock.
+  - Findings: [review-findings-1.md](T0371-make-the-hidden-sync-leader-tab-pull-while/review-findings-1.md).
+
+- [2026-12-04] **[Implement]**
+  Round 1 rework: a follower without a BroadcastChannel drains only when it gets the lock at once, else returns retry.
+  - Regression test: shared locks, no BroadcastChannel, follower never drains.
+
+- [2026-12-04] **[Verify]**
+  Rework verified: push and engine units, sync e2e specs, lint, and worker check pass; outputs in validation-proof.md.
+
+- [2026-12-04] **[Verify]**
+  Recorded task outcomes after rework.
+  - Files touched: 8.
+  - Lines touched: 524.
+  - Reopenings: 0.
 

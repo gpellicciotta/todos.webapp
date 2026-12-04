@@ -112,3 +112,57 @@ lint exit 0
 OK: 178 precached files match VERSION 2026-12-04.6.
 sw exit 0
 ```
+
+### Review Round 1 Rework
+Finding: a follower without a BroadcastChannel drained outside the lock.
+`syncNow()` now drains in a follower only under `locks.request(..., {ifAvailable: true})`; otherwise it returns `retry`.
+Service worker VERSION moved to `2026-12-04.7`, since `push.js` changed again.
+
+Command: `npx vitest run tests/unit/push.test.js` before the fix (exit code 1)
+
+```text
+ ❯ tests/unit/push.test.js (46 tests | 1 failed) 1349ms
+     × never drains outside the lock in a follower without a BroadcastChannel 75ms
+ FAIL  tests/unit/push.test.js > one tab syncs > never drains outside the lock in a follower without a BroadcastChannel
+AssertionError: expected 'synced' to be 'retry' // Object.is equality
+Expected: "retry"
+ Test Files  1 failed (1)
+      Tests  1 failed | 45 passed (46)
+```
+
+Commands: `npx vitest run tests/unit/push.test.js tests/unit/engine.test.js` and `npx eslint .` after the fix (both exit code 0)
+
+```text
+ Test Files  2 passed (2)
+      Tests  63 passed (63)
+   Start at  09:20:40
+   Duration  2.09s (tests 86%, import 7%, transform 6%, setup 1%)
+
+exit 0
+lint exit 0
+```
+
+Command: `node scripts/check-sw-version.mjs --update` then `node scripts/check-sw-version.mjs` (exit code 0)
+
+```text
+OK: wrote 178 hashes for VERSION 2026-12-04.7 to {{project-root}}/scripts/sw-precache-hashes.json
+OK: 178 precached files match VERSION 2026-12-04.7.
+exit 0
+```
+
+Command: `E2E_PORT=8873 npx playwright test tests/e2e/sync.spec.js tests/e2e/settings-sync.spec.js tests/e2e/connect.spec.js --reporter=dot` (exit code 0)
+
+```text
+························
+  24 passed (34.2s)
+```
+
+Command: `npx vitest run` (exit code 1; only the pre-existing failure tracked by T0372)
+
+```text
+ ❯ tests/unit/store-notes.test.js (31 tests | 1 failed) 296ms
+     × upgrades version 1 with the notes store and positions, without losing lists, tasks, or memberships 31ms
+ Test Files  1 failed | 86 passed (87)
+      Tests  1 failed | 2412 passed (2413)
+   Duration  27.76s (tests 51%, environment 38%, import 8%, transform 2%, worker 1%, setup 1%)
+```
