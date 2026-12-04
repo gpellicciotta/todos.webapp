@@ -5,12 +5,20 @@ session: codex-20261204-faeb36
 needs: []
 branch: task/T0370-add-the-top-right-close-button-and-escape
 worktree: .plan/work/T0370-add-the-top-right-close-button-and-escape
-status: active
+status: completed
 started_at: "2026-12-04T06:25:44Z"
-ended_at: —
-review: human
+ended_at: "2026-12-04T07:03:46Z"
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 755.7, input: 88522, output: 16427, cache_read: 7051648, cache_write: 0}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-04T06:38:30Z"
+work_duration: 767.9
+reviewed_by: "@gpellicciotta"
+completion-commit: 3425a19e54e726c1aa02622c77bb817a844fda71
 ---
 # T0370: Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
 
@@ -30,7 +38,7 @@ Size estimate: 8 files, 240 lines
 - [x] **[Verify]**    Run unit and e2e suites, [geometry.js](../../tests/e2e/geometry.js) checks at 390 and 1280 px, lint, and service-worker check.
 - [x] **[Doc]**       Update [faq.md](../../docs/tutorial/faq.md), [ui-design.md](../../docs/specs/ui-design.md) if needed, and [CHANGELOG.md](../../CHANGELOG.md).
 - [x] **[Visual]**    Screenshot the five utility views before and after at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
@@ -61,4 +69,16 @@ Size estimate: 8 files, 240 lines
 
 - [2026-12-04] **[Visual]**
   Inspected [before](T0370-add-the-top-right-close-button-and-escape/before-settings-390.png) and [after](T0370-add-the-top-right-close-button-and-escape/after-settings-390.png) captures; contact sheets cover all views and themes.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-04] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-04] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Initial UI review done; technical follow-up review can be done by agent.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
