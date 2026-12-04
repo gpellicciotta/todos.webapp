@@ -2,9 +2,9 @@
 
 ### Summary
 - `holdsLogField` in backup.js treats `checked: false` as absent, for both export and import.
-- Export leaves `checked` out unless it is true; import reads `checked: false` as no check.
+- Export writes `checked` only when it is true; import reads `checked: false` as no check.
 - Any other non-true `checked` still fails, now with "must be true or false when present".
-- backup-format.md and CHANGELOG.md describe the rule; the service worker VERSION moved to `2026-12-04.9`.
+- backup-format.md and CHANGELOG.md describe the rule; the service worker VERSION moved to `2026-12-04.10`.
 - The user's own backup of 2026-12-04 imported into a fresh store after its 85 flags were removed, before this fix.
 
 ### Red Phase: Unit Tests
@@ -75,4 +75,54 @@ Command: `node scripts/check-sw-version.mjs --update`, then `node scripts/check-
 ```text
 OK: wrote 178 hashes for VERSION 2026-12-04.9 to scripts/sw-precache-hashes.json
 OK: 178 precached files match VERSION 2026-12-04.9.
+```
+
+### Round 1 Rework: Export Writes `checked` Only When True
+Command: `npx vitest run tests/unit/backup.test.js` before the fix (exit 1); failure lines filtered with grep.
+
+```text
+     × exports a stored log holding checked "yes" without its checked field 19ms
+     × exports a stored log holding checked 1 without its checked field 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/backup.test.js > log entries in a backup > exports a stored log holding checked "yes" without its checked field
+AssertionError: expected { …(9) } to not have property "checked"
+ FAIL  tests/unit/backup.test.js > log entries in a backup > exports a stored log holding checked 1 without its checked field
+AssertionError: expected { …(9) } to not have property "checked"
+ Test Files  1 failed (1)
+      Tests  2 failed | 136 passed (138)
+```
+
+Command: `npx vitest run tests/unit/backup.test.js` (exit 0)
+
+```text
+ Test Files  1 passed (1)
+      Tests  138 passed (138)
+```
+
+Command: `npx playwright test tests/e2e/backup.spec.js --reporter=line` (exit 0)
+
+```text
+[15/15] [chromium] › tests\e2e\backup.spec.js:495:1 › connected, a merge import queues its changes, shows Syncing then Synced, and drains the queue
+  15 passed (13.5s)
+```
+
+Command: `npx vitest run` (exit 0)
+
+```text
+ Test Files  87 passed (87)
+      Tests  2420 passed (2420)
+```
+
+Command: `npx eslint . --ignore-pattern playwright-transform-cache/` (exit 0)
+
+```text
+```
+
+Plain `npx eslint .` fails only on `playwright-transform-cache/`, which the round 1 review run left untracked in the root.
+
+Command: `node scripts/check-sw-version.mjs --update`, then `node scripts/check-sw-version.mjs` (exit 0)
+
+```text
+OK: wrote 178 hashes for VERSION 2026-12-04.10 to c:\Dev-Projects\todos.webapp\scripts\sw-precache-hashes.json
+OK: 178 precached files match VERSION 2026-12-04.10.
 ```

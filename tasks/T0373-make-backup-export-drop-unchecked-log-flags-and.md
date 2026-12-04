@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-04T11:59:43Z"
+review_round: 2
+review_requested_at: "2026-12-04T12:04:43Z"
+review_session: codex-20261204-9268e7
 ---
 # T0373: Make backup export drop unchecked log flags, and import accept checked false, so synced backups import
 
@@ -48,4 +49,15 @@ See the companion technical specification for the cause, scope, and tests.
 
 - [2026-12-04] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 1 rejected by @codex: [Decided]** Reject: export does not enforce the specified rule that checked is written only when true.
+  - Findings: [review-findings-1.md](T0373-make-backup-export-drop-unchecked-log-flags-and/review-findings-1.md).
+
+- [2026-12-04] **[Implement]**
+  Fixed round 1: export now writes checked only when true; tests cover false, "yes", and 1.
+  - Unit: 2420 passed; backup e2e: 15 passed.
+
+- [2026-12-04] **[Review]**
+  Round 2 requested (mode: agent).
 
