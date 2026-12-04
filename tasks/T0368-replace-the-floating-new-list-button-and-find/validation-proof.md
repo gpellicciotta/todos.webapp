@@ -196,3 +196,51 @@ Light theme, 390 and 1280 px, with 3 and 14 lists; no console errors, page error
 | 14 lists, 1280 px      | ![before](before-many-1280.png)                | ![after](after-many-1280.png)                      |
 | Taken name, 390 px     | —                                              | ![after](after-many-typed-390.png)                 |
 | Taken name, 1280 px    | —                                              | ![after](after-many-typed-1280.png)                |
+
+### Review Round 1 Rework
+The info line now returns to the count once a refused name is freed; the stale views.css comment is gone.
+
+Command: `npx vitest run tests/unit/lists.test.js -t 'once a taken name is freed'` (exit 1)
+
+```text
+[... 5 lines omitted ...]
+     × enables Add and restores the count on the info line once a taken name is freed, such as by a rename (LST-11) 345ms
+[... 1 lines omitted ...]
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+[... 2 lines omitted ...]
+AssertionError: expected 'A list named "List 2" exists.' to be '0 of 13 lists' // Object.is equality
+[... 1 lines omitted ...]
+Expected: "0 of 13 lists"
+Received: "A list named "List 2" exists."
+[... 13 lines omitted ...]
+      Tests  1 failed | 38 skipped (39)
+[... 3 lines omitted ...]
+```
+
+Command: `npx vitest run tests/unit/lists.test.js tests/unit/lists-many-rows.test.js` (exit 0)
+
+```text
+[... 1 lines omitted ...]
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0368-replace-the-floating-new-list-button-and-find
+[... 2 lines omitted ...]
+ Test Files  2 passed (2)
+      Tests  54 passed (54)
+[... 1 lines omitted ...]
+   Duration  6.95s (tests 80%, environment 15%, import 3%, transform 2%)
+[... 1 lines omitted ...]
+```
+
+Command: `$env:E2E_PORT='8771'; npx playwright test tests/e2e/lists.spec.js tests/e2e/lists-find.spec.js tests/e2e/shell.spec.js --reporter=line` (exit 0)
+
+```text
+[... 90 lines omitted ...]
+[53/53] [chromium] › tests\e2e\shell.spec.js:787:3 › the wide layout places the add bars, editor, and overlay layer in shell areas
+  53 passed (46.7s)
+```
+
+Command: `node scripts/check-sw-version.mjs; npx eslint .` (exit 0)
+
+```text
+OK: 178 precached files match VERSION 2026-12-04.7.
+eslint exit 0
+```

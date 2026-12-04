@@ -16,8 +16,9 @@ usage:
 work_duration: 119.5
 contributors: "@codex"
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-04T08:18:07Z"
+review_round: 2
+review_requested_at: "2026-12-04T08:29:40Z"
+review_session: antigravity-20261204-bec209
 ---
 # T0368: Replace the floating New list button and find block with a Search or add a list bar
 
@@ -84,4 +85,14 @@ Size estimate: 9 files, 380 lines
 
 - [2026-12-04] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 1 rejected by @gemini: The Search or add a list bar matches the T0367 wireframes, removes the floating New list button, the 12-list threshold,.
+  - Findings: [review-findings-1.md](T0368-replace-the-floating-new-list-button-and-find/review-findings-1.md).
+
+- [2026-12-04] **[Implement]**
+  Addressed review round 1: the info line returns to its count once a refused name is freed, with a regression test; dropped a stale views.css comment.
+
+- [2026-12-04] **[Review]**
+  Round 2 requested (mode: agent).
 
