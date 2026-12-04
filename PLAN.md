@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0370 Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
+- [~] T0370 [owner: @codex] Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
 - [x] T0369 Wireframe and specify a top-right close button and Escape exit for the five utility views
 - [ ] T0368 [needs: T0367] Replace the floating New list button and find block with a Search or add a list bar.
 - [!] T0367 [reason: awaiting human review] [owner: @claude-code] Wireframe and specify a Search or add a list bar that replaces the floating New list button.
