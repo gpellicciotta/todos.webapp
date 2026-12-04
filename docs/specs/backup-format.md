@@ -74,6 +74,7 @@ The JSON file that holds a full backup of the app's data, and how importing it m
 ### `events`
 - `id`, `task-id`, `occurrence`, `creation-time`, `owner-id`, `type`, `details`.
 - Log fields: `checked`, `time-spent-seconds`, `amount`, `label`, and `target-event-id`.
+  Export writes `checked` only when true; the service sends `checked: false` on an unchecked log.
 - Every stored event of each task, system events and rule edits included.
 - `details` of an `edit-lifecycle-rules` event holds the old and new value of each changed rule field.
 - Types include `log` and `undo-log`; `complete` and `uncomplete` never appear in format 3.
@@ -151,6 +152,7 @@ An import first validates the whole file; any failure changes nothing and names 
   - Event types are those of the service's `TaskEvent`; an `edit-lifecycle-rules` event lists only rule fields.
     Its `old` and `new` values follow the same rule checks, so `events[2].details.timezone.new` names a bad zone.
   - A `log` holds at least one of `checked`, `time-spent-seconds`, and `amount`.
+    `checked` is true or false; `checked: false` counts as absent, so older files that carry it stay valid.
     `time-spent-seconds` is a whole number from 1 to 2,147,483,647, `amount` follows the goal range, and `label` holds at most 500 characters.
     Labels preserve line breaks; backups with shorter labels remain valid.
   - An `undo-log` needs a `target-event-id`; other types have none.

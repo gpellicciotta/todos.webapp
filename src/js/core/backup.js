@@ -160,6 +160,17 @@ function fileDetails(details) {
 }
 
 /**
+ * Tell whether an event holds a log field. `checked: false` counts as absent: the service sends it on an unchecked log,
+ * the pull stores it as received, and backups exported before this rule carry it.
+ * @param {object} event the event
+ * @param {string} field the log field
+ * @returns {boolean} true when the field has a value to write or check
+ */
+function holdsLogField(event, field) {
+  return event[field] !== undefined && event[field] !== null && !(field === 'checked' && event[field] === false);
+}
+
+/**
  * Return the event fields a backup writes: the common fields, and the log fields that the event holds.
  * A rule edit lists its fields by the file's names.
  * @param {object} event the stored event
@@ -170,7 +181,8 @@ function exportEvent(event) {
   if (event.type === 'edit-lifecycle-rules') {
     written.details = fileDetails(written.details);
   }
-  return { ...written, ...Object.fromEntries(LOG_FIELDS.filter((field) => event[field] !== undefined && event[field] !== null).map((field) => [field, event[field]])) };
+  const held = LOG_FIELDS.filter((field) => holdsLogField(event, field));
+  return { ...written, ...Object.fromEntries(held.map((field) => [field, event[field]])) };
 }
 
 /**
@@ -193,7 +205,7 @@ function checkAmount(value, path) {
  * @returns {object} the checked log fields that the record holds
  */
 function checkLogFields(raw, path) {
-  const held = LOG_FIELDS.filter((field) => raw[field] !== undefined && raw[field] !== null);
+  const held = LOG_FIELDS.filter((field) => holdsLogField(raw, field));
   if (raw.type !== 'log' && raw.type !== 'undo-log') {
     if (held.length > 0) {
       fail(`${path}.${held[0]}`, 'is only allowed on log and undo-log events');
@@ -208,9 +220,9 @@ function checkLogFields(raw, path) {
   if (raw['target-event-id'] !== undefined && raw['target-event-id'] !== null) {
     fail(`${path}.target-event-id`, 'is only allowed on undo-log events');
   }
-  if (raw.checked !== undefined && raw.checked !== null) {
+  if (holdsLogField(raw, 'checked')) {
     if (raw.checked !== true) {
-      fail(`${path}.checked`, 'must be true when present');
+      fail(`${path}.checked`, 'must be true or false when present');
     }
     fields.checked = true;
   }

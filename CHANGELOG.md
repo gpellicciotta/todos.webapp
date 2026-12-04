@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Fixed importing a backup of synced data that failed on unchecked logs; export now leaves out `checked: false`.
 - FrontEnd: Replaced the floating New list button, the 12-list find threshold, and Create list with an always-shown Search or add a list bar.
 - FrontEnd: Made a hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive.
 - Tests: Updated the store-notes schema upgrade test to expect database version 8.

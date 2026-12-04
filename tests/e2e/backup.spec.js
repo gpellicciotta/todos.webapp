@@ -361,6 +361,57 @@ test('a goal task with entries exports in format 3 and imports into an empty app
   expect(problems).toEqual([]);
 });
 
+test('a synced amount log holding checked false exports without it, and a file holding it imports through Settings', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/#/settings');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  const { taskId, eventId } = await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const water = await store.createTask({ description: 'Drink water', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-unit': 'l', 'goal-target': 2 } });
+    const { event } = await store.logEntry(water.id, { amount: 1.5 });
+    store.close();
+    // The service sends `checked: false` on an unchecked log, and the pull stores the event as received.
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open('todos');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('events', 'readwrite');
+      tx.objectStore('events').put({ ...event, checked: false }, [water.id, event.id]);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+    return { taskId: water.id, eventId: event.id };
+  });
+  const file = await exportFile(page);
+  const exported = JSON.parse(file.text).events.find((event) => event.id === eventId);
+  expect(exported).toMatchObject({ type: 'log', amount: 1.5 });
+  expect(exported).not.toHaveProperty('checked');
+  // A file exported before the fix still holds the flag.
+  const old = JSON.parse(file.text);
+  old.events = old.events.map((event) => (event.id === eventId ? { ...event, checked: false } : event));
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    await store.deleteAllData();
+    store.close();
+  });
+  const dialog = await pickFile(page, { name: file.name, text: JSON.stringify(old, null, 2) });
+  await expect(dialog.getByRole('alert')).toBeHidden();
+  await expect(dialog.getByRole('status')).toHaveText('1 added · 0 updated · 0 to recycle bin');
+  await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  const { tasks, events } = await snapshot(page);
+  const log = events.find((event) => event.id === eventId);
+  expect(log).toMatchObject({ type: 'log', amount: 1.5 });
+  expect(log).not.toHaveProperty('checked');
+  expect(tasks.find((task) => task.id === taskId)['current-occurrence']).toMatchObject({ progress: 1.5, status: 'in-progress' });
+  expect(problems).toEqual([]);
+});
+
 test('progress beyond 10,000 missing checks is named in the dialog, before and after the import, and stays until Done', async ({ page }) => {
   const problems = watch(page);
   await openSeeded(page);

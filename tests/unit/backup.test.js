@@ -1249,6 +1249,75 @@ describe('log entries in a backup', () => {
     expect(() => bad({ type: 'start', amount: 1 })).toThrow();
     expect(() => bad({ type: 'log' })).toThrow();
   });
+
+  it('exports a synced log holding checked false without its checked field', async () => {
+    const { store, factory } = await freshStore();
+    try {
+      const task = await store.createTask({ description: 'Water', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-target': 2 } });
+      const { event } = await store.logEntry(task.id, { amount: 1 });
+      // The service sends `checked: false` on an unchecked log, and the pull stores the event as received.
+      const db = await new Promise((resolve, reject) => {
+        const open = factory.open('test');
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('events', 'readwrite');
+        tx.objectStore('events').put({ ...event, checked: false }, [task.id, event.id]);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      const backup = await exportBackup(store, { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '0.1.0-pre' });
+      const exported = backup.events.find((item) => item.id === event.id);
+      expect(exported).toMatchObject({ type: 'log', amount: 1 });
+      expect(exported).not.toHaveProperty('checked');
+    }
+    finally {
+      store.close();
+    }
+  });
+
+  it('imports a log holding checked false and an amount without its checked field', async () => {
+    const { store: source } = await freshStore();
+    const { store: target } = await freshStore();
+    try {
+      const task = await source.createTask({ description: 'Water', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-target': 2 } });
+      const { event } = await source.logEntry(task.id, { amount: 1 });
+      const file = JSON.parse(JSON.stringify(await exportBackup(source, { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '0.1.0-pre' })));
+      // A file exported before the fix holds the service's `checked: false`.
+      file.events = file.events.map((item) => (item.id === event.id ? { ...item, checked: false } : item));
+      const backup = parseBackup(JSON.stringify(file));
+      expect(backup.events.find((item) => item.id === event.id)).not.toHaveProperty('checked');
+      await importBackup(target, backup, 'overwrite');
+      const stored = (await target.eventsOfTask(task.id)).find((item) => item.id === event.id);
+      expect(stored).toMatchObject({ type: 'log', amount: 1 });
+      expect(stored).not.toHaveProperty('checked');
+      expect((await target.getTask(task.id))['current-occurrence']).toMatchObject({ progress: 1 });
+    }
+    finally {
+      source.close();
+      target.close();
+    }
+  });
+
+  it('rejects a log holding only checked false, and a checked value other than true or false', async () => {
+    const { store } = await freshStore();
+    try {
+      const task = await store.createTask({ description: 'Water' });
+      const backup = await exportBackup(store, { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '0.1.0-pre' });
+      const event = { id: 'e1', 'task-id': task.id, occurrence: 1, 'creation-time': '2026-11-04T09:00:00.000Z', 'owner-id': null, details: null, type: 'log' };
+      const index = backup.events.length;
+      const read = (extra) => parseBackup(JSON.stringify({ ...backup, events: [...backup.events, { ...event, ...extra }] }));
+      expect(read({ checked: true }).events.at(-1).checked).toBe(true);
+      expect(() => read({ checked: false })).toThrow(expect.objectContaining({ path: `events[${index}]`, message: expect.stringContaining('a log needs a check, a time spent, or an amount') }));
+      expect(() => read({ checked: 'yes', amount: 1 })).toThrow(expect.objectContaining({ path: `events[${index}].checked`, message: expect.stringContaining('must be true or false when present') }));
+      expect(() => read({ checked: 1, amount: 1 })).toThrow(expect.objectContaining({ path: `events[${index}].checked` }));
+    }
+    finally {
+      store.close();
+    }
+  });
 });
 
 describe('mixed legacy and log histories in a backup', () => {
