@@ -23,12 +23,12 @@
 - The Create list button and `offerCreate` go; no match shows "No list matches. Add creates it."
 - The floating `.fab` link, its `overlays` placement, and the `newList` string go from lists.js.
   - The `#/lists/new` route stays, since other entry points may still open an empty editor.
-  - Drop the `.fab` rules from app-chrome.css only if T0367 decided so.
+  - The `.fab` rules stay in app-chrome.css, since T0367 kept the floating button as an unused design-system piece.
 - Escape, Down into the rows, the session memory of the text, sorting, Shared only, and Reset keep their behavior.
 
 ### Declared Files
 - src/js/views/lists.js
-- src/css/app-chrome.css
+- src/css/views.css
 - tests/unit/lists.test.js
 - tests/unit/lists-many-rows.test.js
 - tests/e2e/lists.spec.js
@@ -40,7 +40,7 @@
 Mechanical command: node scripts/check-sw-version.mjs --update
 Mechanical files: scripts/sw-precache-hashes.json
 
-Size note: nine files sit just above the typical line; tests that assert the floating button must change with it.
+Size note: nine files and about 690 lines sit above the typical line; the tests of the old controls must change with them.
 
 ### Tests
 - Unit: `tests/unit/lists.test.js` shows the bar with zero, one, and 12 lists, and no floating button.

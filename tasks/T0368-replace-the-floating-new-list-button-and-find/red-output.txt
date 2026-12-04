@@ -1,27 +1,235 @@
 
  RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0368-replace-the-floating-new-list-button-and-find
 
- ❯ tests/unit/lists.test.js (38 tests | 1 failed | 37 skipped) 41ms
-   ❯ mountLists (21)
-     × always offers a search and add bar without a floating button 39ms
+ ❯ tests/unit/lists.test.js (38 tests | 14 failed) 2161ms
+   ❯ mountLists (18)
+     × offers a Search or add a list bar with Add and Sort, and no floating button, even with an overlay layer (LST-10) 85ms
+   ❯ mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) (20)
+     × shows the bar in the action bar at every list count, also with no lists (LST-10) 4ms
+     × filters names and descriptions after a 150 ms pause and shows the count 10ms
+     × announces the matches politely 11ms
+     × applies the search at once on Enter while Make Enter add is off, clears on Escape, and enters the rows on Down 14ms
+     × adds the typed list on Enter while Make Enter add is on, its default, and opens its editor with the field and filter cleared (LST-11) 14ms
+     × adds on the Add button, Shift+Enter, and Alt+Enter while Make Enter add is off (LST-11) 3ms
+     × disables Add for a blank or taken name, ignoring case, accents, and repeated spaces, and says why (LST-11) 9ms
+     × disables Add for the name of a list in the recycle bin, with the store reason (LST-11) 129ms
+     × keeps the text and announces the reason when an add is refused 6ms
+     × restores the text of the session memory 5ms
+     × starts with the stored sort, and Reset clears the sort and the text 16ms
+     × hides reordering while sorted or searching, and announces why on Alt+Up 14ms
+     × drops Move to top and Move to bottom while searching or sorted, and announces why on Alt+Home and Alt+End (LST-13) 19ms
+ ❯ tests/unit/lists-many-rows.test.js (15 tests | 2 failed) 5468ms
+   ❯ mountLists with 300 lists (15)
+     × moves the tab stop to the first shown row when the filter hides the current one 302ms
+     × enters the first list from the find field with Down, also after the window moved 291ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  tests/unit/lists.test.js > mountLists > always offers a search and add bar without a floating button
-AssertionError: expected null not to be null
- ❯ tests/unit/lists.test.js:17:81
-     15|   it('always offers a search and add bar without a floating button', a…
-     16|     const view = await mount();
-     17|     expect(view.querySelector('input[placeholder="Search or add a list…
-       |                                                                                 ^
-     18|     expect(view.querySelector('form.add-bar button[type="submit"]')).n…
-     19|     expect(view.querySelector('.fab')).toBeNull();
+ FAIL  tests/unit/lists-many-rows.test.js > mountLists with 300 lists > moves the tab stop to the first shown row when the filter hides the current one
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ tests/unit/lists-many-rows.test.js:219:17
+    217|     links()[5].focus();
+    218|     const field = document.querySelector('.lists-find .add-bar__field …
+    219|     field.value = 'List 300';
+       |                 ^
+    220|     field.dispatchEvent(new Event('input', { bubbles: true }));
+    221|     await new Promise((resolve) => setTimeout(resolve, 250));
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  tests/unit/lists-many-rows.test.js > mountLists with 300 lists > enters the first list from the find field with Down, also after the window moved
+TypeError: Cannot read properties of null (reading 'focus')
+ ❯ tests/unit/lists-many-rows.test.js:233:11
+    231|     press(document.activeElement, 'End');
+    232|     const field = document.querySelector('.lists-find .add-bar__field …
+    233|     field.focus();
+       |           ^
+    234|     press(field, 'ArrowDown');
+    235|     expect(nameOf(document.activeElement)).toBe('List 001');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists > offers a Search or add a list bar with Add and Sort, and no floating button, even with an overlay layer (LST-10)
+TypeError: Cannot read properties of null (reading 'querySelector')
+ ❯ tests/unit/lists.test.js:42:24
+     40|     await screen.idle();
+     41|     const form = view.querySelector('.add-block.lists-find > form.add-…
+     42|     const input = form.querySelector('.add-bar__field > input.field__c…
+       |                        ^
+     43|     expect(input.placeholder).toBe('Search or add a list');
+     44|     expect(form.querySelector(`label[for="${input.id}"]`).textContent)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > shows the bar in the action bar at every list count, also with no lists (LST-10)
+TypeError: Cannot read properties of null (reading 'hidden')
+ ❯ tests/unit/lists.test.js:320:46
+    318|     for (const [total, info] of [[0, '0 lists'], [1, '1 list'], [12, '…
+    319|       const { bar } = await mountMany(total);
+    320|       expect(bar.querySelector('.lists-find').hidden).toBe(false);
+       |                                              ^
+    321|       expect(field(bar).placeholder).toBe('Search or add a list');
+    322|       expect(infoText(bar)).toBe(info);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > filters names and descriptions after a 150 ms pause and shows the count
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:335:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > announces the matches politely
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:346:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > applies the search at once on Enter while Make Enter add is off, clears on Escape, and enters the rows on Down
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:353:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > adds the typed list on Enter while Make Enter add is on, its default, and opens its editor with the field and filter cleared (LST-11)
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:369:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > adds on the Add button, Shift+Enter, and Alt+Enter while Make Enter add is off (LST-11)
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:394:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > disables Add for a blank or taken name, ignoring case, accents, and repeated spaces, and says why (LST-11)
+TypeError: Cannot read properties of null (reading 'disabled')
+ ❯ tests/unit/lists.test.js:406:26
+    404|   it('disables Add for a blank or taken name, ignoring case, accents, …
+    405|     const { view, bar } = await mountMany(13);
+    406|     expect(addButton(bar).disabled).toBe(true);
+       |                          ^
+    407|     await type(field(bar), 'Orchard');
+    408|     await vi.waitFor(() => expect(addButton(bar).disabled).toBe(false)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > disables Add for the name of a list in the recycle bin, with the store reason (LST-11)
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:428:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > keeps the text and announces the reason when an add is refused
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:438:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > restores the text of the session memory
+TypeError: Cannot read properties of null (reading 'value')
+ ❯ tests/unit/lists.test.js:453:22
+    451|   it('restores the text of the session memory', async () => {
+    452|     const { view, bar } = await mountMany(3, { memory: { text: 'list 2…
+    453|     expect(field(bar).value).toBe('list 2');
+       |                      ^
+    454|     expect(rowNames(view)).toEqual(['List 2']);
+    455|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > starts with the stored sort, and Reset clears the sort and the text
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:477:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > hides reordering while sorted or searching, and announces why on Alt+Up
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:491:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
 
 
- Test Files  1 failed (1)
-      Tests  1 failed | 37 skipped (38)
-   Start at  08:39:43
-   Duration  1.26s (environment 69%, import 14%, transform 12%, tests 4%, setup 1%, worker 1%)
+ FAIL  tests/unit/lists.test.js > mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12) > drops Move to top and Move to bottom while searching or sorted, and announces why on Alt+Home and Alt+End (LST-13)
+TypeError: Cannot set properties of null (setting 'value')
+ ❯ type tests/unit/lists.test.js:312:17
+    310|   const live = () => document.body.querySelector('[aria-live="polite"]…
+    311|   const type = async (input, text) => {
+    312|     input.value = text;
+       |                 ^
+    313|     input.dispatchEvent(new Event('input', { bubbles: true }));
+    314|   };
+ ❯ tests/unit/lists.test.js:512:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+ Test Files  2 failed (2)
+      Tests  16 failed | 37 passed (53)
+   Start at  08:51:29
+   Duration  6.92s (tests 75%, environment 16%, import 5%, transform 3%)
 

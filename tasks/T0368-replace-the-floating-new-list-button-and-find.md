@@ -1,16 +1,23 @@
 ---
 id: T0368
-owner: "@codex"
+owner: "@claude-code"
 session: codex-20261204-fe193e
 needs: []
 branch: task/T0368-replace-the-floating-new-list-button-and-find
 worktree: .plan/work/T0368-replace-the-floating-new-list-button-and-find
-status: suspended
+status: active
 started_at: "2026-12-04T07:38:14Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 108.7, input: 75100, output: 3202, cache_read: 903168, cache_write: 0}
+work_duration: 119.5
+contributors: "@codex"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-04T08:18:07Z"
 ---
 # T0368: Replace the floating New list button and find block with a Search or add a list bar
 
@@ -23,13 +30,13 @@ Completion check: `npx vitest run tests/unit/lists.test.js tests/unit/lists-many
 Size estimate: 9 files, 380 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0367 wireframes and rules, lists.js, foods.js, and add-bar.js.
-- [ ] **[Implement]** Author failing unit tests for Add, the disabled state, and Enter, and e2e scenarios.
-- [ ] **[Verify]**    Run the tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Turn the find block into the Search or add a list bar and remove the floating button.
-- [ ] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
-- [ ] **[Doc]**       Update the lists.js header, ui-design.md where T0367 left gaps, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the Lists screen before and after at 390 and 1280 px, with few and many lists.
+- [x] **[Read]**      Read the approved T0367 wireframes and rules, lists.js, foods.js, and add-bar.js.
+- [x] **[Implement]** Author failing unit tests for Add, the disabled state, and Enter, and e2e scenarios.
+- [x] **[Verify]**    Run the tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Turn the find block into the Search or add a list bar and remove the floating button.
+- [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
+- [x] **[Doc]**       Update the lists.js header, ui-design.md where T0367 left gaps, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the Lists screen before and after at 390 and 1280 px, with few and many lists.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -44,4 +51,37 @@ Size estimate: 9 files, 380 lines
 
 - [2026-12-04] **[Verify]**
   Added a failing unit test for the always-visible search and add bar; implementation and remaining verification are unfinished.
+
+- [2026-12-04] **[Read]**
+  Took T0368 over from @codex after its turn suspended without a blocker; read the T0367 rules, wireframes, lists.js, foods.js, and add-bar.js.
+
+- [2026-12-04] **[Verify]**
+  Unit and e2e tests for the bar, Add, its disabled state, and Enter fail on the missing bar.
+  - Unit: 16 of 53 failed.
+  - E2E: 10 of 53 failed.
+
+- [2026-12-04] **[Implement]**
+  Turned the find block into the Search or add a list bar and removed the floating button, the 12-list threshold, and Create list.
+  - Undeclared: src/css/views.css lost the old find-bar and Create list rules.
+  - app-chrome.css unchanged: T0367 kept the .fab style.
+
+- [2026-12-04] **[Decide]**
+  **[Decided]** The screen folds case, accents, and repeated spaces against own lists before asking the store, which compares names by case only.
+
+- [2026-12-04] **[Verify]**
+  Size note: the task measures 9 counted files and 690 lines, above the 400-line typical line; the old controls' tests had to change with them.
+
+- [2026-12-04] **[Verify]**
+  Affected unit and e2e suites, geometry at 390 and 1280 px, lint, and the service-worker check pass.
+  - Full unit: one failure pre-existing on main, tracked as T0372.
+  - Full e2e: settings-sync timed out once, passes alone.
+
+- [2026-12-04] **[Visual]**
+  Captured the Lists screen before and after at 390 and 1280 px with 3 and 14 lists; linked in validation-proof.md.
+
+- [2026-12-04] **[Doc]**
+  Updated the lists.js header, three stale New list lines in ui-design.md, the technical spec, and CHANGELOG.md.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: agent).
 
