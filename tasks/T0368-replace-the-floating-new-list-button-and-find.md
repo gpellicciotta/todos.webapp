@@ -1,10 +1,11 @@
 ---
 id: T0368
 owner: "@codex"
+session: codex-20261204-fe193e
 needs: []
 branch: task/T0368-replace-the-floating-new-list-button-and-find
 worktree: .plan/work/T0368-replace-the-floating-new-list-button-and-find
-status: active
+status: suspended
 started_at: "2026-12-04T07:38:14Z"
 ended_at: —
 review: agent
@@ -40,4 +41,7 @@ Size estimate: 9 files, 380 lines
 
 - [2026-12-04] **[Review]**
   Review lowered from human to agent by @gpellicciotta: Initial UI review done; technical follow-up review can be done by agent.
+
+- [2026-12-04] **[Verify]**
+  Added a failing unit test for the always-visible search and add bar; implementation and remaining verification are unfinished.
 
