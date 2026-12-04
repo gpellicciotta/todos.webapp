@@ -17,4 +17,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0359 Move the inbox from the bell popover to a full #/inbox view that the bell and View all open.
 
 ## Backlog
-- [ ] T0373 Make backup export drop unchecked log flags, and import accept checked false, so synced backups import.
+- [x] T0373 Make backup export drop unchecked log flags, and import accept checked false, so synced backups import.

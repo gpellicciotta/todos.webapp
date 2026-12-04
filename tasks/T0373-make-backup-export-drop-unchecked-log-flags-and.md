@@ -4,16 +4,18 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-04T11:54:13Z"
-ended_at: —
+ended_at: "2026-12-04T12:06:16Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T12:04:43Z"
-review_session: codex-20261204-9268e7
+review_session: codex-20261204-5d17a7
+reviewed_by: "@codex"
+completion-commit: b405e0d4602eb03fb14ea1df3101d85cdfc208e8
 ---
 # T0373: Make backup export drop unchecked log flags, and import accept checked false, so synced backups import
 
@@ -30,7 +32,7 @@ See the companion technical specification for the cause, scope, and tests.
 - [x] **[Implement]** Change `exportEvent` and `checkLogFields` in backup.js as the technical spec says.
 - [x] **[Verify]**    Pass the unit suite, the backup e2e spec, ESLint, and the service worker check.
 - [x] **[Doc]**       Update backup-format.md Events and Validation, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
@@ -60,4 +62,11 @@ See the companion technical specification for the cause, scope, and tests.
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approve: export writes `checked` only when true, and regression tests cover other stored values.
+  - Findings: [review-findings-2.md](T0373-make-backup-export-drop-unchecked-log-flags-and/review-findings-2.md).
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
