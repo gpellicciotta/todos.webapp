@@ -1,6 +1,7 @@
 ---
 id: T0371
 owner: "@claude"
+session: claude-20261204-787fc9
 needs: []
 branch: task/T0371-make-the-hidden-sync-leader-tab-pull-while
 worktree: .plan/work/T0371-make-the-hidden-sync-leader-tab-pull-while
@@ -22,15 +23,42 @@ Completion check: `npx vitest run tests/unit/push.test.js tests/unit/engine.test
 Size estimate: 7 files, 260 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, [push.js](../../src/js/sync/push.js), [engine.js](../../src/js/sync/engine.js), and their unit tests.
-- [ ] **[Implement]** Author failing unit tests for follower visibility reports, hidden-leader pulls, and follower kicks.
-- [ ] **[Implement]** Author a failing two-tab e2e scenario where the hidden leader must pull for the visible follower.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Relay follower visibility and kicks over the `todos-sync` channel; pull when any tab is visible.
-- [ ] **[Verify]**    Run unit, e2e, lint, and service-worker checks; record outputs in validation-proof.md.
-- [ ] **[Doc]**       Update [local-store.md](../../docs/specs/local-store.md), [implementor-faq.md](../../docs/implementor-faq.md), and [CHANGELOG.md](../../CHANGELOG.md).
+- [x] **[Read]**      Read the technical spec, [push.js](../../src/js/sync/push.js), [engine.js](../../src/js/sync/engine.js), and their unit tests.
+- [x] **[Implement]** Author failing unit tests for follower visibility reports, hidden-leader pulls, and follower kicks.
+- [x] **[Implement]** Author a failing two-tab e2e scenario where the hidden leader must pull for the visible follower.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Relay follower visibility and kicks over the `todos-sync` channel; pull when any tab is visible.
+- [x] **[Verify]**    Run unit, e2e, lint, and service-worker checks; record outputs in validation-proof.md.
+- [x] **[Doc]**       Update [local-store.md](../../docs/specs/local-store.md), [implementor-faq.md](../../docs/implementor-faq.md), and [CHANGELOG.md](../../CHANGELOG.md).
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-04] **[Implement]**
+  Relayed tab visibility, kicks, and follower Sync now over the todos-sync channel; the leader pulls while any tab is visible.
+
+- [2026-12-04] **[Verify]**
+  Unit, sync e2e, full e2e, lint, and worker checks pass; full vitest has one unrelated pre-existing failure.
+  - Pre-existing failure: store-notes expects DB_VERSION 7, db.js has 8.
+  - Backlog task T0372 tracks that fix.
+
+- [2026-12-04] **[Implement]**
+  Size note: 472 counted lines cross the typical line; 249 are tests that must merge with the fix, so it stays one task.
+
+- [2026-12-04] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 8.
+  - Lines touched: 472.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Read]**
+  Confirmed the root cause: only the lock holder drains, its pull needs its own page visible, and follower kicks were no-ops.
+
+- [2026-12-04] **[Verify]**
+  New push, engine, and two-tab e2e tests failed before the fix for the expected reasons; outputs are in validation-proof.md.
+
+- [2026-12-04] **[Doc]**
+  Documented the channel messages in local-store.md, rewrote the sync FAQ entry, and added a CHANGELOG bullet.
+
