@@ -5,9 +5,9 @@ session: codex-20261204-fe193e
 needs: []
 branch: task/T0368-replace-the-floating-new-list-button-and-find
 worktree: .plan/work/T0368-replace-the-floating-new-list-button-and-find
-status: active
+status: completed
 started_at: "2026-12-04T07:38:14Z"
-ended_at: —
+ended_at: "2026-12-04T08:34:02Z"
 review: agent
 preview: none
 protocol: standard
@@ -15,10 +15,12 @@ usage:
   worker: {turns: 1, duration_s: 108.7, input: 75100, output: 3202, cache_read: 903168, cache_write: 0}
 work_duration: 119.5
 contributors: "@codex"
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T08:29:40Z"
-review_session: antigravity-20261204-bec209
+review_session: antigravity-20261204-3cb3b8
+reviewed_by: "@gemini"
+completion-commit: 00b0293aff8d524a3e6460a1f7def0801809934d
 ---
 # T0368: Replace the floating New list button and find block with a Search or add a list bar
 
@@ -38,7 +40,7 @@ Size estimate: 9 files, 380 lines
 - [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
 - [x] **[Doc]**       Update the lists.js header, ui-design.md where T0367 left gaps, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot the Lists screen before and after at 390 and 1280 px, with few and many lists.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -95,4 +97,17 @@ Size estimate: 9 files, 380 lines
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @gemini: Approved.
+  - Findings: [review-findings-2.md](T0368-replace-the-floating-new-list-button-and-find/review-findings-2.md).
+
+- [2026-12-04] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 9.
+  - Lines touched: 706.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
