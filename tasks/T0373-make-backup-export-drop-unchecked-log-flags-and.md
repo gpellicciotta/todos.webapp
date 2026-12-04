@@ -1,15 +1,18 @@
 ---
 id: T0373
-owner: ~
+owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-04T11:54:13Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-04T11:59:43Z"
 ---
 # T0373: Make backup export drop unchecked log flags, and import accept checked false, so synced backups import
 
@@ -21,13 +24,28 @@ Backups already exported with `checked: false` then import unchanged.
 See the companion technical specification for the cause, scope, and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Add failing unit tests for exporting and importing a `log` with `checked: false`.
-- [ ] **[Verify]**    Run the backup unit tests and record the failures in validation-proof.md.
-- [ ] **[Implement]** Change `exportEvent` and `checkLogFields` in backup.js as the technical spec says.
-- [ ] **[Verify]**    Pass the unit suite, the backup e2e spec, ESLint, and the service worker check.
-- [ ] **[Doc]**       Update backup-format.md Events and Validation, and CHANGELOG.md.
+- [x] **[Implement]** Add failing unit tests for exporting and importing a `log` with `checked: false`.
+- [x] **[Verify]**    Run the backup unit tests and record the failures in validation-proof.md.
+- [x] **[Implement]** Change `exportEvent` and `checkLogFields` in backup.js as the technical spec says.
+- [x] **[Verify]**    Pass the unit suite, the backup e2e spec, ESLint, and the service worker check.
+- [x] **[Doc]**       Update backup-format.md Events and Validation, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-04] **[Verify]**
+  Proved three unit tests and one e2e test fail, fixed backup.js, and passed every suite.
+  - Unit: 2418 passed; backup e2e: 15 passed.
+  - Proof in validation-proof.md.
+
+- [2026-12-04] **[Verify]**
+  Recorded task outcomes; the service worker bump and hashes were undeclared, now declared.
+  - Files touched: 5.
+  - Lines touched: 143.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: agent).
+

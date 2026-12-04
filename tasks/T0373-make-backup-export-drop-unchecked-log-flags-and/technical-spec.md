@@ -30,6 +30,8 @@
 - tests/unit/backup.test.js
 - tests/e2e/backup.spec.js
 - docs/specs/backup-format.md
+- src/service-worker.js
+- scripts/sw-precache-hashes.json
 
 ### Tests
 - Unit: in tests/unit/backup.test.js, a stored `log` with `checked: false` and an `amount` exports without `checked`.
@@ -41,3 +43,6 @@
 Completion check: `npx vitest run tests/unit/backup.test.js` and `npx playwright test tests/e2e/backup.spec.js` pass.
 
 Size estimate: 4 files, 100 lines
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
