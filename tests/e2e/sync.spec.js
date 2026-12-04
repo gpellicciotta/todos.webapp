@@ -243,6 +243,55 @@ test('an expired session shows Sign in needed and a banner with Sign in', async 
   await expect(page.locator('section[aria-labelledby="settings-connection"]')).toContainText('Your session expired.');
 });
 
+test('a hidden leader tab pulls for a visible follower tab, which shows a remote change without a reload', async ({ context }) => {
+  const TIME = '2026-11-04T09:00:00Z';
+  const remote = {
+    id: '0192f1a2-0000-7000-8000-000000000371', description: 'Remote errand', 'owner-id': 3,
+    'creation-time': TIME, 'last-update-time': TIME, 'deletion-time': null, revision: 10,
+    'lifecycle-rules': {
+      'goal-target': 1, 'due-time': null, 'overdue-handling': 'keep', 'recurrence-unit': null,
+      'recurrence-interval': null, 'recurrence-end-date': null, 'recurrence-end-count': null, timezone: null,
+    },
+    'current-occurrence': {
+      occurrence: 1, 'start-time': TIME, 'due-time': null, 'goal-target': 1, progress: 0, status: 'ready', 'close-time': null,
+    },
+  };
+  const feed = { tasks: [] };
+  await context.addInitScript(([server, record]) => {
+    localStorage.setItem('todos.server-url', JSON.stringify(server));
+    localStorage.setItem('todos.session', JSON.stringify(record));
+  }, [SERVER, SESSION]);
+  await context.route(`${SERVER}/api/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (pathname === '/api/notifications') {
+      return json([]);
+    }
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': '0.23.0' });
+    }
+    if (pathname === '/api/users/me') {
+      return json({ id: 3, email: SESSION.email, name: SESSION.name });
+    }
+    if (pathname === '/api/changes') {
+      return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: feed.tasks, memberships: [], notes: [], tombstones: [], protocol: 1 });
+    }
+    return json({});
+  });
+  const leader = await context.newPage();
+  await open(leader, '#/tasks');
+  await expect(indicator(leader)).toHaveAttribute('data-state', 'synced');
+  const follower = await context.newPage();
+  await open(follower, '#/tasks');
+  await expect(indicator(follower)).toHaveAttribute('data-state', 'synced');
+  await leader.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  feed.tasks = [remote];
+  await follower.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(follower.locator('.task-row__description', { hasText: 'Remote errand' })).toBeVisible({ timeout: 10_000 });
+});
 
 test('Empty recycle bin while connected purges at the service, so a fresh snapshot keeps the bin empty', async ({ page }) => {
   const service = await connect(page);

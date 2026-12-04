@@ -175,6 +175,112 @@ describe('polling', () => {
   });
 });
 
+describe('a hidden leader', () => {
+  const idle = () => new Promise(() => {});
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  /**
+   * Open a hidden leader tab and wait for its first run.
+   * @param {object} service the fake feed
+   * @param {object} options engine options; `locks` and `channelName` are shared with the other tabs
+   * @returns {Promise<object>} the device, with `runs` counting its finished runs
+   */
+  async function hiddenLeader(service, options) {
+    const tab = await device(service, { wait: idle, ...options });
+    tab.doc.visibilityState = 'hidden';
+    tab.runs = { count: 0 };
+    tab.engine.subscribe((state) => state.status === 'synced' && (tab.runs.count += 1));
+    tab.engine.start();
+    await vi.waitFor(() => expect(tab.runs.count).toBe(1));
+    expect(tab.engine.isLeader()).toBe(true);
+    return tab;
+  }
+
+  /**
+   * Wake a tab's engine and wait for the run to finish.
+   * @param {object} tab the device
+   */
+  async function runAgain(tab) {
+    const before = tab.runs.count;
+    tab.engine.kick();
+    await vi.waitFor(() => expect(tab.runs.count).toBe(before + 1));
+  }
+
+  it('pulls while a follower is visible, and stops once that follower is hidden', async () => {
+    const service = fakeFeed();
+    const shared = { locks: fakeLocks(), channelName: 'test-engine-hidden-leader' };
+    const leader = await hiddenLeader(service, shared);
+    expect(changesCalls(service)).toHaveLength(0);
+    const follower = await device(service, { wait: idle, ...shared });
+    follower.engine.start();
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(1));
+    expect(follower.engine.isLeader()).toBe(false);
+    follower.doc.visibilityState = 'hidden';
+    follower.doc.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    await runAgain(leader);
+    expect(changesCalls(service)).toHaveLength(1);
+    follower.engine.stop();
+    leader.engine.stop();
+  });
+
+  it('stops pulling for a follower silent for two poll intervals', async () => {
+    const service = fakeFeed();
+    let time = 0;
+    const shared = { locks: fakeLocks(), channelName: 'test-engine-silent-follower' };
+    const leader = await hiddenLeader(service, { ...shared, now: () => time });
+    const ghost = new BroadcastChannel(shared.channelName);
+    ghost.postMessage({ type: 'visibility', tab: 'ghost', visible: true });
+    await settle();
+    await runAgain(leader);
+    expect(changesCalls(service)).toHaveLength(1);
+    time += 59_000;
+    await runAgain(leader);
+    expect(changesCalls(service)).toHaveLength(2);
+    time += 2000;
+    await runAgain(leader);
+    expect(changesCalls(service)).toHaveLength(2);
+    ghost.close();
+    leader.engine.stop();
+  });
+
+  it('wakes for a follower that goes online, gains focus, or becomes visible', async () => {
+    const service = fakeFeed();
+    const shared = { locks: fakeLocks(), channelName: 'test-engine-follower-kicks' };
+    const leader = await hiddenLeader(service, shared);
+    const follower = await device(service, { wait: idle, ...shared });
+    follower.engine.start();
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(1));
+    follower.win.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(2));
+    follower.win.dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(3));
+    follower.doc.visibilityState = 'hidden';
+    follower.doc.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(changesCalls(service)).toHaveLength(3);
+    follower.doc.visibilityState = 'visible';
+    follower.doc.dispatchEvent(new Event('visibilitychange'));
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(4));
+    follower.engine.stop();
+    leader.engine.stop();
+  });
+
+  it('runs a follower Sync now in the leader, which pulls for it', async () => {
+    const service = fakeFeed();
+    const shared = { locks: fakeLocks(), channelName: 'test-engine-follower-sync-now' };
+    const leader = await hiddenLeader(service, shared);
+    const follower = await device(service, { wait: idle, ...shared });
+    follower.engine.start();
+    await vi.waitFor(() => expect(changesCalls(service)).toHaveLength(1));
+    expect(await follower.engine.syncNow()).toBe('synced');
+    expect(changesCalls(service)).toHaveLength(2);
+    expect(leader.runs.count).toBe(3);
+    follower.engine.stop();
+    leader.engine.stop();
+  });
+});
+
 describe('erasing the account data', () => {
   it('does not pull while the erase waits, and pulls right after it succeeds', async () => {
     const service = fakeFeed();

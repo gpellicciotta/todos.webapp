@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Made a hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive.
 - Tests: Updated the store-notes schema upgrade test to expect database version 8.
 - Docs: Wireframed and specified a Search or add a list bar that replaces the floating New list button and the Create list offer.
 - FrontEnd: Added an All tasks option to hide list groups without open tasks.

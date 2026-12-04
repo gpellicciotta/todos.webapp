@@ -3,6 +3,8 @@
  *
  * Only one tab uploads: the tab that holds the Web Lock `todos-sync` is the leader and drains the queue.
  * The other tabs read its state through a BroadcastChannel, and take over when the leader closes.
+ * Every tab reports its visibility on the channel, so a hidden leader still pulls for a visible follower.
+ * A follower that needs fresh data, or runs Sync now, wakes the leader through the channel instead of draining itself.
  * Replies map to outcomes (docs/specs/local-store.md, Sync Queue):
  * - 2xx: the entry is done; fields the merge overwrote go to the sync log, and the value the service kept applies locally.
  * - 400, 403, 404, 409, 412: the change is rolled back locally and logged, except a 404 on a delete, remove, or purge.
@@ -22,6 +24,10 @@ import { planConflicts, planPage } from './merge.js';
 
 export const LOCK_NAME = 'todos-sync';
 const POLL_MS = 30_000;
+// A follower that has not reported within two runs counts as gone, so a crashed tab costs at most a few pulls.
+const STALE_MS = 2 * POLL_MS;
+// A follower's Sync now gives up after this long without an answer, as when the leader runs an older app version.
+const REPLY_MS = 2 * POLL_MS;
 const BACKOFF_MS = [1000, 2000, 5000, 15_000, 30_000, 60_000];
 const DONE_ON_404 = new Set(['delete-list', 'delete-task', 'delete-note', 'remove-membership', 'purge', 'empty-bin']);
 const PURGES = new Set(['purge', 'empty-bin']);
@@ -129,7 +135,11 @@ function refersTo(entry, id) {
  * @param {string} [options.channelName] the BroadcastChannel name
  * @param {(info: {entry: object, status: number, message: string}) => void} [options.onRejected] called after a rollback
  * @param {() => Promise<void>} [options.afterDrain] runs once the queue is empty, as the pull does; its stops and failures count as the run's
- * @returns {object} the engine: `start`, `stop`, `kick`, `drainOnce`, `state`, `subscribe`, `isLeader`
+ * @param {() => boolean} [options.visible] tells whether this tab's page is visible
+ * @param {() => number} [options.now] the clock, in milliseconds, which ages the visibility reports of other tabs
+ * @param {string} [options.tabId] this tab's identifier on the channel
+ * @returns {object} the engine: `start`, `stop`, `kick`, `wakeLeader`, `announce`, `othersVisible`, `drainOnce`, `syncNow`,
+ *   `state`, `subscribe`, `isLeader`
  */
 export function createPush({
   store,
@@ -142,6 +152,9 @@ export function createPush({
   onRejected = () => {},
   afterDrain = async () => {},
   serverInfo = session.serverInfo,
+  visible = () => (globalThis.document?.visibilityState ?? 'visible') !== 'hidden',
+  now = () => Date.now(),
+  tabId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
 }) {
   const listeners = new Set();
   const queue = store.queue;
@@ -155,6 +168,12 @@ export function createPush({
   let woken = false;
   let unsubscribe = [];
   let lastError = null;
+  // The visible other tabs, by identifier, with the time of their last report.
+  const visibleTabs = new Map();
+  // The Sync now requests the next run answers, from any tab; this tab's own wait in `replies`.
+  const requests = new Set();
+  const replies = new Map();
+  let requestCount = 0;
 
   /**
    * Replace the state, then tell the listeners and the other tabs.
@@ -366,13 +385,74 @@ export function createPush({
     });
   }
 
+  /**
+   * Settle the Sync now requests a run answers: this tab's own, and the others' through the channel.
+   * @param {string[]} ids the request identifiers
+   * @param {string} result how the run ended
+   */
+  function answer(ids, result) {
+    if (ids.length === 0) {
+      return;
+    }
+    channel?.postMessage({ type: 'ran', requests: ids, result });
+    ids.forEach((id) => replies.get(id)?.(result));
+  }
+
+  /**
+   * Handle a message of another tab.
+   * @param {object} data the message
+   */
+  function receive(data) {
+    switch (data?.type) {
+      case 'state':
+        if (!leader) {
+          publish(data.state, false);
+        }
+        break;
+      case 'ask':
+        if (leader) {
+          channel.postMessage({ type: 'state', state: current });
+        }
+        break;
+      case 'ask-visibility':
+        push.announce();
+        break;
+      case 'visibility':
+        if (data.visible) {
+          visibleTabs.set(data.tab, now());
+        }
+        else {
+          visibleTabs.delete(data.tab);
+        }
+        break;
+      case 'kick':
+        if (leader && data.request) {
+          requests.add(data.request);
+        }
+        push.kick();
+        break;
+      case 'ran':
+        data.requests?.forEach((id) => replies.get(id)?.(data.result));
+        break;
+      default:
+        break;
+    }
+  }
+
   /** Lead: drain the queue whenever there is something to do, until stopped. */
   async function lead() {
     leader = true;
     channel?.postMessage({ type: 'state', state: current });
+    // Requests this tab sent while it followed may never have reached the old leader: this tab answers them now.
+    replies.forEach((_, id) => requests.add(id));
     let attempt = 0;
     while (running) {
+      // Each run asks the other tabs to report their visibility again, so silent ones age out.
+      channel?.postMessage({ type: 'ask-visibility' });
+      const answering = [...requests];
+      requests.clear();
       const result = await drain();
+      answer(answering, result);
       attempt = result === 'retry' ? attempt + 1 : 0;
       await sleep(result === 'retry' ? BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length) - 1] : POLL_MS);
       woken = false;
@@ -397,15 +477,12 @@ export function createPush({
       running = true;
       if (typeof BroadcastChannel === 'function') {
         channel = new BroadcastChannel(channelName);
-        channel.onmessage = ({ data }) => {
-          if (data?.type === 'state' && !leader) {
-            publish(data.state, false);
-          }
-          else if (data?.type === 'ask' && leader) {
-            channel.postMessage({ type: 'state', state: current });
-          }
-        };
+        channel.onmessage = ({ data }) => receive(data);
         channel.postMessage({ type: 'ask' });
+        push.announce();
+        if (visible()) {
+          push.wakeLeader();
+        }
       }
       unsubscribe = [store.subscribe(() => push.kick()), session.subscribe(() => push.kick())];
       if (locks) {
@@ -418,6 +495,7 @@ export function createPush({
 
     /** Leave: stop leading, which hands the lock to another tab. */
     stop() {
+      push.announce(false);
       running = false;
       wake?.();
       unsubscribe.forEach((off) => off());
@@ -432,6 +510,66 @@ export function createPush({
         woken = true;
         wake?.();
       }
+    },
+
+    /**
+     * Run soon in whichever tab leads, as after going online, gaining focus, or becoming visible.
+     * Local changes use `kick`: the leader hears of them through the store.
+     * @param {string} [request] a Sync now request, which the leader answers once its next run ends
+     */
+    wakeLeader(request) {
+      if (leader) {
+        push.kick();
+      }
+      else {
+        channel?.postMessage(request ? { type: 'kick', request } : { type: 'kick' });
+      }
+    },
+
+    /**
+     * Tell the other tabs whether this tab is visible.
+     * @param {boolean} [shown] the visibility to report; the page's by default, false when the page goes away
+     */
+    announce(shown = visible()) {
+      channel?.postMessage({ type: 'visibility', tab: tabId, visible: shown });
+    },
+
+    /** @returns {boolean} true while another tab reported itself visible within two poll intervals */
+    othersVisible() {
+      const oldest = now() - STALE_MS;
+      for (const [tab, time] of visibleTabs) {
+        if (time < oldest) {
+          visibleTabs.delete(tab);
+        }
+      }
+      return visibleTabs.size > 0;
+    },
+
+    /**
+     * Run once now. The leader drains here; a follower has the leader run, and waits for that run.
+     * Without a channel to reach the leader, a tab drains only when it gets the lock at once, so never beside the leader.
+     * @returns {Promise<'synced'|'retry'|'paused'|'stopped'|'idle'>} how the run ended;
+     *   `retry` when no leader answered in time, or another tab holds the lock and no channel reaches it
+     */
+    syncNow() {
+      if (leader || !locks) {
+        return push.drainOnce();
+      }
+      if (!running || !channel) {
+        return Promise.resolve(locks.request(LOCK_NAME, { ifAvailable: true }, (lock) => (lock ? push.drainOnce() : 'retry')));
+      }
+      const id = `${tabId}:${requestCount++}`;
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => settle('retry'), REPLY_MS);
+        /** @param {string} result how the run ended */
+        function settle(result) {
+          clearTimeout(timer);
+          replies.delete(id);
+          resolve(result);
+        }
+        replies.set(id, settle);
+        push.wakeLeader(id);
+      });
     },
 
     /** @returns {{status: string, pending: number, minimum: string|null, progress: object|null, lastSync: string|null, error: string|null, leader: boolean}} the sync state */

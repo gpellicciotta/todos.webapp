@@ -590,6 +590,23 @@ The next download starts a fresh snapshot, replaces the rows from the service as
 - One tab syncs (`SYN-12`): the holder of the Web Lock `todos-sync` drains the queue.
   It shares its state on the `todos-sync` BroadcastChannel.
   Other tabs show that state and take over when the leader closes.
+- **[Decided]** Tabs relay their visibility to the leader; no tab steals or hands over the lock.
+  Stealing would abort a leader mid-upload, and Web Locks cannot hand over a lock cleanly.
+- The `todos-sync` channel carries these messages besides the state:
+  - `{type: 'visibility', tab: {{tab-id}}, visible: true|false}`: a tab's visibility, under a stable per-tab id.
+    A tab posts it on start, on each `visibilitychange`, and in reply to `ask-visibility`.
+    On stop and on `pagehide`, it posts `false`.
+  - `{type: 'ask-visibility'}`: the leader asks every tab to report again, before each run, so also when it starts leading.
+  - `{type: 'kick', request?: {{request-id}}}`: a follower wakes the leader, as its own local wake does.
+    A follower posts it on start while visible, and on becoming visible, gaining focus, or going online.
+  - `{type: 'ran', requests: [{{request-id}}], result: {{result}}}`: the leader answers the requests its finished run served.
+- The leader keeps the ids of visible followers.
+  It drops one once it reports hidden or stays silent for two poll intervals.
+- Sync now in a follower posts a `kick` with a request id and waits for the matching `ran`.
+  So a follower never drains outside the lock.
+  It gives up with `retry` after two poll intervals without an answer, as when the leader runs an older app version.
+- Without a BroadcastChannel, Sync now drains only when its tab gets the lock at once (`ifAvailable`).
+  While another tab holds the lock, it returns `retry` and leaves the run to the leader's next poll.
 - The sync state is `idle`, `syncing`, `synced`, `offline`, `error`, `sign-in-needed`, `question`, or `update-required`.
   It also holds the pending count; `question` also holds `erase`, the waiting `pending-erase`.
 
@@ -632,8 +649,9 @@ and [engine.js](../../src/js/sync/engine.js) schedules the runs (`SYN-3`, `CON-6
 - A conflict on `goal-target` applies to the rules and the open occurrence.
 - Computed fields are not stored: `overdue`, `upcoming`, `role` of tasks, `task-count`, and `lists` of tasks. Screens derive them.
 - A run replays the queue, then pulls every page after the stored cursor until `has-more` is false. Without a cursor it fetches a snapshot.
-- The leader tab pulls every 30 seconds while the page is visible, and after going online, gaining focus, becoming visible, or replaying the queue.
-  A hidden page still replays the queue.
+- The leader tab pulls every 30 seconds while its page or another tab's page is visible.
+  It also pulls after replaying the queue, and after it or a follower goes online, gains focus, or becomes visible.
+  With every page hidden, the leader still replays the queue.
 - A page applies its tombstones first, then its entries. Each applies only when its revision is above the stored one, or the row is absent.
 - The merge keeps what the user changed and the service has not heard of yet:
   - A field with an entry in the queue keeps its local value; the other fields take the pulled value (`SYN-5`, `SYN-6`).

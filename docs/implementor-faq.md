@@ -77,16 +77,20 @@ Details in [requirements.md](requirements.md#lists), [list-sort.js](../src/js/co
 ## Sync
 
 ### Why do checks and logs seem lost while another device shows them?
-A hidden tab of the app leads sync, and the leader skips the pull while its own page is hidden.
+Before 1.2.0, a hidden tab of the app could lead sync, and that leader skipped the pull.
 - Only the holder of the Web Lock `todos-sync` uploads and pulls (`SYN-12`); other tabs follow its state.
-- The leader uploads every change, so the service and other devices see the checks.
-- It pulls only when its own page is visible, and a follower's focus or reload cannot wake it.
-- Recurring tasks then keep a past period, and new logs stay without an occurrence until a pull.
-- Close or reload the other tabs and app windows; the visible tab takes the lock and pulls.
-- T0371 makes the leader pull while any tab is visible.
+- The leader uploaded every change, so the service and other devices saw the checks.
+- It pulled only when its own page was visible, and a follower's focus or reload could not wake it.
+- Recurring tasks then kept a past period, and new logs stayed without an occurrence until a pull.
 
-Details: [engine.js](../src/js/sync/engine.js) `afterDrain`, [push.js](../src/js/sync/push.js) `kick`, and
-[local-store.md](specs/local-store.md).
+Now every tab reports its visibility on the `todos-sync` BroadcastChannel.
+- The leader pulls while its page or any other tab's page is visible.
+- A follower that becomes visible, gains focus, goes online, or opens wakes the leader with a `kick` message.
+- A follower's Sync now runs in the leader and waits for that run.
+- The lock never moves, so one tab still uploads and polls.
+
+Details: [engine.js](../src/js/sync/engine.js) `afterDrain`, [push.js](../src/js/sync/push.js) `wakeLeader`, and
+[local-store.md](specs/local-store.md#sync-queue).
 
 ## Updates
 

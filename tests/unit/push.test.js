@@ -6,7 +6,7 @@ import { fakeService, fakeSession } from './sync-fake-service.js';
 let channelCount = 0;
 
 /**
- * Create a lock manager stand-in with the exclusive semantics of Web Locks.
+ * Create a lock manager stand-in with the exclusive semantics of Web Locks, including `ifAvailable`.
  * @returns {{request: Function}} the manager
  */
 function fakeLocks() {
@@ -23,11 +23,17 @@ function fakeLocks() {
     }
   };
   return {
-    async request(name, callback) {
+    async request(name, options, callback) {
+      if (typeof options === 'function') {
+        return this.request(name, {}, options);
+      }
+      if (options.ifAvailable && held.has(name)) {
+        return callback(null);
+      }
       while (held.has(name)) {
         await new Promise((resolve) => waiting.push(resolve));
       }
-      return grant(name, callback);
+      return grant(name, () => callback({ name }));
     },
   };
 }
@@ -344,6 +350,133 @@ describe('one tab syncs', () => {
     first.push.stop();
     await vi.waitFor(() => expect(second.isLeader()).toBe(true));
     second.stop();
+  });
+
+  /**
+   * Open a leader and a follower on one channel; neither runs again unless woken.
+   * @param {string} channelName the channel name
+   * @param {object} [options] the visibility of each tab: `first` and `second`
+   * @returns {Promise<object>} the pieces, with `runs` counting the leader's finished drains
+   */
+  async function twoTabs(channelName, { first: firstVisible = false, second: secondVisible = true } = {}) {
+    const locks = fakeLocks();
+    const service = fakeService();
+    const idle = () => new Promise(() => {});
+    const runs = { count: 0 };
+    const first = await setup({
+      service, locks, channelName, wait: idle, tabId: 'first', visible: () => firstVisible,
+      afterDrain: async () => {
+        runs.count += 1;
+      },
+    });
+    const second = createPush({
+      store: first.store, session: first.session, fetch: service.fetch, locks, channelName, wait: idle, tabId: 'second', visible: () => secondVisible,
+    });
+    return { ...first, first: first.push, second, runs };
+  }
+
+  it('wakes the leader within one run when a follower asks', async () => {
+    const { first, second, runs } = await twoTabs('test-sync-wake', { second: false });
+    first.start();
+    await vi.waitFor(() => expect(runs.count).toBe(1));
+    second.start();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(runs.count).toBe(1);
+    second.wakeLeader();
+    await vi.waitFor(() => expect(runs.count).toBe(2));
+    expect(second.isLeader()).toBe(false);
+    first.stop();
+    second.stop();
+  });
+
+  it('wakes the leader when a visible follower starts', async () => {
+    const { first, second, runs } = await twoTabs('test-sync-wake-on-start');
+    first.start();
+    await vi.waitFor(() => expect(runs.count).toBe(1));
+    second.start();
+    await vi.waitFor(() => expect(runs.count).toBe(2));
+    first.stop();
+    second.stop();
+  });
+
+  it('runs a follower sync now in the leader and returns its result', async () => {
+    const { first, second, service, runs } = await twoTabs('test-sync-relay', { second: false });
+    first.start();
+    await vi.waitFor(() => expect(runs.count).toBe(1));
+    second.start();
+    expect(await second.syncNow()).toBe('synced');
+    expect(runs.count).toBe(2);
+    expect(second.isLeader()).toBe(false);
+    expect(service.calls).toEqual([]);
+    first.stop();
+    second.stop();
+  });
+
+  it('asks every tab for its visibility when it leads, and the followers answer each run', async () => {
+    const { first, second, runs } = await twoTabs('test-sync-visibility', { second: false });
+    const seen = [];
+    const observer = new BroadcastChannel('test-sync-visibility');
+    observer.onmessage = ({ data }) => data?.type !== 'state' && seen.push(data);
+    first.start();
+    await vi.waitFor(() => expect(seen).toContainEqual({ type: 'ask-visibility' }));
+    await vi.waitFor(() => expect(runs.count).toBe(1));
+    second.start();
+    await vi.waitFor(() => expect(seen).toContainEqual({ type: 'visibility', tab: 'second', visible: false }));
+    seen.length = 0;
+    first.kick();
+    await vi.waitFor(() => expect(seen).toEqual([{ type: 'ask-visibility' }, { type: 'visibility', tab: 'second', visible: false }]));
+    first.stop();
+    second.stop();
+    observer.close();
+  });
+
+  it('never drains outside the lock in a follower without a BroadcastChannel', async () => {
+    vi.stubGlobal('BroadcastChannel', undefined);
+    try {
+      const locks = fakeLocks();
+      const service = fakeService();
+      const idle = () => new Promise(() => {});
+      const runs = { first: 0, second: 0 };
+      const first = await setup({
+        service, locks, wait: idle, afterDrain: async () => {
+          runs.first += 1;
+        },
+      });
+      const second = createPush({
+        store: first.store, session: first.session, fetch: service.fetch, locks, wait: idle, afterDrain: async () => {
+          runs.second += 1;
+        },
+      });
+      first.push.start();
+      await vi.waitFor(() => expect(runs.first).toBe(1));
+      second.start();
+      expect(await second.syncNow()).toBe('retry');
+      expect(runs.second).toBe(0);
+      expect(second.isLeader()).toBe(false);
+      first.push.stop();
+      await vi.waitFor(() => expect(second.isLeader()).toBe(true));
+      expect(await second.syncNow()).toBe('synced');
+      second.stop();
+    }
+    finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('tells the leader which followers are visible, until they leave', async () => {
+    const { first, second, runs } = await twoTabs('test-sync-others');
+    first.start();
+    await vi.waitFor(() => expect(runs.count).toBe(1));
+    expect(first.othersVisible()).toBe(false);
+    second.start();
+    await vi.waitFor(() => expect(first.othersVisible()).toBe(true));
+    second.announce(false);
+    await vi.waitFor(() => expect(first.othersVisible()).toBe(false));
+    second.announce();
+    await vi.waitFor(() => expect(first.othersVisible()).toBe(true));
+    second.stop();
+    await vi.waitFor(() => expect(first.othersVisible()).toBe(false));
+    first.stop();
   });
 });
 

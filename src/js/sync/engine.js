@@ -5,7 +5,8 @@
  * Only the tab that holds the Web Lock `todos-sync` syncs. Its run replays the queue, pulls the feed, then syncs the settings (`SYN-13`).
  * The leader runs again every 30 seconds, after going online, gaining focus, becoming visible, and after local changes,
  * including edits of synced settings.
- * It pulls only while the page is visible; a hidden page still replays the queue.
+ * It pulls only while its page or another tab's page is visible; with every page hidden it still replays the queue.
+ * A follower tab reports its visibility to the leader, and wakes it on going online, gaining focus, or becoming visible.
  * The state is `local-only`, `synced`, `syncing`, `offline`, `sign-in-needed`, `question`, `error`, or `update-required`.
  * `question` waits for the user to answer whether a local Delete all data also erases the account (see adopt.js).
  * A queued `erase` entry blocks the pull: the pull runs only once the queue is empty, so it follows the erase.
@@ -44,6 +45,7 @@ async function allListIds(store) {
  * @param {Function} [options.onRejected] called with `{entry, status, message}` after a rollback
  * @param {Function} [options.onLostAccess] called with `{list, undone, message}` when a list was lost
  * @param {{run: Function, disconnect: Function}} [options.settings] the settings sync, built from `session` and `api` by default
+ * @param {() => number} [options.now] the clock, in milliseconds, which ages the visibility reports of other tabs
  * @returns {object} the engine: `start`, `stop`, `kick`, `syncNow`, `pendingCount`, `state`, `subscribe`, `isLeader`
  */
 export function createEngine({
@@ -60,6 +62,7 @@ export function createEngine({
   onRejected,
   onLostAccess,
   settings = createSettingsSync({ session, api, listIds: () => allListIds(store) }),
+  now,
 }) {
   const pull = createPull({ store, session, api, onLostAccess, pageSize });
   const visible = () => (doc?.visibilityState ?? 'visible') !== 'hidden';
@@ -72,9 +75,12 @@ export function createEngine({
     wait,
     channelName,
     onRejected,
+    visible,
+    now,
     afterDrain: async () => {
       // Settings follow the pull, so the lists their view options name are in the store; a failed step never fails the run.
-      if (visible()) {
+      // A hidden leader still pulls while a follower is visible, since only the leader pulls (`SYN-12`).
+      if (visible() || push.othersVisible()) {
         await pull.pullOnce();
         await settings.run();
       }
@@ -97,9 +103,15 @@ export function createEngine({
     /** Join the tabs, and run again on the events that can bring changes. */
     start() {
       push.start();
-      listen(win, 'online', () => push.kick());
-      listen(win, 'focus', () => push.kick());
-      listen(doc, 'visibilitychange', () => visible() && push.kick());
+      listen(win, 'online', () => push.wakeLeader());
+      listen(win, 'focus', () => push.wakeLeader());
+      listen(win, 'pagehide', () => push.announce(false));
+      listen(doc, 'visibilitychange', () => {
+        push.announce();
+        if (visible()) {
+          push.wakeLeader();
+        }
+      });
       off.push(onSettingEdit(() => push.kick()));
       off.push(session.subscribe((state) => {
         if (state === 'local') {
@@ -120,10 +132,10 @@ export function createEngine({
     kick: () => push.kick(),
 
     /**
-     * Run once now: replay the queue, then pull the feed.
-     * @returns {Promise<'synced'|'retry'|'paused'|'stopped'|'idle'>} how the run ended
+     * Run once now: replay the queue, then pull the feed. A follower tab has the leader run, and waits for that run.
+     * @returns {Promise<'synced'|'retry'|'paused'|'stopped'|'idle'>} how the run ended; `retry` when no leader answered in time
      */
-    syncNow: () => push.drainOnce(),
+    syncNow: () => push.syncNow(),
 
     /** @returns {Promise<number>} the count of changes not uploaded yet */
     pendingCount: () => store.queue.count(),
