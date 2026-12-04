@@ -26,11 +26,12 @@ test('list creation stays in the main Lists view', async ({ page }) => {
   await ready(page);
   await expect(page.locator('.app__sidebar').getByRole('link', { name: 'New list' })).toHaveCount(0);
   await expect(page.locator('.app__sidebar .nav-item__label')).toHaveText(['All tasks', 'Lists']);
-  const link = page.locator('.app__overlays').getByRole('link', { name: 'New list', exact: true });
-  await expect(link).toBeVisible();
-  await link.focus();
+  await expect(page.locator('.app__overlays .fab')).toHaveCount(0);
+  const field = page.locator('.app > .app__action-bar .lists-find').getByRole('textbox', { name: 'Search or add a list' });
+  await expect(field).toBeVisible();
+  await field.fill('Garden');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#\/lists\/new$/);
+  await expect(page).toHaveURL(/#\/lists\/[^/]+\/edit$/);
   await expect(page.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused();
   expect(problems).toEqual([]);
 });
@@ -783,7 +784,7 @@ test('a start-up failure shows an error banner instead of a broken page', async 
 });
 
 for (const [viewport, compact] of [[COMPACT, true], [WIDE, false]]) {
-  test(`the ${compact ? 'compact' : 'wide'} layout places the add bar, editor, and floating button in shell areas`, async ({ page }) => {
+  test(`the ${compact ? 'compact' : 'wide'} layout places the add bars, editor, and overlay layer in shell areas`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize(viewport);
     await page.goto('/');
@@ -821,8 +822,8 @@ for (const [viewport, compact] of [[COMPACT, true], [WIDE, false]]) {
       expect(box.width).toBeCloseTo(400, 0);
     }
     await page.goto('/#/lists');
-    await expect(page.locator('.app > .app__action-bar')).toHaveCount(0);
-    await expect(page.locator('.app > .app__overlays > .fab')).toBeVisible();
+    await expect(page.locator('.app > .app__action-bar .lists-find .add-bar')).toBeVisible();
+    await expect(page.locator('.app > .app__overlays > .fab')).toHaveCount(0);
     await expect(page.locator('.app > .app__overlays > .toast-region')).toHaveCount(1);
     await page.goto('/#/tasks');
     await expect(page.locator('.app > .app__overlays > .fab')).toHaveCount(0);

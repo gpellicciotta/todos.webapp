@@ -81,7 +81,7 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
   The current list remains visible; a list returns when it gains an open task.
   Find still includes hidden lists, and the Lists screen always shows every list.
   A muted line after the rows reads "1 list hidden" or "3 lists hidden"; zero hides the line.
-  It has no creation action; New list stays on the Lists screen.
+  It has no creation action; lists are added from the Search or add a list bar of the Lists screen.
 - From 12 lists the sidebar gains a find field and scrolls only its lists; see [Sidebar With Many Lists](#sidebar-with-many-lists).
 - From 64rem the nav toggle collapses the sidebar to an icon rail or hides it; see [Nav Toggle and Icon Rail](#nav-toggle-and-icon-rail).
 - Recycle bin and Settings sit in the user menu, so many lists never push them out of sight.
@@ -175,7 +175,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
   The tooltip shows the accessible name and stays `aria-hidden`; Escape closes it.
   A control whose `title` holds a hint beyond its name keeps that title and skips the tooltip.
   Examples: the task status buttons, the Add button, and the task editor's status buttons.
-  The inbox bell and the New list button carry no `title`, which would only repeat their names.
+  The inbox bell carries no `title`, which would only repeat its name.
   Rail entries get their tooltips from the nav toggle's controller instead.
   Rejected: native `title` hints on every icon button, which wait a second and never show on focus.
 - A session banner above the view offers Sign in while the session expired.
@@ -1054,7 +1054,7 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 
 - **[Decided]** The list editor opens where the task editor opens, and behaves the same way.
 - Wide layouts open it as the right panel; compact layouts open it as a full screen.
-- Edit list in the list header and New list open it (`LST-1`, `LST-2`, `LST-4`).
+- Edit list in the list header opens it, and so does Add in the Search or add a list bar for the list it creates (`LST-1`, `LST-2`, `LST-4`).
 - Name and description save on change, like the task editor; there are no Save or Cancel buttons.
 - A duplicate or empty name shows a field error and is not saved (`LST-3`).
 - A new list is created once its name is valid; closing the editor before that creates nothing.

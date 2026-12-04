@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readListOrder } from '../../src/js/core/list-order.js';
-import { announceSettings } from '../../src/js/core/preferences.js';
+import { announceSettings, writeEnterAdds } from '../../src/js/core/preferences.js';
 import { createListMenu } from '../../src/js/views/list-actions.js';
 import { mountLists } from '../../src/js/views/lists.js';
 import { freshStore, setListFields } from './store-helpers.js';
@@ -32,47 +32,35 @@ describe('mountLists', () => {
     return view;
   }
 
-  it('offers New list as a floating plus button that links to the new list editor', async () => {
-    const view = await mount();
-    const button = view.querySelector('.fab');
-    expect(button.tagName).toBe('A');
-    expect(button.getAttribute('href')).toBe('#/lists/new');
-    expect(button.getAttribute('aria-label')).toBe('New list');
-    expect(button.hasAttribute('title')).toBe(false);
-    expect(button.textContent.trim()).toBe('');
-    expect(button.querySelector('svg.icon use').getAttribute('href')).toContain('#plus');
-    expect(view.querySelectorAll('.fab')).toHaveLength(1);
-  });
-
-  it('puts the floating button in the given overlay layer and removes it when the screen closes', async () => {
+  it('offers a Search or add a list bar with Add and Sort, and no floating button, even with an overlay layer (LST-10)', async () => {
     ({ store } = await freshStore());
     const view = document.body.appendChild(document.createElement('div'));
     const overlays = document.body.appendChild(document.createElement('div'));
     screen = mountLists(view, { store, overlays });
     await screen.idle();
-    expect(overlays.querySelectorAll('.fab')).toHaveLength(1);
+    const form = view.querySelector('.add-block.lists-find > form.add-bar');
+    const input = form.querySelector('.add-bar__field > input.field__control');
+    expect(input.placeholder).toBe('Search or add a list');
+    expect(form.querySelector(`label[for="${input.id}"]`).textContent).toBe('Search or add a list');
+    expect(input.maxLength).toBe(100);
+    expect(input.dataset.shortcut).toBe('add search');
+    const add = form.querySelector('button[type="submit"]');
+    expect(add.textContent).toBe('Add');
+    expect(add.querySelector('svg.icon use').getAttribute('href')).toContain('#plus');
+    expect([...form.children].map((child) => child.className)).toEqual(['field add-bar__field', 'button', 'button button--quiet lists-find__sort', 'menu']);
+    expect(form.nextElementSibling.classList.contains('info-line')).toBe(true);
     expect(view.querySelector('.fab')).toBeNull();
-    screen.update({ name: 'list-new', view: 'lists', editor: 'list', params: {} });
-    expect(overlays.querySelector('.fab').hidden).toBe(true);
-    screen.destroy();
-    screen = null;
-    expect(overlays.querySelector('.fab')).toBeNull();
+    expect(overlays.children).toHaveLength(0);
+    // The shell calls update on every route change of a screen.
+    expect(() => screen.update({ name: 'list-new', view: 'lists', editor: 'list', params: {} })).not.toThrow();
+    expect(view.querySelector('.empty-state__text').textContent)
+      .toBe('No lists yet. A list groups tasks, such as Home or Work. Type a name below and press Add.');
   });
 
   it('has no New list button in the view header any more', async () => {
     const view = await mount();
     expect(view.querySelector('.lists-view__new')).toBeNull();
     expect(view.querySelector('.lists-view__header')).toBeNull();
-  });
-
-  it('hides the floating button while an editor is open, and shows it again once closed', async () => {
-    const view = await mount();
-    const button = view.querySelector('.fab');
-    expect(button.hidden).toBe(false);
-    screen.update({ name: 'list-new', view: 'lists', editor: 'list', params: {} });
-    expect(button.hidden).toBe(true);
-    screen.update({ name: 'lists', view: 'lists', editor: null, params: {} });
-    expect(button.hidden).toBe(false);
   });
 
   it('still lists every list as a link to its screen', async () => {
@@ -317,36 +305,40 @@ describe('mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12)',
     return { view, bar, memory };
   }
 
-  const field = (bar) => bar.querySelector('input[type="search"]');
+  const field = (bar) => bar.querySelector('.lists-find .add-bar__field input');
+  const addButton = (bar) => bar.querySelector('.lists-find .add-bar button[type="submit"]');
   const rowNames = (view) => [...view.querySelectorAll('.list-row__name')].map((name) => name.textContent);
   const infoText = (bar) => bar.querySelector('.info-line__text').textContent;
+  const live = () => document.body.querySelector('[aria-live="polite"]').textContent;
   const type = async (input, text) => {
     input.value = text;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
+  const press = (input, key, init = {}) => input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }));
 
-  it('shows the find bar from 12 lists, and not before', async () => {
-    const few = await mountMany(11);
-    expect(few.bar.querySelector('.lists-find')?.hidden ?? true).toBe(true);
-    screen.destroy();
-    store.close();
-    document.body.replaceChildren();
-    const many = await mountMany(12);
-    expect(many.bar.querySelector('.lists-find').hidden).toBe(false);
-    expect(field(many.bar).getAttribute('aria-label')).toBe('Find a list');
-    expect(field(many.bar).maxLength).toBe(100);
-    expect(field(many.bar).dataset.shortcut).toContain('search');
-    expect(infoText(many.bar)).toBe('12 lists');
-    expect(many.bar.querySelector('.info-line__reset').hidden).toBe(true);
+  it('shows the bar in the action bar at every list count, also with no lists (LST-10)', async () => {
+    for (const [total, info] of [[0, '0 lists'], [1, '1 list'], [12, '12 lists']]) {
+      const { bar } = await mountMany(total);
+      expect(bar.querySelector('.lists-find').hidden).toBe(false);
+      expect(field(bar).placeholder).toBe('Search or add a list');
+      expect(infoText(bar)).toBe(info);
+      expect(bar.querySelector('.info-line__reset').hidden).toBe(true);
+      expect(addButton(bar).disabled).toBe(true);
+      screen.destroy();
+      store.close();
+      document.body.replaceChildren();
+    }
+    screen = null;
+    store = null;
   });
 
   it('filters names and descriptions after a 150 ms pause and shows the count', async () => {
     const { view, bar, memory } = await mountMany(13);
-    await type(field(bar), 'list 1');
+    await type(field(bar), 'st 1');
     expect(rowNames(view)).toHaveLength(13);
     await vi.waitFor(() => expect(rowNames(view)).toEqual(['List 1', 'List 10', 'List 11', 'List 12', 'List 13']));
     expect(infoText(bar)).toBe('5 of 13 lists');
-    expect(memory.text).toBe('list 1');
+    expect(memory.text).toBe('st 1');
     await type(field(bar), 'urgent');
     await vi.waitFor(() => expect(rowNames(view)).toEqual(['List 3']));
   });
@@ -357,24 +349,121 @@ describe('mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12)',
     await vi.waitFor(() => expect(document.body.querySelector('[aria-live="polite"]').textContent).toBe('5 of 13 lists'));
   });
 
-  it('opens the first match on Enter, clears on Escape, and enters the rows on Down', async () => {
+  it('applies the search at once on Enter while Make Enter add is off, clears on Escape, and enters the rows on Down', async () => {
+    writeEnterAdds(false);
     const { view, bar } = await mountMany(13);
-    const lists = await store.listLists();
-    await type(field(bar), 'list 13');
-    await vi.waitFor(() => expect(rowNames(view)).toEqual(['List 13']));
-    field(bar).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await type(field(bar), 'list 1');
+    const enter = press(field(bar), 'Enter');
+    expect(enter).toBe(false);
+    expect(rowNames(view)).toEqual(['List 1', 'List 10', 'List 11', 'List 12', 'List 13']);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(await store.listLists()).toHaveLength(13);
+    expect(navigate).not.toHaveBeenCalled();
+    press(field(bar), 'ArrowDown');
     expect(document.activeElement).toBe(view.querySelector('.list-row'));
-    field(bar).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(navigate).toHaveBeenCalledWith(`#/lists/${lists.find((list) => list.name === 'List 13').id}`);
-    field(bar).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    press(field(bar), 'Escape');
     expect(field(bar).value).toBe('');
     await vi.waitFor(() => expect(rowNames(view)).toHaveLength(13));
   });
 
-  it('restores the text of the session memory, and keeps the bar while text is typed below 12 lists', async () => {
+  it('adds the typed list on Enter while Make Enter add is on, its default, and opens its editor with the field and filter cleared (LST-11)', async () => {
+    const { view, bar, memory } = await mountMany(13);
+    await type(field(bar), '  Orchard ');
+    press(field(bar), 'Enter');
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+    const made = (await store.listLists()).find((list) => list.name === 'Orchard');
+    expect(made).toBeDefined();
+    expect(navigate).toHaveBeenCalledWith(`#/lists/${made.id}/edit`);
+    expect(field(bar).value).toBe('');
+    expect(memory.text).toBe('');
+    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(14));
+    expect(infoText(bar)).toBe('14 lists');
+  });
+
+  it('adds on the Add button, Shift+Enter, and Alt+Enter while Make Enter add is off (LST-11)', async () => {
+    writeEnterAdds(false);
+    const { bar } = await mountMany(2);
+    const ways = [
+      ['Orchard', () => press(field(bar), 'Enter', { shiftKey: true })],
+      ['Pond', () => press(field(bar), 'Enter', { altKey: true })],
+      ['Quarry', async () => {
+        await vi.waitFor(() => expect(addButton(bar).disabled).toBe(false));
+        addButton(bar).click();
+      }],
+    ];
+    for (const [name, add] of ways) {
+      navigate.mockClear();
+      await type(field(bar), name);
+      await add();
+      await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
+      const made = (await store.listLists()).find((list) => list.name === name);
+      expect(navigate).toHaveBeenCalledWith(`#/lists/${made.id}/edit`);
+      expect(field(bar).value).toBe('');
+    }
+    expect((await store.listLists()).map((list) => list.name).sort()).toEqual(['List 1', 'List 2', 'Orchard', 'Pond', 'Quarry']);
+  });
+
+  it('disables Add for a blank or taken name, ignoring case, accents, and repeated spaces, and says why (LST-11)', async () => {
+    const { view, bar } = await mountMany(13);
+    expect(addButton(bar).disabled).toBe(true);
+    await type(field(bar), 'Orchard');
+    await vi.waitFor(() => expect(addButton(bar).disabled).toBe(false));
+    expect(infoText(bar)).toBe('0 of 13 lists');
+    expect(view.querySelector('.empty-state__text').textContent).toBe('No list matches. Add creates it.');
+    for (const text of ['list 2', ' LÏST   2 ']) {
+      await type(field(bar), text);
+      await vi.waitFor(() => expect(infoText(bar)).toBe('A list named "List 2" exists.'));
+      expect(addButton(bar).disabled).toBe(true);
+      expect(bar.querySelector('.info-line__reset').hidden).toBe(false);
+    }
+    await type(field(bar), '   ');
+    await vi.waitFor(() => expect(infoText(bar)).toBe('13 lists'));
+    expect(addButton(bar).disabled).toBe(true);
+  });
+
+  it('enables Add and restores the count on the info line once a taken name is freed, such as by a rename (LST-11)', async () => {
+    const { view, bar } = await mountMany(13);
+    await type(field(bar), 'list 2');
+    await vi.waitFor(() => expect(infoText(bar)).toBe('A list named "List 2" exists.'));
+    const taken = (await store.listLists()).find((list) => list.name === 'List 2');
+    await store.updateList(taken.id, { name: 'Second' });
+    await vi.waitFor(() => expect(addButton(bar).disabled).toBe(false));
+    expect(infoText(bar)).toBe('0 of 13 lists');
+    expect(view.querySelector('.empty-state__text').textContent).toBe('No list matches. Add creates it.');
+  });
+
+  it('disables Add for the name of a list in the recycle bin, with the store reason (LST-11)', async () => {
+    const { view, bar } = await mountMany(13);
+    const banked = await store.createList({ name: 'Banked', description: '' });
+    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(14));
+    await store.deleteList(banked.id);
+    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(13));
+    await type(field(bar), 'banked');
+    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(0));
+    await vi.waitFor(() => expect(infoText(bar)).toBe('A list named "Banked" already exists in the recycle bin.'));
+    expect(addButton(bar).disabled).toBe(true);
+    expect(view.querySelector('.empty-state__text').textContent).toBe('No list matches.');
+  });
+
+  it('keeps the text and announces the reason when an add is refused', async () => {
+    writeEnterAdds(false);
+    const { bar } = await mountMany(3);
+    await type(field(bar), 'list 2');
+    press(field(bar), 'Enter', { shiftKey: true });
+    await vi.waitFor(() => expect(live()).toBe('A list named "List 2" exists.'));
+    expect(field(bar).value).toBe('list 2');
+    vi.spyOn(store, 'createList').mockRejectedValueOnce(new Error('The disk is full.'));
+    await type(field(bar), 'Orchard');
+    press(field(bar), 'Enter', { shiftKey: true });
+    await vi.waitFor(() => expect(live()).toBe('The disk is full.'));
+    expect(field(bar).value).toBe('Orchard');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(await store.listLists()).toHaveLength(3);
+  });
+
+  it('restores the text of the session memory', async () => {
     const { view, bar } = await mountMany(3, { memory: { text: 'list 2' } });
     expect(field(bar).value).toBe('list 2');
-    expect(bar.querySelector('.lists-find').hidden).toBe(false);
     expect(rowNames(view)).toEqual(['List 2']);
   });
 
@@ -398,7 +487,7 @@ describe('mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12)',
   it('starts with the stored sort, and Reset clears the sort and the text', async () => {
     localStorage.setItem('todos.view.lists', JSON.stringify({ sort: 'name' }));
     const { view, bar } = await mountMany(13);
-    await type(field(bar), 'list 1');
+    await type(field(bar), 'st 1');
     await vi.waitFor(() => expect(infoText(bar)).toBe('5 of 13 lists · Sorted by Name'));
     bar.querySelector('.info-line__reset').click();
     expect(field(bar).value).toBe('');
@@ -458,23 +547,6 @@ describe('mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12)',
     localStorage.setItem('todos.view.lists', JSON.stringify({ sort: 'open' }));
     const { view } = await mountMany(13);
     expect(view.querySelector('.list-item__handle').hidden).toBe(true);
-  });
-
-  it('offers Create list for a no-match text, opens its editor, and hides the offer for a taken or empty name', async () => {
-    const { view, bar } = await mountMany(13);
-    await type(field(bar), 'Orchard');
-    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(0));
-    expect(view.querySelector('.empty-state__text').textContent).toBe('No list matches "Orchard".');
-    expect(infoText(bar)).toBe('0 of 13 lists');
-    const create = view.querySelector('.lists-view__create');
-    await vi.waitFor(() => expect(create.hidden).toBe(false));
-    expect(create.textContent).toBe('Create list "Orchard"');
-    create.click();
-    await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
-    const made = (await store.listLists()).find((list) => list.name === 'Orchard');
-    expect(made).toBeDefined();
-    expect(navigate).toHaveBeenCalledWith(`#/lists/${made.id}/edit`);
-    await vi.waitFor(() => expect(document.body.querySelector('[aria-live="polite"]').textContent).toBe('No list matches "Orchard".'));
   });
 
   describe('the Shared only filter (LST-16)', () => {
@@ -563,17 +635,5 @@ describe('mountLists find, sort, and the reorder lock (LST-10, LST-11, LST-12)',
       expect(infoText(bar)).toBe('13 lists');
       expect(JSON.parse(localStorage.getItem('todos.view.lists'))).toEqual({ shared: true });
     });
-  });
-
-  it('hides Create list when the name is taken by a list in the recycle bin', async () => {
-    const { view, bar } = await mountMany(13);
-    const banked = await store.createList({ name: 'Banked', description: '' });
-    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(14));
-    await store.deleteList(banked.id);
-    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(13));
-    await type(field(bar), 'banked');
-    await vi.waitFor(() => expect(rowNames(view)).toHaveLength(0));
-    await vi.waitFor(() => expect(view.querySelector('.lists-view__create').hidden).toBe(true));
-    expect(view.querySelector('.empty-state__text').textContent).toBe('No list matches "banked".');
   });
 });

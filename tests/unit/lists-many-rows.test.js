@@ -215,7 +215,7 @@ describe('mountLists with 300 lists', () => {
   it('moves the tab stop to the first shown row when the filter hides the current one', async () => {
     await mount();
     links()[5].focus();
-    const field = document.querySelector('.lists-find__field');
+    const field = document.querySelector('.lists-find .add-bar__field input');
     field.value = 'List 300';
     field.dispatchEvent(new Event('input', { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -229,7 +229,7 @@ describe('mountLists with 300 lists', () => {
     await mount();
     links()[0].focus();
     press(document.activeElement, 'End');
-    const field = document.querySelector('.lists-find__field');
+    const field = document.querySelector('.lists-find .add-bar__field input');
     field.focus();
     press(field, 'ArrowDown');
     expect(nameOf(document.activeElement)).toBe('List 001');

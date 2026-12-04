@@ -2,10 +2,7 @@
  * Lists overview: every list with its name, description start, and "4 open · 10 total" (`LST-5`).
  *
  * It fills the shell's `[data-view="lists"]` element, and renders again after every store change.
- * Each row opens its list; the floating plus button, named New list, opens the list editor on `#/lists/new`.
- * The button sits in the shell's overlay layer while the screen is open.
- * The button hides while an editor is open, so it never covers the editor panel.
- * Each row also has a More button with the actions of the List screen: Edit list, Edit view options, Share list,
+ * Each row opens its list. Each row also has a More button with the actions of the List screen: Edit list, Edit view options, Share list,
  * and Delete list (`VO-4`), plus Move to top and Move to bottom while reordering is on (`LST-13`).
  * Rows follow the stored list order (`LST-8`): drag a row by its handle, press Alt+Up or Alt+Down on a row, or move
  * it to an end with Alt+Home, Alt+End, or the menu, all through reorder.js. Each move announces the new position and
@@ -14,12 +11,15 @@
  * The counts come from core/list-counts.js, shared with the sidebar, and the app passes the sidebar's own read of them
  * (core/list-snapshot.js) so the screen opens without counting 5000 tasks again (`TEC-16`); core/list-find.js and core/list-sort.js hold the
  * find and sort rules of the Many Lists design (`LST-10`, `LST-12`).
- * From 12 lists, or while it holds text, a find block joins the shell's action bar, pinned under the rows: a find field,
- * a sort button with its menu, and an info line with Reset. The field searches names and descriptions once typing pauses
- * for 150 ms; Enter opens the first match, Escape clears, Down enters the rows, and `/` focuses it (`LST-10`).
+ * At every list count a Search or add a list bar joins the shell's action bar, pinned under the rows: the add bar of tasks
+ * and foods with Sort after Add, then an info line with Reset (`LST-10`). The field searches names and descriptions once
+ * typing pauses for 150 ms; Escape clears, Down enters the rows, and `n` and `/` focus it.
+ * Add, Shift+Enter, and Alt+Enter create the list of the typed name, clear the field and the filter, and open the new
+ * list's editor (`LST-11`); Enter adds too while Make Enter add is on, and otherwise applies the search at once.
+ * Add is disabled while the name is blank or taken, ignoring case, accents, and repeated spaces, or while the store
+ * rejects it, such as for a list in the Recycle bin; the info line then says why.
  * The text lasts for the session in the router memory; the sort persists in `todos.view.lists` (`LST-12`), which follows
  * the account while connected, so a sort downloaded from another device applies at once.
- * A text with no match offers Create list for a valid new name, which opens the new list's editor (`LST-11`).
  * Reordering needs Manual order, an empty field, and no Shared only; otherwise the handles and move entries hide, and
  * Alt+Up, Alt+Down, Alt+Home, or Alt+End says why.
  * While connected with at least one shared list, the sort menu ends with a Shared only checkbox that the info line names; it persists
@@ -32,20 +32,17 @@
  */
 
 import { countLists, countOf } from '../core/list-counts.js';
-import { FIND_MAX_LENGTH, findLists } from '../core/list-find.js';
+import { FIND_MAX_LENGTH, findLists, foldText } from '../core/list-find.js';
 import { applyListOrder, movedMessage, moveListTo, onListOrderChange, readListOrder, writeListOrder } from '../core/list-order.js';
 import { LIST_SORT_KEY, LIST_SORTS, readListSort, readSharedOnly, SORT_LABELS, sortLists, writeListView } from '../core/list-sort.js';
 import { isSharedList } from '../core/permissions.js';
-import { onSettingsChange, PREFIX, touchesSetting } from '../core/preferences.js';
+import { onSettingsChange, PREFIX, readEnterAdds, touchesSetting } from '../core/preferences.js';
 import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { formatRoute } from '../ui/router.js';
 import { actionsLabel, createListMenuElement, runListAction } from './list-actions.js';
 import { attachReorder } from './reorder.js';
 import { make, spriteIcon } from './task-list.js';
-
-/** From this many lists the find block shows (`LST-10`). */
-const FIND_FROM = 12;
 
 /** Row height in pixels when none is measured, and the rows a page key moves when the screen has no height. */
 const ROW_HEIGHT = 64;
@@ -72,14 +69,14 @@ const FIND_PAUSE_MS = 150;
 
 /** Screen strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  newList: 'New list',
   lists: 'Lists',
   counts: (open, total) => `${open} open · ${total} total`,
   sharedBy: (owner) => (owner ? `Shared by ${owner}` : 'Shared with you'),
   sharedWith: (count) => `Shared with ${count} ${count === 1 ? 'person' : 'people'}`,
-  empty: 'No lists yet. A list groups tasks, such as Home or Work.',
+  empty: 'No lists yet. A list groups tasks, such as Home or Work. Type a name below and press Add.',
   notSaved: 'The list order could not be saved on this device.',
-  find: 'Find a list',
+  field: 'Search or add a list',
+  add: 'Add',
   reset: 'Reset',
   sortButton: (sort) => `Sort: ${SORT_LABELS[sort].short}`,
   sortedBy: (sort) => `Sorted by ${SORT_LABELS[sort].short}`,
@@ -87,11 +84,22 @@ const STRINGS = Object.freeze({
   noShared: 'No shared lists.',
   total: (count) => `${count} ${count === 1 ? 'list' : 'lists'}`,
   matches: (shown, total) => `${shown} of ${total} ${total === 1 ? 'list' : 'lists'}`,
-  noMatch: (text) => `No list matches "${text}".`,
-  create: (text) => `Create list "${text}"`,
+  noMatch: 'No list matches.',
+  noMatchAdd: 'No list matches. Add creates it.',
+  taken: (name) => `A list named "${name}" exists.`,
   locked: 'Reordering needs Manual order and no search.',
   createFailed: 'The list could not be created.',
 });
+
+/** Count the bars made, so each field gets its own id for its label. */
+let bars = 0;
+
+/**
+ * Fold a list name for the uniqueness check of Add: trimmed, repeated spaces as one, lowercase, without accents (`LST-11`).
+ * @param {string} name the name
+ * @returns {string} the folded name
+ */
+const foldName = (name) => foldText(name.trim().replace(/\s+/gu, ' '));
 
 /**
  * Tell the sharing state of a list: who shares it with the user, or with how many people the user shares it (`LST-5`, `SHR-3`).
@@ -148,23 +156,34 @@ function row(doc, list, count, reorderable) {
 }
 
 /**
- * Create the find block: the find field, the sort button with its menu, and the info line with Reset.
+ * Create the Search or add a list bar: the add bar of tasks and foods with its field and Add, then the sort button with
+ * its menu, and under it the info line with Reset (`LST-10`, `LST-11`).
  * @param {Document} doc the document
  * @returns {object} the block and its parts
  */
-function createFindBlock(doc) {
+function createBar(doc) {
+  const id = `lists-add-${(bars += 1)}`;
   const element = make(doc, 'div', 'add-block lists-find');
-  element.hidden = true;
-  const bar = make(doc, 'div', 'lists-find__bar');
-  const field = make(doc, 'input', 'field__control lists-find__field');
-  field.type = 'search';
+  const form = make(doc, 'form', 'add-bar');
+  form.noValidate = true;
+  const box = make(doc, 'div', 'field add-bar__field');
+  const label = make(doc, 'label', 'field__label visually-hidden', STRINGS.field);
+  label.htmlFor = id;
+  const field = make(doc, 'input', 'field__control');
+  field.id = id;
+  field.type = 'text';
   field.maxLength = FIND_MAX_LENGTH;
   field.autocomplete = 'off';
   field.spellcheck = false;
-  field.enterKeyHint = 'go';
-  field.placeholder = STRINGS.find;
-  field.setAttribute('aria-label', STRINGS.find);
-  field.dataset.shortcut = 'search';
+  field.enterKeyHint = 'done';
+  field.placeholder = STRINGS.field;
+  field.dataset.shortcut = 'add search';
+  box.append(label, field);
+  // Compact layouts hide the text visually, leaving a square plus button that keeps it as its name.
+  const add = make(doc, 'button', 'button');
+  add.type = 'submit';
+  add.disabled = true;
+  add.append(spriteIcon(doc, 'plus'), make(doc, 'span', 'add-bar__label', STRINGS.add));
   const sort = make(doc, 'button', 'button button--quiet lists-find__sort');
   sort.type = 'button';
   const sortLabel = make(doc, 'span', 'lists-find__sort-label');
@@ -185,14 +204,14 @@ function createFindBlock(doc) {
   shared.type = 'button';
   shared.setAttribute('role', 'menuitemcheckbox');
   shared.dataset.filter = 'shared';
-  bar.append(field, sort, menu);
+  form.append(box, add, sort, menu);
   const info = make(doc, 'div', 'info-line');
   const infoText = make(doc, 'p', 'info-line__text');
   const reset = make(doc, 'button', 'button button--quiet info-line__reset', STRINGS.reset);
   reset.type = 'button';
   info.append(infoText, reset);
-  element.append(bar, info);
-  return { element, field, sort, sortLabel, menu, shared, infoText, reset };
+  element.append(form, info);
+  return { element, form, field, add, sort, sortLabel, menu, shared, infoText, reset };
 }
 
 /**
@@ -202,18 +221,16 @@ function createFindBlock(doc) {
  * @param {object} options.store the store facade
  * @param {{show: Function}} [options.toaster] the toaster, for the Delete list result
  * @param {(hash: string) => void} [options.navigate] opens another route
- * @param {HTMLElement} [options.overlays] the shell's overlay layer, which takes the floating button; the view by default
- * @param {HTMLElement} [options.actionBar] the shell's action bar, which takes the find block; the view by default
+ * @param {HTMLElement} [options.actionBar] the shell's action bar, which takes the Search or add a list bar; the view by default
  * @param {object} [options.memory] the router's memory object of the view, which keeps the find text for the session
- * @param {() => Storage} [options.getStorage] returns the storage of the per-device sort
+ * @param {() => Storage} [options.getStorage] returns the storage of the per-device sort and of Make Enter add
  * @param {() => Promise<{lists: object[], counts: object}>} [options.readSnapshot] reads the lists and their counts shared
  *   with the sidebar, so opening the screen does not read every task again (`TEC-16`); the store is read when absent
  * @param {{state: () => string, subscribe?: Function}} [options.session] the session; Shared only applies while it is not local (`LST-16`)
  * @returns {{update: () => void, idle: () => Promise<void>, destroy: () => void}} the screen
  */
 export function mountLists(view, {
-  store, toaster = { show() {} }, navigate = () => {}, overlays = null, actionBar = null, memory = {}, getStorage, readSnapshot = null,
-  session = null,
+  store, toaster = { show() {} }, navigate = () => {}, actionBar = null, memory = {}, getStorage, readSnapshot = null, session = null,
 }) {
   const doc = view.ownerDocument;
   let pending = null;
@@ -224,23 +241,21 @@ export function mountLists(view, {
   let data = null;
   let findTimer = null;
   let renderToken = 0;
+  // The last answer about the typed name: the folded name it is for and why Add is disabled, empty when the name is new.
+  let verdict = { key: null, reason: '' };
+  // The info line of the last render, which an answer that frees the typed name puts back.
+  let summary = '';
+  let adding = false;
   const root = make(doc, 'div', 'lists-view');
-  const add = make(doc, 'a', 'fab');
-  add.href = formatRoute('list-new');
-  add.setAttribute('aria-label', STRINGS.newList);
-  add.append(spriteIcon(doc, 'plus'));
   const rows = make(doc, 'ul', 'lists-view__rows');
   rows.setAttribute('aria-label', STRINGS.lists);
   const empty = make(doc, 'div', 'empty-state');
   const emptyText = make(doc, 'p', 'empty-state__text', STRINGS.empty);
-  const create = make(doc, 'button', 'button lists-view__create');
-  create.type = 'button';
-  create.hidden = true;
-  empty.append(emptyText, create);
-  const find = createFindBlock(doc);
+  empty.append(emptyText);
+  const find = createBar(doc);
   find.field.value = text;
-  root.append(...(actionBar ? [] : [find.element]), rows, empty, ...(overlays ? [] : [add]));
-  overlays?.append(add);
+  root.append(...(actionBar ? [] : [find.element]), rows, empty);
+  actionBar?.append(find.element);
   view.replaceChildren(root);
   const announcer = createLiveRegion({ document: doc, parent: root });
   let shown = [];
@@ -595,54 +610,81 @@ export function mountLists(view, {
     draw([], true);
     rows.hidden = shown.length === 0;
     empty.hidden = shown.length > 0;
-    emptyText.textContent = lists.length === 0 ? STRINGS.empty : query === '' ? STRINGS.noShared : STRINGS.noMatch(query);
-    create.hidden = true;
-    if (shown.length === 0 && lists.length > 0) {
-      offerCreate(query, renderToken);
-    }
-    renderFindBlock(lists.length);
+    renderBar(lists.length);
+    judgeName(query, renderToken);
     restoreFocus();
   }
 
   /**
-   * Show Create list when the typed name would be a valid new list, so no clash keeps the offer away (`LST-11`).
-   * @param {string} name the typed name
-   * @param {number} token the render that asked, so a later render drops this answer
-   * @returns {Promise<void>} resolves once decided
+   * Say why the store or the screen refuses a name for a new list: taken, ignoring case, accents, and repeated spaces,
+   * among the user's own lists, else the store's own check, which also knows the lists in the Recycle bin (`LST-11`).
+   * @param {string} name the trimmed name, not blank
+   * @returns {Promise<string>} the reason, empty when the name is valid
    */
-  async function offerCreate(name, token) {
-    let valid = false;
+  async function refusal(name) {
+    const key = foldName(name);
+    const clash = data?.lists.find((list) => (!list.role || list.role === 'owner') && foldName(list.name) === key);
+    if (clash) {
+      return STRINGS.taken(clash.name);
+    }
     try {
       await store.validateList({ name });
-      valid = true;
+      return '';
     }
-    catch {
-      // A blank, long, or taken name offers nothing.
-    }
-    if (valid && !destroyed && token === renderToken) {
-      create.textContent = STRINGS.create(name);
-      create.hidden = false;
+    catch (error) {
+      return error?.message || STRINGS.createFailed;
     }
   }
 
   /**
-   * Show the find block from 12 lists or while it holds text, with the sort button and the info line.
+   * Show the answer about the typed name: Add, the info line, and the no-match text follow it.
+   * @param {string} reason why Add is disabled, empty when the name is valid
+   */
+  function showVerdict(reason) {
+    find.add.disabled = reason !== '';
+    // A freed name takes the reason away again, back to the summary of the last render.
+    find.infoText.textContent = reason || summary;
+    if (shown.length === 0 && data.lists.length > 0 && text.trim() !== '') {
+      emptyText.textContent = reason ? STRINGS.noMatch : STRINGS.noMatchAdd;
+    }
+  }
+
+  /**
+   * Enable Add only for a valid new name. The last answer for the same name shows at once, so a render after a store
+   * change does not flicker Add; a later render drops a stale answer (`LST-11`).
+   * @param {string} name the trimmed text
+   * @param {number} token the render that asked
+   * @returns {Promise<void>} resolves once decided
+   */
+  async function judgeName(name, token) {
+    if (name === '') {
+      verdict = { key: null, reason: '' };
+      find.add.disabled = true;
+      return;
+    }
+    const key = foldName(name);
+    if (verdict.key === key) {
+      showVerdict(verdict.reason);
+    }
+    else {
+      find.add.disabled = true;
+    }
+    const reason = await refusal(name);
+    if (destroyed || token !== renderToken) {
+      return;
+    }
+    verdict = { key, reason };
+    showVerdict(reason);
+  }
+
+  /**
+   * Fill the bar from the last render: the sort button, its menu, the info line, and the empty text.
    * @param {number} total how many lists exist
    */
-  function renderFindBlock(total) {
+  function renderBar(total) {
     const query = text.trim();
     const filtered = sharedActive();
-    const hidden = total < FIND_FROM && query === '' && sort === 'manual' && !filtered;
-    find.element.hidden = hidden;
-    // The action bar joins the shell only while it holds content, so a hidden block leaves it.
-    if (actionBar && hidden === find.element.isConnected) {
-      if (hidden) {
-        find.element.remove();
-      }
-      else {
-        actionBar.append(find.element);
-      }
-    }
+    emptyText.textContent = total === 0 ? STRINGS.empty : query === '' ? STRINGS.noShared : STRINGS.noMatch;
     find.sortLabel.textContent = STRINGS.sortButton(sort);
     find.sort.setAttribute('aria-label', STRINGS.sortButton(sort));
     for (const item of find.menu.querySelectorAll('[role="menuitemradio"]')) {
@@ -663,7 +705,8 @@ export function mountLists(view, {
     if (filtered) {
       parts.push(STRINGS.sharedOnly);
     }
-    find.infoText.textContent = parts.join(' · ');
+    summary = parts.join(' · ');
+    find.infoText.textContent = summary;
     find.reset.hidden = sort === 'manual' && query === '' && !filtered;
   }
 
@@ -710,7 +753,7 @@ export function mountLists(view, {
     if (announce) {
       const query = text.trim();
       announcer.announce(query === '' ? STRINGS.total(data.lists.length)
-        : shown.length === 0 ? STRINGS.noMatch(query) : STRINGS.matches(shown.length, data.lists.length));
+        : shown.length === 0 ? STRINGS.noMatch : STRINGS.matches(shown.length, data.lists.length));
     }
   }
 
@@ -757,12 +800,28 @@ export function mountLists(view, {
     announcer.announce(STRINGS.total(data.lists.length));
   }
 
-  /** Create the list of the typed name and open its editor, as a wide-screen add opens the task editor (`LST-11`). */
-  async function createFromText() {
-    const name = text.trim();
-    create.disabled = true;
+  /**
+   * Create the list of the typed name, clear the field and the filter, and open the new list's editor, whose Name field
+   * takes focus (`LST-11`). A refused name keeps the text and announces why.
+   * @returns {Promise<void>} resolves once added or refused
+   */
+  async function addList() {
+    const name = find.field.value.trim();
+    if (adding || name === '') {
+      return;
+    }
+    if (find.field.value !== text) {
+      setText(find.field.value, false);
+    }
+    adding = true;
     try {
+      const reason = await refusal(name);
+      if (reason) {
+        announcer.announce(reason);
+        return;
+      }
       const list = await store.createList({ name });
+      clearTimeout(findTimer);
       find.field.value = '';
       text = '';
       memory.text = '';
@@ -775,26 +834,31 @@ export function mountLists(view, {
       announcer.announce(error?.message || STRINGS.createFailed);
     }
     finally {
-      create.disabled = false;
+      adding = false;
     }
   }
 
   /**
-   * Handle the keys of the field: Enter opens the first match, Escape clears, Down enters the rows.
+   * Handle the keys of the field: Shift+Enter and Alt+Enter add, and so does Enter while Make Enter add is on, which
+   * otherwise applies the search at once; Escape clears, and Down enters the rows.
    * @param {KeyboardEvent} event the key event
    */
   function onFieldKeydown(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) {
+    if (event.ctrlKey || event.metaKey || event.isComposing) {
       return;
     }
     if (event.key === 'Enter') {
+      // Without this, the form would submit and add the list.
       event.preventDefault();
-      if (find.field.value !== text) {
-        setText(find.field.value, false);
+      if (event.shiftKey || event.altKey || readEnterAdds(getStorage)) {
+        addList();
       }
-      if (shown[0] && text.trim() !== '') {
-        navigate(formatRoute('list', { listId: shown[0].id }));
+      else if (find.field.value !== text) {
+        setText(find.field.value, true);
       }
+    }
+    else if (event.altKey) {
+      return;
     }
     else if (event.key === 'Escape' && (find.field.value !== '' || text !== '')) {
       event.preventDefault();
@@ -884,7 +948,10 @@ export function mountLists(view, {
   });
   find.field.addEventListener('keydown', onFieldKeydown);
   find.reset.addEventListener('click', reset);
-  create.addEventListener('click', createFromText);
+  find.form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    addList();
+  });
   rows.addEventListener('keydown', onRowsKeydown);
   rows.addEventListener('keydown', onRowsCapture, true);
   rows.addEventListener('click', onRowsCapture, true);
@@ -942,13 +1009,8 @@ export function mountLists(view, {
   const first = refresh();
 
   return {
-    /**
-     * Follow a route of this view: the floating New list button hides while an editor is open.
-     * @param {{editor?: string|null}} [route] the route
-     */
-    update(route) {
-      add.hidden = Boolean(route?.editor);
-    },
+    /** Follow a route of this view, as the shell asks every screen; this screen keeps nothing from the route. */
+    update() {},
 
     /**
      * Wait for the first render.
@@ -966,7 +1028,6 @@ export function mountLists(view, {
       if (measureFrame !== null) {
         cancelAnimationFrame(measureFrame);
       }
-      add.remove();
       find.element.remove();
       unsubscribe();
       unsubscribeOrder();

@@ -1293,7 +1293,6 @@
 /*
  * Lists overview: one row per list with its name, description start, and task counts.
  * The counts end the first line; the description takes one line below the name.
- * The shell pads the main column while the floating New list button shows, so the rows scroll clear of it.
  */
 .lists-view {
   display: grid;
@@ -1310,24 +1309,11 @@
   list-style: none;
 }
 
-/* The find block of the Lists screen (`LST-10`, `LST-12`): the field, the sort button, and the info line, pinned in the action bar. */
-.lists-find[hidden],
 .list-item__handle[hidden] {
   display: none;
 }
 
-.lists-find__bar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.lists-find__field {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}
-
+/* The Search or add a list bar (`LST-10`, `LST-12`): the add bar with Sort after Add, and the info line, pinned in the action bar. */
 .lists-find__sort {
   flex: none;
   gap: var(--space-1);
@@ -1346,10 +1332,6 @@
   .lists-find > .add-bar + .info-line {
     display: flex;
   }
-}
-
-.lists-view__create {
-  margin-block-start: var(--space-2);
 }
 
 /* A list item holds the drag handle, the row link, and the Move up and Move down buttons (`LST-8`). */

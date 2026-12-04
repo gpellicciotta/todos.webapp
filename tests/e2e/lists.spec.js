@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// The Lists overview and the list editor: counts, New list, editing, and deleting a list.
+// The Lists overview and the list editor: counts, Search or add a list, editing, and deleting a list.
 
 const WIDE = { width: 1440, height: 900 };
 
@@ -82,78 +82,33 @@ test('the overview shows each list with its description and counts, which follow
   expect(problems).toEqual([]);
 });
 
-for (const [name, viewport, compact] of [['compact', { width: 390, height: 844 }, true], ['wide', WIDE, false]]) {
-  test(`New list floats at the bottom right of the screen on the ${name} layout`, async ({ page }) => {
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+  test(`Add in the Search or add a list bar creates the list and focuses Name in its editor at ${viewport.width}px (LST-11)`, async ({ page }) => {
     const problems = watch(page);
     await seed(page);
     await page.setViewportSize(viewport);
     await page.goto('/#/lists');
-    const button = page.locator('.app__overlays .fab');
-    await expect(button).toBeVisible();
-    expect(await button.evaluate((element) => getComputedStyle(element).position)).toBe('fixed');
-    const box = await button.boundingBox();
-    await expect(page.locator('.app__overlays').getByRole('link', { name: 'New list' })).toHaveCount(1);
-    await expect(button).toHaveText('');
-    expect(Math.abs(box.width - box.height)).toBeLessThanOrEqual(0.5);
-    expect(box.width).toBeGreaterThanOrEqual(44);
-    expect(await button.evaluate((element) => {
-      const radius = getComputedStyle(element).borderTopLeftRadius;
-      return radius.endsWith('%') ? parseFloat(radius) >= 50 : parseFloat(radius) >= element.getBoundingClientRect().width / 2;
-    })).toBe(true);
-    expect(viewport.width - (box.x + box.width)).toBeLessThanOrEqual(32);
-    expect(viewport.width - (box.x + box.width)).toBeGreaterThanOrEqual(8);
-    if (compact) {
-      const nav = await page.locator('.app__bottom-nav').boundingBox();
-      expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
-      expect(nav.y - (box.y + box.height)).toBeLessThanOrEqual(32);
-    }
-    else {
-      expect(viewport.height - (box.y + box.height)).toBeLessThanOrEqual(32);
-    }
+    await expect(page.locator('.app__overlays .fab')).toHaveCount(0);
+    const bar = page.locator('.app__action-bar .lists-find .add-bar');
+    const add = bar.getByRole('button', { name: 'Add', exact: true });
+    await expect(add).toBeDisabled();
+    await bar.getByRole('textbox', { name: 'Search or add a list' }).fill('Garden');
+    await expect(page.locator('.empty-state__text')).toHaveText('No list matches. Add creates it.');
+    await add.click();
+    await expect(page).toHaveURL(/#\/lists\/[^/]+\/edit$/);
+    const name = page.locator('[data-editor-slot] .editor-panel').getByRole('textbox', { name: 'Name', exact: true });
+    await expect(name).toHaveValue('Garden');
+    await expect(name).toBeFocused();
+    // Closing the editor opens the new list; back on Lists, the field and the filter are clear.
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#\/lists\/[^/]+$/);
+    await page.locator('.app__nav, .app__sidebar, .app__bottom-nav').getByRole('link', { name: 'Lists', exact: true }).first().click();
+    await expect(page).toHaveURL(/#\/lists$/);
+    await expect(bar.getByRole('textbox', { name: 'Search or add a list' })).toHaveValue('');
+    await expect(page.locator('.lists-view .list-row__name')).toHaveText(['Garden', 'Home', 'Work']);
     expect(problems).toEqual([]);
   });
 }
-
-test('the floating New list button stays over the rows, and the last row scrolls clear of it', async ({ page }) => {
-  const problems = watch(page);
-  await seed(page);
-  await page.setViewportSize({ width: 390, height: 600 });
-  await page.evaluate(async () => {
-    const { openStore } = await import('/js/store/db.js');
-    const store = await openStore({ broadcast: true });
-    for (let index = 0; index < 40; index += 1) {
-      await store.createList({ name: `Extra list ${index}` });
-    }
-    store.close();
-  });
-  await page.goto('/#/lists');
-  const button = page.locator('.app__overlays .fab');
-  await expect(page.locator('.lists-view .list-row')).toHaveCount(42);
-  const before = await button.boundingBox();
-  await page.locator('#main').evaluate((main) => {
-    main.scrollTop = main.scrollHeight;
-  });
-  const after = await button.boundingBox();
-  expect(after.y).toBe(before.y);
-  const last = await page.locator('.lists-view .list-row').last().boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(after.y);
-  const topmost = await button.evaluate((element) => {
-    const box = element.getBoundingClientRect();
-    return element.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-  });
-  expect(topmost).toBe(true);
-  expect(problems).toEqual([]);
-});
-
-test('the floating New list button hides while the New list editor is open', async ({ page }) => {
-  await seed(page);
-  await page.goto('/#/lists');
-  await page.locator('.app__overlays .fab').click();
-  await expect(page).toHaveURL(/#\/lists\/new$/);
-  await expect(page.locator('.app__overlays .fab')).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.app__overlays .fab')).toBeVisible();
-});
 
 test('New list creates only through Create and discards drafts on close (LST-1, LST-3)', async ({ page }) => {
   const problems = watch(page);
@@ -161,7 +116,7 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await page.goto('/#/lists');
   const rows = page.locator('.lists-view .list-row__name');
   await expect(rows).toHaveText(['Home', 'Work']);
-  await page.locator('.app__overlays').getByRole('link', { name: 'New list' }).click();
+  await page.goto('/#/lists/new');
   await expect(page).toHaveURL(/#\/lists\/new$/);
   const panel = page.locator('[data-editor-slot] .editor-panel');
   await expect(panel.locator('.editor-panel__title')).toHaveText('New list');
@@ -178,14 +133,14 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await expect(page).toHaveURL(/#\/lists$/);
   await expect(rows).toHaveText(['Home', 'Work']);
 
-  await page.locator('.app__overlays').getByRole('link', { name: 'New list' }).click();
+  await page.goto('/#/lists/new');
   await name.fill('Discarded with close');
   await panel.getByRole('textbox', { name: 'Description' }).fill('Never saved');
   await panel.getByRole('button', { name: 'Close the list editor' }).click();
   await expect(panel).toHaveCount(0);
   await expect(rows).toHaveText(['Home', 'Work']);
 
-  await page.locator('.app__overlays').getByRole('link', { name: 'New list' }).click();
+  await page.goto('/#/lists/new');
   await expect(name).toBeFocused();
   await name.fill('home');
   await name.press('Tab');
