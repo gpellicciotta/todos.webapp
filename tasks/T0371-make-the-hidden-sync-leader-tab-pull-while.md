@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1309.2, input: 92, output: 37154, cache_read: 4697279, cache_write: 120035}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-04T08:17:37Z"
 ---
 # T0371: Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive
 
@@ -61,4 +66,7 @@ Size estimate: 7 files, 260 lines
 
 - [2026-12-04] **[Doc]**
   Documented the channel messages in local-store.md, rewrote the sync FAQ entry, and added a CHANGELOG bullet.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: agent).
 
