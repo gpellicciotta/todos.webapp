@@ -2,9 +2,10 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [~] T0371 [owner: @claude] Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive.
 - [x] T0370 Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
 - [x] T0369 Wireframe and specify a top-right close button and Escape exit for the five utility views
-- [~] T0368 [owner: @codex] Replace the floating New list button and find block with a Search or add a list bar.
+- [~] T0368 [owner: @claude-code] Replace the floating New list button and find block with a Search or add a list bar.
 - [x] T0367 Wireframe and specify a Search or add a list bar that replaces the floating New list button.
 - [x] T0366 Add a Settings switch that hides sidebar lists without open tasks.
 - [x] T0365 Add an All tasks view option that hides list groups without open tasks.
