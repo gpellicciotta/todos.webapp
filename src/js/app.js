@@ -171,6 +171,8 @@ function inTextField(event) {
  */
 async function start() {
   let router;
+  let lastPrimary = DEFAULT_HASH;
+  const closeView = () => router.navigate(lastPrimary === '#/foods' && !readFoodCatalogue() ? DEFAULT_HASH : lastPrimary);
   setSpriteUrl('vendor/design/looks/neutral/icons.svg');
   // An Auth return carries its code in the hash; take it out before the router reads the route.
   const session = createSession();
@@ -178,7 +180,7 @@ async function start() {
   session.serverInfo.refresh();
   session.subscribe(() => session.serverInfo.refresh());
   session.capture(window);
-  shell = renderShell(document.getElementById('app'), { session });
+  shell = renderShell(document.getElementById('app'), { session, closeView });
   const toaster = createToast({ region: shell.toastRegion, undoShortcut: true });
   // The inbox loads only while connected; local mode sends no request (`LOC-3`).
   const inbox = createInbox({ session });
@@ -274,6 +276,9 @@ async function start() {
       }
       title = list.name;
     }
+    if (['tasks', 'lists', 'list', 'foods'].includes(route.view)) {
+      lastPrimary = formatRoute(route.view, route.params);
+    }
     const element = shell.update(route, title);
     const mounted = screen?.element !== element;
     if (mounted) {
@@ -322,8 +327,10 @@ async function start() {
   }, 60_000);
 
   document.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || inTextField(event)
-      || document.querySelector('dialog[open]')) {
+    const textEntry = event.target.closest?.('textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="checkbox"]):not([type="radio"])');
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey
+      || (event.key === 'Escape' ? textEntry : inTextField(event))
+      || document.querySelector('dialog[open], .menu:popover-open, .popover:popover-open, .app__sidebar:popover-open')) {
       return;
     }
     const route = router.current();
@@ -349,6 +356,10 @@ async function start() {
     else if (event.key === 'Escape' && route?.editor) {
       event.preventDefault();
       router.navigate(formatRoute(route.view, route.params));
+    }
+    else if (event.key === 'Escape' && ['settings', 'help', 'bin', 'inbox', 'sync-log'].includes(route?.view)) {
+      event.preventDefault();
+      closeView();
     }
   });
 

@@ -203,7 +203,7 @@ function setCount(element, count) {
  *   destroy: Function}}
  *   the shell controller
  */
-export function renderShell(root, { session = createSession(), navMedia } = {}) {
+export function renderShell(root, { session = createSession(), navMedia, closeView = () => {} } = {}) {
   const doc = root.ownerDocument;
   root.classList.add('app', 'app--scroll-main');
   root.innerHTML = `
@@ -260,6 +260,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
   let route = null;
   let inboxView = null;
   let view = null;
+  let viewContent = null;
   let announcer = null;
   let shownLists = [];
   let shownCounts = { all: 0, byList: new Map() };
@@ -611,6 +612,18 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
         view = doc.createElement('div');
         view.className = 'app__view';
         view.dataset.view = next.view;
+        const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' };
+        if (closeNames[next.view]) {
+          const header = doc.createElement('div');
+          header.className = 'utility-close';
+          header.innerHTML = `<button class="icon-button" type="button" aria-label="${closeNames[next.view]}">${icon('close')}</button>`;
+          header.querySelector('button').addEventListener('click', closeView);
+          viewContent = doc.createElement('div');
+          view.append(header, viewContent);
+        }
+        else {
+          viewContent = view;
+        }
         if (next.params.listId) {
           view.dataset.listId = next.params.listId;
         }
@@ -628,7 +641,7 @@ export function renderShell(root, { session = createSession(), navMedia } = {}) 
       inboxView?.setCurrent(next.view === 'inbox');
       revealCurrent();
       syncTabStop();
-      return view;
+      return viewContent;
     },
 
     /**

@@ -122,7 +122,7 @@ Single keys, such as `n` and `x`, work while you are not typing in a field.
 | `Alt+Up` or `Alt+Down`       | A list, or a task in manual order | Move it up or down.                                       |
 | `Alt+Home` or `Alt+End`      | A list, or a task in manual order | Move it to the top or bottom.                             |
 | `Left` or `Right`            | Tabs of the task editor           | Switch to the next tab.                                   |
-| `Escape`                     | A field, panel, or dialog         | Clear the search field, or close the panel or dialog.     |
+| `Escape`                     | Field, panel, dialog, or view     | Clear search, or close the panel, dialog, or utility view.|
 | `Ctrl+Z` or `Cmd+Z`          | Any screen                        | Undo the newest change shown in a toast.                  |
 
 ## Where can I report a problem or suggest an idea?

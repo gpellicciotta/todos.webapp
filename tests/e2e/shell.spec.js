@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
@@ -470,6 +471,45 @@ test('navigation marks the current route, and back and forward move between rout
   expect(problems).toEqual([]);
 });
 
+test('utility close returns to the last primary list and direct entry defaults to tasks', async ({ page }) => {
+  await page.goto('/#/tasks');
+  await ready(page);
+  const listId = await createList(page, 'Return target');
+  await page.evaluate((id) => {
+    location.hash = `#/lists/${id}`;
+  }, listId);
+  await expect(page.locator('.app__view[data-view="list"]')).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = '#/settings';
+  });
+  await page.getByRole('button', { name: 'Close Settings' }).click();
+  await expect(page).toHaveURL(new RegExp(`#/lists/${listId}$`));
+  await expect(page.locator('#main')).toBeFocused();
+  await page.goto('/#/help');
+  await page.reload();
+  await page.getByRole('button', { name: 'Close Help' }).click();
+  await expect(page).toHaveURL(/#\/tasks$/);
+});
+
+for (const width of [390, 1280]) {
+  test(`utility close aligns with its content at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [view, hash] of [['settings', 'settings'], ['help', 'help'], ['bin', 'bin'], ['sync-log', 'settings/sync-log']]) {
+      await page.goto(`/#/${hash}`);
+      const container = page.locator(`.app__view[data-view="${view}"]`);
+      const row = container.locator('.utility-close');
+      const button = row.locator('button');
+      await expect(button).toBeVisible();
+      await expectTopAligned(row, button);
+      await expectRightAligned(row, button.locator('svg'));
+      await expectStackedBelow(row, row.locator('+ *'));
+    }
+    await page.goto('/#/settings');
+    const section = page.locator('section[aria-labelledby="settings-adding"]');
+    await expectCloserThan(section.locator('.switch'), section.locator('.settings__hint'), page.locator('section[aria-labelledby="settings-reminders"]'));
+  });
+}
+
 for (const [name, viewport] of [['compact', COMPACT], ['wide', WIDE]]) {
   test(`the ${name} user button names Local User and opens Recycle bin and Settings`, async ({ page }) => {
     const problems = watch(page);
@@ -566,6 +606,16 @@ test('a connected account shows its initials and name, and Connected in the pane
   await expect(page.locator('.account-menu__panel')).toContainText('Jane Doe');
   await expect(page.locator('.account-menu__panel')).toContainText('Connected');
   await expect(page.locator('.account-menu__panel').getByRole('menuitem')).toHaveText(['Connected', 'Recycle bin', 'Settings', 'Help']);
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#/inbox');
+    const row = page.locator('.app__view[data-view="inbox"] .utility-close');
+    const button = row.getByRole('button', { name: 'Close the inbox' });
+    await expect(button).toBeVisible();
+    await expectTopAligned(row, button);
+    await expectRightAligned(row, button.locator('svg'));
+    await expectStackedBelow(row, row.locator('+ *'));
+  }
   expect(problems).toEqual([]);
 });
 
@@ -623,7 +673,7 @@ test('every route renders its title and its view, and the sidebar follows the li
       await expect(page.locator(`main [data-view="${view}"] .task-row`)).toHaveCount(1);
     }
     else {
-      await expect(page.locator(`main [data-view="${view}"] > .${view}`)).toHaveCount(1);
+      await expect(page.locator(`main [data-view="${view}"] .${view}`)).toHaveCount(1);
     }
     await expect(page).toHaveTitle(`${title} · ToDo's`);
     if (view === 'list') {

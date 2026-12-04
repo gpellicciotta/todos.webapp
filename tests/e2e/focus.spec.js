@@ -6,6 +6,47 @@ import { installFocusIndicator } from './focus-indicator.js';
 
 const VIEWPORTS = [{ width: 390, height: 844 }, { width: 1440, height: 900 }];
 
+test('Escape exits a utility view from a switch but leaves text entry alone', async ({ page }) => {
+  await page.goto('/#/settings');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  await page.locator('.app__view').evaluate((view) => view.insertAdjacentHTML('beforeend', '<input type="text" aria-label="Test field">'));
+  const field = page.getByRole('textbox', { name: 'Test field' });
+  await field.focus();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/settings$/);
+  await page.locator('.app__view').evaluate((view) => {
+    const dialog = document.createElement('dialog');
+    dialog.innerHTML = '<button>Inside dialog</button>';
+    view.append(dialog);
+    dialog.showModal();
+  });
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/settings$/);
+  await page.locator('.app__view').evaluate((view) => {
+    const field = view.querySelector('input[aria-label="Test field"]');
+    field.addEventListener('keydown', (event) => event.preventDefault());
+    field.type = 'checkbox';
+    field.focus();
+  });
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/settings$/);
+  await page.locator('.app__view').evaluate((view) => {
+    const popover = document.createElement('div');
+    popover.className = 'popover';
+    popover.setAttribute('popover', 'manual');
+    view.append(popover);
+    popover.showPopover();
+    view.querySelector('input[type="checkbox"]:not([aria-label="Test field"])').focus();
+  });
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/settings$/);
+  await page.locator('.popover:popover-open').evaluate((popover) => popover.hidePopover());
+  const toggle = page.locator('.app__view input[type="checkbox"]').first();
+  await toggle.focus();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/tasks$/);
+});
+
 /**
  * Describe the focus drawing of an element: whether it shows an indicator, whether that is an inset contour,
  * and its raw box-shadow.

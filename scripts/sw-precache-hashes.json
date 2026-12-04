@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-03.22",
+  "version": "2026-12-04.1",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -18,7 +18,7 @@
     "img/install/todos-icon-512.png": "aa8baa4e7d6fe8455b98f78d54b59a94ba348ed6814f9a22c32f918d3e57a5ac",
     "img/install/todos-icon-maskable-192.png": "e8b64ef9339e4a52643b638e20934a11178e6432be07b66d7423c39475699b02",
     "img/install/todos-icon-maskable-512.png": "6a6ed669c24ee7a7044df3486d17acfbf1d3e23c75d5e120521a6ae050cdcc0d",
-    "js/app.js": "a41c1eae1db82b7fd4ae9d8c547e652c12cb08304d4389b7b3234f47abaec3ed",
+    "js/app.js": "35c97df46ad0da64d0c73805157e3b0f9b626b3299373fb5f38c7ab976706367",
     "js/core/backup.js": "9fc0b8af34fb64a38cec9cc90069e04d87df7335d9d99215014d50d588b9ef88",
     "js/core/backup-settings.js": "1d9c7649fa6f3a5f114793719f1f0a60d95d4ff80db9a80da9c87112bfb5b940",
     "js/core/foods.js": "5f4ca7a18f65d7a8f2455573a7fd3d58eba4ace8fa93793f90f0570197b38c3b",
@@ -64,7 +64,7 @@
     "js/sync/sync-log.js": "09ccfb3ae3f8ec9183c9a93df71b8adc881cd5ae16a4723c305130c83a1852c9",
     "js/ui/dom.js": "297c7fcc7f329f8025baa9916957b5b40892418375d8369c0d5d49a16ac12752",
     "js/ui/inbox.js": "6bf76585a53dc5dee75ab4ae5dc08ec6666e8ce394af3b57293cff55767a1f55",
-    "js/ui/layout.js": "f4f63177e9d4d4581ea68037c81a03a765c6891901e9e2b08f235e4d692f2048",
+    "js/ui/layout.js": "2c96f4d2399c90af1d8f2cb1cfb4651bf7c65a4b3ee01d7ebdf2eac67bd3dcfc",
     "js/ui/markdown.js": "3ff4731acb8d47bb69d5d8406967c5f589d01e7790bca75e82bf663add01eae2",
     "js/ui/panel-resize.js": "dd3761b101e7a1edd52fe4e0c99b9ffb4a66598db21c0083b1388ec84aa01c0d",
     "js/ui/router.js": "1864762663a153fa9f0c21bea93eaacbc97487ebe04cff77ff6071a3ca18be74",

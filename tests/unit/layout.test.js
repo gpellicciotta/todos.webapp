@@ -44,6 +44,17 @@ describe('applyTheme', () => {
 });
 
 describe('renderShell navigation', () => {
+  it('shows a labeled close control only on utility views', () => {
+    const { root, shell } = render();
+    for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' })) {
+      shell.update({ view, viewKey: view, params: {}, editor: null }, view);
+      expect(root.querySelector('.app__view button')?.getAttribute('aria-label')).toBe(label);
+    }
+    for (const view of ['tasks', 'lists', 'list', 'foods']) {
+      shell.update({ view, viewKey: view, params: {}, editor: null }, view);
+      expect(root.querySelector('.app__view button')).toBeNull();
+    }
+  });
   it('follows changes to the food catalogue setting in both navigation bars', async () => {
     const { announceSettings } = await import('../../src/js/core/preferences.js');
     const { root, shell } = render();
