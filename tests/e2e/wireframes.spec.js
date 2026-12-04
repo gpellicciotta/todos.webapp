@@ -9,6 +9,68 @@ const root = new URL('../../', import.meta.url);
 const PAGE = new URL('docs/design/ui-wireframes.html', root);
 const SCREENS = [...readFileSync(PAGE, 'utf8').matchAll(/<li id="([a-z0-9-]+)">/g)].map((match) => match[1]);
 
+test('Lists Sort wireframe opens the menu and previews each order', async ({ page }) => {
+  const problems = await open(page);
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    await show(page, 'lists-many', 'many', 'light');
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const sort = frame.getByRole('button', { name: /^Sort:/ });
+    const menu = frame.locator('#list-sort-preview');
+    const rows = frame.locator('.list-row__name');
+    let active = 'Manual order';
+    for (const [choice, first] of [
+      ['Name (A to Z)', 'Errands'],
+      ['Open tasks (most first)', 'Home'],
+      ['Last update (newest first)', 'Travel'],
+      ['Manual order', 'Work'],
+    ]) {
+      await sort.click();
+      await expect(sort).toHaveAttribute('aria-expanded', 'true');
+      await expect(menu.getByRole('menuitemradio', { checked: true })).toHaveText(active);
+      await expectLeftAligned(menu.getByRole('menuitemradio').first().locator('.icon'),
+        menu.getByRole('menuitemradio').last().locator('.icon'));
+      await menu.getByRole('menuitemradio', { name: choice, exact: true }).click();
+      await expect(rows.first()).toHaveText(first);
+      await expect(frame.locator('#list-sort-preview:popover-open')).toHaveCount(0);
+      active = choice;
+    }
+    const bar = frame.locator('.lists-find .add-bar');
+    await expectTopAligned(bar.getByRole('textbox'), sort);
+    await sort.click();
+    await expect(sort).toHaveAttribute('aria-expanded', 'true');
+    await menu.getByRole('menuitemradio', { name: 'Name (A to Z)' }).click();
+    await frame.getByRole('button', { name: 'Reset' }).click();
+    await expect(rows.first()).toHaveText('Work');
+  }
+  expect(problems).toEqual([]);
+});
+
+test('Lists wireframes show a search and add bar with Add and Sort on the field line', async ({ page }) => {
+  const problems = await open(page);
+  for (const [screen, state] of [['lists', 'rows'], ['lists-many', 'many'], ['lists-find', 'none'], ['lists-find', 'taken']]) {
+    await show(page, screen, state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const field = frame.getByRole('textbox', { name: 'Search or add a list' });
+      const add = frame.locator('.add-bar').getByRole('button', { name: 'Add' });
+      const sort = frame.locator('.add-bar').getByRole('button', { name: /^Sort:/ });
+      await expect(field).toBeVisible();
+      await expectTopAligned(field, add, { label: `${screen}/${state} ${title}: field and Add` });
+      await expectTopAligned(field, sort, { label: `${screen}/${state} ${title}: field and Sort` });
+      await expect(frame.locator('.fab')).toHaveCount(0);
+    }
+  }
+  // Lists has no View options panel, so even a phone keeps the info line that says why Add is disabled.
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    await expect(frame.locator('.add-bar').getByRole('button', { name: 'Add' })).toBeDisabled();
+    await expect(frame.locator('.lists-find .info-line__text')).toHaveText('A list named "Home" exists.');
+    await expect(frame.locator('.lists-find .info-line__text')).toBeVisible();
+    await expectStackedBelow(frame.locator('.lists-find .add-bar'), frame.locator('.lists-find .info-line'), { label: `${title}: info line under the bar` });
+  }
+  expect(problems).toEqual([]);
+});
+
 /**
  * Collect the files of a directory tree.
  * @param {URL} directory the directory, ending in a slash

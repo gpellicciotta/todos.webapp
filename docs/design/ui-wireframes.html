@@ -646,15 +646,48 @@ function listRows(rows, { movable = true, menuFor = '' } = {}) {
     + '</ul></div>';
 }
 
-function findBar({ value = '', sort = 'Manual order', info, reset = false }) {
-  return '<div class="add-block lists-find"><div class="lists-find__bar">'
-    + `<input class="field__control lists-find__field" type="search" placeholder="Find a list" aria-label="Find a list" value="${esc(value)}">`
-    + `<button class="button button--quiet lists-find__sort" type="button" aria-label="Sort: ${sort}">${icon('sort')}<span class="lists-find__sort-label">Sort: ${sort}</span></button></div>`
-    + `<div class="info-line"><p class="info-line__text">${info}</p>${reset ? button('Reset', 'button--quiet info-line__reset') : ''}</div></div>`;
+const LIST_SORT_OPTIONS = [
+  ['many', 'Manual order', 'Manual order'],
+  ['name', 'Name', 'Name (A to Z)'],
+  ['open', 'Open tasks', 'Open tasks (most first)'],
+  ['activity', 'Last update', 'Last update (newest first)'],
+];
+
+function listSortMenu(activeSort) {
+  return '<div class="menu" id="list-sort-preview" aria-label="Sort lists" role="menu" popover="auto">'
+    + LIST_SORT_OPTIONS.map(([key, short, label]) => `<button class="menu__item" type="button" role="menuitemradio" aria-checked="${activeSort === key}" data-wf-go="lists-many/${key}"><span class="menu__check">${icon('check')}</span>${label}</button>`).join('')
+    + '</div>';
 }
 
-const FAB = `<a class="fab" href="#/lists/new" aria-label="New list">${icon('plus')}</a>`;
-const listsScreen = (o, more) => shell({ ...o, title: 'Lists', current: 'Lists', tab: 'Lists', dataView: 'lists', fab: FAB, ...more });
+/** The Search or add a list bar: the add bar of tasks and foods, with Sort after Add; Add is disabled for a blank or taken name. */
+function findBar({ value = '', sort = 'Manual order', info, reset = false, sortState, disabled = value.trim() === '' }) {
+  const id = nextId();
+  const sortToggle = sortState ? ' aria-haspopup="menu" aria-expanded="false" aria-controls="list-sort-preview" popovertarget="list-sort-preview"' : '';
+  return '<div class="add-block lists-find"><form class="add-bar">'
+    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">Search or add a list</label><input class="field__control" id="${id}" type="text" placeholder="Search or add a list" maxlength="100" data-shortcut="add search" value="${esc(value)}"></div>`
+    + `<button class="button" type="button"${disabled ? ' disabled' : ''}>${icon('plus')}<span class="add-bar__label">Add</span></button>`
+    + `<button class="button button--quiet lists-find__sort" type="button" aria-label="Sort: ${sort}"${sortToggle}>${icon('sort')}<span class="lists-find__sort-label">Sort: ${sort}</span></button>${sortState ? listSortMenu(sortState) : ''}</form>`
+    + `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset', sortState ? 'data-wf-go="lists-many/many"' : '') : ''}</div></div>`;
+}
+
+const listsScreen = (o, more) => shell({ ...o, title: 'Lists', current: 'Lists', tab: 'Lists', dataView: 'lists', action: findBar({ info: '3 lists' }), ...more });
+
+function manyLists(o) {
+  const manual = [MANY[12], ...MANY.slice(0, 12), MANY[13]];
+  const activityRank = { Travel: 4, Garden: 3, Home: 2, Work: 1 };
+  const comparisons = {
+    name: ([a], [b]) => a.localeCompare(b),
+    open: ([, a], [, b]) => b - a,
+    activity: ([a], [b]) => (activityRank[b] ?? 0) - (activityRank[a] ?? 0),
+  };
+  const [sortState, sort] = LIST_SORT_OPTIONS.find(([key]) => key === o.state);
+  const movable = sortState === 'many';
+  const rows = movable ? manual : [...manual].sort(comparisons[sortState]);
+  return listsScreen(o, {
+    connected: true, lists: manual, view: listRows(overviewOf(rows), { movable }),
+    action: findBar({ sortState, sort, info: movable ? '14 lists' : `14 lists · Sort: ${sort}`, reset: !movable }),
+  });
+}
 
 function homeList(o, more = {}) {
   const shared = o.state === 'shared';
@@ -1307,23 +1340,30 @@ const SCREENS = [
     states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view')], render: viewOptions,
   },
   {
-    id: 'lists', caption: 'Every list with its counts and sharing state; New list floats at the bottom right.',
+    id: 'lists', caption: 'Every list with its counts and sharing state; the bar searches or adds a list.',
     states: [state('rows', 'Lists'), state('menu', 'Row menu')],
     render: (o) => listsScreen(o, { connected: true, view: listRows(OVERVIEW, { menuFor: o.state === 'menu' ? 'Home' : '' }) }),
   },
   {
     id: 'lists-many', caption: 'From 12 lists the sidebar gains a find field and scrolls only its lists; the Lists screen finds and sorts them.',
-    states: [state('many', '14 lists')],
-    render: (o) => listsScreen(o, { connected: true, lists: MANY, view: listRows(overviewOf(MANY)), action: findBar({ info: '14 lists' }) }),
+    states: LIST_SORT_OPTIONS.map(([key, label]) => state(key, label)),
+    render: manyLists,
   },
   {
-    id: 'lists-find', caption: 'Finding keeps the sidebar in manual order; no match offers to create the list.',
-    states: [state('matches', 'Matches'), state('none', 'No match')],
+    id: 'lists-find', caption: 'Finding keeps the sidebar in manual order; Add creates a new list, and is disabled for a taken name.',
+    states: [state('matches', 'Matches'), state('none', 'No match'), state('taken', 'Taken name')],
     render: (o) => {
+      if (o.state === 'taken') {
+        const found = MANY.filter(([name]) => name.toLowerCase().includes('home'));
+        return listsScreen(o, {
+          connected: true, lists: MANY, find: 'home', view: listRows(overviewOf(found), { movable: false }),
+          action: findBar({ value: 'home', sort: 'Name', info: 'A list named "Home" exists.', reset: true, disabled: true }),
+        });
+      }
       if (o.state === 'none') {
         return listsScreen(o, {
           connected: true, lists: MANY,
-          view: `<div class="lists-view"><div class="empty-state"><p class="empty-state__text">No list matches "Garden shed".</p>${button('Create list "Garden shed"', 'lists-view__create')}</div></div>`,
+          view: `<div class="lists-view"><div class="empty-state"><p class="empty-state__text">No list matches. Add creates it.</p></div></div>`,
           action: findBar({ value: 'Garden shed', sort: 'Name', info: '0 of 14 lists', reset: true }),
         });
       }
@@ -1410,6 +1450,7 @@ function listen(doc) {
     event.preventDefault();
     const target = go?.dataset.wfGo ?? screenOf(link.getAttribute('href'));
     if (target) {
+      go?.closest('#list-sort-preview')?.hidePopover();
       location.hash = `#${target}`;
     }
   });
@@ -1434,6 +1475,15 @@ function paint(doc) {
   }
 }
 
+function positionMenu(menu, anchor) {
+  const place = anchor.getBoundingClientRect();
+  const viewport = menu.ownerDocument.documentElement;
+  const left = Math.max(8, Math.min(place.right - menu.offsetWidth, viewport.clientWidth - menu.offsetWidth - 8));
+  const below = place.bottom + 4;
+  const top = below + menu.offsetHeight <= viewport.clientHeight ? below : Math.max(8, place.top - menu.offsetHeight - 4);
+  Object.assign(menu.style, { position: 'fixed', margin: '0', inset: `${top}px auto auto ${left}px` });
+}
+
 /** Put a screen into a preview, open its menus and dialogs, and wait for its fonts and images. */
 async function draw(frame, screen, stateId) {
   const doc = frame.contentDocument;
@@ -1441,6 +1491,17 @@ async function draw(frame, screen, stateId) {
   paint(doc);
   doc.body.innerHTML = document.getElementById('wf-sprite').innerHTML
     + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
+  const sortMenu = doc.getElementById('list-sort-preview');
+  if (sortMenu) {
+    sortMenu.addEventListener('toggle', (event) => {
+      const anchor = doc.querySelector('[aria-controls="list-sort-preview"]');
+      const open = event.newState === 'open';
+      anchor.setAttribute('aria-expanded', String(open));
+      if (open) {
+        positionMenu(sortMenu, anchor);
+      }
+    });
+  }
   for (const node of doc.querySelectorAll('[data-wf-open]')) {
     if (node.tagName === 'DIALOG') {
       node.showModal();
@@ -1449,9 +1510,7 @@ async function draw(frame, screen, stateId) {
     const anchor = doc.querySelector(`[aria-controls="${node.id}"]`);
     node.showPopover();
     anchor.setAttribute('aria-expanded', 'true');
-    const place = anchor.getBoundingClientRect();
-    const left = Math.max(8, Math.min(place.right - node.offsetWidth, doc.documentElement.clientWidth - node.offsetWidth - 8));
-    Object.assign(node.style, { position: 'fixed', margin: '0', inset: `${place.bottom + 4}px auto auto ${left}px` });
+    positionMenu(node, anchor);
   }
   doc.activeElement?.blur();
   await doc.fonts.ready;

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- Docs: Wireframed and specified a Search or add a list bar that replaces the floating New list button and the Create list offer.
 - FrontEnd: Added an All tasks option to hide list groups without open tasks.
 - FrontEnd: Added an account-synced Settings switch to hide sidebar lists without open tasks.
 - FrontEnd: Hid ended recurring series by default, with a Show ended option in task and list views.

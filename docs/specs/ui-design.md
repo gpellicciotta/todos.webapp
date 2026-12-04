@@ -115,7 +115,7 @@ The [Lists Overview](#lists-overview) section decides finding, ordering, and ren
   Up, Down, Home, End, PageUp, and PageDown move between the shown rows and stop at the ends; a Page key moves one region height.
   Alt+Up and Alt+Down keep moving the list, and Alt+Home and Alt+End move it to an end (`LST-8`, `LST-13`).
 - **[Decided]** No match leaves the muted line "No list matches." and no creation action.
-  The Lists screen offers Create list.
+  The Lists screen offers Add in its search bar.
 - **[Decided]** Rows stay 40 px with 4 px gaps, and the sidebar has no density option.
   A long name ends in an ellipsis and the link's `title` holds the full name.
 - **[Decided]** The sidebar always follows the manual order (`LST-8`); the sort of the Lists screen never changes it.
@@ -160,7 +160,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - **[Decided]** The shell runs in the main scroll mode, `app--scroll-main`, with every area of the todos setup.
   A skip link opens the page; it focuses the main column without changing the route.
 - The action bar holds the add block of the task views; it joins the page only while a view puts content in it.
-- The overlay layer holds the toast region and the floating New list button.
+- The overlay layer holds the toast region.
 - The top bar holds the nav toggle from 64rem, the route title, and the account button.
   On All tasks and a list, it also holds the view actions button, a vertical three-dot icon button before the account button.
   The inbox bell and the sync indicator precede it.
@@ -768,17 +768,20 @@ Wireframe: [List](../design/ui-wireframes.html#list).
 - [list.js](../../src/js/views/list.js) builds the screen; [reorder.js](../../src/js/views/reorder.js) turns moves into neighbors.
 
 ### Lists Overview
-Wireframes: [Lists](../design/ui-wireframes.html#lists) with a few lists, [Lists with many lists](../design/ui-wireframes.html#lists-many) and [Finding a list](../design/ui-wireframes.html#lists-find) with 14.
+Wireframes: [Lists](../design/ui-wireframes.html#lists) with a few lists, [Lists with many lists](../design/ui-wireframes.html#lists-many) and [Finding a list](../design/ui-wireframes.html#lists-find) with 14, including no match and a taken name.
 
 - Each list row shows its name, description start, "4 open · 10 total", and sharing state (`LST-5`).
 - Shared lists show the owner's name when owned by someone else.
-- A floating plus button, a circle without a label, opens the list editor for a new list.
-- Its accessible name and hover text are New list.
-- It is fixed at the bottom right of the screen, above the bottom bar on compact layouts.
-- It floats over the rows, so the list ends with room to scroll clear of it.
-- It hides while an editor is open, so it never covers the editor panel.
+- **[Decided]** An always-visible Search or add a list bar replaces the floating New list button.
+  Reason: tasks and foods already search and add from one bar, so Lists follows the same pattern.
+- The action bar holds the field, Add with a plus icon, Sort, and the info line in both layouts.
+  It is the add bar of tasks and foods, with Sort after Add, so all three stay on the field's line.
+- Below 64rem Add and Sort show only their icons.
+- **[Decided]** The info line stays below 64rem, unlike the task add bar.
+  Reason: Lists has no View options panel, so the line holds Reset and says why Add is disabled.
 - Wide layouts keep this screen for managing lists, though the sidebar also lists them.
-- Each row links to its list; without lists, the screen says that a list groups tasks.
+- Each row links to its list.
+  Without lists, the screen says "No lists yet. A list groups tasks, such as Home or Work. Type a name below and press Add."
 - A shared list shows "Shared by {{owner}}" under its name, or "Shared with 2 people" for the owner; local lists show neither (`SHR-3`).
 - Rows follow the stored list order (`LST-8`); the sidebar shows the same order.
   While connected, the whole order follows the account as one value, so the latest order wins (`SYN-13`).
@@ -798,10 +801,7 @@ Wireframes: [Lists](../design/ui-wireframes.html#lists) with a few lists, [Lists
 
 #### Many Lists
 Design for 100 and more lists, up to 500 (`LST-10` to `LST-16`).
-The sidebar and this screen share the rules below.
-- **[Decided]** Find: from 12 lists, a find field sits above the rows, with the sort button and info line.
-  The block follows the add bar into the action bar, under the rows in both layouts.
-  Reason: a thumb reaches the bottom, and one pattern serves tasks and lists.
+The sidebar retains its separate find field from 12 lists; this screen always shows its bar.
 - **[Decided]** Matching ignores case and accents and finds the text anywhere in the name.
   This screen also searches descriptions.
   Results keep the order of the screen, with no ranking, so the order stays predictable.
@@ -809,12 +809,17 @@ The sidebar and this screen share the rules below.
   The rows filter once typing pauses for 150 ms (`TEC-16`).
 - **[Decided]** The info line follows [Search and Add](#search-and-add): "124 lists", or "4 of 124 lists · Sorted by Name".
   A quiet Reset link ends it while the sort or the text differs from the default, and clears both.
-- **[Decided]** Enter in the field opens the first match, like the sidebar field; Escape clears the text; Down moves into the rows.
-  The text lasts for the session, and a Back from a list restores it with the scroll position.
-- **[Decided]** No match shows "No list matches "{{text}}"." and a Create list "{{text}}" button.
-  The button creates the list and opens `#/lists/{{list-id}}/edit`, as a wide-screen add opens the task editor.
-  Opening the editor keeps focus on its Name field.
-  It shows only for a valid new name; the floating plus keeps opening an empty editor.
+- **[Decided]** The field carries `data-shortcut="add search"`; `n` and `/` focus it.
+  Escape clears the text; Down moves into rows, where Enter opens the focused row.
+  The text lasts for the session, and Back restores it with the scroll position.
+- **[Decided]** Enter adds when Make Enter add is on; otherwise it only searches.
+  Shift+Enter and Alt+Enter always add.
+- **[Decided]** Add creates the list, clears the field and filter, and opens `#/lists/{{list-id}}/edit`.
+  Focus moves to the editor's Name field.
+  Add is disabled for blank, overlong, or taken names, including names in the Recycle bin.
+  Uniqueness ignores case, accents, and repeated spaces; there is no Add anyway.
+  The info line explains invalid names, for example "A list named Home exists."
+  No match says "No list matches. Add creates it."
 - **[Decided]** Sort: a "Sort: Manual order" button opens a menu with Manual order, Name (A to Z), Open tasks (most first),
   and Last update (newest first), where a list's last update is the latest `last-update-time` of its tasks.
   The choice persists in `todos.view.lists` (`TV-12`) and follows the account while connected (`SYN-13`).
@@ -831,11 +836,7 @@ The sidebar and this screen share the rules below.
   Each move announces "{{list}} moved to position 1 of 124."; focus stays on the row, which scrolls into view.
   Reason: a drag across 100 rows is slow, and the two ends cover pinning and parking a list.
   A drag keeps its edge auto-scroll, and a new list still appends at the end.
-- **[Decided]** The find block shows from 12 lists, and stays while the field holds text or a sort is chosen.
-  Below 12 lists it leaves the action bar, so the plus button keeps its place.
-  The text lives in the router memory for the session; Reset clears the sort and the text, and the info line hides it at the defaults.
-  Create list checks the name with the store's validation, so a name held by a list in the Recycle bin offers nothing.
-  [lists.js](../../src/js/views/lists.js) builds the block and the screen.
+- **[Decided]** Reset clears the sort and text, and the info line hides it at the defaults.
 - **[Decided]** Rows stay 48 px high (`--row-height`), and there is no density option; find and sort carry the scale.
 - **[Decided]** Rendering: the sidebar renders every row, since 500 plain links are cheap.
   Up to 200 shown lists, this screen renders every row too, each with `content-visibility: auto` and `contain-intrinsic-size: auto var(--row-height)`.
@@ -875,11 +876,11 @@ The sidebar and this screen share the rules below.
   The tab stop is the row last focused, else the first shown row, and survives renders; the More buttons stay out of the Tab order.
   `/` focuses this screen's field, and `l` focuses the sidebar's field, or opens this screen where there is none.
 - **[Decided]** Announcements: a polite live region reads "4 of 124 lists" or "No list matches" after the rows filter,
-  and "Sorted by Name" after a sort; the fields are `type="search"` and named "Find a list" (`TEC-15`).
+  and "Sorted by Name" after a sort; the sidebar field is named "Find a list" (`TEC-15`).
 
 #### Design alternatives
 - **A.** Find, sort, and manual order on a flat list (chosen).
-  Adds one field and one button above 12 lists, and stores nothing new but the sort choice.
+  Keeps the sidebar threshold and places search, add, and sort in the Lists action bar.
 - B. Pinned lists with collapsible groups, such as Pinned, Shared, and Others.
   Familiar, but it needs a stored flag that must sync, and more chrome; revisit if manual order proves too weak.
 - C. Windowing the Lists screen like task rows (chosen past 200 shown lists).
@@ -1288,7 +1289,7 @@ Wireframe: [First launch](../design/ui-wireframes.html#first-launch).
 
 ### Creating and Organizing Offline
 1. The user adds tasks with the add bar in All tasks or in a list.
-2. New list on the Lists screen, its Create list offer, or the editor's Add to list box creates a list.
+2. Add on the Lists screen or the editor's Add to list box creates a list.
 3. The Lists part of the editor's Configuration tab adds a task to lists and removes it from them.
 4. In a list with manual order, the user drags rows or uses the Alt keys.
 5. Every step works offline; the user menu stays at Local only.

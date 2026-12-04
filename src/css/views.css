@@ -1334,10 +1334,17 @@
   white-space: nowrap;
 }
 
-/* Compact layouts show the sort button as an icon; its accessible name keeps the text. */
+/*
+ * Compact layouts show the sort button as an icon; its accessible name keeps the text.
+ * The Lists screen has no View options panel, so its info line stays: it holds Reset and says why Add is disabled.
+ */
 @media (width < 64rem) {
   .lists-find__sort-label {
     display: none;
+  }
+
+  .lists-find > .add-bar + .info-line {
+    display: flex;
   }
 }
 

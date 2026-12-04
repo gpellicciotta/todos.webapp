@@ -18,6 +18,12 @@ const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md',
 describe('the UI wireframe page', () => {
   const page = () => text(PAGE);
 
+  it('specifies the Lists search and add bar without a floating action', () => {
+    expect(page()).toContain('Search or add a list');
+    expect(page()).not.toContain('const FAB =');
+    expect(page()).toContain("state('taken', 'Taken name')");
+  });
+
   it('defines close controls only for the five utility view types', () => {
     for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log']) {
       expect(page()).toContain(name);

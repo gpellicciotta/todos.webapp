@@ -70,7 +70,7 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
 - **[Decided]** The account, Recycle bin, and Settings sit behind a circular user button, not in the navigation bars.
   Rejected: keeping them in the sidebar and bottom bar, where many lists push them out of sight.
   Rejected: a text account label, which costs width on 390 px phones; the button shows a name through its title and the panel.
-- **[Decided]** New list is a floating plus button in the Lists view, not a top-bar menu entry.
+- **[Decided]** Lists uses a Search or add a list bar, matching task and food creation.
   Rejected: a pill with a label, which read as an oval and was neither a normal button nor a circle.
   Rejected: a More menu in the top bar that held only New list, which hid the one action of the screen.
 - **[Decided]** The vendored shell.css positions the sidebar, the bottom bar, the floating button, and the editor panel.
@@ -340,7 +340,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   From 12 lists a find field sits under Lists, and only the list rows scroll, with a thin scrollbar.
   The field is a native search input in the surface ground.
   Its match count, such as "4 of 124", sits at its end in muted 12 px text.
-  Create lists through the floating plus in the Lists view; the sidebar has no creation action.
+  Create lists through the Lists view's search and add bar; the sidebar has no creation action.
   Recycle bin, Settings, and the account sit in the user menu, so the app leaves `.sidebar__end` and `.sidebar__footer` empty;
   the gallery still shows both, as the optional end group and footer of the component.
   The app's bottom bar holds Tasks and Lists, each an icon above a label; the gallery shows four items to cover the states.
@@ -357,6 +357,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Use it for the account and the destinations needed now and then; keep daily destinations in the navigation bars.
   The shell anchors the panel to the button, end edges aligned, so the component styles hold no fixed position.
 - [Floating button](../../src/demo/visual-style-gallery.html#floating-button): a `.fab` signal circle with one icon and no label, at `--elevation-2`.
+  This unused design-system component remains available in the gallery; Lists no longer uses it.
   Its aria-label and title name the action, such as New list.
   Use it for the one main action of a screen that lists things, such as New list; never for secondary actions.
   It sits on the `--layer-float` layer, above rows and bars, below popovers, dialogs, and toasts.

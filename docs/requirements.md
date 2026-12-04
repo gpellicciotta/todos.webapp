@@ -61,9 +61,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   New lists append at the end. The order is the user's own setting and syncs as `SYN-13` describes.
   Collaborators keep their own order; the store and the sync feed never hold it.
 - LST-9: Each row of the Lists screen has a More button with the actions of the list view: edit, view options, share, and delete.
-- LST-10: From 12 lists, the sidebar and the Lists screen offer a find field that filters lists by typed text.
-  It ignores case and accents, matches names (the Lists screen also descriptions), and states how many lists match.
-- LST-11: A find with no match on the Lists screen offers to create a list with the typed name.
+- LST-10: The Lists screen always offers a Search or add a list bar; the sidebar offers find from 12 lists.
+  Search ignores case and accents, matches names (the Lists screen also descriptions), and states how many lists match.
+- LST-11: Add creates a valid, unique list name from the bar and opens its editor.
 - LST-12: Users sort the Lists screen by manual order, name, open task count, or last update.
   The app remembers the choice, which syncs as `SYN-13` describes.
   Sorting and finding never change the stored order, and reordering is available only in manual order without find text.
