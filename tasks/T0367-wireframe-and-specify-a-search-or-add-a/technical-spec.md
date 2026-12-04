@@ -38,6 +38,11 @@
 - docs/specs/ui-design.md: the overlay layer line, Lists Overview, and Many Lists.
 - docs/specs/visual-style-guide.md: the decision that New list is a floating plus button, and the sidebar creation note.
 
+### Decided During Execution
+- **[Decided]** The bar reuses the add bar markup, with Sort inside it after Add, so all three stay on one line.
+- **[Decided]** The info line stays below 64rem on Lists, unlike the task add bar, since Lists has no View options panel.
+  One rule in views.css keeps it; it stays inert until T0368 gives the app's block the `.add-bar` markup.
+
 ### Declared Files
 - docs/design/ui-wireframes.html
 - docs/specs/ui-design.md
@@ -45,6 +50,11 @@
 - docs/requirements.md
 - tests/unit/wireframes.test.js
 - tests/e2e/wireframes.spec.js
+- src/css/views.css
+- src/service-worker.js
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
 
 ### Tests
 - Unit: `tests/unit/wireframes.test.js` finds the Search or add a list bar and no floating button in the Lists wireframes.

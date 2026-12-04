@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>T0367 review: Search or add a list</title>
+<style>body{font:16px system-ui;max-width:1400px;margin:auto;padding:1rem} section{border-top:1px solid #888;padding:1rem 0}.pair{display:flex;gap:1rem}.pair>figure{width:50%;margin:0}.pair img{width:100%;border:1px solid #888}.phones img{max-width:390px}iframe{width:100%;height:760px;border:1px solid #888}textarea{width:100%;height:4rem}button,select{font:inherit}</style>
+<style>.sort-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;align-items:start}.sort-states figure{margin:0;display:grid;justify-items:start;gap:.5rem}.sort-states img{max-width:100%;height:auto}.sort-states figcaption{font-weight:600}</style>
+<h1>T0367 review: Search or add a list</h1>
+<p>Choose Accept, Change, Drop, or Discuss and add a note. Use J and K to move, A/C/D/S to decide, then Export Markdown.
+The interactive wireframe has a Phone/Desktop switch and a light/dark switch at its top.</p>
+<main id="entries"></main><button id="export">Export Markdown</button><textarea id="output" aria-label="Exported decisions"></textarea>
+<script>
+const WF = '../../work/T0367-wireframe-and-specify-a-search-or-add-a/docs/design/ui-wireframes.html';
+const entries = [
+  ['F1', 'One bar replaces the floating plus', 'Lists uses a floating New list button, and a find field only from 12 lists.',
+    'Always show "Search or add a list" with Add and Sort on one line, as tasks and foods do.', 'lists-rows', 'lists/rows'],
+  ['F2', 'Many lists keep find and sort', 'The find block with Sort and the info line.',
+    'In the preview below, open Sort and choose Manual order, Name, Open tasks, or Last update. Watch the rows reorder, then reopen Sort to see the checked choice. Reset returns to Manual order.', 'lists-many-many', 'lists-many/many'],
+  ['F3', 'No match', 'A separate Create list "Garden shed" button in the empty state.',
+    '"No list matches. Add creates it." and Add enabled in the bar.', 'lists-find-none', 'lists-find/none'],
+  ['F4', 'Taken name (your answer 2)', 'Nothing: Create list just did not appear.',
+    'Add disabled; the info line says "A list named "Home" exists.", also on phones, where it also keeps Reset.', 'lists-find-none', 'lists-find/taken', true],
+];
+const main = document.querySelector('#entries');
+const sortStates = [
+  ['many', 'Manual order', 'sort-menu-detail.png'],
+  ['name', 'Name', 'sort-menu-name-detail.png'],
+  ['open', 'Open tasks', 'sort-menu-open-detail.png'],
+  ['activity', 'Last update', 'sort-menu-activity-detail.png'],
+];
+for (const [id, title, observed, proposed, before, state, newOnly] of entries) {
+  const after = state.replace('/', '-');
+  const section = document.createElement('section');
+  section.innerHTML = `<h2>${id}: ${title}</h2><p><b>Before:</b> ${observed}<br><b>Proposed:</b> ${proposed}</p>`
+    + `<div class="pair"><figure><img src="before-${before}-1280-light.png" alt="Previous wireframe, desktop"><figcaption>Before${newOnly ? ' (closest previous state)' : ''}, 1280 px</figcaption></figure>`
+    + `<figure><img src="after-${after}-1280-light.png" alt="New wireframe, desktop"><figcaption>After, 1280 px</figcaption></figure></div>`
+    + `<div class="pair phones"><figure><img src="before-${before}-390-light.png" alt="Previous wireframe, phone"><figcaption>Before, 390 px</figcaption></figure>`
+    + `<figure><img src="after-${after}-390-dark.png" alt="New wireframe, phone, dark"><figcaption>After, 390 px dark</figcaption></figure></div>`
+    + (id === 'F2' ? '<h3>Sort button and menu states</h3><div class="sort-states">'
+      + sortStates.map(([key, label, menu]) => `<figure><figcaption>${label}</figcaption><img src="sort-button-${key}.png" alt="Sort button showing ${label}"><img src="${menu}" alt="Open Sort menu with ${label} checked"></figure>`).join('')
+      + '</div><p>Full-screen Sort menu: <a href="sort-menu-390-light.png">Phone light</a> · <a href="sort-menu-390-dark.png">Phone dark</a> · <a href="sort-menu-1280-light.png">Desktop light</a> · <a href="sort-menu-1280-dark.png">Desktop dark</a></p>' : '')
+    + `<p>Interactive wireframe:</p><iframe title="${title}" loading="lazy" src="${WF}#${state}"></iframe>`
+    + `<p><label>Decision <select><option>Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p><label>Note<textarea></textarea></label>`;
+  main.append(section);
+  const select = section.querySelector('select');
+  const note = section.querySelector('textarea');
+  const key = `T0367-${id}`;
+  const feedback = id === 'F2'
+    ? { decision: 'Undecided', note: 'The many-lists layout is fine. Review the Sort behavior before accepting.' }
+    : { decision: 'Accept' };
+  const saved = { ...feedback, ...JSON.parse(localStorage.getItem(key) || '{}') };
+  select.value = saved.decision || 'Undecided'; note.value = saved.note || '';
+  const save = () => localStorage.setItem(key, JSON.stringify({ decision: select.value, note: note.value }));
+  select.addEventListener('change', save); note.addEventListener('input', save);
+}
+let index = 0;
+document.addEventListener('keydown', (event) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+  if (event.key === 'j') index = Math.min(entries.length - 1, index + 1);
+  if (event.key === 'k') index = Math.max(0, index - 1);
+  const section = main.children[index];
+  const choice = { a: 'Accept', c: 'Change', d: 'Drop', s: 'Discuss' }[event.key];
+  if (choice) { section.querySelector('select').value = choice; section.querySelector('select').dispatchEvent(new Event('change')); }
+  section.scrollIntoView();
+});
+document.querySelector('#export').addEventListener('click', () => {
+  document.querySelector('#output').value = entries.map(([id, title], i) => `- ${id}: ${title} — ${main.children[i].querySelector('select').value}\n  ${main.children[i].querySelector('textarea').value}`).join('\n');
+  document.querySelector('#output').select();
+});
+</script></html>
