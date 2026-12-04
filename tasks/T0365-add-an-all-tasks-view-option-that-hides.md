@@ -5,18 +5,21 @@ session: codex-20261204-ecdb2b
 needs: []
 branch: task/T0365-add-an-all-tasks-view-option-that-hides
 worktree: .plan/work/T0365-add-an-all-tasks-view-option-that-hides
-status: suspended
+status: completed
 started_at: "2026-12-03T23:16:02Z"
-ended_at: —
+ended_at: "2026-12-04T07:26:02Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 407.8, input: 78741, output: 10652, cache_read: 4939520, cache_write: 0}
 work_duration: 416.4
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T07:23:06Z"
+reviewed_by: "@codex"
+review_session: codex-20261204-93c116
+completion-commit: 765f73877e739b2d957710095e6f7f792fac70d2
 ---
 # T0365: Add an All tasks view option that hides list groups without open tasks
 
@@ -36,7 +39,7 @@ Size estimate: 7 files, 200 lines
 - [x] **[Verify]**    Run unit and e2e suites, lint, and the service-worker check.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot All tasks grouped by List with the option on and off at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -89,4 +92,18 @@ Size estimate: 7 files, 200 lines
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 6c6a5ce.
+
+- [2026-12-04] **[Verify]**
+  Resolved mainline conflicts and verified the merged unit tests, ESLint, and service-worker hashes.
+  - Reviewer process: PID 36668, launched by plan agents review.
+  - Files touched: 10.
+  - Lines touched: 124.
+  - Reopenings: 0.
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approved.
+  - Findings: [review-findings-2.md](T0365-add-an-all-tasks-view-option-that-hides/review-findings-2.md).
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 

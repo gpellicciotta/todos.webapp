@@ -124,3 +124,15 @@ All twelve screenshots were inspected.
 
 OK: 178 precached files match VERSION 2026-12-04.4.
 ```
+
+
+`npx playwright test tests/e2e/all-tasks.spec.js --workers=2` (exit 0, port 18754):
+
+```text
+[... 45 lines omitted ...]
+  ok 34 [chromium] › tests\e2e\all-tasks.spec.js:1004:3 › hides finished-only list groups at 390 px (1.8s)
+  ok 35 [chromium] › tests\e2e\all-tasks.spec.js:1004:3 › hides finished-only list groups at 1280 px (1.5s)
+[... 6 lines omitted ...]
+
+  41 passed (43.1s)
+```
