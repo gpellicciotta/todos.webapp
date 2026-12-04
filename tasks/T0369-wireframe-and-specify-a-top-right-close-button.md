@@ -5,12 +5,20 @@ session: codex-20261204-bad465
 needs: []
 branch: task/T0369-wireframe-and-specify-a-top-right-close-button
 worktree: .plan/work/T0369-wireframe-and-specify-a-top-right-close-button
-status: active
+status: completed
 started_at: "2026-12-03T23:23:15Z"
-ended_at: —
+ended_at: "2026-12-04T06:25:41Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 344.7, input: 53011, output: 9619, cache_read: 3284352, cache_write: 0}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-03T23:29:09Z"
+work_duration: 355.0
+reviewed_by: "@gpellicciotta"
+completion-commit: 721127b41ba79ad74a4a82f04fabb1f373766ddc
 ---
 # T0369: Wireframe and specify a top-right close button and Escape exit for the five utility views
 
@@ -30,7 +38,7 @@ Size estimate: 8 files, 200 lines
 - [x] **[Doc]**       Update [requirements.md](../../docs/requirements.md), [ui-design.md](../../docs/specs/ui-design.md), [visual-style-guide.md](../../docs/specs/visual-style-guide.md), and [CHANGELOG.md](../../CHANGELOG.md).
 - [x] **[Verify]**    Run wireframe unit and e2e tests, geometry checks, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot the five changed utility wireframes at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
@@ -61,4 +69,13 @@ Size estimate: 8 files, 200 lines
 
 - [2026-12-04] **[Visual]**
   Compared [before](T0369-wireframe-and-specify-a-top-right-close-button/before-inbox-390-dark.png) and [after](T0369-wireframe-and-specify-a-top-right-close-button/after-inbox-390-dark.png) captures.
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-04] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
