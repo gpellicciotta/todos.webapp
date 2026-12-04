@@ -5,7 +5,7 @@ session: claude-20261204-787fc9
 needs: []
 branch: task/T0371-make-the-hidden-sync-leader-tab-pull-while
 worktree: .plan/work/T0371-make-the-hidden-sync-leader-tab-pull-while
-status: active
+status: suspended
 started_at: "2026-12-04T07:55:35Z"
 ended_at: —
 review: agent
@@ -13,12 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1497.2, input: 120, output: 44997, cache_read: 6742380, cache_write: 136013}
-  review: {turns: 1, duration_s: 96.3, input: 35645, output: 2824, cache_read: 372224, cache_write: 0}
-review_status: pending
+  review: {turns: 2, duration_s: 160.2, input: 59446, output: 4065, cache_read: 604800, cache_write: 0}
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T08:22:53Z"
-review_session: codex-20261204-932eba
-work_duration: 1423.1
+review_session: codex-20261204-1ffc28
+work_duration: 1710.3
+reviewed_by: "@codex"
 ---
 # T0371: Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive
 
@@ -38,7 +39,7 @@ Size estimate: 7 files, 260 lines
 - [x] **[Implement]** Relay follower visibility and kicks over the `todos-sync` channel; pull when any tab is visible.
 - [x] **[Verify]**    Run unit, e2e, lint, and service-worker checks; record outputs in validation-proof.md.
 - [x] **[Doc]**       Update [local-store.md](../../docs/specs/local-store.md), [implementor-faq.md](../../docs/implementor-faq.md), and [CHANGELOG.md](../../CHANGELOG.md).
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-04] **[Doc]**
@@ -92,4 +93,13 @@ Size estimate: 7 files, 260 lines
 
 - [2026-12-04] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-04] **[Review]**
+  Round 2 approved by @codex: [Decided]** Approve: the rework prevents a follower from draining outside the lock without BroadcastChannel.
+  - Findings: [review-findings-2.md](T0371-make-the-hidden-sync-leader-tab-pull-while/review-findings-2.md).
+
+- [2026-12-04] **[Verify]**
+  Merge retry blocked: main is unchanged, but the primary checkout holds an uncommitted implementor-faq.md edit that Git refuses to overwrite.
+  - git merge main on the task branch: Already up to date.
+  - Needs a human to commit or stash that FAQ edit.
 
