@@ -561,6 +561,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
     **[Decided]** "Show ended" follows it, off by default in both views (`TV-16`).
     An ended series is a recurring task closed by `end-recurrence` as completed or failed, with no following period.
     Cancelled recurring tasks remain governed by Status; Show ended does not affect them.
+    The view stores Show ended only while checked; Reset clears it, and the info line shows "Show ended" while checked.
     The choice persists with view options, appears in the info line, and counts as a change for Reset.
   - Group by: a select with None, List, Due date, and Status (`VO-9`).
     **[Decided]** All tasks grouped by List shows "Hide lists without open tasks", off by default (`VO-16`).

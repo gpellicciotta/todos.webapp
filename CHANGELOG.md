@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Hid ended recurring series by default, with a Show ended option in task and list views.
 - FrontEnd: Added close controls and Escape exits to utility views, returning to the last primary view.
 - Docs: Wireframed and specified close controls and Escape exits for utility views.
 - FrontEnd: Updated the shared design system to 0.6.0 and used its gray Cancelled status token for icons.

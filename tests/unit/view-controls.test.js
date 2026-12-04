@@ -447,7 +447,7 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     expect(rows.map((row) => row.querySelector('.view-options__value').textContent)).toEqual(['All', 'All', 'Any', 'Any']);
     const statuses = [...panel.body.querySelectorAll('[data-region="statuses"] input')];
     expect(statuses.map((input) => [input.value, input.checked])).toEqual([
-      ['ready', true], ['in-progress', true], ['completed', true], ['failed', true], ['cancelled', true], ['true', false], ['true', true],
+      ['ready', true], ['in-progress', true], ['completed', true], ['failed', true], ['cancelled', true], ['true', false], ['true', true], ['true', false],
     ]);
   });
 
@@ -621,7 +621,7 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     await mount('tasks');
     const region = panel.body.querySelector('[data-region="statuses"]');
     const labels = [...region.querySelectorAll('label')].map((label) => label.textContent.trim());
-    expect(labels).toEqual(['To do', 'In progress', 'Completed', 'Failed', 'Cancelled', 'Finished today only', 'Show upcoming']);
+    expect(labels).toEqual(['To do', 'In progress', 'Completed', 'Failed', 'Cancelled', 'Finished today only', 'Show upcoming', 'Show ended']);
     const choice = region.querySelector('input[data-toggle="finishedToday"]');
     expect(choice.type).toBe('checkbox');
     expect(choice.checked).toBe(false);
@@ -662,6 +662,18 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     panel.body.querySelector('.view-options__reset').click();
     expect(choice.checked).toBe(true);
     expect(models.tasks.get().filter.showUpcoming).toBeUndefined();
+  });
+
+  it('offers Show ended in list views and Reset clears it', async () => {
+    await mount('list');
+    const choice = panel.body.querySelector('input[data-toggle="showEnded"]');
+    expect(choice.checked).toBe(false);
+    toggle(choice, true);
+    expect(models.list.get().filter.showEnded).toBe(true);
+    expect(describeFilters(models.list.get().filter, [])).toContain('Show ended');
+    panel.body.querySelector('.view-options__reset').click();
+    expect(choice.checked).toBe(false);
+    expect(models.list.get().filter.showEnded).toBeUndefined();
   });
 
   it('sets the due quick options and ranges, and the created range', async () => {
@@ -772,6 +784,21 @@ describe('the Show upcoming option (TV-15)', () => {
     for (const value of [true, 'no', 0, null]) {
       storage.set('todos.view.tasks', JSON.stringify({ filter: { statuses: ['ready'], showUpcoming: value } }));
       expect(loadViewState('tasks', getStorage).filter.showUpcoming).toBeUndefined();
+    }
+  });
+});
+
+describe('the Show ended option (TV-16)', () => {
+  it('stores only true and makes the view non-default', () => {
+    const storage = new Map();
+    const getStorage = () => ({ getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: (key) => storage.delete(key) });
+    const state = { ...defaultViewState(), filter: { ...defaultViewState().filter, showEnded: true } };
+    expect(isDefaultViewState(state)).toBe(false);
+    saveViewState('tasks', state, getStorage);
+    expect(loadViewState('tasks', getStorage).filter.showEnded).toBe(true);
+    for (const value of [false, 'true', 0, null]) {
+      storage.set('todos.view.tasks', JSON.stringify({ filter: { statuses: ['ready'], showEnded: value } }));
+      expect(loadViewState('tasks', getStorage).filter.showEnded).toBeUndefined();
     }
   });
 });

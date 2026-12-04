@@ -88,6 +88,15 @@ const ctx = {
 };
 
 describe('filterTasks', () => {
+  it('hides ended recurring series unless Show ended is on', () => {
+    const series = ['completed', 'failed', 'cancelled', 'ready'].map((status) => {
+      const item = recurring(status, 'day', local(2026, 10, 3), local(2026, 10, 5));
+      Object.assign(item['current-occurrence'], { status, 'close-time': status === 'ready' ? null : local(2026, 10, 4) });
+      return item;
+    });
+    expect(ids(filterTasks(series, {}, ctx))).toEqual(['cancelled', 'ready']);
+    expect(ids(filterTasks(series, { showEnded: true }, ctx))).toEqual(['completed', 'failed', 'cancelled', 'ready']);
+  });
   it('returns every task for an empty filter, in the input order', () => {
     expect(ids(filterTasks(tasks, {}, ctx))).toEqual(['t1', 't2', 't3', 't4', 't5', 't6']);
   });

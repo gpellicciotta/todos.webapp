@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectLeftAligned, expectRightAligned, expectTopAligned } from './geometry.js';
 
 // The All tasks screen: first launch, the add bar, the status button, the view options, search, and the info line.
 
@@ -127,6 +128,47 @@ async function openRow(options, name) {
 
 /** The text of the info line under the add bar. */
 const INFO = '.info-line__text';
+
+for (const width of [390, 1280]) {
+  test(`Show ended reveals a finished recurring series at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await openApp(page);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const past = new Date(Date.now() - 3 * 86_400_000);
+      const store = await openStore({ broadcast: true, now: () => past });
+      await store.createTask({ description: 'Ended daily series', 'lifecycle-rules': {
+        'goal-direction': 'at-most', 'goal-target': 1, 'recurrence-unit': 'day', 'recurrence-interval': 1,
+        'recurrence-end-count': 1, timezone: 'UTC',
+      } });
+      store.close();
+    });
+    await page.reload();
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    await expect(page.getByText('Ended daily series')).toHaveCount(0);
+    const options = await openOptions(page);
+    const region = await openRow(options, 'Status');
+    await expectLeftAligned(region.getByLabel('Show upcoming'), region.getByLabel('Show ended'));
+    const statusRow = options.locator('[data-row="statuses"]');
+    await expectTopAligned(statusRow.locator('.view-options__label'), statusRow.locator('.view-options__value'));
+    await expectRightAligned(statusRow.locator('svg'), options.locator('[data-row="due"] svg'));
+    const gaps = await region.getByLabel('Show ended').evaluate((input) => {
+      const label = input.parentElement;
+      const text = document.createRange();
+      text.selectNodeContents(label.lastChild);
+      const previous = label.previousElementSibling.querySelector('input').getBoundingClientRect();
+      return { inner: text.getBoundingClientRect().left - input.getBoundingClientRect().right,
+        outer: input.getBoundingClientRect().top - previous.bottom };
+    });
+    expect(gaps.inner).toBeLessThan(gaps.outer);
+    await region.getByLabel('Show ended').check();
+    await page.getByRole('button', { name: 'Close the view options' }).click();
+    await expect(page.getByText('Ended daily series')).toBeVisible();
+    await expect(page.locator(INFO)).toContainText('Show ended');
+    expect(problems).toEqual([]);
+  });
+}
 
 for (const viewport of [COMPACT, WIDE]) {
   test(`a first visit shows the empty state without any sign-in at ${viewport.width} px (LOC-1)`, async ({ page }) => {

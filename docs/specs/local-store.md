@@ -467,6 +467,7 @@ The next download starts a fresh snapshot, replaces the rows from the service as
   - `text`: text in the description or any note, ignoring case and surrounding spaces (`TV-6`).
   - `shared`: true for tasks in a shared list, false for the others (`TV-7`).
   - `showUpcoming`: false hides every upcoming task; on by default, so a view stores only the choice to hide them (`TV-15`).
+  - `showEnded`: true shows ended recurring series; off by default, so a view stores only the choice to show them (`TV-16`).
   - `finishedToday` narrows `completed`, `failed`, and `cancelled` tasks to those whose occurrence closed today (`TV-14`).
 - A filter with several values matches any of them; an empty or missing value applies no filter.
 - An upcoming task shows only while `showUpcoming` is not false and it starts within 24 hours (`TV-15`); `isUpcoming(task, now)` computes the flag.

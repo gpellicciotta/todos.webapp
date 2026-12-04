@@ -49,6 +49,7 @@ const STRINGS = Object.freeze({
   options: (count) => `${count} options`,
   finishedToday: 'Finished today only',
   showUpcoming: 'Show upcoming',
+  showEnded: 'Show ended',
   finishedTodayValue: (value) => `${value}, finished today`,
   sortedBy: (field) => `Sorted by ${field}`,
   tasks: (count) => `${count} ${count === 1 ? 'task' : 'tasks'}`,
@@ -158,6 +159,9 @@ export function sanitizeViewState(raw, kind = 'tasks') {
     if (stored.showUpcoming === false) {
       state.filter.showUpcoming = false;
     }
+    if (stored.showEnded === true) {
+      state.filter.showEnded = true;
+    }
     const lists = Array.isArray(stored.lists) ? stored.lists.filter((id) => typeof id === 'string') : [];
     if (lists.length > 0) {
       state.filter.lists = lists;
@@ -230,7 +234,7 @@ export function isDefaultViewState(state, kind = 'tasks') {
   const fallback = defaultViewState(kind).order;
   const statuses = filter.statuses ?? [];
   return !(typeof filter.text === 'string' && filter.text.trim())
-    && hasExactly(statuses, DEFAULT_FILTER.statuses) && filter.finishedToday !== true && filter.showUpcoming !== false
+    && hasExactly(statuses, DEFAULT_FILTER.statuses) && filter.finishedToday !== true && filter.showUpcoming !== false && filter.showEnded !== true
     && !filter.lists?.length && !filter.due?.length && !filter.created && typeof filter.shared !== 'boolean'
     && (state.group ?? NONE) === NONE
     && order.field === fallback.field && (order.field === MANUAL || order.direction === fallback.direction);
@@ -274,7 +278,7 @@ function statusValue(filter) {
     value = values.length === 1 ? STATUS_LABELS[values[0]].toLowerCase() : STRINGS.statuses(values.length);
   }
   if (filter.finishedToday === true) {
-    return STRINGS.finishedTodayValue(value ?? STRINGS.all.toLowerCase());
+    value = STRINGS.finishedTodayValue(value ?? STRINGS.all.toLowerCase());
   }
   return value;
 }
@@ -345,6 +349,9 @@ export function describeFilters(filter, lists) {
     if (value) {
       parts.push(`${label}: ${value}`);
     }
+  }
+  if (filter.showEnded === true) {
+    parts.push(STRINGS.showEnded);
   }
   return parts;
 }
@@ -681,7 +688,10 @@ export function mountViewOptions(panel, route, context) {
       const showUpcoming = choice(key, 'true', STRINGS.showUpcoming);
       delete showUpcoming.firstElementChild.dataset.filter;
       showUpcoming.firstElementChild.dataset.toggle = 'showUpcoming';
-      return [...STATUSES.map((status) => choice(key, status, STATUS_LABELS[status])), finishedToday, showUpcoming];
+      const showEnded = choice(key, 'true', STRINGS.showEnded);
+      delete showEnded.firstElementChild.dataset.filter;
+      showEnded.firstElementChild.dataset.toggle = 'showEnded';
+      return [...STATUSES.map((status) => choice(key, status, STATUS_LABELS[status])), finishedToday, showUpcoming, showEnded];
     }
     if (key === 'due') {
       return [...DUE_OPTIONS.map((option) => choice(key, option, DUE_LABELS[option])), rangeFields(key)];
@@ -804,6 +814,9 @@ export function mountViewOptions(panel, route, context) {
     for (const input of root.querySelectorAll('input[data-toggle="showUpcoming"]')) {
       input.checked = state.filter.showUpcoming !== false;
     }
+    for (const input of root.querySelectorAll('input[data-toggle="showEnded"]')) {
+      input.checked = state.filter.showEnded === true;
+    }
     for (const input of root.querySelectorAll('input[data-filter]')) {
       const key = input.dataset.filter;
       if (input.type === 'checkbox') {
@@ -906,6 +919,16 @@ export function mountViewOptions(panel, route, context) {
         }
         else {
           filter.showUpcoming = false;
+        }
+      });
+    }
+    else if (input.dataset?.toggle === 'showEnded') {
+      apply(({ filter }) => {
+        if (input.checked) {
+          filter.showEnded = true;
+        }
+        else {
+          delete filter.showEnded;
         }
       });
     }

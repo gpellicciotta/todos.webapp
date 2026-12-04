@@ -204,6 +204,7 @@ function isSet(value) {
  * @param {string[]} [filter.statuses] statuses
  * @param {boolean} [filter.finishedToday] true to keep completed, failed, and cancelled tasks only when finished today
  * @param {boolean} [filter.showUpcoming] false to hide upcoming tasks; they show by default when they start within 24 hours
+ * @param {boolean} [filter.showEnded] true to show ended recurring series
  * @param {Array<string|{from?: any, to?: any}>} [filter.due] `overdue`, `today`, `this-week`, `none`, or inclusive ranges
  * @param {{from?: any, to?: any}} [filter.created] an inclusive creation time range
  * @param {string} [filter.text] text to find in the description or the notes, ignoring case
@@ -219,6 +220,11 @@ function isSet(value) {
 export function filterTasks(tasks, filter = {}, ctx = {}) {
   const listsByTask = ctx.listsByTask ?? new Map();
   const tests = [];
+  if (filter.showEnded !== true) {
+    tests.push((task) => !(isRecurring(task['lifecycle-rules']) && task['current-occurrence']['close-time'] !== null
+      && task['current-occurrence']['close-time'] !== undefined
+      && ['completed', 'failed'].includes(statusOf(task))));
+  }
   if (isSet(filter.lists)) {
     const wanted = new Set(filter.lists);
     const noList = wanted.has(NO_LIST);
