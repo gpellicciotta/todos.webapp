@@ -62,6 +62,32 @@ An ended series keeps the status of its last occurrence.
 Details: [occurrences.js](../src/js/core/occurrences.js) `planRollOver` and `continuesAfter`, and
 [local-store.md](specs/local-store.md#closing-recurring-occurrences).
 
+## Lists
+
+### What does the Sort button on Lists do?
+Sort opens a menu and marks the current order.
+- Manual order is the default and restores the saved list order.
+- Name sorts A to Z. Open tasks sorts by highest count. Last update sorts newest first.
+- Selecting an order immediately sorts the visible rows and saves the choice. Ties keep manual order.
+- The menu also offers Shared only when connected and at least one shared list exists.
+- Reset clears the search and Shared only filter and restores Manual order.
+
+Details in [requirements.md](requirements.md#lists), [list-sort.js](../src/js/core/list-sort.js), and [lists.js](../src/js/views/lists.js).
+
+## Sync
+
+### Why do checks and logs seem lost while another device shows them?
+A hidden tab of the app leads sync, and the leader skips the pull while its own page is hidden.
+- Only the holder of the Web Lock `todos-sync` uploads and pulls (`SYN-12`); other tabs follow its state.
+- The leader uploads every change, so the service and other devices see the checks.
+- It pulls only when its own page is visible, and a follower's focus or reload cannot wake it.
+- Recurring tasks then keep a past period, and new logs stay without an occurrence until a pull.
+- Close or reload the other tabs and app windows; the visible tab takes the lock and pulls.
+- T0371 makes the leader pull while any tab is visible.
+
+Details: [engine.js](../src/js/sync/engine.js) `afterDrain`, [push.js](../src/js/sync/push.js) `kick`, and
+[local-store.md](specs/local-store.md).
+
 ## Updates
 
 ### Why does a new tab still show the old version after a push?
