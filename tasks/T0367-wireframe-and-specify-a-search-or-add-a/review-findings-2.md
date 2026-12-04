@@ -1,10 +1,10 @@
 ---
 task: T0367
 round: 2
-verdict: pending
-blocking: pending
-reviewer: "@gemini"
-reviewed_at: 2026-12-04T07:21:34Z
+verdict: approved
+blocking: 0
+reviewer: "@codex"
+reviewed_at: 2026-12-04T07:26:42Z
 reviewed_commit: "0e7073b"
 base_commit: "d764e0e"
 branch: task/T0367-wireframe-and-specify-a-search-or-add-a
@@ -12,13 +12,13 @@ branch: task/T0367-wireframe-and-specify-a-search-or-add-a
 # Review Findings: Task T0367 (Round 2)
 
 ## Summary
-<!-- Summarize review outcome and overall assessment -->
+Approved. The restored Sort preview supports all four orders and Reset. The specified unit and browser tests pass, as do lint and the service-worker check. The browser test passed on an alternate port because the default port was occupied.
 
 ## Defects
-<!-- List defects found, or state 'None' if approved -->
+None.
 
 ## Process Gaps
-<!-- List process/guidelines gaps, or state 'None' if approved -->
+None.
 
 ## Required Rework
-<!-- Detail rework items required for approval, or state 'None' if approved -->
+None.
