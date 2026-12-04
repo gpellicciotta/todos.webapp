@@ -5,21 +5,22 @@ session: claude-20261204-787fc9
 needs: []
 branch: task/T0371-make-the-hidden-sync-leader-tab-pull-while
 worktree: .plan/work/T0371-make-the-hidden-sync-leader-tab-pull-while
-status: suspended
+status: completed
 started_at: "2026-12-04T07:55:35Z"
-ended_at: —
+ended_at: "2026-12-04T08:29:43Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1497.2, input: 120, output: 44997, cache_read: 6742380, cache_write: 136013}
+  worker: {turns: 3, duration_s: 1538.6, input: 130, output: 47497, cache_read: 7523742, cache_write: 143601}
   review: {turns: 2, duration_s: 160.2, input: 59446, output: 4065, cache_read: 604800, cache_write: 0}
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-04T08:22:53Z"
 review_session: codex-20261204-1ffc28
-work_duration: 1710.3
+work_duration: 1776.5
 reviewed_by: "@codex"
+completion-commit: 29931ad59c9f6f2cb684508e6bb7269bde9ef619
 ---
 # T0371: Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive
 
@@ -102,4 +103,7 @@ Size estimate: 7 files, 260 lines
   Merge retry blocked: main is unchanged, but the primary checkout holds an uncommitted implementor-faq.md edit that Git refuses to overwrite.
   - git merge main on the task branch: Already up to date.
   - Needs a human to commit or stash that FAQ edit.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
