@@ -172,7 +172,7 @@ function holdsLogField(event, field) {
 
 /**
  * Return the event fields a backup writes: the common fields, and the log fields that the event holds.
- * A rule edit lists its fields by the file's names.
+ * A rule edit lists its fields by the file's names. `checked` is written only when true, so the file passes its own import.
  * @param {object} event the stored event
  * @returns {object} the exported event
  */
@@ -181,7 +181,7 @@ function exportEvent(event) {
   if (event.type === 'edit-lifecycle-rules') {
     written.details = fileDetails(written.details);
   }
-  const held = LOG_FIELDS.filter((field) => holdsLogField(event, field));
+  const held = LOG_FIELDS.filter((field) => (field === 'checked' ? event.checked === true : holdsLogField(event, field)));
   return { ...written, ...Object.fromEntries(held.map((field) => [field, event[field]])) };
 }
 

@@ -1250,12 +1250,13 @@ describe('log entries in a backup', () => {
     expect(() => bad({ type: 'log' })).toThrow();
   });
 
-  it('exports a synced log holding checked false without its checked field', async () => {
+  it.each([false, 'yes', 1])('exports a stored log holding checked %j without its checked field', async (checked) => {
     const { store, factory } = await freshStore();
     try {
       const task = await store.createTask({ description: 'Water', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-target': 2 } });
       const { event } = await store.logEntry(task.id, { amount: 1 });
-      // The service sends `checked: false` on an unchecked log, and the pull stores the event as received.
+      // The service sends `checked: false` on an unchecked log, and the pull stores the event as received;
+      // export writes `checked` only when it is true, so no stored value can make the file fail its own import.
       const db = await new Promise((resolve, reject) => {
         const open = factory.open('test');
         open.onsuccess = () => resolve(open.result);
@@ -1263,7 +1264,7 @@ describe('log entries in a backup', () => {
       });
       await new Promise((resolve, reject) => {
         const tx = db.transaction('events', 'readwrite');
-        tx.objectStore('events').put({ ...event, checked: false }, [task.id, event.id]);
+        tx.objectStore('events').put({ ...event, checked }, [task.id, event.id]);
         tx.oncomplete = resolve;
         tx.onerror = () => reject(tx.error);
       });
@@ -1272,6 +1273,7 @@ describe('log entries in a backup', () => {
       const exported = backup.events.find((item) => item.id === event.id);
       expect(exported).toMatchObject({ type: 'log', amount: 1 });
       expect(exported).not.toHaveProperty('checked');
+      expect(() => parseBackup(JSON.stringify(backup))).not.toThrow();
     }
     finally {
       store.close();
