@@ -1,11 +1,11 @@
 ---
 id: T0372
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0372-fix-the-store-notes-schema-upgrade-test-that
+worktree: .plan/work/T0372-fix-the-store-notes-schema-upgrade-test-that
+status: active
+started_at: "2026-12-04T08:25:30Z"
 ended_at: —
 review: agent
 preview: none
