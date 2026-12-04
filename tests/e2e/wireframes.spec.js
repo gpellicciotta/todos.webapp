@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectCloserThan, expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -86,6 +86,31 @@ const inspect = (frame) => frame.evaluate(() => {
     unopened: [...document.querySelectorAll('[data-wf-open]')].filter((node) => !node.matches(':popover-open, [open]')).length,
     text: document.querySelector('.app').innerText.trim().length,
   };
+});
+
+test('utility views provide an aligned close control', async ({ page }) => {
+  const problems = await open(page);
+  for (const [screen, name] of [['settings', 'Close Settings'], ['connect', 'Close Settings'], ['help', 'Close Help'],
+    ['recycle-bin', 'Close the recycle bin'], ['inbox', 'Close the inbox'], ['sync-log', 'Close the sync log']]) {
+    const state = await page.evaluate((id) => window.wireframes.screens.find((entry) => entry.id === id).states[0].id, screen);
+    await show(page, screen, state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const row = frame.locator('.utility-close');
+      const close = frame.getByRole('button', { name });
+      await expect(close).toBeVisible();
+      await expect(close).not.toHaveAttribute('title');
+      await expectTopAligned(row, close);
+      await expectRightAligned(row, close.locator('svg'));
+      await expectStackedBelow(row, row.locator('+ *'));
+    }
+  }
+  for (const screen of ['all-tasks', 'lists', 'list', 'foods']) {
+    const state = await page.evaluate((id) => window.wireframes.screens.find((entry) => entry.id === id).states[0].id, screen);
+    await show(page, screen, state, 'light');
+    await expect(page.frameLocator('iframe[title="Phone preview"]').locator('.utility-close')).toHaveCount(0);
+  }
+  expect(problems).toEqual([]);
 });
 
 test('shows ended and empty-list choices in their review states', async ({ page }) => {

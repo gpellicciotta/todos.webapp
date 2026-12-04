@@ -1155,6 +1155,16 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - Invalid stored values show a warning and remain editable or deletable without crashing the view.
 - Export and import use [foods-format.md](foods-format.md), with an import preview before changes.
 
+### Utility view exit
+**[Decided]** Settings, Help, Recycle bin, Inbox, and Sync log show a borderless close button inside `.app__view`.
+Connect displays Settings and uses its close button. Primary views have no view close button.
+The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, and `Close the sync log`.
+Omit `title` so the shell tooltip uses the accessible name on hover and focus.
+Close returns to the last visited primary view: `#/tasks`, `#/lists`, `#/lists/{{list-id}}`, or `#/foods`.
+Moving between utility views preserves that session target; without one, return to `#/tasks`.
+Escape does the same only when no dialog, open menu or popover, inline question, or text field consumes it.
+The wireframe close controls return to All tasks.
+
 ### Settings
 Wireframe: [Settings](../design/ui-wireframes.html#settings).
 
@@ -1212,7 +1222,7 @@ Settings is one page with these sections:
 ### Help
 Wireframe: [Help](../design/ui-wireframes.html#help). Open it from the user menu, route `#/help` (`HLP-1`).
 
-Help is the vendored help page in the centered `--width-main` column, with no view actions and no editor.
+Help is the vendored help page in the centered `--width-main` column, with a close control and no editor.
 - A search field, then topic chips: All topics, App info, Welcome, Tutorial, FAQ, and Release notes.
   Search filters every panel by its text and opens the FAQ entries that match; a no-results state offers Reset Search (`HLP-3`).
 - Links set the filters: `#/help?q=shortcut` fills the search, `#/help?topic=faq` shows one topic (`all`, `info`, `welcome`, `tutorial`, `faq`, or `release-notes`),

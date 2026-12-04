@@ -1874,3 +1874,14 @@
     border-radius: var(--radius-card);
   }
 }
+/* Proposed utility view exit, illustrated in the wireframes. */
+.utility-close {
+  display: flex;
+  justify-content: flex-end;
+  align-items: start;
+}
+
+.utility-close .icon-button {
+  margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
+}
+

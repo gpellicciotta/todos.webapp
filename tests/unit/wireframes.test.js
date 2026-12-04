@@ -18,6 +18,13 @@ const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md',
 describe('the UI wireframe page', () => {
   const page = () => text(PAGE);
 
+  it('defines close controls only for the five utility view types', () => {
+    for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log']) {
+      expect(page()).toContain(name);
+    }
+    expect(page()).toContain('data-wf-go="all-tasks"');
+  });
+
   it('includes the ended and empty-list visibility choices', () => {
     expect(page()).toContain('Show ended');
     expect(page().match(/Hide lists without open tasks/g).length).toBeGreaterThanOrEqual(2);

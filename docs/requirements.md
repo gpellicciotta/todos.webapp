@@ -1,4 +1,7 @@
 # Requirements
+
+Utility views Settings, Help, Recycle bin, Inbox, and Sync log provide a close button and an Escape exit.
+Either returns to the last visited primary view, or All tasks if none was visited.
 Functional and technical requirements for the ToDo's web app.
 Each requirement has a stable identifier, such as `TSK-3`, for tests, designs, and tasks to cite.
 The [ToDo's service REST API spec](https://github.com/gpellicciotta/todos/blob/main/docs/specs/rest-api-spec.md) defines the backend side.

@@ -547,10 +547,12 @@ function bottomNav(tab, foods) {
 
 /** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
 function shell(o) {
+  const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' };
+  const close = closeNames[o.dataView] ? `<div class="utility-close">${iconButton('close', closeNames[o.dataView], 'data-wf-go="all-tasks"')}</div>` : '';
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
     + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
-    + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${o.view}</div></main>`
+    + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${close}${o.view}</div></main>`
     + (o.panel ? `<aside class="app__side-panel">${o.panel}</aside>` : '')
     + (o.action ? `<div class="app__action-bar">${o.action}</div>` : '')
     + bottomNav(o.tab ?? 'Tasks', o.foods)

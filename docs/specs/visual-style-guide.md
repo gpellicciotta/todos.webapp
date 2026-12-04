@@ -443,6 +443,9 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 ---
 
 ## Layout and Alignment Rules
+- Place utility view close controls in a compact top-end row inside `.app__view`, above the content.
+- Top-align the row and align the close glyph with the content's right edge using the trailing icon margin below.
+- Keep the control clear of cards, search controls, and the Inbox sticky toolbar at phone and desktop widths.
 - Top-align every multi-field row or grid (`align-items: start`) whenever any sibling can wrap or grow, such as a `textarea`.
 - Never use `align-items: center` or `align-items: flex-end` across rows holding multi-line text, wrapping cells, or `44px` icon buttons.
 - Align side-by-side labels with the first text line of their control using `padding-block-start: calc(var(--space-2) + var(--border-width))`, as in [views.css](../../src/css/views.css).
