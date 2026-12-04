@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectLeftAligned, expectRightAligned, expectTopAligned } from './geometry.js';
+import { assertTopAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectTopAligned } from './geometry.js';
 
 // The All tasks screen: first launch, the add bar, the status button, the view options, search, and the info line.
 
@@ -998,6 +998,48 @@ function listEntries(page) {
  */
 async function groupBy(options, name) {
   await options.getByRole('combobox', { name: 'Group by' }).selectOption({ label: name });
+}
+
+for (const width of [390, 1280]) {
+  test(`hides finished-only list groups at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await openApp(page);
+    await seed(page);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const list = await store.createList({ name: 'Finished only' });
+      await store.createTask({ description: 'Done task', status: 'completed' }, { lists: [list.id] });
+      store.close();
+    });
+    const options = await openOptions(page);
+    await groupBy(options, 'List');
+    await expect(page.getByRole('heading', { name: 'Finished only' })).toBeVisible();
+    const hide = options.getByLabel('Hide lists without open tasks');
+    const group = options.getByRole('combobox', { name: 'Group by' });
+    const label = hide.locator('..');
+    const textBox = await label.evaluate((element) => {
+      const range = document.createRange();
+      range.selectNode(element.lastChild);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return { x, y, width, height };
+    });
+    assertTopAligned(await hide.boundingBox(), textBox, { tolerance: 3, label: 'checkbox and label text' });
+    const closeGlyph = page.locator('.editor-panel__header .icon-button svg');
+    await expectRightAligned(closeGlyph, group, { tolerance: 5, label: 'close glyph and group control' });
+    await expectCloserThan(group, label, options.getByRole('heading', { name: 'Sort by' }));
+    if (process.env.T0365_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.T0365_SCREENSHOTS}/off-${width}.png` });
+    }
+    await hide.check();
+    await expect(page.getByRole('heading', { name: 'Finished only' })).toHaveCount(0);
+    await expect(page.locator(INFO)).toContainText('Hide lists without open tasks');
+    if (process.env.T0365_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.T0365_SCREENSHOTS}/on-${width}.png` });
+    }
+    expect(problems).toEqual([]);
+  });
 }
 
 test('Group by shows headers with counts for each option, and the choice survives a reload (VO-9 to VO-12, TV-12)', async ({ page }) => {

@@ -7,7 +7,7 @@
  * Callers pass live tasks from `listTasks()`; the store already leaves out tasks in the recycle bin.
  */
 
-import { dueTimeOf, isRecurring, isUpcoming, STATUSES, statusOf } from './occurrences.js';
+import { dueTimeOf, isRecurring, isUpcoming, OPEN_STATUSES, STATUSES, statusOf } from './occurrences.js';
 import { isOverdue } from './overdue.js';
 
 /** The value of the Lists filter that selects tasks in no list. */
@@ -423,7 +423,8 @@ export function groupTasks(tasks, grouping, ctx = {}, all = null) {
   };
   const buckets = fill(tasks);
   const totals = all ? fill(all) : buckets;
-  return order.filter(([key]) => buckets.get(key).length > 0)
+  return order.filter(([key]) => buckets.get(key).length > 0
+    && (grouping !== 'list' || !ctx.hideListsWithoutOpen || totals.get(key).some((task) => OPEN_STATUSES.includes(statusOf(task)))))
     .map(([key, label]) => ({ key, label, tasks: buckets.get(key), total: totals.get(key).length }));
 }
 

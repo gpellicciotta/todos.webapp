@@ -541,6 +541,15 @@ describe('exact match and hidden task helpers', () => {
 describe('groupTasks (VO-9 to VO-12)', () => {
   const summary = (groups) => groups.map((group) => [group.key, ids(group.tasks)]);
 
+  it('hides list groups without open tasks using the unfiltered tasks', () => {
+    const lists = [{ id: WORK, name: 'Work' }, { id: HOME, name: 'Home' }];
+    const finished = filterTasks(tasks, { statuses: ['completed', 'cancelled'] }, ctx);
+    const options = { ...ctx, lists, hideListsWithoutOpen: true };
+    expect(summary(groupTasks(finished, 'list', options, tasks))).toEqual([[WORK, ['t3']], [HOME, ['t3']], [NO_LIST, ['t4']]]);
+    expect(summary(groupTasks(finished, 'list', options, finished))).toEqual([]);
+    expect(summary(groupTasks(finished, 'status', options, finished))).not.toEqual([]);
+  });
+
   it('groups by status in lifecycle order and hides empty groups', () => {
     const groups = groupTasks(tasks, 'status', ctx);
     expect(summary(groups)).toEqual([['ready', ['t1', 't5', 't6']], ['in-progress', ['t2']], ['completed', ['t3']], ['cancelled', ['t4']]]);

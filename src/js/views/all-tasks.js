@@ -343,7 +343,7 @@ export function mountAllTasks(view, {
     const manual = state.order.field === 'manual';
     const shown = sortTasks(filterTasks(byOptions, filter, ctx), manual ? DEFAULT_ORDER : state.order);
     let groups = state.group && state.group !== 'none'
-      ? groupTasks(shown, state.group, { ...ctx, lists: applyListOrder(data.lists, readListOrder(getStorage)) }, tasks)
+      ? groupTasks(shown, state.group, { ...ctx, hideListsWithoutOpen: state.hideListsWithoutOpen, lists: applyListOrder(data.lists, readListOrder(getStorage)) }, tasks)
       : null;
     if (groups && manual && state.group === 'list') {
       groups = groups.map((group) => ({
@@ -353,16 +353,19 @@ export function mountAllTasks(view, {
           : sortByPosition(group.tasks, positionsOfList(data.memberships, group.key)),
       }));
     }
-    taskList.render(shown, ctx, { groups });
+    const visibleIds = groups && state.group === 'list' && state.hideListsWithoutOpen
+      ? new Set(groups.flatMap((group) => group.tasks.map((task) => task.id))) : null;
+    const visible = visibleIds ? shown.filter((task) => visibleIds.has(task.id)) : shown;
+    taskList.render(visible, ctx, { groups });
     showAdded();
     addBar.setKnown(exactMatchIndex(byOptions));
-    const nothingMatches = addHint.update({ text: filter.text ?? '', shown: shown.length, viewer: false });
-    empty.hidden = shown.length > 0 || nothingMatches;
+    const nothingMatches = addHint.update({ text: filter.text ?? '', shown: visible.length, viewer: false });
+    empty.hidden = visible.length > 0 || nothingMatches;
     if (!empty.hidden) {
       showNoMatch(describeFilters(filter, data.lists));
     }
-    info.update({ shown: shown.length, total: data.tasks.length, state, lists: data.lists });
-    model.setCounts({ shown: shown.length, total: data.tasks.length });
+    info.update({ shown: visible.length, total: data.tasks.length, state, lists: data.lists });
+    model.setCounts({ shown: visible.length, total: data.tasks.length });
   }
 
   /**

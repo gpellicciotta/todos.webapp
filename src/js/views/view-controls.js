@@ -30,6 +30,7 @@ const STRINGS = Object.freeze({
   filter: 'Filter',
   sortBy: 'Sort by',
   groupBy: 'Group by',
+  hideListsWithoutOpen: 'Hide lists without open tasks',
   groupedBy: (group) => `Grouped by ${group}`,
   direction: 'Direction',
   asc: 'Ascending',
@@ -184,6 +185,9 @@ export function sanitizeViewState(raw, kind = 'tasks') {
   if (GROUPINGS_OF[kind].includes(raw.group)) {
     state.group = raw.group;
   }
+  if (kind === 'tasks' && raw.hideListsWithoutOpen === true) {
+    state.hideListsWithoutOpen = true;
+  }
   if (order && sortFieldsOf(kind, state.group).includes(order.field) && ['asc', 'desc'].includes(order.direction)) {
     state.order = { field: order.field, direction: order.field === MANUAL ? 'asc' : order.direction };
   }
@@ -210,7 +214,8 @@ export function loadViewState(view, getStorage) {
 export function saveViewState(view, state, getStorage) {
   const filter = { ...state.filter };
   delete filter.text;
-  return writePreference(`view.${view}`, { filter, order: state.order, group: state.group ?? NONE }, getStorage);
+  return writePreference(`view.${view}`, { filter, order: state.order, group: state.group ?? NONE,
+    ...(kindOf(view) === 'tasks' && state.hideListsWithoutOpen === true ? { hideListsWithoutOpen: true } : {}) }, getStorage);
 }
 
 /**
@@ -236,7 +241,7 @@ export function isDefaultViewState(state, kind = 'tasks') {
   return !(typeof filter.text === 'string' && filter.text.trim())
     && hasExactly(statuses, DEFAULT_FILTER.statuses) && filter.finishedToday !== true && filter.showUpcoming !== false && filter.showEnded !== true
     && !filter.lists?.length && !filter.due?.length && !filter.created && typeof filter.shared !== 'boolean'
-    && (state.group ?? NONE) === NONE
+    && (state.group ?? NONE) === NONE && state.hideListsWithoutOpen !== true
     && order.field === fallback.field && (order.field === MANUAL || order.direction === fallback.direction);
 }
 
@@ -387,6 +392,9 @@ export function describeInfoLine({ shown, total, state, lists, kind = 'tasks' })
   parts.push(...describeFilters(state.filter, lists));
   if (state.group && state.group !== NONE) {
     parts.push(STRINGS.groupedBy(GROUP_LABELS[state.group]));
+  }
+  if (kind === 'tasks' && state.group === 'list' && state.hideListsWithoutOpen) {
+    parts.push(STRINGS.hideListsWithoutOpen);
   }
   const sort = describeSort(state.order, kind);
   if (sort) {
@@ -751,6 +759,9 @@ export function mountViewOptions(panel, route, context) {
   const groupSelect = make(doc, 'select', 'field__control view-options__group');
   groupSelect.setAttribute('aria-labelledby', groupHeading.id);
   fillSelect(groupSelect, groupings, GROUP_LABELS);
+  const hideLists = choice('unused', 'true', STRINGS.hideListsWithoutOpen);
+  delete hideLists.firstElementChild.dataset.filter;
+  hideLists.firstElementChild.dataset.toggle = 'hideListsWithoutOpen';
 
   const sortHeading = make(doc, 'h3', 'view-options__heading', STRINGS.sortBy);
   sortHeading.id = `${id}-sort`;
@@ -772,7 +783,7 @@ export function mountViewOptions(panel, route, context) {
   const done = button(doc, 'button view-options__done');
   content.append(make(doc, 'h3', 'view-options__heading', STRINGS.filter), accordion);
   if (groupings.length > 1) {
-    content.append(groupHeading, groupSelect);
+    content.append(groupHeading, groupSelect, hideLists);
   }
   content.append(sortHeading, select, directions);
   root.append(content, done);
@@ -831,6 +842,8 @@ export function mountViewOptions(panel, route, context) {
       }
     }
     groupSelect.value = state.group ?? NONE;
+    hideLists.hidden = kind !== 'tasks' || state.group !== 'list';
+    hideLists.firstElementChild.checked = state.hideListsWithoutOpen === true;
     fillSelect(select, sortFieldsOf(kind, state.group), FIELD_LABELS);
     select.value = state.order.field;
     for (const input of directions.querySelectorAll('input')) {
@@ -919,6 +932,16 @@ export function mountViewOptions(panel, route, context) {
         }
         else {
           filter.showUpcoming = false;
+        }
+      });
+    }
+    else if (input.dataset?.toggle === 'hideListsWithoutOpen') {
+      apply((state) => {
+        if (input.checked) {
+          state.hideListsWithoutOpen = true;
+        }
+        else {
+          delete state.hideListsWithoutOpen;
         }
       });
     }

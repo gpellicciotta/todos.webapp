@@ -565,7 +565,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
     The choice persists with view options, appears in the info line, and counts as a change for Reset.
   - Group by: a select with None, List, Due date, and Status (`VO-9`).
     **[Decided]** All tasks grouped by List shows "Hide lists without open tasks", off by default (`VO-16`).
-    It omits groups without ready or in-progress tasks, including No list, even when finished tasks match filters.
+    It omits groups without ready or in-progress tasks before filtering, including No list.
     The option persists with the view, appears in the info line, and Reset clears it.
   - Sort by: a field select and an Ascending or Descending toggle (`TV-9`).
     Grouped by List, All tasks adds Manual order first; each list group then keeps its list's manual order.

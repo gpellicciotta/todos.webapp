@@ -486,6 +486,25 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     expect(select.value).toBe('none');
   });
 
+  it('persists and resets the list visibility option, showing it only for List grouping', async () => {
+    await mount('tasks');
+    const group = panel.body.querySelector('.view-options__group');
+    const checkbox = () => panel.body.querySelector('input[data-toggle="hideListsWithoutOpen"]');
+    choose(group, 'list');
+    expect(checkbox().checked).toBe(false);
+    checkbox().click();
+    expect(models.tasks.get().hideListsWithoutOpen).toBe(true);
+    const storage = memoryStorage();
+    saveViewState('tasks', models.tasks.get(), () => storage);
+    expect(loadViewState('tasks', () => storage).hideListsWithoutOpen).toBe(true);
+    choose(group, 'status');
+    expect(checkbox().closest('label').hidden).toBe(true);
+    choose(group, 'list');
+    expect(checkbox().checked).toBe(true);
+    panel.body.querySelector('.view-options__reset').click();
+    expect(models.tasks.get().hideListsWithoutOpen).toBeUndefined();
+  });
+
   it('offers Group by as a select with None, Due date, and Status in a list view, but not List (LV-11)', async () => {
     await mount('list');
     const select = panel.body.querySelector('select.view-options__group');
