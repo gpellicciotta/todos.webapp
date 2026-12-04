@@ -5,19 +5,20 @@ session: codex-20261204-7d15a1
 needs: []
 branch: task/T0364-add-the-show-ended-view-option-off-by
 worktree: .plan/work/T0364-add-the-show-ended-view-option-off-by
-status: active
+status: completed
 started_at: "2026-12-03T23:29:27Z"
-ended_at: —
+ended_at: "2026-12-04T07:07:48Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 672.6, input: 89764, output: 15965, cache_read: 7587840, cache_write: 0}
+  worker: {turns: 2, duration_s: 894.0, input: 193932, output: 19368, cache_read: 10480640, cache_write: 0}
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-03T23:40:48Z"
-work_duration: 682.3
+work_duration: 227.8
 reviewed_by: "@gpellicciotta"
+completion-commit: 5bdbb1d93dae4eaf5ee30a21223fa900923868dc
 ---
 # T0364: Add the Show ended view option, off by default, hiding ended recurring series
 
@@ -81,4 +82,7 @@ Size estimate: 8 files, 260 lines
 
 - [2026-12-04] **[Verify]**
   Merged mainline changes; 177 unit tests, 106 browser tests, lint, and the service-worker check passed.
+
+- [2026-12-04] **[Complete]**
+  Task completed successfully.
 
