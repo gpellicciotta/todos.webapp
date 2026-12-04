@@ -1175,7 +1175,8 @@ Settings is one page with these sections:
   The hint reads "Shift+Enter and Alt+Enter always add. When this is off, Enter only searches."
   It applies at once; a choice the browser cannot store shows a toast and the switch turns back.
   While connected, the choice follows the account, and a download updates the open switch (`SYN-13`).
-- Sidebar: the Hide lists without open tasks switch, off by default (`LST-16`).
+- Sidebar: the Hide lists without open tasks switch is off by default and follows the account (`LST-16`, `SYN-13`).
+- When enabled, a muted count follows the visible sidebar rows and names the number of hidden lists.
   While connected it follows the account; a download updates the open switch and sidebar at once (`SYN-13`).
 - Reminders: the Remind me when tasks come due switch, off by default, and a Remind me list of lead times (`REM-1` to `REM-3`).
 - Calendar feed: create, copy, reset, or remove a private subscription link for all tasks.

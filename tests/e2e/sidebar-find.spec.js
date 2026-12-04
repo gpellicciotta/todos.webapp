@@ -4,6 +4,20 @@ import { expect, test } from '@playwright/test';
 
 const WIDE = { width: 1440, height: 900 };
 
+test('the sidebar setting hides empty lists while Lists retains them', async ({ page }) => {
+  await seed(page, 12);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#/settings');
+  await page.getByRole('switch', { name: 'Hide lists without open tasks' }).check();
+  await expect(page.locator('.app__sidebar [data-nav-lists] li:not([hidden])')).toHaveCount(0);
+  await expect(page.locator('[data-hidden-lists]')).toHaveText('12 lists hidden');
+  await page.goto('/#/lists');
+  await expect(page.getByRole('link', { name: /List 1/ }).first()).toBeVisible();
+  const field = page.locator('.app__sidebar').getByRole('searchbox', { name: 'Find a list' });
+  await field.fill('List 2');
+  await expect(page.locator('.app__sidebar [data-nav-lists] li:not([hidden])')).toHaveCount(1);
+});
+
 /**
  * Open the app and store lists named "List 1" to "List n".
  * @param {import('@playwright/test').Page} page the page

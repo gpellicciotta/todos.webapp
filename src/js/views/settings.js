@@ -18,8 +18,8 @@
 
 import { backupFileName, exportBackup } from '../core/backup.js';
 import {
-  DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl, readEnterAdds, readFoodCatalogue, readReminderLead, readReminders, readServerUrl, readTheme,
-  touchesSetting, writeEnterAdds, writeFoodCatalogue, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
+  DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl, readEnterAdds, readFoodCatalogue, readHideEmptyLists, readReminderLead, readReminders, readServerUrl, readTheme,
+  touchesSetting, writeEnterAdds, writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
 } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
@@ -122,7 +122,7 @@ const STRINGS = Object.freeze({
 });
 
 /** The sections that a link such as `#/settings?section=data` may name. */
-const SECTIONS = Object.freeze(['appearance', 'adding', 'reminders', 'foods', 'data', 'connection']);
+const SECTIONS = Object.freeze(['appearance', 'adding', 'sidebar', 'reminders', 'foods', 'data', 'connection']);
 
 /**
  * Create a settings section with its heading.
@@ -239,6 +239,31 @@ function addingSection(doc, getStorage, toaster) {
   });
   label.append(control, doc.createTextNode(STRINGS.enterAdds));
   element.append(label, hint);
+  return { element, destroy: stop };
+}
+
+/** Create the account-synced sidebar visibility switch. */
+function sidebarSection(doc, getStorage, toaster) {
+  const element = section(doc, 'sidebar', 'Sidebar');
+  const label = make(doc, 'label', 'switch');
+  const control = doc.createElement('input');
+  control.className = 'switch__control';
+  control.type = 'checkbox';
+  control.setAttribute('role', 'switch');
+  control.checked = readHideEmptyLists(getStorage);
+  control.addEventListener('change', () => {
+    if (!writeHideEmptyLists(control.checked, getStorage)) {
+      control.checked = !control.checked;
+      toaster?.show('Hide lists without open tasks could not be saved on this device, so it stays as it was.');
+    }
+  });
+  const stop = onSettingsChange((names) => {
+    if (touchesSetting(names, 'todos.sidebar.hide-empty')) {
+      control.checked = readHideEmptyLists(getStorage);
+    }
+  });
+  label.append(control, doc.createTextNode('Hide lists without open tasks'));
+  element.append(label);
   return { element, destroy: stop };
 }
 
@@ -982,12 +1007,13 @@ export function mountSettings(view, {
   const connection = connectionSection(doc, { getStorage, session, sync, toaster, assign, store, api });
   const data = dataSection(doc, store, toaster, { session, sync }, url);
   const adding = addingSection(doc, getStorage, toaster);
+  const sidebar = sidebarSection(doc, getStorage, toaster);
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
   const appearance = appearanceSection(doc, getStorage, toaster);
   const foods = foodsSection(doc, getStorage, toaster);
   const calendar = section(doc, 'calendar-feed', 'Calendar feed');
   const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
-  root.append(appearance.element, adding.element, reminders.element, calendar, foods.element, data.element, connection.element);
+  root.append(appearance.element, adding.element, sidebar.element, reminders.element, calendar, foods.element, data.element, connection.element);
   view.replaceChildren(root);
   return {
     /**
@@ -1014,6 +1040,7 @@ export function mountSettings(view, {
     destroy() {
       appearance.destroy();
       adding.destroy();
+      sidebar.destroy();
       reminders.destroy();
       calendarFeed.destroy();
       foods.destroy();

@@ -14,7 +14,7 @@ export const PREFIX = 'todos.';
  * The settings that follow the account while connected, as full keys; a trailing `*` matches any rest of the key.
  * A later setting joins the sync by joining this list.
  */
-export const SYNCED_SETTINGS = Object.freeze(['todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds', 'todos.food-catalogue', 'todos.food.*']);
+export const SYNCED_SETTINGS = Object.freeze(['todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds', 'todos.sidebar.hide-empty', 'todos.food-catalogue', 'todos.food.*']);
 
 /** The map of a synced name to its ISO edit time, and the names not uploaded yet; both stay on this device. */
 export const EDIT_TIMES_KEY = 'settings.edit-times';
@@ -248,6 +248,20 @@ export function readEnterAdds(getStorage = () => globalThis.localStorage) {
  */
 export function writeEnterAdds(value, getStorage) {
   return writePreference('enter-adds', value === true, getStorage);
+}
+
+/** Read the account-synced sidebar visibility choice. */
+export function readHideEmptyLists(getStorage) {
+  return readPreference('sidebar.hide-empty', false, getStorage) === true;
+}
+
+/** Store and announce the sidebar visibility choice. */
+export function writeHideEmptyLists(value, getStorage) {
+  const saved = writePreference('sidebar.hide-empty', value === true, getStorage);
+  if (saved) {
+    announceSettings(['todos.sidebar.hide-empty']);
+  }
+  return saved;
 }
 
 /** Read the opt-in food catalogue choice. */

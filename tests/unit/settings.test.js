@@ -785,6 +785,34 @@ describe('Export backup in Settings', () => {
 });
 
 describe('Adding tasks in Settings', () => {
+  it('offers an account-synced sidebar visibility switch, off by default', () => {
+    const stored = new Map();
+    const storage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)) };
+    const view = document.body.appendChild(document.createElement('div'));
+    const session = { state: () => 'local', account: () => null, serverUrl: () => 'https://todos.example.com', subscribe: () => () => {} };
+    mountSettings(view, { session, toaster: { show: vi.fn() }, getStorage: () => storage });
+    const control = view.querySelector('#settings-sidebar').parentElement.querySelector('[role="switch"]');
+    expect(control.checked).toBe(false);
+    control.click();
+    expect(stored.get('todos.sidebar.hide-empty')).toBe('true');
+    stored.set('todos.sidebar.hide-empty', 'false');
+    announceSettings(['todos.sidebar.hide-empty']);
+    expect(control.checked).toBe(false);
+  });
+
+  it('reverts the sidebar switch and reports storage failure', () => {
+    const view = document.body.appendChild(document.createElement('div'));
+    const toaster = { show: vi.fn() };
+    const session = { state: () => 'local', account: () => null, serverUrl: () => 'https://todos.example.com', subscribe: () => () => {} };
+    const storage = { getItem: () => null, setItem: () => {
+      throw new Error('blocked');
+    } };
+    mountSettings(view, { session, toaster, getStorage: () => storage });
+    const control = view.querySelector('#settings-sidebar').parentElement.querySelector('[role="switch"]');
+    control.click();
+    expect(control.checked).toBe(false);
+    expect(toaster.show).toHaveBeenCalledWith('Hide lists without open tasks could not be saved on this device, so it stays as it was.');
+  });
   afterEach(() => {
     document.body.innerHTML = '';
   });
@@ -910,7 +938,7 @@ describe('sections that moved to Help', () => {
 
   it('keeps Appearance, Adding tasks, Reminders, Data, and Connection, with no Keyboard shortcuts or About section', () => {
     const titles = [...mountScreen().querySelectorAll('section > h2')].map((heading) => heading.textContent);
-    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Reminders', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
+    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Sidebar', 'Reminders', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
   });
 
   it('shows no shortcut list, version line, add field syntax, or source link', () => {

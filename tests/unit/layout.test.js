@@ -44,6 +44,29 @@ describe('applyTheme', () => {
 });
 
 describe('renderShell navigation', () => {
+  it('hides empty lists while preserving the current list and search access', async () => {
+    const { announceSettings } = await import('../../src/js/core/preferences.js');
+    const { root, shell } = render();
+    const lists = Array.from({ length: 12 }, (_, i) => ({ id: `l${i}`, name: `List ${i}` }));
+    shell.setLists(lists, { all: 1, byList: new Map([['l0', { open: 1 }]]) });
+    shell.update({ view: 'list', viewKey: 'list', params: { listId: 'l1' } }, 'List 1');
+    localStorage.setItem('todos.sidebar.hide-empty', 'true');
+    announceSettings(['todos.sidebar.hide-empty']);
+    expect(root.querySelectorAll('[data-nav-lists] li:not([hidden])')).toHaveLength(2);
+    expect(root.querySelector('[data-hidden-lists]').textContent).toBe('10 lists hidden');
+    const field = root.querySelector('[data-find-lists]');
+    field.value = 'List 2';
+    field.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(root.querySelector('[data-nav="list:l2"]').closest('li').hidden).toBe(false);
+    field.value = '';
+    field.dispatchEvent(new Event('input'));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    shell.setLists(lists, { all: 2, byList: new Map([['l0', { open: 1 }], ['l2', { open: 1 }]]) });
+    expect(root.querySelector('[data-nav="list:l2"]').closest('li').hidden).toBe(false);
+    expect(root.querySelector('[data-hidden-lists]').textContent).toBe('9 lists hidden');
+    shell.destroy();
+  });
   it('shows a labeled close control only on utility views', () => {
     const { root, shell } = render();
     for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' })) {

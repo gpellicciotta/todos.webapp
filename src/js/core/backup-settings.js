@@ -25,7 +25,7 @@ export function validBackupSetting(name, value) {
   if (!isSyncedSetting(name)) {
     return false;
   }
-  if (name === 'todos.enter-adds' || name === 'todos.food-catalogue') {
+  if (name === 'todos.enter-adds' || name === 'todos.food-catalogue' || name === 'todos.sidebar.hide-empty') {
     return typeof value === 'boolean';
   }
   if (name === 'todos.lists.order') {

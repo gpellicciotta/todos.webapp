@@ -37,7 +37,7 @@ import { FIND_MAX_LENGTH, findLists } from '../core/list-find.js';
 import {
   applyListOrder, movedMessage, moveList, moveListToEnd, onListOrderChange, readListOrder, writeListOrder,
 } from '../core/list-order.js';
-import { onSettingsChange, readFoodCatalogue, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
+import { onSettingsChange, readFoodCatalogue, readHideEmptyLists, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
 import { attachSyncIndicator } from '../views/sync-indicator.js';
 import { attachInbox } from './inbox.js';
@@ -225,6 +225,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       <div class="sidebar__scroll">
         <p class="sidebar__find-empty" hidden>${STRINGS.noListMatches}</p>
         <ul class="nav-list app__nav-list" aria-label="${STRINGS.lists}" data-nav-lists></ul>
+        <p class="sidebar__find-empty" data-hidden-lists hidden></p>
       </div>
       <ul class="nav-list app__nav-list sidebar__foot" data-food-nav></ul>
     </nav>
@@ -273,6 +274,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   const findField = root.querySelector('[data-find-lists]');
   const findCount = root.querySelector('.sidebar__find-count');
   const findEmpty = root.querySelector('.sidebar__find-empty');
+  const hiddenLists = root.querySelector('[data-hidden-lists]');
   const listScroll = root.querySelector('.sidebar__scroll');
 
   /** Follow the opt-in navigation on this tab and across devices. */
@@ -291,6 +293,9 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   const stopFoods = onSettingsChange((names) => {
     if (touchesSetting(names, 'todos.food-catalogue')) {
       updateFoods();
+    }
+    if (touchesSetting(names, 'todos.sidebar.hide-empty')) {
+      renderLists();
     }
   });
   updateFoods();
@@ -327,9 +332,16 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     const text = findField.value.trim();
     const total = rows.size;
     const found = new Set(findLists(shownLists, text).map((list) => list.id));
+    let hiddenCount = 0;
     for (const [id, parts] of rows) {
-      parts.item.hidden = !found.has(id);
+      const empty = readHideEmptyLists() && id !== currentListId && countOf(shownCounts, id).open === 0;
+      if (empty) {
+        hiddenCount += 1;
+      }
+      parts.item.hidden = !found.has(id) || (text === '' && empty);
     }
+    hiddenLists.hidden = hiddenCount === 0 || text !== '';
+    hiddenLists.textContent = `${hiddenCount} ${hiddenCount === 1 ? 'list' : 'lists'} hidden`;
     findBox.hidden = total < FIND_FROM && text === '';
     findCount.textContent = text === '' ? '' : `${found.size} of ${total}`;
     findEmpty.hidden = text === '' || found.size > 0;
@@ -636,6 +648,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       if (listId !== currentListId) {
         currentListId = listId;
         revealId = listId;
+        applyFilter();
       }
       markCurrent();
       inboxView?.setCurrent(next.view === 'inbox');
