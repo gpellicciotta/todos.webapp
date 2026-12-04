@@ -1,5 +1,49 @@
 ## Walkthrough & Validation
 
+Merge verification: `$env:E2E_PORT='18754'; npx playwright test tests/e2e/all-tasks.spec.js tests/e2e/list.spec.js tests/e2e/focus.spec.js tests/e2e/shell.spec.js` (exit 0; final output):
+
+```text
+  ✓   98 [chromium] › tests\e2e\shell.spec.js:639:1 › every route renders its title and its view, and the sidebar follows the lists (5.3s)
+  ✓  101 [chromium] › tests\e2e\shell.spec.js:722:1 › Escape closes an open editor route (1.9s)
+  ✓  100 [chromium] › tests\e2e\shell.spec.js:701:1 › the n and / shortcuts focus the add bar and search once a view has them (2.9s)
+  ✓   66 [chromium] › tests\e2e\list.spec.js:490:3 › List screen › a list of 300 tasks renders the rows in view, and moves and drags reach rows past them (TEC-16) (42.6s)
+  ✓  103 [chromium] › tests\e2e\shell.spec.js:745:1 › a newer app version in another tab shows a lasting banner with Reload (2.4s)
+  ✓  102 [chromium] › tests\e2e\shell.spec.js:729:1 › the theme follows the system by default and a stored preference pins it (3.6s)
+  ✓  104 [chromium] › tests\e2e\shell.spec.js:769:1 › a start-up failure shows an error banner instead of a broken page (3.1s)
+  ✓  105 [chromium] › tests\e2e\shell.spec.js:786:3 › the wide layout places the add bar, editor, and floating button in shell areas (2.5s)
+  ✓  106 [chromium] › tests\e2e\shell.spec.js:786:3 › the compact layout places the add bar, editor, and floating button in shell areas (2.5s)
+
+  106 passed (2.0m)
+```
+
+Merge verification: `npx vitest run tests/unit/query.test.js tests/unit/view-controls.test.js tests/unit/layout.test.js tests/unit/precache.test.js` (exit 0):
+
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0364-add-the-show-ended-view-option-off-by
+
+
+ Test Files  4 passed (4)
+      Tests  177 passed (177)
+   Start at  08:04:53
+   Duration  3.66s (tests 50%, environment 34%, transform 8%, import 7%, setup 1%, worker 1%)
+```
+
+Merge verification: `npm run lint` (exit 0):
+
+```text
+> todos-webapp@1.2.0-pre lint
+> eslint .
+```
+
+Merge verification: `npm run check:sw` (exit 0):
+
+```text
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 178 precached files match VERSION 2026-12-04.2.
+```
+
 `npx vitest run tests/unit/query.test.js tests/unit/view-controls.test.js` (red phase, exit 1):
 
 ```text

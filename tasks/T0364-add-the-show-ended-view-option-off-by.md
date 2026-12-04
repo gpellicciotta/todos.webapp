@@ -8,9 +8,16 @@ worktree: .plan/work/T0364-add-the-show-ended-view-option-off-by
 status: active
 started_at: "2026-12-03T23:29:27Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 672.6, input: 89764, output: 15965, cache_read: 7587840, cache_write: 0}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-03T23:40:48Z"
+work_duration: 682.3
+reviewed_by: "@gpellicciotta"
 ---
 # T0364: Add the Show ended view option, off by default, hiding ended recurring series
 
@@ -30,7 +37,7 @@ Size estimate: 8 files, 260 lines
 - [x] **[Verify]**    Run unit and e2e suites, lint, and the service-worker check.
 - [x] **[Doc]**       Update ui-design.md, local-store.md, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot View options and a view with an ended series at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-03] **[Doc]**
@@ -62,4 +69,16 @@ Size estimate: 8 files, 260 lines
 
 - [2026-12-04] **[Visual]**
   Compared [before](T0364-add-the-show-ended-view-option-off-by/before-light-390.png) and [after](T0364-add-the-show-ended-view-option-off-by/after-light-390.png); captured [ended](T0364-add-the-show-ended-view-option-off-by/ended-dark-1280.png).
+
+- [2026-12-04] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-04] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-04] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Initial UI review done; technical follow-up review can be done by agent.
+
+- [2026-12-04] **[Verify]**
+  Merged mainline changes; 177 unit tests, 106 browser tests, lint, and the service-worker check passed.
 
