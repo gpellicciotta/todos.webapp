@@ -92,6 +92,19 @@ Now every tab reports its visibility on the `todos-sync` BroadcastChannel.
 Details: [engine.js](../src/js/sync/engine.js) `afterDrain`, [push.js](../src/js/sync/push.js) `wakeLeader`, and
 [local-store.md](specs/local-store.md#sync-queue).
 
+### Why does only one tab sync?
+All tabs share one IndexedDB store, so one tab must own its queue and feed cursor (`SYN-12`).
+- Every tab writes to the same `sync-queue`; the leader sends it in order, one request per change.
+- Two drainers would send the same entry twice or out of order.
+- The app rolls back any change the service refuses, so a refused repeat could undo a valid change.
+- Pulls advance one stored cursor and apply rows by revision; parallel pulls would race on both.
+- First-connect adoption and erase must run once per account.
+- One poller keeps requests at one per 30 seconds, whatever the number of tabs.
+- Reminders reuse the pattern, so a reminder never shows twice (`REM-9`).
+
+The specs record the decision but not these reasons; they follow from the queue and cursor design.
+Details: T0025 and T0026 technical specs, [push.js](../src/js/sync/push.js), and [local-store.md](specs/local-store.md).
+
 ## Updates
 
 ### Why does a new tab still show the old version after a push?
