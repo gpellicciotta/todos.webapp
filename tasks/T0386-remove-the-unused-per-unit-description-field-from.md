@@ -1,11 +1,11 @@
 ---
 id: T0386
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0386-remove-the-unused-per-unit-description-field-from
+worktree: .plan/work/T0386-remove-the-unused-per-unit-description-field-from
+status: active
+started_at: "2026-12-06T10:35:32Z"
 ended_at: —
 review: agent
 preview: none
