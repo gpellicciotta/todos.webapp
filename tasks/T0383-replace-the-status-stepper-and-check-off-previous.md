@@ -1,6 +1,7 @@
 ---
 id: T0383
 owner: "@gemini"
+session: antigravity-20261206-c37465
 needs: []
 branch: task/T0383-replace-the-status-stepper-and-check-off-previous
 worktree: .plan/work/T0383-replace-the-status-stepper-and-check-off-previous
@@ -21,13 +22,13 @@ Completion check: `npx vitest run tests/unit/task-editor.test.js` and `npx playw
 Size estimate: 5 files, 250 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0375 Status actions rules and wireframes, and the actions in task-editor.js.
-- [ ] **[Implement]** Author failing unit tests and e2e scenarios for Log one, Mark not done, and the removed controls.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Replace the stepper and Check off previous period.
-- [ ] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
-- [ ] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read the approved T0375 Status actions rules and wireframes, and the actions in task-editor.js.
+- [x] **[Implement]** Author failing unit tests and e2e scenarios for Log one, Mark not done, and the removed controls.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Replace the stepper and Check off previous period.
+- [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
+- [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -39,4 +40,24 @@ Size estimate: 5 files, 250 lines
 
 - [2026-12-06] **[Review]**
   Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
+
+- [2026-12-06] **[Verify]**
+  Confirmed red phase: 9 unit tests and 2 Playwright tests failed because stepper and previous-period remained and Log one / Mark not done were absent.
+
+- [2026-12-06] **[Implement]**
+  Replaced the Status stepper and Check off previous period with Log one and Mark not done in task-editor.js; kept store grace helpers since postEvent still uses them.
+
+- [2026-12-06] **[Doc]**
+  Updated task-editor.js module header, docs/specs/ui-design.md (undeclared spec clarification), CHANGELOG.md, and service worker precache version 2026-12-06.12.
+
+- [2026-12-06] **[Visual]**
+  Captured before and after Status screenshots at 390 and 1280 px in light and dark.
+  - Before: [before-times-n-390-light.png](T0383-replace-the-status-stepper-and-check-off-previous/before-times-n-390-light.png), [before-done-todo-1280-dark.png](T0383-replace-the-status-stepper-and-check-off-previous/before-done-todo-1280-dark.png).
+  - After: [after-times-n-390-light.png](T0383-replace-the-status-stepper-and-check-off-previous/after-times-n-390-light.png), [after-done-todo-1280-dark.png](T0383-replace-the-status-stepper-and-check-off-previous/after-done-todo-1280-dark.png).
+
+- [2026-12-06] **[Verify]**
+  All 2480 Vitest unit tests, 45 task-editor Playwright tests, ESLint, and SW checks passed. Size note: 412 counted lines from replacing old tests and adding 390/1280 px geometry specs.
+  - Files touched: 5.
+  - Lines touched: 412.
+  - Reopenings: 0.
 
