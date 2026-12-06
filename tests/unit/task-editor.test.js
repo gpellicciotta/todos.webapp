@@ -2254,6 +2254,94 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       expect(visible(action('select-entries'))).toBe(false);
       expect(items().every((item) => !visible(item.querySelector('button[data-action="remove-entry"]')))).toBe(true);
     });
+
+    it('opens Status at occurrence #2\'s period from History Edit entries and focuses the period title (TSK-17, TSK-25)', async () => {
+      await open(goalTask(KCAL, TUE, DAILY), { now: DAY_NOW, occurrences: [SUN, MON, TUE], events: DAILY_EVENTS });
+      const tabByName = (name) => [...document.querySelectorAll('[role="tab"]')].find((el) => el.textContent === name);
+      tabByName('History').click();
+      await vi.waitFor(() => expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"]')).not.toBeNull());
+
+      const occ2 = document.querySelector('[data-history="occurrences"] [data-occurrence="2"]');
+      const editBtn = occ2.querySelector('button[data-action="edit-entries"]');
+      expect(editBtn).not.toBeNull();
+      expect(editBtn.textContent).toBe('Edit entries');
+      expect(editBtn.classList.contains('button--quiet')).toBe(true);
+      expect(editBtn.getAttribute('aria-label')).toContain('Edit entries');
+      expect(editBtn.closest('.task-history__group-head')).not.toBeNull();
+
+      await click(editBtn);
+      await vi.waitFor(() => expect(tabByName('Status').getAttribute('aria-selected')).toBe('true'));
+      expect(document.querySelector('[data-tab="status"]').hidden).toBe(false);
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      expect(document.activeElement).toBe(q('[data-part="period-title"]'));
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m3', 'm2', 'm1']);
+
+      // Opening the current occurrence (#3) from History returns Status to Today and focuses the period title.
+      tabByName('History').click();
+      const occ3Edit = document.querySelector('[data-history="occurrences"] [data-occurrence="3"] button[data-action="edit-entries"]');
+      await click(occ3Edit);
+      await vi.waitFor(() => expect(tabByName('Status').getAttribute('aria-selected')).toBe('true'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Today, Tue 17 Nov');
+      expect(document.activeElement).toBe(q('[data-part="period-title"]'));
+    });
+
+    it('opens Status from History Edit entries while connected when the past occurrence came from the server', async () => {
+      const paged = (list) => ({ elements: list, 'end-bookmark': null });
+      const api = {
+        send: vi.fn(async (method, path) => {
+          const isPaged = path.includes('page=');
+          const list = path.includes('/occurrences') ? [TUE, MON, SUN] : [...DAILY_EVENTS].reverse();
+          return { status: 200, ok: true, headers: { get: () => null }, body: isPaged ? paged(list) : list };
+        }),
+      };
+      await open(goalTask(KCAL, { ...TUE, entries: [] }, DAILY), { now: DAY_NOW, occurrences: [TUE], events: [], api });
+      const tabByName = (name) => [...document.querySelectorAll('[role="tab"]')].find((el) => el.textContent === name);
+      tabByName('History').click();
+      await vi.waitFor(() => expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"] button[data-action="edit-entries"]')).not.toBeNull());
+
+      await click(document.querySelector('[data-history="occurrences"] [data-occurrence="2"] button[data-action="edit-entries"]'));
+      await vi.waitFor(() => expect(tabByName('Status').getAttribute('aria-selected')).toBe('true'));
+      await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov'));
+      expect(document.activeElement).toBe(q('[data-part="period-title"]'));
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m3', 'm2', 'm1']);
+    });
+
+    it('hides History Edit entries for viewers and deleted tasks', async () => {
+      const tabByName = (name) => [...document.querySelectorAll('[role="tab"]')].find((el) => el.textContent === name);
+      // Deleted task.
+      await open({ ...goalTask(KCAL, TUE, DAILY), 'deletion-time': '2026-11-17T10:00:00.000Z' },
+        { now: DAY_NOW, occurrences: [SUN, MON, TUE], events: DAILY_EVENTS });
+      tabByName('History').click();
+      await vi.waitFor(() => expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"]')).not.toBeNull());
+      expect(document.querySelectorAll('[data-history="occurrences"] button[data-action="edit-entries"]')).toHaveLength(0);
+
+      // Viewer role.
+      const viewerTask = { ...goalTask(KCAL, TUE, DAILY), 'owner-id': 9 };
+      resetBody('<div data-editor-slot hidden></div>');
+      panel?.destroy();
+      store = fakeStore();
+      store.getTask = vi.fn(async () => viewerTask);
+      store.occurrencesOfTask = vi.fn(async () => [SUN, MON, TUE]);
+      store.eventsOfTask = vi.fn(async () => DAILY_EVENTS);
+      store.listLists = vi.fn(async () => [{ id: 'l1', name: 'Home', role: 'viewer', owner: { id: 9, name: 'Sam Roe' } }]);
+      store.listsOfTask = vi.fn(async () => ['l1']);
+      store.queue = { getState: vi.fn(async () => 3) };
+      let editor;
+      panel = createEditorPanel({
+        slot: document.querySelector('[data-editor-slot]'), close: vi.fn(),
+        editors: { task: (view, route) => {
+          editor = mountTaskEditor(view, route, { store, toaster: { show: vi.fn() }, locale: 'en', now: () => new Date(DAY_NOW) });
+          return editor;
+        } },
+      });
+      panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
+      await editor.idle();
+      tabByName('History').click();
+      await vi.waitFor(() => expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"]')).not.toBeNull());
+      expect(document.querySelectorAll('[data-history="occurrences"] button[data-action="edit-entries"]')).toHaveLength(0);
+    });
   });
 
   describe('focus', () => {
@@ -2303,12 +2391,12 @@ describe('task history of occurrences (TSK-17)', () => {
    * @param {object} [options] the occurrences, events, notes, task, and a connected session
    * @returns {Promise<object>} the history
    */
-  async function show({ occurrences = DAYS, events = EVENTS, notes = [], task = null, session = null, api = null } = {}) {
+  async function show({ occurrences = DAYS, events = EVENTS, notes = [], task = null, session = null, api = null, onEditEntries = null, readOnly = () => false } = {}) {
     resetBody('<div></div>');
     const store = { eventsOfTask: async () => events, occurrencesOfTask: async () => occurrences, notesOfTask: async () => notes };
     const shown = task ?? { ...TASK, 'lifecycle-rules': { ...TASK['lifecycle-rules'], ...RULES }, 'current-occurrence': occurrences[0] ?? CURRENT };
     const history = createTaskHistory({ document, store, taskId: 't1', locale: 'en', api, session, userId: () => 3, task: () => shown,
-      dayOptions: () => ({ timeZone: 'UTC', now }) });
+      dayOptions: () => ({ timeZone: 'UTC', now }), onEditEntries, readOnly });
     document.body.append(history.element);
     await history.load();
     return history;
@@ -2403,6 +2491,34 @@ describe('task history of occurrences (TSK-17)', () => {
     item(5).querySelector('details').dispatchEvent(new Event('toggle'));
     history.showNotes([]);
     expect([item(5).querySelector('details').open, item(4).querySelector('details').open]).toEqual([false, true]);
+  });
+
+  it('places Edit entries beside the first group title, or alone when an occurrence has no groups, and hides it when read-only', async () => {
+    const onEditEntries = vi.fn();
+    await show({ onEditEntries });
+    // #4 has Changes and Entries: Edit entries sits in the group head beside Changes only.
+    const heads4 = [...item(4).querySelectorAll('.task-history__group-head')];
+    expect(heads4).toHaveLength(1);
+    expect(heads4[0].querySelector('.task-history__group-title').textContent).toBe('Changes');
+    expect(heads4[0].querySelector('button[data-action="edit-entries"]').textContent).toBe('Edit entries');
+
+    // #5 has Entries only: Edit entries sits beside Entries.
+    const heads5 = [...item(5).querySelectorAll('.task-history__group-head')];
+    expect(heads5).toHaveLength(1);
+    expect(heads5[0].querySelector('.task-history__group-title').textContent).toBe('Entries');
+
+    // #2 has no changes, entries, or notes: Edit entries sits alone in --only.
+    const only2 = item(2).querySelector('.task-history__group-head--only');
+    expect(only2).not.toBeNull();
+    expect(only2.querySelector('button[data-action="edit-entries"]').textContent).toBe('Edit entries');
+
+    heads4[0].querySelector('button[data-action="edit-entries"]').click();
+    expect(onEditEntries).toHaveBeenCalledWith(expect.objectContaining({ occurrence: 4 }), expect.any(Array));
+
+    // Read-only hides Edit entries across every occurrence.
+    await show({ onEditEntries, readOnly: () => true });
+    expect(document.querySelectorAll('button[data-action="edit-entries"]')).toHaveLength(0);
+    expect(item(2).querySelector('.task-history__group-head--only')).toBeNull();
   });
 });
 

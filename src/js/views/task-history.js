@@ -4,7 +4,8 @@
  * The history loads once the editor asks for it, as its History tab first shows, and again on Refresh.
  * A summary counts local records; a From and To date filter selects the occurrences whose period overlaps the range,
  * and the list pages 20 at a time. Each occurrence folds, the newest open: its summary shows a status icon, its number,
- * its period, its progress, and its counts; open, it lists its rule changes, its live entries, and its notes.
+ * its period, its progress, and its counts; open, it lists its rule changes, its live entries, and its notes,
+ * with a quiet Edit entries button beside its first group title (hidden for viewers and deleted tasks) that opens Status at that period.
  * Each record takes a time line, with its author after the time, and its contents indented below.
  * While connected it reads the server routes `GET /api/tasks/{{task-id}}/occurrences` and `/events` page by page,
  * since the change feed carries neither; in local mode, or when the server cannot answer, it reads the local stores.
@@ -25,6 +26,7 @@ const STRINGS = Object.freeze({
   failed: 'The history could not be loaded.', more: 'Load more occurrences', missed: 'Missed', partly: 'Partly done', notOnTrack: ', not on track',
   from: 'from ', notesOf: 'Notes of occurrence ', you: 'You', collaborator: 'Collaborator', formerMember: 'Former member', max: 'max ', atLeast: 'at least ',
   changes: 'Changes', entries: 'Entries', notes: 'Notes', cancelled: 'Cancelled', reopened: 'Reopened', none2: 'none',
+  editEntries: 'Edit entries', editEntriesOf: 'Edit entries of occurrence #',
 });
 
 /** How many occurrences the history shows at first, and how many each Load more adds. */
@@ -190,11 +192,13 @@ function spriteIcon(doc, name, classes = []) {
  * @param {() => object} [options.dayOptions] reads the day options: locale, task timezone, and now
  * @param {() => object|null} [options.task] reads the current task for dates, rules, and the default date range
  * @param {() => string|null} [options.ownerName] reads the connected task owner's name
+ * @param {(occurrence: object, events: object[]) => void} [options.onEditEntries] opens Status at an occurrence's period
+ * @param {() => boolean} [options.readOnly] tells whether the task is read-only (viewer or deleted), hiding Edit entries
  * @returns {{element: HTMLElement, load: () => Promise<void>, showNotes: (notes: object[]) => void}} the history;
  *   `showNotes` redraws the notes of a shown history without reading the occurrences and events again
  */
 export function createTaskHistory({ document: doc, store, taskId, api = null, session = null, locale, userId = () => null,
-  dayOptions = () => ({ locale }), task = () => null, ownerName = () => null }) {
+  dayOptions = () => ({ locale }), task = () => null, ownerName = () => null, onEditEntries = null, readOnly = () => false }) {
   const element = el(doc, 'div', 'task-history');
   const status = el(doc, 'p', 'task-history__status');
   status.setAttribute('role', 'status');
@@ -480,7 +484,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     return item;
   }
 
-  function group(title, records, label = title) {
+  function group(title, records, label = title, action = null) {
     if (!records.length) {
       return null;
     }
@@ -488,7 +492,15 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const list = el(doc, 'ul', 'records');
     list.setAttribute('aria-label', label);
     list.append(...records);
-    wrapper.append(el(doc, 'p', 'task-history__group-title', title), list);
+    const titleEl = el(doc, 'p', 'task-history__group-title', title);
+    if (action) {
+      const head = el(doc, 'div', 'task-history__group-head');
+      head.append(titleEl, action);
+      wrapper.append(head, list);
+    }
+    else {
+      wrapper.append(titleEl, list);
+    }
     return wrapper;
   }
 
@@ -534,11 +546,27 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     const summaryLine = el(doc, 'summary', 'task-history__fold-summary');
     summaryLine.append(text, spriteIcon(doc, 'chevron-down', ['task-history__fold-icon']));
     const parts = el(doc, 'div', 'task-history__fold-body');
-    parts.append(...[
-      group(STRINGS.changes, changes.map((event) => record('change', event.id, event['creation-time'], author(event), changeLines(event).join('\n'), '', oneDay))),
-      group(STRINGS.entries, entries.map((event) => record('entry', event.id, event['creation-time'], author(event), entryWords(event, goal, locale), event.label, oneDay))),
-      group(STRINGS.notes, notes.map((note) => record('note', note.id, note['creation-time'], author(note), note.text, '', oneDay)), `${STRINGS.notesOf}${item.occurrence}`),
-    ].filter(Boolean));
+    let edit = null;
+    if (onEditEntries && !readOnly()) {
+      edit = el(doc, 'button', 'button button--quiet task-history__edit', STRINGS.editEntries);
+      edit.type = 'button';
+      edit.dataset.action = 'edit-entries';
+      edit.setAttribute('aria-label', `${STRINGS.editEntriesOf}${item.occurrence}`);
+      edit.addEventListener('click', () => onEditEntries(item, own));
+    }
+    const groups = [
+      [STRINGS.changes, changes.map((event) => record('change', event.id, event['creation-time'], author(event), changeLines(event).join('\n'), '', oneDay)), STRINGS.changes],
+      [STRINGS.entries, entries.map((event) => record('entry', event.id, event['creation-time'], author(event), entryWords(event, goal, locale), event.label, oneDay)), STRINGS.entries],
+      [STRINGS.notes, notes.map((note) => record('note', note.id, note['creation-time'], author(note), note.text, '', oneDay)), `${STRINGS.notesOf}${item.occurrence}`],
+    ].filter(([, list]) => list.length > 0);
+    if (groups.length) {
+      parts.append(...groups.map(([title, list, label], index) => group(title, list, label, index === 0 ? edit : null)));
+    }
+    else if (edit) {
+      const only = el(doc, 'div', 'task-history__group-head task-history__group-head--only');
+      only.append(edit);
+      parts.append(only);
+    }
     fold.append(summaryLine, parts);
     row.append(fold);
     return row;

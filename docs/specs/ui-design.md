@@ -1090,6 +1090,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - An open occurrence lists its Changes, then its live Entries, then its Notes, each newest first.
   - **[Decided]** Each occurrence offers `Edit entries`, a quiet button beside the fold's first group title (`TSK-17`).
     It shares a center-aligned row with that title and opens the Status tab at that occurrence's period (`TSK-25`).
+    An empty fold right-aligns it alone. Activating it moves focus to the Status period title, or the status line on one-off tasks.
     Viewers and deleted tasks see no `Edit entries` button.
   - Each record takes a time line, then its contents indented below, so long values and comments keep the width.
   - Entries show values, then the multiline comment with clickable plain-text links (`TSK-21`, `NOT-7`); undone entries never show.

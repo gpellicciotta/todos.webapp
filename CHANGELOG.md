@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Added an Edit entries button to each History occurrence that opens Status at that period.
 - FrontEnd: Replaced the Status checks stepper and Check off previous period with Log one and Mark not done.
 - FrontEnd: Opened Food combobox suggestions only on typing or ArrowDown, keeping them closed on focus and when cleared.
 - FrontEnd: Replaced the food picker with one Food combobox, plain kcal input, Quantity, and live kcal sum.

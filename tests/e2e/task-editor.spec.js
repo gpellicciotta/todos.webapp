@@ -1747,3 +1747,126 @@ for (const width of [390, 1280]) {
     expect(problems).toEqual([]);
   });
 }
+
+test.describe('History Edit entries (TSK-17, TSK-25)', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`opens Status at a past period from History Edit entries by pointer and keyboard at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      await page.clock.install({ time: new Date('2026-11-14T09:00:00Z') });
+      await page.goto('/#/tasks');
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+      // Day 1 (Sat 14 Nov): setup; Day 2 (Sun 15 Nov): empty (0 changes/entries/notes); Day 3 (Mon 16 Nov): rule change + 3 entries (Failed); Day 4 (Tue 17 Nov): 2 entries.
+      const id = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const task = await store.createTask({ description: 'Calories' });
+        await store.updateRules(task.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1500, 'goal-unit': 'kcal',
+          'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        store.close();
+        return task.id;
+      });
+      await page.clock.fastForward(47 * 3_600_000);
+      await page.evaluate(async (taskId) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.updateRules(taskId, { 'goal-target': 1600 });
+        await store.logEntry(taskId, { amount: 580, label: 'Bread' });
+        store.close();
+      }, id);
+      for (const [hours, amount, label] of [
+        [4, 640, 'Pasta salad'], [6, 500, 'Pizza'],
+        [16, 580, 'Oatmeal'], [3, 640, 'Salad'],
+      ]) {
+        await page.clock.fastForward(hours * 3_600_000);
+        await page.evaluate(async ([taskId, value, text]) => {
+          const { openStore } = await import('/js/store/db.js');
+          const store = await openStore({ broadcast: true });
+          await store.logEntry(taskId, { amount: value, label: text });
+          store.close();
+        }, [id, amount, label]);
+      }
+
+      await page.goto(`/#/tasks/${id}`);
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      await showTab(panel, 'History');
+      const occ4 = panel.locator('[data-history="occurrences"] [data-occurrence="4"]');
+      const occ3 = panel.locator('[data-history="occurrences"] [data-occurrence="3"]');
+      const occ2 = panel.locator('[data-history="occurrences"] [data-occurrence="2"]');
+      await expect(occ4).toBeVisible();
+      await expect(occ3).toBeVisible();
+      await expect(occ2).toBeVisible();
+
+      // Occurrence #4 (newest) starts open; Edit entries shares a center-aligned row with its first group title (Entries).
+      const edit4 = occ4.locator('button[data-action="edit-entries"]');
+      await expect(edit4).toBeVisible();
+      await expect(edit4).toHaveText('Edit entries');
+      await expectCenterAligned(occ4.locator('.task-history__group-title').first(), edit4, { tolerance: 1, label: 'occ4 group title and Edit entries' });
+      await expectRightAligned(occ4, edit4, { tolerance: 2, label: 'occ4 Edit entries right edge' });
+      const edit4Box = await edit4.boundingBox();
+      expect(edit4Box.height).toBeGreaterThanOrEqual(44);
+      expect(edit4Box.width).toBeGreaterThanOrEqual(44);
+
+      // Open occurrence #3 (Mon 16 Nov: Changes + Entries): Edit entries sits beside Changes, not Entries.
+      await occ3.locator('summary').click();
+      const edit3 = occ3.locator('button[data-action="edit-entries"]');
+      await expect(edit3).toHaveCount(1);
+      await expect(edit3).toBeVisible();
+      await expect(occ3.locator('.task-history__group-head .task-history__group-title')).toHaveText('Changes');
+      await expectCenterAligned(occ3.locator('.task-history__group-title').first(), edit3, { tolerance: 1, label: 'occ3 first group title and Edit entries' });
+      await expectRightAligned(occ3, edit3, { tolerance: 2, label: 'occ3 Edit entries right edge' });
+      await expectRightAligned(occ3, occ3.locator('.task-history__fold-icon'), { tolerance: 2, label: 'occ3 chevron optical right edge' });
+      const occ3Entries = occ3.locator('[data-record="entry"]');
+      await expectCloserThan(occ3Entries.first().locator('.record__time'), occ3Entries.first().locator('.record__text'), occ3Entries.nth(1),
+        { label: 'occ3 history record lines closer than sibling records' });
+
+      // Open occurrence #2 (Sun 15 Nov: empty fold): Edit entries sits alone on the right.
+      await occ2.locator('summary').click();
+      const edit2 = occ2.locator('button[data-action="edit-entries"]');
+      await expect(edit2).toBeVisible();
+      await expect(occ2.locator('.task-history__group-head--only')).toHaveCount(1);
+      await expectRightAligned(occ2, edit2, { tolerance: 2, label: 'occ2 Edit entries right edge' });
+
+      // Zero horizontal overflow in History.
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+      // Pointer activation on #3 switches to Status at Mon 16 Nov and focuses the period title.
+      await edit3.click();
+      await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+      const title = panel.locator('[data-part="period-title"]');
+      await expect(title).toHaveText('Mon 16 Nov');
+      await expect(title).toBeFocused();
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,720 / max 1,600 kcal · Failed');
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(3);
+      await expect(panel.getByRole('button', { name: 'Today', exact: true })).toBeVisible();
+
+      // Keyboard activation on #2 switches to Status at Sun 15 Nov and shows a focus ring on the period title.
+      await installFocusIndicator(page);
+      await showTab(panel, 'History');
+      await edit2.focus();
+      await page.keyboard.press('Enter');
+      await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+      await expect(title).toHaveText('Sun 15 Nov');
+      await expect(title).toBeFocused();
+      expect(await title.evaluate((node) => window.focusIndicator(node)), 'period title keyboard focus ring').toBe(true);
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(0);
+
+      // Deleted task hides History Edit entries.
+      await page.evaluate(async (taskId) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.deleteTask(taskId);
+        store.close();
+      }, id);
+      await showTab(panel, 'History');
+      await expect(panel.locator('[data-history="occurrences"] [data-occurrence="4"]')).toBeVisible();
+      await expect(panel.locator('[data-history="occurrences"] button[data-action="edit-entries"]')).toHaveCount(0);
+      expect(problems).toEqual([]);
+    });
+  }
+});

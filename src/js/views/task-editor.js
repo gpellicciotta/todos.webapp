@@ -14,7 +14,8 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
  * Configuration, with a rule between each part: description (`TSK-1`), lists (`TSK-8`), Goal (`TSK-15`),
  * Recurrence (`TSK-16`), Time window with start, due, and overdue behavior (`TSK-5` to `TSK-7`, `TSK-20`),
  * and the Danger zone with Cancel task and Delete task (`TSK-11`).
- * History: summary and filtered occurrences and events, loaded when its tab first shows.
+ * History: summary and filtered occurrences and events, loaded when its tab first shows; each occurrence's
+ * Edit entries button opens Status at that period with focus on the period title (`TSK-17`, `TSK-25`).
  * Above the tabs, the description heads every tab (`TSK-23`).
  * A field error on a hidden tab, such as a late validation failure, selects that tab.
  * Goal, recurrence, start, due, and overdue behavior edit the lifecycle rules. The goal is a plain check, or at least or
@@ -605,6 +606,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   prevPeriod.dataset.action = 'prev-period';
   const periodTitle = el(doc, 'h3', 'period-nav__title');
   periodTitle.dataset.part = 'period-title';
+  periodTitle.tabIndex = -1;
   const nextPeriod = iconButton('back', STRINGS.nextPeriod);
   nextPeriod.classList.add('period-nav__next');
   nextPeriod.dataset.action = 'next-period';
@@ -811,6 +813,41 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       const fallback = delta < 0 ? nextPeriod : prevPeriod;
       (!fallback.disabled ? fallback : statusLine).focus();
     }
+  }
+
+  /** Switch to Status at an occurrence's period from History, focusing the period title (`TSK-17`, `TSK-25`). */
+  async function openPeriod(occurrence, historyEvents = []) {
+    if (!task) {
+      return;
+    }
+    selecting = false;
+    selectedIds.clear();
+    if (occurrence.occurrence !== task['current-occurrence'].occurrence) {
+      await loadPastData();
+      if (destroyed || !task) {
+        return;
+      }
+    }
+    const shownTask = displayTask(task, now());
+    const current = shownTask['current-occurrence'];
+    if (occurrence.occurrence !== current.occurrence
+      && !localOccurrences.some((item) => item.occurrence === occurrence.occurrence)
+      && !(remoteOccurrences ?? []).some((item) => item.occurrence === occurrence.occurrence)) {
+      remoteOccurrences = [...(remoteOccurrences ?? []), occurrence];
+    }
+    if (historyEvents.length) {
+      const existing = new Set((remoteEvents ?? []).map((event) => event.id));
+      const extra = historyEvents.filter((event) => !existing.has(event.id) && !localEventIds.has(event.id));
+      if (extra.length) {
+        remoteEvents = [...(remoteEvents ?? []), ...extra];
+        const localEv = occurrenceEvents.filter((event) => localEventIds.has(event.id));
+        setEvents(localEv, remoteEvents);
+      }
+    }
+    viewedOccurrence = occurrence.occurrence === current.occurrence ? null : occurrence.occurrence;
+    showTab('status');
+    fillStatus();
+    (!periodNav.hidden ? periodTitle : statusLine).focus();
   }
 
   prevPeriod.addEventListener('click', () => movePeriod(-1));
@@ -1372,6 +1409,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   section(noteFields, 'notes').append(thread.element);
   // History edits nothing, so it sits outside a fieldset.
   const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId, dayOptions, task: () => task,
+    onEditEntries: openPeriod, readOnly: () => readOnly,
     ownerName: () => {
       const owner = lists.find((list) => list.owner && String(list.owner.id) === String(task?.['owner-id']))?.owner;
       return owner?.name || owner?.email || null;
