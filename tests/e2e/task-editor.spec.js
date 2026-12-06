@@ -26,35 +26,35 @@ test.describe('Food suggestion pointer behavior', () => {
         store.close();
       });
       await page.locator('.task-row', { hasText: 'Calories' }).locator('.task-row__open').click();
-      const picker = page.locator('[data-editor-slot] .food-picker');
+      const picker = page.locator('[data-editor-slot] [data-part="log-form"]');
       const food = picker.getByRole('combobox', { name: 'Food' });
       await food.fill('Pot');
-      await picker.getByRole('option', { name: /Potatoes/ }).tap();
+      await picker.getByRole('option', { name: /Potatoes, 100g baked/ }).tap();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await expect(food).toHaveAttribute('aria-expanded', 'false');
-      if (process.env.REVIEW_2_SCREENSHOTS) {
+      if (process.env.AFTER_SCREENSHOTS) {
         for (const theme of ['light', 'dark']) {
           await page.evaluate((value) => {
             document.documentElement.dataset.theme = value;
           }, theme);
           await picker.scrollIntoViewIfNeeded();
-          await page.screenshot({ path: `${process.env.REVIEW_2_SCREENSHOTS}/review-2-after-editor-${width}-${theme}.png` });
+          await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/after-status-log-${width}-${theme}.png` });
         }
       }
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
+      await expect(picker.getByLabel('Quantity')).toBeFocused();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.focus();
       await expect(picker.locator('[role="listbox"]')).toBeVisible();
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
+      await expect(picker.getByLabel('Quantity')).toBeFocused();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.focus();
-      await picker.getByRole('option', { name: /Potatoes/ }).click();
+      await picker.getByRole('option', { name: /Potatoes, 100g baked/ }).click();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
-      await picker.getByLabel('Unit').click();
+      await expect(picker.getByLabel('Quantity')).toBeFocused();
+      await picker.getByLabel('Quantity').click();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.fill('Pot');
       await food.press('ArrowDown');

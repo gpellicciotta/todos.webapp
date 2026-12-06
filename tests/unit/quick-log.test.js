@@ -175,42 +175,56 @@ describe('createQuickLog', () => {
     await vi.waitFor(() => expect(onRemove).toHaveBeenCalledWith(entries[1]));
   });
 
-  it('only offers food for kcal amount goals with foods', () => {
+  it('only offers food parts for kcal amount goals with foods', () => {
     for (const [goal, entries, visible] of [
-      [{ measure: 'amount', unit: 'kcal' }, foods, true], [{ measure: 'amount', unit: 'KCAL' }, foods, true],
-      [{ measure: 'amount', unit: 'kg' }, foods, false], [{ measure: 'time', unit: 'kcal' }, foods, false],
+      [{ measure: 'amount', unit: 'kcal' }, foods, true],
+      [{ measure: 'amount', unit: ' KCAL ' }, foods, true],
+      [{ measure: 'amount', unit: 'kg' }, foods, false],
+      [{ measure: 'time', unit: 'kcal' }, foods, false],
       [{ measure: 'amount', unit: 'kcal' }, [], false],
     ]) {
-      expect(Boolean(open(goal, entries).element.querySelector('[name="food"]'))).toBe(visible);
+      const quick = open(goal, entries);
+      expect(Boolean(quick.element.querySelector('[name="food"]'))).toBe(visible);
+      expect(Boolean(quick.element.querySelector('[name="amount"]'))).toBe(!visible && goal.measure !== 'time');
+      expect(Boolean(quick.element.querySelector('[name="label"]'))).toBe(!visible);
     }
   });
 
-  it('calculates a snapshot, preserves a typed label, and submits only the entry', async () => {
+  it('logs one food with its kcal, comment, and food snapshot, then closes', async () => {
     const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
+    const log = quick.element.querySelector('[data-action="log"]');
+    expect(log.disabled).toBe(true);
+    expect(quick.element.textContent).not.toContain('From food catalogue');
+    expect(quick.element.querySelector('select')).toBeNull();
+    expect(quick.element.querySelector('[name="amount"]')).toBeNull();
+    expect(quick.element.querySelector('[name="label"]')).toBeNull();
     field(quick, 'food').value = 'aard';
     field(quick, 'food').dispatchEvent(new Event('input', { bubbles: true }));
+    expect(log.disabled).toBe(true);
     quick.element.querySelector('[role="option"]').click();
+    expect(log.disabled).toBe(false);
     field(quick, 'quantity').value = '2.5';
     field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
-    expect(field(quick, 'amount').value).toBe('');
-    field(quick, 'label').value = 'Lunch';
-    quick.element.querySelector('.food-picker__apply').click();
-    expect(field(quick, 'amount').value).toBe('232.5');
+    expect(quick.element.querySelector('[aria-live]').textContent).toBe('2.5 × 93 kcal = 232.5 kcal');
     click(quick, 'log');
-    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ amount: 232.5, label: 'Lunch\n2.5 × Aardappelen (100g gekookt)' }));
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({
+      amount: 232.5,
+      label: 'Aardappelen · 2.5 × 100g gekookt',
+      food: { name: 'Aardappelen', unit: '100g gekookt', 'unit-kcal': 93, quantity: 2.5 },
+    }));
+    expect(close).toHaveBeenCalledWith('logged');
   });
 
-  it.each(['0', '-1', '1.2345'])('rejects invalid quantity %s', (value) => {
+  it.each(['0', '-1', '1.2345'])('disables Log for invalid quantity %s', (value) => {
     const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
     field(quick, 'food').dispatchEvent(new Event('focus', { bubbles: true }));
     quick.element.querySelector('[role="option"]').click();
     field(quick, 'quantity').value = value;
     field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));
-    expect(field(quick, 'amount').value).toBe('');
-    expect(quick.element.querySelector('.food-picker__apply').disabled).toBe(true);
+    expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(true);
   });
 
-  it('filters accents and selects food using the keyboard', () => {
+  it('filters accents, selects food using the keyboard, and logs on the next Enter', async () => {
     const entries = [{ id: 'one', food: { name: 'Café', units: [{ name: 'cup', kcal: 4 }] }, errors: null }];
     const quick = open({ measure: 'amount', unit: 'kcal' }, entries);
     const food = field(quick, 'food');
@@ -219,10 +233,32 @@ describe('createQuickLog', () => {
     for (const key of ['ArrowDown', 'Enter']) {
       food.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
     }
-    expect(field(quick, 'amount').value).toBe('');
-    quick.element.querySelector('.food-picker__apply').click();
-    expect(field(quick, 'amount').value).toBe('4');
+    expect(food.value).toBe('Café, cup');
     expect(submit).not.toHaveBeenCalled();
+    expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(false);
+    food.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({
+      amount: 4,
+      label: 'Café · 1 × cup',
+      food: { name: 'Café', unit: 'cup', 'unit-kcal': 4, quantity: 1 },
+    }));
+    expect(close).toHaveBeenCalledWith('logged');
+  });
+
+  it('logs a plain kcal number with Quantity disabled and closes', async () => {
+    const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
+    const food = field(quick, 'food');
+    const quantity = field(quick, 'quantity');
+    const log = quick.element.querySelector('[data-action="log"]');
+    food.value = '250';
+    food.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(quick.element.querySelector('[role="option"]').textContent).toContain('250 kcal as a plain amount');
+    expect(quantity.disabled).toBe(true);
+    expect(quick.element.querySelector('[aria-live]').textContent).toBe('= 250 kcal');
+    expect(log.disabled).toBe(false);
+    click(quick, 'log');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ amount: 250 }));
+    expect(close).toHaveBeenCalledWith('logged');
   });
 
   it('is titled after the task and shows the goal field and comment', () => {

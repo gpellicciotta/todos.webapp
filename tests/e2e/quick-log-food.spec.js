@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertCenterAligned, assertCloserThan, assertLeftAligned, assertRightAligned, assertStackedBelow, assertTopAligned, expectCenterAligned, expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertCenterAligned, assertCloserThan, assertRightAligned, assertStackedBelow, assertTopAligned, expectCenterAligned, expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 test.describe('Food suggestion pointer behavior', () => {
   test.use({ hasTouch: true });
@@ -33,61 +33,61 @@ test.describe('Food suggestion pointer behavior', () => {
       });
       const row = page.locator('.task-row', { hasText: 'Calories' });
       await row.getByRole('button', { name: /^Log amount for Calories/ }).click();
-      const picker = row.locator('.food-picker');
-      const food = picker.getByRole('combobox', { name: 'Food' });
+      const quick = row.locator('.quick-log');
+      const food = quick.getByRole('combobox', { name: 'Food' });
       await food.fill('Pot');
-      await picker.getByRole('option', { name: /Potatoes/ }).tap();
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await quick.getByRole('option', { name: /Potatoes, 100g baked/ }).tap();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await expect(food).toHaveAttribute('aria-expanded', 'false');
-      if (process.env.REVIEW_2_SCREENSHOTS) {
+      if (process.env.AFTER_SCREENSHOTS) {
         for (const theme of ['light', 'dark']) {
           await page.evaluate((value) => {
             document.documentElement.dataset.theme = value;
           }, theme);
-          await page.screenshot({ path: `${process.env.REVIEW_2_SCREENSHOTS}/review-2-after-quick-${width}-${theme}.png` });
+          await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/after-quick-entry-${width}-${theme}.png` });
         }
       }
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(quick.getByLabel('Quantity')).toBeFocused();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.focus();
-      await expect(picker.locator('[role="listbox"]')).toBeVisible();
+      await expect(quick.locator('[role="listbox"]')).toBeVisible();
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(quick.getByLabel('Quantity')).toBeFocused();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.focus();
-      await picker.getByRole('option', { name: /Potatoes/ }).click();
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await quick.getByRole('option', { name: /Potatoes, 100g baked/ }).click();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.press('Tab');
-      await expect(picker.getByLabel('Unit')).toBeFocused();
-      await picker.getByLabel('Unit').click();
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(quick.getByLabel('Quantity')).toBeFocused();
+      await quick.getByLabel('Quantity').click();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.fill('Pot');
       await food.press('ArrowDown');
       await food.press('Escape');
       await expect(food).toHaveValue('Pot');
       await expect(food).toHaveAttribute('aria-expanded', 'false');
       await expect(food).not.toHaveAttribute('aria-activedescendant');
-      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       expect(problems).toEqual([]);
     });
   }
 });
 
-test('logs a food snapshot and shows it in history', async ({ page }) => {
+test('picks a food by click and by keyboard, logs it, logs a plain number, and aligns at 390px and 1280px', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
   const problems = [];
   page.on('console', (message) => {
     if (message.type() === 'error') {
-      problems.push(message.text()); 
-    } 
+      problems.push(message.text());
+    }
   });
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('requestfailed', (request) => problems.push(request.url()));
   page.on('response', (response) => {
     if (response.status() >= 400) {
-      problems.push(`${response.status()} ${response.url()}`); 
-    } 
+      problems.push(`${response.status()} ${response.url()}`);
+    }
   });
   const response = await page.goto('/#/tasks');
   expect(response.status()).toBe(200);
@@ -95,7 +95,7 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
   await page.evaluate(async () => {
     const { createFood } = await import('/js/core/foods.js');
     createFood({ name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }, { name: '100g boiled', kcal: 93 }] });
-    createFood({ name: 'Rice', units: [{ name: '100g cooked', kcal: 130 }] });
+    createFood({ name: 'Croissant', units: [{ name: '1 piece', kcal: 230 }] });
     createFood({ name: 'Bread', units: [{ name: '100g', kcal: 77 }, { name: 'piece', kcal: 77 }] });
     const { openStore } = await import('/js/store/db.js');
     const store = await openStore({ broadcast: true });
@@ -103,112 +103,126 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
     await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
     store.close();
   });
+
   const row = page.locator('.task-row', { hasText: 'Calories' });
   await row.getByRole('button', { name: /^Log amount for Calories/ }).click();
   const quick = row.locator('.quick-log');
-  if (process.env.BEFORE_SCREENSHOT) {
-    await page.screenshot({ path: process.env.BEFORE_SCREENSHOT });
-  }
+  await expect(quick.getByText('From food catalogue')).toHaveCount(0);
+  await expect(quick.getByLabel('Unit')).toHaveCount(0);
+  await expect(quick.getByRole('button', { name: '↓ Add' })).toHaveCount(0);
+  await expect(quick.getByLabel('Amount')).toHaveCount(0);
+  await expect(quick.getByLabel('Comment')).toHaveCount(0);
+  const food = quick.getByRole('combobox', { name: 'Food' });
+  const quantity = quick.getByLabel('Quantity');
+  const logBtn = quick.getByRole('button', { name: 'Log', exact: true });
+  await expect(logBtn).toBeDisabled();
+
+  // Search "pota" lists one option per unit, then pick Bread, 100g by click and verify geometry at 390 and 1280 px.
+  await food.fill('pota');
+  await expect(quick.getByRole('option')).toHaveCount(2);
+  await food.fill('Bread');
+  await quick.getByRole('option', { name: /Bread, 100g/ }).click();
+  await expect(quick.locator('[role="listbox"]')).toBeHidden();
+  await expect(quantity).toHaveValue('1');
+  await quantity.fill('250g');
+  const sum = quick.locator('.entry-form__sum');
+  await expect(sum).toHaveText('250 g ÷ 100 g × 77 kcal = 192.5 kcal');
+
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const unitBox = await quick.getByLabel('Unit').boundingBox();
-    const quantityBox = await quick.getByLabel('Quantity').boundingBox();
-    const addBox = await quick.getByRole('button', { name: '↓ Add' }).boundingBox();
-    assertTopAligned(unitBox, quantityBox);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `quick food ${width}px: no horizontal scroll`).toBeLessThanOrEqual(0);
+    const [foodBox, quantityBox, logBox, sumBox] = await Promise.all([
+      food.boundingBox(), quantity.boundingBox(), logBtn.boundingBox(), sum.boundingBox(),
+    ]);
+    const gap = logBox.x - (quantityBox.x + quantityBox.width);
+    expect(gap, `quick food ${width}px: Log directly right of Quantity`).toBeGreaterThan(0);
+    expect(gap, `quick food ${width}px: nothing between Quantity and Log`).toBeLessThan(logBox.width);
+    assertCenterAligned(quantityBox, logBox, { tolerance: 1, label: `quick food ${width}px: Quantity and Log center` });
+    assertStackedBelow(logBox, sumBox, { label: `quick food ${width}px: sum below Log` });
+    assertRightAligned(logBox, sumBox, { label: `quick food ${width}px: sum right-aligned with Log` });
+    assertRightAligned(await quick.locator('[aria-label="Close quick entry"] svg').boundingBox(), logBox, { label: `quick food ${width}px: Close icon optical edge` });
     if (width === 1280) {
-      assertTopAligned(await quick.getByRole('combobox', { name: 'Food' }).boundingBox(), unitBox);
+      assertTopAligned(await quick.locator('.entry-form__food > .entry-form__label').boundingBox(), await quick.locator('.entry-form__value-row > .entry-form__label').boundingBox(), { label: 'quick food 1280px: Food and Quantity labels top' });
+      assertCenterAligned(foodBox, logBox, { tolerance: 1, label: 'quick food 1280px: Food and Log center' });
     }
     else {
-      expect(unitBox.y).toBeGreaterThan((await quick.getByRole('combobox', { name: 'Food' }).boundingBox()).y);
+      assertStackedBelow(foodBox, quantityBox, { label: 'quick food 390px: Quantity below Food' });
+      const qtyLabelBox = await quick.locator('.entry-form__value-row > .entry-form__label').boundingBox();
+      expect(qtyLabelBox.height, 'quick food 390px: Quantity label single line').toBeLessThan(30);
+      assertCenterAligned(qtyLabelBox, quantityBox, { tolerance: 1, label: 'quick food 390px: Quantity label and input center' });
     }
-    assertLeftAligned(quantityBox, addBox);
-    assertRightAligned(quantityBox, addBox);
-    assertRightAligned(quantityBox, await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
-    if (width === 390) {
-      assertRightAligned(quantityBox, await quick.getByLabel('Comment').boundingBox());
-    }
-    expect(await quick.getByLabel('Amount').evaluate((element) => [getComputedStyle(element).textAlign, getComputedStyle(element).fontVariantNumeric])).toEqual(['end', 'tabular-nums']);
-    assertCloserThan(await quick.locator('.food-picker__quantity span').boundingBox(), quantityBox, addBox);
-    assertRightAligned(await quick.locator('[aria-label="Close quick entry"] svg').boundingBox(), await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
-    expect((await quick.getByLabel('Comment').boundingBox()).height).toBe((await quick.getByLabel('Amount').boundingBox()).height);
+    expect(await quantity.evaluate((element) => [getComputedStyle(element).textAlign, getComputedStyle(element).fontVariantNumeric])).toEqual(['end', 'tabular-nums']);
   }
-  await quick.getByRole('combobox', { name: 'Food' }).fill('Bread');
-  await quick.getByRole('option', { name: /Bread/ }).click();
-  await quick.getByLabel('Quantity').fill('250g');
-  await expect(quick.locator('.food-picker__text')).toHaveText('250 g ÷ 100 g × 77 kcal = 192.5 kcal');
-  for (const width of [390, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    assertTopAligned(await quick.getByLabel('Unit').boundingBox(), await quick.getByLabel('Quantity').boundingBox());
-    assertRightAligned(await quick.getByLabel('Quantity').boundingBox(), await quick.getByRole('button', { name: '↓ Add' }).boundingBox());
-    assertCloserThan(await quick.locator('.food-picker__quantity span').boundingBox(), await quick.getByLabel('Quantity').boundingBox(), await quick.getByRole('button', { name: '↓ Add' }).boundingBox());
-  }
-  await quick.getByRole('button', { name: '↓ Add' }).click();
-  await expect(quick.getByLabel('Amount')).toHaveValue('192.5');
-  await expect(quick.getByLabel('Comment')).toHaveValue('250 g Bread (100g)');
-  await quick.getByRole('combobox', { name: 'Food' }).fill('Bread');
-  await quick.getByRole('option', { name: /Bread/ }).click();
-  await quick.getByLabel('Unit').selectOption('1');
-  await quick.getByLabel('Quantity').fill('1/2');
-  await expect(quick.locator('.food-picker__text')).toHaveText('1/2 × 77 kcal = 38.5 kcal');
-  await quick.getByRole('button', { name: '↓ Add' }).click();
-  await expect(quick.getByLabel('Amount')).toHaveValue('231');
-  await expect(quick.getByLabel('Comment')).toHaveValue('250 g Bread (100g)\n1/2 × Bread (piece)');
-  for (const [food, quantity] of [['Potatoes', '1.5'], ['Rice', '1']]) {
-    await quick.getByRole('combobox', { name: 'Food' }).fill(food);
-    await quick.getByRole('option', { name: new RegExp(food) }).click();
-    await quick.getByLabel('Quantity').fill(quantity);
-    await quick.getByRole('button', { name: '↓ Add' }).click();
-  }
-  await expect(quick.getByLabel('Amount')).toHaveValue('544');
-  if (process.env.SCREENSHOT_DIR) {
-    await quick.getByRole('combobox', { name: 'Food' }).fill('Pot');
-    for (const [name, viewport] of [['compact', { width: 390, height: 844 }], ['wide', { width: 1280, height: 900 }]]) {
-      await page.setViewportSize(viewport);
-      for (const theme of ['light', 'dark']) {
-        await page.evaluate((value) => {
-          document.documentElement.dataset.theme = value; 
-        }, theme);
-        await quick.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/${name}-${theme}.png` });
-      }
-    }
-    await quick.getByRole('combobox', { name: 'Food' }).press('Escape');
-  }
-  await quick.getByRole('button', { name: 'Log', exact: true }).click();
-  await expect(row.locator('.task-row__progress')).toContainText('544');
+
+  // Click Log -> logs one entry and closes quick entry.
+  await logBtn.click();
+  await expect(quick).toHaveCount(0);
+  await expect(row.locator('.task-row__progress')).toContainText('192.5');
+
+  // Reopen, pick Croissant by keyboard (ArrowDown + Enter), set quantity to 2, press Enter to log and close.
+  await row.getByRole('button', { name: /^Log amount for Calories/ }).click();
+  await food.fill('Croi');
+  await food.press('ArrowDown');
+  await food.press('Enter');
+  await expect(quick.locator('[role="listbox"]')).toBeHidden();
+  await expect(food).toHaveValue('Croissant, 1 piece');
+  await quantity.fill('2');
+  await expect(sum).toHaveText('2 × 230 kcal = 460 kcal');
+  await quantity.press('Enter');
+  await expect(quick).toHaveCount(0);
+  await expect(row.locator('.task-row__progress')).toContainText('652.5');
+
+  // Reopen, enter plain number 250, choose option, verify Quantity disabled, log and close.
+  await row.getByRole('button', { name: /^Log amount for Calories/ }).click();
+  await food.fill('250');
+  await expect(quick.getByRole('option', { name: '250 kcal as a plain amount' })).toBeVisible();
+  await expect(quantity).toBeDisabled();
+  await expect(sum).toHaveText('= 250 kcal');
+  await quick.getByRole('option', { name: '250 kcal as a plain amount' }).click();
+  await expect(quick.locator('[role="listbox"]')).toBeHidden();
+  await logBtn.click();
+  await expect(quick).toHaveCount(0);
+  await expect(row.locator('.task-row__progress')).toContainText('902.5');
+
+  // Open Status tab: no From food catalogue band, no Unit select, no Add step, no separate Amount field.
   await row.locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
   const editorLog = panel.locator('[data-part="log-form"]');
+  await expect(editorLog.getByText('From food catalogue')).toHaveCount(0);
+  await expect(editorLog.getByLabel('Unit')).toHaveCount(0);
+  await expect(editorLog.getByRole('button', { name: '↓ Add' })).toHaveCount(0);
+  await expect(editorLog.getByLabel(/^Amount/)).toBeHidden();
+
+  const editorFood = editorLog.getByRole('combobox', { name: 'Food' });
+  const editorQty = editorLog.getByLabel('Quantity');
+  await editorFood.fill('Potatoes');
+  await editorLog.getByRole('option', { name: /Potatoes, 100g baked/ }).click();
+  await editorQty.fill('1.5');
+  const editorSum = editorLog.locator('.entry-form__sum');
+  await expect(editorSum).toHaveText('1.5 × 122 kcal = 183 kcal');
+
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const unitBox = await editorLog.getByLabel('Unit').boundingBox();
-    const quantityBox = await editorLog.getByLabel('Quantity').boundingBox();
-    const addBox = await editorLog.getByRole('button', { name: '↓ Add' }).boundingBox();
-    assertTopAligned(unitBox, quantityBox);
-    assertLeftAligned(quantityBox, addBox);
-    assertRightAligned(quantityBox, addBox);
-    expect(await editorLog.getByLabel(/^Amount/).evaluate((element) => [getComputedStyle(element).textAlign, getComputedStyle(element).fontVariantNumeric])).toEqual(['end', 'tabular-nums']);
-    assertCloserThan(await editorLog.locator('.food-picker__quantity span').boundingBox(), quantityBox, addBox);
-    expect((await editorLog.getByLabel('Comment').boundingBox()).height).toBe((await editorLog.getByLabel(/^Amount/).boundingBox()).height);
+    const [fBox, qBox, sBox] = await Promise.all([editorFood.boundingBox(), editorQty.boundingBox(), editorSum.boundingBox()]);
+    assertStackedBelow(fBox, qBox, { label: `status food ${width}px: Quantity below Food` });
+    assertStackedBelow(qBox, sBox, { label: `status food ${width}px: sum below Quantity` });
+    assertRightAligned(qBox, sBox, { label: `status food ${width}px: sum right-aligned with Quantity` });
+    assertCloserThan(await editorLog.locator('.entry-form__food > .entry-form__label').boundingBox(), fBox, qBox, { label: `status food ${width}px: Food label proximity` });
   }
-  for (const [food, quantity] of [['Potatoes', '1.5'], ['Rice', '1']]) {
-    await editorLog.getByRole('combobox', { name: 'Food' }).fill(food);
-    await editorLog.getByRole('option', { name: new RegExp(food) }).click();
-    await editorLog.getByLabel('Quantity').fill(quantity);
-    await editorLog.getByRole('button', { name: '↓ Add' }).click();
-  }
-  await expect(editorLog.getByLabel(/^Amount/)).toHaveValue('313');
+
   await editorLog.getByRole('button', { name: 'Log', exact: true }).click();
-  await expect(panel.locator('[data-part="entries"]')).toContainText('1 × Rice (100g cooked)');
+  await expect(panel.locator('[data-part="entries"]')).toContainText('Potatoes · 1.5 × 100g baked');
+  await expect(panel.locator('[data-part="entries"]')).toContainText('Croissant · 2 × 1 piece');
+  await expect(panel.locator('[data-part="entries"]')).toContainText('Bread · 250 g (100g)');
+  await expect(panel.locator('[data-part="entries"]')).toContainText('250 kcal');
   await panel.getByRole('tab', { name: 'History' }).click();
-  await expect(panel).toContainText('1.5 × Potatoes (100g baked)');
-  await expect(panel).toContainText('1 × Rice (100g cooked)');
-  await expect(panel).toContainText('250 g Bread (100g)');
-  await expect(panel).toContainText('1/2 × Bread (piece)');
+  await expect(panel).toContainText('Potatoes · 1.5 × 100g baked');
+  await expect(panel).toContainText('Croissant · 2 × 1 piece');
+  await expect(panel).toContainText('Bread · 250 g (100g)');
   expect(problems).toEqual([]);
 });
 
-test('shows the unit and food pickers of a synced kcal goal whose occurrence has no unit', async ({ page }) => {
+test('shows the food parts of a synced kcal goal whose occurrence has no unit', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
   const problems = [];
   page.on('console', (message) => {
@@ -258,24 +272,17 @@ test('shows the unit and food pickers of a synced kcal goal whose occurrence has
     await row.getByRole('button', { name: /^Log amount for Synced calories/ }).click();
     const quick = row.locator('.quick-log');
     await expect(quick).toBeVisible();
-    if (process.env.T0353_SCREENSHOTS) {
-      for (const theme of ['light', 'dark']) {
-        await page.evaluate((value) => {
-          document.documentElement.dataset.theme = value;
-        }, theme);
-        await page.screenshot({ path: `${process.env.T0353_SCREENSHOTS}-${width}-${theme}.png` });
-      }
-      await page.evaluate(() => delete document.documentElement.dataset.theme);
-    }
     await expect(row.locator('.task-row__progress')).toContainText('1,600 kcal');
-    await expect(quick.locator('.quick-log__unit')).toHaveText('kcal');
     await expect(quick.getByRole('combobox', { name: 'Food' })).toBeVisible();
+    await expect(quick.getByLabel('Quantity')).toBeVisible();
+    await expect(quick.getByLabel('Amount')).toHaveCount(0);
     await quick.getByRole('button', { name: 'Close quick entry' }).click();
   }
   await page.locator('.task-row', { hasText: 'Synced calories' }).locator('.task-row__open').click();
   const editorLog = page.locator('[data-editor-slot] .editor-panel [data-part="log-form"]');
-  await expect(editorLog.getByLabel('Amount (kcal)')).toBeVisible();
   await expect(editorLog.getByRole('combobox', { name: 'Food' })).toBeVisible();
+  await expect(editorLog.getByLabel('Quantity')).toBeVisible();
+  await expect(editorLog.getByLabel(/^Amount/)).toBeHidden();
   expect(problems).toEqual([]);
 });
 

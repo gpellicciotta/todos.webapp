@@ -3,7 +3,8 @@
  * shared by quick entry, Status Add entry (T0381), and inline entry editing (T0382) (`TSK-24`).
  *
  * Times and Time spent show Time spent (`h` and `min`) and Comment; Amount and Reading show their value
- * with the goal's unit and Comment. Reading prefills and selects its latest value on add.
+ * with the goal's unit and Comment. kcal Amount goals with an enabled food catalogue show the food parts
+ * (Food combobox, Quantity, and live kcal sum) without Comment. Reading prefills and selects its latest value on add.
  * Log stays disabled until the required value is filled; Times in quick entry always counts and is always valid.
  * A container query at 36rem moves labels above fields and aligns value controls, Comment, and actions on row 2.
  * Below 36rem, add forms keep the unbroken label with fields, units, and Log as one right-aligned group,
@@ -158,12 +159,15 @@ export function createEntryForm({
   const isTimes = goal.measure === 'checks';
   const isTime = goal.measure === 'time' || isTimes;
   const isEdit = mode === 'edit';
+  const isFood = !isEdit && goal.measure === 'amount' && goal.unit?.trim().toLowerCase() === 'kcal'
+    && foods.some((item) => item.food?.units?.length);
 
   let hoursInput = null;
   let minutesInput = null;
   let amountInput = null;
   let countInput = null;
   let whenInput = null;
+  let foodPicker = null;
 
   /**
    * Build the Time spent controls (`h` and `min`) with unbroken unit pairs.
@@ -245,11 +249,25 @@ export function createEntryForm({
   comment.addEventListener('input', () => growLogComment(comment));
   commentWrap.append(commentLabel, comment);
 
-  const fields = make(doc, 'div', `entry-form__fields ${isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure'}`);
-  const valueRow = buildValueRow(submitWrap);
-  fields.append(valueRow, commentWrap);
-  if (isEdit) {
-    fields.append(submitWrap);
+  let fields = null;
+  if (isFood) {
+    foodPicker = createFoodPicker({
+      document: doc,
+      foods,
+      action: submitWrap,
+      onChange: () => {
+        fail('');
+        syncSubmit();
+      },
+    });
+  }
+  else {
+    fields = make(doc, 'div', `entry-form__fields ${isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure'}`);
+    const valueRow = buildValueRow(submitWrap);
+    fields.append(valueRow, commentWrap);
+    if (isEdit) {
+      fields.append(submitWrap);
+    }
   }
 
   if (showWhen || showCount || (showExtraTime && !isTime)) {
@@ -283,11 +301,6 @@ export function createEntryForm({
     element.append(extras);
   }
 
-  // Keep the current food picker for kcal amount add forms until T0379 replaces it with the food parts.
-  if (!isEdit && goal.measure === 'amount' && goal.unit?.toLowerCase() === 'kcal' && foods.some((item) => item.food?.units?.length)) {
-    element.append(createFoodPicker({ document: doc, foods, amount: amountInput, comment }));
-  }
-
   const error = make(doc, 'p', 'quick-log__error field__error');
   error.dataset.part = 'error';
   error.setAttribute('role', 'status');
@@ -300,7 +313,7 @@ export function createEntryForm({
   const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
   confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
 
-  element.append(fields, error, confirm);
+  element.append(foodPicker ? foodPicker.element : fields, error, confirm);
 
   // Prefill from an existing entry, or latest reading on Reading add.
   let selectReadingOnFocus = false;
@@ -344,6 +357,9 @@ export function createEntryForm({
    * @returns {boolean} true when submitting is allowed
    */
   function hasRequiredValue() {
+    if (foodPicker) {
+      return Boolean(foodPicker.read().entry);
+    }
     if (isTimes) {
       if (!showCount) {
         return true;
@@ -420,6 +436,23 @@ export function createEntryForm({
       syncSubmit();
       return;
     }
+    if (foodPicker) {
+      const foodRead = foodPicker.read();
+      if (foodRead.error) {
+        fail(foodRead.error);
+        return;
+      }
+      if (!foodRead.entry) {
+        syncSubmit();
+        return;
+      }
+      if (foodRead.entry.label && [...foodRead.entry.label].length > labelMax()) {
+        fail(`Use at most ${labelMax()} characters.`);
+        return;
+      }
+      post(foodRead.entry);
+      return;
+    }
     const checked = showCount && isTimes
       ? Boolean(countInput?.checked)
       : isTimes || Boolean(entry?.checked);
@@ -488,6 +521,10 @@ export function createEntryForm({
   return {
     element,
     focus() {
+      if (foodPicker) {
+        foodPicker.focus();
+        return;
+      }
       const primary = isTime ? hoursInput : amountInput;
       primary?.focus();
       if (selectReadingOnFocus && primary) {

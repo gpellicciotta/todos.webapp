@@ -635,6 +635,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const pendingRemovals = new Map();
   let posting = Promise.resolve();
   let logOwn = null;
+  let foodPicker = null;
+  let foodPickerTaskId = null;
+  let logClosed = false;
 
   /**
    * Run a store operation in order, after those of earlier clicks; a failure shows a toast.
@@ -1593,17 +1596,34 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
   }
 
+  /** Synchronize Status Log submit disabled state when food parts are active. */
+  function syncFoodLogSubmit() {
+    if (!foodPicker) {
+      logSubmit.disabled = logClosed;
+      return;
+    }
+    const foodState = foodPicker.read();
+    const hasTime = logHours.control.value.trim() !== '' || logMinutes.control.value.trim() !== '';
+    logSubmit.disabled = logClosed || foodState.invalid || (!foodState.entry && !hasTime);
+  }
+
   /**
    * Show the Log form for the goal of the shown occurrence, with its own field first.
    * @param {ReturnType<typeof progressOf>} p the progress of the shown occurrence
    * @param {{checks: boolean, closed: boolean}} gate whether checks are disabled and whether the occurrence is closed
    */
   function showLogForm(p, gate) {
-    const foods = readFoodCatalogue() && p.measure === 'amount' && p.unit?.toLowerCase() === 'kcal' ? listFoods().filter((entry) => !entry.errors && entry.food?.units?.length) : [];
-    if (foods.length && !pickerSlot.firstChild) {
-      pickerSlot.append(createFoodPicker({ document: doc, foods, amount: logAmount.control, comment: logLabel.control }));
+    const foods = readFoodCatalogue() && p.measure === 'amount' && p.unit?.trim().toLowerCase() === 'kcal'
+      ? listFoods().filter((entry) => !entry.errors && entry.food?.units?.length)
+      : [];
+    if (foods.length && (!foodPicker || foodPickerTaskId !== taskId)) {
+      foodPicker = createFoodPicker({ document: doc, foods, onChange: syncFoodLogSubmit });
+      foodPickerTaskId = taskId;
+      pickerSlot.replaceChildren(foodPicker.element);
     }
     else if (!foods.length) {
+      foodPicker = null;
+      foodPickerTaskId = null;
       pickerSlot.replaceChildren();
     }
     const own = p.measure === 'checks' ? 'check' : p.measure === 'time' ? 'time' : 'amount';
@@ -1611,11 +1631,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       logOwn = own;
       logFields.replaceChildren(...[...(own === 'check' ? [] : [own]), ...['amount', 'time'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
     }
+    logParts.amount.hidden = Boolean(foodPicker);
     const unitName = p.unit ? ` (${p.unit})` : '';
     logAmount.element.querySelector('.field__label').textContent = `${p.measure === 'reading' ? STRINGS.logReading : STRINGS.logAmount}${own === 'amount' ? unitName : ''}`;
     // A cancelled task still logs time and amounts; a closed occurrence takes no entry.
+    logClosed = gate.closed;
     checkLog.disabled = gate.checks || gate.closed;
-    logSubmit.disabled = gate.closed;
+    foodPicker?.setDisabled(gate.closed);
+    syncFoodLogSubmit();
     for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
       control.disabled = gate.closed;
     }
@@ -1783,14 +1806,32 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (withCheck) {
       entry.checked = true;
     }
-    const amountText = logAmount.control.value.trim();
-    if (!logParts.amount.hidden && amountText !== '') {
-      const amount = Number(amountText);
-      if (!/^\d+(\.\d{1,3})?$/.test(amountText) || amount > 999_999_999_999.999) {
-        errors.push([logAmount, STRINGS.logAmountInvalid]);
+    let foodLabel = '';
+    if (foodPicker) {
+      const foodRead = foodPicker.read();
+      if (foodRead.error) {
+        errors.push([null, foodRead.error]);
       }
-      else {
-        entry.amount = amount;
+      else if (foodRead.entry) {
+        entry.amount = foodRead.entry.amount;
+        if (foodRead.entry.food) {
+          entry.food = foodRead.entry.food;
+        }
+        if (foodRead.entry.label) {
+          foodLabel = foodRead.entry.label;
+        }
+      }
+    }
+    else {
+      const amountText = logAmount.control.value.trim();
+      if (!logParts.amount.hidden && amountText !== '') {
+        const amount = Number(amountText);
+        if (!/^\d+(\.\d{1,3})?$/.test(amountText) || amount > 999_999_999_999.999) {
+          errors.push([logAmount, STRINGS.logAmountInvalid]);
+        }
+        else {
+          entry.amount = amount;
+        }
       }
     }
     const hoursText = logHours.control.value.trim();
@@ -1806,7 +1847,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         entry['time-spent-seconds'] = seconds;
       }
     }
-    const label = logLabel.control.value.trim();
+    const label = [foodLabel, logLabel.control.value.trim()].filter(Boolean).join('\n');
     const max = store.labelMax?.() ?? 500;
     if ([...label].length > max) {
       errors.push([logLabel, `Use at most ${max} characters.`]);
@@ -1815,7 +1856,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       entry.label = label;
     }
     if (errors.length === 0 && !('checked' in entry || 'amount' in entry || 'time-spent-seconds' in entry)) {
-      const first = logOwn === 'time' ? logHours : logOwn === 'amount' ? logAmount : null;
+      const first = logOwn === 'time' ? logHours : (logOwn === 'amount' && !foodPicker) ? logAmount : null;
       errors.push([first, STRINGS.logNothing]);
     }
     for (const [field, message] of errors) {
@@ -1842,7 +1883,12 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
       catch (error) {
         if (error?.name === 'ValidationError') {
-          (logOwn === 'time' ? logHours : logOwn === 'amount' ? logAmount : logLabel).setError(error.message);
+          if (foodPicker && logOwn === 'amount') {
+            logError.textContent = error.message;
+          }
+          else {
+            (logOwn === 'time' ? logHours : logOwn === 'amount' ? logAmount : logLabel).setError(error.message);
+          }
           return;
         }
         throw error;
@@ -1850,6 +1896,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
         control.value = '';
       }
+      foodPicker?.reset();
+      syncFoodLogSubmit();
       updateLogLabelCount();
     });
   }
@@ -1878,6 +1926,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     event.preventDefault();
     submitLog();
   });
+  logHours.control.addEventListener('input', syncFoodLogSubmit);
+  logMinutes.control.addEventListener('input', syncFoodLogSubmit);
   checkLog.addEventListener('click', () => submitLog(true));
   confirmChange.addEventListener('click', () => {
     askedEntry = null;
