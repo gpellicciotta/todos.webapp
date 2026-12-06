@@ -42,14 +42,13 @@
 - tests/e2e/task-editor.spec.js
 - docs/specs/ui-design.md
 - src/service-worker.js
-
-Mechanical command: node scripts/check-sw-version.mjs --update
-Mechanical files: scripts/sw-precache-hashes.json
-
 - tests/e2e/all-tasks.spec.js
 - tests/e2e/lists.spec.js
 - docs/requirements.md
 - docs/design/ui-wireframes.html
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
 
 ### Tests
 - Unit: plain text with a bare link, a `www.` link, trailing punctuation, and a `javascript:` address renders the right nodes.

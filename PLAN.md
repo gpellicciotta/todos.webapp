@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0390 Turn links in entry comments and task and list descriptions into clickable links.
+- [ ] T0390 [needs: T0389] Turn links in entry comments and task and list descriptions into clickable links.
 - [~] T0389 [owner: @gemini] Render notes as Markdown and turn every link in a note into a clickable link.
 - [x] T0388 Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them.
 - [~] T0374 [owner: @gemini] Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
