@@ -5,12 +5,20 @@ session: antigravity-20261206-7c8e8a
 needs: []
 branch: task/T0389-render-notes-as-markdown-and-turn-every-link
 worktree: .plan/work/T0389-render-notes-as-markdown-and-turn-every-link
-status: active
+status: completed
 started_at: "2026-12-06T14:44:37Z"
-ended_at: —
+ended_at: "2026-12-06T15:19:26Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 886.6, input: 419289, output: 57056, cache_read: 13382610}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-06T14:59:32Z"
+work_duration: 896.4
+reviewed_by: "@gpellicciotta"
+completion-commit: 1f7fb086b1a051d11952503754b0442d04755618
 ---
 # T0389: Render notes as Markdown and turn every link in a note into a clickable link
 
@@ -32,7 +40,7 @@ Size estimate: 9 files, 450 lines
 - [x] **[Verify]**    Run the unit suite, the affected e2e specs, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot a rendered note before and after at 390 and 1280 px in light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -70,4 +78,13 @@ Size estimate: 9 files, 450 lines
 
 - [2026-12-06] **[Doc]**
   Added release bullet for Markdown notes and clickable links under v1.2.0-pre in CHANGELOG.md.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
