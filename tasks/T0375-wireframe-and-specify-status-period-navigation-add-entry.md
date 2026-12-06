@@ -74,3 +74,9 @@ Size estimate: 6 files, 650 lines
   Round 1 rejected by @giova: First review by Claude at the owner's request: in Status Add entry, Log ends the last row, the When row.
   - Findings: [review-findings-1.md](T0375-wireframe-and-specify-status-period-navigation-add-entry/review-findings-1.md).
 
+- [2026-12-06] **[Verify]**
+  Addressed Round 1 finding: moved Log to the When row in Status Add entry, updated Entry Form spec, geometry tests, and screenshots, and re-verified.
+  - Files touched: 5.
+  - Lines touched: 626.
+  - Reopenings: 0.
+
