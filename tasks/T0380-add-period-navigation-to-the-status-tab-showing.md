@@ -8,9 +8,16 @@ worktree: .plan/work/T0380-add-period-navigation-to-the-status-tab-showing
 status: active
 started_at: "2026-12-06T18:25:28Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1357.6, input: 518174, output: 99172, cache_read: 26930192}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-06T18:48:26Z"
+work_duration: 1380.6
+reviewed_by: "@giova"
 ---
 # T0380: Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select
 
@@ -67,4 +74,31 @@ Size estimate: 7 files, 400 lines
 
 - [2026-12-06] **[Doc]**
   Updated records.js and task-editor.js headers, docs/specs/ui-design.md, CHANGELOG.md, and service-worker.js.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @giova: Status entries keep the old record layout instead of the quick entry row.
+  - Findings: [review-findings-1.md](T0380-add-period-navigation-to-the-status-tab-showing/review-findings-1.md).
+
+- [2026-12-06] **[Implement]**
+  Addressed Round 1 review by sharing entryItem and .entries/.entry CSS between Status and quick entry.
+  - Added .entry--select, row dividers, and 390/1280 px geometry assertions.
+  - Size note: 9 files and 1159 lines after sharing quick entry rows.
+
+- [2026-12-06] **[Visual]**
+  Recaptured after Status screenshots at 390 and 1280 px in light and dark.
+  - [after-status-today-390-light.png](T0380-add-period-navigation-to-the-status-tab-showing/after-status-today-390-light.png).
+  - [after-status-yesterday-1280-dark.png](T0380-add-period-navigation-to-the-status-tab-showing/after-status-yesterday-1280-dark.png).
+  - [after-status-select-1280-dark.png](T0380-add-period-navigation-to-the-status-tab-showing/after-status-select-1280-dark.png).
+
+- [2026-12-06] **[Verify]**
+  Re-verified 421 unit tests, 52 E2E tests, lint, design check, and service-worker version 2026-12-06.9.
+  - Files touched: 9.
+  - Lines touched: 1159.
+  - Reopenings: 0.
 

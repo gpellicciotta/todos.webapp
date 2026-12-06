@@ -5,7 +5,9 @@
 - Loaded past occurrences and events lazily from `/api/tasks/{{task-id}}/occurrences` and `/events` while connected and from local stores in local mode; kept viewers and deleted tasks able to navigate periods without modification controls.
 - Rendered past-period progress, `Failed`/`Cancelled` suffix, and verdict lines (`Completed: reached on ...`, `Completed: stayed within the limit.`, `Ended ... over the limit.`, missed/partly done), refolding immediately on removal and Undo.
 - Removed the `Total:` line under Status entries and added `Select` bulk removal (`Remove {{n}} entries` and `Done`) with one Undo toast.
-- Updated `docs/specs/ui-design.md`, `CHANGELOG.md`, `src/service-worker.js` (`2026-12-06.5`), and `scripts/sw-precache-hashes.json`.
+- Shared one entry row builder (`entryItem` in `src/js/views/records.js`) and one `.entries` / `.entry` stylesheet block (`src/css/app-components.css`) between Status (`src/js/views/task-editor.js`) and quick entry (`src/js/views/quick-log.js`), with row dividers, narrow/wide container breakpoints, Select checkboxes (`.entry--select`), and room for T0382's Edit icon.
+- Added geometry checks at 390 px, 1280 px, and widened 1280 px panel (`40rem`) for the time column, value/comment left edge, intra-item proximity, and Remove icon optical right edge.
+- Updated `docs/specs/ui-design.md`, `CHANGELOG.md`, `src/service-worker.js` (`2026-12-06.9`), and `scripts/sw-precache-hashes.json`.
 
 ### Verification Evidence
 
@@ -50,49 +52,49 @@ Running 2 tests using 2 workers
   2 failed
 ```
 
-#### Unit tests (green phase)
-Command: `npx vitest run tests/unit/task-editor.test.js tests/unit/precache.test.js` (exit code: 0)
+#### Unit tests (green phase — Round 2)
+Command: `npx vitest run tests/unit/task-editor.test.js tests/unit/quick-log.test.js tests/unit/tokens.test.js tests/unit/precache.test.js` (exit code: 0)
 
 ```text
  RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0380-add-period-navigation-to-the-status-tab-showing
 
 
- Test Files  2 passed (2)
-      Tests  163 passed (163)
-   Start at  19:46:13
-   Duration  12.21s (tests 92%, environment 5%, transform 2%, import 1%)
+ Test Files  4 passed (4)
+      Tests  421 passed (421)
+   Start at  20:30:57
+   Duration  15.98s (tests 83%, environment 12%, transform 2%, import 1%)
 ```
 
-Command: `npx vitest run tests/unit/task-editor.test.js tests/unit/tokens.test.js` (exit code: 0)
+#### End-to-end and geometry checks at 390 and 1280 px (Round 2)
+Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:http_proxy=''; $env:https_proxy=''; npx playwright test tests/e2e/task-editor.spec.js tests/e2e/quick-log-food.spec.js` (exit code: 0)
 
 ```text
- RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0380-add-period-navigation-to-the-status-tab-showing
+Running 52 tests using 4 workers
+[... 42 lines omitted ...]
+  ok 25 [chromium] › tests\e2e\task-editor.spec.js:564:3 › Status entries use the shared time/body/Remove row layout with aligned columns and optical edge at 390 px (3.6s)
+  ok 26 [chromium] › tests\e2e\task-editor.spec.js:564:3 › Status entries use the shared time/body/Remove row layout with aligned columns and optical edge at 1280 px (2.4s)
+  ok 27 [chromium] › tests\e2e\task-editor.spec.js:564:3 › Status entries use the shared time/body/Remove row layout with aligned columns and optical edge at 1280 px wide panel (2.1s)
+  ok 47 [chromium] › tests\e2e\task-editor.spec.js:1346:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 390 px (6.0s)
+  ok 48 [chromium] › tests\e2e\task-editor.spec.js:1346:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 1280 px (5.8s)
 
-
- Test Files  2 passed (2)
-      Tests  378 passed (378)
-   Start at  19:45:01
-   Duration  18.00s (tests 93%, environment 4%, transform 2%, import 1%)
+  52 passed (1.1m)
 ```
 
-#### End-to-end and geometry checks at 390 and 1280 px
-Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:http_proxy=''; $env:https_proxy=''; npx playwright test tests/e2e/task-editor.spec.js` (exit code: 0)
-
-```text
-Running 38 tests using 4 workers
-[... 36 lines omitted ...]
-  ok 37 [chromium] › tests\e2e\task-editor.spec.js:1335:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 390 px (5.0s)
-  ok 38 [chromium] › tests\e2e\task-editor.spec.js:1335:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 1280 px (4.2s)
-
-  38 passed (43.4s)
-```
-
-#### Lint and service-worker verification
+#### Lint, design system, and service-worker verification (Round 2)
 Command: `npm run lint` (exit code: 0)
 
 ```text
 > todos-webapp@1.2.0-pre lint
 > eslint .
+```
+
+Command: `node src/vendor/design/bin/check.mjs` (exit code: 0)
+
+```text
+integrity: PASS
+conformance: PASS
+src/css/views.css: fixed or sticky position outside shell
+src/css/views.css: fixed or sticky position outside shell
 ```
 
 Command: `npm run check:sw` (exit code: 0)
@@ -101,7 +103,7 @@ Command: `npm run check:sw` (exit code: 0)
 > todos-webapp@1.2.0-pre check:sw
 > node scripts/check-sw-version.mjs
 
-OK: 178 precached files match VERSION 2026-12-06.5.
+OK: 179 precached files match VERSION 2026-12-06.9.
 ```
 
 ### Visual Verification (390 px and 1280 px, Light and Dark)
