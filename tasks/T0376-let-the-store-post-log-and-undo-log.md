@@ -1,11 +1,11 @@
 ---
 id: T0376
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0376-let-the-store-post-log-and-undo-log
+worktree: .plan/work/T0376-let-the-store-post-log-and-undo-log
+status: active
+started_at: "2026-12-06T10:33:23Z"
 ended_at: —
 review: agent
 preview: none
