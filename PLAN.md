@@ -17,7 +17,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0381 [reason: needs review: decide comment-only log schema for Reading and unchecked Times (Option A: allow label-only log events across store/backup/server; Option B: scope comment-only to Amount via amount:0)] [owner: @gemini] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
 - [ ] T0382 [needs: T0381] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
 - [x] T0383 Replace the Status stepper and Check off previous period with Log one and Mark not done.
-- [ ] T0384 Add an Edit entries button to each History occurrence that opens Status at that period.
+- [~] T0384 [owner: @gemini] Add an Edit entries button to each History occurrence that opens Status at that period.
 - [ ] T0385 [needs: T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
 - [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
