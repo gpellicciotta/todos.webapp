@@ -12,9 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 59.4, input: 46461, output: 2234, cache_read: 298112, cache_write: 0}
+  worker: {turns: 2, duration_s: 730.9, input: 277600, output: 40983, cache_read: 7085903, cache_write: 0}
 work_duration: 65.6
 contributors: "@codex"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T12:38:34Z"
 ---
 # T0386: Remove the unused per-unit description field from the food catalogue format, store, import, and export
 
@@ -58,4 +61,7 @@ Size estimate: 5 files, 120 lines
   - Files touched: 14.
   - Lines touched: 185.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
