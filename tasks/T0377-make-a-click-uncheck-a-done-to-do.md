@@ -1,11 +1,11 @@
 ---
 id: T0377
-owner: ~
-needs: [T0374]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0377-make-a-click-uncheck-a-done-to-do
+worktree: .plan/work/T0377-make-a-click-uncheck-a-done-to-do
+status: active
+started_at: "2026-12-06T15:54:15Z"
 ended_at: —
 review: human
 preview: none
