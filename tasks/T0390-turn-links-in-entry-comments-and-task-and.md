@@ -5,21 +5,22 @@ session: antigravity-20261206-ed217d
 needs: []
 branch: task/T0390-turn-links-in-entry-comments-and-task-and
 worktree: .plan/work/T0390-turn-links-in-entry-comments-and-task-and
-status: active
+status: completed
 started_at: "2026-12-06T15:19:30Z"
-ended_at: —
+ended_at: "2026-12-06T19:08:59Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 2582.9, input: 1192289, output: 132820, cache_read: 40926388}
+  worker: {turns: 3, duration_s: 2787.0, input: 1242572, output: 142571, cache_read: 42848705}
   review: {turns: 1, duration_s: 143.5, input: 16, output: 2418, cache_read: 393371, cache_write: 30903}
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-06T19:02:39Z"
-work_duration: 13539.6
+work_duration: 13768.9
 reviewed_by: "@claude"
 review_session: claude-20261206-daa61a
+completion-commit: d6cd1d26c3e6beabae53c5d0a13ac60d2daa845c
 ---
 # T0390: Turn links in entry comments and task and list descriptions into clickable links
 
@@ -112,4 +113,7 @@ Size estimate: 9 files, 400 lines
 - [2026-12-06] **[Review]**
   Round 2 approved by @claude: The Round 1 blocking defect is fixed.
   - Findings: [review-findings-2.md](T0390-turn-links-in-entry-comments-and-task-and/review-findings-2.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
