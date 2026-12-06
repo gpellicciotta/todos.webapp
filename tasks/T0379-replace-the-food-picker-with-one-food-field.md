@@ -5,12 +5,18 @@ session: antigravity-20261206-0fae0e
 needs: []
 branch: task/T0379-replace-the-food-picker-with-one-food-field
 worktree: .plan/work/T0379-replace-the-food-picker-with-one-food-field
-status: active
+status: suspended
 started_at: "2026-12-06T19:37:38Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1070.7, input: 376620, output: 85052, cache_read: 12741845}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T19:55:40Z"
+work_duration: 1083.1
 ---
 # T0379: Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum
 
@@ -59,4 +65,10 @@ Size estimate: 7 files, 380 lines
   - Files touched: 9.
   - Lines touched: 993.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
 
