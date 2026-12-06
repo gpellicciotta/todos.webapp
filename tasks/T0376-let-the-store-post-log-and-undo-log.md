@@ -5,12 +5,15 @@ session: codex-20261206-8f15b5
 needs: []
 branch: task/T0376-let-the-store-post-log-and-undo-log
 worktree: .plan/work/T0376-let-the-store-post-log-and-undo-log
-status: suspended
+status: active
 started_at: "2026-12-06T10:33:23Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 107.3, input: 50025, output: 3850, cache_read: 872192, cache_write: 0}
+work_duration: 112.8
 ---
 # T0376: Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule
 
@@ -41,4 +44,7 @@ Size estimate: 4 files, 250 lines
 
 - [2026-12-06] **[Blocked]**
   A service refusal cannot reach the original store caller under the offline queue contract. Decide whether asynchronous rejection reporting satisfies this requirement or whether writes must wait for sync.
+
+- [2026-12-06] **[Review]**
+  Manager decision: a late-event refusal uses the existing SYN-9 rejection path; no synchronous store error. Spec updated.
 

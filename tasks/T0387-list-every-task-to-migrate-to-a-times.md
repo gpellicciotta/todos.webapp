@@ -4,7 +4,7 @@ owner: ~
 needs: []
 branch: —
 worktree: —
-status: ready
+status: suspended
 started_at: —
 ended_at: —
 review: human
@@ -12,6 +12,7 @@ preview: human
 protocol: standard
 preview_status: pending
 preview_requested_at: "2026-12-06T10:30:28Z"
+work_duration: 0.5
 ---
 # T0387: List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup
 

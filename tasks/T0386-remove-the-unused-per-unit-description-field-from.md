@@ -5,12 +5,15 @@ session: codex-20261206-c8de53
 needs: []
 branch: task/T0386-remove-the-unused-per-unit-description-field-from
 worktree: .plan/work/T0386-remove-the-unused-per-unit-description-field-from
-status: suspended
+status: active
 started_at: "2026-12-06T10:35:32Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 59.4, input: 46461, output: 2234, cache_read: 298112, cache_write: 0}
+work_duration: 65.6
 ---
 # T0386: Remove the unused per-unit description field from the food catalogue format, store, import, and export
 
@@ -40,4 +43,7 @@ Size estimate: 5 files, 120 lines
 
 - [2026-12-06] **[Blocked]**
   Owner decision needed: remove the existing Note control and discard stored notes, or retain them and revise the requested scope. No code was changed.
+
+- [2026-12-06] **[Review]**
+  Manager decision: remove the unit Note column and field too; the owner's backup holds no unit notes. Spec updated.
 

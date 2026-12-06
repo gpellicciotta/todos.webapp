@@ -5,12 +5,15 @@ session: codex-20261206-142c9d
 needs: []
 branch: task/T0374-wireframe-and-specify-the-entry-form-quick-entry
 worktree: .plan/work/T0374-wireframe-and-specify-the-entry-form-quick-entry
-status: suspended
+status: active
 started_at: "2026-12-06T10:31:21Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 98.1, input: 55814, output: 3158, cache_read: 729600, cache_write: 0}
+work_duration: 104.8
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
 
@@ -41,4 +44,7 @@ Size estimate: 6 files, 650 lines
 
 - [2026-12-06] **[Verify]**
   Added initial wireframe tests; unit and browser runs fail because quick-entry and row-clicks screens are absent. Implementation and verification remain incomplete.
+
+- [2026-12-06] **[Review]**
+  Manager: not blocked. Continue past the red phase: redraw the wireframes, update the docs, verify, then request review.
 
