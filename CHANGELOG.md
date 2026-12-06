@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Allowed posting `log` and `undo-log` events into any earlier occurrence, dropping the 24-hour grace limit.
 - FrontEnd: Fixed importing a backup of synced data that failed on unchecked logs; export now leaves out `checked: false`.
 - FrontEnd: Replaced the floating New list button, the 12-list find threshold, and Create list with an always-shown Search or add a list bar.
 - FrontEnd: Made a hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive.

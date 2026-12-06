@@ -1,7 +1,9 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openStore, ValidationError } from '../../src/js/store/db.js';
+import { createPush } from '../../src/js/sync/push.js';
 import { freshStore } from './store-helpers.js';
+import { fakeService, fakeSession } from './sync-fake-service.js';
 
 let store;
 let clock;
@@ -538,6 +540,152 @@ describe('goal fields', () => {
 });
 
 describe('log entries', () => {
+  const DAILY = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' };
+  const DAY_MS = 86_400_000;
+
+  it.each([3, 10, 370])('logs into an occurrence closed %i days ago and undoes it, refolding the verdict', async (days) => {
+    const task = await store.createTask({ description: 'Daily', 'lifecycle-rules': DAILY });
+    clock.tick(days * DAY_MS);
+    await store.rollOverTask(task.id);
+    const { event, task: after } = await store.logEntry(task.id, { checked: true }, { occurrence: 1 });
+    expect(event).toMatchObject({ type: 'log', checked: true, occurrence: 1, 'creation-time': '2026-11-04T23:59:59.999Z' });
+    expect(after['current-occurrence']).toMatchObject({ occurrence: days + 1, progress: 0, status: 'ready' });
+    expect((await store.occurrencesOfTask(task.id))[0]).toMatchObject({
+      occurrence: 1, progress: 1, status: 'completed', 'close-time': '2026-11-05T00:00:00.000Z',
+    });
+    clock.tick();
+    const undone = await store.undoLog(task.id, event.id);
+    expect(undone.event).toMatchObject({ type: 'undo-log', 'target-event-id': event.id, occurrence: 1 });
+    expect((await store.occurrencesOfTask(task.id))[0]).toMatchObject({
+      occurrence: 1, progress: 0, status: 'failed', 'close-time': '2026-11-05T00:00:00.000Z',
+    });
+  });
+
+  it('refolds a closed at-most occurrence when entries push it over and back within the limit', async () => {
+    const task = await store.createTask({
+      description: 'Coffee',
+      'lifecycle-rules': { ...DAILY, 'goal-direction': 'at-most', 'goal-target': 1 },
+    });
+    clock.tick(10 * DAY_MS);
+    await store.rollOverTask(task.id);
+    await store.logEntry(task.id, { checked: true }, { occurrence: 1 });
+    const second = await store.logEntry(task.id, { checked: true }, { occurrence: 1 });
+    expect((await store.occurrencesOfTask(task.id))[0]).toMatchObject({ progress: 2, status: 'failed' });
+    await store.undoLog(task.id, second.event.id);
+    expect((await store.occurrencesOfTask(task.id))[0]).toMatchObject({ progress: 1, status: 'completed' });
+  });
+
+  it('carries a reading logged or undone in an earlier occurrence forward until an occurrence with its own reading', async () => {
+    const task = await store.createTask({
+      description: 'Weight',
+      'lifecycle-rules': { ...DAILY, 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 80, 'goal-unit': 'kg' },
+    });
+    clock.tick(3 * DAY_MS);
+    await store.rollOverTask(task.id);
+    const third = await store.logEntry(task.id, { amount: 85 }, { occurrence: 3 });
+    const first = await store.logEntry(task.id, { amount: 78 }, { occurrence: 1 });
+    expect((await store.occurrencesOfTask(task.id)).map((o) => [o.occurrence, o.progress, o.status])).toEqual([
+      [1, 78, 'completed'], [2, 78, 'completed'], [3, 85, 'failed'], [4, 85, 'ready'],
+    ]);
+    await store.undoLog(task.id, first.event.id);
+    expect((await store.occurrencesOfTask(task.id)).map((o) => [o.occurrence, o.progress, o.status])).toEqual([
+      [1, null, 'failed'], [2, null, 'failed'], [3, 85, 'failed'], [4, 85, 'ready'],
+    ]);
+    await store.undoLog(task.id, third.event.id);
+    expect((await store.occurrencesOfTask(task.id)).map((o) => [o.occurrence, o.progress, o.status])).toEqual([
+      [1, null, 'failed'], [2, null, 'failed'], [3, null, 'failed'], [4, null, 'ready'],
+    ]);
+    expect((await store.getTask(task.id))['current-occurrence']).toMatchObject({ occurrence: 4, progress: null, status: 'ready' });
+  });
+
+  it('refuses unknown occurrences and keeps other event types under their current rules', async () => {
+    const task = await store.createTask({ description: 'Daily', 'lifecycle-rules': DAILY });
+    clock.tick(3 * DAY_MS);
+    await store.rollOverTask(task.id);
+    await expect(store.logEntry(task.id, { checked: true }, { occurrence: 0 })).rejects.toMatchObject({ code: 'conflict' });
+    await expect(store.logEntry(task.id, { checked: true }, { occurrence: 1.5 })).rejects.toMatchObject({ code: 'conflict' });
+    await expect(store.logEntry(task.id, { checked: true }, { occurrence: 5 })).rejects.toMatchObject({ code: 'conflict' });
+    for (const type of ['complete', 'start', 'cancel', 'reopen']) {
+      await expect(store.postEvent(task.id, type, { occurrence: 1 })).rejects.toMatchObject({ code: 'conflict' });
+    }
+  });
+
+  it('queues late logs and undos while connected even when the earlier occurrence is not cached locally', async () => {
+    const opened = await freshStore({ tracking: () => true });
+    try {
+      const task = await opened.store.createTask({ description: 'Daily', 'lifecycle-rules': DAILY });
+      await opened.store.applyChanges((data) => {
+        const stored = data.tasks.find((candidate) => candidate.id === task.id);
+        return {
+          changes: {
+            delete: { occurrences: [[task.id, 1]] },
+            put: {
+              tasks: [{
+                ...stored,
+                'current-occurrence': {
+                  ...stored['current-occurrence'],
+                  occurrence: 5,
+                  'start-time': '2026-11-08T00:00:00.000Z',
+                  'due-time': '2026-11-09T00:00:00.000Z',
+                },
+              }],
+            },
+          },
+          result: null,
+        };
+      });
+      await opened.store.queue.clear();
+      const { event } = await opened.store.logEntry(task.id, { checked: true }, { occurrence: 2 });
+      const { event: undo } = await opened.store.undoLog(task.id, event.id);
+      const queued = await opened.store.queue.all();
+      expect(queued.map((entry) => [entry.operation, entry.fields.type, entry.fields.occurrence])).toEqual([
+        ['post-event', 'log', 2],
+        ['post-event', 'undo-log', 2],
+      ]);
+      expect(queued[1].fields['target-event-id']).toBe(event.id);
+      expect(undo.occurrence).toBe(2);
+    }
+    finally {
+      opened.store.close();
+    }
+  });
+
+  it('rolls a queued late log back on 409, logs it as rejected, and leaves the queue', async () => {
+    let connected = false;
+    const opened = await freshStore({ tracking: () => connected });
+    try {
+      const task = await opened.store.createTask({ description: 'Daily', 'lifecycle-rules': DAILY });
+      opened.clock.tick(10 * DAY_MS);
+      await opened.store.rollOverTask(task.id);
+      connected = true;
+      await opened.store.queue.setState('account', { email: 'ada@example.com', server: 'https://todos.example.com' });
+      await opened.store.queue.setState('adoption', { status: 'done' });
+      const { event } = await opened.store.logEntry(task.id, { checked: true }, { occurrence: 1 });
+      expect((await opened.store.occurrencesOfTask(task.id))[0]).toMatchObject({ occurrence: 1, progress: 1, status: 'completed' });
+      expect(await opened.store.queue.count()).toBe(1);
+
+      const service = fakeService();
+      service.fail = (call) => (call.path.endsWith('/events') ? 409 : null);
+      const rejected = [];
+      const push = createPush({
+        store: opened.store,
+        session: fakeSession(),
+        fetch: service.fetch,
+        channelName: 'test-late-log-409',
+        onRejected: (info) => rejected.push(info),
+      });
+      expect(await push.drainOnce()).toBe('synced');
+      expect(await opened.store.queue.count()).toBe(0);
+      expect((await opened.store.eventsOfTask(task.id)).some((stored) => stored.id === event.id)).toBe(false);
+      expect((await opened.store.occurrencesOfTask(task.id))[0]).toMatchObject({ occurrence: 1, progress: 0, status: 'failed' });
+      expect(rejected).toHaveLength(1);
+      expect(rejected[0]).toMatchObject({ status: 409 });
+      expect((await opened.store.queue.log())[0]).toMatchObject({ kind: 'rejected', status: 409, operation: 'post-event' });
+    }
+    finally {
+      opened.store.close();
+    }
+  });
   it('writes complete and uncomplete as a checked log and an undo-log of the latest live check', async () => {
     const task = await store.createTask({ description: 'Exercises', 'lifecycle-rules': { 'goal-target': 2 } });
     clock.tick();

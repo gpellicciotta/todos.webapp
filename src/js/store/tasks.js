@@ -10,6 +10,8 @@
  * Statuses change only through events, which the `events` store keeps; `occurrences` keeps each occurrence.
  * Every change of a task or its parts sets its `last-update-time` (`TSK-12`, `NOT-5`).
  * In local mode the store rolls recurring tasks over before each event and rule edit, as the server does (`LOC-2`).
+ * `log` and `undo-log` may target any earlier occurrence of a task, refolding its verdict and any carried reading;
+ * other user events keep their current occurrence rules.
  * While connected it never rolls over: an event past the period end joins the period covering now,
  * and the service places it by its time. System events and rule edit events stay local; they never join the queue.
  */
@@ -904,15 +906,54 @@ function checkEntry(input, labelMax) {
 }
 
 /**
+ * Refold later stored `reading` occurrences after an earlier occurrence's reading changed,
+ * stopping at the first occurrence that leaves the `reading` measure or holds its own live reading.
+ * @param {{keyRange: typeof IDBKeyRange}} ctx store context
+ * @param {IDBTransaction} tx a transaction covering `TASK_STORES`
+ * @param {object} task the task
+ * @param {number} fromOccurrence the occurrence whose reading changed
+ * @param {number|null} carried the reading it now carries forward
+ * @returns {Promise<object>} the task, with `current-occurrence` updated if the carry reached it
+ */
+async function carryReadingForward(ctx, tx, task, fromOccurrence, carried) {
+  const all = await request(tx.objectStore(STORES.events).getAll(ctx.keyRange.bound([task.id], [task.id, []])));
+  const current = task['current-occurrence'];
+  let reading = carried;
+  for (let n = fromOccurrence + 1; n <= current.occurrence; n++) {
+    const stored = n === current.occurrence
+      ? current
+      : await request(tx.objectStore(STORES.occurrences).get([task.id, n]));
+    if (!stored || stored['goal-measure'] !== 'reading') {
+      break;
+    }
+    const base = { ...stored };
+    delete base['task-id'];
+    const refolded = foldLogCache(base, all, task['lifecycle-rules'], reading);
+    if (n === current.occurrence) {
+      task = { ...task, 'current-occurrence': refolded };
+    }
+    else {
+      await putOccurrence(tx, task.id, refolded);
+    }
+    if (refolded.entries.some((entry) => entry.amount !== undefined && entry.amount !== null)) {
+      break;
+    }
+    reading = refolded.progress;
+  }
+  return task;
+}
+
+/**
  * Write a `log` or `undo-log` event, and refold the occurrence it joins with the log fold.
- * The event joins the current occurrence, or the previous one of a recurring task within its grace period.
+ * The event joins the current occurrence or any explicitly named earlier occurrence of the task;
+ * an `undo-log` joins its target's occurrence.
  * @param {{db: IDBDatabase, keyRange: typeof IDBKeyRange, now: () => Date, local?: () => boolean}} ctx store context
  * @param {string} id the task identifier
  * @param {'log'|'undo-log'} type the event type
  * @param {object} extra the log fields of the event
  * @param {{occurrence?: number}} options the occurrence a `log` names, the current one by default; an `undo-log` joins its target's
  * @returns {Promise<{event: object, task: object}>} the stored event and the updated task
- * @throws {StoreError} with code `conflict` for an undo of an event that is no `log` of the task, a closed grace period,
+ * @throws {StoreError} with code `conflict` for an undo of an event that is no `log` of the task, an unknown occurrence,
  *   or a time total above the limit
  */
 function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
@@ -937,16 +978,18 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
     let placed = number;
     let previous = null;
     if (number !== current.occurrence) {
-      if (!isRecurring(task['lifecycle-rules']) || number !== current.occurrence - 1) {
-        throw refuse('only the current occurrence, or the previous one of a recurring task, takes entries');
+      if (!Number.isInteger(number) || number < 1 || number > current.occurrence) {
+        throw refuse('the occurrence does not exist');
       }
       previous = await request(tx.objectStore(STORES.occurrences).get([id, number]));
-      const due = Date.parse(previous?.['due-time'] ?? '');
-      if (!previous || !(now.getTime() <= due + GRACE_MS)) {
-        throw refuse('its grace period has ended');
+      if (!previous && isLocal(ctx)) {
+        throw refuse('the occurrence does not exist');
       }
-      // So the entry folds before the roll-over that closed the occurrence.
-      time = isLocal(ctx) ? new Date(Math.min(now.getTime(), due - 1)).toISOString() : time;
+      const due = Date.parse(previous?.['due-time'] ?? '');
+      if (type === 'log' && Number.isFinite(due)) {
+        // Place the entry inside the occurrence's period, before the roll-over that closed it.
+        time = new Date(Math.min(now.getTime(), due - 1)).toISOString();
+      }
     }
     else if (isStale(task, now)) {
       const due = Date.parse(current['due-time']);
@@ -954,23 +997,33 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
         // Past the period end before the service rolled over: the service assigns the period containing the time.
         placed = null;
       }
-      else if (now.getTime() > due + GRACE_MS) {
-        throw refuse('its grace period has ended');
-      }
-      else {
+      else if (type === 'log' && Number.isFinite(due)) {
         time = new Date(due - 1).toISOString();
       }
     }
-    if (number === current.occurrence) {
+    else if (type === 'log' && isRecurring(task['lifecycle-rules']) && current['close-time'] !== null) {
+      const due = Date.parse(current['due-time'] ?? '');
+      if (Number.isFinite(due)) {
+        time = new Date(Math.min(now.getTime(), due - 1)).toISOString();
+      }
+    }
+    if (number === current.occurrence && type === 'log') {
       refuseBeforeStart(current, type, time);
     }
     const event = { ...makeEvent({ id: newEventId(ctx), 'task-id': id, type, 'creation-time': time, occurrence: placed }), ...extra };
     await putEvents(tx, [event]);
     if (previous) {
       const { 'task-id': taskId, ...base } = previous;
-      await putOccurrence(tx, taskId, await refoldStored(ctx, tx, task, base));
+      const folded = await refoldStored(ctx, tx, task, base);
+      if (folded['time-spent-seconds'] > TIME_TOTAL_MAX) {
+        throw new StoreError('conflict', `The time spent on an occurrence adds up to at most ${TIME_TOTAL_MAX} seconds.`);
+      }
+      await putOccurrence(tx, taskId, folded);
+      if (folded['goal-measure'] === 'reading') {
+        task = await carryReadingForward(ctx, tx, task, number, folded.progress);
+      }
     }
-    else if (placed !== null) {
+    else if (number === current.occurrence && placed !== null) {
       task = { ...task, 'current-occurrence': await refoldStored(ctx, tx, task, current) };
       if (task['current-occurrence']['time-spent-seconds'] > TIME_TOTAL_MAX) {
         throw new StoreError('conflict', `The time spent on an occurrence adds up to at most ${TIME_TOTAL_MAX} seconds.`);

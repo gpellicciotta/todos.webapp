@@ -55,7 +55,7 @@ Keyed out of line by `[task-id, occurrence]`; added in version 5.
   - The cache: `progress`, a number or null, and `time-spent-seconds`, a whole number from 0.
   - `target-count` and `completion-count` are gone.
 - Every write of a task also writes its current occurrence here.
-- A local roll-over, and a grace event in local mode, also write past occurrences of recurring tasks here.
+- A local roll-over, and a late entry or grace event in local mode, also write past occurrences of recurring tasks here.
 
 ### `events`
 Keyed out of line by `[task-id, id]`; added in version 5.
@@ -227,15 +227,15 @@ Keyed by `id`, with an index on `time`; records of what sync changed or refused,
   It goes to the service without `occurrence`, so the service assigns the period containing its time.
 
 #### Grace Entries
-- For 24 hours after a period ends, `logEntry(id, entry, {occurrence})` may name that period's occurrence.
-  The `complete` alias accepts `occurrence` the same way.
+- For 24 hours after a period ends, `postEvent(id, type, {occurrence})` for `complete`, `uncomplete`, `start`, and `unstart` may name the previous occurrence.
+  `logEntry` and `undoLog` have no grace limit and may target any earlier occurrence; see Late Entries.
 - `graceOccurrence(task, now)` names it: the cached occurrence past its period end, or the previous one after a roll-over.
 - In local mode the event joins the stored occurrence with a time just before its due time, and the occurrence folds again.
   It stays closed and keeps its close time; the current occurrence does not change.
 - While connected the queue posts the event with the named `occurrence`, and the service checks the grace period.
 - `cancel` and `reopen` never name a past occurrence; a closed grace period throws a `conflict` StoreError.
 - The precondition holds against the past occurrence before its period ended, as the server checks it.
-- Undoing a queued event restores the task by its mode: a grace event leaves the current occurrence alone.
+- Undoing a queued event restores the task by its mode: an earlier-occurrence event leaves the current occurrence alone and refolds that cached occurrence.
   An event that opened another occurrence, such as a recurring reopen, gives back the whole occurrence before it.
 
 ---
@@ -299,7 +299,7 @@ Every entry is one append-only `log` event; the store never edits or removes it.
 - Store actions:
   - `logEntry(id, {checked, time-spent-seconds, amount, label}, {occurrence})` validates the fields, throws a `ValidationError` naming the field or `entry`, and writes a `log`.
   - `undoLog(id, targetEventId)` writes an `undo-log` that joins the occurrence of its target.
-  - Both join the current occurrence, or the previous one of a recurring task within its grace period, and return `{event, task}`.
+  - Both join the current occurrence or any earlier occurrence of the task, and return `{event, task}`.
   - `postEvent(id, 'complete')` writes a checked `log`, and `postEvent(id, 'uncomplete')` an `undo-log` of the latest live check, or throws a `conflict` StoreError without one.
     `createTask` and `updateTask` write their status events the same way.
   - The current occurrence embeds `entries`, its live `log` events oldest first; the `occurrences` store keeps no `entries`.
@@ -378,9 +378,10 @@ Every entry is one append-only `log` event; the store never edits or removes it.
 - `entries` holds only live entries of the current occurrence; entries of past occurrences come from `eventsOfTask`.
 
 ### Late Entries
-- A `log` joins the occurrence containing its `creation-time`, under Grace Entries and the service's late limit.
-- A late entry within the limit refolds a closed occurrence, also its verdict.
-- An `undo-log` is subject to the late limit of its target's occurrence, unless it is imported.
+- `logEntry(id, entry, {occurrence})` and `undoLog(id, targetEventId)` may target any earlier occurrence of the task, with no local age limit.
+- When that occurrence is stored locally, the store refolds it, derives its verdict, and carries any changed reading forward.
+- While connected, the queue posts the event with its `occurrence`, even if that occurrence is not cached locally.
+- A service refusal, such as `409` past its late limit, follows `SYN-9`: roll back locally, refold any cached occurrence, log `rejected`, and drop it.
 
 ---
 

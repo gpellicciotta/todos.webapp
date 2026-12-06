@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-04.10",
+  "version": "2026-12-06.1",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -47,7 +47,7 @@
     "js/store/lists.js": "54a2e65dc32fd9251b334ba7639aa56fb07c4fdc30cd299c18d457e2ac02ae89",
     "js/store/migrate.js": "fa5fe450a449971f48ad3a9e7359aa1a42093e43234c75dd7e48688f7a8a47a7",
     "js/store/notes.js": "337b4a04990ce7e1ae67af98dc6e4f2b8237fcb66858ab5248ab76c18e0cbadd",
-    "js/store/tasks.js": "72dbdcb802b07ad1e272d5a400a79de33e0fece7d40596eaf50bae0726e87e39",
+    "js/store/tasks.js": "9a9991e25793e56f2938167e02f7b1bfd62d453b54dfac3f400e271d235dcc31",
     "js/sync/adopt.js": "664c2d2fdecf4685fea567cf6a0798c6ba4df001b786339fe5fa9dc82e68b558",
     "js/sync/api.js": "31bef163712eaa6ca3c68f29223823b922d64a332d3c290420075ff70d0ea6fd",
     "js/sync/auth.js": "95484c68a838f9208b8f68672a524ee7dfde283ade0f9ee3eafc706139391c41",
@@ -57,7 +57,7 @@
     "js/sync/pull.js": "2e29bc8c87739ce87aadb9e5d92c913fb8467b6adf1f046d5cc7be3a01f234d1",
     "js/sync/push-subscription.js": "96997e9668dd1fdd7887ef098ba58628214603eacca0ec7ad5728e478c5cd14b",
     "js/sync/push.js": "2815f90c8942d1250e588c4f02073b0e877e3c0cdf6eea4473c49ee034afeedc",
-    "js/sync/queue.js": "f13cd9a8eac5a2c67866dc1a442e6c88394622dafc1ad1171de800c54c6e5228",
+    "js/sync/queue.js": "a5314bb6b0b4a21531f5537b04c98f57f63243615727dad260c2c4b63fd1b850",
     "js/sync/server-info.js": "9886a8947b34257ededc7b1e00582f4bc338bbaf5bc48cd78e833efadf3dcb3b",
     "js/sync/session.js": "e9e11d7a912150ed733a79d63e44f49a738aa957bd747cf5d56920a0f7d1c3bf",
     "js/sync/settings.js": "ac20c3af0d1d86beb6398702dac20c262cfa2654896ec6242cdb36fec426dca4",

@@ -810,6 +810,48 @@ function planUndo(data, undo, later = []) {
         }
         changes.put.tasks = [{ ...task, 'current-occurrence': occurrence }];
       }
+      else if (task && undo.mode === 'previous') {
+        const deleted = data.events.find((event) => event['task-id'] === undo.taskId && event.id === undo.id);
+        const number = deleted?.occurrence;
+        const current = task['current-occurrence'];
+        const stored = Number.isInteger(number) && number !== current.occurrence
+          ? data.occurrences.find((occ) => occ['task-id'] === undo.taskId && occ.occurrence === number)
+          : null;
+        if (stored) {
+          const survivors = data.events.filter((event) => event['task-id'] === undo.taskId && event.id !== undo.id);
+          const { 'task-id': taskId, ...base } = stored;
+          const prev = base['goal-measure'] === 'reading' && number > 1
+            ? data.occurrences.find((occ) => occ['task-id'] === taskId && occ.occurrence === number - 1)
+            : null;
+          const carried = prev?.['goal-measure'] === 'reading' ? prev.progress : null;
+          const refolded = foldLogCache(base, survivors, task['lifecycle-rules'], carried);
+          changes.put.occurrences = [{ 'task-id': taskId, ...refolded }];
+          if (refolded['goal-measure'] === 'reading') {
+            let reading = refolded.progress;
+            for (let n = number + 1; n <= current.occurrence; n++) {
+              const target = n === current.occurrence
+                ? current
+                : data.occurrences.find((occ) => occ['task-id'] === taskId && occ.occurrence === n);
+              if (!target || target['goal-measure'] !== 'reading') {
+                break;
+              }
+              const nextBase = { ...target };
+              delete nextBase['task-id'];
+              const nextFolded = foldLogCache(nextBase, survivors, task['lifecycle-rules'], reading);
+              if (n === current.occurrence) {
+                changes.put.tasks = [{ ...task, 'current-occurrence': nextFolded }];
+              }
+              else {
+                changes.put.occurrences.push({ 'task-id': taskId, ...nextFolded });
+              }
+              if (nextFolded.entries.some((entry) => entry.amount !== undefined && entry.amount !== null)) {
+                break;
+              }
+              reading = nextFolded.progress;
+            }
+          }
+        }
+      }
       break;
     }
     default:
