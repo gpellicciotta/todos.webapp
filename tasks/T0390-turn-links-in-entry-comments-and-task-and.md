@@ -1,11 +1,11 @@
 ---
 id: T0390
-owner: ~
-needs: ['T0389']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0390-turn-links-in-entry-comments-and-task-and
+worktree: .plan/work/T0390-turn-links-in-entry-comments-and-task-and
+status: active
+started_at: "2026-12-06T15:19:30Z"
 ended_at: —
 review: human
 preview: none
