@@ -8,9 +8,16 @@ worktree: .plan/work/T0390-turn-links-in-entry-comments-and-task-and
 status: active
 started_at: "2026-12-06T15:19:30Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1754.3, input: 540552, output: 92389, cache_read: 32628022}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-06T15:48:56Z"
+work_duration: 1766.9
+reviewed_by: "@giova"
 ---
 # T0390: Turn links in entry comments and task and list descriptions into clickable links
 
@@ -73,5 +80,27 @@ Size estimate: 9 files, 400 lines
   All checks green: 88 unit files (2461 tests), 130 affected e2e tests, wireframes, ESLint, and SW version check.
   - Files touched: 18.
   - Lines touched: 590.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Owner trusts agent review for clickable links.
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @giova: Links hidden by truncation take focus and leave the clipped text scrolled.
+  - Findings: [review-findings-1.md](T0390-turn-links-in-entry-comments-and-task-and/review-findings-1.md).
+
+- [2026-12-06] **[Implement]**
+  Fixed Round 1 truncation focus defect using overflow: clip and :has(:focus-visible) expansion. Added four-link Tab tests at 390 and 1280 px.
+  - Surfaces: task rows, editor headers, and Lists overview descriptions.
+  - Service worker bumped to 2026-12-06.6 with refreshed precache hashes.
+  - Size note: 841 lines after adding three four-link keyboard e2e tests.
+
+- [2026-12-06] **[Verify]**
+  Round 1 rework verified green: 2467 unit tests, 158 affected e2e tests, 17 spacing/wireframe tests, lint, and SW check.
+  - Files touched: 18.
+  - Lines touched: 841.
   - Reopenings: 0.
 

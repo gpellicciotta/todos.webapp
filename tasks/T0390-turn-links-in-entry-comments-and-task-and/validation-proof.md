@@ -112,3 +112,88 @@ Running 10 tests using 4 workers
 - Desktop dark (1280 px): [before-editor-1280-dark.png](before-editor-1280-dark.png) -> [after-editor-1280-dark.png](after-editor-1280-dark.png), [before-list-1280-dark.png](before-list-1280-dark.png) -> [after-list-1280-dark.png](after-list-1280-dark.png), [before-lists-1280-dark.png](before-lists-1280-dark.png) -> [after-lists-1280-dark.png](after-lists-1280-dark.png)
 - Phone light (390 px): [before-tasks-390-light.png](before-tasks-390-light.png) -> [after-tasks-390-light.png](after-tasks-390-light.png), [before-editor-390-light.png](before-editor-390-light.png) -> [after-editor-390-light.png](after-editor-390-light.png), [before-list-390-light.png](before-list-390-light.png) -> [after-list-390-light.png](after-list-390-light.png), [before-lists-390-light.png](before-lists-390-light.png) -> [after-lists-390-light.png](after-lists-390-light.png)
 - Phone dark (390 px): [before-tasks-390-dark.png](before-tasks-390-dark.png) -> [after-tasks-390-dark.png](after-tasks-390-dark.png), [before-editor-390-dark.png](before-editor-390-dark.png) -> [after-editor-390-dark.png](after-editor-390-dark.png), [before-list-390-dark.png](before-list-390-dark.png) -> [after-list-390-dark.png](after-list-390-dark.png), [before-lists-390-dark.png](before-lists-390-dark.png) -> [after-lists-390-dark.png](after-lists-390-dark.png)
+
+### Review Round 1 Rework Verification
+
+#### Rework Summary
+- Switched clipped task row descriptions (`.task-row__description`), task editor headings (`.task-editor__header .task-editor__heading-text`), and Lists overview descriptions (`.list-item__body > .list-row__description`) in `src/css/app-components.css` from `overflow: hidden` to `overflow: clip` so clipped text never becomes a scroll container.
+- Revealed full text while keyboard focus is on a link inside those containers (`:has(:focus-visible)`), then restored truncation when focus leaves while keeping pointer clicks free of mousedown layout shifts.
+- Added six Playwright tests at 390 and 1280 px in `tests/e2e/all-tasks.spec.js`, `tests/e2e/task-editor.spec.js`, and `tests/e2e/lists.spec.js` that Tab through four links in a long truncated description, asserting each focused link is visible with zero scroll offset and that truncation restores unscrolled after focus leaves.
+- Updated `docs/specs/ui-design.md`, bumped `src/service-worker.js` `VERSION` to `2026-12-06.6`, and refreshed `scripts/sw-precache-hashes.json`.
+
+#### Red-Phase Proof (Rework)
+Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy='127.0.0.1,localhost'; $env:E2E_PORT=18802; npx.cmd playwright test tests/e2e/all-tasks.spec.js tests/e2e/task-editor.spec.js tests/e2e/lists.spec.js -g "tabbing through four links"` (exit code 1)
+```text
+Running 6 tests using 4 workers
+  x  [chromium] › tests\e2e\all-tasks.spec.js:1278:3 › tabbing through four links in a clamped task row reveals each focused link and leaves text unscrolled at 390 px
+     Error: link 2 scrollTop — Expected: 0, Received: 50
+  x  [chromium] › tests\e2e\all-tasks.spec.js:1278:3 › tabbing through four links in a clamped task row reveals each focused link and leaves text unscrolled at 1280 px
+     Error: link 3 scrollTop — Expected: 0, Received: 30
+  x  [chromium] › tests\e2e\task-editor.spec.js:1419:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 390 px
+     Error: header link 1 visible in heading — Expected: true, Received: false
+  x  [chromium] › tests\e2e\task-editor.spec.js:1419:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px
+     Error: header link 1 visible in heading — Expected: true, Received: false
+  x  [chromium] › tests\e2e\lists.spec.js:448:3 › tabbing through four links in a truncated Lists overview description reveals each link and stays unscrolled at 390 px
+     Error: list row link 1 visible in description — Expected: true, Received: false
+  x  [chromium] › tests\e2e\lists.spec.js:448:3 › tabbing through four links in a truncated Lists overview description reveals each link and stays unscrolled at 1280 px
+     Error: list row link 1 visible in description — Expected: true, Received: false
+  6 failed
+```
+
+#### Final Green Verification (Rework)
+Command: `npx.cmd vitest run` (exit code 0)
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0390-turn-links-in-entry-comments-and-task-and
+
+
+ Test Files  88 passed (88)
+      Tests  2467 passed (2467)
+   Start at  19:52:26
+   Duration  56.95s (environment 50%, tests 36%, import 10%, worker 2%, transform 2%, setup 1%)
+```
+
+Command: `npx.cmd vitest run tests/unit/notes-markdown.test.js; npm.cmd run lint; npm.cmd run check:sw` (exit code 0)
+```text
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0390-turn-links-in-entry-comments-and-task-and
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Duration  898ms
+
+> todos-webapp@1.2.0-pre lint
+> eslint .
+
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 178 precached files match VERSION 2026-12-06.6.
+```
+
+Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy='127.0.0.1,localhost'; $env:E2E_PORT=18806; npx.cmd playwright test tests/e2e/task-editor.spec.js tests/e2e/all-tasks.spec.js tests/e2e/lists.spec.js tests/e2e/list.spec.js tests/e2e/focus.spec.js tests/e2e/gallery-app.spec.js` (exit code 0)
+```text
+Running 158 tests using 4 workers
+[... 152 lines omitted ...]
+  ok 155 [chromium] › tests\e2e\task-editor.spec.js:1331:3 › renders clickable plain-text links in entry comments and the task editor header at 390 px (TSK-19, TSK-21, TSK-23) (3.2s)
+  ok 152 [chromium] › tests\e2e\task-editor.spec.js:1177:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (5.1s)
+  ok 154 [chromium] › tests\e2e\task-editor.spec.js:1234:3 › renders Markdown notes and clickable links in Notes and History without horizontal scroll at 1280 px (NOT-1, NOT-7) (4.3s)
+  ok 156 [chromium] › tests\e2e\task-editor.spec.js:1419:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 390 px (1.8s)
+  ok 153 [chromium] › tests\e2e\task-editor.spec.js:1234:3 › renders Markdown notes and clickable links in Notes and History without horizontal scroll at 390 px (NOT-1, NOT-7) (6.6s)
+  ok 158 [chromium] › tests\e2e\task-editor.spec.js:1419:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px (1.8s)
+  ok 157 [chromium] › tests\e2e\task-editor.spec.js:1331:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (TSK-19, TSK-21, TSK-23) (2.6s)
+
+  158 passed (2.4m)
+```
+
+Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy='127.0.0.1,localhost'; $env:E2E_PORT=18807; npx.cmd playwright test tests/e2e/editor-spacing.spec.js tests/e2e/wireframes.spec.js -g "editor|all-tasks|lists |task-editor|list draws"` (exit code 0)
+```text
+Running 17 tests using 4 workers
+[... 11 lines omitted ...]
+  ok 13 [chromium] › tests\e2e\wireframes.spec.js:425:3 › task-editor-configuration draws every state on a phone and a desktop, in light and dark (1.6s)
+  ok 11 [chromium] › tests\e2e\wireframes.spec.js:425:3 › task-editor draws every state on a phone and a desktop, in light and dark (4.3s)
+  ok 15 [chromium] › tests\e2e\wireframes.spec.js:425:3 › task-editor-header draws every state on a phone and a desktop, in light and dark (2.5s)
+  ok 16 [chromium] › tests\e2e\wireframes.spec.js:425:3 › list-editor draws every state on a phone and a desktop, in light and dark (2.5s)
+  ok 14 [chromium] › tests\e2e\wireframes.spec.js:425:3 › task-editor-history draws every state on a phone and a desktop, in light and dark (3.5s)
+  ok 17 [chromium] › tests\e2e\wireframes.spec.js:511:1 › the task editor header names the task beside Close in one line over its status, on every tab (6.2s)
+
+  17 passed (20.2s)
+```
