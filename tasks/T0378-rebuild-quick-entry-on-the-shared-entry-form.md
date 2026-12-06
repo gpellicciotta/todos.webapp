@@ -5,21 +5,22 @@ session: antigravity-20261206-9f1352
 needs: []
 branch: task/T0378-rebuild-quick-entry-on-the-shared-entry-form
 worktree: .plan/work/T0378-rebuild-quick-entry-on-the-shared-entry-form
-status: active
+status: completed
 started_at: "2026-12-06T16:29:53Z"
-ended_at: —
+ended_at: "2026-12-06T19:19:57Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1727.3, input: 461578, output: 121661, cache_read: 25023320}
+  worker: {turns: 4, duration_s: 1951.5, input: 511425, output: 129164, cache_read: 32084042}
   review: {turns: 1, duration_s: 104.5, input: 14, output: 2655, cache_read: 362442, cache_write: 37375}
 review_status: approved
 review_round: 3
 review_requested_at: "2026-12-06T19:13:55Z"
-work_duration: 9956.1
+work_duration: 10203.9
 reviewed_by: "@claude"
 review_session: claude-20261206-f3c6ae
+completion-commit: 23a0538284bb5ce427166a1b9b3db5ab68cfe266
 ---
 # T0378: Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log
 
@@ -112,4 +113,7 @@ Size estimate: 7 files, 400 lines
 - [2026-12-06] **[Review]**
   Round 3 approved by @claude: TL;DR: The round 2 defect is fixed; approved.
   - Findings: [review-findings-3.md](T0378-rebuild-quick-entry-on-the-shared-entry-form/review-findings-3.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
