@@ -2,6 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [ ] T0396 [needs: T0379] Show food suggestions only once something is typed in Food, not when the empty field gets focus.
 - [ ] T0395 Show who logged each entry in Status and quick entry on shared tasks, after the time as History does.
 - [x] T0390 Turn links in entry comments and task and list descriptions into clickable links.
 - [x] T0389 Render notes as Markdown and turn every link in a note into a clickable link.
@@ -23,7 +24,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
 - [ ] T0392 [needs: T0391] Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
 - [ ] T0393 Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
-- [ ] T0394 [needs: T0379, T0381, T0382, T0383, T0384, T0385, T0391, T0392, T0393, T0395] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
+- [ ] T0394 [needs: T0379, T0381, T0382, T0383, T0384, T0385, T0391, T0392, T0393, T0395, T0396] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
 
 ## Backlog
 *(Currently no tasks)*
