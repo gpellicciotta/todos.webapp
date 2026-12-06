@@ -9,12 +9,33 @@ function storage() {
   }, key: (i) => [...data.keys()][i] ?? null,
   getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) };
 }
-const food = (name = 'Potatoes') => ({ name, 'info-url': null, units: [{ name: '100g baked', kcal: 122, description: null }] });
+const food = (name = 'Potatoes') => ({ name, 'info-url': null, units: [{ name: '100g baked', kcal: 122 }] });
 
 describe('food store', () => {
-  it('normalizes valid values and preserves unknown fields', () => {
-    expect(validateFood({ ...food(' Potatoes '), extra: 1, 'info-url': '  ', units: [{ name: ' bowl ', kcal: 0, description: ' ' , extra: true }] }).food)
-      .toEqual({ name: 'Potatoes', extra: 1, 'info-url': null, units: [{ name: 'bowl', kcal: 0, description: null, extra: true }] });
+  it('normalizes valid values, drops description, and preserves unknown fields', () => {
+    const normalized = validateFood({
+      ...food(' Potatoes '),
+      extra: 1,
+      'info-url': '  ',
+      units: [{ name: ' bowl ', kcal: 0, description: 'old note', extra: true }],
+    }).food;
+    expect(normalized).toEqual({ name: 'Potatoes', extra: 1, 'info-url': null, units: [{ name: 'bowl', kcal: 0, extra: true }] });
+    expect('description' in normalized.units[0]).toBe(false);
+  });
+
+  it('drops description when loading or saving legacy stored foods', () => {
+    const store = storage(); const get = () => store;
+    store.setItem('todos.food.legacy', JSON.stringify({
+      name: 'Apple',
+      'info-url': null,
+      units: [{ name: 'piece', kcal: 50, description: 'crisp' }],
+    }));
+    const loaded = getFood('legacy', get);
+    expect(loaded.errors).toBeNull();
+    expect(loaded.food).toEqual({ name: 'Apple', 'info-url': null, units: [{ name: 'piece', kcal: 50 }] });
+    expect('description' in loaded.food.units[0]).toBe(false);
+    const { id } = createFood({ name: 'Pear', 'info-url': null, units: [{ name: 'piece', kcal: 60, description: 'sweet' }] }, get);
+    expect('description' in JSON.parse(store.getItem(`todos.food.${id}`)).units[0]).toBe(false);
   });
 
   it('reports invalid fields and duplicate units by path', () => {
@@ -22,14 +43,15 @@ describe('food store', () => {
       [null, 'name'], [{ ...food(''), 'info-url': 'ftp://example.com' }, 'info-url'],
       [food('x'.repeat(101)), 'name'],
       [{ ...food(), units: Array(21).fill(food().units[0]) }, 'units'],
-      [{ ...food(), units: [{ name: '', kcal: -1, description: 'x'.repeat(201) }] }, 'units.0.name'],
-      [{ ...food(), units: [{ name: 'a', kcal: 1.0001, description: null }] }, 'units.0.kcal'],
-      [{ ...food(), units: [{ name: 'a', kcal: 100000, description: null }] }, 'units.0.kcal'],
+      [{ ...food(), units: [{ name: '', kcal: -1 }] }, 'units.0.name'],
+      [{ ...food(), units: [{ name: 'a', kcal: 1.0001 }] }, 'units.0.kcal'],
+      [{ ...food(), units: [{ name: 'a', kcal: 100000 }] }, 'units.0.kcal'],
       [{ ...food(), units: [{ name: 'Crème', kcal: 1 }, { name: 'creme', kcal: 1 }] }, 'units.1.name'],
-      [{ ...food(), units: [{ name: 'a', kcal: 1, description: 5 }] }, 'units.0.description'],
     ]) {
       expect(Object.keys(validateFood(value).errors)).toContain(path);
     }
+    expect(validateFood({ ...food(), units: [{ name: 'a', kcal: 1, description: 5 }] }).errors).toBeUndefined();
+    expect(validateFood({ ...food(), units: [{ name: 'a', kcal: 1, description: 'x'.repeat(201) }] }).errors).toBeUndefined();
   });
 
   it('accepts a food without units', () => {

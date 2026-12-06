@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectTopAligned, expectRightAligned, expectCloserThan } from './geometry.js';
+import { expectTopAligned, expectRightAligned, expectCloserThan, expectStackedBelow } from './geometry.js';
 
 test.describe('food unit drag feedback', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -122,27 +122,25 @@ for (const width of [390, 1280]) {
     await first.getByLabel('kcal').blur();
     await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
   });
-  test(`food editor aligns compact units at ${width}px`, async ({ page }) => {
+  test(`food editor aligns compact units without a Note column or field at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('todos.food-catalogue', 'true');
-      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }] }));
+      localStorage.setItem('todos.food.a', JSON.stringify({
+        name: 'Apple',
+        units: [{ name: 'piece', kcal: 50, description: 'Crisp' }, { name: 'slice', kcal: 20 }],
+      }));
     });
     await page.goto('/#/foods/a');
+    await expect(page.locator('.food-row__note')).toHaveCount(0);
+    await expect(page.locator('.food-units__note')).toHaveCount(0);
+    await expect(page.getByRole('columnheader', { name: 'Note' })).toHaveCount(0);
+    await expect(page.getByLabel('Note')).toHaveCount(0);
     const rows = page.locator('.food-units__row');
     const first = rows.first();
     await expectTopAligned(first.getByLabel('Unit name'), first.getByLabel('kcal'));
     await expectRightAligned(first.locator('.food-units__remove svg'), page.locator('.food-units'));
-    await expectCloserThan(first.getByLabel('Unit name'), first.getByLabel('Note'), rows.last().getByLabel('Unit name'));
-    const unit = await first.getByLabel('Unit name').boundingBox();
-    const note = await first.getByLabel('Note').boundingBox();
-    expect(note.y).toBeGreaterThan(unit.y);
-    await page.locator('.food-units').evaluate((element) => {
-      element.style.width = '650px';
-    });
-    const wideUnit = await first.getByLabel('Unit name').boundingBox();
-    const wideNote = await first.getByLabel('Note').boundingBox();
-    expect(wideNote.y).toBe(wideUnit.y);
+    await expectStackedBelow(first.getByLabel('Unit name'), rows.last().getByLabel('Unit name'));
     await page.getByRole('button', { name: 'Close the food editor' }).click();
     await expect(page.locator('.foods-editor')).toHaveCount(0);
   });
@@ -209,6 +207,8 @@ for (const width of [390, 1280]) {
     await expect(calories).toHaveCount(2);
     const positions = await calories.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
     expect(positions[0]).toBe(positions[1]);
+    await expect(page.locator('.food-row__note')).toHaveCount(0);
+    await expectCloserThan(page.locator('.food-row__name').first(), page.locator('.food-row__units').first(), page.locator('.food-row__name').nth(1));
     await page.getByRole('button', { name: 'Food catalogue actions' }).click();
     const download = page.waitForEvent('download');
     await page.getByRole('menuitem', { name: 'Export foods' }).click();

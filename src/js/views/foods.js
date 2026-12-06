@@ -186,7 +186,7 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
       }
       for (const unit of units) {
         unitLines.append(make(doc, 'span', 'food-row__kcal', `${unit?.kcal ?? '?'} kcal`),
-          make(doc, 'span', 'food-row__unit', unit?.name ?? '?'), make(doc, 'span', 'food-row__note', unit?.description ?? ''));
+          make(doc, 'span', 'food-row__unit', unit?.name ?? '?'));
       }
       link.append(title, unitLines);
       row.append(link);
@@ -436,7 +436,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     area.replaceChildren();
     const head = make(doc, 'div', 'food-units__head');
     head.setAttribute('role', 'row');
-    for (const [label, part] of [['Unit', 'unit'], ['kcal', 'kcal'], ['Note', 'note']]) {
+    for (const [label, part] of [['Unit', 'unit'], ['kcal', 'kcal']]) {
       const cell = make(doc, 'span', `food-units__${part}`, label);
       cell.setAttribute('role', 'columnheader');
       head.append(cell);
@@ -453,7 +453,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
         handle.append(spriteIcon(doc, 'grip'));
         row.append(handle);
       }
-      for (const [label, prop, part] of [['Unit name', 'name', 'unit'], ['kcal', 'kcal', 'kcal'], ['Note', 'description', 'note']]) {
+      for (const [label, prop, part] of [['Unit name', 'name', 'unit'], ['kcal', 'kcal', 'kcal']]) {
         const wrap = make(doc, 'div', `food-units__${part}`);
         const input = make(doc, 'input', 'field__control');
         input.setAttribute('aria-label', label);
@@ -462,9 +462,6 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
           input.type = 'number';
           input.min = '0';
           input.step = 'any';
-        }
-        if (prop === 'description') {
-          input.placeholder = 'Note (optional)';
         }
         const error = make(doc, 'span', 'field__error');
         wrap.append(input, error);
@@ -492,7 +489,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
           const errors = validateFood({ ...food, units: prior }).errors ?? {};
           unitsError.textContent = errors.units ?? '';
           for (const [position, element] of [...row.querySelectorAll('input')].entries()) {
-            const key = ['name', 'kcal', 'description'][position];
+            const key = ['name', 'kcal'][position];
             const message = errors[`units.${savedIndex}.${key}`] ?? '';
             element.nextElementSibling.textContent = message;
             element.setAttribute('aria-invalid', message ? 'true' : 'false');
@@ -502,7 +499,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
             Object.assign(unit, clean, { saved: clean });
             if (!wasSaved) {
               drawUnits();
-              area.querySelectorAll('.food-units__row')[index]?.querySelectorAll('input')[['name', 'kcal', 'description'].indexOf(prop)]?.focus();
+              area.querySelectorAll('.food-units__row')[index]?.querySelectorAll('input')[['name', 'kcal'].indexOf(prop)]?.focus();
             }
           }
         });

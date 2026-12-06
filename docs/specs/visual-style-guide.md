@@ -456,7 +456,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
 - Stack narrow form fields with labels on the inline start and controls aligned on a shared right-hand column.
 - Use `editor-columns` for the shared label column in task, list, and food editors.
-- Compact food units use a container query to place notes below unit names and calories when narrow.
+- Compact food units share one grid row for handle, unit, kcal, and remove controls at every width.
 - Write gallery specimens and visual-review fixtures with natural prose; avoid `<br>` or mid-sentence `\n` outside multi-paragraph tests.
 - Assert top edges, optical edges, and proximity at `390` and `1280` px in browser specs using [geometry.js](../../tests/e2e/geometry.js).
 

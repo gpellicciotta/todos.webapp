@@ -31,7 +31,7 @@ export function parseFoodsFile(bytes) {
   if (Array.isArray(data['food-items'])) {
     items = data['food-items'].filter((item) => item?.['deletion-time'] === null || item?.['deletion-time'] === undefined).map((item) => ({
       name: item?.name, 'info-url': item?.['info-url'], units: Array.isArray(item?.units) ? item.units.map((unit) => ({
-        name: unit?.name, kcal: unit?.value, description: unit?.description,
+        name: unit?.name, kcal: unit?.value,
       })) : item?.units,
     }));
   }

@@ -380,13 +380,13 @@
   grid-row: 1;
 }
 
-/* Compact food units share headings and wrap notes when their container narrows. */
+/* Compact food units share headings across a single row of handle, unit, kcal, and remove controls. */
 .food-units__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.food-units { container: food-units / inline-size; display: grid; gap: var(--space-2); }
+.food-units { display: grid; gap: var(--space-2); }
 .food-units__head, .food-units__row {
   display: grid;
-  grid-template-columns: var(--icon-md) minmax(8ch, 1fr) calc(5ch + var(--space-6)) minmax(20ch, 1.2fr) var(--target-min);
-  grid-template-areas: 'handle unit kcal note remove';
+  grid-template-columns: var(--icon-md) minmax(0, 1fr) calc(5ch + var(--space-6)) var(--target-min);
+  grid-template-areas: 'handle unit kcal remove';
   gap: var(--space-2);
   align-items: start;
 }
@@ -405,19 +405,9 @@
 }
 .food-units__kcal { grid-area: kcal; min-inline-size: 0; }
 .food-units__kcal input { text-align: end; font-variant-numeric: tabular-nums; }
-.food-units__note { grid-area: note; min-inline-size: 0; }
 /* The glyph sits at the button's end, so it meets the content edge while the 44 px target stays inside the row. */
 .food-units__remove { grid-area: remove; justify-self: end; place-items: center end; color: var(--color-text-muted); }
 .food-units__empty { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
-@container food-units (width < 24rem) {
-  .food-units__head, .food-units__row {
-    grid-template-columns: var(--icon-md) minmax(0, 1fr) calc(5ch + var(--space-6)) var(--target-min);
-    grid-template-areas: 'handle unit kcal remove' '. note note .';
-  }
-  .food-units__head > .food-units__note { display: none; }
-  .food-units__row + .food-units__row { padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); }
-  .food-units__row + .food-units__row[data-dragging='true'] { border-block-start-color: transparent; }
-}
 
 /* A field with a hidden label has one column, so its control fills the room it gets. */
 .task-editor__panel .field:has(> .field__label--hidden) {
@@ -1755,7 +1745,7 @@
 
 .food-row__units {
   display: grid;
-  grid-template-columns: 8ch minmax(0, 10rem) minmax(0, 1fr);
+  grid-template-columns: 8ch minmax(0, 1fr);
   column-gap: var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -1766,7 +1756,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.food-row__unit, .food-row__note {
+.food-row__unit {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

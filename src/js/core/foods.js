@@ -43,11 +43,9 @@ export function validateFood(value) {
       || Math.abs(unit.kcal * 1000 - Math.round(unit.kcal * 1000)) > 1e-8) {
       errors[`units.${index}.kcal`] = 'Calories must be between 0 and 99999 with at most three decimals.';
     }
-    const description = typeof unit.description === 'string' ? unit.description.trim() : unit.description;
-    if (description !== null && description !== undefined && (typeof description !== 'string' || description.length > 200)) {
-      errors[`units.${index}.description`] = 'Description must contain at most 200 characters.';
-    }
-    return { ...unit, name: unitName, description: description || null };
+    const clean = { ...unit, name: unitName };
+    delete clean.description;
+    return clean;
   }) : [];
   return Object.keys(errors).length ? { errors } : { food: { ...source, name, 'info-url': url || null, units: normalized } };
 }

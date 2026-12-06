@@ -70,6 +70,8 @@ describe('foods screen', () => {
     const addUnit = body.querySelector('.food-units__header button');
     expect(addUnit.textContent).toBe('Add unit');
     expect(addUnit.querySelector('svg use').getAttribute('href')).toContain('#plus');
+    expect(body.querySelector('.food-units__note')).toBeNull();
+    expect(body.querySelector('input[aria-label="Note"]')).toBeNull();
     addUnit.click();
     expect(body.querySelectorAll('[data-remove-unit]')).toHaveLength(2);
   });
@@ -94,7 +96,7 @@ describe('foods screen', () => {
     const view = mountFoods(root, { navigate });
     expect(root.querySelector('.food-row__kcal').textContent).toBe('100 kcal');
     expect(root.querySelector('.food-row__unit').textContent).toBe('piece');
-    expect(root.querySelector('.food-row__note').textContent).toBe('fresh');
+    expect(root.querySelector('.food-row__note')).toBeNull();
     const input = root.querySelector('input[aria-label="Search or add a food"]');
     input.value = 'Pear';
     input.dispatchEvent(new Event('input'));

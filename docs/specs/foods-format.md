@@ -12,8 +12,8 @@ These limits are shared with other settings; sync uploads at most 500 names per 
   "name": "Potatoes",
   "info-url": null,
   "units": [
-    { "name": "100g baked", "kcal": 122, "description": null },
-    { "name": "100g boiled", "kcal": 93, "description": null }
+    { "name": "100g baked", "kcal": 122 },
+    { "name": "100g boiled", "kcal": 93 }
   ]
 }
 ```
@@ -23,9 +23,9 @@ These limits are shared with other settings; sync uploads at most 500 names per 
 - `units`: 0–20 units, in user order.
 - `units[].name`: trimmed, 1–100 characters, unique within the food ignoring case and accents.
 - `units[].kcal`: number from 0 to 99,999, inclusive, with at most three decimals.
-- `units[].description`: null or trimmed text of at most 200 characters.
 
 Readers tolerate unknown fields and preserve them when writing.
+The removed per-unit `description` field is accepted on read and import, and dropped on normalization and export.
 Invalid stored values show a warning and can be fixed or deleted without crashing a view.
 Log entries snapshot the label and amount, never a food reference; later edits do not change history.
 
@@ -37,7 +37,7 @@ Log entries snapshot the label and amount, never a food reference; later edits d
   "exported-at": "2026-11-30T12:00:00.000Z",
   "items": [
     { "name": "Potatoes", "info-url": null, "units": [
-      { "name": "100g boiled", "kcal": 93, "description": null }
+      { "name": "100g boiled", "kcal": 93 }
     ] }
   ]
 }
@@ -46,7 +46,7 @@ Log entries snapshot the label and amount, never a food reference; later edits d
 Export downloads `todos-foods-{{yyyy-mm-dd}}.json` with every valid food sorted by name.
 Import accepts this format or a counters data export from `GET /api/users/me/data`.
 It reads the counters `food-items` array, skipping items with a `deletion-time`.
-Each unit's `value` becomes `kcal`; IDs, times, `visibility`, and `shared-with` are dropped.
+Each unit's `value` becomes `kcal`; IDs, times, `visibility`, `shared-with`, and unit `description` are dropped.
 Decode bytes as UTF-8, falling back to windows-1252 only when UTF-8 is invalid.
 
 Before writing, a preview counts additions, replacements, and invalid foods with their reasons.

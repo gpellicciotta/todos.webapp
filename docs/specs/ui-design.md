@@ -1126,7 +1126,7 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - When enabled, Foods appears below sidebar lists and after Lists in the bottom bar.
 - When disabled, food routes redirect to All tasks and the quick log food picker is hidden.
 - The Food catalogue actions menu offers Export foods and Import foods at every width.
-- Foods sort by name with `localeCompare`; each row shows its name and aligned kcal, unit, and note columns.
+- Foods sort by name with `localeCompare`; each row shows its name and aligned kcal and unit columns.
 - A food with an info link shows a muted `link` icon at `--icon-sm` at the top right of its row.
   Its glyph aligns with the name's top and the row's content right edge, as a sibling `<a>` with a 44 px `::after` target.
   It opens the link in a new tab (`rel="noopener noreferrer"`), named "Open the info link of {{name}}".
@@ -1143,13 +1143,13 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
   Unreachable links show muted "Could not reach this link. It is saved anyway.", never as an error, and stay saved.
   Browsers cannot read cross-origin status codes in `no-cors` mode, so "Link works" means the host answered (404 pages still count).
   Opening an existing food, editing while offline, or waiting on a probe shows nothing; a new edit cancels the prior probe.
-- Units have compact Unit, kcal, and Note fields, with Add unit beside the section heading.
+- Units have compact Unit and kcal fields, with Add unit beside the section heading.
 - The food editor focuses its first empty name or info link field, or Name when both are filled.
 - Drag a unit's gutter handle or use Alt+arrow keys, Alt+Home, or Alt+End to reorder saved units.
 - Touch devices show each saved unit's handle with a 44-pixel target; dragging lifts the row and marks its destination.
 - The saved order appears in the catalogue and pickers; the first unit is the picker default.
 - Add unit inserts a row first and focuses its Unit name; saved units appear first in the catalogue.
-- Narrow units sections put each Note below its unit and kcal; removing a unit offers Undo.
+- Removing a unit offers Undo.
 - A Danger zone explains that deleting food keeps its logged entries and provides Delete food.
 - Validation follows [foods-format.md](foods-format.md); errors appear by field.
   A duplicate reads "A food named {{name}} already exists." and links to that food.
