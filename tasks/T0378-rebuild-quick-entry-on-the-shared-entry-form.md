@@ -8,15 +8,15 @@ worktree: .plan/work/T0378-rebuild-quick-entry-on-the-shared-entry-form
 status: active
 started_at: "2026-12-06T16:29:53Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1131.4, input: 359459, output: 84032, cache_read: 13757979}
+  worker: {turns: 2, duration_s: 1459.0, input: 420778, output: 106195, cache_read: 20295182}
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-06T16:48:53Z"
-work_duration: 1141.7
+review_round: 2
+review_requested_at: "2026-12-06T18:09:55Z"
+work_duration: 1458.9
 reviewed_by: "@giova"
 ---
 # T0378: Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log
@@ -86,5 +86,21 @@ Size estimate: 7 files, 400 lines
   - Size note: Round 1 review rework added geometry tests and wireframe updates.
   - Files touched: 13.
   - Lines touched: 1345.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 2 rejected by @giova: The period heading breaks inside a unit at 360 px.
+  - Findings: [review-findings-2.md](T0378-rebuild-quick-entry-on-the-shared-entry-form/review-findings-2.md).
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
+
+- [2026-12-06] **[Verify]**
+  Addressed Round 2 findings: kept period heading value+unit groups unbroken via nowrap spans, extended unit and 360px red/green geometry tests, bumped SW to 2026-12-06.7.
+  - Files touched: 13.
+  - Lines touched: 1458.
   - Reopenings: 0.
 
