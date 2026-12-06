@@ -97,3 +97,31 @@ Running 54 tests using 4 workers
 - After current to-do Add entry (1280 px light / dark): [after-status-1280-light.png](after-status-1280-light.png), [after-status-1280-dark.png](after-status-1280-dark.png)
 - After past week Add entry (390 px light / dark): [after-past-390-light.png](after-past-390-light.png), [after-past-390-dark.png](after-past-390-dark.png)
 - After past week Add entry (1280 px light / dark): [after-past-1280-light.png](after-past-1280-light.png), [after-past-1280-dark.png](after-past-1280-dark.png)
+
+
+### Round 1 Rework Verification (Defect #2 & Process Gaps)
+Command: `node scripts/check-sw-version.mjs && npm.cmd run lint && npx.cmd vitest run tests/unit/task-editor.test.js tests/unit/store-tasks.test.js` (exit code: 0)
+```text
+OK: 179 precached files match VERSION 2026-12-06.11.
+
+> todos-webapp@1.2.0-pre lint
+> eslint .
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0381-replace-the-status-log-form-with-an-add
+
+ Test Files  2 passed (2)
+      Tests  232 passed (232)
+   Duration  13.54s
+```
+
+Command: `$env:NO_PROXY='127.0.0.1,localhost'; npx.cmd playwright test tests/e2e/task-editor.spec.js` (exit code: 0)
+```text
+Running 45 tests using 4 workers
+[... 39 lines omitted ...]
+  ok 40 [chromium] › tests\e2e\task-editor.spec.js:1506:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 390 px (5.3s)
+  ok 41 [chromium] › tests\e2e\task-editor.spec.js:1506:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 1280 px (6.5s)
+  ok 44 [chromium] › tests\e2e\task-editor.spec.js:1630:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (2.7s)
+  ok 45 [chromium] › tests\e2e\task-editor.spec.js:1718:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px (1.7s)
+
+  45 passed (49.8s)
+```

@@ -5,7 +5,7 @@ session: antigravity-20261206-e9c35d
 needs: []
 branch: task/T0381-replace-the-status-log-form-with-an-add
 worktree: .plan/work/T0381-replace-the-status-log-form-with-an-add
-status: active
+status: suspended
 started_at: "2026-12-06T19:55:59Z"
 ended_at: —
 review: agent
@@ -13,11 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1519.1, input: 617583, output: 112515, cache_read: 31200647}
-  review: {turns: 1, duration_s: 208.0, input: 18, output: 3599, cache_read: 556735, cache_write: 60309}
-work_duration: 1766.9
-review_status: pending
+  review: {turns: 2, duration_s: 778.8, input: 417042, output: 29833, cache_read: 5690202, cache_write: 60309}
+work_duration: 2380.5
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-06T20:21:53Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261206-2df624
 ---
 # T0381: Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent
 
@@ -81,4 +83,18 @@ Size estimate: 6 files, 380 lines
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @gemini: Verdict: Rejected (2 blocking defects).**.
+  - Findings: [review-findings-1.md](T0381-replace-the-status-log-form-with-an-add/review-findings-1.md).
+
+- [2026-12-06] **[Implement]**
+  Fixed Round 1 Defect #2 and process gaps (commit 7d04738): past-period Now switching, deferred viewedOccurrence update, one-off start validation, and JSDoc/CSS cleanup.
+  - Unit (232 passed), E2E (45 passed), lint, and sw check (2026-12-06.11) passed.
+  - Added undeclared tests/unit/store-tasks.test.js for logEntry custom timestamp clamping and validation.
+
+- [2026-12-06] **[Review]**
+  Suspended awaiting human decision on Round 1 Defect #1: Reading and unchecked-Times comment-only entries conflict with store, backup, and todos.server ADR-0006 requiring checked, time-spent-seconds, or amount.
+  - Option A: allow label-only log events across local-store, store/tasks, backup, and todos.server.
+  - Option B: scope comment-only to Amount (amount: 0) and disable Log on Reading/unchecked-Times.
 
