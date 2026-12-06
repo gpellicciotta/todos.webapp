@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 615.4, input: 508515, output: 51546, cache_read: 8087628}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T13:56:50Z"
 ---
 # T0388: Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them
 
@@ -55,4 +60,7 @@ Size estimate: 8 files, 300 lines
 
 - [2026-12-06] **[Doc]**
   Updated local-store.md, backup-format.md, and CHANGELOG.md for optional food values on log entries.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
