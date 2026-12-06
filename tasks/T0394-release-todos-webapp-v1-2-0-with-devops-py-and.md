@@ -8,7 +8,7 @@ status: ready
 started_at: —
 ended_at: —
 review: agent
-preview: none
+preview: human
 protocol: standard
 ---
 # T0394: Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it
@@ -27,6 +27,7 @@ The owner asked for this task; the push, tag, and GitHub release are the deploym
 - Stop and suspend for the owner if a check fails, or if `main` or `plan` is behind `origin`.
 
 ## Task Execution Steps
+- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
 - [ ] **[Read]**      Read the Release Procedure and Deployment sections of docs/devops.md.
 - [ ] **[Verify]**    Run `python scripts/devops.py release 1.2.0 --dry-run`; every check passes.
 - [ ] **[Implement]** Run `python scripts/devops.py release 1.2.0 --yes`; record the commits, tag, and pushes.
@@ -37,3 +38,7 @@ The owner asked for this task; the push, tag, and GitHub release are the deploym
 ## Execution Log
 - [2026-12-06] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-06] **[Preview]**
+  Preview raised from none to human.
+
