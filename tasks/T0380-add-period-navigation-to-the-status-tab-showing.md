@@ -1,11 +1,11 @@
 ---
 id: T0380
-owner: ~
-needs: [T0375, T0376]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0380-add-period-navigation-to-the-status-tab-showing
+worktree: .plan/work/T0380-add-period-navigation-to-the-status-tab-showing
+status: active
+started_at: "2026-12-06T18:25:28Z"
 ended_at: —
 review: human
 preview: none

@@ -11,7 +11,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0377 Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
 - [!] T0378 [reason: awaiting human review] [owner: @gemini] Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
 - [ ] T0379 [needs: T0378] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
-- [ ] T0380 Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
+- [~] T0380 [owner: @gemini] Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
 - [ ] T0381 [needs: T0380, T0378] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
 - [ ] T0382 [needs: T0381, T0379] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
 - [ ] T0383 [needs: T0380] Replace the Status stepper and Check off previous period with Log one and Mark not done.
