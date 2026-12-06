@@ -1,18 +1,26 @@
 ---
 id: T0387
-owner: ~
+owner: "@claude"
 needs: []
 branch: —
 worktree: —
 status: suspended
-started_at: —
+started_at: "2026-12-06T13:09:51Z"
 ended_at: —
 review: human
 preview: human
 protocol: standard
-preview_status: pending
+preview_status: approved
 preview_requested_at: "2026-12-06T10:30:28Z"
 work_duration: 0.5
+previewed_by: "@gpellicciotta"
+size_status: approved
+size_approved: unestimated
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-06T13:08:15Z"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T13:10:03Z"
 ---
 # T0387: List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup
 
@@ -24,10 +32,10 @@ Write the list to `migration-list.md` in this task's folder: task, list, goal, r
 Completion check: the owner approves the list in review.
 
 ## Task Execution Steps
-- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
-- [ ] **[Read]**      Read the backup format in docs/specs/backup-format.md and the backup file.
-- [ ] **[Decide]**    Classify every amount goal: Times, Time spent, stays Amount, or unsure, with evidence.
-- [ ] **[Doc]**       Write migration-list.md with one table per proposal and the unsure cases last.
+- [x] **[Preview]**   Obtain preview approval of the task definition before work starts.
+- [x] **[Read]**      Read the backup format in docs/specs/backup-format.md and the backup file.
+- [x] **[Decide]**    Classify every amount goal: Times, Time spent, stays Amount, or unsure, with evidence.
+- [x] **[Doc]**       Write migration-list.md with one table per proposal and the unsure cases last.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -42,4 +50,19 @@ Completion check: the owner approves the list in review.
 
 - [2026-12-06] **[Preview]**
   Preview requested (mode: human).
+
+- [2026-12-06] **[Size]**
+  Size approved by @gpellicciotta for unestimated.
+
+- [2026-12-06] **[Preview]**
+  Preview approved by @gpellicciotta.
+
+- [2026-12-06] **[Doc]**
+  Wrote migration-list.md from the owner's decisions and the 2026-12-04 backup; no comments or notes copied.
+  - Server migration: G&H and the sick-day task (todos.server T0334).
+  - Owner goal changes: Koffies and four Italiano tasks.
+  - Seven dropped tasks already ended; two need Cancel task.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
 

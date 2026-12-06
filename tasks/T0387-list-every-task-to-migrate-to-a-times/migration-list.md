@@ -33,15 +33,18 @@ The owner changes these goals in the task's Configuration tab; they apply from t
 ## Already Times Goals
 Sport: Lopen, Sport: Krachttraining, Sport: Crosstrainer, Italiano: Duolingo, and Italiano: Anki need no change.
 
-## Cancelled by the Owner
+## Dropped Tasks
 Cancel task, in the Configuration tab's Danger zone, closes the current period as cancelled and keeps the history.
+A series that already ended has no open period, so Cancel task stays disabled and nothing needs doing.
 
-- Taal-les: Italiaans leren: streefdoel is een uur per dag (replaced by the Italiano tasks)
-- Wandelen: Minuten gewandeld
-- PP
-- Sport: streefdoel is 7 uur per week
-- Ademhalingsoefeningen
-- Drankjes: Elk glas en elke beker
-- KK
-- Pompen
-- Buikspieren: aantal buikspier-oefeningen
+| Task                                                    | State on 2026-12-04                            | Action          |
+|:--------------------------------------------------------|:-----------------------------------------------|:----------------|
+| Drankjes: Elk glas en elke beker                        | open, no end date                              | Cancel task     |
+| Sport: streefdoel is 7 uur per week                     | open, no end date                              | Cancel task     |
+| Taal-les: Italiaans leren: streefdoel is een uur per dag | ends 2026-12-06 by its end date, completed     | none            |
+| Pompen                                                  | ended, last period failed on 2026-12-03        | none            |
+| Ademhalingsoefeningen                                   | ended 2026-05-16                               | none            |
+| KK                                                      | ended 2024-05-29                               | none            |
+| PP                                                      | ended 2024-05-29                               | none            |
+| Wandelen: Minuten gewandeld                             | ended 2023-12-10                               | none            |
+| Buikspieren: aantal buikspier-oefeningen                | ended 2023-12-03                               | none            |
