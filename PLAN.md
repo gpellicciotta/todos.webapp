@@ -2,12 +2,13 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [ ] T0388 Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them.
 - [~] T0374 [owner: @gemini] Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
 - [ ] T0375 [needs: T0374] Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
 - [x] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
 - [ ] T0377 [needs: T0374] Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
 - [ ] T0378 [needs: T0377] Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
-- [ ] T0379 [needs: T0378] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
+- [ ] T0379 [needs: T0378, T0388] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
 - [ ] T0380 [needs: T0375] Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
 - [ ] T0381 [needs: T0380, T0378] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
 - [ ] T0382 [needs: T0381, T0379] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
