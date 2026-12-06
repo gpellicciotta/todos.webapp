@@ -10,9 +10,9 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
 - [x] T0377 Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
 - [x] T0378 Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
-- [~] T0379 [owner: @gemini] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
+- [!] T0379 [reason: awaiting human review] [owner: @gemini] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
 - [x] T0380 Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
-- [ ] T0381 Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
+- [~] T0381 [owner: @gemini] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
 - [ ] T0382 [needs: T0381, T0379] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
 - [ ] T0383 Replace the Status stepper and Check off previous period with Log one and Mark not done.
 - [ ] T0384 Add an Edit entries button to each History occurrence that opens Status at that period.

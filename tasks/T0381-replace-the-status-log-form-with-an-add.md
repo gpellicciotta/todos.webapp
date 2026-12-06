@@ -1,13 +1,13 @@
 ---
 id: T0381
-owner: ~
-needs: [T0380, T0378]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0381-replace-the-status-log-form-with-an-add
+worktree: .plan/work/T0381-replace-the-status-log-form-with-an-add
+status: active
+started_at: "2026-12-06T19:55:59Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 ---
@@ -37,4 +37,7 @@ Size estimate: 6 files, 380 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
 
