@@ -1,0 +1,1820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entry proposal</title>
+<link rel="icon" href="data:,">
+<style>
+/*
+ * Wireframe controls only: nothing here belongs to the design.
+ * The previews are separate documents that load the app's stylesheet, ../../src/css/style.css, and nothing else.
+ */
+:root { --wf-ink: #1f1533; --wf-ground: #f5f3ff; --wf-panel: #ffffff; --wf-line: #c4b5fd; --wf-accent: #6d28d9; --wf-on-accent: #ffffff; color-scheme: light }
+:root[data-theme="dark"] { --wf-ink: #ede9fe; --wf-ground: #17102b; --wf-panel: #221840; --wf-line: #4c3a80; --wf-accent: #c4b5fd; --wf-on-accent: #1f1533; color-scheme: dark }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --wf-ink: #ede9fe; --wf-ground: #17102b; --wf-panel: #221840; --wf-line: #4c3a80; --wf-accent: #c4b5fd; --wf-on-accent: #1f1533; color-scheme: dark }
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--wf-ground); color: var(--wf-ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+a { color: var(--wf-accent) }
+:focus-visible { outline: 2px solid var(--wf-accent); outline-offset: 2px }
+.wf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-bottom: 1px dashed var(--wf-accent); background: var(--wf-panel) }
+.wf-bar b { color: var(--wf-accent); font-size: 12px; letter-spacing: .06em; text-transform: uppercase }
+.wf-bar h1 { margin: 0; font-size: 15px }
+.wf-bar p { margin: 0; font-size: 12.5px }
+.wf-choices { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center }
+.wf-choices button { min-height: 32px; padding: 2px 12px; border: 1px solid var(--wf-line); border-radius: 16px; background: transparent; color: inherit; font: inherit; cursor: pointer }
+.wf-choices button[aria-pressed="true"] { border-color: var(--wf-accent); background: var(--wf-accent); color: var(--wf-on-accent) }
+.wf-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr) }
+.wf-nav { padding: 12px 8px; border-right: 1px solid var(--wf-line) }
+.wf-nav ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none }
+.wf-nav a { display: block; padding: 5px 10px; border-radius: 6px; color: inherit; text-decoration: none }
+.wf-nav a:hover { text-decoration: underline }
+.wf-nav a[aria-current="page"] { background: var(--wf-accent); color: var(--wf-on-accent) }
+.wf-main { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 16px }
+.wf-main h2 { margin: 0; font-size: 20px }
+.wf-main > p { max-width: 70ch; margin: 0 }
+.wf-frames { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; min-width: 0 }
+.wf-frame { margin: 0; min-width: 0 }
+.wf-frame figcaption { margin-bottom: 4px; font-size: 12px }
+.wf-frame--phone { flex: 0 1 392px }
+.wf-frame--desktop { flex: 1 1 520px; max-width: 1282px }
+.wf-viewport { position: relative; overflow: hidden; border: 1px solid var(--wf-line); border-radius: 10px }
+.wf-viewport iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: top left }
+[data-size="phone"] .wf-frame--desktop, [data-size="desktop"] .wf-frame--phone { display: none }
+[data-size="desktop"] .wf-frame--desktop { flex-basis: 100% }
+@media (max-width: 800px) {
+  .wf-layout { grid-template-columns: minmax(0, 1fr) }
+  .wf-nav { border-right: 0; border-bottom: 1px solid var(--wf-line) }
+  .wf-nav ol { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)) }
+}
+</style>
+</head>
+<body>
+<header class="wf-bar">
+  <b>Wireframe controls</b>
+  <h1>Entry proposal · DESIGN.local.md</h1>
+  <div class="wf-choices" role="group" aria-label="Theme">
+    <button type="button" data-wf-theme="system" aria-pressed="true">System</button>
+    <button type="button" data-wf-theme="light" aria-pressed="false">Light</button>
+    <button type="button" data-wf-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+  <div class="wf-choices" role="group" aria-label="Size">
+    <button type="button" data-wf-size="both" aria-pressed="true">Phone and desktop</button>
+    <button type="button" data-wf-size="phone" aria-pressed="false">Phone</button>
+    <button type="button" data-wf-size="desktop" aria-pressed="false">Desktop</button>
+  </div>
+  <p>Example data; today is Tue 17 Nov 2026. A local proposal for the entry redesign, not the spec.</p>
+</header>
+<div class="wf-layout">
+  <nav class="wf-nav" aria-label="Screens">
+    <ol>
+      <li id="row-clicks"><a href="#row-clicks">Row clicks</a></li>
+      <li id="quick-entry"><a href="#quick-entry">Quick entry</a></li>
+      <li id="status-entries"><a href="#status-entries">Status: entries of any period</a></li>
+      <li id="history-edit"><a href="#history-edit">History: Edit entries</a></li>
+    </ol>
+  </nav>
+  <main class="wf-main">
+    <h2 id="wf-title"></h2>
+    <p id="wf-caption"></p>
+    <div class="wf-choices" id="wf-states" role="group" aria-label="State"></div>
+    <div class="wf-frames" data-size="both" id="wf-frames">
+      <figure class="wf-frame wf-frame--phone">
+        <figcaption>Phone · 390 × 844</figcaption>
+        <div class="wf-viewport"><iframe title="Phone preview" data-width="390" data-height="844"></iframe></div>
+      </figure>
+      <figure class="wf-frame wf-frame--desktop">
+        <figcaption>Desktop · 1280 × 800</figcaption>
+        <div class="wf-viewport"><iframe title="Desktop preview" data-width="1280" data-height="800"></iframe></div>
+      </figure>
+    </div>
+  </main>
+</div>
+
+<!-- icons:begin -->
+<template id="wf-sprite"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute" aria-hidden="true">
+  <symbol id="app-food" viewBox="0 0 24 24">
+    <path d="M12 7c-1.6-1.2-4-1.4-5.6-.2C4.7 8.1 4.5 11 5.6 14c1 2.8 3 5.6 4.8 5.6.7 0 1-.4 1.6-.4s.9.4 1.6.4c1.8 0 3.8-2.8 4.8-5.6 1.1-3 .9-5.9-.8-7.2C16 5.6 13.6 5.8 12 7Z"/>
+    <path d="M12 7c0-1.8.8-3.2 2.4-4"/>
+  </symbol>
+  <symbol id="app-status-ready" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+  </symbol>
+  <symbol id="app-status-in-progress" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M6 12a6 6 0 0 0 12 0Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="app-status-completed" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M8.2 11.8 10.5 14.1 15.8 8.8 17.2 10.2 10.5 16.9 6.8 13.2Z"/>
+  </symbol>
+  <symbol id="app-status-failed" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M8.5 7.1 12 10.6 15.5 7.1 16.9 8.5 13.4 12 16.9 15.5 15.5 16.9 12 13.4 8.5 16.9 7.1 15.5 10.6 12 7.1 8.5Z"/>
+  </symbol>
+  <symbol id="app-status-upcoming" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>
+  </symbol>
+  <symbol id="app-status-cancelled" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M7 11h10v2H7Z"/>
+  </symbol>
+  <symbol id="app-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="app-timer" viewBox="0 0 24 24">
+    <circle cx="12" cy="13" r="8"/>
+    <path d="M12 9v4l2.5 1.5M9.5 3h5"/>
+  </symbol>
+  <symbol id="app-repeat" viewBox="0 0 24 24">
+    <path d="M4 11V9a3 3 0 0 1 3-3h13"/>
+    <path d="M17 3l3 3-3 3"/>
+    <path d="M20 13v2a3 3 0 0 1-3 3H4"/>
+    <path d="M7 21l-3-3 3-3"/>
+  </symbol>
+  <symbol id="app-alert" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 8v5M12 16h.01"/>
+  </symbol>
+  <symbol id="app-note" viewBox="0 0 24 24">
+    <path d="M5 4h14v11l-5 5H5Z"/>
+    <path d="M14 20v-5h5"/>
+  </symbol>
+  <symbol id="app-people" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3 20a6 6 0 0 1 12 0"/>
+    <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.2a6 6 0 0 1 3 5.8"/>
+  </symbol>
+  <symbol id="app-more" viewBox="0 0 24 24">
+    <circle cx="5" cy="12" r="1"/>
+    <circle cx="12" cy="12" r="1"/>
+    <circle cx="19" cy="12" r="1"/>
+  </symbol>
+  <symbol id="app-more-vertical" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="1"/>
+    <circle cx="12" cy="12" r="1"/>
+    <circle cx="12" cy="19" r="1"/>
+  </symbol>
+  <symbol id="app-grip" viewBox="0 0 24 24">
+    <circle cx="9" cy="6" r="1"/>
+    <circle cx="15" cy="6" r="1"/>
+    <circle cx="9" cy="12" r="1"/>
+    <circle cx="15" cy="12" r="1"/>
+    <circle cx="9" cy="18" r="1"/>
+    <circle cx="15" cy="18" r="1"/>
+  </symbol>
+  <symbol id="app-check" viewBox="0 0 24 24">
+    <path d="m5 12 5 5 9-10"/>
+  </symbol>
+  <symbol id="app-close" viewBox="0 0 24 24">
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </symbol>
+  <symbol id="app-back" viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+  </symbol>
+  <symbol id="app-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="app-minus" viewBox="0 0 24 24">
+    <path d="M5 12h14"/>
+  </symbol>
+  <symbol id="app-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="m20 20-4-4"/>
+  </symbol>
+  <symbol id="app-sort" viewBox="0 0 24 24">
+    <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>
+  </symbol>
+  <symbol id="app-chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="app-link" viewBox="0 0 24 24">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+  </symbol>
+  <symbol id="app-tasks" viewBox="0 0 24 24">
+    <path d="M11 6h9M11 12h9M11 18h9"/>
+    <path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+  </symbol>
+  <symbol id="app-lists" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+  </symbol>
+  <symbol id="app-icon-nav-menu" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+  </symbol>
+  <symbol id="app-icon-nav-collapse" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M18.5 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="app-icon-nav-hide" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M14 15v6M20 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="app-icon-nav-close" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M14 15l6 6M20 15l-6 6"/>
+  </symbol>
+  <symbol id="app-bin" viewBox="0 0 24 24">
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+  </symbol>
+  <symbol id="app-settings" viewBox="0 0 24 24">
+    <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/>
+    <circle cx="15" cy="6" r="2"/>
+    <circle cx="9" cy="12" r="2"/>
+    <circle cx="17" cy="18" r="2"/>
+  </symbol>
+  <symbol id="app-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>
+  </symbol>
+  <symbol id="app-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/>
+  </symbol>
+  <symbol id="app-bell" viewBox="0 0 24 24">
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/>
+    <path d="M10 21h4"/>
+  </symbol>
+  <symbol id="app-sync-local" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="12" rx="2"/>
+    <path d="M8 20h8M12 16v4"/>
+  </symbol>
+  <symbol id="app-sync-synced" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m9.5 14.5 2 2 3.5-4"/>
+  </symbol>
+  <symbol id="app-sync-syncing" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/>
+    <path d="M18 3v3.7h-3.7M6 21v-3.7h3.7"/>
+  </symbol>
+  <symbol id="app-sync-offline" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m3 3 18 18"/>
+  </symbol>
+  <symbol id="app-sync-sign-in" viewBox="0 0 24 24">
+    <circle cx="8" cy="15" r="4"/>
+    <path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>
+  </symbol>
+  <symbol id="app-sync-error" viewBox="0 0 24 24">
+    <path d="M12 4 2.5 20h19Z"/>
+    <path d="M12 10v4M12 17h.01"/>
+  </symbol>
+  <symbol id="look-icon-status-todo" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+  </symbol>
+  <symbol id="look-icon-status-in-progress" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M6 12a6 6 0 0 0 12 0Z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="look-icon-status-completed" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M8.2 11.8 10.5 14.1 15.8 8.8 17.2 10.2 10.5 16.9 6.8 13.2Z"/>
+  </symbol>
+  <symbol id="look-icon-status-cancelled" viewBox="0 0 24 24">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20Z M7 11h10v2H7Z"/>
+  </symbol>
+  <symbol id="look-icon-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+  </symbol>
+  <symbol id="look-icon-alert" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 8v5M12 16h.01"/>
+  </symbol>
+  <symbol id="look-icon-help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>
+  </symbol>
+  <symbol id="look-icon-note" viewBox="0 0 24 24">
+    <path d="M5 4h14v11l-5 5H5Z"/>
+    <path d="M14 20v-5h5"/>
+  </symbol>
+  <symbol id="look-icon-people" viewBox="0 0 24 24">
+    <circle cx="9" cy="8" r="3"/>
+    <path d="M3 20a6 6 0 0 1 12 0"/>
+    <path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.2a6 6 0 0 1 3 5.8"/>
+  </symbol>
+  <symbol id="look-icon-more" viewBox="0 0 24 24">
+    <circle cx="12" cy="5" r="1"/>
+    <circle cx="12" cy="12" r="1"/>
+    <circle cx="12" cy="19" r="1"/>
+  </symbol>
+  <symbol id="look-icon-nav-menu" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+  </symbol>
+  <symbol id="look-icon-nav-collapse" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M18.5 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="look-icon-nav-hide" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M14 15v6M20 15l-3 3 3 3"/>
+  </symbol>
+  <symbol id="look-icon-nav-close" viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h7M14 15l6 6M20 15l-6 6"/>
+  </symbol>
+  <symbol id="look-icon-refresh" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.3-5.7"/>
+    <path d="M17.7 2.6v3.7h-3.7"/>
+  </symbol>
+  <symbol id="look-icon-grip" viewBox="0 0 24 24">
+    <circle cx="9" cy="6" r="1"/>
+    <circle cx="15" cy="6" r="1"/>
+    <circle cx="9" cy="12" r="1"/>
+    <circle cx="15" cy="12" r="1"/>
+    <circle cx="9" cy="18" r="1"/>
+    <circle cx="15" cy="18" r="1"/>
+  </symbol>
+  <symbol id="look-icon-check" viewBox="0 0 24 24">
+    <path d="m5 12 5 5 9-10"/>
+  </symbol>
+  <symbol id="look-icon-close" viewBox="0 0 24 24">
+    <path d="M18 6 6 18M6 6l12 12"/>
+  </symbol>
+  <symbol id="look-icon-back" viewBox="0 0 24 24">
+    <path d="m15 18-6-6 6-6"/>
+  </symbol>
+  <symbol id="look-icon-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="look-icon-search" viewBox="0 0 24 24">
+    <circle cx="11" cy="11" r="7"/>
+    <path d="m20 20-4-4"/>
+  </symbol>
+  <symbol id="look-icon-sort" viewBox="0 0 24 24">
+    <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/>
+  </symbol>
+  <symbol id="look-icon-chevron-down" viewBox="0 0 24 24">
+    <path d="m6 9 6 6 6-6"/>
+  </symbol>
+  <symbol id="look-icon-tasks" viewBox="0 0 24 24">
+    <path d="M11 6h9M11 12h9M11 18h9"/>
+    <path d="m4 6 1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17"/>
+  </symbol>
+  <symbol id="look-icon-lists" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
+  </symbol>
+  <symbol id="look-icon-bin" viewBox="0 0 24 24">
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+  </symbol>
+  <symbol id="look-icon-settings" viewBox="0 0 24 24">
+    <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/>
+    <circle cx="15" cy="6" r="2"/>
+    <circle cx="9" cy="12" r="2"/>
+    <circle cx="17" cy="18" r="2"/>
+  </symbol>
+  <symbol id="look-icon-overview" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 12l4-4M7 16h10"/>
+  </symbol>
+  <symbol id="look-icon-sessions" viewBox="0 0 24 24">
+    <circle cx="8" cy="15" r="4"/>
+    <path d="M11 12l9-9M16 7l3 3"/>
+  </symbol>
+  <symbol id="look-icon-events" viewBox="0 0 24 24">
+    <path d="M3 12h4l3-7 4 14 3-7h4"/>
+  </symbol>
+  <symbol id="look-icon-logs" viewBox="0 0 24 24">
+    <rect x="4" y="3" width="16" height="18" rx="2"/>
+    <path d="M8 8h8M8 12h8M8 16h5"/>
+  </symbol>
+  <symbol id="look-icon-broadcast" viewBox="0 0 24 24">
+    <path d="M4 10v4h3l6 4V6L7 10H4zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>
+  </symbol>
+  <symbol id="look-icon-user" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5"/>
+  </symbol>
+  <symbol id="look-icon-bell" viewBox="0 0 24 24">
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/>
+    <path d="M10 21h4"/>
+  </symbol>
+  <symbol id="look-icon-sync-local" viewBox="0 0 24 24">
+    <rect x="3" y="4" width="18" height="12" rx="2"/>
+    <path d="M8 20h8M12 16v4"/>
+  </symbol>
+  <symbol id="look-icon-sync-synced" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m9.5 14.5 2 2 3.5-4"/>
+  </symbol>
+  <symbol id="look-icon-sync-syncing" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/>
+    <path d="M18 3v3.7h-3.7M6 21v-3.7h3.7"/>
+  </symbol>
+  <symbol id="look-icon-sync-offline" viewBox="0 0 24 24">
+    <path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 10.06 4.5 4.5 0 0 0 7 19Z"/>
+    <path d="m3 3 18 18"/>
+  </symbol>
+  <symbol id="look-icon-sync-sign-in" viewBox="0 0 24 24">
+    <circle cx="8" cy="15" r="4"/>
+    <path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>
+  </symbol>
+  <symbol id="look-icon-sync-error" viewBox="0 0 24 24">
+    <path d="M12 4 2.5 20h19Z"/>
+    <path d="M12 10v4M12 17h.01"/>
+  </symbol>
+  <symbol id="app-chevron-right" viewBox="0 0 24 24">
+    <path d="m9 6 6 6-6 6"/>
+  </symbol>
+  <symbol id="app-edit" viewBox="0 0 24 24">
+    <path d="M4 20h4L19 9l-4-4L4 16Z"/>
+    <path d="m13.5 6.5 4 4"/>
+  </symbol>
+</svg></template>
+<!-- icons:end -->
+
+<script>
+'use strict';
+
+const PROPOSAL_CSS = `/* Proposal-only styles, loaded after the app stylesheet in each preview. */
+:root { --wf-note-ink: light-dark(#6d28d9, #c4b5fd); }
+/* Wireframe annotation: what a row's click does; not part of the design. */
+.wf-note { box-sizing: border-box; flex: 0 0 100%; padding: 0 var(--space-3) var(--space-2) calc(var(--target-min) + var(--space-2)); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-note > span { display: inline-block; padding: 0 var(--space-2); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); }
+.task-row { flex-wrap: wrap; }
+/* Quick entry: the period's entries under Log. */
+.qe-hint { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.qe-entries { display: grid; flex: 0 0 100%; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); }
+.qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* Entry rows, shared by quick entry and Status: time, value and comment, then Edit and Remove at the text edge. */
+.entries { display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entry { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
+.entry:last-child { border-block-end: 0; }
+.entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); min-block-size: var(--target-min); }
+.entry__time { color: var(--color-text-muted); }
+.entry__body { display: grid; min-inline-size: 0; }
+.entry__value { font-weight: var(--weight-medium); }
+.entry__comment { color: var(--color-text-muted); overflow-wrap: anywhere; white-space: pre-line; }
+.entry__edit, .entry__remove { color: var(--color-text-muted); }
+.entry__remove { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.entry--editing { display: block; padding-block: var(--space-2); }
+.entry-edit { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+.entry-edit__verdict { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; color: var(--color-text); }
+.entry-edit__verdict .icon { flex: none; margin-block-start: 0.2em; color: var(--color-warning); }
+.entries-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.entries-head > .editor-panel__section-title { flex: 1 1 auto; margin: 0; }
+/* Period navigation on Status: previous, the period, next, and Today when away from it. */
+.period-nav { display: flex; gap: var(--space-1); align-items: center; }
+.period-nav > .icon-button:first-child { margin-inline-start: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav > .icon-button:last-child { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav__today { white-space: nowrap; }
+.period-nav__title { flex: 1 1 auto; margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); text-align: center; }
+/* History: Edit entries floats at the right of the fold's first group title, so it takes no line of its own. */
+.task-history__fold-body:has(> .history-edit) { position: relative; }
+.history-edit { position: absolute; inset-block-start: calc(var(--space-1) + (1lh - var(--target-min)) / 2); inset-inline-end: 0; margin: 0; font-size: var(--text-xs); }
+.add-entry { display: flex; justify-content: flex-end; margin: var(--space-3) 0 0; }
+/* Wireframe annotation block: lists cases the drawing doesn't show; not part of the design. */
+.wf-block { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-block p, .wf-block ul { margin: 0; }
+.wf-block ul { padding-inline-start: var(--space-4); }
+
+/*
+ * The entry form, one layout for quick entry, Add entry, and editing an entry, in quick entry and in Status.
+ * Narrow (a phone, the editor panel): a number, the time, or When shares its line with its label;
+ * Food and Comment take the full width; Log, or Cancel and Save, end at the right.
+ * Wide (from 36rem of form): labels on one line, fields and the buttons on the next.
+ */
+.qe-form { container: entry-form / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); }
+.qe-form > .quick-log__time, .qe-value { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.qe-value > .field__label { font-size: var(--text-sm); }
+.qe-value__control { display: flex; gap: var(--space-2); align-items: center; }
+.qe-value__control .field__control { inline-size: 6rem; text-align: end; font-variant-numeric: tabular-nums; }
+.qe-value__control .quick-log__unit { align-self: center; padding: 0; }
+.qe-form > .quick-log__wide { flex: 1 1 100%; }
+.qe-food-name { position: relative; }
+.qe-food-name .quick-log__field { flex: 1 1 auto; }
+.qe-food-name .field__control { inline-size: 100%; box-sizing: border-box; }
+.qe-food-name .food-picker__option { grid-template-columns: 1fr auto; gap: var(--space-2); }
+.qe-check { flex: 1 1 100%; min-block-size: var(--target-min); align-items: center; }
+.qe-sum { flex: 1 1 auto; align-self: center; margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); text-align: end; font-variant-numeric: tabular-nums; }
+.qe-sum strong { color: var(--color-text); }
+.qe-sum:empty { display: none; }
+.qe-line { display: flex; flex: 0 0 100%; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.qe-line .icon { flex: none; margin-block-start: 0.2em; }
+.qe-form > .quick-log__actions { flex: 0 0 auto; margin-inline-start: auto; }
+.qe-edit__more { flex: 0 0 100%; margin: 0; text-align: end; }
+@container entry-form (min-width: 36rem) {
+  .qe-form > .quick-log__time, .qe-value { flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .qe-form > .quick-log__wide { flex: 1 1 12rem; }
+  .qe-check { flex: 0 0 auto; align-self: flex-end; }
+  .qe-sum { flex: 0 0 auto; align-self: flex-end; padding-block-end: var(--space-2); }
+  .qe-form > .quick-log__actions { align-self: flex-end; }
+}
+/* In quick entry an edited row shares the box's background, so it needs no inset of its own. */
+.qe-entries .qe-edit { padding: var(--space-2) 0; }
+/* Add entry in Status: the quick entry box, set apart like an edited row. */
+.qe-add { margin-block-start: var(--space-3); border: 0; border-radius: var(--radius-md); padding-block: var(--space-2) var(--space-3); }
+`;
+
+/* ---------- Small parts, written with the class names of the app ---------- */
+
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const use = (href, extra) => `<svg class="icon${extra ? ` ${extra}` : ''}" aria-hidden="true" focusable="false"><use href="#${href}"></use></svg>`;
+/** An icon of the app's sprite. */
+const icon = (name, extra) => use(`app-${name}`, extra);
+/** An icon of the sprite of the look. */
+const look = (name) => use(`look-${name}`);
+const hidden = (text) => `<span class="visually-hidden">${esc(text)}</span>`;
+const button = (text, classes = '', attributes = '') => `<button class="button${classes ? ` ${classes}` : ''}" type="button" ${attributes}>${text}</button>`;
+const iconButton = (name, label, attributes = '', classes = '') => `<button class="icon-button${classes ? ` ${classes}` : ''}" type="button" aria-label="${esc(label)}" ${attributes}>${icon(name)}</button>`;
+let ids = 0;
+const nextId = () => `wf-${ids += 1}`;
+
+/** A labeled field; `control` is `input`, `textarea`, or a list of select options. */
+function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '', name = '' } = {}) {
+  const id = nextId();
+  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"${name ? ` name="${esc(name)}"` : ''}>`;
+  if (control === 'textarea') {
+    body = `<textarea class="field__control" id="${id}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`;
+  }
+  if (Array.isArray(control)) {
+    body = `<select class="field__control" id="${id}">${control.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select>`;
+  }
+  return `<div class="field"><label class="field__label" for="${id}">${esc(label)}</label>${body}`
+    + `${hint ? `<p class="field__hint">${esc(hint)}</p>` : ''}${counter ? `<p class="field__counter">${esc(counter)}</p>` : ''}`
+    + `${error ? `<p class="field__error">${icon('alert')}<span>${esc(error)}</span></p>` : ''}</div>`;
+}
+
+/** A segmented control; each option is a label, and `current` is the chosen one. */
+function segmented(legend, options, current, classes = '') {
+  const name = nextId();
+  return `<fieldset class="segmented${classes ? ` ${classes}` : ''}"><legend class="visually-hidden">${esc(legend)}</legend><div class="segmented__options">`
+    + options.map((option) => `<label class="segmented__option"><input type="radio" name="${name}"${option === current ? ' checked' : ''}>${esc(option)}</label>`).join('')
+    + '</div></fieldset>';
+}
+
+/** A menu; `entries` are [label, target, icon, danger] and `open` shows it under its button. */
+function menu(id, label, entries, open) {
+  return `<div class="menu" id="${id}" aria-label="${esc(label)}" popover="auto" role="menu"${open ? ' data-wf-open' : ''}>`
+    + entries.map(([text, go, glyph, danger]) => `<button class="menu__item${danger ? ' menu__item--danger' : ''}" type="button" role="menuitem"${go ? ` data-wf-go="${go}"` : ''}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`).join('')
+    + '</div>';
+}
+
+/* ---------- The app shell ---------- */
+
+const LISTS = [['Home', 2], ['Travel', 1], ['Work', 3]];
+const MANY = ['Errands', 'Garage', 'Garden', 'Gifts', 'Home', 'Legal', 'Movies', 'Music', 'Reading', 'Recipes', 'Taxes', 'Travel', 'Work', 'Yoga'].map((name, i) => [name, (i * 5) % 7]);
+
+/** The inbox bell: a link to the inbox view, with the unread count in its badge, and current while the view shows. */
+function bell(o) {
+  const name = o.unread ? `Inbox, ${o.unread} unread` : 'Inbox';
+  return `<a class="icon-button app__notifications-button" href="#/inbox" aria-label="${name}"${o.inbox ? ' aria-current="page"' : ''}>${look('icon-bell')}`
+    + `${o.unread ? `<span class="badge badge--count app__notifications-count" aria-hidden="true">${o.unread}</span>` : ''}</a>`;
+}
+
+function topBar(o) {
+  const nav = !o.wide ? ['Open navigation', 'icon-nav-menu', false]
+    : o.nav === 'rail' ? ['Hide navigation', 'icon-nav-hide', false]
+      : o.nav === 'hidden' ? ['Show navigation', 'icon-nav-menu', false] : ['Collapse navigation', 'icon-nav-collapse', true];
+  const navGo = o.nav === 'rail' ? 'nav-rail/hidden' : o.nav === 'hidden' ? 'all-tasks' : 'nav-rail';
+  const sync = o.connected ? ['synced', 'sync-synced', 'Synced'] : ['local', 'sync-local', 'Local only'];
+  const user = o.connected ? 'Jane Doe' : 'Local User';
+  const syncPanel = o.connected
+    ? '<p class="sync-panel__state">Synced</p><p class="sync-panel__time">Last synced Today 09:59</p>'
+      + `<div class="sync-panel__actions">${button('Sync now', 'button--secondary')}<a class="button button--secondary" href="#/settings/sync-log">Sync log</a></div>`
+    : '<p class="sync-panel__state">Local only</p><p class="sync-panel__time">Your data stays on this device.</p>'
+      + '<div class="sync-panel__actions"><a class="button" href="#/connect">Connect</a></div>';
+  const account = [['#/connect', o.connected ? 'icon-sync-synced' : 'icon-sync-local', o.connected ? 'Connected' : 'Local only'],
+    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
+  const actions = o.actions
+    ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
+    : '';
+  return '<header class="app__top-bar">'
+    + `<button class="app__nav-toggle icon-button" type="button" aria-expanded="${nav[2]}" aria-label="${nav[0]}" data-wf-go="${navGo}">${icon(nav[1])}</button>`
+    + `<h1 class="app__title" id="app-title">${esc(o.title)}</h1>`
+    + '<div class="app__top-actions user-menu">'
+    + `<button class="sync-indicator" type="button" aria-expanded="false" aria-controls="sync-panel" data-state="${sync[0]}" data-wf-go="user-menu/sync">${icon(sync[1])}${hidden('Sync state: ')}<span class="sync-indicator__label">${sync[2]}</span></button>`
+    + `<div class="popover sync-panel" id="sync-panel" role="group" aria-label="Sync" popover="auto"${o.syncOpen ? ' data-wf-open' : ''}>${syncPanel}</div>`
+    + (o.connected ? bell(o) : '')
+    + actions
+    + `<div class="account-menu"><button class="account-menu__button" type="button" aria-expanded="false" aria-controls="user-panel" aria-haspopup="menu" aria-label="${user}" data-wf-go="user-menu${o.connected ? '/connected' : ''}">`
+    + (o.connected ? '<span class="avatar avatar--sm avatar--initials" aria-hidden="true">JD</span>' : `<span class="avatar avatar--sm" aria-hidden="true">${look('icon-user')}</span>`)
+    + '</button>'
+    + `<div class="menu account-menu__panel" id="user-panel" role="menu" popover="auto"${o.userOpen ? ' data-wf-open' : ''}><p class="account-menu__name" aria-hidden="true">${user}</p>`
+    + account.map(([href, glyph, text]) => `<a class="menu__item" role="menuitem" href="${href}">${look(glyph)}${text}</a>`).join('')
+    + '</div></div></div></header>';
+}
+
+const count = (open) => `<span class="nav-item__count"><span aria-hidden="true">${open}</span>${hidden(`${open} open tasks`)}</span>`;
+const current = (on) => (on ? ' aria-current="page"' : '');
+
+function sidebar(o) {
+  const lists = o.lists ?? LISTS;
+  const page = (name, glyph, href) => `<li><a class="app__nav-item nav-item" href="${href}" title="${name}"${current(o.current === name)}>${icon(glyph)}<span class="nav-item__label">${name}</span>${name === 'All tasks' ? count(lists.length ? 6 : 0) : ''}</a></li>`;
+  const find = lists.length >= 12
+    ? `<div class="sidebar__find"><input class="field__control" type="search" aria-label="Find a list" placeholder="Find a list" value="${esc(o.find ?? '')}"><span class="sidebar__find-count" aria-hidden="true">${o.find ? `${lists.filter(([name]) => name.toLowerCase().includes(o.find)).length} of ${lists.length}` : ''}</span></div>`
+    : '';
+  const shown = o.find ? lists.filter(([name]) => name.toLowerCase().includes(o.find)) : lists;
+  return `<nav class="sidebar app__sidebar" aria-label="Main" popover="auto"${o.nav === 'hidden' ? ' hidden' : ''}>`
+    + `<ul class="nav-list app__nav-list">${page('All tasks', 'tasks', '#/tasks')}${page('Lists', 'lists', '#/lists')}</ul>${find}`
+    + '<div class="sidebar__scroll"><ul class="nav-list app__nav-list" aria-label="Lists">'
+    + shown.map(([name, open]) => `<li><a class="app__nav-item nav-item nav-item--list" href="#/lists/${name.toLowerCase()}" title="${name}"${current(o.current === name)}><span class="nav-item__mark" aria-hidden="true">${name[0]}</span><span class="nav-item__label">${name}</span>${count(open)}</a></li>`).join('')
+    + `</ul>${o.hiddenLists ? '<p class="settings__hint">1 list hidden</p>' : ''}</div>${o.foods ? `<ul class="nav-list app__nav-list sidebar__foot">${page('Foods', 'food', '#/foods')}</ul>` : ''}</nav>`;
+}
+
+function bottomNav(tab, foods) {
+  const item = (name, glyph, href) => `<li><a class="app__nav-item bottom-nav__item" href="${href}"${current(tab === name)}>${icon(glyph)}${name}</a></li>`;
+  return `<nav class="bottom-nav app__bottom-nav" aria-label="Main"><ul class="bottom-nav__list app__nav-list">${item('Tasks', 'tasks', '#/tasks')}${item('Lists', 'lists', '#/lists')}${foods ? item('Foods', 'food', '#/foods') : ''}</ul></nav>`;
+}
+
+/** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
+function shell(o) {
+  const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' };
+  const close = closeNames[o.dataView] ? `<div class="utility-close">${iconButton('close', closeNames[o.dataView], 'data-wf-go="all-tasks"')}</div>` : '';
+  return '<div class="app app--scroll-main">'
+    + topBar(o) + sidebar(o)
+    + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
+    + `<main class="app__main" aria-labelledby="app-title"><div class="app__view" data-view="${o.dataView ?? 'tasks'}">${close}${o.view}</div></main>`
+    + (o.panel ? `<aside class="app__side-panel">${o.panel}</aside>` : '')
+    + (o.action ? `<div class="app__action-bar">${o.action}</div>` : '')
+    + bottomNav(o.tab ?? 'Tasks', o.foods)
+    + `<div class="app__overlays"><div class="toast-region" role="region" aria-label="Notifications">${o.toast ?? ''}</div>${o.fab ?? ''}</div>`
+    + `</div>${o.overlay ?? ''}`;
+}
+
+/* ---------- Tasks ---------- */
+
+const STATUS_NAMES = { ready: 'To do', 'in-progress': 'In progress', completed: 'Completed', failed: 'Failed', cancelled: 'Cancelled', upcoming: 'Upcoming' };
+
+const TASKS = [
+  { text: 'Buy paint for the hallway', due: 'Today 18:00', lists: ['Home'] },
+  { text: 'Call the plumber about the leak', due: 'Yesterday 16:00', track: 'overdue', lists: ['Home'] },
+  { text: 'Prepare slides for the team review', status: 'in-progress', count: '2/3', due: 'Tomorrow 16:00', lists: ['Work'] },
+  { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 85, text: '2 h 50 / 3 h 20 min' }, go: 'quick-log' },
+  { text: 'Calories', status: 'in-progress', track: 'over-limit', repeat: 'Daily', goal: { color: 'orange', share: 100, text: '1,720 / max 1,600 kcal · 120 over', over: true }, go: 'quick-log' },
+  { text: 'Paint the garden fence', status: 'completed', lists: ['Home'] },
+  { text: 'Submit the grant report', status: 'failed', track: 'failed', due: 'Yesterday 17:00', lists: ['Work'] },
+  { text: 'Buy a new lawn mower', status: 'cancelled', lists: ['Home'] },
+  { text: 'Plan the spring trip', status: 'upcoming', starts: 'Starts tomorrow 06:00', lists: ['Travel'] },
+];
+const HOME = TASKS.filter((task) => task.lists?.includes('Home')).map((task) => ({ ...task, lists: undefined }));
+
+function taskRow(task, { quickLog = '', quickLogTask = 'Sport', selected = '' } = {}) {
+  const status = task.status ?? 'ready';
+  const upcoming = status === 'upcoming';
+  const shape = upcoming ? 'ready' : status;
+  const track = task.track ?? 'on-track';
+  const fixed = ['completed', 'failed', 'cancelled', 'upcoming'].includes(status);
+  const go = fixed ? '' : ` data-wf-go="${task.go ?? 'all-tasks/ticked'}"`;
+  const meta = [
+    task.repeat ? `<span class="task-row__repeat">${icon('repeat', 'icon--sm')}${task.repeat}</span>` : '',
+    task.starts ? `<span class="task-row__start">${icon('status-upcoming', 'icon--sm')}${task.starts}</span>` : '',
+    task.due ? `<span class="task-row__due${track === 'overdue' ? ' task-row__due--overdue' : ''}">${icon('clock', 'icon--sm')}${task.due}</span>` : '',
+    status === 'failed' ? '<span class="task-row__failed">Failed</span>' : '',
+    task.goal ? `<span class="task-row__goal"><span class="task-row__meter" data-color="${task.goal.color}" aria-hidden="true" style="--meter-share: ${task.goal.share}%;"></span><span class="task-row__progress${task.goal.over ? ' task-row__progress--over' : ''}">${task.goal.over ? icon('alert', 'icon--sm') : ''}${task.goal.text}</span></span>` : '',
+    task.lists ? `<span class="task-row__lists">${task.lists.map((name) => `<span class="task-row__list">${name}</span>`).join('')}</span>` : '',
+  ].join('');
+  return `<li class="task-row" data-status="${shape}" data-track="${track}"${upcoming ? ' data-upcoming="true"' : ''}>`
+    + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}"${fixed ? ' aria-disabled="true"' : ''} data-status="${shape}" data-track="${track}"${go}>${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
+    + `<a class="task-row__open" href="#/tasks/${task.text === 'Sport' ? 'sport' : 'task'}"${current(task.text === selected)}><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
+    + `${quickLog && task.text === quickLogTask ? quickLog : ''}</li>`;
+}
+
+const groupHeader = (name, size) => `<li class="group-header"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true">${icon('chevron-down', 'icon--sm group-header__icon')}<span class="group-header__name">${name}</span><span class="group-header__count">${size}</span></button></h3></li>`;
+
+/** The task rows, with the upcoming tasks under their own header. */
+function taskList(label, tasks, options) {
+  const now = tasks.filter((task) => task.status !== 'upcoming');
+  const later = tasks.filter((task) => task.status === 'upcoming');
+  return `<ul class="task-list" aria-label="${label}">${now.map((task) => taskRow(task, options)).join('')}`
+    + `${later.length ? groupHeader('Upcoming', later.length) + later.map((task) => taskRow(task, options)).join('') : ''}</ul>`;
+}
+
+const taskView = (rows, head = '', classes = '') => `<div class="task-view${classes}"><div class="view-header">${head}</div><div class="task-list-frame">${rows}</div></div>`;
+
+function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false } = {}) {
+  const id = nextId();
+  return '<div class="add-block"><form class="add-bar">'
+    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}">${suggestions ? '<div class="add-bar__options" role="listbox"><div class="add-bar__option" role="option">Design</div><div class="add-bar__option" role="option">Dev &amp; AI</div></div>' : ''}</div>`
+    + `<button class="button" type="button">${icon('plus')}<span class="add-bar__label">Add</span></button>`
+    + `${preview ? `<p class="add-bar__preview">${esc(preview)}</p>` : ''}</form>`
+    + `${info ? `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>` : ''}</div>`;
+}
+
+const ALL_ACTIONS = (open) => ({ label: 'All tasks actions', open, entries: [['Edit view options', 'view-options']] });
+
+/** All tasks, the background of most editors. */
+const allTasks = (o, more = {}) => shell({
+  ...o, title: 'All tasks', current: 'All tasks', actions: ALL_ACTIONS(false), view: taskView(taskList('All tasks', TASKS)), action: addBar(), ...more,
+});
+
+/* ---------- Lists ---------- */
+
+const OVERVIEW = [
+  ['Home', 'Chores and repairs around the house', '2 open · 4 total', 'Shared with 2 people'],
+  ['Travel', 'Spring trip planning', '1 open · 1 total', 'Shared by Ann'],
+  ['Work', 'Projects and follow-ups', '3 open · 5 total', ''],
+];
+const overviewOf = (names) => names.map(([name, open]) => [name, '', `${open} open · ${open + 2} total`, '']);
+
+function listRows(rows, { movable = true, menuFor = '' } = {}) {
+  return '<div class="lists-view"><ul class="lists-view__rows" aria-label="Lists">'
+    + rows.map(([name, description, counts, sharing]) => '<li class="list-item">'
+      + `<span class="list-item__handle" aria-hidden="true"${movable ? '' : ' hidden'}>${icon('grip')}</span>`
+      + `<a class="list-row" href="#/lists/${name.toLowerCase()}"><span class="list-row__name">${name}</span>${description ? `<span class="list-row__description">${description}</span>` : ''}<span class="list-row__counts">${counts}</span>${sharing ? `<span class="list-row__sharing">${sharing}</span>` : ''}</a>`
+      + iconButton('more', `List actions: ${name}`, `aria-haspopup="menu" aria-expanded="false"${menuFor === name ? ' aria-controls="row-menu"' : ' data-wf-go="lists/menu"'}`, 'list-item__more')
+      + (menuFor === name ? menu('row-menu', `List actions: ${name}`, [['Edit list', 'list-editor'], ['Edit view options', 'view-options'], ['Share list', 'list-editor/shared'], ['Move to bottom'], ['Delete list', '', '', true]], true) : '')
+      + '</li>').join('')
+    + '</ul></div>';
+}
+
+const LIST_SORT_OPTIONS = [
+  ['many', 'Manual order', 'Manual order'],
+  ['name', 'Name', 'Name (A to Z)'],
+  ['open', 'Open tasks', 'Open tasks (most first)'],
+  ['activity', 'Last update', 'Last update (newest first)'],
+];
+
+function listSortMenu(activeSort) {
+  return '<div class="menu" id="list-sort-preview" aria-label="Sort lists" role="menu" popover="auto">'
+    + LIST_SORT_OPTIONS.map(([key, short, label]) => `<button class="menu__item" type="button" role="menuitemradio" aria-checked="${activeSort === key}" data-wf-go="lists-many/${key}"><span class="menu__check">${icon('check')}</span>${label}</button>`).join('')
+    + '</div>';
+}
+
+/** The Search or add a list bar: the add bar of tasks and foods, with Sort after Add; Add is disabled for a blank or taken name. */
+function findBar({ value = '', sort = 'Manual order', info, reset = false, sortState, disabled = value.trim() === '' }) {
+  const id = nextId();
+  const sortToggle = sortState ? ' aria-haspopup="menu" aria-expanded="false" aria-controls="list-sort-preview" popovertarget="list-sort-preview"' : '';
+  return '<div class="add-block lists-find"><form class="add-bar">'
+    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">Search or add a list</label><input class="field__control" id="${id}" type="text" placeholder="Search or add a list" maxlength="100" data-shortcut="add search" value="${esc(value)}"></div>`
+    + `<button class="button" type="button"${disabled ? ' disabled' : ''}>${icon('plus')}<span class="add-bar__label">Add</span></button>`
+    + `<button class="button button--quiet lists-find__sort" type="button" aria-label="Sort: ${sort}"${sortToggle}>${icon('sort')}<span class="lists-find__sort-label">Sort: ${sort}</span></button>${sortState ? listSortMenu(sortState) : ''}</form>`
+    + `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset', sortState ? 'data-wf-go="lists-many/many"' : '') : ''}</div></div>`;
+}
+
+const listsScreen = (o, more) => shell({ ...o, title: 'Lists', current: 'Lists', tab: 'Lists', dataView: 'lists', action: findBar({ info: '3 lists' }), ...more });
+
+function manyLists(o) {
+  const manual = [MANY[12], ...MANY.slice(0, 12), MANY[13]];
+  const activityRank = { Travel: 4, Garden: 3, Home: 2, Work: 1 };
+  const comparisons = {
+    name: ([a], [b]) => a.localeCompare(b),
+    open: ([, a], [, b]) => b - a,
+    activity: ([a], [b]) => (activityRank[b] ?? 0) - (activityRank[a] ?? 0),
+  };
+  const [sortState, sort] = LIST_SORT_OPTIONS.find(([key]) => key === o.state);
+  const movable = sortState === 'many';
+  const rows = movable ? manual : [...manual].sort(comparisons[sortState]);
+  return listsScreen(o, {
+    connected: true, lists: manual, view: listRows(overviewOf(rows), { movable }),
+    action: findBar({ sortState, sort, info: movable ? '14 lists' : `14 lists · Sort: ${sort}`, reset: !movable }),
+  });
+}
+
+function homeList(o, more = {}) {
+  const shared = o.state === 'shared';
+  const entries = shared
+    ? [['List details', 'list-editor/shared'], ['Edit view options', 'view-options']]
+    : [['Edit list', 'list-editor'], ['Edit view options', 'view-options'], ['Share list', 'list-editor/shared'], ['Delete list', '', '', true]];
+  const head = `<p class="list-view__description">Chores and repairs around the house</p>${shared ? '<p class="list-view__owner">Shared by Sam Roe · Task editor</p>' : ''}`;
+  return shell({
+    ...o, title: 'Home', current: 'Home', tab: 'Lists', connected: shared, dataView: 'list',
+    actions: { label: 'Home actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'list/menu', entries },
+    view: taskView(taskList('Home', HOME), head, ' list-view'), action: addBar({ info: `${HOME.length} tasks` }), ...more,
+  });
+}
+
+/* ---------- Editors ---------- */
+
+/** An editor panel; a task's heading takes the place of the title, beside Close (T0357). */
+function editorPanel(title, body, { heading = '', close = 'all-tasks', text = heading } = {}) {
+  const id = nextId();
+  const closer = iconButton('close', `Close the ${title.toLowerCase() === 'task' ? 'task editor' : title.toLowerCase()}`, `data-wf-go="${close}"`);
+  const head = heading ? taskHeading(heading, { id, text }) : `<h2 class="editor-panel__title" id="${id}">${title}</h2>`;
+  return `<aside class="editor-panel" aria-labelledby="${id}"><div class="editor-panel__header${heading ? ' task-editor__header' : ''}">${head}${closer}</div>`
+    + `<div class="editor-panel__body">${body}</div></aside>`;
+}
+
+/** The task row's icon, its description in one line, and its status words name the task editor on every tab. */
+function taskHeading(name, { id, text = name }) {
+  const task = TASKS.find((entry) => entry.text === name) ?? {};
+  const status = task.status ?? 'ready';
+  const track = task.track ?? 'on-track';
+  const words = `${STATUS_NAMES[status]}${status === 'in-progress' && track !== 'on-track' ? ', not on track' : ''}`;
+  return `<div class="task-editor__heading" title="${esc(text)}"><h2 class="task-editor__status task-editor__heading-line" data-status="${status === 'upcoming' ? 'ready' : status}" data-track="${track}">${icon(`status-${status}`)}`
+    + `<span class="task-editor__heading-text" id="${id}">${esc(text)}</span></h2><span class="task-editor__heading-status">${words}</span></div>`;
+}
+
+/** Example dates use 17 November 2026 as today. */
+function when(back, clock, lower = false) {
+  const date = new Date(Date.UTC(2026, 10, 17 - back));
+  const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const full = `${weekdays[date.getUTCDay()]} ${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  const near = { '-1': 'Tomorrow', 0: 'Today', 1: 'Yesterday' }[back];
+  const text = near ? (lower ? near.toLowerCase() : near) : `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `<time title="${full}, ${clock}">${text}</time>`;
+}
+
+const LONG_CALORIES = 'Calories: stay under the daily limit, and log every meal and snack with its portion right after eating';
+
+const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
+
+/** The task editor on one of its tabs, beside All tasks on a desktop and over it on a phone. */
+function taskEditor(o, tab, heading, body) {
+  const tabs = '<div class="tabs task-editor__tabs"><div class="tabs__list" role="tablist" aria-label="Task sections">'
+    + TABS.map(([name, go]) => `<button class="tabs__tab" type="button" role="tab" aria-selected="${name === tab}" data-wf-go="${go}">${name}</button>`).join('')
+    + `</div><div class="tabs__panel task-editor__panel" role="tabpanel">${body}</div></div>`;
+  const rows = taskView(taskList('All tasks', TASKS, { selected: heading }));
+  return allTasks(o, { connected: true, view: rows, panel: editorPanel('Task', tabs, { heading, text: o.text }) });
+}
+
+const section = (body, name) => `<div class="editor-panel__section"${name ? ` data-section="${name}"` : ''}>${body}</div>`;
+const sectionTitle = (text) => `<h3 class="editor-panel__section-title">${text}</h3>`;
+const details = (text) => `<p class="editor-panel__details">${text}</p>`;
+const RULE = '<hr class="task-editor__rule">';
+
+function duration(label, hours = '', minutes = '') {
+  const id = nextId();
+  const part = (name, value, unit, max) => `<input class="field__control duration-field__part" type="number" min="0"${max ? ` max="${max}"` : ''} inputmode="numeric" value="${value}" aria-label="${name}"><span class="duration-field__unit" aria-hidden="true">${unit}</span>`;
+  return `<div class="field duration-field" role="group" aria-labelledby="${id}"><span class="field__label" id="${id}">${esc(label)}</span>`
+    + `<span class="duration-field__parts">${part('Hours', hours, 'h')}${part('Minutes', minutes, 'min', 59)}</span></div>`;
+}
+
+const checkBox = (text) => `<label class="checkbox"><input class="checkbox__control" type="checkbox">${esc(text)}</label>`;
+
+/** every field of an entry always shows, the goal's own first; no "+ Time spent", "+ Amount", or "+ Check". */
+function logForm(fields, picker = '') {
+  return `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry">${picker}<div class="task-editor__log-fields">${fields.join('')}`
+    + `${field('Comment', '', { control: 'textarea' })}</div><div class="task-editor__log-actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
+}
+
+/** Entries look like History records, plus a remove button; a longer period adds the weekday and day to each time. */
+function entryList(rows, total, { oneDay = true } = {}) {
+  return '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="records task-editor__entries">'
+    + rows.map(([back, clock, value, label, who = 'You']) => `<li class="record"><span class="record__time"><time title="${when(back, clock).match(/title="([^"]*)"/)[1]}">${oneDay ? clock : `${when(back, clock).match(/title="(\w+ \d+)/)[1]}, ${clock}`}</time><span class="record__who"> · ${who}</span></span>${iconButton('close', `Remove ${value}`, 'title="Remove this entry"', 'task-editor__entry-remove')}<span class="record__text">${value}</span>${label ? `<span class="record__comment">${label}</span>` : ''}</li>`).join('')
+    + `</ul><p class="task-editor__part editor-panel__details">Total: ${total}</p></div>`;
+}
+
+function statusTab(o) {
+  if (o.state === 'upcoming') {
+    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(`<p class="editor-panel__details">Starts ${when(-1, '06:00', true)}. It takes no logs yet.</p>`) + '</fieldset>');
+  }
+  if (o.state === 'time') {
+    const progress = '<div class="progress-box"><p class="progress-box__value">2 h 50 min / 3 h 20 min</p><div class="progress-box__meter">'
+      + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="200" aria-valuenow="170" data-color="yellow" style="--meter-share: 85%;"><div class="progress-meter__fill"></div></div></div>'
+      + '<p class="progress-box__next">30 min to go this week.</p></div>';
+    const log = logForm([duration('Time spent'), field('Amount')]);
+    const entries = entryList([[0, '07:15', '1 h 10 min', 'Run'], [1, '19:10', '1 h 40 min', 'Swim']], '2 h 50 min', { oneDay: false });
+    return taskEditor(o, 'Status', 'Sport', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">This week, 16 – 22 Nov 2026</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+  }
+  const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
+    + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="1720" data-color="orange" style="--meter-share: 100%;"><div class="progress-meter__fill"></div></div></div>'
+    + '<p class="progress-box__next">120 kcal over the limit.<br>The window fails if the progress stays above the limit at its end.</p></div>';
+  const log = logForm([field('Amount (kcal)', '', { name: 'log-amount' }), duration('Time spent')], o.state === 'food' ? foodPicker() : '');
+  if (o.state === 'entry-removed') {
+    o = { ...o, toast: `<div class="toast"><p class="toast__text">Removed 640 kcal.</p>${button('Undo', 'button--quiet', 'data-wf-go="task-editor"')}</div>` };
+  }
+  const entries = entryList([...(o.state === 'entry-removed' ? [] : [[0, '12:30', '640 kcal', 'Lunch: pasta salad\nand an apple']]), [0, '08:00', '1,080 kcal', 'Breakfast']], o.state === 'entry-removed' ? '1,080 kcal' : '1,720 kcal');
+  return taskEditor(o, 'Status', 'Calories', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">${when(0, '00:00')}</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+}
+
+/** a text area named by a hidden label only, so it spans the whole editor. */
+function hiddenLabelArea(label) {
+  const id = nextId();
+  return `<div class="field"><label class="field__label field__label--hidden" for="${id}">${esc(label)}</label><textarea class="field__control" id="${id}" placeholder="${esc(label)}"></textarea></div>`;
+}
+
+function notesTab(o) {
+  const stamp = (back, clock) => when(back, clock).replace(/>([^<]*)<\/time>$/, `>$1, ${clock}</time>`);
+  const notes = o.state === 'empty' ? [] : [['You', stamp(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', stamp(2, '18:05'), 'Two tins are enough for both coats.']];
+  const thread = `<div class="note-thread"><div class="note-thread__add">${hiddenLabelArea('Add or search notes')}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
+    + (notes.length
+      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta">${time} · <span class="note__author">${author}</span></p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
+      : '<p class="note-thread__empty">No notes yet.</p>')
+    + '</div>';
+  return taskEditor(o, 'Notes', 'Buy paint for the hallway', `<fieldset class="task-editor__fields">${section(thread, 'notes')}</fieldset>`);
+}
+
+/** the task's lists follow the Add to list field, as small chips in the control column. */
+function listField(names) {
+  const id = nextId();
+  const chip = (name) => `<li><span class="chip chip--removable">${esc(name)}<button class="chip__remove" type="button" aria-label="Remove from ${esc(name)}">${icon('close')}</button></span></li>`;
+  return `<div class="field"><label class="field__label" for="${id}">Add to list</label><input class="field__control" id="${id}" type="text" placeholder="Add to list" role="combobox" aria-expanded="false">`
+    + `<ul class="chip-list" aria-label="Lists of this task">${names.map(chip).join('')}</ul></div>`;
+}
+
+/** a drop-down whose label is the bold heading of its section, beside it. */
+function headingSelect(label, options, value) {
+  const id = nextId();
+  return `<div class="field"><label class="field__label editor-panel__section-title" for="${id}">${esc(label)}</label>`
+    + `<select class="field__control" id="${id}">${options.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select></div>`;
+}
+
+function configurationTab(o) {
+  const lists = `${sectionTitle('Lists')}<div class="combo-box">${listField(['Home', 'Work'])}</div>`;
+  const goal = `${headingSelect('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Checks', 'Time spent', 'Amount', 'Reading'] })}</div>`
+    + `<div class="task-editor__part">${duration('Target', '3', '20')}</div>${details('Each week succeeds at 3 h 20 min or more.')}`;
+  const recurrence = `${headingSelect('Recurrence', ['Never', 'Day', 'Week', 'Month', 'Year'], 'Week')}<div class="task-editor__recurrence">`
+    + field('Every', '1', { type: 'number', hint: 'How many days, weeks, months, or years each period spans.' })
+    + field('Ends on', '', { type: 'date', hint: 'No period starts after this date.' })
+    + field('Ends after', '', { type: 'number', hint: 'The number of periods, whatever their outcome.' })
+    + field('Timezone', 'Europe/Brussels', { hint: 'Periods start at midnight in this timezone.' }) + '</div>';
+  const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts ${when(15, '00:00')}</p>${details('Each week ends the window, so Due hides.')}`;
+  const danger = `${sectionTitle('Danger zone')}<div class="editor-panel__danger">${button('Cancel task', 'button--secondary')}${button(`${icon('bin')}Delete task`, 'button--danger')}</div>`;
+  return taskEditor(o, 'Configuration', 'Sport', '<fieldset class="task-editor__fields">'
+    + [section(field('Description', 'Sport', { control: 'textarea' }), 'description'), section(lists), section(goal), section(recurrence), section(time)].join(RULE)
+    + `</fieldset>${RULE}${section(danger, 'danger')}`);
+}
+
+const isoDay = (back) => new Date(Date.UTC(2026, 10, 17 - back)).toISOString().slice(0, 10);
+const kcal = (value) => value.toLocaleString('en-US');
+
+/** A daily "at most 1,600 kcal" task with one occurrence per day; occurrence `days` is today's, still in progress. */
+/** Example logs that hold more than an amount: a check, another author, and a comment over several lines. */
+const LONG_LOGS = {
+  '0 12:30': { who: 'Sam Roe', values: '640 kcal · 1 check', comment: 'Lunch at the office canteen: pasta with pesto, a side salad, and an apple.\nChecked off the water goal too.' },
+  '1 19:45': { who: 'Ann Lee', values: '360 kcal · 1 check', comment: 'Light dinner after the late meeting.\nSoup and bread; skipped dessert.\nWeighed the bread this time.' },
+};
+
+function calorieHistory(days) {
+  const totals = [1720, 1480, 1555, 1610];
+  const occurrences = Array.from({ length: days }, (_, back) => {
+    const total = totals[back % 4];
+    const verdict = back === 0 ? 'In progress' : total > 1600 ? 'Failed' : 'Completed';
+    return { n: days - back, back, total, verdict };
+  });
+  const events = [];
+  for (const { n, back, total } of occurrences) {
+    if (back > 0) {
+      events.push({ back: back - 1, clock: '00:00', type: 'Period ended', who: '', values: `Occurrence #${n}`, n });
+    }
+    const logs = back === 0 ? [['12:30', 640], ['08:00', 1080]] : [['19:45', total - 1120], ['12:30', 640], ['08:00', 480]];
+    if (back === 1) {
+      events.push({ back, clock: '20:09', type: 'Undo', who: 'You', values: '5,300 kcal', n });
+      events.push({ back, clock: '20:08', type: 'Log', who: 'You', values: '5,300 kcal', n, undone: true });
+    }
+    events.push(...logs.map(([clock, value]) => ({ back, clock, type: 'Log', who: 'You', values: `${kcal(value)} kcal`, n, ...LONG_LOGS[`${back} ${clock}`] })));
+  }
+  events.push({ back: days - 1, clock: '07:30', type: 'Created', who: 'You', values: 'Calories · at most 1,600 kcal a day', n: 1 });
+  if (days > 2) {
+    events.push({ back: 2, clock: '09:12', type: 'Edit', who: 'Sam Roe', values: 'Goal: max 1,500 → max 1,600 kcal', n: days - 2 });
+  }
+  return { occurrences, events };
+}
+
+/** Example notes linked to the daily occurrences, by how many days back their occurrence lies. */
+const OCCURRENCE_NOTES = {
+  1: [['21:30', 'Late meeting, so dinner stayed light.\nTry to prepare lunch tomorrow.']],
+  2: [['18:20', 'Birthday cake at the office; raised the limit for the summer.']],
+};
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayOf = (back) => new Date(Date.UTC(2026, 10, 17 - back));
+
+const fullDay = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
+
+/**
+ * Proposed: when an entry, change, or note happened; the tooltip names the full date and author, and screen readers hear the author.
+ * A one-day period shows the clock, such as `12:30`; a longer one adds weekday and day, such as `Mon 16, 19:10`.
+ */
+function stampAt(back, clock, who, days) {
+  const day = dayOf(back);
+  const text = days ? `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()}, ${clock}` : clock;
+  return `<time title="${fullDay(day)}, ${clock} · ${esc(who)}">${text}</time>${hidden(`, by ${who}`)}`;
+}
+
+/** Proposed: a period of several days, such as `16 – 22 Nov 2026` or `26 Oct – 1 Nov 2026`, with its full dates in the tooltip. */
+function periodOf(firstBack, lastBack) {
+  const [start, end] = [dayOf(firstBack), dayOf(lastBack)];
+  const sameMonth = start.getUTCMonth() === end.getUTCMonth();
+  const text = `${start.getUTCDate()}${sameMonth ? '' : ` ${MONTHS[start.getUTCMonth()]}`} – ${end.getUTCDate()} ${MONTHS[end.getUTCMonth()]} ${end.getUTCFullYear()}`;
+  return `<time title="${fullDay(start)} – ${fullDay(end)}">${text}</time>`;
+}
+
+const STATUS_OF = { 'In progress': 'in-progress', Completed: 'completed', Failed: 'failed' };
+
+/** The daily "at most 1,600 kcal" task as the History tab shows it. */
+function dailyHistory(long) {
+  const { occurrences, events } = calorieHistory(long ? 124 : 3);
+  const live = events.filter((event) => event.type === 'Log' && !event.undone);
+  const first = occurrences.at(-1).back;
+  const from = long ? Math.min(29, first) : Math.min(4, first);
+  const own = (entry) => (event) => event.n === entry.n && event.back === entry.back;
+  return {
+    heading: 'Calories', created: first, from, entries: live.length,
+    occurrences: occurrences.filter((entry) => entry.back <= from).map((entry) => ({
+      n: entry.n, verdict: entry.verdict, track: entry.back === 0 ? 'over' : '', period: when(entry.back), progress: `${kcal(entry.total)} / max 1,600 kcal`,
+      markers: events.filter((event) => event.type === 'Edit' && own(entry)(event)).map((event) => ({ back: event.back, clock: event.clock, who: event.who, text: event.values })),
+      entries: live.filter(own(entry)).map((event) => ({ back: event.back, clock: event.clock, who: event.who, text: event.values, comment: event.comment })),
+      notes: (OCCURRENCE_NOTES[entry.back] ?? []).map(([clock, text]) => ({ back: entry.back, clock, who: 'You', text })),
+    })),
+    counts: { total: occurrences.length, completed: occurrences.filter((entry) => entry.verdict === 'Completed').length, failed: occurrences.filter((entry) => entry.verdict === 'Failed').length },
+  };
+}
+
+/** A weekly "at least 3 h 20 min" sport task, weeks from Monday; entries spread over the days of each week. Today is Tue 17 Nov. */
+const SPORT_WEEKS = [
+  { n: 5, verdict: 'In progress', days: [1, -5], total: '2 h 50 min', entries: [[0, '07:15', '1 h 10 min', 'You', 'Run'], [1, '19:10', '1 h 40 min', 'Sam Roe', 'Swim']] },
+  {
+    n: 4, verdict: 'Completed', days: [8, 2], total: '3 h 45 min', entries: [[2, '10:00', '1 h 30 min', 'You', 'Long run along the canal.\nKept a steady pace.'], [5, '18:30', '1 h', 'You', 'Gym'], [7, '07:00', '1 h 15 min', 'You', 'Run']],
+    notes: [[2, '21:00', 'Felt strong on the long run.']],
+  },
+  {
+    n: 3, verdict: 'Failed', days: [15, 9], total: '2 h 30 min', entries: [[10, '09:30', '1 h 30 min', 'You', 'Bike'], [13, '18:00', '1 h', 'You', 'Gym']],
+    markers: [[15, '08:05', 'Goal: at least 3 h → at least 3 h 20 min', 'Sam Roe']], notes: [[11, '20:15', 'Knee hurt, so I skipped two runs.']],
+  },
+  { n: 2, verdict: 'Completed', days: [22, 16], total: '3 h 30 min', entries: [[16, '11:00', '2 h', 'You', 'Hike'], [20, '07:00', '1 h', 'You', 'Run'], [22, '19:00', '30 min', 'You', '']] },
+  { n: 1, verdict: 'Completed', days: [29, 23], total: '3 h 20 min', entries: [[24, '10:00', '1 h 50 min', 'You', 'Bike'], [28, '07:00', '1 h 30 min', 'You', 'Run']] },
+];
+
+/** The weekly history, with week 3 opened too, to show a change and a note among days. */
+function weeklyHistory() {
+  return {
+    heading: 'Sport', created: 29, from: 29, days: true, entries: SPORT_WEEKS.reduce((sum, week) => sum + week.entries.length, 0),
+    occurrences: SPORT_WEEKS.map((week) => ({
+      n: week.n, verdict: week.verdict, track: week.n === 5 ? 'on-track' : '', period: periodOf(...week.days), progress: `${week.total} / 3 h 20 min`, open: week.n === 3,
+      markers: (week.markers ?? []).map(([back, clock, text, who]) => ({ back, clock, who, text })),
+      entries: week.entries.map(([back, clock, text, who, comment]) => ({ back, clock, who, text, comment })),
+      notes: (week.notes ?? []).map(([back, clock, text]) => ({ back, clock, who: 'You', text })),
+    })),
+    counts: { total: 5, completed: 3, failed: 1 },
+  };
+}
+
+/** Proposed: a filter control with its label beside it. */
+const filterField = (label, controlHtml) => `<label class="task-history__filter-field"><span class="task-history__filter-label">${label}</span>${controlHtml}</label>`;
+const filterBar = (name, fields) => `<div class="task-history__filter task-history__filter--${name}" role="group" aria-label="Filter ${name}">${fields}</div>`;
+
+/** Proposed: one row of the Summary table, its name beside its value. */
+const fact = (name, value) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`;
+const percent = (part, whole) => `${Math.round((part / whole) * 100)}%`;
+/** Proposed: a count beside its status icon, such as the completed occurrences. */
+const statusCount = (status, value) => `<span class="task-history__count" data-status="${status}">${icon(`status-${status}`, 'icon--sm')}${value}${hidden(` ${STATUS_NAMES[status].toLowerCase()}`)}</span>`;
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+/**
+ * Proposed: one titled list of an occurrence, such as its changes, entries, or notes, newest first.
+ * Each record takes a time line with its author after the time, then its contents indented below.
+ */
+function historyGroup(title, records, days) {
+  if (!records.length) {
+    return '';
+  }
+  return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="records" aria-label="${title}">`
+    + records.map((record) => `<li class="record"><span class="record__time">${stampAt(record.back, record.clock, record.who, days)}`
+      + `<span class="record__who" aria-hidden="true"> · ${esc(record.who)}</span></span>`
+      + `<span class="record__text">${esc(record.text)}</span>`
+      + `${record.comment ? `<span class="record__comment">${esc(record.comment)}</span>` : ''}</li>`).join('')
+    + '</ul></div>';
+}
+
+/**
+ * Proposed: the History tab without Events. Occurrences filter by date and fold, the newest open; a status icon
+ * names each outcome. An open occurrence lists its changes, live entries, and notes. A period of several days names
+ * its first and last day, and its records name their day.
+ */
+function historyTab(o) {
+  const model = o.state === 'weekly' ? weeklyHistory() : dailyHistory(o.state === 'long');
+  const { total, completed, failed } = model.counts;
+
+  // Summary: the task's dates, the totals of occurrences and of live entries, and Refresh.
+  const summary = `${sectionTitle('Summary')}<div class="task-history__summary">`
+    + '<table class="task-history__facts"><tbody>'
+    + fact('Created', when(model.created, '07:30'))
+    + fact('Last updated', when(0, '12:30'))
+    + fact('Occurrences', `${kcal(total)} · ${statusCount('completed', `${completed} (${percent(completed, total)})`)} · ${statusCount('failed', `${failed} (${percent(failed, total)})`)}`)
+    + fact('Entries', kcal(model.entries))
+    + '</tbody></table>'
+    + `${button('Refresh', 'button--secondary')}</div>`;
+
+  // Occurrences whose period overlaps the date range, newest first: by default the last five periods.
+  const date = (back) => `<input class="field__control task-history__filter-date" type="date" value="${isoDay(back)}">`;
+  const filter = filterBar('occurrences', `<span class="task-history__filter-range">${filterField('From', date(model.from))}${filterField('to', date(0))}</span>`);
+  const items = model.occurrences.slice(0, 20).map((entry, index) => {
+    const status = STATUS_OF[entry.verdict];
+    const head = `<span class="task-history__fold-head"><span class="task-history__fold-status" data-status="${status}"${entry.track ? ` data-track="${entry.track}"` : ''} title="${entry.verdict}${entry.track === 'over' ? ', not on track' : ''}">${icon(`status-${status}`)}${hidden(`${entry.verdict}${entry.track === 'over' ? ', not on track' : ''}`)}</span>`
+      + `<span class="task-history__item-number">#${entry.n}</span><span class="task-history__fold-period">${entry.period}</span></span>`;
+    const counts = [plural(entry.entries.length, 'entry', 'entries'), ...(entry.notes.length ? [plural(entry.notes.length, 'note', 'notes')] : []),
+      ...(entry.markers.length ? [plural(entry.markers.length, 'change', 'changes')] : [])].join(' · ');
+    return `<li class="task-history__item task-history__item--occurrence"><details class="task-history__fold"${index === 0 || entry.open ? ' open' : ''}>`
+      + `<summary class="task-history__fold-summary"><span class="task-history__fold-text">${head}<span class="task-history__item-detail">${entry.progress}</span>`
+      + `<span class="task-history__fold-counts">${counts}</span></span>${icon('chevron-down', 'task-history__fold-icon')}</summary>`
+      + `<div class="task-history__fold-body">${historyGroup('Changes', entry.markers, model.days)}${historyGroup('Entries', entry.entries, model.days)}${historyGroup('Notes', entry.notes, model.days)}</div></details></li>`;
+  });
+  const more = model.occurrences.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
+  const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
+
+  const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div>`;
+  return taskEditor(o, 'History', model.heading, body);
+}
+
+function foodPicker(finding = false) {
+  return '<fieldset class="food-picker"><legend>From food catalogue</legend><div class="food-picker__fields"><label class="food-picker__field food-picker__food">Food <input class="field__control" role="combobox" aria-expanded="' + finding + '" value="' + (finding ? 'Pot' : 'Potatoes') + '">'
+    + (finding ? '<div class="food-picker__options" role="listbox"><div class="food-picker__option" role="option"><span>Potatoes</span><small>100g baked 122 kcal · 100g boiled 93 kcal</small></div></div>' : '') + '</label>'
+    + '<label class="food-picker__field food-picker__unit">Unit <select class="field__control"' + (finding ? ' disabled><option>Choose a food first' : '><option>100g baked · 122 kcal') + '</option></select></label>'
+    + '<label class="food-picker__field food-picker__quantity">Quantity <input class="field__control" type="number" value="' + (finding ? '1' : '1.5') + '"></label></div>'
+    + '<div class="food-picker__sum"><p class="food-picker__text">' + (finding ? 'Choose a food to see its kcal.' : '1.5 × 122 kcal = <strong>183 kcal</strong>') + '</p><button class="button button--secondary food-picker__apply" type="button"' + (finding ? ' disabled' : '') + '>↓ Add</button></div></fieldset>';
+}
+
+function quickLogForm(o) {
+  if (o.state === 'food' || o.state === 'finding-food') {
+    return `<form class="quick-log" role="group" aria-label="Log for Calories"><div class="quick-log__head"><p class="quick-log__title">Log for Calories</p>${iconButton('close', 'Close the quick log', 'title="Close"', 'quick-log__close')}</div>`
+      + foodPicker(o.state === 'finding-food')
+      + '<div class="quick-log__part"><label class="quick-log__field">Amount <input class="field__control" name="amount" inputmode="decimal"></label><span class="quick-log__unit">kcal</span></div>'
+      + '<div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment <textarea class="field__control log-comment" rows="1"></textarea></label></div>'
+      + `<div class="quick-log__actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
+  }
+  const confirm = o.state === 'confirm';
+  return `<form class="quick-log" role="group" aria-label="Log for Sport"><div class="quick-log__head"><p class="quick-log__title">Log for Sport</p>${iconButton('close', 'Close the quick log', 'title="Close" data-wf-go="all-tasks"', 'quick-log__close')}</div>`
+    + `<div class="quick-log__part quick-log__time field duration-field" role="group" aria-label="Time spent"><span class="field__label">Time spent</span><span class="duration-field__parts"><input class="field__control duration-field__part" aria-label="Hours" type="number" value="${confirm ? '13' : '0'}"><span class="duration-field__unit">h</span><input class="field__control duration-field__part" aria-label="Minutes" type="number" value="${confirm ? '0' : '45'}"><span class="duration-field__unit">min</span></span></div>`
+    + '<div class="quick-log__part quick-log__wide"><label class="quick-log__field"><span class="quick-log__label">Comment</span><textarea class="field__control"></textarea></label></div>'
+    + '<p class="quick-log__error field__error" role="status"></p>'
+    + (confirm
+      ? `<div class="quick-log__confirm" role="alert"><p class="quick-log__question">Log 13 h 0 min? That is more than 12 hours.</p>${button('Change', 'button--secondary')}${button('Log anyway', 'button--primary')}</div>`
+      : `<div class="quick-log__actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary', 'data-wf-go="all-tasks/ticked"')}</div>`)
+    + '</form>';
+}
+
+/** Example private calendar link controls for connected and local users. */
+function calendarFeed(connected) {
+  return connected
+    ? `<div class="calendar-feed"><p class="settings__hint">Subscribe to your tasks in a calendar app with a private link.</p><input class="field__control" aria-label="Calendar link" value="https://todos.example.com/feed.ics" readonly><div class="calendar-feed__actions">${button('Copy link', 'button--secondary')}${button('Reset link', 'button--secondary')}${button('Remove link', 'button--secondary')}</div></div>`
+    : '<div class="calendar-feed"><a class="sharing__connect" href="#/connect">Connect to create a calendar link.</a></div>';
+}
+
+/** Sharing starts with Invite someone on a card, then People with access: the owner, then each person with a role drop-down and Stop sharing. */
+function listEditor(o) {
+  const connected = o.state !== 'local';
+  const shared = o.state === 'shared';
+  const hints = { Viewer: 'Can view the list and its tasks', 'Task editor': 'Can add, edit, and reorder tasks', Editor: 'Can also rename and describe the list' };
+  const roleSelect = (email, role) => `<select class="field__control sharing__role-select" aria-label="Role of ${email}" title="${hints[role]}">`
+    + Object.keys(hints).map((name) => `<option${name === role ? ' selected' : ''}>${name}</option>`).join('') + '</select>';
+  const person = (email, role) => `<li class="sharing__person"><span class="sharing__email">${email}</span>${roleSelect(email, role)}${button('Stop sharing', 'button--secondary', `aria-label="Stop sharing with ${email}"`)}</li>`;
+  const pending = (email, role, day) => `<li class="sharing__person"><span class="sharing__email">${email}</span><span class="sharing__role">Invited as ${role} · ${day}</span>${button('Cancel invitation', 'button--secondary', `aria-label="Cancel the invitation of ${email}"`)}</li>`;
+  const owner = '<li class="sharing__person"><span class="sharing__email">Jane Doe (you)</span><span class="sharing__role">Owner</span></li>';
+  const invite = `<div class="sharing__part sharing__part--invite"><h4 class="sharing__part-title">Invite someone</h4><div class="sharing__invite">${field('Email address', '', { type: 'email' })}`
+    + `${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: Object.entries(hints).map(([name, hint]) => `${name}: ${hint}`) })}${button('Invite')}</div>`
+    + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com; access starts when they accept.</p>' : ''}</div>`;
+  const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${shared ? person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') : ''}</ul>`
+    + `${shared ? '' : '<p class="sharing__status">Not shared with anyone yet.</p>'}</div>`;
+  const invitations = `<div class="sharing__part"><h4 class="sharing__part-title">Pending invitations</h4>${shared ? `<ul class="sharing__people">${pending('carol@example.com', 'Viewer', 'Today')}</ul>` : '<p class="sharing__status">No pending invitations.</p>'}</div>`;
+  const sharing = connected
+    ? `<div class="sharing">${invite}${access}${invitations}</div>`
+    : '<div class="sharing"><a class="sharing__connect" href="#/connect">Connect to share this list</a></div>';
+  const danger = `${sectionTitle('Danger zone')}${details('Deleting a list never deletes its tasks.')}<div class="editor-panel__danger">${button(`${icon('bin')}Delete list`, 'button--danger')}</div>`;
+  const body = '<div class="list-editor">'
+    + section(`<div class="editor-columns">${field('Name', 'Home')}${field('Description', 'Chores and repairs around the house', { control: 'textarea', counter: '35 / 1000' })}</div>`, 'fields')
+    + section(`${sectionTitle('Details')}${details('Created 2 Nov, 19:12')}`, 'details')
+    + section(`${sectionTitle('Sharing')}${sharing}`, 'sharing')
+    + section(`${sectionTitle('Calendar feed')}${calendarFeed(connected)}`, 'calendar-feed')
+    + section(danger, 'danger') + '</div>';
+  return homeList({ ...o, state: '' }, { connected, panel: editorPanel('List', body, { close: 'list' }) });
+}
+
+function viewOptions(o) {
+  const grouped = ['grouped', 'hidden'].includes(o.state);
+  const ended = o.state === 'ended';
+  const hideLists = o.state === 'hidden';
+  const listView = o.state === 'list';
+  const row = (label, value) => `<button class="view-options__row" type="button" aria-expanded="false"><span class="view-options__label">${label}</span><span class="view-options__value">${value}</span>${icon('chevron-down')}</button>`;
+  const select = (label, options, value, classes) => `<h3 class="view-options__heading">${label}</h3><select class="field__control ${classes}" aria-label="${label}">${options.map((option) => `<option${option === value ? ' selected' : ''}>${option}</option>`).join('')}</select>`;
+  const body = `<div class="view-options"><div class="view-options__content"><div class="view-options__top">${button('Reset', 'button--secondary view-options__reset')}</div>`
+    + `<h3 class="view-options__heading">Filter</h3><div class="view-options__rows">${listView ? '' : row('Lists', 'All')}${row('Status', 'All')}${row('Due', 'Any')}${row('Created', 'Any')}</div>`
+    + `<label class="choice"><input type="checkbox" checked>Show upcoming</label><label class="choice"><input type="checkbox"${ended ? ' checked' : ''}>Show ended</label>`
+    + select('Group by', listView ? ['None', 'Due date', 'Status'] : ['None', 'List', 'Due date', 'Status'], grouped ? 'List' : 'None', 'view-options__group')
+    + (grouped ? `<label class="choice"><input type="checkbox"${hideLists ? ' checked' : ''}>Hide lists without open tasks</label>` : '')
+    + select('Sort by', ['Due time', 'Created', 'Description', 'Manual order'], grouped ? 'Created' : 'Due time', 'view-options__sort')
+    + segmented('Direction', ['Ascending', 'Descending'], grouped ? 'Descending' : 'Ascending', 'view-options__direction')
+    + `</div>${button('Show 9 tasks', 'view-options__done', 'data-wf-go="all-tasks"')}</div>`;
+  const groups = ['Home', 'Travel', 'Work'].map((name) => {
+    const tasks = TASKS.filter((task) => task.lists?.includes(name));
+    return groupHeader(name, tasks.length) + tasks.map((task) => taskRow({ ...task, lists: undefined })).join('');
+  }).join('');
+  const examples = ended ? [...TASKS, { text: 'Finished weekly review', status: 'completed', repeat: 'Weekly' }] : TASKS;
+  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupHeader('Archive', 1) + taskRow({ text: 'File old papers', status: 'completed' })}</ul>` : taskList('All tasks', examples);
+  const info = grouped ? { info: `${hideLists ? '9' : '10'} tasks · Grouped by List${hideLists ? ' · Hide lists without open tasks' : ''} · Sorted by Created, newest`, reset: true } : ended ? { info: '10 tasks · Show ended', reset: true } : {};
+  if (listView) {
+    return homeList(o, { panel: editorPanel('View options', body, { close: 'list' }) });
+  }
+  return allTasks(o, { view: taskView(rows), action: addBar(info), panel: editorPanel('View options', body) });
+}
+
+/* ---------- Pages ---------- */
+
+function foods(o) {
+  const empty = o.state === 'empty';
+  const editor = ['editor', 'new', 'removed'].includes(o.state);
+  const actions = { label: 'Food catalogue actions', open: o.state === 'menu', go: 'foods/menu', entries: [['Export foods'], ['Import foods']] };
+  const foods = [
+    ['Potatoes', [['122', '100g baked', 'Oven, no oil'], ['93', '100g boiled', '']], 'https://example.com/potatoes'],
+    ['Rice', [['130', '100g cooked', 'White, long grain']], null],
+  ];
+  if (o.state === 'new') foods.push(['Sweet potato', [], null]);
+  const list = empty ? `<div class="empty-state">${icon('food', 'empty-state__icon')}<p class="empty-state__title">No foods yet.</p><p class="empty-state__text">Type a food below and press Add, or import foods from the menu.</p></div>`
+    : o.state === 'none' ? '<div class="empty-state"><p class="empty-state__title">No food matches “Sweet potato”.</p><p class="empty-state__text">Press Add to create it.</p></div>'
+      : `<ul class="lists-view__rows" aria-label="Foods">${foods.map(([name, units, infoUrl]) => `<li class="list-item food-row"><a class="food-row__open" href="#/foods/example" data-wf-go="foods/editor"${current(editor && (o.state === 'new' ? name === 'Sweet potato' : name === 'Potatoes'))}><span class="food-row__title"><span class="food-row__name">${name}</span></span><span class="food-row__units">${units.length ? units.map(([kcal, unit, note]) => `<span class="food-row__kcal">${kcal} kcal</span><span class="food-row__unit">${unit}</span><span class="food-row__note">${note}</span>`).join('') : '<span class="food-row__none">No units yet</span>'}</span></a>${infoUrl ? `<a class="food-row__link" href="${infoUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open the info link of ${name}">${icon('link', 'icon--sm')}</a>` : ''}</li>`).join('')}</ul>`;
+  const unit = (name, kcal, note) => `<div class="food-units__row is-hover" role="row"><span class="food-units__handle" aria-hidden="true">${icon('grip')}</span><div class="food-units__unit"><input class="field__control" aria-label="Unit name" value="${name}"></div><div class="food-units__kcal"><input class="field__control" aria-label="kcal" value="${kcal}"></div><div class="food-units__note"><input class="field__control" aria-label="Note" placeholder="Note (optional)" value="${note}"></div>${iconButton('close', `Remove ${name}`, `title="Remove ${name}"`, 'food-units__remove')}</div>`;
+  const rows = o.state === 'new' ? unit('', '', '') : unit('100g baked', '122', 'Oven, no oil') + (o.state === 'removed' ? '' : unit('100g boiled', '93', ''));
+  const body = '<div class="foods-editor">'
+    + section(`<div class="editor-columns">${field('Name', o.state === 'new' ? 'Sweet potato' : 'Potatoes')}${field('Info link', '', { type: 'url', placeholder: 'Optional' })}</div>`, 'fields')
+    + section(`<div class="food-units__header">${sectionTitle('Units')}${button(`${icon('plus')}Add unit`, 'button--quiet')}</div><div class="food-units" role="table" aria-label="Units"><div class="food-units__head" role="row"><span class="food-units__unit">Unit</span><span class="food-units__kcal">kcal</span><span class="food-units__note">Note</span></div>${rows}${o.state === 'new' ? '<p class="food-units__empty">Add a unit with its kcal to log this food.</p>' : ''}</div>`, 'units')
+    + section(`${sectionTitle('Danger zone')}${details('Deleting a food keeps the entries logged from it.')}<div class="editor-panel__danger">${button('Delete food', 'button--danger')}</div>`, 'danger') + '</div>';
+  return shell({ ...o, title: 'Food catalogue', current: 'Foods', tab: 'Foods', foods: true, dataView: 'foods', actions,
+    view: `<div class="task-view">${list}</div>`, action: addBar({ placeholder: 'Search or add a food', value: o.state === 'none' ? 'Sweet potato' : '', info: o.state === 'none' ? '0 of 2 foods' : `${foods.length} foods` }), panel: editor ? editorPanel('Food', body, { close: 'foods' }) : '', toast: o.state === 'removed' ? `<div class="toast"><p class="toast__text">Removed unit 100g boiled.</p>${button('Undo', 'button--quiet')}</div>` : '' });
+}
+
+function recycleBin(o) {
+  const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', view: `<div class="bin">${view}</div>` });
+  if (o.state === 'empty') {
+    return page(`<div class="empty-state">${icon('bin', 'empty-state__icon')}<p class="empty-state__title">The recycle bin is empty.</p><p class="empty-state__text">Deleted items stay here for 30 days.</p></div>`);
+  }
+  const confirming = o.state === 'confirm';
+  const row = (type, name, age) => `<li class="bin-row"><span class="bin-row__type">${icon(type === 'List' ? 'lists' : 'tasks')}${hidden(type)}</span><div class="bin-row__text"><span class="bin-row__name">${name}</span><span class="bin-row__meta"><span class="bin-row__deleted">${age} ·</span> ${age === 'Deleted today' ? 30 : 27} days left</span></div>`
+    + `<div class="bin-row__actions">${button('Restore', 'button--secondary')}${button(`${icon('close')}<span class="bin-row__purge-label">Delete permanently</span>`, 'button--secondary button--danger bin-row__purge')}</div></li>`;
+  const toolbar = confirming
+    ? `<div class="inline-confirm bin__confirm" role="group" aria-label="Empty recycle bin"><p class="inline-confirm__text">Permanently delete 1 list and 1 task? This cannot be undone.</p><div class="inline-confirm__actions">${button('Keep', 'button--secondary', 'data-wf-go="recycle-bin"')}${button('Delete all', 'button--danger')}</div></div>`
+    : button('Empty recycle bin', 'button--secondary button--danger', 'data-wf-go="recycle-bin/confirm"');
+  return page(`<div class="bin__toolbar">${toolbar}</div><div class="bin__find"><input class="field__control bin__field" type="text" placeholder="Find in the recycle bin" aria-label="Find in the recycle bin">${segmented('Show', ['All', 'Lists', 'Tasks'], 'All', 'bin__type')}<p class="bin__info"><span class="bin__info-text">2 entries</span></p></div>`
+    + `<p class="bin__note">Deleted items stay here for 30 days.</p><ul class="bin__list" aria-label="Deleted lists and tasks">${row('Task', 'Sort old receipts', 'Deleted today')}${row('List', 'Moving house', 'Deleted 3 days ago')}</ul>`);
+}
+
+function settings(o) {
+  const connected = o.state === 'connected';
+  const block = (id, title, body) => `<section class="settings__section" aria-labelledby="settings-${id}"><h2 class="settings__title" id="settings-${id}">${title}</h2>${body}</section>`;
+  const toggle = (text, on) => `<label class="switch"><input class="switch__control" type="checkbox" role="switch"${on ? ' checked' : ''}>${text}</label>`;
+  const hint = (text) => `<p class="settings__hint">${text}</p>`;
+  const connection = connected
+    ? `<div class="settings__live" data-phase="signed-in"><p class="settings__text connect__status">${icon('check')}Signed in as Jane Doe (jane@example.com)</p></div><div class="settings__body">${hint('Server: https://todos.example.com')}<p class="settings__hint settings__sync-state">Sync state: Synced</p><div class="settings__actions"><a class="button button--secondary" href="#/settings/sync-log">Sync log</a>${button('Disconnect', 'button--secondary')}${button('Delete account', 'button--danger')}</div></div>`
+    : `<div class="settings__live" data-phase="intro"><p class="settings__text">Not connected. Your data stays on this device.</p><p class="settings__text">Connecting syncs your data across devices and lets you share lists.</p><p class="settings__text">It needs an account, so you are no longer anonymous. Access is by invitation.</p></div><div class="settings__body">${hint('Server: https://todos.example.com')}<div class="settings__actions">${button('Sign in', '', 'data-wf-go="settings/connected"')}</div>${field('Server URL', 'https://todos.example.com', { type: 'url' })}</div>`;
+  const view = '<div class="settings">'
+    + block('appearance', 'Appearance', segmented('Theme', ['System', 'Light', 'Dark'], 'System'))
+    + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
+    + block('sidebar', 'Sidebar', `${toggle('Hide lists without open tasks', o.state === 'sidebar-hidden')}${hint('The current list stays visible. Find a list can still find hidden lists.')}`)
+    + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 4 hours before they are due.") : ''}`)
+    + block('calendar-feed', 'Calendar feed', calendarFeed(connected))
+    + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
+    + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
+    + block('connection', 'Connection', connection)
+    + '</div>';
+  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, foods: o.state === 'foods-on', hiddenLists: o.state === 'sidebar-hidden', view });
+}
+
+/** Settings scrolled to its Connection section, as the connect route opens it. */
+const connect = (o) => settings(o);
+
+function help(o) {
+  const topic = (name, on) => `<button class="chip chip--filter" type="button" aria-pressed="${on}">${name}</button>`;
+  const card = (id, title, body) => `<section class="card help-page__section" aria-labelledby="help-${id}"><h2 class="card__title" id="help-${id}">${title}</h2>${body}</section>`;
+  const shot = (name, alt) => `<figure class="help__shot"><img class="help__shot-image help__shot-image--light" src="../tutorial/img/${name}.png" alt="${alt}"><img class="help__shot-image help__shot-image--dark" src="../tutorial/img/${name}-dark.png" alt="${alt}"></figure>`;
+  const status = (name, label, meaning) => `<tr><td><span class="help__icon" role="img" aria-label="${label}">${icon(`status-${name}`)}</span></td><td>${label}</td><td>${meaning}</td></tr>`;
+  const view = '<div class="help-page"><div class="help-page__toolbar">'
+    + `<div class="help-page__search">${field('Search help', '', { type: 'search', placeholder: 'Search guides, FAQ, or release notes' })}</div>`
+    + `<div class="help-page__filters" role="group" aria-label="Help topics">${topic('All topics', true)}${['App info', 'Welcome', 'Tutorial', 'FAQ', 'Release notes'].map((name) => topic(name, false)).join('')}</div></div>`
+    + card('info', 'Application Info &amp; Support', `<p class="card__text">Version 1.0.0 · Built 17 Nov 2026</p><p class="card__text">Local only: your data stays on this device</p><div class="help-page__actions">${button('Requirements and source code', 'button--secondary')}${button('Report a problem', 'button--secondary')}</div>`)
+    + card('welcome', "Welcome to ToDo's", "<p>ToDo's is a personal task manager that works offline, on your phone or computer.</p>"
+      + `${shot('all-tasks', 'All tasks on a phone')}<h3 class="help__part">Statuses</h3><p>The button at the start of a row shows the status of the task.</p>`
+      + '<div class="help__table-wrap"><table class="help__table"><thead><tr><th scope="col">Icon</th><th scope="col">Status</th><th scope="col">What it means</th></tr></thead><tbody>'
+      + status('ready', 'To do', 'Open, and not started yet.') + status('in-progress', 'In progress', 'Started.') + status('completed', 'Completed', 'The goal is met.') + status('failed', 'Failed', 'The time window closed before the goal was met.')
+      + '</tbody></table></div>')
+    + '</div>';
+  return shell({ ...o, title: 'Help', dataView: 'help', view });
+}
+
+function syncLog(o) {
+  const entry = (item, time, kind, text) => `<li class="entry-list__item"><p class="entry-list__message">${item}</p><div class="entry-list__meta"><span class="chip">${look('icon-clock')}<time>${time}</time></span><span class="chip chip--status chip--warning">${look('icon-sync-error')}${kind}</span><span class="entry-list__action"><a href="#/lists/home">Open</a></span></div><p class="entry-list__details">${text}</p></li>`;
+  const entries = o.state === 'empty' ? [] : [entry('Home · Name', 'Today 09:00', 'Overwritten value', 'Lost: House · Kept: Home'), entry('Buy paint for the hallway', 'Yesterday 18:20', 'Rejected change', 'Undone: Due')];
+  // The sync state and the last sync time head the log in every state; Sync now stays labeled while a sync runs.
+  const syncing = o.state === 'syncing';
+  const status = `<div class="sync-log__status" role="status"><p class="sync-log__state">${icon(syncing ? 'sync-syncing' : 'sync-synced')}${syncing ? 'Syncing…' : 'Synced'}</p>`
+    + '<p class="sync-log__time">Last synced <time datetime="2026-11-17T09:59" title="Tuesday 17 November 2026 at 09:59">Today 09:59</time></p>'
+    + `${button('Sync now', 'button--secondary sync-log__sync', syncing ? 'disabled' : '')}</div>`;
+  const view = `<div class="sync-log">${status}<p class="sync-log__intro">Values that sync overwrote or undid in the last 30 days.</p>`
+    + (entries.length ? `<ul class="entry-list sync-log__list" aria-label="Sync log entries">${entries.join('')}</ul>` : '<p class="sync-log__empty">Nothing to show. Sync overwrote or undid nothing in the last 30 days.</p>')
+    + '<p class="sync-log__note">Entries stay for 30 days.</p></div>';
+  return shell({ ...o, title: 'Sync log', dataView: 'sync-log', connected: true, view });
+}
+
+function importDialog(o) {
+  const invalid = o.state === 'invalid';
+  const id = nextId();
+  const mode = (name, on, text) => `<div class="import-dialog__mode"><label class="choice"><input type="radio" name="${id}"${on ? ' checked' : ''}>${name}</label><p class="field__hint import-dialog__mode-hint">${text}</p></div>`;
+  const preview = '<div class="import-dialog__preview"><div class="import-dialog__summary"><p class="import-dialog__file-name">todos-backup-2026-11-14.json</p><p class="import-dialog__file-meta">Exported 14 Nov, 21:03 · 3 lists, 24 tasks, 6 notes</p></div>'
+    + `<fieldset class="choice-group import-dialog__choices"><legend class="field__label">What to import</legend><label class="choice"><input type="radio" name="${id}-choice" checked>Data only</label><label class="choice"><input type="radio" name="${id}-choice">Data and settings</label><label class="choice"><input type="radio" name="${id}-choice">Settings only</label></fieldset>`
+    + `<fieldset class="choice-group import-dialog__modes"><legend class="visually-hidden">Import mode</legend>${mode('Merge', true, 'Add and update items; keep the rest.')}${mode('Overwrite', false, 'Replace your data; missing items go to the recycle bin.')}</fieldset>`
+    + '<p class="import-dialog__counts" role="status">5 added · 2 updated · 0 to recycle bin</p></div>';
+  const dialog = `<dialog class="dialog import-dialog" aria-labelledby="${id}-title" data-wf-open><div class="dialog__header import-dialog__header"><h2 class="dialog__title" id="${id}-title">Import backup</h2>${iconButton('close', 'Close', 'data-wf-go="settings"')}</div>`
+    + `<div class="dialog__body import-dialog__body">${field('Backup file', '', { type: 'file', hint: "Choose a todos-backup file exported from ToDo's.", error: invalid ? 'Invalid backup: format must be todos-backup.' : '' })}${invalid ? '' : preview}</div>`
+    + `<div class="dialog__actions">${button('Cancel', 'button--secondary', 'data-wf-go="settings"')}${button('Import', '', invalid ? 'disabled' : 'data-wf-go="all-tasks"')}</div></dialog>`;
+  return settings({ ...o, state: '' }).replace(/$/, dialog);
+}
+
+/* ---------- Inbox and broadcast banners ---------- */
+
+/** Example notifications of the service, most recent first: [type, title, message, time, full time, unread, action link]. */
+const NOTIFICATIONS = [
+  ['error', 'Sync outage', 'Sync is paused. Your changes stay on this device until the service is back.', '10 minutes ago', 'Today 09:50', true, false],
+  ['warning', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', '2 hours ago', 'Today 08:00', true, true],
+  ['info', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', 'yesterday', 'Yesterday 17:30', false, true],
+  ['success', 'Backup restored', 'Your lists and tasks from 14 November are back.', 'last week', '26 Nov 2026 10:15', false, false],
+];
+const BADGES = { error: 'badge--danger', warning: 'badge--warning', success: 'badge--success' };
+
+/** One inbox row, in the markup of the package's inbox. */
+function inboxRow([type, title, message, time, full, unread, link], checked) {
+  return `<li class="row inbox__item${unread ? ' inbox__item--unread' : ''}"${unread ? ' data-inbox-unread="true"' : ''}>`
+    + `<label class="inbox__select"><input class="selection__control" type="checkbox"${checked ? ' checked' : ''}>${hidden(`Select ${title}`)}</label>`
+    + `<span class="row__main inbox__main"><span class="inbox__heading"><span class="inbox__title">${esc(title)}</span>`
+    + `<span class="badge${BADGES[type] ? ` ${BADGES[type]}` : ''}">${type[0].toUpperCase()}${type.slice(1)}</span>${unread ? '<span class="badge inbox__unread">Unread</span>' : ''}</span>`
+    + `<p class="inbox__message">${esc(message)}</p><span class="inbox__meta"><span class="chip" title="${full}">${look('icon-clock')}<time>${time}</time></span></span></span>`
+    + `${link ? `<span class="row__actions inbox__actions"><a class="button button--secondary button--small" href="#/help" aria-label="Open: ${esc(title)}">Open</a></span>` : ''}</li>`;
+}
+
+/** The inbox as a view of its own: the summary, then a sticky toolbar over the rows, without the panel's header. */
+function inboxView(o) {
+  const items = o.state === 'empty' ? [] : NOTIFICATIONS;
+  const selected = o.state === 'selected' ? 2 : 0;
+  const unread = items.filter((item) => item[5]).length;
+  const toolbar = '<div class="inbox-view__toolbar">'
+    + `<label class="selection__row"><input class="selection__control" type="checkbox"${selected ? ' aria-checked="mixed"' : ''}> Select all</label>`
+    + `<p class="selection__count inbox__count" role="status" data-selection-count>${selected} selected</p>`
+    + `<div class="selection__bar" role="group" aria-label="Bulk actions" data-selection-bar${selected ? '' : ' hidden'}>${button('Mark read', 'button--secondary')}${button('Discard', 'button--danger')}</div></div>`;
+  const body = items.length
+    ? `<p class="view-header__text" role="status">${unread} unread · ${items.length} total</p>`
+      + (o.state === 'offline' ? '<p class="inbox-view__note">Offline. Showing the last inbox.</p>' : '')
+      + `<fieldset class="selection inbox__selection"><legend class="visually-hidden">Inbox</legend>${toolbar}`
+      + `<ul class="list row__list inbox__list" role="list" aria-label="Inbox">${items.map((item, i) => inboxRow(item, i < selected)).join('')}</ul></fieldset>`
+    : `<div class="empty-state inbox__empty">${look('icon-bell')}<h2 class="empty-state__title">No notifications</h2><p class="empty-state__text">Announcements and messages from the service show here.</p></div>`
+      + `<fieldset class="selection inbox__selection" hidden><legend class="visually-hidden">Inbox</legend>${toolbar}</fieldset>`;
+  return shell({ ...o, title: 'Inbox', dataView: 'inbox', connected: true, inbox: true, unread, view: `<div class="inbox inbox-view">${body}</div>` });
+}
+
+/** Example broadcasts, one per severity: [variant, role, icon, title, message, action link]. */
+const BROADCASTS = {
+  error: ['banner--danger', 'alert', 'alert', 'Sync outage', 'Sync is paused. Your changes stay on this device until the service is back.', false],
+  warning: ['banner--warning', 'status', 'alert', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', true],
+  info: ['', 'status', 'note', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', true],
+};
+
+/** The one broadcast banner, in the markup of the package's notices; `all` counts the unread broadcasts behind it. */
+function broadcast(kind, all = 1) {
+  const [variant, role, glyph, title, message, link] = BROADCASTS[kind];
+  return `<div class="banner${variant ? ` ${variant}` : ''}" role="${role}" data-notices-banner data-notices-source="inbox">${look(`icon-${glyph}`)}`
+    + `<p class="banner__text"><strong>${esc(title)}:</strong> ${esc(message)}</p>`
+    + (all > 1 ? `<a class="link-button" href="#/inbox" data-notices-all>View all ${all} alerts</a>` : '')
+    + (link ? '<a class="button button--quiet" href="#/help" data-notices-action>Open</a>' : '')
+    + `<button class="icon-button" type="button" data-notices-dismiss aria-label="Dismiss" title="Dismiss"${all > 1 ? '' : ' data-wf-go="all-tasks"'}>${look('icon-close')}</button></div>`;
+}
+
+/** All tasks under the broadcast bar, with the banner of one severity, or the most severe of several. */
+function broadcastBanners(o) {
+  const several = o.state === 'several';
+  return allTasks(o, { connected: true, unread: several ? 3 : 1, broadcast: broadcast(several ? 'error' : o.state, several ? 3 : 1) });
+}
+
+/* ---------- The screens, in the order of the list above ---------- */
+
+/* ---------- Entry proposal: example data, today is Tue 17 Nov 2026 ---------- */
+
+/** One row per measure and goal; `note` says what a click does, as a wireframe annotation. */
+const PTASKS = [
+  { text: 'Pay Sam back', due: 'Fri 20 Nov', lists: ['Home'], note: 'Times, at least 1 · click checks off' },
+  { text: 'Water the plants', status: 'completed', repeat: 'Weekly', lists: ['Home'], note: 'Times, at least 1, done · click unchecks, with Undo' },
+  { text: 'Run', status: 'in-progress', count: '1/3', repeat: 'Weekly', note: 'Times, at least 3 · click logs one run · long-press opens quick entry' },
+  { text: 'Coffee', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 75, text: '3 / max 4' }, note: 'Times, at most 4 · click logs one coffee' },
+  { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'yellow', share: 85, text: '2 h 50 / 3 h 20 min' }, note: 'Time spent, at least · click asks for time only' },
+  { text: 'Sit-ups', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 60, text: '90 / 150' }, note: 'Amount, at least · click asks for an amount' },
+  { text: 'Calories', status: 'in-progress', repeat: 'Daily', track: 'approaching', goal: { color: 'orange', share: 80, text: '1,280 / max 1,600 kcal' }, note: 'Amount in kcal, at most · click opens the food picker' },
+  { text: 'Weight', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 98, text: '76.5 / max 78 kg' }, note: 'Reading, at most · click asks for the new value' },
+  { text: 'Drinks', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 0, text: '6 today' }, note: 'Times, no goal · click logs one drink' },
+  { text: 'Write the report', status: 'in-progress', spent: '2 h spent', lists: ['Work'], note: 'Times, at least 1 · click checks off · time without checking off: task editor' },
+];
+TASKS.splice(0, TASKS.length, ...PTASKS);
+// Opened only in Status, so it names the editor without adding a row.
+TASKS.push({ text: 'Kitchen renovation', status: 'in-progress', lists: ['Home'] });
+
+/** A task row as the app draws it, plus an optional annotation; done tasks stay clickable, since a click unchecks them. */
+function prow(task, { quick = '', notes = false } = {}) {
+  const status = task.status ?? 'ready';
+  const track = task.track ?? 'on-track';
+  const meta = [
+    task.repeat ? `<span class="task-row__repeat">${icon('repeat', 'icon--sm')}${task.repeat}</span>` : '',
+    task.due ? `<span class="task-row__due">${icon('clock', 'icon--sm')}${task.due}</span>` : '',
+    task.spent ? `<span class="task-row__spent">${icon('timer', 'icon--sm')}${task.spent}</span>` : '',
+    task.goal ? `<span class="task-row__goal">${task.goal.share ? `<span class="task-row__meter" data-color="${task.goal.color}" aria-hidden="true" style="--meter-share: ${task.goal.share}%;"></span>` : ''}<span class="task-row__progress">${task.goal.text}</span></span>` : '',
+    task.lists ? `<span class="task-row__lists">${task.lists.map((name) => `<span class="task-row__list">${name}</span>`).join('')}</span>` : '',
+  ].join('');
+  return `<li class="task-row" data-status="${status}" data-track="${track}">`
+    + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}" data-status="${status}" data-track="${track}">${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
+    + `<a class="task-row__open" href="#/tasks/task"><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
+    + `${notes && task.note ? `<span class="wf-note"><span>${esc(task.note)}</span></span>` : ''}${quick}</li>`;
+}
+
+const prows = (tasks, options = {}, quickFor = '') => `<ul class="task-list" aria-label="All tasks">${tasks.map((task) => prow(task, { notes: options.notes, quick: task.text === quickFor ? options.quick : '' })).join('')}</ul>`;
+const toast = (text, buttons) => `<div class="toast"><p class="toast__text">${text}</p>${buttons.map((label) => button(label, 'button--quiet')).join('')}</div>`;
+
+function rowClicks(o) {
+  let tasks = PTASKS;
+  let more = {};
+  if (o.state === 'logged') {
+    tasks = PTASKS.map((task) => (task.text === 'Run' ? { ...task, count: '2/3' } : task));
+    more = { toast: toast('Logged Run, 2 of 3.', ['Details', 'Undo']) };
+  }
+  if (o.state === 'unchecked') {
+    tasks = PTASKS.map((task) => (task.text === 'Water the plants' ? { ...task, status: 'ready' } : task));
+    more = { toast: toast('Marked Water the plants not done.', ['Undo']) };
+  }
+  return allTasks(o, { view: taskView(prows(tasks, { notes: true })), ...more });
+}
+
+/* ---------- Quick entry ---------- */
+
+function durationPart(label, hours, minutes) {
+  return `<div class="quick-log__part quick-log__time field duration-field" role="group" aria-label="${label}"><span class="field__label">${label}</span><span class="duration-field__parts">`
+    + `<input class="field__control duration-field__part" aria-label="Hours" type="number" value="${hours}"><span class="duration-field__unit">h</span>`
+    + `<input class="field__control duration-field__part" aria-label="Minutes" type="number" value="${minutes}"><span class="duration-field__unit">min</span></span></div>`;
+}
+/** A number with its label on one line on a phone, like Time spent; on a wide screen every label sits over its field. */
+function valuePart(label, value, unit, name = 'amount') {
+  const id = nextId();
+  return `<div class="quick-log__part qe-value field"><label class="field__label" for="${id}">${label}</label><span class="qe-value__control">`
+    + `<input class="field__control" id="${id}" name="${name}" inputmode="decimal" value="${value}">${unit ? `<span class="quick-log__unit">${unit}</span>` : ''}</span></div>`;
+}
+
+/** The food parts of every entry form: Food (food and unit in one field) and Quantity, then the kcal sum; Log logs that one food.
+    An edit fills them from the entry's stored food values; `plain` edits an entry without them as a kcal number. */
+function foodQuick(mode = 'chosen', { food = 'Potatoes, 100g baked', kcal = 122, quantity = '1.5', plain = '', note = '' } = {}) {
+  const option = (name, unit, kcalText, selected = false) => `<div class="food-picker__option" role="option" aria-selected="${selected}"><span>${name}, ${unit}</span><small>${kcalText}</small></div>`;
+  const list = {
+    search: option('Potatoes', '100g baked', '122 kcal', true) + option('Potatoes', '100g boiled', '77 kcal') + option('Potatoes', '1 medium', '130 kcal') + option('Sweet potato', '100g baked', '90 kcal'),
+    amount: plain ? '' : '<div class="food-picker__option" role="option" aria-selected="true"><span>250 kcal as a plain amount</span><small></small></div>',
+  }[mode] ?? '';
+  const number = Number(plain || 250).toLocaleString('en-US');
+  const value = { chosen: food, search: 'pota', amount: plain || '250' }[mode];
+  const sum = { chosen: `${quantity} × ${kcal} kcal = <strong>${(Number(quantity) * kcal).toLocaleString('en-US')} kcal</strong>`, search: '', amount: `= <strong>${number} kcal</strong>` }[mode];
+  const id = nextId();
+  return `<div class="quick-log__part quick-log__wide qe-food-name"><label class="quick-log__field">Food <input class="field__control" role="combobox" aria-expanded="${Boolean(list)}" value="${esc(value)}"></label>`
+    + `${list ? `<div class="food-picker__options" role="listbox">${list}</div>` : ''}</div>`
+    + `<div class="quick-log__part qe-value field"><label class="field__label" for="${id}">Quantity</label><span class="qe-value__control"><input class="field__control" id="${id}" inputmode="decimal" value="${mode === 'amount' ? '' : quantity}"${mode === 'amount' ? ' disabled' : ''}></span></div>`
+    + `<p class="qe-sum">${sum}</p>${note ? `<p class="qe-hint qe-line">${icon('alert', 'icon--sm')}<span>${note}</span></p>` : ''}`;
+}
+const commentPart = (text = '') => `<div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment <textarea class="field__control log-comment" rows="1">${esc(text)}</textarea></label></div>`;
+
+
+function entriesPart(title, rows, options = {}) {
+  return `<div class="qe-entries"><p class="qe-entries__title">${title}</p>${entryRows(rows, options)}</div>`;
+}
+
+/** Entry rows: time, value and comment, then edit and remove; `select` adds a check box, `editing` swaps a row for its form. */
+function entryRows(rows, { select = false, editing = -1, editForm = '' } = {}) {
+  return '<ul class="entries">' + rows.map(([time, value, comment = '', picked = false], index) => (index === editing
+    ? `<li class="entry entry--editing">${editForm}</li>`
+    : `<li class="entry${select ? ' entry--select' : ''}">${select ? `<input class="checkbox__control entry__pick" type="checkbox" aria-label="Select ${esc(value)}"${picked ? ' checked' : ''}>` : ''}`
+      + `<span class="entry__time">${time}</span><span class="entry__body"><span class="entry__value">${value}</span>${comment ? `<span class="entry__comment">${esc(comment)}</span>` : ''}</span>`
+      + `${select ? '' : `${iconButton('edit', `Edit ${value}`, 'title="Edit"', 'entry__edit')}${iconButton('close', `Remove ${value}`, 'title="Remove"', 'entry__remove')}`}</li>`)).join('') + '</ul>';
+}
+
+function quickEntry(title, parts, action = 'Log') {
+  return `<form class="quick-log qe qe-form" role="group" aria-label="${title}"><div class="quick-log__head"><p class="quick-log__title">${title}</p>${iconButton('close', 'Close quick entry', 'title="Close"', 'quick-log__close')}</div>`
+    + parts.slice(0, -1).join('') + `<div class="quick-log__actions">${button(action, 'button--primary')}</div>${parts[parts.length - 1]}</form>`;
+}
+
+const RUNS = [['Mon 16, 07:10', '✓ 1 h 10 min', '12 km']];
+
+function quickEntryScreen(o) {
+  const forms = {
+    times: ['Run', () => quickEntry('Log for Run', [durationPart('Time spent', 1, 5), commentPart('10 km'), entriesPart('This week · 1 of 3', RUNS)])],
+    time: ['Sport', () => quickEntry('Log for Sport', [durationPart('Time spent', 0, 45), commentPart('Swimming'), entriesPart('This week · 2 h 50 min of 3 h 20 min', [['Tue 17, 07:15', '1 h 10 min', 'Run'], ['Mon 16, 19:10', '1 h 40 min', 'Swim']])])],
+    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', [valuePart('Amount', '30', ''), commentPart(), entriesPart('This week · 90 of 150', [['Tue 17, 07:30', '40'], ['Mon 16, 08:00', '50']])])],
+    food: ['Calories', () => quickEntry('Log for Calories', [foodQuick(), entriesPart(FOOD_TITLE, TODAY_FOOD)])],
+    'food-search': ['Calories', () => quickEntry('Log for Calories', [foodQuick('search'), entriesPart(FOOD_TITLE, TODAY_FOOD)])],
+    'food-amount': ['Calories', () => quickEntry('Log for Calories', [foodQuick('amount'), entriesPart(FOOD_TITLE, TODAY_FOOD)])],
+    'edit-inline': ['Run', () => quickEntry('Log for Run', [durationPart('Time spent', '', ''), commentPart(), entriesPart('This week · 1 of 3', RUNS, { editing: 0, editForm: quickEdit([durationPart('Time spent', 1, 10), commentPart('9 km')], 'Date and Counts as one: in Status') })])],
+    reading: ['Weight', () => quickEntry('Log for Weight', [valuePart('Weight', '76.5', 'kg', 'reading'), commentPart(), entriesPart('This week · latest 76.5 kg, max 78', [['Mon 16, 07:00', '76.5 kg']])])],
+  };
+  const [task, form] = forms[o.state] ?? forms.times;
+  const ordered = [PTASKS[0], PTASKS.find((entry) => entry.text === task), ...PTASKS.slice(1).filter((entry) => entry.text !== task)];
+  return allTasks(o, { view: taskView(prows(ordered, { quick: form() }, task)) });
+}
+
+const FOOD_TITLE = 'Today · 1,280 of max 1,600 kcal';
+
+/* ---------- Status tab: entries of any period ---------- */
+
+/** The period title; only a period other than the current one offers Today, and a past day shows its date only, so the title keeps one line. */
+function periodNav(title, { today = false } = {}) {
+  return `<div class="period-nav">${iconButton('back', 'Previous period', 'title="Previous period"')}<h3 class="period-nav__title">${title}</h3>`
+    + `${iconButton('chevron-right', 'Next period', `title="Next period"${today ? ' disabled' : ''}`)}${today ? '' : button('Today', 'button--secondary period-nav__today')}</div>`;
+}
+
+function progressBox(value, share, color, next, stateName = '') {
+  return `<div class="progress-box"${stateName ? ` data-state="${stateName}"` : ''}><p class="progress-box__value">${value}</p><div class="progress-box__meter">`
+    + `<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}" data-color="${color}" style="--meter-share: ${share}%;"><div class="progress-meter__fill"></div></div></div>`
+    + `<p class="progress-box__next">${next}</p></div>`;
+}
+
+/* Status forms are quick entry's form with more parts: When, the Times check box, and Time spent on any measure. */
+
+/** When: its label beside the chip on a narrow form, over it on a wide one, like every number. */
+const whenPart = (text) => `<div class="quick-log__part qe-value field"><span class="field__label">When</span><span class="qe-value__control"><button class="filter-chip" type="button">${esc(text)}${icon('chevron-down', 'icon--sm')}</button></span></div>`;
+
+/** The Times check box: "Counts as done" on an "at least 1" task, "Counts as one" on any other; off logs only time and comment. */
+const countsPart = (label, on) => `<div class="quick-log__part qe-check"><label class="checkbox"><input class="checkbox__control" type="checkbox"${on ? ' checked' : ''}>${label}</label></div>`;
+
+/** Add entry: the quick entry box, titled with its period, with Log at the right. */
+function addBox(title, parts) {
+  return `<form class="quick-log qe qe-form qe-add" aria-label="${title}"><div class="quick-log__head"><p class="quick-log__title">${title}</p>${iconButton('close', 'Close Add entry', 'title="Close"', 'quick-log__close')}</div>`
+    + `${parts.join('')}<div class="quick-log__actions">${button('Log', 'button--primary')}</div></form>`;
+}
+
+/** Editing an entry, in quick entry or Status: the same parts as adding it, filled in, with Cancel and Save where Log sits. */
+function quickEdit(parts, more = '', verdict = '') {
+  return `<div class="entry-edit qe-edit qe-form">${parts.join('')}`
+    + `${verdict ? `<p class="entry-edit__verdict qe-line">${icon('alert', 'icon--sm')}<span>${verdict}</span></p>` : ''}`
+    + `<div class="quick-log__actions">${button('Cancel', 'button--secondary')}${button('Save', 'button--primary')}</div>`
+    + `${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
+}
+
+const addButton = (target) => `<p class="add-entry">${button(`${icon('plus')}Add entry${target ? ` on ${target}` : ''}`, 'button--secondary')}</p>`;
+const entriesHead = (select) => `<div class="entries-head"><h3 class="editor-panel__section-title">Entries</h3>${select ? button('Remove 2 entries', 'button--danger') + button('Done', 'button--secondary') : button('Select', 'button--quiet')}</div>`;
+
+const OLD_FOOD = [['22:46', '2,282 kcal', '1 × Banana, 1 large · 8 × Bread, 1 slice · 2 × Cheese, 1 slice · 1 × Yogurt, 1 bowl'], ['09:00', '460 kcal', 'Croissant · 2 × 1 piece']];
+const TODAY_FOOD = [['12:30', '640 kcal', 'Pasta salad · 1 × bowl'], ['10:15', '60 kcal', 'Coffee · 1 × large cup'], ['08:00', '580 kcal', 'Bread · 4 × slice']];
+const YESTERDAY_FOOD = [['20:15', '410 kcal', 'Pizza · 1 × slice'], ['19:00', '640 kcal', 'Pasta salad · 1 × bowl', true], ['12:30', '90 kcal', 'Apple · 1 × large', true], ['08:00', '580 kcal', 'Bread · 4 × slice']];
+
+/** The food entry form's parts in Status: the food parts, then Time spent, Comment, and When. */
+const foodForm = (food, whenText, extra = {}) => [foodQuick(extra.plain ? 'amount' : 'chosen', { ...food, ...extra }), durationPart('Time spent', extra.hours ?? '', extra.minutes ?? ''), commentPart(extra.comment ?? ''), whenPart(whenText)];
+
+function statusScreen(o) {
+  const st = o.state;
+  let body;
+  let heading = 'Calories';
+  if (st === 'today' || st === 'editing' || st === 'adding') {
+    const form = quickEdit(foodForm({ food: 'Pasta salad, bowl', kcal: 640, quantity: '1' }, 'Today 12:30'));
+    body = periodNav('Today, Tue 17 Nov', { today: true })
+      + progressBox('1,280 / max 1,600 kcal', 80, 'orange', '320 kcal left today.')
+      + RULE + entriesHead(false) + entryRows(TODAY_FOOD, { editing: st === 'editing' ? 0 : -1, editForm: form })
+      + (st === 'adding' ? addBox('Add entry', foodForm({}, 'Now')) : addButton(''));
+  }
+  else if (st === 'yesterday' || st === 'verdict' || st === 'select') {
+    const select = st === 'select';
+    const form = quickEdit(foodForm({ food: 'Pasta salad, small bowl', kcal: 460, quantity: '1' }, 'Mon 16 Nov, 19:00'), '', 'Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal.');
+    body = periodNav('Mon 16 Nov')
+      + progressBox('1,720 / max 1,600 kcal · Failed', 100, 'orange', 'Ended 120 kcal over the limit.', 'over')
+      + RULE + entriesHead(select) + entryRows(YESTERDAY_FOOD, { select, editing: st === 'verdict' ? 1 : -1, editForm: form })
+      + (select ? '' : addButton('Mon 16 Nov'));
+  }
+  else if (st === 'edit-gone' || st === 'edit-legacy') {
+    const gone = st === 'edit-gone';
+    const form = gone
+      ? quickEdit(foodForm({ food: 'Croissant, 1 piece', kcal: 230, quantity: '2' }, 'Sun 15 Nov, 09:00', { note: 'No longer in the catalogue: the quantity uses the stored 230 kcal per piece.' }))
+      : quickEdit(foodForm({}, 'Sun 15 Nov, 22:46', { plain: '2282', comment: OLD_FOOD[0][2] }));
+    body = periodNav('Sun 15 Nov')
+      + progressBox('2,742 / max 1,600 kcal · Failed', 100, 'orange', 'Ended 1,142 kcal over the limit.', 'over')
+      + RULE + entriesHead(false) + entryRows(OLD_FOOD, { editing: gone ? 1 : 0, editForm: form })
+      + addButton('Sun 15 Nov');
+  }
+  else if (st === 'edit-run') {
+    heading = 'Run';
+    const form = quickEdit([countsPart('Counts as one', true), durationPart('Time spent', 1, 10), commentPart('9 km'), whenPart('Mon 16 Nov, 07:10')]);
+    body = periodNav('This week, 16 – 22 Nov', { today: true })
+      + progressBox('1 / 3', 33, 'blue', '2 more runs by Sun 22 Nov.')
+      + `<div class="task-editor__actions">${button('Log one', 'button--primary')}</div>`
+      + RULE + entriesHead(false) + entryRows(RUNS, { editing: 0, editForm: form })
+      + addButton('');
+  }
+  else if (st === 'actions') {
+    heading = 'Kitchen renovation';
+    body = progressBox('3 entries · no goal', 0, 'blue', 'Completes when you mark it.')
+      + `<div class="task-editor__actions">${button('Mark completed', 'button--primary')}</div>`
+      + `<div class="wf-block"><p>Actions under the progress box, by task:</p><ul>`
+      + '<li>Times, at least 1: Mark started, Check off; once done, Mark not done.</li>'
+      + '<li>Times, at least N: Log one; the stepper goes, since Remove on an entry replaces its minus.</li>'
+      + '<li>No goal, one-off: Mark completed; once completed, Reopen.</li>'
+      + '<li>Failed one-off: Reopen.</li>'
+      + '<li>Check off previous period goes: ‹ and Add entry on that period replace it.</li></ul></div>'
+      + RULE + entriesHead(false) + entryRows([['Sat 14 Nov, 16:00', '✓', 'Tiles chosen'], ['Tue 10 Nov, 20:30', '✓ 1 h 30 min', 'Quotes from two kitchen fitters'], ['Sun 1 Nov, 11:00', '✓', 'Measured the walls']])
+      + addButton('');
+  }
+  else if (st === 'time-only') {
+    heading = 'Write the report';
+    body = progressBox('0 / 1 · 2 h spent', 0, 'blue', 'Due Fri 20 Nov.')
+      + `<div class="task-editor__actions">${button('Mark started', 'button--secondary')}${button('Check off', 'button--primary')}</div>`
+      + RULE + entriesHead(false) + entryRows([['Mon 16, 15:00', '2 h', 'Outline and sources']])
+      + addBox('Add entry', [countsPart('Counts as done', false), durationPart('Time spent', 2, 0), commentPart('Draft of chapter 2'), whenPart('Now')]);
+  }
+  else {
+    heading = 'Sport';
+    body = periodNav('9 – 15 Nov')
+      + progressBox('3 h 30 min / 3 h 20 min', 100, 'green', 'Completed: reached on Sat 14 Nov.')
+      + RULE + entriesHead(false) + entryRows([['Sat 14, 09:00', '1 h 30 min', 'Run'], ['Thu 12, 18:30', '1 h 15 min', 'Swim'], ['Mon 9, 07:00', '45 min', 'Crosstrainer']])
+      + addBox('Add entry on 9 – 15 Nov', [durationPart('Time spent', '', ''), commentPart(), whenPart('Sun 15 Nov, 12:00')]);
+  }
+  return pEditor(o, heading, `<fieldset class="task-editor__fields">${section(body)}</fieldset>`);
+}
+
+/** The task editor on Status, beside the example tasks. */
+function pEditor(o, heading, body, more = {}) {
+  const tabs = '<div class="tabs task-editor__tabs"><div class="tabs__list" role="tablist" aria-label="Task sections">'
+    + TABS.map(([name]) => `<button class="tabs__tab" type="button" role="tab" aria-selected="${name === 'Status'}">${name}</button>`).join('')
+    + `</div><div class="tabs__panel task-editor__panel" role="tabpanel">${body}</div></div>`;
+  return allTasks(o, { view: taskView(prows(PTASKS)), panel: editorPanel('Task', tabs, { heading }), ...more });
+}
+
+/* ---------- History: each occurrence opens in Status ---------- */
+
+function historyScreen(o) {
+  const html = historyTab({ ...o, state: 'daily' });
+  return html.replace(/<div class="task-history__fold-body">/g, `<div class="task-history__fold-body"><p class="history-edit">${button('Edit entries', 'button--quiet')}</p>`);
+}
+
+const state = (id, label) => ({ id, label });
+
+const SCREENS = [
+  { id: 'row-clicks', caption: 'The status button acts by measure: Times logs one at once (and unchecks a done to-do); the other measures open quick entry. Purple notes explain each example row.',
+    states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
+  { id: 'quick-entry', caption: "Quick entry under the row holds only what most entries need: the measure's value (time spent on Times tasks) and a comment, or for food only Food and Quantity; Log; then the period's entries. Other dates and time-only entries go to the Status tab.",
+    states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
+  { id: 'status-entries', caption: 'Status moves between periods with ‹ ›; each period shows its progress and its entries. Add entry and editing use the quick entry form, with When, the Times check box, and Time spent added.',
+    states: [state('today', 'Today'), state('adding', 'Adding an entry'), state('editing', 'Editing an entry'), state('yesterday', 'Yesterday'), state('verdict', 'Edit changes a verdict'), state('select', 'Select several'), state('week', 'Last week: time goal'), state('time-only', 'Time without checking off'), state('edit-run', 'Editing a run'), state('edit-gone', 'Food left the catalogue'), state('edit-legacy', 'Old merged food entry'), state('actions', 'Actions: no-goal one-off')], render: statusScreen },
+  { id: 'history-edit', caption: 'History stays the overview; each occurrence offers Edit entries, which opens Status at that period.', states: [state('daily', 'Daily goal')], render: historyScreen },
+];
+for (const screen of SCREENS) {
+  screen.title = document.querySelector(`#${screen.id} a`).textContent;
+}
+window.wireframes = { screens: SCREENS };
+
+/* ---------- The viewer: routes, controls, and the two previews ---------- */
+
+const frames = [...document.querySelectorAll('iframe')];
+let theme = 'system';
+let drawing = 0;
+
+/** Show a preview at its device size, scaled down to the room it has. */
+function fit(frame) {
+  const box = frame.parentElement;
+  const width = Number(frame.dataset.width);
+  const height = Number(frame.dataset.height);
+  const room = frame.closest('figure').clientWidth;
+  const scale = Math.min(1, room > 2 ? (room - 2) / width : 1);
+  frame.width = width;
+  frame.height = height;
+  frame.style.transform = `scale(${scale})`;
+  box.style.width = `${width * scale + 2}px`;
+  box.style.height = `${height * scale + 2}px`;
+}
+
+/** The screen that an address of the app leads to. */
+function screenOf(route) {
+  const rules = [[/^#\/tasks\/./, 'status-entries'], [/^#\/tasks/, 'row-clicks']];
+  return rules.find(([pattern]) => pattern.test(route))?.[1];
+}
+
+/** Make the links and buttons of a preview switch screens. */
+function listen(doc) {
+  doc.addEventListener('submit', (event) => event.preventDefault());
+  doc.addEventListener('click', (event) => {
+    const go = event.target.closest('[data-wf-go]');
+    const link = event.target.closest('a[href]');
+    if (!go && !link) {
+      return;
+    }
+    event.preventDefault();
+    const target = go?.dataset.wfGo ?? screenOf(link.getAttribute('href'));
+    if (target) {
+      go?.closest('#list-sort-preview')?.hidePopover();
+      location.hash = `#${target}`;
+    }
+  });
+}
+
+/** Each preview is one document that loads the app's stylesheet once; drawing a screen replaces its body. */
+const loaded = Promise.all(frames.map((frame) => new Promise((resolve) => {
+  frame.onload = () => {
+    listen(frame.contentDocument);
+    resolve();
+  };
+  frame.srcdoc = `<!doctype html><html lang="en" data-shell="ready"><head><meta charset="utf-8"><title>Preview</title><link rel="stylesheet" href="../../src/css/style.css"><style>${PROPOSAL_CSS}</style></head><body></body></html>`;
+})));
+
+/** Give a preview the chosen theme, or let it follow the system. */
+function paint(doc) {
+  if (theme === 'system') {
+    doc.documentElement.removeAttribute('data-theme');
+  }
+  else {
+    doc.documentElement.dataset.theme = theme;
+  }
+}
+
+function positionMenu(menu, anchor) {
+  const place = anchor.getBoundingClientRect();
+  const viewport = menu.ownerDocument.documentElement;
+  const left = Math.max(8, Math.min(place.right - menu.offsetWidth, viewport.clientWidth - menu.offsetWidth - 8));
+  const below = place.bottom + 4;
+  const top = below + menu.offsetHeight <= viewport.clientHeight ? below : Math.max(8, place.top - menu.offsetHeight - 4);
+  Object.assign(menu.style, { position: 'fixed', margin: '0', inset: `${top}px auto auto ${left}px` });
+}
+
+/** Put a screen into a preview, open its menus and dialogs, and wait for its fonts and images. */
+async function draw(frame, screen, stateId) {
+  const doc = frame.contentDocument;
+  ids = 0;
+  paint(doc);
+  doc.body.innerHTML = document.getElementById('wf-sprite').innerHTML
+    + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
+  const sortMenu = doc.getElementById('list-sort-preview');
+  if (sortMenu) {
+    sortMenu.addEventListener('toggle', (event) => {
+      const anchor = doc.querySelector('[aria-controls="list-sort-preview"]');
+      const open = event.newState === 'open';
+      anchor.setAttribute('aria-expanded', String(open));
+      if (open) {
+        positionMenu(sortMenu, anchor);
+      }
+    });
+  }
+  for (const node of doc.querySelectorAll('[data-wf-open]')) {
+    if (node.tagName === 'DIALOG') {
+      node.showModal();
+      continue;
+    }
+    const anchor = doc.querySelector(`[aria-controls="${node.id}"]`);
+    node.showPopover();
+    anchor.setAttribute('aria-expanded', 'true');
+    positionMenu(node, anchor);
+  }
+  doc.activeElement?.blur();
+  await doc.fonts.ready;
+  await Promise.all([...doc.images].map((image) => image.decode()));
+  if (screen.scrollTo) {
+    const main = doc.querySelector('.app__main');
+    const section = doc.getElementById(screen.scrollTo).closest('section');
+    main.scrollTop += section.getBoundingClientRect().top - main.getBoundingClientRect().top;
+  }
+}
+
+/** A screen's anchor sits in the list of screens: show the top of the page instead, or the screen on a narrow window. */
+function settle() {
+  if (location.hash && matchMedia('(max-width: 800px)').matches) {
+    document.querySelector('.wf-main').scrollIntoView();
+  }
+  else {
+    scrollTo(0, 0);
+  }
+}
+
+/** Draw the screen state that the address names into both previews. */
+async function render() {
+  const [screenId, stateId] = location.hash.slice(1).split('/');
+  const screen = SCREENS.find((entry) => entry.id === screenId) ?? SCREENS[0];
+  const shown = screen.states.find((entry) => entry.id === stateId) ?? screen.states[0];
+  const turn = ++drawing;
+  document.documentElement.removeAttribute('data-wf-ready');
+  document.getElementById('wf-title').textContent = screen.title;
+  document.getElementById('wf-caption').textContent = screen.caption;
+  document.getElementById('wf-states').replaceChildren(...screen.states.map((entry) => {
+    const choice = document.createElement('button');
+    choice.type = 'button';
+    choice.textContent = entry.label;
+    choice.setAttribute('aria-pressed', String(entry === shown));
+    choice.addEventListener('click', () => { location.hash = `#${screen.id}/${entry.id}`; });
+    return choice;
+  }));
+  for (const link of document.querySelectorAll('.wf-nav a')) {
+    link.toggleAttribute('aria-current', false);
+    if (link.getAttribute('href') === `#${screen.id}`) {
+      link.setAttribute('aria-current', 'page');
+    }
+  }
+  await loaded;
+  if (turn !== drawing) {
+    return;
+  }
+  frames.forEach(fit);
+  await Promise.all(frames.map((frame) => draw(frame, screen, shown.id)));
+  if (turn === drawing) {
+    settle();
+    document.documentElement.dataset.wfReady = `${screen.id}/${shown.id}/${theme}`;
+  }
+}
+
+function press(selector, chosen) {
+  for (const choice of document.querySelectorAll(selector)) {
+    choice.setAttribute('aria-pressed', String(choice === chosen));
+  }
+}
+
+for (const choice of document.querySelectorAll('[data-wf-theme]')) {
+  choice.addEventListener('click', () => {
+    theme = choice.dataset.wfTheme;
+    press('[data-wf-theme]', choice);
+    if (theme === 'system') {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    else {
+      document.documentElement.dataset.theme = theme;
+    }
+    render();
+  });
+}
+for (const choice of document.querySelectorAll('[data-wf-size]')) {
+  choice.addEventListener('click', () => {
+    document.getElementById('wf-frames').dataset.size = choice.dataset.wfSize;
+    press('[data-wf-size]', choice);
+    frames.forEach(fit);
+  });
+}
+const resizes = new ResizeObserver(() => frames.forEach(fit));
+frames.forEach((frame) => resizes.observe(frame.closest('figure')));
+addEventListener('hashchange', render);
+addEventListener('load', settle);
+render();
+</script>
+</body>
+</html>

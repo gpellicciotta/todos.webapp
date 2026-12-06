@@ -2,19 +2,20 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [x] T0372 Fix the store-notes schema upgrade test that still expects database version 7 after the move to 8.
-- [x] T0371 Make the hidden sync leader tab pull while another tab is visible, so remote changes and roll-overs arrive.
-- [x] T0370 Add the top-right close button and Escape exit to Settings, Help, Recycle bin, Inbox, and Sync log
-- [x] T0369 Wireframe and specify a top-right close button and Escape exit for the five utility views
-- [x] T0368 Replace the floating New list button and find block with a Search or add a list bar.
-- [x] T0367 Wireframe and specify a Search or add a list bar that replaces the floating New list button.
-- [x] T0366 Add a Settings switch that hides sidebar lists without open tasks.
-- [x] T0365 Add an All tasks view option that hides list groups without open tasks.
-- [x] T0364 Add the Show ended view option, off by default, hiding ended recurring series.
-- [x] T0363 Wireframe and specify the Show ended view option and hiding lists without open tasks.
-- [x] T0361 Vendor support.webapp 0.6.0 and use its gray Cancelled status token for icons.
-- [x] T0356 Give closed recurring at-most periods a Completed or Failed verdict at local roll-over instead of keeping them open.
-- [x] T0359 Move the inbox from the bell popover to a full #/inbox view that the bell and View all open.
+- [ ] T0374 Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
+- [ ] T0375 [needs: T0374] Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
+- [ ] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
+- [ ] T0377 [needs: T0374] Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
+- [ ] T0378 [needs: T0377] Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
+- [ ] T0379 [needs: T0378] Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
+- [ ] T0380 [needs: T0375, T0376] Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
+- [ ] T0381 [needs: T0380, T0378] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
+- [ ] T0382 [needs: T0381, T0379] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
+- [ ] T0383 [needs: T0380] Replace the Status stepper and Check off previous period with Log one and Mark not done.
+- [ ] T0384 [needs: T0380] Add an Edit entries button to each History occurrence that opens Status at that period.
+- [ ] T0385 [needs: T0377, T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
+- [ ] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
+- [ ] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 
 ## Backlog
-- [x] T0373 Make backup export drop unchecked log flags, and import accept checked false, so synced backups import.
+*(Currently no tasks)*

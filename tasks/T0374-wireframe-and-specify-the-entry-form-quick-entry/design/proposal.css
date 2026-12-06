@@ -1,0 +1,78 @@
+/* Proposal-only styles, loaded after the app stylesheet in each preview. */
+:root { --wf-note-ink: light-dark(#6d28d9, #c4b5fd); }
+/* Wireframe annotation: what a row's click does; not part of the design. */
+.wf-note { box-sizing: border-box; flex: 0 0 100%; padding: 0 var(--space-3) var(--space-2) calc(var(--target-min) + var(--space-2)); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-note > span { display: inline-block; padding: 0 var(--space-2); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); }
+.task-row { flex-wrap: wrap; }
+/* Quick entry: the period's entries under Log. */
+.qe-hint { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.qe-entries { display: grid; flex: 0 0 100%; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); }
+.qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* Entry rows, shared by quick entry and Status: time, value and comment, then Edit and Remove at the text edge. */
+.entries { display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entry { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
+.entry:last-child { border-block-end: 0; }
+.entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); min-block-size: var(--target-min); }
+.entry__time { color: var(--color-text-muted); }
+.entry__body { display: grid; min-inline-size: 0; }
+.entry__value { font-weight: var(--weight-medium); }
+.entry__comment { color: var(--color-text-muted); overflow-wrap: anywhere; white-space: pre-line; }
+.entry__edit, .entry__remove { color: var(--color-text-muted); }
+.entry__remove { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.entry--editing { display: block; padding-block: var(--space-2); }
+.entry-edit { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+.entry-edit__verdict { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; color: var(--color-text); }
+.entry-edit__verdict .icon { flex: none; margin-block-start: 0.2em; color: var(--color-warning); }
+.entries-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.entries-head > .editor-panel__section-title { flex: 1 1 auto; margin: 0; }
+/* Period navigation on Status: previous, the period, next, and Today when away from it. */
+.period-nav { display: flex; gap: var(--space-1); align-items: center; }
+.period-nav > .icon-button:first-child { margin-inline-start: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav > .icon-button:last-child { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav__today { white-space: nowrap; }
+.period-nav__title { flex: 1 1 auto; margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); text-align: center; }
+/* History: Edit entries floats at the right of the fold's first group title, so it takes no line of its own. */
+.task-history__fold-body:has(> .history-edit) { position: relative; }
+.history-edit { position: absolute; inset-block-start: calc(var(--space-1) + (1lh - var(--target-min)) / 2); inset-inline-end: 0; margin: 0; font-size: var(--text-xs); }
+.add-entry { display: flex; justify-content: flex-end; margin: var(--space-3) 0 0; }
+/* Wireframe annotation block: lists cases the drawing doesn't show; not part of the design. */
+.wf-block { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-block p, .wf-block ul { margin: 0; }
+.wf-block ul { padding-inline-start: var(--space-4); }
+
+/*
+ * The entry form, one layout for quick entry, Add entry, and editing an entry, in quick entry and in Status.
+ * Narrow (a phone, the editor panel): a number, the time, or When shares its line with its label;
+ * Food and Comment take the full width; Log, or Cancel and Save, end at the right.
+ * Wide (from 36rem of form): labels on one line, fields and the buttons on the next.
+ */
+.qe-form { container: entry-form / inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2) var(--space-3); }
+.qe-form > .quick-log__time, .qe-value { flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.qe-value > .field__label { font-size: var(--text-sm); }
+.qe-value__control { display: flex; gap: var(--space-2); align-items: center; }
+.qe-value__control .field__control { inline-size: 6rem; text-align: end; font-variant-numeric: tabular-nums; }
+.qe-value__control .quick-log__unit { align-self: center; padding: 0; }
+.qe-form > .quick-log__wide { flex: 1 1 100%; }
+.qe-food-name { position: relative; }
+.qe-food-name .quick-log__field { flex: 1 1 auto; }
+.qe-food-name .field__control { inline-size: 100%; box-sizing: border-box; }
+.qe-food-name .food-picker__option { grid-template-columns: 1fr auto; gap: var(--space-2); }
+.qe-check { flex: 1 1 100%; min-block-size: var(--target-min); align-items: center; }
+.qe-sum { flex: 1 1 auto; align-self: center; margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); text-align: end; font-variant-numeric: tabular-nums; }
+.qe-sum strong { color: var(--color-text); }
+.qe-sum:empty { display: none; }
+.qe-line { display: flex; flex: 0 0 100%; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.qe-line .icon { flex: none; margin-block-start: 0.2em; }
+.qe-form > .quick-log__actions { flex: 0 0 auto; margin-inline-start: auto; }
+.qe-edit__more { flex: 0 0 100%; margin: 0; text-align: end; }
+@container entry-form (min-width: 36rem) {
+  .qe-form > .quick-log__time, .qe-value { flex: 0 0 auto; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+  .qe-form > .quick-log__wide { flex: 1 1 12rem; }
+  .qe-check { flex: 0 0 auto; align-self: flex-end; }
+  .qe-sum { flex: 0 0 auto; align-self: flex-end; padding-block-end: var(--space-2); }
+  .qe-form > .quick-log__actions { align-self: flex-end; }
+}
+/* In quick entry an edited row shares the box's background, so it needs no inset of its own. */
+.qe-entries .qe-edit { padding: var(--space-2) 0; }
+/* Add entry in Status: the quick entry box, set apart like an edited row. */
+.qe-add { margin-block-start: var(--space-3); border: 0; border-radius: var(--radius-md); padding-block: var(--space-2) var(--space-3); }
