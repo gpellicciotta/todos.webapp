@@ -1,7 +1,7 @@
 ---
 id: T0376
-owner: "@codex"
-session: codex-20261206-8f15b5
+owner: "@gemini"
+session: antigravity-20261206-b68d5f
 needs: []
 branch: task/T0376-let-the-store-post-log-and-undo-log
 worktree: .plan/work/T0376-let-the-store-post-log-and-undo-log
@@ -14,6 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 1, duration_s: 107.3, input: 50025, output: 3850, cache_read: 872192, cache_write: 0}
 work_duration: 112.8
+contributors: "@codex"
 ---
 # T0376: Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule
 
@@ -27,12 +28,12 @@ Size estimate: 4 files, 250 lines
 
 ## Task Execution Steps
 - [x] **[Read]**      Read postLogEvent, graceOccurrence, and GRACE_MS in src/js/store/tasks.js, and local-store.md.
-- [ ] **[Read]**      Read the late-event rules in the service business logic spec, read-only, in the sibling todos.server.
-- [ ] **[Implement]** Author failing store tests for logs and undos in a week-old and a year-old occurrence.
+- [x] **[Read]**      Read the late-event rules in the service business logic spec, read-only, in the sibling todos.server.
+- [x] **[Implement]** Author failing store tests for logs and undos in a week-old and a year-old occurrence.
 - [x] **[Verify]**    Run the store tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Allow log and undo-log into any earlier occurrence, locally and through the sync queue.
-- [ ] **[Verify]**    Run the unit suite and lint.
-- [ ] **[Doc]**       Update local-store.md, the store header, and CHANGELOG.md.
+- [x] **[Implement]** Allow log and undo-log into any earlier occurrence, locally and through the sync queue.
+- [x] **[Verify]**    Run the unit suite and lint.
+- [x] **[Doc]**       Update local-store.md, the store header, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -47,4 +48,18 @@ Size estimate: 4 files, 250 lines
 
 - [2026-12-06] **[Review]**
   Manager decision: a late-event refusal uses the existing SYN-9 rejection path; no synchronous store error. Spec updated.
+
+- [2026-12-06] **[Implement]**
+  Allowed log and undo-log in any earlier occurrence, with reading carry-forward and SYN-9 rollback.
+  - Undeclared file touched: src/js/sync/queue.js for past-occurrence rollback.
+  - Updated local-store.md, tasks.js header, service-worker.js, and CHANGELOG.md.
+
+- [2026-12-06] **[Verify]**
+  All 2428 unit tests, ESLint, and service-worker checks pass.
+  - Files touched: 5.
+  - Lines touched: 292.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Read]**
+  Reviewed postLogEvent, grace helpers, local-store.md, sync queue rollback, and todos.server late-event rules.
 
