@@ -12,8 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1430.8, input: 565172, output: 108389, cache_read: 30706504}
+  worker: {turns: 2, duration_s: 1519.1, input: 617583, output: 112515, cache_read: 31200647}
 work_duration: 1443.5
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T20:21:53Z"
 ---
 # T0381: Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent
 
@@ -74,4 +77,7 @@ Size estimate: 6 files, 380 lines
   - Files touched: 9.
   - Lines touched: 1316.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
