@@ -1,13 +1,13 @@
 ---
 id: T0391
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0391-wireframe-and-specify-the-daily-email-digest-section
+worktree: .plan/work/T0391-wireframe-and-specify-the-daily-email-digest-section
+status: active
+started_at: "2026-12-06T21:55:14Z"
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
@@ -36,3 +36,7 @@ Size estimate: 4 files, 120 lines
 
 - [2026-12-06] **[Doc]**
   Filed from the daily email digest plan in todos.server (T0335 to T0341), at the owner's request on 2026-12-06.
+
+- [2026-12-06] **[Review]**
+  Review raised from agent to human.
+

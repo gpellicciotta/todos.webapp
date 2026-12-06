@@ -21,7 +21,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0385 [needs: T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
 - [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
-- [ ] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
+- [~] T0391 [owner: @gemini] Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
 - [ ] T0392 [needs: T0391] Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
 - [ ] T0393 Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
 - [ ] T0394 [needs: T0381, T0382, T0385, T0391, T0392, T0393, T0395] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
