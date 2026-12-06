@@ -42,7 +42,8 @@ import { make } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
 import { listFoods } from '../core/foods.js';
 import { readFoodCatalogue } from '../core/preferences.js';
-import { createQuickLog } from './quick-log.js';
+import { createQuickLog, formatPeriodHeadingParts } from './quick-log.js';
+import { periodDays } from './records.js';
 
 export { make };
 
@@ -904,6 +905,27 @@ export function createTaskList({
   }
 
   /**
+   * Build the live period-entries state of a task for quick entry.
+   * @param {object} task the task
+   * @returns {object} entries, period heading, day formatting options, and latest reading
+   */
+  function quickEntriesState(task) {
+    const shown = displayTask(task, ctx.now);
+    const occurrence = shown['current-occurrence'];
+    const rules = shown['lifecycle-rules'];
+    const p = progressOf(occurrence, rules);
+    const dayOptions = { timeZone: rules.timezone, locale: ctx.locale, now: new Date(ctx.now ?? Date.now()) };
+    return {
+      entries: occurrence.entries ?? [],
+      periodTitle: formatPeriodHeadingParts(occurrence, rules, ctx.locale),
+      oneDay: periodDays(occurrence, dayOptions).oneDay,
+      dayOptions,
+      latestReading: p.measure === 'reading' ? p.value : null,
+      goal: { measure: p.measure, unit: p.unit, target: p.target, direction: p.direction },
+    };
+  }
+
+  /**
    * Open quick entry under a row, or close it when toggled on the same row without an entry (`TSK-21`).
    * With `entry`, edits that logged entry by posting the replacement and undoing the prior event.
    * @param {object} task the task
@@ -927,14 +949,34 @@ export function createTaskList({
       return;
     }
     closeQuick(true);
-    const { measure, unit } = progressOf(task['current-occurrence'], task['lifecycle-rules']);
+    const state = quickEntriesState(task);
+    const { measure, unit } = state.goal;
     const form = createQuickLog({
       document: doc,
       description: task.description,
-      goal: { measure, unit },
+      goal: state.goal,
       entry,
+      latestReading: state.latestReading,
+      entries: state.entries,
+      periodTitle: state.periodTitle,
+      oneDay: state.oneDay,
+      dayOptions: state.dayOptions,
       labelMax: () => store.labelMax?.() ?? 500,
       foods: readFoodCatalogue() ? listFoods().filter((itemFood) => !itemFood.errors) : [],
+      onRemove: async (removed) => {
+        try {
+          await store.undoLog(task.id, removed.id);
+          const restore = entryInputOf(removed);
+          toaster.show(`Removed ${entryWords(removed, { measure, unit }, ctx.locale)}.`, {
+            undo: true,
+            onAction: () => store.logEntry(task.id, restore).catch(fail),
+          });
+        }
+        catch (error) {
+          fail(error);
+          throw error;
+        }
+      },
       submit: async (nextEntry) => {
         try {
           const { event } = await store.logEntry(task.id, nextEntry);
@@ -1614,6 +1656,9 @@ export function createTaskList({
       }
       if (quick && !byId.has(quick.taskId)) {
         closeQuick(true);
+      }
+      else if (quick) {
+        quick.form.update(quickEntriesState(byId.get(quick.taskId)));
       }
       layout();
       // The focused row stays rendered, or the row now at its place when it left, so focus can stay or pass on.

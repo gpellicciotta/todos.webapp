@@ -142,10 +142,13 @@ for (const theme of ['light', 'dark']) {
             await expectSharedCenterLine(editAnchor, [edit.getByLabel('Comment'), save], 'edit-inline wide');
           }
         }
-        if (['time', 'food'].includes(state)) {
+        if (['time', 'amount', 'food'].includes(state)) {
           const entries = form.locator('.entry');
           await Promise.all([
-            expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body')),
+            narrow
+              ? expectStackedBelow(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'))
+              : expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body')),
+            expectSingleLineLabel(entries.first().locator('.entry__value'), `${state} ${title}: entry value`),
             expectRightAligned(form.locator('.qe-entries'), entries.first().locator('.entry__remove svg')),
             expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1)),
           ]);
@@ -322,8 +325,12 @@ for (const theme of ['light', 'dark']) {
 
         if (state === 'today') {
           const entries = panel.locator('.entry');
+          const entriesBox = await panel.locator('.entries').boundingBox();
           checks.push(
-            expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: `${tag}: time and body` }),
+            entriesBox.width < 576
+              ? expectStackedBelow(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: `${tag}: body below time` })
+              : expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: `${tag}: time and body` }),
+            expectSingleLineLabel(entries.first().locator('.entry__value'), `${tag}: entry value`),
             expectRightAligned(progressBox, entries.first().locator('.entry__remove svg'), { label: `${tag}: remove icon right edge` }),
             expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1), { label: `${tag}: entry proximity` }),
             expectRightAligned(progressBox, panel.getByRole('button', { name: 'Add entry' }), { label: `${tag}: Add entry right edge` }),

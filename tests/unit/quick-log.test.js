@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createToast } from '../../src/vendor/design/js/toast.js';
-import { createQuickLog, parseEntry } from '../../src/js/views/quick-log.js';
+import { createEntryForm } from '../../src/js/views/entry-form.js';
+import { createQuickLog, formatPeriodHeading, formatPeriodHeadingParts, parseEntry } from '../../src/js/views/quick-log.js';
 import { createTaskList } from '../../src/js/views/task-list.js';
 import { shapeTask } from './task-shape.js';
 
@@ -65,30 +66,113 @@ describe('createQuickLog', () => {
 
   const foods = [{ id: 'potato', food: { name: 'Aardappelen', units: [{ name: '100g gekookt', kcal: 93 }] }, errors: null }];
 
-  it.each(['time', 'amount', 'reading'])('shows close and comment for %s goals', (measure) => {
+  it.each(['time', 'amount', 'reading'])('shows close, comment, no Check & Log, and disabled Log while empty for %s goals', (measure) => {
     const quick = open({ measure });
-    expect(quick.element.querySelector('[aria-label="Close the quick log"]')).not.toBeNull();
+    expect(quick.element.querySelector('[aria-label="Close quick entry"]')).not.toBeNull();
     expect(field(quick, 'label').closest('[hidden]')).toBeNull();
-    expect(quick.element.textContent).not.toMatch(/Cancel|\+ More/);
+    expect(quick.element.textContent).not.toMatch(/Cancel|\+ More|Check & Log|Count it|When/);
+    expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(true);
   });
 
   it('uses the shared duration control with labeled units', () => {
     const quick = open();
-    const duration = quick.element.querySelector('.duration-field');
+    const duration = quick.element.querySelector('.duration-field__parts');
     expect(duration?.getAttribute('role')).toBe('group');
     expect([...duration.querySelectorAll('.duration-field__unit')].map((node) => node.textContent)).toEqual(['h', 'min']);
   });
 
-  it('checks with values or alone, and keeps close available during confirmation', async () => {
+  it('enables Log once a value is filled and keeps close available during confirmation', async () => {
     const quick = open();
+    const log = quick.element.querySelector('[data-action="log"]');
+    expect(log.disabled).toBe(true);
     field(quick, 'hours').value = '14';
-    click(quick, 'check-log');
-    expect(quick.element.querySelector('[aria-label="Close the quick log"]').closest('[hidden]')).toBeNull();
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
+    expect(log.disabled).toBe(false);
+    click(quick, 'log');
+    expect(quick.element.querySelector('[aria-label="Close quick entry"]').closest('[hidden]')).toBeNull();
     click(quick, 'anyway');
-    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true, 'time-spent-seconds': 50400 }));
-    const empty = open();
-    click(empty, 'check-log');
-    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true }));
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 50400 }));
+  });
+
+  it('prefills and selects the latest value for Reading goals, enabling Log', () => {
+    const quick = createQuickLog({
+      document,
+      description: 'Weight',
+      goal: { measure: 'reading', unit: 'kg' },
+      latestReading: 76.5,
+      submit,
+      close,
+    });
+    document.body.append(quick.element);
+    const input = field(quick, 'amount');
+    expect(input.value).toBe('76.5');
+    expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(false);
+    quick.focus();
+    expect(document.activeElement).toBe(input);
+    expect(input.selectionStart).toBe(0);
+    expect(input.selectionEnd).toBe('76.5'.length);
+  });
+
+  it('logs on Enter in Comment and keeps Shift+Enter for a newline', async () => {
+    const quick = open();
+    field(quick, 'minutes').value = '30';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
+    const comment = field(quick, 'label');
+    comment.value = 'Hill';
+    const shiftEnter = new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true });
+    comment.dispatchEvent(shiftEnter);
+    expect(shiftEnter.defaultPrevented).toBe(false);
+    expect(submit).not.toHaveBeenCalled();
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    comment.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 1800, label: 'Hill' }));
+    expect(close).toHaveBeenCalledWith('logged');
+  });
+
+  it('lists the current period entries newest first with Edit and Remove, opens inline edit, and removes an entry', async () => {
+    const onRemove = vi.fn(async () => undefined);
+    const entries = [
+      { id: 'e1', 'creation-time': '2026-11-02T07:15:00Z', 'time-spent-seconds': 4200, label: 'Run' },
+      { id: 'e2', 'creation-time': '2026-11-03T19:10:00Z', 'time-spent-seconds': 6000, label: 'Swim' },
+    ];
+    const quick = createQuickLog({
+      document,
+      description: 'Sport',
+      goal: { measure: 'time', unit: null },
+      entries,
+      periodTitle: 'This week · 2 h 50 min of 3 h 20 min',
+      oneDay: false,
+      dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
+      onRemove,
+      submit,
+      close,
+    });
+    document.body.append(quick.element);
+    expect(quick.element.querySelector('.qe-entries__title').textContent).toBe('This week · 2 h 50 min of 3 h 20 min');
+    const items = [...quick.element.querySelectorAll('.entries > .entry')];
+    expect(items.map((node) => node.dataset.entry)).toEqual(['e2', 'e1']);
+    expect(items[0].querySelector('.entry__value').textContent).toBe('1 h 40 min');
+    expect(items[0].querySelector('.entry__comment').textContent).toBe('Swim');
+    expect(items[0].querySelector('.entry__edit')).not.toBeNull();
+    expect(items[0].querySelector('.entry__remove')).not.toBeNull();
+
+    // Edit opens the shared form in place with Cancel and disabled Save (T0382 enables Save).
+    items[0].querySelector('.entry__edit').click();
+    const edit = quick.element.querySelector('.entry--editing .entry-edit');
+    expect(edit).not.toBeNull();
+    expect(edit.querySelector('[name="hours"]').value).toBe('1');
+    expect(edit.querySelector('[name="minutes"]').value).toBe('40');
+    expect(edit.querySelector('[name="label"]').value).toBe('Swim');
+    expect(edit.querySelector('[data-action="log"]').textContent).toBe('Save');
+    expect(edit.querySelector('[data-action="log"]').disabled).toBe(true);
+    expect(edit.textContent).toContain('Date and Counts as one: in Status');
+    edit.querySelector('[data-action="cancel"]').click();
+    expect(quick.element.querySelector('.entry--editing')).toBeNull();
+
+    // Remove calls onRemove for the clicked entry.
+    quick.element.querySelector('.entry[data-entry="e2"] .entry__remove').click();
+    await vi.waitFor(() => expect(onRemove).toHaveBeenCalledWith(entries[1]));
   });
 
   it('only offers food for kcal amount goals with foods', () => {
@@ -146,7 +230,7 @@ describe('createQuickLog', () => {
     expect(quick.element.getAttribute('aria-label')).toBe('Log for Sport');
     expect(quick.element.querySelector('.quick-log__title').textContent).toBe('Log for Sport');
     expect(field(quick, 'hours')).not.toBeNull();
-    expect(field(quick, 'amount').closest('[hidden]')).not.toBeNull();
+    expect(field(quick, 'amount')).toBeNull();
     for (const name of ['hours', 'label']) {
       expect(field(quick, name).closest('[hidden]'), name).toBeNull();
     }
@@ -155,13 +239,14 @@ describe('createQuickLog', () => {
   it('shows the amount field with the unit for an amount or reading goal', () => {
     const quick = open({ measure: 'reading', unit: 'kg' });
     expect(field(quick, 'amount').closest('[hidden]')).toBeNull();
-    expect(field(quick, 'hours').closest('[hidden]')).not.toBeNull();
+    expect(field(quick, 'hours')).toBeNull();
     expect(quick.element.textContent).toContain('kg');
   });
 
   it('posts one entry on Log and closes', async () => {
     const quick = open();
     field(quick, 'minutes').value = '45';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     await vi.waitFor(() => expect(close).toHaveBeenCalledWith('logged'));
     expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 2700 });
@@ -169,6 +254,8 @@ describe('createQuickLog', () => {
 
   it('shows an error and posts nothing for an invalid entry', () => {
     const quick = open();
+    field(quick, 'minutes').value = '75';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     expect(submit).not.toHaveBeenCalled();
     expect(quick.element.querySelector('[data-part="error"]').textContent).not.toBe('');
@@ -178,6 +265,7 @@ describe('createQuickLog', () => {
   it('asks in place before logging more than 12 hours, with Change and Log anyway', async () => {
     const quick = open();
     field(quick, 'hours').value = '14';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     const confirm = quick.element.querySelector('[data-part="confirm"]');
     expect(confirm.hidden).toBe(false);
@@ -192,8 +280,9 @@ describe('createQuickLog', () => {
 
   it('shows only the buttons of its question while it asks, with the focus on Log anyway', () => {
     const quick = open();
-    const actions = quick.element.querySelector('.quick-log__actions');
+    const actions = quick.element.querySelector('.entry-form__submit');
     field(quick, 'hours').value = '14';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     expect(actions.hidden).toBe(true);
     expect(document.activeElement.dataset.action).toBe('anyway');
@@ -205,16 +294,19 @@ describe('createQuickLog', () => {
   it('drops the question when Enter logs a corrected value, even one it refuses', async () => {
     const quick = open();
     const confirm = quick.element.querySelector('[data-part="confirm"]');
-    const actions = quick.element.querySelector('.quick-log__actions');
+    const actions = quick.element.querySelector('.entry-form__submit');
     const enter = () => field(quick, 'hours').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     field(quick, 'hours').value = '14';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     field(quick, 'hours').value = '';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     enter();
     expect([confirm.hidden, actions.hidden]).toEqual([true, false]);
     click(quick, 'anyway');
     expect(submit).not.toHaveBeenCalled();
     field(quick, 'hours').value = '2';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     enter();
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 7_200 }));
   });
@@ -224,7 +316,7 @@ describe('createQuickLog', () => {
     const kinds = Object.fromEntries([...quick.element.querySelectorAll('button')]
       .map((button) => [button.dataset.action, [...button.classList].filter((name) => name.startsWith('button--'))]));
     expect(kinds).toEqual({
-      close: [], change: ['button--secondary'], anyway: ['button--primary'], 'check-log': ['button--secondary'], log: ['button--primary'],
+      close: [], change: ['button--secondary'], anyway: ['button--primary'], log: ['button--primary'],
     });
   });
 
@@ -235,6 +327,7 @@ describe('createQuickLog', () => {
     }));
     const quick = open();
     field(quick, 'minutes').value = '5';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     const enter = () => field(quick, 'minutes').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     enter();
     enter();
@@ -249,6 +342,7 @@ describe('createQuickLog', () => {
     submit = vi.fn(() => new Promise(() => {}));
     const quick = open();
     field(quick, 'hours').value = '14';
+    field(quick, 'hours').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     click(quick, 'anyway');
     click(quick, 'anyway');
@@ -271,22 +365,24 @@ describe('createQuickLog', () => {
     });
     const quick = open();
     field(quick, 'minutes').value = '5';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     await vi.waitFor(() => expect(quick.element.querySelector('[data-part="error"]').textContent).toBe('Too much time.'));
     expect(close).not.toHaveBeenCalled();
   });
 
-  it('shows Time spent and Comment for a Times goal, hides Check & Log, and logs checked even when empty', async () => {
+  it('shows Time spent and Comment for a Times goal, with Log always enabled, and logs checked even when empty', async () => {
     const quick = open({ measure: 'checks', unit: null });
     expect(field(quick, 'hours').closest('[hidden]')).toBeNull();
-    expect(field(quick, 'amount').closest('[hidden]')).not.toBeNull();
-    expect(quick.element.querySelector('[data-action="check-log"]').hidden).toBe(true);
+    expect(field(quick, 'amount')).toBeNull();
+    expect(quick.element.querySelector('[data-action="check-log"]')).toBeNull();
+    expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(false);
     click(quick, 'log');
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true }));
     expect(close).toHaveBeenCalledWith('logged');
   });
 
-  it('prefills an existing entry for Details editing with a Save button', async () => {
+  it('prefills an existing entry for Details editing with Cancel and Save buttons', async () => {
     const quick = createQuickLog({
       document,
       description: 'Run',
@@ -301,8 +397,10 @@ describe('createQuickLog', () => {
     expect(field(quick, 'minutes').value).toBe('10');
     expect(field(quick, 'label').value).toBe('10 km');
     expect(quick.element.querySelector('[data-action="log"]').textContent).toBe('Save');
-    expect(quick.element.querySelector('[data-action="check-log"]').hidden).toBe(true);
+    expect(quick.element.querySelector('[data-action="cancel"]').textContent).toBe('Cancel');
+    expect(quick.element.querySelector('[data-action="check-log"]')).toBeNull();
     field(quick, 'minutes').value = '15';
+    field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true, 'time-spent-seconds': 4500, label: '10 km' }));
     expect(close).toHaveBeenCalledWith('logged');
@@ -417,5 +515,84 @@ describe('Times quick entry and Details toast', () => {
     expect(store.logEntry).toHaveBeenNthCalledWith(2, 'r1', { checked: true, 'time-spent-seconds': 2700, label: '10 km' });
     expect(rowOf('r1').querySelector('.quick-log')).toBeNull();
     expect(document.activeElement).toBe(statusOf('r1'));
+  });
+
+  it('lists the current period entries in quick entry and removes one with Undo', async () => {
+    const base = shapeTask({ id: 's1', description: 'Sport', status: 'in-progress', 'goal-target': 12000, progress: 4200, 'due-time': '2026-11-08T00:00:00Z' });
+    const task = {
+      ...base,
+      'lifecycle-rules': { ...base['lifecycle-rules'], 'goal-measure': 'time', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' },
+      'current-occurrence': {
+        ...base['current-occurrence'],
+        'goal-measure': 'time',
+        'time-spent-seconds': 4200,
+        entries: [
+          { id: 'e-s1', type: 'log', 'creation-time': '2026-11-03T07:15:00Z', 'time-spent-seconds': 4200, label: 'Morning run' },
+        ],
+      },
+    };
+    list.render([task], { now: NOW });
+    statusOf('s1').click();
+    const quick = rowOf('s1').querySelector('.quick-log');
+    expect(quick).not.toBeNull();
+    expect(quick.querySelector('.qe-entries__title').textContent).toBe('This week · 1 h 10 min of 3 h 20 min');
+    const remove = quick.querySelector('.entry[data-entry="e-s1"] .entry__remove');
+    expect(remove).not.toBeNull();
+    remove.click();
+    await vi.waitFor(() => expect(store.undoLog).toHaveBeenCalledWith('s1', 'e-s1'));
+    const toast = document.querySelector('.toast');
+    expect(toast?.textContent).toContain('Removed 1 h 10 min.');
+    toast.querySelector('button').click();
+    await vi.waitFor(() => expect(store.logEntry).toHaveBeenCalledWith('s1', { 'time-spent-seconds': 4200, label: 'Morning run' }));
+  });
+});
+
+describe('createEntryForm shared extensions', () => {
+  it('supports Status When, Times count checkbox, and extra Time spent for reuse', async () => {
+    document.body.innerHTML = '';
+    const submit = vi.fn(async () => undefined);
+    const form = createEntryForm({
+      document,
+      goal: { measure: 'checks', unit: null },
+      showWhen: true,
+      showCount: true,
+      countLabel: 'Counts as one',
+      submit,
+    });
+    document.body.append(form.element);
+    expect(form.element.querySelector('[name="when"]')).not.toBeNull();
+    const box = form.element.querySelector('[name="checked"]');
+    expect(box.checked).toBe(true);
+    expect(form.element.textContent).toContain('Counts as one');
+    // Unchecking disables submit when no time or comment is entered, and enables once time is added.
+    box.checked = false;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(form.element.querySelector('[data-action="log"]').disabled).toBe(true);
+    form.element.querySelector('[name="minutes"]').value = '20';
+    form.element.querySelector('[name="minutes"]').dispatchEvent(new Event('input', { bubbles: true }));
+    expect(form.element.querySelector('[data-action="log"]').disabled).toBe(false);
+    form.element.querySelector('[data-action="log"]').click();
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 1200 }));
+  });
+
+  it('keeps value and unit groups unbroken in period headings for Amount, Reading, and Time', () => {
+    const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1 };
+    const amountParts = formatPeriodHeadingParts(
+      { 'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 150, progress: 1250.125 },
+      { ...weekly, 'goal-unit': 'repetitions per side' },
+      'en-US',
+    );
+    expect(amountParts.filter((part) => part.nowrap).map((part) => part.text)).toEqual(['This week', '1,250.125', '150 repetitions per side']);
+    expect(formatPeriodHeading(
+      { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, progress: 76.5 },
+      { ...weekly, 'goal-unit': 'kg' },
+      'en-US',
+    )).toBe('This week · latest 76.5 kg, max 78');
+    const readingParts = formatPeriodHeadingParts(
+      { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, progress: 76.5 },
+      { ...weekly, 'goal-unit': 'kg' },
+      'en-US',
+    );
+    expect(readingParts.filter((part) => part.nowrap).map((part) => part.text)).toEqual(['This week', '76.5 kg', 'max 78']);
   });
 });

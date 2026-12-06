@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertCloserThan, assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned } from './geometry.js';
+import { assertCenterAligned, assertCloserThan, assertLeftAligned, assertRightAligned, assertStackedBelow, assertTopAligned, expectCenterAligned, expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 test.describe('Food suggestion pointer behavior', () => {
   test.use({ hasTouch: true });
@@ -123,10 +123,13 @@ test('logs a food snapshot and shows it in history', async ({ page }) => {
     }
     assertLeftAligned(quantityBox, addBox);
     assertRightAligned(quantityBox, addBox);
-    assertRightAligned(quantityBox, await quick.getByLabel('Comment').boundingBox());
+    assertRightAligned(quantityBox, await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
+    if (width === 390) {
+      assertRightAligned(quantityBox, await quick.getByLabel('Comment').boundingBox());
+    }
     expect(await quick.getByLabel('Amount').evaluate((element) => [getComputedStyle(element).textAlign, getComputedStyle(element).fontVariantNumeric])).toEqual(['end', 'tabular-nums']);
     assertCloserThan(await quick.locator('.food-picker__quantity span').boundingBox(), quantityBox, addBox);
-    assertRightAligned(await quick.locator('[aria-label="Close the quick log"] svg').boundingBox(), await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
+    assertRightAligned(await quick.locator('[aria-label="Close quick entry"] svg').boundingBox(), await quick.getByRole('button', { name: 'Log', exact: true }).boundingBox());
     expect((await quick.getByLabel('Comment').boundingBox()).height).toBe((await quick.getByLabel('Amount').boundingBox()).height);
   }
   await quick.getByRole('combobox', { name: 'Food' }).fill('Bread');
@@ -267,7 +270,7 @@ test('shows the unit and food pickers of a synced kcal goal whose occurrence has
     await expect(row.locator('.task-row__progress')).toContainText('1,600 kcal');
     await expect(quick.locator('.quick-log__unit')).toHaveText('kcal');
     await expect(quick.getByRole('combobox', { name: 'Food' })).toBeVisible();
-    await quick.getByRole('button', { name: 'Close the quick log' }).click();
+    await quick.getByRole('button', { name: 'Close quick entry' }).click();
   }
   await page.locator('.task-row', { hasText: 'Synced calories' }).locator('.task-row__open').click();
   const editorLog = page.locator('[data-editor-slot] .editor-panel [data-part="log-form"]');
@@ -330,16 +333,22 @@ test.describe('Times row clicks, Details toast, and long-press quick entry', () 
       const minutesBox = await runQuick.getByLabel('Minutes').boundingBox();
       assertTopAligned(hoursBox, minutesBox, { label: 'Hours and Minutes' });
       assertRightAligned(
-        await runQuick.locator('[aria-label="Close the quick log"] svg').boundingBox(),
+        await runQuick.locator('[aria-label="Close quick entry"] svg').boundingBox(),
         await runQuick.getByRole('button', { name: 'Save', exact: true }).boundingBox(),
         { label: 'Close icon and Save button right edge' },
       );
-      assertCloserThan(
-        await runQuick.locator('.quick-log__wide .quick-log__label').boundingBox(),
-        await runQuick.getByLabel('Comment').boundingBox(),
-        await runQuick.getByRole('button', { name: 'Save', exact: true }).boundingBox(),
-        { label: 'Comment label proximity' },
-      );
+      if (width === 390) {
+        assertCloserThan(
+          await runQuick.locator('.entry-form__comment .entry-form__label').boundingBox(),
+          await runQuick.getByLabel('Comment').boundingBox(),
+          await runQuick.getByRole('button', { name: 'Save', exact: true }).boundingBox(),
+          { label: 'Comment label proximity' },
+        );
+      }
+      else {
+        await expectTopAligned(runQuick.getByLabel('Hours'), runQuick.getByLabel('Comment'), { label: 'Wide Hours and Comment top alignment' });
+        await expectTopAligned(runQuick.getByLabel('Hours'), runQuick.getByRole('button', { name: 'Save', exact: true }), { label: 'Wide Hours and Save top alignment' });
+      }
       await runQuick.getByLabel('Minutes').fill('45');
       await runQuick.getByLabel('Comment').fill('10 km');
       await runQuick.getByRole('button', { name: 'Save', exact: true }).click();
@@ -386,4 +395,316 @@ test.describe('Times row clicks, Details toast, and long-press quick entry', () 
       expect(problems).toEqual([]);
     });
   }
+});
+
+test.describe('Shared entry form quick entry for Time, Amount, and Reading', () => {
+  for (const width of [390, 1280]) {
+    test(`logs time and amount, lists period entries with Edit and Remove, and aligns at ${width}px`, async ({ page }) => {
+      const problems = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error') {
+          problems.push(message.text());
+        }
+      });
+      page.on('pageerror', (error) => problems.push(error.message));
+      page.on('requestfailed', (request) => problems.push(request.url()));
+      page.on('response', (response) => {
+        if (response.status() >= 400) {
+          problems.push(`${response.status()} ${response.url()}`);
+        }
+      });
+      await page.setViewportSize({ width, height: 900 });
+      expect((await page.goto('/#/tasks')).status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
+      await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const sport = await store.createTask({ description: 'Sport' });
+        await store.updateRules(sport.id, { 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12000, 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
+        await store.logEntry(sport.id, { 'time-spent-seconds': 4200, label: 'Run' });
+        await store.logEntry(sport.id, { 'time-spent-seconds': 6000, label: 'Swim' });
+        const situps = await store.createTask({ description: 'Sit-ups' });
+        await store.updateRules(situps.id, { 'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 150, 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
+        await store.logEntry(situps.id, { amount: 40 });
+        await store.logEntry(situps.id, { amount: 50 });
+        const weight = await store.createTask({ description: 'Weight' });
+        await store.updateRules(weight.id, { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, 'goal-unit': 'kg', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
+        await store.logEntry(weight.id, { amount: 76.5 });
+        store.close();
+      });
+
+      // 1. Time spent: disabled Log while empty, two-line wide / value-row narrow geometry, period entries with Edit & Remove + Undo, and close after Log.
+      const sport = page.locator('.task-row', { hasText: 'Sport' });
+      await sport.getByRole('button', { name: /^Log time for Sport/ }).click();
+      const quick = sport.locator('.quick-log');
+      await expect(quick).toBeVisible();
+      const logBtn = quick.getByRole('button', { name: 'Log', exact: true });
+      await expect(logBtn).toBeDisabled();
+      await expect(quick.getByRole('button', { name: 'Check & Log' })).toHaveCount(0);
+      await expect(quick.locator('.qe-entries__title')).toHaveText('This week · 2 h 50 min of 3 h 20 min');
+      const entries = quick.locator('.entries > .entry');
+      await expect(entries).toHaveCount(2);
+
+      // Geometry checks at 390 and 1280 px.
+      const hours = quick.getByLabel('Hours');
+      const minutes = quick.getByLabel('Minutes');
+      const comment = quick.getByLabel('Comment');
+      const closeIcon = quick.locator('.quick-log__close svg');
+      await expectRightAligned(closeIcon, logBtn, { label: `time ${width}px: Close icon and Log right edge` });
+      await expectRightAligned(quick.locator('.qe-entries'), entries.first().locator('.entry__remove svg'), { label: `time ${width}px: entry Remove optical edge` });
+      await expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1), { label: `time ${width}px: entry proximity` });
+      if (width === 390) {
+        const [hoursBox, minutesBox, logBox, labelBox, commentBox] = await Promise.all([
+          hours.boundingBox(), minutes.boundingBox(), logBtn.boundingBox(),
+          quick.locator('.entry-form__value-row > .entry-form__label').boundingBox(),
+          comment.boundingBox(),
+        ]);
+        assertCenterAligned(hoursBox, minutesBox, { tolerance: 1, label: 'time 390px: Hours and Minutes center' });
+        assertCenterAligned(hoursBox, logBox, { tolerance: 1, label: 'time 390px: Hours and Log center' });
+        assertStackedBelow(logBox, commentBox, { label: 'time 390px: Comment below value row' });
+        expect(labelBox.height).toBeLessThan(30);
+      }
+      else {
+        await expectTopAligned(
+          quick.locator('.entry-form__value-row > .entry-form__label'),
+          quick.locator('.entry-form__comment > .entry-form__label'),
+          { tolerance: 1, label: 'time 1280px: labels row 1' },
+        );
+        await expectTopAligned(hours, comment, { label: 'time 1280px: Hours and Comment row 2' });
+        await expectTopAligned(hours, logBtn, { label: 'time 1280px: Hours and Log row 2' });
+      }
+
+      // Inline Edit opens read-only form with Cancel and disabled Save; Cancel restores the row.
+      await entries.first().locator('.entry__edit').click();
+      const editBox = quick.locator('.entry--editing .entry-edit');
+      await expect(editBox).toBeVisible();
+      await expect(editBox.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+      await editBox.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await expect(editBox).toHaveCount(0);
+
+      // Remove an entry and restore it with Undo while quick entry stays open.
+      await entries.first().locator('.entry__remove').click();
+      await expect(entries).toHaveCount(1);
+      const undoRemove = page.locator('.toast', { hasText: /^Removed / }).getByRole('button', { name: 'Undo' });
+      await expect(undoRemove).toBeVisible();
+      await undoRemove.click();
+      await expect(entries).toHaveCount(2);
+
+      // Log 30 min -> closes with Undo toast.
+      await minutes.fill('30');
+      await expect(logBtn).toBeEnabled();
+      await comment.fill('Cycling');
+      await logBtn.click();
+      await expect(quick).toHaveCount(0);
+      await expect(sport.locator('.task-row__progress')).toContainText('3 h 20');
+      await expect(page.locator('.toast', { hasText: 'Logged 30 min on Sport.' }).getByRole('button', { name: 'Undo' })).toBeVisible();
+
+      // 2. Amount: disabled Log while empty, geometry, Enter in Comment logs and closes.
+      const situps = page.locator('.task-row', { hasText: 'Sit-ups' });
+      await situps.getByRole('button', { name: /^Log amount for Sit-ups/ }).click();
+      const amountQuick = situps.locator('.quick-log');
+      await expect(amountQuick).toBeVisible();
+      const amountLog = amountQuick.getByRole('button', { name: 'Log', exact: true });
+      await expect(amountLog).toBeDisabled();
+      await expect(amountQuick.locator('.qe-entries__title')).toHaveText('This week · 90 of 150');
+      if (width === 1280) {
+        await expectTopAligned(amountQuick.getByLabel('Amount'), amountQuick.getByLabel('Comment'), { label: 'amount 1280px: Amount and Comment row 2' });
+        await expectTopAligned(amountQuick.getByLabel('Amount'), amountLog, { label: 'amount 1280px: Amount and Log row 2' });
+      }
+      else {
+        await expectCenterAligned(amountQuick.getByLabel('Amount'), amountLog, { tolerance: 1, label: 'amount 390px: Amount and Log center' });
+        await expectStackedBelow(amountLog, amountQuick.getByLabel('Comment'), { label: 'amount 390px: Comment below value row' });
+      }
+      await amountQuick.getByLabel('Amount').fill('30');
+      await expect(amountLog).toBeEnabled();
+      await amountQuick.getByLabel('Comment').fill('Morning set');
+      await amountQuick.getByLabel('Comment').press('Enter');
+      await expect(amountQuick).toHaveCount(0);
+      await expect(situps.locator('.task-row__progress')).toContainText('120');
+
+      // 3. Reading: prefills latest value, Log enabled, shows latest in period heading.
+      const weight = page.locator('.task-row', { hasText: 'Weight' });
+      await weight.getByRole('button', { name: /^Log reading for Weight/ }).click();
+      const readingQuick = weight.locator('.quick-log');
+      await expect(readingQuick.getByLabel('Reading')).toHaveValue('76.5');
+      await expect(readingQuick.getByRole('button', { name: 'Log', exact: true })).toBeEnabled();
+      await expect(readingQuick.locator('.qe-entries__title')).toHaveText('This week · latest 76.5 kg, max 78');
+      await page.keyboard.press('Escape');
+      await expect(readingQuick).toHaveCount(0);
+
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+test('keeps entry values unbroken on one line with a 20-character unit and full-width comments at 360px and 1280px', async ({ page }) => {
+  const problems = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      problems.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('requestfailed', (request) => problems.push(request.url()));
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      problems.push(`${response.status()} ${response.url()}`);
+    }
+  });
+  await page.setViewportSize({ width: 360, height: 900 });
+  expect((await page.goto('/#/tasks')).status()).toBe(200);
+  await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const longUnit = await store.createTask({ description: 'Drills' });
+    await store.updateRules(longUnit.id, {
+      'goal-direction': 'at-least',
+      'goal-measure': 'amount',
+      'goal-target': 150,
+      'goal-unit': 'repetitions per side',
+      'recurrence-unit': 'week',
+      'recurrence-interval': 1,
+      timezone: 'UTC',
+    });
+    await store.logEntry(longUnit.id, { amount: 1200.125, label: 'Warm up set before heavier work' });
+    await store.logEntry(longUnit.id, { amount: 50, label: 'Main working set' });
+    const readingLong = await store.createTask({ description: 'Balance' });
+    await store.updateRules(readingLong.id, {
+      'goal-direction': 'at-most',
+      'goal-measure': 'reading',
+      'goal-target': 78,
+      'goal-unit': 'repetitions per side',
+      'recurrence-unit': 'week',
+      'recurrence-interval': 1,
+      timezone: 'UTC',
+    });
+    await store.logEntry(readingLong.id, { amount: 76.5 });
+    const sport = await store.createTask({ description: 'Sport' });
+    await store.updateRules(sport.id, {
+      'goal-direction': 'at-least',
+      'goal-measure': 'time',
+      'goal-target': 12000,
+      'recurrence-unit': 'week',
+      'recurrence-interval': 1,
+      timezone: 'UTC',
+    });
+    await store.logEntry(sport.id, { 'time-spent-seconds': 4200, label: 'Easy morning run around the park' });
+    await store.logEntry(sport.id, { 'time-spent-seconds': 6000, label: 'Longer swim session at the pool' });
+    store.close();
+  });
+
+  /**
+   * Measure the line count and bounding box of an exact substring inside an element.
+   * @param {import('@playwright/test').Locator} locator host element
+   * @param {string} needle exact substring to measure
+   * @returns {Promise<{lines: number, height: number, lineHeight: number}>} line metrics
+   */
+  async function substringLines(locator, needle) {
+    return locator.evaluate((root, text) => {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      let full = '';
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        nodes.push({ node, start: full.length, end: full.length + node.nodeValue.length });
+        full += node.nodeValue;
+      }
+      const start = full.indexOf(text);
+      if (start < 0) {
+        throw new Error(`Substring "${text}" not found in "${full}"`);
+      }
+      const end = start + text.length;
+      const startNode = nodes.find((entry) => start >= entry.start && start < entry.end);
+      const endNode = nodes.find((entry) => end > entry.start && end <= entry.end);
+      const range = document.createRange();
+      range.setStart(startNode.node, start - startNode.start);
+      range.setEnd(endNode.node, end - endNode.start);
+      const rect = range.getBoundingClientRect();
+      const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).map((r) => Math.round(r.top)));
+      return { lines: tops.size, height: rect.height, lineHeight: parseFloat(getComputedStyle(root).lineHeight) };
+    }, needle);
+  }
+
+  // 1. Amount with a 20-character spaced unit ("repetitions per side") at 360px and 1280px.
+  const drills = page.locator('.task-row', { hasText: 'Drills' });
+  await drills.getByRole('button', { name: /^Log amount for Drills/ }).click();
+  const drillsQuick = drills.locator('.quick-log');
+  const drillsEntries = drillsQuick.locator('.entries > .entry');
+  await expect(drillsEntries).toHaveCount(2);
+
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, `Drills at ${width}px: no horizontal scroll`).toBeLessThanOrEqual(0);
+    const heading = drillsQuick.locator('.qe-entries__title');
+    await expect(heading).toHaveText('This week · 1,250.125 of 150 repetitions per side');
+    const targetSpan = await substringLines(heading, '150 repetitions per side');
+    expect(targetSpan.lines, `Drills ${width}px: heading target+unit stays on one line`).toBe(1);
+    const first = drillsEntries.first();
+    const value = first.locator('.entry__value');
+    const comment = first.locator('.entry__comment');
+    const time = first.locator('.entry__time');
+    const body = first.locator('.entry__body');
+    const editBtn = first.locator('.entry__edit');
+    const removeSvg = first.locator('.entry__remove svg');
+    const metrics = await value.evaluate((node) => ({
+      height: node.getBoundingClientRect().height,
+      lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+      scrollWidth: node.scrollWidth,
+      clientWidth: node.clientWidth,
+    }));
+    expect(metrics.height, `Drills ${width}px: value stays on one line`).toBeLessThan(metrics.lineHeight * 1.6);
+    expect(metrics.scrollWidth, `Drills ${width}px: 20-char unit not clipped`).toBeLessThanOrEqual(metrics.clientWidth + 1);
+    const [valueBox, editBox, timeBox, bodyBox, commentBox] = await Promise.all([
+      value.boundingBox(), editBtn.boundingBox(), time.boundingBox(), body.boundingBox(), comment.boundingBox(),
+    ]);
+    expect(valueBox.x + valueBox.width, `Drills ${width}px: value clears Edit button`).toBeLessThanOrEqual(editBox.x + 0.5);
+    await expectRightAligned(drillsQuick.locator('.qe-entries'), removeSvg, { label: `Drills ${width}px: Remove optical edge` });
+    await expectCloserThan(value, comment, drillsEntries.nth(1), { label: `Drills ${width}px: entry proximity` });
+    if (width === 360) {
+      assertStackedBelow(timeBox, bodyBox, { label: 'Drills 360px: body stacked below time' });
+      expect(commentBox.width, 'Drills 360px: comment spans up to icons').toBeGreaterThanOrEqual(180);
+    }
+    else {
+      assertTopAligned(timeBox, bodyBox, { label: 'Drills 1280px: time and body top-aligned' });
+    }
+  }
+  await page.keyboard.press('Escape');
+
+  // 1b. Reading heading keeps latest value+unit and bound unbroken at 360px.
+  await page.setViewportSize({ width: 360, height: 900 });
+  const balance = page.locator('.task-row', { hasText: 'Balance' });
+  await balance.getByRole('button', { name: /^Log reading for Balance/ }).click();
+  const balanceQuick = balance.locator('.quick-log');
+  const balanceHeading = balanceQuick.locator('.qe-entries__title');
+  await expect(balanceHeading).toHaveText('This week · latest 76.5 repetitions per side, max 78');
+  expect((await substringLines(balanceHeading, '76.5 repetitions per side')).lines, 'Balance 360px: reading value+unit stays on one line').toBe(1);
+  expect((await substringLines(balanceHeading, 'max 78')).lines, 'Balance 360px: reading bound stays on one line').toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'Balance 360px: no horizontal scroll').toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape');
+
+  // 2. Time spent at 340px: duration stays on one line and read-only edit inputs keep visible borders.
+  await page.setViewportSize({ width: 340, height: 900 });
+  const sport = page.locator('.task-row', { hasText: 'Sport' });
+  await sport.getByRole('button', { name: /^Log time for Sport/ }).click();
+  const sportQuick = sport.locator('.quick-log');
+  const sportFirst = sportQuick.locator('.entries > .entry').first();
+  const sportValue = sportFirst.locator('.entry__value');
+  const sportMetrics = await sportValue.evaluate((node) => ({
+    height: node.getBoundingClientRect().height,
+    lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+  }));
+  expect(sportMetrics.height, 'Sport 340px: duration value stays on one line').toBeLessThan(sportMetrics.lineHeight * 1.6);
+  const [sportValBox, sportEditBox] = await Promise.all([
+    sportValue.boundingBox(), sportFirst.locator('.entry__edit').boundingBox(),
+  ]);
+  expect(sportValBox.x + sportValBox.width, 'Sport 340px: value clears Edit button').toBeLessThanOrEqual(sportEditBox.x + 0.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 'Sport 340px: no horizontal scroll').toBeLessThanOrEqual(0);
+  await sportFirst.locator('.entry__edit').click();
+  const editBox = sportQuick.locator('.entry--editing .entry-edit');
+  for (const label of ['Minutes', 'Comment']) {
+    const border = await editBox.getByLabel(label).evaluate((node) => getComputedStyle(node).borderTopColor);
+    expect(border, `read-only edit ${label} keeps visible border`).not.toBe('rgba(0, 0, 0, 0)');
+  }
+  expect(problems).toEqual([]);
 });

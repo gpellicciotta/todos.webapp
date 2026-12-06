@@ -1,137 +1,209 @@
 /**
- * Quick log: the small non-modal form under a task row that logs or edits one entry (`TSK-21`).
+ * Quick entry: the non-modal form under a task row that logs an entry dated now and lists the current period's entries (`TSK-21`, `TSK-24`).
  *
- * It is titled after the task, such as "Log for Sport". Time spent and Times goals show Time spent as hours and
- * minutes; Amount and Reading goals show their value with the goal's unit, followed by Comment.
- * Times entries always count as checked, even when time and comment are empty.
- * With `entry`, the form prefills that logged entry and labels its submit button Save (for the log toast's Details).
- * Log posts one `log` entry through `submit` and closes the form; Close and Escape
- * close it without a change. A duration above 12 hours asks in place first, with Change and Log anyway.
- * `parseEntry` checks the values against the service limits: whole minutes, amounts with at most 3 decimals,
- * and labels limited by the connected server.
+ * Built on the shared entry form (`entry-form.js`), it shows only the task's measure and Comment (no Check & Log,
+ * When, or Count it). Log stays disabled until the required value is filled (Times always counts and is always valid)
+ * and closes after Log with an Undo toast from its caller.
+ * Reading prefills and selects the latest value. With `entry`, the top form edits that logged entry (for the Details toast).
+ * Under the form, the current period's entries appear newest first under a period heading such as "This week · 1 of 3",
+ * each with Edit (opening the shared form in place; T0382 enables Save) and Remove (undoing with an Undo toast).
  * See docs/specs/ui-design.md, Quick Entry.
  */
 
+import { isRecurring } from '../core/occurrences.js';
+import { durationWords, entryWords, formatMeasure, progressOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
-import { createFoodPicker, growLogComment } from './food-picker.js';
+import { CONFIRM_ABOVE_SECONDS, createEntryForm, parseEntry } from './entry-form.js';
+import { recordTime } from './records.js';
 
-/** A duration above this many seconds asks for a confirmation first. */
-export const CONFIRM_ABOVE_SECONDS = 12 * 3600;
-const MAX_SECONDS = 2_147_483_647;
-const MAX_AMOUNT = 999_999_999_999.999;
-const MAX_LABEL = 500;
+export { CONFIRM_ABOVE_SECONDS, parseEntry };
+
+const ICONS = 'img/icons.svg';
+const SVG = 'http://www.w3.org/2000/svg';
 
 const STRINGS = Object.freeze({
   title: (description) => `Log for ${description}`,
-  hours: 'Hours',
-  minutes: 'Minutes',
-  amount: 'Amount',
-  reading: 'Reading',
-  label: 'Comment',
-  log: 'Log',
-  save: 'Save',
-  change: 'Change',
-  anyway: 'Log anyway',
-  ask: (seconds) => `Log ${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min? That is more than 12 hours.`,
-  timeInvalid: 'Enter whole hours and minutes, at least 1 minute, with minutes up to 59.',
-  amountInvalid: 'Enter a number with at most 3 decimals.',
-  nothing: 'Enter a time, an amount, or a check to log.',
+  closeLabel: 'Close quick entry',
+  closeTitle: 'Close',
+  entriesFallback: 'Entries',
+  entriesEmpty: 'No entries yet.',
+  editLabel: (words) => `Edit ${words}`,
+  removeLabel: (words) => `Remove ${words}`,
+  editTitle: 'Edit',
+  removeTitle: 'Remove',
+  statusMoreOne: 'Date and Counts as one: in Status',
+  statusMoreDone: 'Date and Counts as done: in Status',
+});
+
+const PERIOD_NAMES = Object.freeze({
+  day: 'Today',
+  week: 'This week',
+  month: 'This month',
+  year: 'This year',
 });
 
 /**
- * Read the values of the quick log into a `log` entry.
- * @param {{checked: boolean, amount: string, hours: string, minutes: string, label: string}} fields the field values as typed
- * @returns {{entry: object, seconds: number}|{errors: {time?: string, amount?: string, label?: string, nothing?: string}}}
- *   the entry and its time in seconds, or the error of each invalid field
+ * Create an SVG icon referencing the app sprite.
+ * @param {Document} doc the document
+ * @param {string} name symbol id in `img/icons.svg`
+ * @returns {SVGSVGElement} the icon
  */
-export function parseEntry({ checked, amount, hours, minutes, label }, labelMax = MAX_LABEL) {
-  const entry = {};
-  const errors = {};
-  if (checked) {
-    entry.checked = true;
-  }
-  const amountText = amount.trim();
-  if (amountText !== '') {
-    if (/^\d+(\.\d{1,3})?$/.test(amountText) && Number(amountText) <= MAX_AMOUNT) {
-      entry.amount = Number(amountText);
-    }
-    else {
-      errors.amount = STRINGS.amountInvalid;
-    }
-  }
-  const hoursText = hours.trim();
-  const minutesText = minutes.trim();
-  if (hoursText !== '' || minutesText !== '') {
-    const hoursValue = hoursText === '' ? 0 : Number(hoursText);
-    const minutesValue = minutesText === '' ? 0 : Number(minutesText);
-    const seconds = hoursValue * 3600 + minutesValue * 60;
-    if (!Number.isInteger(hoursValue) || !Number.isInteger(minutesValue) || hoursValue < 0 || minutesValue < 0
-      || minutesValue > 59 || seconds < 60 || seconds > MAX_SECONDS) {
-      errors.time = STRINGS.timeInvalid;
-    }
-    else {
-      entry['time-spent-seconds'] = seconds;
-    }
-  }
-  const labelText = label.trim();
-  if ([...labelText].length > labelMax) {
-    errors.label = `Use at most ${labelMax} characters.`;
-  }
-  else if (labelText) {
-    entry.label = labelText;
-  }
-  if (Object.keys(errors).length === 0 && !('checked' in entry || 'amount' in entry || 'time-spent-seconds' in entry)) {
-    errors.nothing = STRINGS.nothing;
-  }
-  return Object.keys(errors).length > 0 ? { errors } : { entry, seconds: entry['time-spent-seconds'] ?? 0 };
+function iconOf(doc, name) {
+  const icon = doc.createElementNS(SVG, 'svg');
+  icon.setAttribute('class', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const symbol = doc.createElementNS(SVG, 'use');
+  symbol.setAttribute('href', `${ICONS}#${name}`);
+  icon.append(symbol);
+  return icon;
 }
 
 /**
- * Create a labeled input inside a wrapper that can hide.
+ * Create a borderless icon button for quick entry actions.
  * @param {Document} doc the document
- * @param {string} part the part name
- * @param {string} text the label text
- * @param {object} input the input settings
- * @returns {{wrap: HTMLElement, control: HTMLInputElement}} the wrapper and its input
- */
-function fieldOf(doc, part, text, input) {
-  const wrap = make(doc, 'label', 'quick-log__field');
-  wrap.dataset.part = part;
-  const control = make(doc, 'input', 'field__control');
-  Object.assign(control, input);
-  control.autocomplete = 'off';
-  wrap.append(make(doc, 'span', 'quick-log__label', text), control);
-  return { wrap, control };
-}
-
-/**
- * Create a button of the form.
- * @param {Document} doc the document
- * @param {string} action the action name
- * @param {string} text the text
- * @param {'primary'|'secondary'} kind `primary` for a button that logs, `secondary` for any other
+ * @param {string} symbol sprite symbol id
+ * @param {string} action `data-action` value
+ * @param {string} label accessible label
+ * @param {string} title tooltip text
+ * @param {string} className extra class name
  * @returns {HTMLButtonElement} the button
  */
-function buttonOf(doc, action, text, kind) {
-  const button = make(doc, 'button', `button button--${kind}`, text);
+function iconAction(doc, symbol, action, label, title, className) {
+  const button = make(doc, 'button', `icon-button ${className}`);
   button.type = 'button';
   button.dataset.action = action;
+  button.setAttribute('aria-label', label);
+  button.title = title;
+  button.append(iconOf(doc, symbol));
   return button;
 }
 
 /**
- * Create the quick log of a task.
- * @param {object} options the options
- * @param {Document} [options.document] the document
- * @param {string} options.description the task description, in the title
- * @param {{measure: string, unit: string|null}} options.goal the measure and unit of the goal, which choose its own field
- * @param {object|null} [options.entry] an existing log entry to edit in place, prefilling the fields and showing Save
- * @param {(entry: object) => Promise<unknown>} options.submit posts the entry; a rejection with name `ValidationError` shows
- *   its message in the form, any other rejection closes the form after the caller reported it
- * @param {(reason: 'logged'|'cancel'|'failed') => void} options.close tells the caller to remove the form
- * @returns {{element: HTMLFormElement, focus: () => void}} the form and its focus action
+ * Split the current period's entries heading into text segments, marking value+unit groups as unbroken (`nowrap`).
+ * @param {object} occurrence the current occurrence
+ * @param {object} rules the task's lifecycle rules
+ * @param {string} [locale] number formatting locale
+ * @returns {Array<{text: string, nowrap?: boolean}>} heading segments
  */
-export function createQuickLog({ document: doc = globalThis.document, description, goal, entry = null, foods = [], labelMax = () => MAX_LABEL, submit, close }) {
+export function formatPeriodHeadingParts(occurrence, rules, locale = undefined) {
+  const period = isRecurring(rules) && (rules['recurrence-interval'] ?? 1) === 1
+    ? (PERIOD_NAMES[rules['recurrence-unit']] ?? 'This period')
+    : 'This period';
+  const p = progressOf(occurrence, rules);
+  const max = p.direction === 'at-most' ? 'max ' : '';
+  const parts = [{ text: period, nowrap: true }, { text: ' · ' }];
+  if (p.measure === 'checks') {
+    parts.push({ text: String(p.value ?? 0), nowrap: true }, { text: ' of ' }, { text: `${max}${p.target}`, nowrap: true });
+  }
+  else if (p.measure === 'time') {
+    parts.push(
+      { text: formatMeasure('time', p.value ?? 0, null, locale), nowrap: true },
+      { text: ' of ' },
+      { text: `${max}${formatMeasure('time', p.target, null, locale)}`, nowrap: true },
+    );
+  }
+  else if (p.measure === 'reading') {
+    const bound = `${p.direction === 'at-most' ? 'max ' : 'min '}${formatMeasure('reading', p.target, p.value === null ? p.unit : null, locale)}`;
+    if (p.value === null) {
+      parts.push({ text: 'no reading yet, ' }, { text: bound, nowrap: true });
+    }
+    else {
+      parts.push(
+        { text: 'latest ' },
+        { text: formatMeasure('reading', p.value, p.unit, locale), nowrap: true },
+        { text: ', ' },
+        { text: bound, nowrap: true },
+      );
+    }
+  }
+  else {
+    parts.push(
+      { text: formatMeasure('amount', p.value ?? 0, null, locale), nowrap: true },
+      { text: ' of ' },
+      { text: `${max}${formatMeasure('amount', p.target, p.unit, locale)}`, nowrap: true },
+    );
+  }
+  return parts;
+}
+
+/**
+ * Format the heading of the current period's entries section, such as "This week · 2 h 50 min of 3 h 20 min".
+ * @param {object} occurrence the current occurrence
+ * @param {object} rules the task's lifecycle rules
+ * @param {string} [locale] number formatting locale
+ * @returns {string} the period heading
+ */
+export function formatPeriodHeading(occurrence, rules, locale = undefined) {
+  return formatPeriodHeadingParts(occurrence, rules, locale).map((part) => part.text).join('');
+}
+
+/**
+ * Format the visual value of an entry row (with `✓` for Times checks).
+ * @param {object} entry the log event
+ * @param {{measure: string, unit?: string|null}} goal goal measure and unit
+ * @param {string} [locale] number formatting locale
+ * @returns {string} display value
+ */
+function formatEntryValue(entry, goal, locale = undefined) {
+  if (goal.measure === 'checks') {
+    const parts = [];
+    if (entry.checked) {
+      parts.push('✓');
+    }
+    if (typeof entry['time-spent-seconds'] === 'number' && entry['time-spent-seconds'] > 0) {
+      parts.push(durationWords(entry['time-spent-seconds']));
+    }
+    return parts.join(' ') || '✓';
+  }
+  return entryWords(entry, goal, locale);
+}
+
+/**
+ * Sort entries newest first by `creation-time`, breaking ties deterministically by id.
+ * @param {object[]} list raw entries
+ * @returns {object[]} sorted copy
+ */
+function sortNewestFirst(list) {
+  return [...list].sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1));
+}
+
+/**
+ * Create the quick entry panel under a task row.
+ * @param {object} options configuration
+ * @param {Document} [options.document] the document
+ * @param {string} options.description task description for the heading
+ * @param {{measure: string, unit?: string|null, target?: number, direction?: string}} options.goal goal metadata
+ * @param {object|null} [options.entry] logged entry to edit in the top form (from the Details toast)
+ * @param {object[]} [options.foods] food catalogue entries for kcal goals
+ * @param {number|null} [options.latestReading] latest reading value to prefill for Reading goals
+ * @param {object[]|null} [options.entries] live entries of the current period
+ * @param {string} [options.periodTitle] heading of the current period entries block
+ * @param {boolean} [options.oneDay] whether the current period spans one calendar day
+ * @param {object} [options.dayOptions] options passed to `recordTime`
+ * @param {() => number} [options.labelMax] active server comment limit
+ * @param {(entry: object) => Promise<unknown>} options.submit posts the new (or Details-edited) entry
+ * @param {(entry: object) => Promise<unknown>} [options.onRemove] removes a period entry with Undo
+ * @param {(entry: object, next: object) => Promise<unknown>} [options.onEditSave] saves an inline-edited entry (T0382)
+ * @param {(reason: 'logged'|'cancel'|'failed') => void} options.close closes quick entry
+ * @returns {{element: HTMLFormElement, focus: () => void, update: (state: object) => void}} quick entry handle
+ */
+export function createQuickLog({
+  document: doc = globalThis.document,
+  description,
+  goal,
+  entry = null,
+  foods = [],
+  latestReading = null,
+  entries = null,
+  periodTitle = '',
+  oneDay = true,
+  dayOptions = {},
+  labelMax,
+  submit,
+  onRemove,
+  onEditSave,
+  close,
+}) {
   const element = make(doc, 'form', 'quick-log');
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', STRINGS.title(description));
@@ -139,221 +211,203 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   if (entry?.id) {
     element.dataset.entryId = entry.id;
   }
-  const title = make(doc, 'p', 'quick-log__title', STRINGS.title(description));
+
   const head = make(doc, 'div', 'quick-log__head');
-  const closeButton = make(doc, 'button', 'icon-button quick-log__close');
-  const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('class', 'icon');
-  icon.setAttribute('aria-hidden', 'true');
-  const symbol = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
-  symbol.setAttribute('href', 'img/icons.svg#close');
-  icon.append(symbol);
-  closeButton.append(icon);
-  closeButton.type = 'button';
-  closeButton.dataset.action = 'close';
-  closeButton.setAttribute('aria-label', 'Close the quick log');
-  closeButton.title = 'Close';
+  const title = make(doc, 'p', 'quick-log__title', STRINGS.title(description));
+  const closeButton = iconAction(doc, 'close', 'close', STRINGS.closeLabel, STRINGS.closeTitle, 'quick-log__close');
   head.append(title, closeButton);
-  const isTimes = goal.measure === 'checks';
-  const own = goal.measure === 'time' || isTimes ? 'time' : 'amount';
-  const hours = fieldOf(doc, 'hours', STRINGS.hours, { name: 'hours', type: 'number', min: '0', step: '1', inputMode: 'numeric' });
-  const minutes = fieldOf(doc, 'minutes', STRINGS.minutes, { name: 'minutes', type: 'number', min: '0', max: '59', step: '1', inputMode: 'numeric' });
-  const time = make(doc, 'div', 'quick-log__part quick-log__time field duration-field');
-  time.dataset.part = 'time';
-  time.setAttribute('role', 'group');
-  time.setAttribute('aria-label', 'Time spent');
-  const timeLabel = make(doc, 'span', 'field__label', 'Time spent');
-  const timeFields = make(doc, 'span', 'duration-field__parts');
-  for (const [field, unit] of [[hours, 'h'], [minutes, 'min']]) {
-    field.wrap.querySelector('span').className = 'visually-hidden';
-    field.control.classList.add('duration-field__part');
-    const suffix = make(doc, 'span', 'duration-field__unit', unit);
-    suffix.setAttribute('aria-hidden', 'true');
-    timeFields.append(field.wrap, suffix);
-  }
-  time.append(timeLabel, timeFields);
-  const amount = fieldOf(doc, 'amount', goal.measure === 'reading' ? STRINGS.reading : STRINGS.amount,
-    { name: 'amount', type: 'text', inputMode: 'decimal' });
-  const amountPart = make(doc, 'div', 'quick-log__part');
-  amountPart.dataset.part = 'amount-part';
-  amountPart.append(amount.wrap);
-  if (goal.unit && (goal.measure === 'amount' || goal.measure === 'reading')) {
-    amountPart.append(make(doc, 'span', 'quick-log__unit', goal.unit));
-  }
-  const label = fieldOf(doc, 'label', STRINGS.label, { name: 'label', type: 'text' });
-  const comment = make(doc, 'textarea', 'field__control');
-  comment.name = 'label';
-  comment.rows = 1;
-  comment.classList.add('log-comment');
-  comment.addEventListener('input', () => growLogComment(comment));
-  comment.autocomplete = 'off';
-  label.control.replaceWith(comment);
-  label.control = comment;
-  const labelPart = make(doc, 'div', 'quick-log__part quick-log__wide');
-  labelPart.append(label.wrap);
-  const parts = { time, amount: amountPart, label: labelPart };
-  const hidden = { time: own !== 'time', amount: own !== 'amount', label: false };
-  const error = make(doc, 'p', 'quick-log__error field__error');
-  error.dataset.part = 'error';
-  error.setAttribute('role', 'status');
-  const confirm = make(doc, 'div', 'quick-log__confirm');
-  confirm.dataset.part = 'confirm';
-  confirm.setAttribute('role', 'alert');
-  confirm.hidden = true;
-  const question = make(doc, 'p', 'quick-log__question');
-  const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
-  confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
-  const actions = make(doc, 'div', 'quick-log__actions');
-  const log = buttonOf(doc, 'log', entry ? STRINGS.save : STRINGS.log, 'primary');
-  const checkLog = buttonOf(doc, 'check-log', 'Check & Log', 'secondary');
-  checkLog.hidden = isTimes || Boolean(entry);
-  actions.append(checkLog, log);
-  element.append(head, time, amountPart, labelPart, error, confirm, actions);
 
-  if (entry) {
-    if (typeof entry['time-spent-seconds'] === 'number' && entry['time-spent-seconds'] > 0) {
-      const totalMinutes = Math.floor(entry['time-spent-seconds'] / 60);
-      const h = Math.floor(totalMinutes / 60);
-      const m = totalMinutes % 60;
-      hours.control.value = h > 0 ? String(h) : '';
-      minutes.control.value = m > 0 || h > 0 ? String(m) : '';
-    }
-    if (typeof entry.amount === 'number') {
-      amount.control.value = String(entry.amount);
-    }
-    if (entry.label) {
-      comment.value = entry.label;
-      growLogComment(comment);
-    }
-  }
+  const topForm = createEntryForm({
+    document: doc,
+    goal,
+    mode: entry ? 'edit' : 'add',
+    entry,
+    foods,
+    latestReading,
+    labelMax,
+    submit: async (nextEntry) => {
+      await submit(nextEntry);
+      close('logged');
+    },
+    onCancel: () => close('cancel'),
+    onFailed: () => close('failed'),
+  });
 
-  if (goal.measure === 'amount' && goal.unit?.toLowerCase() === 'kcal' && foods.some((entry) => entry.food?.units?.length)) {
-    element.insertBefore(createFoodPicker({ document: doc, foods, amount: amount.control, comment }), time);
-  }
+  const entriesSection = make(doc, 'div', 'qe-entries');
+  const entriesTitle = make(doc, 'p', 'qe-entries__title');
+  const entriesEmpty = make(doc, 'p', 'qe-hint', STRINGS.entriesEmpty);
+  const entriesList = make(doc, 'ul', 'entries');
+  entriesSection.append(entriesTitle, entriesEmpty, entriesList);
 
-  /** True while a posted entry awaits the store, so no path posts a second one. */
-  let pending = false;
+  element.append(head, topForm.element, entriesSection);
 
-  /** Show or hide each part by its state. */
-  function showParts() {
-    for (const [name, part] of Object.entries(parts)) {
-      part.hidden = hidden[name];
-    }
-  }
-  showParts();
+  let currentEntries = Array.isArray(entries) ? sortNewestFirst(entries) : [];
+  let currentTitle = periodTitle;
+  let currentOneDay = oneDay;
+  let currentDayOptions = dayOptions;
+  let editingId = null;
 
-  /** Take the question about a long duration away, and the entry it asked about; the buttons of the form return. */
-  function endQuestion() {
-    delete element.dataset.pending;
-    confirm.hidden = true;
-    actions.hidden = false;
-  }
+  const statusMore = goal.measure === 'checks' && (goal.direction ?? 'at-least') === 'at-least' && (goal.target ?? 1) <= 1
+    ? STRINGS.statusMoreDone
+    : STRINGS.statusMoreOne;
 
   /**
-   * Show an error under the fields, or clear it.
-   * @param {string} text the message, empty for none
+   * Close an open inline edit row and optionally return focus to its Edit button.
+   * @param {boolean} [restoreFocus] whether to focus the entry's Edit button
    */
-  function fail(text) {
-    error.textContent = text;
-  }
-
-  /**
-   * Post an entry and close the form once stored; a refused entry stays in the form with the store's message.
-   * @param {object} entry the entry
-   */
-  async function post(entry) {
-    if (pending) {
+  function closeInlineEdit(restoreFocus = false) {
+    const id = editingId;
+    if (!id) {
       return;
     }
-    pending = true;
-    endQuestion();
-    log.disabled = true;
-    checkLog.disabled = true;
-    try {
-      await submit(entry);
+    editingId = null;
+    drawEntries();
+    if (restoreFocus) {
+      entriesList.querySelector(`.entry[data-entry="${id}"] .entry__edit`)?.focus();
     }
-    catch (problem) {
-      pending = false;
-      log.disabled = false;
-      checkLog.disabled = false;
-      if (problem?.name === 'ValidationError') {
-        fail(problem.message);
-        return;
+  }
+
+  /** Render the current period's entries section (or hide it when neither title nor entries were given). */
+  function drawEntries() {
+    const hasTitle = Array.isArray(currentTitle) ? currentTitle.length > 0 : Boolean(currentTitle);
+    const showSection = hasTitle || currentEntries.length > 0;
+    entriesSection.hidden = !showSection;
+    if (!showSection) {
+      return;
+    }
+    if (Array.isArray(currentTitle) && currentTitle.length > 0) {
+      entriesTitle.replaceChildren(...currentTitle.map((part) => (part.nowrap
+        ? make(doc, 'span', 'qe-entries__group', part.text)
+        : doc.createTextNode(part.text))));
+    }
+    else {
+      entriesTitle.textContent = (typeof currentTitle === 'string' && currentTitle) || STRINGS.entriesFallback;
+    }
+    entriesEmpty.hidden = currentEntries.length > 0;
+    entriesList.hidden = currentEntries.length === 0;
+    if (editingId && !currentEntries.some((item) => item.id === editingId)) {
+      editingId = null;
+    }
+    let pendingFocus = null;
+    entriesList.replaceChildren(...currentEntries.map((item) => {
+      if (item.id === editingId) {
+        const li = make(doc, 'li', 'entry entry--editing');
+        li.dataset.entry = item.id;
+        const wrap = make(doc, 'div', 'entry-edit qe-edit');
+        const editForm = createEntryForm({
+          document: doc,
+          goal,
+          mode: 'edit',
+          entry: item,
+          labelMax,
+          readOnly: !onEditSave,
+          submit: async (nextEntry) => {
+            if (!onEditSave) {
+              return;
+            }
+            await onEditSave(item, nextEntry);
+            closeInlineEdit(true);
+          },
+          onCancel: () => closeInlineEdit(true),
+        });
+        wrap.append(editForm.element, make(doc, 'p', 'qe-hint qe-edit__more', statusMore));
+        li.append(wrap);
+        pendingFocus = editForm;
+        return li;
       }
-      close('failed');
-      return;
+      const words = entryWords(item, goal, currentDayOptions.locale);
+      const li = make(doc, 'li', 'entry');
+      li.dataset.entry = item.id;
+      const time = recordTime(doc, item['creation-time'], currentOneDay, currentDayOptions);
+      time.classList.add('entry__time');
+      const body = make(doc, 'span', 'entry__body');
+      body.append(make(doc, 'span', 'entry__value', formatEntryValue(item, goal, currentDayOptions.locale)));
+      if (item.label) {
+        body.append(make(doc, 'span', 'entry__comment', item.label));
+      }
+      const editBtn = iconAction(doc, 'edit', 'edit-entry', STRINGS.editLabel(words), STRINGS.editTitle, 'entry__edit');
+      const removeBtn = iconAction(doc, 'close', 'remove-entry', STRINGS.removeLabel(words), STRINGS.removeTitle, 'entry__remove');
+      li.append(time, body, editBtn, removeBtn);
+      return li;
+    }));
+    if (pendingFocus) {
+      pendingFocus.focus();
     }
-    close('logged');
   }
-
-  /** Read the form, ask first for a very long duration, and post the entry. */
-  function onLog(withCheck = false) {
-    if (pending) {
-      return;
-    }
-    fail('');
-    // Each attempt replaces an open question, so Log anyway never posts values that changed since.
-    endQuestion();
-    const read = parseEntry({
-      checked: withCheck || isTimes || Boolean(entry?.checked),
-      amount: hidden.amount ? '' : amount.control.value,
-      hours: hidden.time ? '' : hours.control.value,
-      minutes: hidden.time ? '' : minutes.control.value,
-      label: hidden.label ? '' : label.control.value,
-    }, labelMax());
-    if (read.errors) {
-      fail(read.errors.time ?? read.errors.amount ?? read.errors.label ?? read.errors.nothing);
-      return;
-    }
-    if (read.seconds > CONFIRM_ABOVE_SECONDS) {
-      question.textContent = STRINGS.ask(read.seconds);
-      confirm.hidden = false;
-      actions.hidden = true;
-      element.dataset.pending = JSON.stringify(read.entry);
-      anyway.focus();
-      return;
-    }
-    post(read.entry);
-  }
+  drawEntries();
 
   element.addEventListener('click', (event) => {
-    const action = event.target.closest?.('[data-action]')?.dataset.action;
-    if (action === 'check-log') {
-      onLog(true);
-    }
-    else if (action === 'log') {
-      onLog();
-    }
-    else if (action === 'close') {
+    const button = event.target.closest?.('[data-action]');
+    const action = button?.dataset.action;
+    if (action === 'close') {
       close('cancel');
     }
-    else if (action === 'change') {
-      endQuestion();
-      hours.control.focus();
+    else if (action === 'edit-entry') {
+      const id = button.closest('li.entry')?.dataset.entry;
+      if (id) {
+        editingId = id;
+        drawEntries();
+      }
     }
-    else if (action === 'anyway' && element.dataset.pending) {
-      post(JSON.parse(element.dataset.pending));
+    else if (action === 'remove-entry' && onRemove) {
+      const li = button.closest('li.entry');
+      const item = currentEntries.find((candidate) => candidate.id === li?.dataset.entry);
+      if (!item || button.disabled) {
+        return;
+      }
+      const hadFocus = li.contains(doc.activeElement);
+      button.disabled = true;
+      Promise.resolve(onRemove(item)).then(() => {
+        if (currentEntries.some((candidate) => candidate.id === item.id)) {
+          currentEntries = currentEntries.filter((candidate) => candidate.id !== item.id);
+          drawEntries();
+        }
+        if (hadFocus && !element.contains(doc.activeElement)) {
+          const nextRemove = entriesList.querySelector('.entry__remove');
+          if (nextRemove) {
+            nextRemove.focus();
+          }
+          else {
+            topForm.focus();
+          }
+        }
+      }, () => {
+        button.disabled = false;
+      });
     }
   });
+
   element.addEventListener('submit', (event) => {
     event.preventDefault();
-    onLog();
+    topForm.submit();
   });
+
   element.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.stopPropagation();
       close('cancel');
-    }
-    else if (event.key === 'Enter' && event.target.matches?.('input:not([type="checkbox"])')) {
-      event.preventDefault();
-      onLog();
     }
   });
 
   return {
     element,
     focus() {
-      (own === 'time' ? hours.control : amount.control).focus();
+      topForm.focus();
+    },
+    update({ entries: nextEntries, periodTitle: nextTitle, oneDay: nextOneDay, dayOptions: nextDayOptions } = {}) {
+      if (Array.isArray(nextEntries)) {
+        currentEntries = sortNewestFirst(nextEntries);
+      }
+      if (typeof nextTitle === 'string' || Array.isArray(nextTitle)) {
+        currentTitle = nextTitle;
+      }
+      if (typeof nextOneDay === 'boolean') {
+        currentOneDay = nextOneDay;
+      }
+      if (nextDayOptions) {
+        currentDayOptions = nextDayOptions;
+      }
+      drawEntries();
     },
   };
 }

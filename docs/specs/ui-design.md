@@ -426,10 +426,13 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - Log stays disabled until the required value is filled; Times is always valid.
 - Enter logs the entry dated now; Log closes the form and offers Undo, including for food.
   Close and Escape discard changes and return focus to the status button.
-- The current period's entries follow the form, headed like "This week · 1 of 3".
-  Each shows time, value, and comment, with Edit and Remove.
+- The current period's entries follow the form, headed like "This week · 1 of 3" or "This period" for multi-unit intervals.
+  An empty period shows "No entries yet." under its heading.
+  Each shows time, value, and comment, with Edit and Remove; Remove undoes the entry with an Undo toast.
+  Each entry value and each heading value keeps its unit unbroken on one line without touching the icons.
+  Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
   Edit replaces the row with the filled form and Cancel and Save.
-  It says "Date and Counts as one: in Status"; quick entry offers neither control.
+  It says "Date and Counts as one: in Status" (or "Counts as done" for target-1 Times); quick entry offers neither control.
 - **[Decided]** Quick entry has no Count it, When, or Recent chips.
 - Time uses whole minutes; amounts have at most three decimals.
   Comments hold up to 500 characters, or 100 with an older server, and preserve line breaks.
@@ -437,13 +440,13 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Log anyway takes focus; Change returns focus to hours.
 
 #### Entry Form
-- **[Decided]** Quick entry, Status Add entry, and every edit share one form (`TSK-24`).
+- **[Decided]** Quick entry, Status Add entry, and every edit share [entry-form.js](../../src/js/views/entry-form.js) (`TSK-24`).
 - On a narrow form, a number, Time spent, or When shares a row with its unbroken label.
   Add forms place Log at the right end of their last single-line row, grouped without wrapping beside its controls.
   Quick entry's last single-line row is the value line, with Comment below.
   Status Add entry's last row is When, placing Log beside the date chip.
   When the label and group do not fit on one line, flex wrapping moves the whole group below, right-aligned.
-  Food sits full width above Quantity; Comment takes full width, where Enter still logs.
+  Food sits full width above Quantity; Comment takes full width, where Enter logs and Shift+Enter breaks lines.
   Edits keep Cancel and Save on their own line at the end, right-aligned, since two buttons do not fit.
 - From 36rem of form width, a container query puts labels above fields and buttons.
   Log, or Cancel and Save, ends at the right edge even when wrapped.

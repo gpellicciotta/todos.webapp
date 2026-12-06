@@ -191,6 +191,9 @@ a { color: var(--wf-accent) }
   <symbol id="app-close" viewBox="0 0 24 24">
     <path d="M18 6 6 18M6 6l12 12"/>
   </symbol>
+  <symbol id="app-edit" viewBox="0 0 24 24">
+    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+  </symbol>
   <symbol id="app-back" viewBox="0 0 24 24">
     <path d="m15 18-6-6 6-6"/>
   </symbol>
@@ -1485,7 +1488,7 @@ function quickEntryScreen(o) {
     times: ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', 1, 5, logButton()), '10 km'), entriesPart('This week · 1 of 3', RUNS))],
     time: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
     'time-empty': ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', '', '', logButton(true))), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
-    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', '', 'amount', logButton())), entriesPart('This week · 90 of 150', [['Tue 17, 07:30', '40'], ['Mon 16, 08:00', '50']]))],
+    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', 'repetitions', 'amount', logButton())), entriesPart('This week · 90 of 150 repetitions', [['Tue 17, 07:30', '40 repetitions', 'Warm up before work'], ['Mon 16, 08:00', '50 repetitions']]))],
     food: ['Calories', () => quickEntry('Log for Calories', foodQuick('chosen', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'food-search': ['Calories', () => quickEntry('Log for Calories', foodQuick('search', {}, logButton(true)), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'food-amount': ['Calories', () => quickEntry('Log for Calories', foodQuick('amount', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
@@ -1523,18 +1526,32 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .qe-hint { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 .qe-entries { display: grid; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); min-inline-size: 0; }
 .qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
-/* Entry rows, shared by quick entry and Status: time, value and comment, then Edit and Remove at the text edge. */
-.entries { display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
-.entry { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
+/* Entry rows, shared by quick entry and Status: narrow stacks value and comment below time up to the icons; wide puts time beside them. */
+.entries { container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:last-child { border-block-end: 0; }
-.entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); }
-.entry__pick { margin-block-start: 0.15em; }
-.entry__time { color: var(--color-text-muted); }
-.entry__body { display: grid; min-inline-size: 0; }
-.entry__value { font-weight: var(--weight-medium); }
+.entry--select { grid-template-columns: auto minmax(0, 1fr); }
+.entry__pick { grid-column: 1; grid-row: 1 / span 2; margin-block-start: 0.15em; }
+.entry__time { grid-column: 1; grid-row: 1; color: var(--color-text-muted); white-space: nowrap; }
+.entry__body { grid-column: 1; grid-row: 2; display: grid; min-inline-size: 0; }
+.entry--select .entry__time { grid-column: 2; }
+.entry--select .entry__body { grid-column: 2; }
+.entry__value { font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entry__comment { color: var(--color-text-muted); overflow-wrap: anywhere; white-space: pre-line; }
-.entry__edit, .entry__remove { margin-block: calc((1em * var(--leading-normal) - var(--target-min)) / 2); color: var(--color-text-muted); }
-.entry__remove { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.entry__edit, .entry__remove { grid-row: 1 / span 2; margin-block: calc((1em * var(--leading-normal) - var(--target-min)) / 2); color: var(--color-text-muted); }
+.entry__edit { grid-column: 2; }
+.entry__remove { grid-column: 3; margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+@container entries (min-width: 36rem) {
+  .entry { grid-template-columns: 7rem minmax(0, 1fr) auto auto; }
+  .entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); }
+  .entry__pick { grid-column: 1; grid-row: 1; }
+  .entry__time { grid-column: 1; grid-row: 1; }
+  .entry__body { grid-column: 2; grid-row: 1; }
+  .entry--select .entry__time { grid-column: 2; }
+  .entry--select .entry__body { grid-column: 3; }
+  .entry__edit { grid-column: 3; grid-row: 1; }
+  .entry__remove { grid-column: 4; grid-row: 1; }
+}
 .entry--editing { display: block; padding-block: var(--space-2); }
 .entry-edit { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
 .entry-edit__verdict { color: var(--color-text); font-size: var(--text-sm); }

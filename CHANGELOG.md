@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Rebuilt quick entry on the shared entry form with period entries, inline Edit, Remove, and disabled Log.
 - FrontEnd: Turned bare web and `mailto:` links in entry comments, task descriptions, and list descriptions into clickable links.
 - Docs: Wireframed and specified Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
 - FrontEnd: Unchecked done target-1 tasks on click with Undo, added toast Details, and opened quick entry by long-press, right-click, or `e`.

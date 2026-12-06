@@ -561,24 +561,21 @@ test('the quick log fills only Log and Log anyway, and keeps its question button
     await row.getByRole('button', { name: /^Log time for Sport/ }).click();
     const geometry = await quick.evaluate((form) => {
       const box = (selector) => form.querySelector(selector).getBoundingClientRect();
-      return { duration: box('.duration-field'), heading: box('.duration-field > .field__label'), hours: box('[name="hours"]'),
-        comment: box('[name="label"]'), commentLabel: box('.quick-log__wide .quick-log__label'), minutes: box('.duration-field__unit:last-child') };
+      return { valueRow: box('.entry-form__value-row'), heading: box('.entry-form__value-row > .entry-form__label'), hours: box('[name="hours"]'),
+        comment: box('[name="label"]'), commentLabel: box('.entry-form__comment > .entry-form__label'), minutes: box('.duration-field__unit:last-child') };
     });
     if (viewport.width === 390) {
-      expect(geometry.comment.top).toBeGreaterThanOrEqual(geometry.duration.bottom);
-      expect(geometry.minutes.right).toBeGreaterThan(geometry.duration.left + geometry.duration.width / 2);
+      expect(geometry.comment.top).toBeGreaterThanOrEqual(geometry.valueRow.bottom);
+      expect(geometry.minutes.right).toBeGreaterThan(geometry.valueRow.left + geometry.valueRow.width / 2);
     }
     else {
       expect(Math.abs(geometry.commentLabel.top - geometry.heading.top)).toBeLessThanOrEqual(2);
       expect(Math.abs(geometry.comment.top - geometry.hours.top)).toBeLessThanOrEqual(2);
       expect(geometry.hours.left - geometry.heading.left).toBeLessThan(40);
     }
-    const main = await fill(quick.getByRole('button', { name: 'Log', exact: true }));
-    for (const name of ['Check & Log']) {
-      expect(await fill(quick.getByRole('button', { name, exact: true })), name).not.toBe(main);
-    }
+    await expect(quick.getByRole('button', { name: 'Check & Log' })).toHaveCount(0);
     const alignment = await quick.evaluate((form) => {
-      const close = form.querySelector('[aria-label="Close the quick log"] svg').getBoundingClientRect();
+      const close = form.querySelector('[aria-label="Close quick entry"] svg').getBoundingClientRect();
       const log = form.querySelector('[data-action="log"]').getBoundingClientRect();
       return Math.abs(close.right - log.right);
     });
@@ -593,13 +590,11 @@ test('the quick log fills only Log and Log anyway, and keeps its question button
     expect(first.y, 'the buttons sit under the question').toBeGreaterThanOrEqual(question.y + question.height);
     expect(second.x - (first.x + first.width), 'a gap between the buttons').toBeGreaterThanOrEqual(8);
     await expect(anyway).toBeFocused();
-    for (const name of ['Check & Log', 'Log']) {
-      await expect(quick.getByRole('button', { name, exact: true }), name).toBeHidden();
-    }
+    await expect(quick.getByRole('button', { name: 'Log', exact: true })).toBeHidden();
     await change.click();
     await expect(quick.getByLabel('Hours')).toBeFocused();
     await expect(quick.getByRole('button', { name: 'Log', exact: true })).toBeVisible();
-    await quick.getByRole('button', { name: 'Close the quick log' }).click();
+    await quick.getByRole('button', { name: 'Close quick entry' }).click();
     await expect(quick).toHaveCount(0);
   }
   expect(problems).toEqual([]);

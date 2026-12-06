@@ -1387,6 +1387,7 @@ describe('goal rows (TSK-4, TSK-15, TSK-21, TSK-22)', () => {
       status().click();
       const quick = row().querySelector('.quick-log');
       quick.querySelector('[name="minutes"]').value = '45';
+      quick.querySelector('[name="minutes"]').dispatchEvent(new Event('input', { bubbles: true }));
       quick.querySelector('[data-action="log"]').click();
       await vi.waitFor(() => expect(toaster.show).toHaveBeenCalledTimes(1));
       expect(store.logEntry).toHaveBeenCalledWith('g1', { 'time-spent-seconds': 2700 });
