@@ -1,10 +1,11 @@
 ---
 id: T0374
 owner: "@codex"
+session: codex-20261206-142c9d
 needs: []
 branch: task/T0374-wireframe-and-specify-the-entry-form-quick-entry
 worktree: .plan/work/T0374-wireframe-and-specify-the-entry-form-quick-entry
-status: active
+status: suspended
 started_at: "2026-12-06T10:31:21Z"
 ended_at: —
 review: human
@@ -22,8 +23,8 @@ Completion check: `npx vitest run tests/unit/wireframes.test.js` and `npx playwr
 Size estimate: 6 files, 650 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read design/design-notes.md, the proposal screens, Task Row, Quick Log, and Foods in ui-design.md.
-- [ ] **[Implement]** Author failing wireframe unit and e2e tests for the entry form, quick entry, and row clicks.
+- [x] **[Read]**      Read design/design-notes.md, the proposal screens, Task Row, Quick Log, and Foods in ui-design.md.
+- [x] **[Implement]** Author failing wireframe unit and e2e tests for the entry form, quick entry, and row clicks.
 - [ ] **[Verify]**    Run the wireframe tests and confirm they fail for the expected reason.
 - [ ] **[Implement]** Redraw the quick entry and row click wireframes from the proposal, as its states show them.
 - [ ] **[Doc]**       Update requirements, ui-design.md, visual-style-guide.md where needed, and CHANGELOG.md.
@@ -37,4 +38,7 @@ Size estimate: 6 files, 650 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Verify]**
+  Added initial wireframe tests; unit and browser runs fail because quick-entry and row-clicks screens are absent. Implementation and verification remain incomplete.
 
