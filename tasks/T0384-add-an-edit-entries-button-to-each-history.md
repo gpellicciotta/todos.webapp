@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 797.1, input: 314833, output: 55554, cache_read: 11128408}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T21:51:43Z"
 ---
 # T0384: Add an Edit entries button to each History occurrence that opens Status at that period
 
@@ -62,4 +67,7 @@ Size estimate: 5 files, 200 lines
 
 - [2026-12-06] **[Doc]**
   Updated module headers, docs/specs/ui-design.md focus and empty-fold rules, and CHANGELOG.md under v1.2.0-pre.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
