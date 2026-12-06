@@ -1250,6 +1250,47 @@ describe('log entries in a backup', () => {
     expect(() => bad({ type: 'log' })).toThrow();
   });
 
+  it('round-trips food values on log entries and validates them on import', async () => {
+    const { store: source, clock } = await freshStore();
+    const { store: target } = await freshStore();
+    try {
+      const task = await source.createTask({ description: 'Calories', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-unit': 'kcal', 'goal-target': 2000 } });
+      const food = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+      clock.tick();
+      await source.logEntry(task.id, { amount: 183, label: 'Potatoes · 1.5 × 100g baked', food });
+      clock.tick();
+      await source.logEntry(task.id, { amount: 50, label: 'Plain snack' });
+      const options = { now: new Date('2026-11-09T12:00:00.000Z'), appVersion: '1.2.0-pre' };
+      const text = JSON.stringify(await exportBackup(source, options), null, 2);
+      const exportedLogs = JSON.parse(text).events.filter((event) => event.type === 'log');
+      expect(exportedLogs[0].food).toEqual(food);
+      expect(exportedLogs[1]).not.toHaveProperty('food');
+      await importBackup(target, parseBackup(text), 'overwrite');
+      expect(await target.snapshot()).toEqual(await source.snapshot());
+      // A backup without `food` on any log still imports cleanly.
+      const withoutFood = JSON.parse(text);
+      withoutFood.events.forEach((event) => delete event.food);
+      expect(() => parseBackup(JSON.stringify(withoutFood))).not.toThrow();
+      // Bad `food` objects fail validation.
+      const withEvent = (extra) => parseBackup(JSON.stringify({
+        ...withoutFood,
+        events: [...withoutFood.events, { id: 'e-bad', 'task-id': task.id, occurrence: 1, 'creation-time': '2026-11-04T09:01:00.000Z', 'owner-id': null, details: null, ...extra }],
+      }));
+      expect(() => withEvent({ type: 'log', checked: true, food })).toThrow();
+      expect(() => withEvent({ type: 'log', amount: 183, food: { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122 } })).toThrow();
+      expect(() => withEvent({ type: 'log', amount: 183, food: { ...food, quantity: 0 } })).toThrow();
+      expect(() => withEvent({ type: 'log', amount: 183, food: { ...food, 'unit-kcal': 1.2345 } })).toThrow();
+      expect(() => withEvent({ type: 'log', amount: 183, food: { ...food, name: '😀'.repeat(101) } })).toThrow();
+      expect(() => withEvent({ type: 'log', amount: 183, food: { ...food, unit: '🥤'.repeat(51) } })).toThrow();
+      expect(() => withEvent({ type: 'start', food })).toThrow();
+      expect(() => withEvent({ type: 'undo-log', 'target-event-id': exportedLogs[0].id, food })).toThrow();
+    }
+    finally {
+      source.close();
+      target.close();
+    }
+  });
+
   it.each([false, 'yes', 1])('exports a stored log holding checked %j without its checked field', async (checked) => {
     const { store, factory } = await freshStore();
     try {

@@ -757,6 +757,44 @@ describe('log entries', () => {
     expect(emoji.event.label).toBe('😀'.repeat(500));
   });
 
+  it('keeps optional food values on a log and validates them', async () => {
+    const task = await store.createTask({ description: 'Calories', 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-unit': 'kcal', 'goal-target': 2000 } });
+    const food = { name: '  Potatoes  ', unit: '  100g baked  ', 'unit-kcal': 122, quantity: 1.5 };
+    const { event, task: after } = await store.logEntry(task.id, { amount: 200, label: 'Potatoes · 1.5 × 100g baked', food });
+    const expected = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+    expect(event.food).toEqual(expected);
+    expect((await store.eventsOfTask(task.id)).find((item) => item.id === event.id).food).toEqual(expected);
+    expect(after['current-occurrence'].entries[0].food).toEqual(expected);
+    // Zero-calorie food with amount 0 and max Unicode code points are accepted.
+    const zero = await store.logEntry(task.id, {
+      amount: 0,
+      food: { name: '😀'.repeat(100), unit: '🥤'.repeat(50), 'unit-kcal': 0, quantity: 1 },
+    });
+    expect(zero.event.food).toEqual({ name: '😀'.repeat(100), unit: '🥤'.repeat(50), 'unit-kcal': 0, quantity: 1 });
+    // Validation failures throw a ValidationError (which is a StoreError) and store nothing.
+    const countBefore = (await store.eventsOfTask(task.id)).length;
+    const valid = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+    const bad = async (entry) => expect(store.logEntry(task.id, entry)).rejects.toMatchObject({ name: 'ValidationError', field: 'food' });
+    await bad({ food: valid });
+    await bad({ checked: true, food: valid });
+    await bad({ amount: 183, food: 'Potatoes' });
+    await bad({ amount: 183, food: [] });
+    await bad({ amount: 183, food: { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122 } });
+    await bad({ amount: 183, food: { name: 'Potatoes', unit: '100g baked', quantity: 1.5 } });
+    await bad({ amount: 183, food: { ...valid, name: '   ' } });
+    await bad({ amount: 183, food: { ...valid, name: '😀'.repeat(101) } });
+    await bad({ amount: 183, food: { ...valid, unit: '' } });
+    await bad({ amount: 183, food: { ...valid, unit: '🥤'.repeat(51) } });
+    await bad({ amount: 183, food: { ...valid, 'unit-kcal': -1 } });
+    await bad({ amount: 183, food: { ...valid, 'unit-kcal': 1.2345 } });
+    await bad({ amount: 183, food: { ...valid, 'unit-kcal': 1_000_000_000_000 } });
+    await bad({ amount: 183, food: { ...valid, quantity: 0 } });
+    await bad({ amount: 183, food: { ...valid, quantity: -0.5 } });
+    await bad({ amount: 183, food: { ...valid, quantity: 1.2345 } });
+    await bad({ amount: 183, food: { ...valid, quantity: 1_000_000_000_000 } });
+    expect((await store.eventsOfTask(task.id)).length).toBe(countBefore);
+  });
+
   it('enforces the active server limit in the store', async () => {
     const limited = (await freshStore({ labelMax: () => 100 })).store;
     const task = await limited.createTask({ description: 'Run' });

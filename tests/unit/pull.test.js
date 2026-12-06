@@ -111,6 +111,27 @@ describe('downloading the change feed', () => {
     expect(current.entries.map((entry) => entry['task-id'])).toEqual(['t1', 't1']);
   });
 
+  it('keeps food values on pulled log entries and on queued food logs during merge', async () => {
+    const { store, service, pull } = await setup();
+    const remoteFood = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+    const localFood = { name: 'Apple', unit: '1 medium', 'unit-kcal': 95, quantity: 1 };
+    service.seedTask(taskRow('t1', { 'lifecycle-rules': { 'goal-measure': 'amount', 'goal-unit': 'kcal', 'goal-target': 2000 } }), []);
+    service.events.set('e1', {
+      id: 'e1', 'task-id': 't1', occurrence: 1, 'creation-time': '2026-11-04T08:00:00.000Z', 'owner-id': 7,
+      type: 'log', amount: 183, label: 'Potatoes · 1.5 × 100g baked', food: remoteFood,
+    });
+    Object.assign(service.tasks.get('t1')['current-occurrence'], { progress: 183, status: 'in-progress' });
+    service.tasks.get('t1').revision = ++service.revision;
+    await pull.pullOnce();
+    expect((await store.eventsOfTask('t1')).find((event) => event.id === 'e1').food).toEqual(remoteFood);
+    expect((await store.getTask('t1'))['current-occurrence'].entries[0].food).toEqual(remoteFood);
+    await store.logEntry('t1', { amount: 95, label: 'Apple · 1 × 1 medium', food: localFood });
+    service.tasks.get('t1').revision = ++service.revision;
+    await pull.pullOnce();
+    const entries = (await store.getTask('t1'))['current-occurrence'].entries;
+    expect(entries.map((entry) => entry.food)).toEqual([remoteFood, localFood]);
+  });
+
   it('takes the pulled fields and folds a pending event onto the pulled occurrence', async () => {
     const { store, service, pull } = await setup();
     service.seedTask(taskRow('t1', { 'lifecycle-rules': { 'goal-target': 2 } }), []);

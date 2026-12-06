@@ -267,10 +267,24 @@ export function createPush({
       await uploadErase(entry);
       return;
     }
-    const max = serverInfo?.capabilities().labelMax ?? 500;
-    const label = entry.operation === 'post-event' && entry.fields.type === 'log' ? entry.fields.label : null;
+    const capabilities = serverInfo?.capabilities() ?? {};
+    const max = capabilities.labelMax ?? 500;
+    const supportsFood = capabilities.foodValues ?? true;
+    const isLog = entry.operation === 'post-event' && entry.fields.type === 'log';
+    const label = isLog ? entry.fields.label : null;
     const shortened = typeof label === 'string' && [...label].length > max;
-    const outgoing = shortened ? { ...entry, fields: { ...entry.fields, label: `${[...label].slice(0, max - 1).join('')}…` } } : entry;
+    const dropFood = isLog && !supportsFood && 'food' in entry.fields;
+    let fields = entry.fields;
+    if (shortened || dropFood) {
+      fields = { ...entry.fields };
+      if (shortened) {
+        fields.label = `${[...label].slice(0, max - 1).join('')}…`;
+      }
+      if (dropFood) {
+        delete fields.food;
+      }
+    }
+    const outgoing = fields === entry.fields ? entry : { ...entry, fields };
     const [method, path, options] = toRequest(outgoing, (id) => listMap[id] ?? id);
     const response = await api.send(method, path, options);
     if (judge(response) === 'done') {
@@ -307,11 +321,13 @@ export function createPush({
     if (question) {
       return question;
     }
+    const capabilities = serverInfo?.capabilities() ?? {};
     await adopt({
       store,
       api,
       account: { email, server },
-      labelMax: serverInfo?.capabilities().labelMax ?? 500,
+      labelMax: capabilities.labelMax ?? 500,
+      foodValues: capabilities.foodValues ?? true,
       onProgress: (progress) => publish({ status: 'syncing', progress }),
     });
     return null;

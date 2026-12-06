@@ -241,7 +241,7 @@ export function eventUndoMode(before, after, event) {
 }
 
 /** The fields that a `log` or an `undo-log` adds to the request of an event. */
-const LOG_FIELDS = Object.freeze(['checked', 'time-spent-seconds', 'amount', 'label', 'target-event-id']);
+const LOG_FIELDS = Object.freeze(['checked', 'time-spent-seconds', 'amount', 'label', 'food', 'target-event-id']);
 
 /**
  * Return the request fields of an event: its identifier, type, time, and the log fields it holds.

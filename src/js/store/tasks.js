@@ -859,8 +859,43 @@ export function postEvent(ctx, id, type, { occurrence: named } = {}) {
 }
 
 /**
+ * Validate the optional `food` object of a log entry.
+ * @param {unknown} value the raw `food` value
+ * @param {boolean} hasAmount whether the entry carries an `amount`
+ * @param {(field: string, rule: string) => never} fail throws a `ValidationError`
+ * @returns {{name: string, unit: string, 'unit-kcal': number, quantity: number}} the normalized food snapshot
+ */
+function checkFood(value, hasAmount, fail) {
+  if (!hasAmount) {
+    fail('food', 'it requires an amount');
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    fail('food', 'it is an object with name, unit, unit-kcal, and quantity');
+  }
+  const name = typeof value.name === 'string' ? value.name.trim() : '';
+  if (!name || [...name].length > 100) {
+    fail('food', 'name holds 1 to 100 characters');
+  }
+  const unit = typeof value.unit === 'string' ? value.unit.trim() : '';
+  if (!unit || [...unit].length > 50) {
+    fail('food', 'unit holds 1 to 50 characters');
+  }
+  const unitKcal = value['unit-kcal'];
+  if (typeof unitKcal !== 'number' || !Number.isFinite(unitKcal) || unitKcal < 0 || unitKcal > 999_999_999_999.999
+    || Math.abs(unitKcal * 1000 - Math.round(unitKcal * 1000)) > 1e-6) {
+    fail('food', 'unit-kcal is a decimal from 0 to 999,999,999,999.999 with at most 3 decimals');
+  }
+  const { quantity } = value;
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity) || quantity <= 0 || quantity > 999_999_999_999.999
+    || Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-6) {
+    fail('food', 'quantity is a decimal above 0 and at most 999,999,999,999.999 with at most 3 decimals');
+  }
+  return { name, unit, 'unit-kcal': unitKcal, quantity };
+}
+
+/**
  * Validate the fields of a log entry.
- * @param {object} input `checked`, `time-spent-seconds`, `amount`, and `label`; at least one of the first three
+ * @param {object} input `checked`, `time-spent-seconds`, `amount`, `label`, and `food`; at least one of the first three
  * @returns {object} the event fields to store
  * @throws {ValidationError} naming the field that breaks a rule, or `entry` when the entry holds nothing to log
  */
@@ -898,6 +933,9 @@ function checkEntry(input, labelMax) {
     if (label) {
       entry.label = label;
     }
+  }
+  if (given('food')) {
+    entry.food = checkFood(input.food, 'amount' in entry, fail);
   }
   if (!('checked' in entry || 'time-spent-seconds' in entry || 'amount' in entry)) {
     throw new ValidationError('entry', 'required', 'An entry needs a check, a time spent, or an amount.');
@@ -1035,10 +1073,10 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
 }
 
 /**
- * Add an entry to a task: a `log` event holding a check, a time spent, an amount, or several, and an optional label.
+ * Add an entry to a task: a `log` event holding a check, a time spent, an amount, or several, and optional label and food values.
  * @param {{db: IDBDatabase, keyRange: typeof IDBKeyRange, now: () => Date}} ctx store context
  * @param {string} id the task identifier
- * @param {{checked?: boolean, 'time-spent-seconds'?: number, amount?: number, label?: string}} input the entry
+ * @param {{checked?: boolean, 'time-spent-seconds'?: number, amount?: number, label?: string, food?: {name: string, unit: string, 'unit-kcal': number, quantity: number}}} input the entry
  * @param {{occurrence?: number}} [options] the occurrence the entry names, the current one by default
  * @returns {Promise<{event: object, task: object}>} the stored event and the updated task
  * @throws {ValidationError} for a broken field, or an entry with nothing to log

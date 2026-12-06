@@ -17,7 +17,7 @@
 import { RULE_FIELDS, rulesToWire, USER_EVENT_TYPES } from '../core/occurrences.js';
 
 /** The fields that a `log` or an `undo-log` adds to the request of an event. */
-const LOG_FIELDS = ['checked', 'time-spent-seconds', 'amount', 'label', 'target-event-id'];
+const LOG_FIELDS = ['checked', 'time-spent-seconds', 'amount', 'label', 'food', 'target-event-id'];
 import { judge, SyncStop } from './api.js';
 
 const NAME_MAX = 100;
@@ -300,7 +300,7 @@ export async function settlePendingErase({ store, api, account }) {
 
  * @throws {SyncStop} when the service cannot be reached or asks to stop; the next call resumes
  */
-export async function adopt({ store, api, account, labelMax = 500, onProgress = () => {} }) {
+export async function adopt({ store, api, account, labelMax = 500, foodValues = true, onProgress = () => {} }) {
   const { queue } = store;
   const [saved, adoption] = await Promise.all([queue.getState('account'), queue.getState('adoption')]);
   if (sameAccount(saved, account) && adoption?.status === 'done') {
@@ -332,9 +332,21 @@ export async function adopt({ store, api, account, labelMax = 500, onProgress = 
   }
   try {
     for (const step of steps.slice(done)) {
-      const label = step.kind === 'event' && step.record.type === 'log' ? step.record.label : null;
+      const isLog = step.kind === 'event' && step.record.type === 'log';
+      const label = isLog ? step.record.label : null;
       const shortened = typeof label === 'string' && [...label].length > labelMax;
-      const outgoing = shortened ? { ...step, record: { ...step.record, label: `${[...label].slice(0, labelMax - 1).join('')}…` } } : step;
+      const dropFood = isLog && !foodValues && step.record.food !== undefined && step.record.food !== null;
+      let record = step.record;
+      if (shortened || dropFood) {
+        record = { ...step.record };
+        if (shortened) {
+          record.label = `${[...label].slice(0, labelMax - 1).join('')}…`;
+        }
+        if (dropFood) {
+          delete record.food;
+        }
+      }
+      const outgoing = record === step.record ? step : { ...step, record };
       const refusal = await runStep(api, outgoing);
       if (refusal) {
         counts.rejected += 1;

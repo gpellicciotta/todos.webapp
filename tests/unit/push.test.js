@@ -73,6 +73,24 @@ describe('uploading the queue', () => {
     expect(log.filter((entry) => entry.message?.includes('shortened'))).toHaveLength(1);
     expect(log.find((entry) => entry.message?.includes('shortened')).message).toContain('Paint');
   });
+
+  it('sends food values on a queued log only when the server supports them', async () => {
+    const food = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+    const supported = await setup({ serverInfo: { refresh: async () => {}, capabilities: () => ({ labelMax: 500, foodValues: true }) } });
+    const task1 = await supported.store.createTask({ description: 'Calories' });
+    await supported.store.logEntry(task1.id, { amount: 183, label: 'Potatoes · 1.5 × 100g baked', food });
+    await supported.push.drainOnce();
+    const sentWith = supported.service.calls.find((call) => call.path.endsWith('/events'));
+    expect(sentWith.body).toMatchObject({ amount: 183, label: 'Potatoes · 1.5 × 100g baked', food });
+
+    const unsupported = await setup({ serverInfo: { refresh: async () => {}, capabilities: () => ({ labelMax: 500, foodValues: false }) } });
+    const task2 = await unsupported.store.createTask({ description: 'Calories' });
+    await unsupported.store.logEntry(task2.id, { amount: 183, label: 'Potatoes · 1.5 × 100g baked', food });
+    await unsupported.push.drainOnce();
+    const sentWithout = unsupported.service.calls.find((call) => call.path.endsWith('/events'));
+    expect(sentWithout.body).toMatchObject({ amount: 183, label: 'Potatoes · 1.5 × 100g baked' });
+    expect(sentWithout.body).not.toHaveProperty('food');
+  });
   it('uploads the changes in their original order and empties the queue', async () => {
     const { store, service, push } = await setup();
     const list = await store.createList({ name: 'Home' });

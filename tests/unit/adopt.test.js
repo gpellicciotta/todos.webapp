@@ -49,6 +49,24 @@ describe('adopting local data on first connect', () => {
     expect(event.body.label).toBe(`${'x'.repeat(99)}…`);
     expect((await store.queue.log()).filter((entry) => entry.message?.includes('shortened'))).toHaveLength(1);
   });
+
+  it('sends food values during adoption only when the server supports them', async () => {
+    const food = { name: 'Potatoes', unit: '100g baked', 'unit-kcal': 122, quantity: 1.5 };
+    const supported = await setup();
+    const task1 = await supported.store.createTask({ description: 'Calories' });
+    await supported.store.logEntry(task1.id, { amount: 183, label: 'Potatoes', food });
+    await adopt({ store: supported.store, api: supported.api, account: ACCOUNT, foodValues: true });
+    const withFood = supported.service.calls.find((call) => call.path.endsWith('/events'));
+    expect(withFood.body).toMatchObject({ amount: 183, label: 'Potatoes', food });
+
+    const unsupported = await setup();
+    const task2 = await unsupported.store.createTask({ description: 'Calories' });
+    await unsupported.store.logEntry(task2.id, { amount: 183, label: 'Potatoes', food });
+    await adopt({ store: unsupported.store, api: unsupported.api, account: ACCOUNT, foodValues: false });
+    const withoutFood = unsupported.service.calls.find((call) => call.path.endsWith('/events'));
+    expect(withoutFood.body).toMatchObject({ amount: 183, label: 'Potatoes' });
+    expect(withoutFood.body).not.toHaveProperty('food');
+  });
   it('uploads the occurrence link of each note', async () => {
     const { store, service, api } = await setup();
     const daily = await store.createTask({ description: 'Water', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' } });

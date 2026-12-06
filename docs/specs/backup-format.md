@@ -73,8 +73,8 @@ The JSON file that holds a full backup of the app's data, and how importing it m
 
 ### `events`
 - `id`, `task-id`, `occurrence`, `creation-time`, `owner-id`, `type`, `details`.
-- Log fields: `checked`, `time-spent-seconds`, `amount`, `label`, and `target-event-id`.
-  Export writes `checked` only when true; the service sends `checked: false` on an unchecked log.
+- Log fields: `checked`, `time-spent-seconds`, `amount`, `label`, `food`, and `target-event-id`.
+  Export writes `checked` only when true and `food` only on logs that carry it; the service sends `checked: false` on an unchecked log.
 - Every stored event of each task, system events and rule edits included.
 - `details` of an `edit-lifecycle-rules` event holds the old and new value of each changed rule field.
 - Types include `log` and `undo-log`; `complete` and `uncomplete` never appear in format 3.
@@ -155,6 +155,7 @@ An import first validates the whole file; any failure changes nothing and names 
     `checked` is true or false; `checked: false` counts as absent, so older files that carry it stay valid.
     `time-spent-seconds` is a whole number from 1 to 2,147,483,647, `amount` follows the goal range, and `label` holds at most 500 characters.
     Labels preserve line breaks; backups with shorter labels remain valid.
+    Optional `food` requires `amount` and holds `name` (1 to 100 trimmed code points), `unit` (1 to 50 trimmed code points), `unit-kcal` from 0, and `quantity` above 0 (both up to 999,999,999,999.999 with at most 3 decimals); other event types forbid `food`.
   - An `undo-log` needs a `target-event-id`; other types have none.
     A target missing from the file and the store does not fail the file: import skips that event and lists it in `skippedEvents`.
   - Note texts hold 1 to 2000 characters; a note `occurrence` is null or at least 1.
@@ -269,7 +270,7 @@ A format 2 file converts first, so the replay always runs on goals and the log.
   - The create carries the first rules, with their goal fields, and the `create` event's identifier as `event-id`.
   - Rule edits follow as `update-rules` with `event-id`, their new values, and their time as edit time.
   - User events follow as `post-event` with their `id`, time, and occurrence, all in time order.
-    A `log` carries `checked`, `time-spent-seconds`, `amount`, and `label`; an `undo-log` carries `target-event-id`.
+    A `log` carries `checked`, `time-spent-seconds`, `amount`, `label`, and `food`; an `undo-log` carries `target-event-id`.
   - An `undo-log` posts right after its target, as in Rebuilding Occurrences.
 - Format 2 and 3 notes replay with their `occurrence`, and `null` keeps a global note global.
   Without it the service would link a recurring task's note to the period of its creation time.

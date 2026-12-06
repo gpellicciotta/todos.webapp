@@ -60,7 +60,7 @@ Keyed out of line by `[task-id, occurrence]`; added in version 5.
 ### `events`
 Keyed out of line by `[task-id, id]`; added in version 5.
 - The service's `TaskEvent` fields: `id`, `task-id`, `occurrence`, `creation-time`, `owner-id`, `type`, `details`.
-  - Log fields: `checked`, `time-spent-seconds`, `amount`, `label`, and `target-event-id`.
+  - Log fields: `checked`, `time-spent-seconds`, `amount`, `label`, `food`, and `target-event-id`.
   - A `log` event holds at least one of `checked`, `time-spent-seconds`, and `amount`; only `undo-log` has a `target-event-id`.
   - `details` holds the changes of edit events only.
 - Local events: `create`, the user events, `expire`, `edit-lifecycle-rules`, `roll-over`, and `end-recurrence`.
@@ -279,11 +279,12 @@ Keyed by `id`, with an index on `time`; records of what sync changed or refused,
 
 ## Log
 Every entry is one append-only `log` event; the store never edits or removes it.
-- A `log` holds at least one of `checked`, `time-spent-seconds`, and `amount`, plus an optional `label`.
+- A `log` holds at least one of `checked`, `time-spent-seconds`, and `amount`, plus optional `label` and `food`.
   - `checked`: true when the entry checks the task off once.
   - `time-spent-seconds`: a whole number from 1 to 2,147,483,647.
   - `amount`: a decimal from 0 to 999,999,999,999.999, with at most 3 decimals.
   - `label`: optional text up to 500 characters, or 100 with an older server, after trimming.
+  - `food`: optional `{name, unit, unit-kcal, quantity}` requiring `amount`, with trimmed `name` (1 to 100 code points), trimmed `unit` (1 to 50 code points), `unit-kcal` from 0, and `quantity` above 0 (both up to 999,999,999,999.999 with at most 3 decimals).
 - An occurrence's `time-spent-seconds` total stays at or below 999,999,999,999; a `log` that would pass it throws a `conflict` StoreError.
 - Durations have no other limit; the interface asks for confirmation above 12 hours.
 - An `undo-log` cancels one `log`, named by its `target-event-id`.
@@ -297,7 +298,7 @@ Every entry is one append-only `log` event; the store never edits or removes it.
 - `start` and `unstart` stay: they say "I have begun" before anything is logged.
 - Connected, a `log` and an `undo-log` join the change queue as `post-event` entries with their identifiers.
 - Store actions:
-  - `logEntry(id, {checked, time-spent-seconds, amount, label}, {occurrence})` validates the fields, throws a `ValidationError` naming the field or `entry`, and writes a `log`.
+  - `logEntry(id, {checked, time-spent-seconds, amount, label, food}, {occurrence})` validates the fields, throws a `ValidationError` naming the field or `entry`, and writes a `log`.
   - `undoLog(id, targetEventId)` writes an `undo-log` that joins the occurrence of its target.
   - Both join the current occurrence or any earlier occurrence of the task, and return `{event, task}`.
   - `postEvent(id, 'complete')` writes a checked `log`, and `postEvent(id, 'uncomplete')` an `undo-log` of the latest live check, or throws a `conflict` StoreError without one.
@@ -544,9 +545,10 @@ The next download starts a fresh snapshot, replaces the rows from the service as
     Requests name the target `goal-target`, since the service refuses `target-count`.
     An entry queued before the upgrade may still name `target-count`; its request sends `goal-target`, so it still replays.
   - Events: `post-event`, sent in order as `POST /api/tasks/{{task-id}}/events` with `id`, `type`, `creation-time`, and `occurrence`.
-    A `log` also sends `checked`, `time-spent-seconds`, `amount`, and `label` when set; an `undo-log` sends `target-event-id`.
+    A `log` also sends `checked`, `time-spent-seconds`, `amount`, `label`, and `food` when set; an `undo-log` sends `target-event-id`.
+    Push and adoption send `food` only when the server release is `5.1.2` or later (accepting `-pre`); otherwise they drop `food` and keep `amount` and `label`.
   Sync shortens overlong queued or adopted comments with an ellipsis and records the task in the sync log.
-  It caches each server's schema version and reads status at most once per minute.
+  It caches each server's schema and release versions and reads status at most once per minute.
   Schema 0.23.0 or later allows 500 characters; unknown or older schemas allow 100.
     A `409` on an `undo-log` of a target the service never stored is a rejection like any other; the undo reverts and the entry counts again.
     A `complete` or `uncomplete` queued before the upgrade keeps its type, and the service stores it as a `log` or an `undo-log` (aliases).

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Stored, synced, and backed up optional food values on log entries when the server supports them.
 - FrontEnd: Removed the unused per-unit `description` field and Note column from foods and exports, dropping it on import.
 - FrontEnd: Allowed posting `log` and `undo-log` events into any earlier occurrence, dropping the 24-hour grace limit.
 - FrontEnd: Fixed importing a backup of synced data that failed on unchecked logs; export now leaves out `checked: false`.

@@ -131,7 +131,9 @@ function compare(a, b) {
 }
 
 /** The fields that only a `log` or an `undo-log` event holds. */
-const LOG_FIELDS = ['checked', 'time-spent-seconds', 'amount', 'label', 'target-event-id'];
+const LOG_FIELDS = ['checked', 'time-spent-seconds', 'amount', 'label', 'food', 'target-event-id'];
+/** The fields of a `log` event's optional `food` snapshot, in file order. */
+const FOOD_FIELDS = ['name', 'unit', 'unit-kcal', 'quantity'];
 /** The rule fields that rule edits cover when an import replays events, under the names the store uses. */
 const REPLAY_FIELDS = Object.freeze([...RULE_FIELDS, 'start-time', 'goal-direction', 'goal-measure', 'goal-unit']);
 
@@ -182,7 +184,10 @@ function exportEvent(event) {
     written.details = fileDetails(written.details);
   }
   const held = LOG_FIELDS.filter((field) => (field === 'checked' ? event.checked === true : holdsLogField(event, field)));
-  return { ...written, ...Object.fromEntries(held.map((field) => [field, event[field]])) };
+  return {
+    ...written,
+    ...Object.fromEntries(held.map((field) => [field, field === 'food' ? pick(event.food, FOOD_FIELDS) : event[field]])),
+  };
 }
 
 /**
@@ -196,6 +201,24 @@ function checkAmount(value, path) {
     fail(path, 'must be a number from 0 to 999999999999.999 with at most 3 decimals');
   }
   return value;
+}
+
+/**
+ * Check the optional `food` snapshot of a `log` event.
+ * @param {unknown} raw the raw `food` value
+ * @param {string} path its path
+ * @returns {{name: string, unit: string, 'unit-kcal': number, quantity: number}} the normalized food snapshot
+ */
+function checkFood(raw, path) {
+  const food = checkObject(raw, path);
+  const name = checkText(food.name, `${path}.name`, 1, 100, true);
+  const unit = checkText(food.unit, `${path}.unit`, 1, 50, true);
+  const unitKcal = checkAmount(food['unit-kcal'], `${path}.unit-kcal`);
+  const quantity = checkAmount(food.quantity, `${path}.quantity`);
+  if (!(quantity > 0)) {
+    fail(`${path}.quantity`, 'must be above 0');
+  }
+  return { name, unit, 'unit-kcal': unitKcal, quantity };
 }
 
 /**
@@ -214,6 +237,9 @@ function checkLogFields(raw, path) {
   }
   const fields = {};
   if (raw.type === 'undo-log') {
+    if (holdsLogField(raw, 'food')) {
+      fail(`${path}.food`, 'is only allowed on log events');
+    }
     fields['target-event-id'] = checkId(raw['target-event-id'], `${path}.target-event-id`);
     return fields;
   }
@@ -234,6 +260,12 @@ function checkLogFields(raw, path) {
   }
   if (raw.label !== undefined && raw.label !== null) {
     fields.label = checkText(raw.label, `${path}.label`, 1, 500, true);
+  }
+  if (raw.food !== undefined && raw.food !== null) {
+    if (!('amount' in fields)) {
+      fail(`${path}.food`, 'requires amount');
+    }
+    fields.food = checkFood(raw.food, `${path}.food`);
   }
   if (!('checked' in fields || 'time-spent-seconds' in fields || 'amount' in fields)) {
     fail(path, 'a log needs a check, a time spent, or an amount');
