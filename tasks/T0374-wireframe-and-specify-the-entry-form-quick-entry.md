@@ -12,12 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 4, duration_s: 1681.0, input: 579958, output: 55600, cache_read: 12454971, cache_write: 0}
+  worker: {turns: 5, duration_s: 1960.9, input: 631623, output: 74047, cache_read: 16633978, cache_write: 0}
 work_duration: 6132.7
 contributors: "@codex"
 review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-06T12:50:56Z"
+review_round: 3
+review_requested_at: "2026-12-06T13:46:06Z"
 reviewed_by: "@giova"
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
@@ -96,4 +96,11 @@ Size estimate: 6 files, 650 lines
   - Files touched: 6.
   - Lines touched: 543.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 3 rejected by @giova: Owner via Claude: align the Times and Time spent value lines in one flex or grid row, and add the global row alignment rule.
+  - Findings: [review-findings-3.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-3.md).
 
