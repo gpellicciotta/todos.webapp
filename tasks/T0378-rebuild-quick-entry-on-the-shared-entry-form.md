@@ -1,11 +1,11 @@
 ---
 id: T0378
-owner: ~
-needs: [T0377]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0378-rebuild-quick-entry-on-the-shared-entry-form
+worktree: .plan/work/T0378-rebuild-quick-entry-on-the-shared-entry-form
+status: active
+started_at: "2026-12-06T16:29:53Z"
 ended_at: —
 review: human
 preview: none
