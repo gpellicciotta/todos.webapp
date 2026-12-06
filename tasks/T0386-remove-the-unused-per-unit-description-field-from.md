@@ -1,7 +1,7 @@
 ---
 id: T0386
-owner: "@codex"
-session: codex-20261206-c8de53
+owner: "@gemini"
+session: antigravity-20261206-144987
 needs: []
 branch: task/T0386-remove-the-unused-per-unit-description-field-from
 worktree: .plan/work/T0386-remove-the-unused-per-unit-description-field-from
@@ -14,6 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 1, duration_s: 59.4, input: 46461, output: 2234, cache_read: 298112, cache_write: 0}
 work_duration: 65.6
+contributors: "@codex"
 ---
 # T0386: Remove the unused per-unit description field from the food catalogue format, store, import, and export
 
@@ -26,12 +27,12 @@ Completion check: `npx vitest run tests/unit/foods-file.test.js tests/unit/foods
 Size estimate: 5 files, 120 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read foods-format.md, the food store and file code, and ADR-0007 in todos.server, read-only.
-- [ ] **[Implement]** Author failing tests: export without description, import of a file with description.
-- [ ] **[Verify]**    Run the food tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Remove the field from the format, store, export, and validation.
-- [ ] **[Verify]**    Run the unit suite, lint, and the service-worker check.
-- [ ] **[Doc]**       Update foods-format.md and CHANGELOG.md.
+- [x] **[Read]**      Read foods-format.md, the food store and file code, and ADR-0007 in todos.server, read-only.
+- [x] **[Implement]** Author failing tests: export without description, import of a file with description.
+- [x] **[Verify]**    Run the food tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Remove the field from the format, store, export, and validation.
+- [x] **[Verify]**    Run the unit suite, lint, and the service-worker check.
+- [x] **[Doc]**       Update foods-format.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -46,4 +47,15 @@ Size estimate: 5 files, 120 lines
 
 - [2026-12-06] **[Review]**
   Manager decision: remove the unit Note column and field too; the owner's backup holds no unit notes. Spec updated.
+
+- [2026-12-06] **[Implement]**
+  Removed per-unit description from store, import/export, Foods UI, CSS, gallery, wireframes, and specs. Size note: 14 files touched across code, UI, specs, and tests must land together.
+
+- [2026-12-06] **[Verify]**
+  Passed 2422 unit tests, ESLint, SW check, 82 E2E tests, and visual checks.
+  - Before: [before-1280-light.png](T0386-remove-the-unused-per-unit-description-field-from/before-1280-light.png) and [before-390-light.png](T0386-remove-the-unused-per-unit-description-field-from/before-390-light.png).
+  - After: [after-1280-light.png](T0386-remove-the-unused-per-unit-description-field-from/after-1280-light.png), [after-390-light.png](T0386-remove-the-unused-per-unit-description-field-from/after-390-light.png), [after-1280-dark.png](T0386-remove-the-unused-per-unit-description-field-from/after-1280-dark.png).
+  - Files touched: 14.
+  - Lines touched: 185.
+  - Reopenings: 0.
 
