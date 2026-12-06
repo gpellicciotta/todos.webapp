@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [!] T0374 [reason: awaiting human review] [owner: @gemini] Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
+- [~] T0374 [owner: @gemini] Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
 - [ ] T0375 [needs: T0374] Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
 - [x] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
 - [ ] T0377 [needs: T0374] Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
@@ -15,7 +15,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0384 [needs: T0380] Add an Edit entries button to each History occurrence that opens Status at that period.
 - [ ] T0385 [needs: T0377, T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
-- [!] T0387 [reason: awaiting human review] [owner: @claude] List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
+- [~] T0387 [owner: @claude] List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 
 ## Backlog
 *(Currently no tasks)*

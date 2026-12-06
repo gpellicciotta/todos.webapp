@@ -4,7 +4,7 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: active
 started_at: "2026-12-06T13:09:51Z"
 ended_at: —
 review: human
@@ -18,9 +18,10 @@ size_status: approved
 size_approved: unestimated
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-06T13:08:15Z"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T13:10:03Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0387: List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup
 
@@ -36,7 +37,7 @@ Completion check: the owner approves the list in review.
 - [x] **[Read]**      Read the backup format in docs/specs/backup-format.md and the backup file.
 - [x] **[Decide]**    Classify every amount goal: Times, Time spent, stays Amount, or unsure, with evidence.
 - [x] **[Doc]**       Write migration-list.md with one table per proposal and the unsure cases last.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -65,4 +66,7 @@ Completion check: the owner approves the list in review.
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @gpellicciotta.
 

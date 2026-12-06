@@ -5,7 +5,7 @@ session: antigravity-20261206-31203d
 needs: []
 branch: task/T0374-wireframe-and-specify-the-entry-form-quick-entry
 worktree: .plan/work/T0374-wireframe-and-specify-the-entry-form-quick-entry
-status: suspended
+status: active
 started_at: "2026-12-06T10:31:21Z"
 ended_at: —
 review: human
@@ -15,9 +15,10 @@ usage:
   worker: {turns: 4, duration_s: 1681.0, input: 579958, output: 55600, cache_read: 12454971, cache_write: 0}
 work_duration: 6132.7
 contributors: "@codex"
-review_status: pending
+review_status: rejected
 review_round: 2
 review_requested_at: "2026-12-06T12:50:56Z"
+reviewed_by: "@giova"
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
 
@@ -85,4 +86,8 @@ Size estimate: 6 files, 650 lines
 
 - [2026-12-06] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 2 rejected by @giova: Owner change via Claude: on narrow forms, Log sits at the right end of the value line.
+  - Findings: [review-findings-2.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-2.md).
 
