@@ -1,11 +1,11 @@
 ---
 id: T0396
-owner: ~
-needs: [T0379]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0396-show-food-suggestions-only-once-something-is-typed
+worktree: .plan/work/T0396-show-food-suggestions-only-once-something-is-typed
+status: active
+started_at: "2026-12-06T20:42:23Z"
 ended_at: —
 review: agent
 preview: none
@@ -34,9 +34,9 @@ The owner decided this on 2026-12-06.
 - [ ] **[Verify]**    Run tests/unit/food-picker.test.js, tests/e2e/quick-log-food.spec.js, lint, and the SW check.
 - [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Visual]**    Screenshot quick entry just after opening, before and after, at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playwright test tests/e2e/quick-log-food.spec.js` pass.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**

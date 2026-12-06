@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0396 Show food suggestions only once something is typed in Food, not when the empty field gets focus.
+- [~] T0396 [owner: @gemini] Show food suggestions only once something is typed in Food, not when the empty field gets focus.
 - [ ] T0395 Show who logged each entry in Status and quick entry on shared tasks, after the time as History does.
 - [x] T0390 Turn links in entry comments and task and list descriptions into clickable links.
 - [x] T0389 Render notes as Markdown and turn every link in a note into a clickable link.
