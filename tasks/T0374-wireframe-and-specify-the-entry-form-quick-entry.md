@@ -91,3 +91,9 @@ Size estimate: 6 files, 650 lines
   Round 2 rejected by @giova: Owner change via Claude: on narrow forms, Log sits at the right end of the value line.
   - Findings: [review-findings-2.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-2.md).
 
+- [2026-12-06] **[Verify]**
+  Addressed Round 2 owner change: put Log at the right end of the narrow value line with Comment and food sum below, kept edit Cancel and Save at the end, updated Entry Form spec, geometry tests, and 390 px screenshots.
+  - Files touched: 6.
+  - Lines touched: 543.
+  - Reopenings: 0.
+
