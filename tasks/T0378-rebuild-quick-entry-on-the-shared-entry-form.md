@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1131.4, input: 359459, output: 84032, cache_read: 13757979}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-06T16:48:53Z"
+work_duration: 1141.7
+reviewed_by: "@giova"
 ---
 # T0378: Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log
 
@@ -65,4 +72,19 @@ Size estimate: 7 files, 400 lines
 
 - [2026-12-06] **[Doc]**
   Updated module headers, Entry Form and Quick Entry rules in ui-design.md, and CHANGELOG.md.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @giova: An entry's value breaks inside its unit in the entries list at narrow widths.
+  - Findings: [review-findings-1.md](T0378-rebuild-quick-entry-on-the-shared-entry-form/review-findings-1.md).
+
+- [2026-12-06] **[Verify]**
+  Addressed Round 1 findings: stacked narrow entry body below time at 36rem, restored read-only edit borders, updated wireframes, ui-design.md, and added red/green 360px geometry test.
+  - Undeclared: docs/design/ui-wireframes.html, tests/e2e/wireframes.spec.js.
+  - Size note: Round 1 review rework added geometry tests and wireframe updates.
+  - Files touched: 13.
+  - Lines touched: 1345.
+  - Reopenings: 0.
 
