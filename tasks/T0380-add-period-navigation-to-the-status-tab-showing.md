@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1357.6, input: 518174, output: 99172, cache_read: 26930192}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-06T18:48:26Z"
+  worker: {turns: 2, duration_s: 2184.3, input: 751879, output: 156086, cache_read: 37054308}
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-06T19:34:09Z"
 work_duration: 1380.6
-reviewed_by: "@giova"
 ---
 # T0380: Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select
 
@@ -101,4 +100,7 @@ Size estimate: 7 files, 400 lines
   - Files touched: 9.
   - Lines touched: 1159.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 2 requested (mode: agent).
 
