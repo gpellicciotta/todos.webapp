@@ -1,11 +1,11 @@
 ---
 id: T0388
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0388-send-and-read-the-optional-food-values-on
+worktree: .plan/work/T0388-send-and-read-the-optional-food-values-on
+status: active
+started_at: "2026-12-06T13:46:25Z"
 ended_at: —
 review: agent
 preview: none
