@@ -12,13 +12,13 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 5, duration_s: 1960.9, input: 631623, output: 74047, cache_read: 16633978, cache_write: 0}
+  worker: {turns: 6, duration_s: 2889.0, input: 1115625, output: 137378, cache_read: 30876414, cache_write: 0}
 work_duration: 6132.7
 contributors: "@codex"
-review_status: rejected
-review_round: 3
-review_requested_at: "2026-12-06T13:46:06Z"
-reviewed_by: "@giova"
+review_status: approved
+review_round: 4
+review_requested_at: "2026-12-06T14:44:19Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
 
@@ -38,7 +38,7 @@ Size estimate: 6 files, 650 lines
 - [x] **[Doc]**       Update requirements, ui-design.md, visual-style-guide.md where needed, and CHANGELOG.md.
 - [x] **[Verify]**    Run the wireframe tests, lint, the service-worker check, and markdown lint.
 - [x] **[Visual]**    Screenshot the changed wireframes before and after at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -113,4 +113,10 @@ Size estimate: 6 files, 650 lines
   - Files touched: 8.
   - Lines touched: 741.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 4 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 4 approved by @gpellicciotta.
 

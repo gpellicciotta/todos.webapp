@@ -1,6 +1,7 @@
 ---
 id: T0389
 owner: "@gemini"
+session: antigravity-20261206-7c8e8a
 needs: []
 branch: task/T0389-render-notes-as-markdown-and-turn-every-link
 worktree: .plan/work/T0389-render-notes-as-markdown-and-turn-every-link
@@ -22,7 +23,7 @@ Completion check: `npx vitest run tests/unit/markdown.test.js tests/unit/notes-m
 Size estimate: 9 files, 450 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read markdown.js, the Notes Tab and History sections of ui-design.md, notes.js, and NOT-1.
+- [x] **[Read]**      Read markdown.js, the Notes Tab and History sections of ui-design.md, notes.js, and NOT-1.
 - [ ] **[Doc]**       Specify the Markdown subset and link rules in requirements.md, ui-design.md, and the Notes wireframe.
 - [ ] **[Implement]** Author failing unit tests for the note renderer, links, and unsafe input.
 - [ ] **[Implement]** Author a failing e2e test that renders a Markdown note with links at 390 and 1280 px.
