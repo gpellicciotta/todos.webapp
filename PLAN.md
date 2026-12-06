@@ -22,6 +22,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
 - [ ] T0392 [needs: T0391] Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
 - [ ] T0393 Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
+- [ ] T0394 [needs: T0378, T0379, T0380, T0381, T0382, T0383, T0384, T0385, T0391, T0392, T0393] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
 
 ## Backlog
 *(Currently no tasks)*
