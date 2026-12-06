@@ -78,3 +78,9 @@ Size estimate: 6 files, 650 lines
   Round 1 rejected by @giova: Review by Claude at the owner's request: Log right of Quantity in the wide food form, restore Quantity input rules, fix TSK-4 no-click rows.
   - Findings: [review-findings-1.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-1.md).
 
+- [2026-12-06] **[Verify]**
+  Addressed Round 1 review findings: moved wide food Log right of Quantity with sum below, restored Quantity rules, clarified no-click rows, moved TSK-24 after TSK-23, recaptured screenshots, and re-verified.
+  - Files touched: 6.
+  - Lines touched: 503.
+  - Reopenings: 0.
+
