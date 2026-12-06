@@ -5,18 +5,21 @@ session: antigravity-20261206-0fae0e
 needs: []
 branch: task/T0379-replace-the-food-picker-with-one-food-field
 worktree: .plan/work/T0379-replace-the-food-picker-with-one-food-field
-status: suspended
+status: completed
 started_at: "2026-12-06T19:37:38Z"
-ended_at: —
+ended_at: "2026-12-06T20:42:18Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1070.7, input: 376620, output: 85052, cache_read: 12741845}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T19:55:40Z"
 work_duration: 1083.1
+reviewed_by: "@claude"
+review_session: claude-20261206-57f4a9
+completion-commit: 70567737f4db405fa6ca4f5f439fa67227bb314e
 ---
 # T0379: Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum
 
@@ -35,7 +38,7 @@ Size estimate: 7 files, 380 lines
 - [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
 - [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -71,4 +74,11 @@ Size estimate: 7 files, 380 lines
 
 - [2026-12-06] **[Review]**
   Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @claude: Approved.
+  - Findings: [review-findings-1.md](T0379-replace-the-food-picker-with-one-food-field/review-findings-1.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
