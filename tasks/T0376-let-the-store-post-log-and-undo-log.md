@@ -5,19 +5,23 @@ session: antigravity-20261206-b68d5f
 needs: []
 branch: task/T0376-let-the-store-post-log-and-undo-log
 worktree: .plan/work/T0376-let-the-store-post-log-and-undo-log
-status: active
+status: completed
 started_at: "2026-12-06T10:33:23Z"
-ended_at: —
+ended_at: "2026-12-06T12:26:59Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 797.6, input: 394960, output: 56286, cache_read: 8445438, cache_write: 0}
-work_duration: 112.8
+  review: {turns: 1, duration_s: 88.0, input: 20, output: 4104, cache_read: 525440, cache_write: 69822}
+work_duration: 195.3
 contributors: "@codex"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T12:25:25Z"
+reviewed_by: "@claude"
+review_session: claude-20261206-bff09a
+completion-commit: 64cf05db8b0a5a8733ff0a37f0b7ff4db4d1199c
 ---
 # T0376: Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule
 
@@ -37,7 +41,7 @@ Size estimate: 4 files, 250 lines
 - [x] **[Implement]** Allow log and undo-log into any earlier occurrence, locally and through the sync queue.
 - [x] **[Verify]**    Run the unit suite and lint.
 - [x] **[Doc]**       Update local-store.md, the store header, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -68,4 +72,11 @@ Size estimate: 4 files, 250 lines
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @claude: Approved.
+  - Findings: [review-findings-1.md](T0376-let-the-store-post-log-and-undo-log/review-findings-1.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
