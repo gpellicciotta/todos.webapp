@@ -521,6 +521,21 @@
   border: 0;
 }
 
+.task-editor__fields[hidden] { display: none; }
+
+/* Period navigation (`TSK-25`), Entries Select header (`TSK-24`), and Select checkboxes on Status. */
+.period-nav { display: flex; align-items: center; gap: var(--space-1); }
+.period-nav > .icon-button:first-child { margin-inline-start: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav[data-current='true'] > .period-nav__next { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav__next > .icon { rotate: 180deg; }
+.period-nav__title {
+  flex: 1 1 auto; min-inline-size: 0; margin: 0; overflow: hidden;
+  font-size: var(--text-md); font-weight: var(--weight-semibold); text-align: center; text-overflow: ellipsis; white-space: nowrap;
+}
+.period-nav__today { flex: none; white-space: nowrap; }
+.entries-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.entries-head > .editor-panel__section-title { flex: 1 1 auto; margin: 0; }
+
 /* A deleted task keeps its values readable and hides the controls it cannot use (BIN-6). */
 .task-editor__fields:disabled .field__control {
   color: var(--color-text-muted);

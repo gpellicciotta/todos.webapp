@@ -1608,9 +1608,10 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     expect(q('[data-part="window-line"]').title).toContain('2026');
   });
 
-  it('names the window under the status line', async () => {
+  it('names the window in period navigation for recurring tasks and under the status line for one-offs', async () => {
     await open(goalTask({ target: 3 }, {}, { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' }));
-    expect(q('[data-part="window-line"]').textContent).toBe('23 Nov 2026 – 29 Nov 2026');
+    expect(q('[data-part="period-title"]').textContent).toBe('This week, 23 – 29 Nov');
+    expect(visible(q('[data-part="window-line"]'))).toBe(false);
     await panel.destroy();
     await open(goalTask({}, {}));
     expect(q('[data-part="window-line"]').textContent).toBe('Due 30 Nov 2026');
@@ -1932,17 +1933,17 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] });
     const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
 
-    it('draws each entry as History does: time and author, then the value and comment indented, plus a remove button', async () => {
+    it('draws each entry as the shared quick-entry row: time column, value and comment body, and a remove button', async () => {
       await open(cake(), { events: EVENTS });
       const list = document.querySelector('[data-section="status"] [data-part="entries"]');
-      expect(list.classList.contains('records')).toBe(true);
+      expect(list.classList.contains('entries')).toBe(true);
       const [first] = items();
-      expect(first.classList.contains('record')).toBe(true);
-      expect([...first.children].map((child) => child.className)).toEqual(['record__time', 'icon-button task-editor__entry-remove', 'record__text', 'record__comment']);
-      expect(first.querySelector('.record__time time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
-      expect(first.querySelector('.record__who').textContent).toBe(' · You');
-      expect(first.querySelector('.record__text').textContent).toBe('300 kcal');
-      expect(first.querySelector('.record__comment').textContent).toBe('Cake');
+      expect(first.classList.contains('entry')).toBe(true);
+      expect([...first.children].map((child) => child.className)).toEqual(['entry__time', 'entry__body', 'icon-button entry__remove']);
+      expect(first.querySelector('time.entry__time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+      expect(first.querySelector('time.entry__time').title).toContain(' · You');
+      expect(first.querySelector('.entry__value').textContent).toBe('300 kcal');
+      expect(first.querySelector('.entry__comment').textContent).toBe('Cake');
       expect(first.querySelector('[data-action="remove-entry"]').getAttribute('aria-label')).toBe('Remove 300 kcal');
     });
 
@@ -1966,10 +1967,10 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       const toaster = { show: vi.fn() };
       await open(cake(), { events: EVENTS, toaster });
       const originalTime = items()[0].querySelector('time').textContent;
-      expect(items()[0].lastElementChild.classList.contains('record__comment')).toBe(true);
+      expect(items()[0].querySelector('.entry__comment')?.textContent).toBe('Cake');
       await click(items()[0].querySelector('[data-action="remove-entry"]'));
       expect(items()).toHaveLength(1);
-      expect(q('[data-part="entries-total"]').textContent).toContain('320 kcal');
+      expect(q('[data-part="progress"]').textContent).toContain('320 / max 1,600 kcal');
       expect(store.undoLog).not.toHaveBeenCalled();
       const options = toaster.show.mock.calls.at(-1)[1];
       options.onDismiss('action');
@@ -2001,13 +2002,13 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       expect(q('[data-part="progress"]').textContent).toContain('70');
     });
 
-    it('lists the live entries of the current period, newest first, with their total', async () => {
+    it('lists the live entries of the current period, newest first, without a Total line', async () => {
       await open(cake(), { events: EVENTS });
       expect(items().map((item) => item.dataset.entry)).toEqual(['e2', 'e1']);
       expect(items()[0].textContent).toContain('Cake');
       expect(items()[0].textContent).toContain('300 kcal');
       expect(items()[1].textContent).toContain('Croissant');
-      expect(q('[data-part="entries-total"]').textContent).toContain('620 kcal');
+      expect(q('[data-part="entries-total"]')).toBeNull();
     });
 
     it('removes an entry with an undo-log when the toast closes', async () => {
@@ -2051,6 +2052,214 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
       await editor.idle();
       expect(items()).toHaveLength(2);
+      expect(items().every((item) => !visible(item.querySelector('button[data-action="remove-entry"]')))).toBe(true);
+    });
+  });
+
+  describe('period navigation and Select (TSK-25)', () => {
+    const DAILY = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+    const WEEKLY = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+    const KCAL = { direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' };
+    const DAY_NOW = '2026-11-17T12:00:00.000Z';
+    const occ = (number, start, due, fields = {}) => ({
+      'task-id': 't1', occurrence: number, 'start-time': start, 'due-time': due,
+      'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+      progress: 0, 'time-spent-seconds': 0, status: 'completed', 'close-time': due, entries: [], ...fields,
+    });
+    const SUN = occ(1, '2026-11-15T00:00:00.000Z', '2026-11-16T00:00:00.000Z', { progress: 1400, status: 'completed', entries: ['s1'] });
+    const MON = occ(2, '2026-11-16T00:00:00.000Z', '2026-11-17T00:00:00.000Z', { progress: 1720, status: 'failed', entries: ['m1', 'm2', 'm3'] });
+    const TUE = occ(3, '2026-11-17T00:00:00.000Z', '2026-11-18T00:00:00.000Z', { progress: 640, status: 'in-progress', 'close-time': null, entries: ['t1'] });
+    const DAILY_EVENTS = [
+      logged('s1', { amount: 1400, label: 'Sunday meals' }, '2026-11-15T18:00:00.000Z', 1),
+      logged('m1', { amount: 580, label: 'Bread' }, '2026-11-16T08:00:00.000Z', 2),
+      logged('m2', { amount: 640, label: 'Pasta salad' }, '2026-11-16T12:30:00.000Z', 2),
+      logged('m3', { amount: 500, label: 'Pizza' }, '2026-11-16T19:00:00.000Z', 2),
+      logged('t1', { amount: 640, label: 'Lunch' }, '2026-11-17T11:30:00.000Z', 3),
+    ];
+    const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
+
+    it('moves back two periods and forward again, showing Today only away from the current one', async () => {
+      await open(goalTask(KCAL, TUE, DAILY), { now: DAY_NOW, occurrences: [SUN, MON, TUE], events: DAILY_EVENTS });
+      expect(visible(q('[data-part="period-nav"]'))).toBe(true);
+      expect(q('[data-part="period-title"]').textContent).toBe('Today, Tue 17 Nov');
+      expect(action('prev-period').disabled).toBe(false);
+      expect(action('next-period').disabled).toBe(true);
+      expect(visible(action('today-period'))).toBe(false);
+
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      expect(action('prev-period').disabled).toBe(false);
+      expect(action('next-period').disabled).toBe(false);
+      expect(visible(action('today-period'))).toBe(true);
+
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Sun 15 Nov');
+      expect(action('prev-period').disabled).toBe(true);
+      expect(action('next-period').disabled).toBe(false);
+      expect(visible(action('today-period'))).toBe(true);
+
+      await click(action('next-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      await click(action('today-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Today, Tue 17 Nov');
+      expect(action('next-period').disabled).toBe(true);
+      expect(visible(action('today-period'))).toBe(false);
+
+      // One-off tasks show no period navigation.
+      await panel.destroy();
+      await open(goalTask({}), { now: DAY_NOW });
+      expect(visible(q('[data-part="period-nav"]'))).toBe(false);
+    });
+
+    it('reads past periods from the service while connected and keeps initial open free of server calls', async () => {
+      const api = {
+        send: vi.fn(async (method, path) => ({
+          status: 200, ok: true, headers: { get: () => null },
+          body: path.endsWith('/occurrences') ? [SUN, MON, TUE] : DAILY_EVENTS,
+        })),
+      };
+      await open(goalTask(KCAL, { ...TUE, entries: [] }, DAILY), { now: DAY_NOW, occurrences: [TUE], events: [], api });
+      expect(api.send).not.toHaveBeenCalled();
+      await click(action('prev-period'));
+      await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov'));
+      expect(api.send).toHaveBeenCalledWith('GET', '/api/tasks/t1/occurrences');
+      expect(api.send).toHaveBeenCalledWith('GET', '/api/tasks/t1/events');
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m3', 'm2', 'm1']);
+    });
+
+    it('shows a past period verdict and entries without a Total line, and updates verdict on Remove with Undo', async () => {
+      const toaster = { show: vi.fn() };
+      await open(goalTask(KCAL, TUE, DAILY), { now: DAY_NOW, occurrences: [SUN, MON, TUE], events: DAILY_EVENTS, toaster });
+      expect(q('[data-part="entries-total"]')).toBeNull();
+      await click(action('prev-period'));
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+      expect(q('[data-part="progress-box"]').dataset.state).toBe('over');
+      expect(q('[data-part="next"]').textContent).toBe('Ended 120 kcal over the limit.');
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m3', 'm2', 'm1']);
+
+      await click(items()[0].querySelector('button[data-action="remove-entry"]'));
+      expect(q('[data-part="progress"]').textContent).toBe('1,220 / max 1,600 kcal');
+      expect(q('[data-part="progress-box"]').dataset.state).toBe('normal');
+      expect(q('[data-part="next"]').textContent).toBe('Completed: stayed within the limit.');
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m2', 'm1']);
+
+      const toastOpts = toaster.show.mock.calls.at(-1)[1];
+      toastOpts.onDismiss('action');
+      toastOpts.onAction();
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+      expect(items()).toHaveLength(3);
+
+      await click(items()[0].querySelector('button[data-action="remove-entry"]'));
+      toaster.show.mock.calls.at(-1)[1].onDismiss('timeout');
+      await tick();
+      expect(store.undoLog).toHaveBeenCalledWith('t1', 'm3');
+    });
+
+    it('shows a past completed at-least period verdict with the day it reached target', async () => {
+      const lastWeek = {
+        'task-id': 't1', occurrence: 1, 'start-time': '2026-11-09T00:00:00.000Z', 'due-time': '2026-11-16T00:00:00.000Z',
+        'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12_000, 'goal-unit': null,
+        progress: 12_600, 'time-spent-seconds': 12_600, status: 'completed', 'close-time': '2026-11-16T00:00:00.000Z', entries: ['w1', 'w2'],
+      };
+      const thisWeek = {
+        'task-id': 't1', occurrence: 2, 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-23T00:00:00.000Z',
+        'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12_000, 'goal-unit': null,
+        progress: 0, 'time-spent-seconds': 0, status: 'ready', 'close-time': null, entries: [],
+      };
+      const events = [
+        logged('w1', { 'time-spent-seconds': 7200, label: 'Swim' }, '2026-11-12T18:30:00.000Z', 1),
+        logged('w2', { 'time-spent-seconds': 5400, label: 'Run' }, '2026-11-14T09:00:00.000Z', 1),
+      ];
+      await open(goalTask({ measure: 'time', target: 12_000 }, thisWeek, WEEKLY), { now: DAY_NOW, occurrences: [lastWeek, thisWeek], events });
+      expect(q('[data-part="period-title"]').textContent).toBe('This week, 16 – 22 Nov');
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('9 – 15 Nov');
+      expect(q('[data-part="progress"]').textContent).toBe('3 h 30 min / 3 h 20 min');
+      expect(q('[data-part="next"]').textContent).toBe('Completed: reached on Sat 14 Nov.');
+    });
+
+    it('removes two selected entries at once with Undo through Select', async () => {
+      const toaster = { show: vi.fn() };
+      await open(goalTask(KCAL, TUE, DAILY), { now: DAY_NOW, occurrences: [SUN, MON, TUE], events: DAILY_EVENTS, toaster });
+      await click(action('prev-period'));
+      expect(visible(action('select-entries'))).toBe(true);
+      expect(visible(action('remove-selected'))).toBe(false);
+      expect(visible(action('done-select'))).toBe(false);
+
+      await click(action('select-entries'));
+      expect(visible(action('select-entries'))).toBe(false);
+      expect(visible(action('remove-selected'))).toBe(true);
+      expect(visible(action('done-select'))).toBe(true);
+      expect(action('remove-selected').disabled).toBe(true);
+
+      const picks = () => [...document.querySelectorAll('[data-section="status"] .entry__pick')];
+      const checkPick = (index) => {
+        picks()[index].checked = true;
+        picks()[index].dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      expect(picks()).toHaveLength(3);
+      expect([...items()[0].children].map((child) => child.className)).toEqual(['checkbox__control entry__pick', 'entry__time', 'entry__body']);
+      checkPick(0);
+      checkPick(1);
+      expect(action('remove-selected').disabled).toBe(false);
+      expect(action('remove-selected').textContent).toBe('Remove 2 entries');
+
+      await click(action('remove-selected'));
+      expect(visible(action('select-entries'))).toBe(true);
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m1']);
+      expect(q('[data-part="progress"]').textContent).toBe('580 / max 1,600 kcal');
+      expect(q('[data-part="next"]').textContent).toBe('Completed: stayed within the limit.');
+      expect(toaster.show).toHaveBeenCalledWith('Removed 2 entries.', expect.objectContaining({ undo: true }));
+      expect(store.undoLog).not.toHaveBeenCalled();
+
+      // Undo restores both entries and the Failed verdict.
+      const opts = toaster.show.mock.calls.at(-1)[1];
+      opts.onDismiss('action');
+      opts.onAction();
+      expect(items().map((item) => item.dataset.entry)).toEqual(['m3', 'm2', 'm1']);
+      expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+
+      // Removing again and dismissing commits undo-log for both entries.
+      await click(action('select-entries'));
+      checkPick(0);
+      checkPick(1);
+      await click(action('remove-selected'));
+      toaster.show.mock.calls.at(-1)[1].onDismiss('timeout');
+      await tick();
+      await tick();
+      expect(store.undoLog).toHaveBeenCalledTimes(2);
+      expect(store.undoLog).toHaveBeenNthCalledWith(1, 't1', 'm3');
+      expect(store.undoLog).toHaveBeenNthCalledWith(2, 't1', 'm2');
+    });
+
+    it('lets a viewer navigate past periods while hiding Select and Remove', async () => {
+      const task = { ...goalTask(KCAL, TUE, DAILY), 'owner-id': 9 };
+      resetBody('<div data-editor-slot hidden></div>');
+      panel?.destroy();
+      store = fakeStore();
+      store.getTask = vi.fn(async () => task);
+      store.occurrencesOfTask = vi.fn(async () => [SUN, MON, TUE]);
+      store.eventsOfTask = vi.fn(async () => DAILY_EVENTS);
+      store.listLists = vi.fn(async () => [{ id: 'l1', name: 'Home', role: 'viewer', owner: { id: 9, name: 'Sam Roe' } }]);
+      store.listsOfTask = vi.fn(async () => ['l1']);
+      store.queue = { getState: vi.fn(async () => 3) };
+      let editor;
+      panel = createEditorPanel({
+        slot: document.querySelector('[data-editor-slot]'), close: vi.fn(),
+        editors: { task: (view, route) => {
+          editor = mountTaskEditor(view, route, { store, toaster: { show: vi.fn() }, locale: 'en', now: () => new Date(DAY_NOW) });
+          return editor;
+        } },
+      });
+      panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
+      await editor.idle();
+      expect(action('prev-period').disabled).toBe(false);
+      expect(visible(action('select-entries'))).toBe(false);
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      expect(items()).toHaveLength(3);
+      expect(visible(action('select-entries'))).toBe(false);
       expect(items().every((item) => !visible(item.querySelector('button[data-action="remove-entry"]')))).toBe(true);
     });
   });

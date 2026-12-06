@@ -14,7 +14,7 @@ import { isRecurring } from '../core/occurrences.js';
 import { durationWords, entryWords, formatMeasure, progressOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
 import { CONFIRM_ABOVE_SECONDS, createEntryForm, parseEntry } from './entry-form.js';
-import { recordTime } from './records.js';
+import { entryItem } from './records.js';
 
 export { CONFIRM_ABOVE_SECONDS, parseEntry };
 
@@ -316,19 +316,17 @@ export function createQuickLog({
         return li;
       }
       const words = entryWords(item, goal, currentDayOptions.locale);
-      const li = make(doc, 'li', 'entry');
-      li.dataset.entry = item.id;
-      const time = recordTime(doc, item['creation-time'], currentOneDay, currentDayOptions);
-      time.classList.add('entry__time');
-      const body = make(doc, 'span', 'entry__body');
-      body.append(make(doc, 'span', 'entry__value', formatEntryValue(item, goal, currentDayOptions.locale)));
-      if (item.label) {
-        body.append(make(doc, 'span', 'entry__comment', item.label));
-      }
       const editBtn = iconAction(doc, 'edit', 'edit-entry', STRINGS.editLabel(words), STRINGS.editTitle, 'entry__edit');
       const removeBtn = iconAction(doc, 'close', 'remove-entry', STRINGS.removeLabel(words), STRINGS.removeTitle, 'entry__remove');
-      li.append(time, body, editBtn, removeBtn);
-      return li;
+      return entryItem(doc, {
+        id: item.id,
+        time: item['creation-time'],
+        text: formatEntryValue(item, goal, currentDayOptions.locale),
+        comment: item.label,
+        oneDay: currentOneDay,
+        options: currentDayOptions,
+        actions: [editBtn, removeBtn],
+      });
     }));
     if (pendingFocus) {
       pendingFocus.focus();

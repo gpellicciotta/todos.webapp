@@ -960,6 +960,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - **[Decided]** On recurring tasks, period navigation heads the tab with `‹`, the period title, `›`, and `Today` (`TSK-25`).
   - Current period titles read like `"Today, Tue 17 Nov"` or `"This week, 16 – 22 Nov"`; `›` is disabled and `Today` hides.
   - Past period titles show only their date, such as `"Mon 16 Nov"` or `"9 – 15 Nov"`, keeping one line beside `Today`.
+  - `‹` disables at the oldest period; moving back loads earlier periods from the service while connected or from local stores.
+  - When a pressed navigation button disables or hides, focus moves to its enabled sibling or the status heading.
   - One-off tasks have no period navigation.
 - The progress box follows: the progress and target in large text, a meter, and a second line for what comes next or the verdict.
   - A past period puts its verdict on the second line, such as `"Completed: reached on Sat 14 Nov."`
@@ -979,6 +981,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - The entries follow, under a rule: the live entries of the shown period, newest first (`TSK-24`).
   - The header row puts `Entries` on the left and a quiet `Select` button on the right.
   - `Select` turns entries into checkboxes, replaces `Select` with `Remove {{n}} entries` (danger) and `Done`, and hides `Add entry`.
+  - `Remove` stays disabled until at least one entry is checked; `Done` or changing periods exits selection mode.
+  - Removing selected entries refolds the period's progress and verdict at once and shows one Undo toast.
   - Each entry row shows time, value and optional comment, and Edit and Remove icon buttons, matching quick entry.
   - Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`TSK-21`, `NOT-7`).
     Long addresses wrap anywhere; comments stay plain text, and edit fields, toasts, tooltips, and search stay plain text.

@@ -5,8 +5,10 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
  * Task editor: every field of one task, saved on change, with no Save button.
  *
  * Four tabs under the header split the sections, with the vendored tabs.js; each open starts on Status (`TSK-18`).
- * Status: the status line, the progress box with its meter, the actions no log derives (Check off, the checks stepper,
- * Mark started, Reopen, Check off previous period), the Log form, and the live entries with Undo (TSK-21, TSK-22).
+ * Status: period navigation (`‹`, `›`, `Today`) on recurring tasks (`TSK-25`), the progress box with its meter and verdict,
+ * the actions no log derives (Check off, the checks stepper, Mark started, Reopen, Check off previous period), the Log form,
+ * and the period's live entries with Remove, Select bulk removal, and Undo (TSK-21, TSK-22, TSK-24).
+ * Past periods read from the service while connected and from the local stores in local mode.
  * What is logged decides the status, so there are no status buttons; the rules of progress sit in core/progress.js.
  * Notes: the note thread (`NOT-1` to `NOT-6`), whose add field also searches it.
  * Configuration, with a rule between each part: description (`TSK-1`), lists (`TSK-8`), Goal (`TSK-15`),
@@ -31,7 +33,7 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
  * there the panel sits beside the rows, so the user keeps typing the next task (`TSK-13`).
  */
 
-import { displayTask, foldLog, graceOccurrence, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
+import { displayTask, foldLog, graceOccurrence, isPeriodEnd, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
 import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
@@ -41,7 +43,7 @@ import { renderLinks } from '../ui/markdown.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
-import { periodDays, recordAuthor, recordItem } from './records.js';
+import { entryItem, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
 import { createTaskHistory, readServerOccurrences } from './task-history.js';
 import { createNoteThread } from './notes.js';
 import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
@@ -64,7 +66,17 @@ const STRINGS = Object.freeze({
   endedAbove: 'The window ended above the limit.', cancelled: 'This task is cancelled.', carried: ' (carried)', max: 'max ',
   log: 'Log', logForm: 'Log an entry', logLabel: 'Comment', logCheck: 'Check', logTime: 'Time spent', logAmount: 'Amount', logReading: 'Reading',
   entries: 'Entries', entriesEmpty: 'No entries yet.',
-  entriesTotal: (words) => `Total: ${words}`, undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
+  prevPeriod: 'Previous period', nextPeriod: 'Next period', todayButton: 'Today',
+  select: 'Select', done: 'Done', remove: 'Remove',
+  removeSelected: (count) => (count === 0 ? 'Remove' : count === 1 ? 'Remove 1 entry' : `Remove ${count} entries`),
+  removedCount: (count) => `Removed ${count} entries.`,
+  selectEntry: (what) => `Select ${what}`,
+  pastReachedOn: (day) => `Completed: reached on ${day}.`, pastReached: 'Completed: target reached.',
+  pastWithin: 'Completed: stayed within the limit.', pastOver: (words) => `Ended ${words} over the limit.`,
+  pastNoReading: 'Failed: no reading logged.', pastAbove: 'Failed: ended above the limit.',
+  pastBelow: 'Failed: ended below the target.', pastCancelled: 'Cancelled.',
+  pastMissed: 'Missed: ended below the target.', pastPartly: 'Partly done: ended below the target.',
+  undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
   logAmountInvalid: 'Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.',
   logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.',
   longTime: (hours, minutes) => `Log ${hours} h ${minutes} min? That is more than 12 hours.`, change: 'Change', logAnyway: 'Log anyway',
@@ -194,7 +206,10 @@ function targetFits(measure, value) {
 async function readServerEvents(api, taskId) {
   try {
     const response = await api.send('GET', `/api/tasks/${taskId}/events`);
-    return response.ok && Array.isArray(response.body) ? response.body : null;
+    if (!response.ok) {
+      return null;
+    }
+    return Array.isArray(response.body) ? response.body : Array.isArray(response.body?.elements) ? response.body.elements : null;
   }
   catch {
     // No connection or no token: the local events answer instead.
@@ -227,6 +242,15 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let userEvents = [];
   let loggedEvents = [];
   let occurrenceEvents = [];
+  let localOccurrences = [];
+  let remoteOccurrences = null;
+  let remoteEvents = null;
+  let remoteLoaded = false;
+  let localEventIds = new Set();
+  let localEventsLoaded = false;
+  let viewedOccurrence = null;
+  let selecting = false;
+  const selectedIds = new Set();
   let shownDeleted = false;
   let pending = null;
   let destroyed = false;
@@ -332,9 +356,11 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     tabs[name] = tab;
     panels[name] = tabPanel;
   }
-  // The fields of Status, Notes, and Configuration sit in fieldsets, which disable them all for a deleted task or a viewer.
-  const fieldsets = ['status', 'notes', 'configuration'].map((name) => panels[name].appendChild(el(doc, 'fieldset', 'task-editor__fields editor-columns')));
-  const [statusFields, noteFields, configFields] = fieldsets;
+  // Status holds its editable controls in statusFields so period navigation stays enabled for viewers and deleted tasks.
+  const statusFields = el(doc, 'fieldset', 'task-editor__fields editor-columns');
+  const noteFields = panels.notes.appendChild(el(doc, 'fieldset', 'task-editor__fields editor-columns'));
+  const configFields = panels.configuration.appendChild(el(doc, 'fieldset', 'task-editor__fields editor-columns'));
+  const fieldsets = [statusFields, noteFields, configFields];
   let readOnly = false;
   // Closing saves typed values, whose errors then select no tab.
   let closing = false;
@@ -558,22 +584,46 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const pickerSlot = el(doc, 'div', 'task-editor__food-slot');
   logForm.append(pickerSlot, logFields, logLabel.element, logError, logConfirm, logActions);
 
-  // The entries of the current period, newest first, under their own rule.
+  // Period navigation heads Status on recurring tasks: previous, the period title on one line, next, and Today when away.
+  const periodNav = el(doc, 'div', 'period-nav');
+  periodNav.dataset.part = 'period-nav';
+  periodNav.hidden = true;
+  const prevPeriod = iconButton('back', STRINGS.prevPeriod);
+  prevPeriod.dataset.action = 'prev-period';
+  const periodTitle = el(doc, 'h3', 'period-nav__title');
+  periodTitle.dataset.part = 'period-title';
+  const nextPeriod = iconButton('back', STRINGS.nextPeriod);
+  nextPeriod.classList.add('period-nav__next');
+  nextPeriod.dataset.action = 'next-period';
+  const todayPeriod = actionButton('today-period', STRINGS.todayButton);
+  todayPeriod.classList.add('period-nav__today');
+  todayPeriod.hidden = true;
+  periodNav.append(prevPeriod, periodTitle, nextPeriod, todayPeriod);
+
+  // The entries of the shown period, newest first, with Select and Remove, under their own rule.
+  const entriesHead = el(doc, 'div', 'entries-head');
+  entriesHead.dataset.part = 'entries-head';
+  const selectEntries = actionButton('select-entries', STRINGS.select, 'quiet');
+  const removeSelected = actionButton('remove-selected', STRINGS.remove, 'danger');
+  removeSelected.hidden = true;
+  removeSelected.disabled = true;
+  const doneSelect = actionButton('done-select', STRINGS.done, 'secondary');
+  doneSelect.hidden = true;
+  entriesHead.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.entries), selectEntries, removeSelected, doneSelect);
   const entriesBlock = part('entries-block');
-  const entriesList = el(doc, 'ul', 'records task-editor__entries');
+  const entriesList = el(doc, 'ul', 'entries task-editor__entries');
   entriesList.dataset.part = 'entries';
   const entriesEmpty = part('entries-empty', 'p', STRINGS.entriesEmpty);
   entriesEmpty.classList.add('editor-panel__details');
-  const entriesTotal = part('entries-total', 'p');
-  entriesTotal.classList.add('editor-panel__details');
-  entriesBlock.append(entriesEmpty, entriesList, entriesTotal);
+  entriesBlock.append(entriesEmpty, entriesList);
 
-  const statusSection = section(statusFields, 'status');
-  statusSection.append(windowLine, uncancelHint, progressBox, actions);
+  const statusSection = section(panels.status, 'status');
+  statusSection.append(periodNav, windowLine, uncancelHint, progressBox, statusFields);
+  statusFields.append(actions);
+  rule(statusFields);
+  statusFields.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.log), logForm);
   rule(statusSection);
-  statusSection.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.log), logForm);
-  rule(statusSection);
-  statusSection.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.entries), entriesBlock);
+  statusSection.append(entriesHead, entriesBlock);
 
   // What the last fill showed, so a click acts on the state the user saw.
   let shownOccurrence = null;
@@ -663,32 +713,167 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
   };
   doc.defaultView?.addEventListener('pagehide', flushRemovals);
-  entriesList.addEventListener('click', (event) => {
-    const button = event.target.closest?.('button[data-action="remove-entry"]');
-    const entry = button && liveEntries.find((item) => item.id === button.closest('li').dataset.entry);
-    if (!entry || button.disabled) {
+  /** Merge remote and local events by identifier, tracking which ones exist locally. */
+  function setEvents(local, remote) {
+    localEventIds = new Set(local.map((event) => event.id));
+    const combined = [...(remote ?? []), ...local];
+    userEvents = combined.filter((event) => USER_EVENT_TYPES.includes(event.type));
+    occurrenceEvents = [...new Map(combined.map((event) => [event.id, event])).values()];
+    loggedEvents = [...new Map(combined.filter((event) => event.type === 'log' || event.type === 'undo-log').map((event) => [event.id, event])).values()];
+    for (const event of loggedEvents) {
+      if (event.type === 'undo-log') {
+        pendingRemovals.delete(event['target-event-id']);
+      }
+    }
+  }
+
+  /** Known occurrences sorted oldest to newest; local copies beat remote, and current beats earlier snapshots. */
+  function knownOccurrences(shownTask) {
+    const byNumber = new Map([...(remoteOccurrences ?? []), ...localOccurrences, shownTask['current-occurrence']].map((item) => [item.occurrence, item]));
+    return [...byNumber.values()].sort((a, b) => a.occurrence - b.occurrence);
+  }
+
+  /** Load past occurrences and events lazily on first backward navigation. */
+  async function loadPastData() {
+    const connected = Boolean(api) && session?.state?.() === 'connected';
+    if (connected && !remoteLoaded) {
+      const [occ, ev, localEv] = await Promise.all([readServerOccurrences(api, taskId), readServerEvents(api, taskId), store.eventsOfTask ? store.eventsOfTask(taskId) : []]);
+      if (destroyed) {
+        return;
+      }
+      remoteLoaded = true;
+      remoteOccurrences = occ ?? remoteOccurrences;
+      remoteEvents = ev ?? remoteEvents;
+      localEventsLoaded = true;
+      setEvents(localEv, remoteEvents);
+    }
+    else if (!connected && !localEventsLoaded) {
+      const localEv = store.eventsOfTask ? await store.eventsOfTask(taskId) : [];
+      if (destroyed) {
+        return;
+      }
+      localEventsLoaded = true;
+      setEvents(localEv, null);
+    }
+  }
+
+  /** Step backward or forward by one occurrence, keeping keyboard focus in the nav row. */
+  async function movePeriod(delta) {
+    if (!task) {
       return;
     }
-    const words = entryWords(entry, progressOf(shownOccurrence, task['lifecycle-rules']), locale);
-    pendingRemovals.set(entry.id, { entry, committing: false });
+    const trigger = delta < 0 ? prevPeriod : nextPeriod;
+    const hadFocus = doc.activeElement === trigger;
+    selecting = false;
+    selectedIds.clear();
+    if (delta < 0) {
+      await loadPastData();
+      if (destroyed || !task) {
+        return;
+      }
+    }
+    const shownTask = displayTask(task, now());
+    const current = shownTask['current-occurrence'];
+    const list = knownOccurrences(shownTask);
+    const index = list.findIndex((item) => item.occurrence === (viewedOccurrence ?? current.occurrence));
+    const target = index >= 0 ? list[index + delta] : null;
+    if (target) {
+      viewedOccurrence = target.occurrence === current.occurrence ? null : target.occurrence;
+    }
     fillStatus();
-    toaster.show(`Removed ${words}.`, {
+    if (hadFocus && trigger.disabled) {
+      const fallback = delta < 0 ? nextPeriod : prevPeriod;
+      (!fallback.disabled ? fallback : statusLine).focus();
+    }
+  }
+
+  prevPeriod.addEventListener('click', () => movePeriod(-1));
+  nextPeriod.addEventListener('click', () => movePeriod(1));
+  todayPeriod.addEventListener('click', () => {
+    if (!task) {
+      return;
+    }
+    const hadFocus = doc.activeElement === todayPeriod;
+    selecting = false;
+    selectedIds.clear();
+    viewedOccurrence = null;
+    fillStatus();
+    if (hadFocus) {
+      (!prevPeriod.disabled ? prevPeriod : statusLine).focus();
+    }
+  });
+
+  /** Hide one or more entries, refold progress and verdict immediately, and offer one Undo toast. */
+  function removeEntries(entries) {
+    if (!entries.length || !shownOccurrence) {
+      return;
+    }
+    const p = progressOf(shownOccurrence, task['lifecycle-rules']);
+    for (const entry of entries) {
+      pendingRemovals.set(entry.id, { entry, committing: false });
+    }
+    selecting = false;
+    selectedIds.clear();
+    fillStatus();
+    const message = entries.length === 1 ? `Removed ${entryWords(entries[0], p, locale)}.` : STRINGS.removedCount(entries.length);
+    toaster.show(message, {
       undo: true,
       onAction: () => {
-        if (pendingRemovals.get(entry.id)?.committing) {
-          return;
+        for (const entry of entries) {
+          if (!pendingRemovals.get(entry.id)?.committing) {
+            pendingRemovals.delete(entry.id);
+          }
         }
-        pendingRemovals.delete(entry.id);
         if (!destroyed) {
           fillStatus();
         }
       },
       onDismiss: (reason) => {
         if (reason !== 'action') {
-          commitRemoval(entry.id);
+          for (const entry of entries) {
+            commitRemoval(entry.id);
+          }
         }
       },
     });
+  }
+
+  entriesList.addEventListener('click', (event) => {
+    const button = event.target.closest?.('button[data-action="remove-entry"]');
+    const entry = button && liveEntries.find((item) => item.id === button.closest('li').dataset.entry);
+    if (entry && !button.disabled) {
+      removeEntries([entry]);
+    }
+  });
+  entriesList.addEventListener('change', (event) => {
+    const id = event.target?.matches?.('.entry__pick') ? event.target.closest('li')?.dataset.entry : null;
+    if (id) {
+      selectedIds[event.target.checked ? 'add' : 'delete'](id);
+      updateSelectBar();
+    }
+  });
+  selectEntries.addEventListener('click', () => {
+    if (!readOnly && liveEntries.length) {
+      selecting = true;
+      selectedIds.clear();
+      showEntries(progressOf(shownOccurrence, task['lifecycle-rules']));
+      updateSelectBar();
+      (entriesList.querySelector('.entry__pick') ?? doneSelect).focus();
+    }
+  });
+  doneSelect.addEventListener('click', () => {
+    selecting = false;
+    selectedIds.clear();
+    showEntries(progressOf(shownOccurrence, task['lifecycle-rules']));
+    updateSelectBar();
+    (!selectEntries.hidden ? selectEntries : statusLine).focus();
+  });
+  removeSelected.addEventListener('click', () => {
+    const picked = liveEntries.filter((entry) => selectedIds.has(entry.id));
+    if (picked.length) {
+      removeEntries(picked);
+      (!selectEntries.hidden ? selectEntries : statusLine).focus();
+    }
   });
 
   /**
@@ -1304,6 +1489,64 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return STRINGS.toGo(words(Math.max(0, p.target - p.value)));
   }
 
+  /** Tell the verdict of a past recurring occurrence for the progress box (`TSK-25`). */
+  function pastVerdict(occurrence, p, entries) {
+    const words = (value) => formatMeasure(p.measure, value, p.unit, locale);
+    const atMost = p.direction === 'at-most';
+    const { status } = occurrence;
+    if (status === 'cancelled') {
+      return STRINGS.pastCancelled;
+    }
+    if (status === 'failed') {
+      const over = atMost ? overage(occurrence) : 0;
+      return atMost ? (over > 0 ? STRINGS.pastOver(words(over)) : p.value === null ? STRINGS.pastNoReading : STRINGS.pastAbove) : STRINGS.pastBelow;
+    }
+    if (status === 'completed') {
+      if (atMost) {
+        return STRINGS.pastWithin;
+      }
+      let sum = 0;
+      const hit = [...entries].reverse().find((entry) => {
+        sum = p.measure === 'checks' ? sum + (entry.checked ? 1 : 0)
+          : p.measure === 'time' ? sum + (typeof entry['time-spent-seconds'] === 'number' ? entry['time-spent-seconds'] : 0)
+            : p.measure === 'amount' ? Math.round((sum + (typeof entry.amount === 'number' ? entry.amount : 0)) * 1000) / 1000
+              : typeof entry.amount === 'number' ? entry.amount : sum;
+        return sum >= p.target;
+      });
+      return hit ? STRINGS.pastReachedOn(shortDay(hit['creation-time'], dayOptions())) : STRINGS.pastReached;
+    }
+    return status === 'in-progress' ? STRINGS.pastPartly : STRINGS.pastMissed;
+  }
+
+  /** Refold an occurrence excluding pending removals, preserving closed recurring verdicts. */
+  function refoldDisplay(base, rules) {
+    const undone = new Set(loggedEvents.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
+    const carriedReading = loggedEvents.filter((event) => event.occurrence < base.occurrence && event.type === 'log'
+      && typeof event.amount === 'number' && !undone.has(event.id) && !pendingRemovals.has(event.id))
+      .sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1))[0]?.amount ?? null;
+    const events = occurrenceEvents.filter((event) => event.occurrence === base.occurrence && !pendingRemovals.has(event.id));
+    if (base['close-time'] !== null && isRecurring(rules) && base.status !== 'cancelled' && !events.some((event) => isPeriodEnd(event.type))) {
+      events.push({ id: '', type: 'roll-over', occurrence: base.occurrence, 'creation-time': base['close-time'] });
+    }
+    const goal = { direction: base['goal-direction'], measure: base['goal-measure'], target: base['goal-target'] };
+    return { ...base, ...foldLog({ goal, recurring: isRecurring(rules), events: logEvents(base, events, rules), carriedReading }) };
+  }
+
+  /** Update Select, Remove N entries, and Done buttons from selection state. */
+  function updateSelectBar() {
+    const canSelect = !readOnly && liveEntries.length > 0;
+    if (!canSelect) {
+      selecting = false;
+      selectedIds.clear();
+    }
+    selectEntries.hidden = !canSelect || selecting;
+    removeSelected.hidden = !selecting;
+    doneSelect.hidden = !selecting;
+    const picked = [...selectedIds].filter((id) => liveEntries.some((entry) => entry.id === id)).length;
+    removeSelected.textContent = STRINGS.removeSelected(picked);
+    removeSelected.disabled = picked === 0;
+  }
+
   /**
    * Return the live entries of an occurrence, newest first: its `log` events that no `undo-log` names.
    * @param {number} number the occurrence number
@@ -1316,32 +1559,37 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Draw the entries of the shown period with their total, each with Undo for those who may change the task.
+   * Draw the entries of the shown period, with Remove or Select checkboxes for those who may change the task.
    * @param {ReturnType<typeof progressOf>} p the progress of the shown occurrence
-   * @param {boolean} carried whether the progress is a reading carried in from the last period
    */
-  function showEntries(p, carried) {
-    const focusedUndo = entriesList.contains(doc.activeElement);
-    // Entries look as History draws them, plus a remove button on the time line.
+  function showEntries(p) {
+    const focusedInside = entriesList.contains(doc.activeElement);
+    // Shared `.entries` / `.entry` rows matching quick entry (`TSK-24`): time column, value/comment column, and Remove (or Select checkbox).
     const options = dayOptions();
     const oneDay = shownOccurrence ? periodDays(shownOccurrence, options).oneDay : true;
+    for (const id of [...selectedIds]) {
+      if (!liveEntries.some((entry) => entry.id === id)) {
+        selectedIds.delete(id);
+      }
+    }
     entriesList.replaceChildren(...liveEntries.map((entry) => {
       const words = entryWords(entry, p, locale);
-      const item = recordItem(doc, { time: entry['creation-time'], who: recordAuthor(entry, userId), text: words, comment: entry.label, oneDay, options });
-      item.dataset.entry = entry.id;
-      const remove = iconButton('close', `Remove ${words}`);
-      remove.classList.add('task-editor__entry-remove');
-      remove.dataset.action = 'remove-entry';
-      remove.title = 'Remove this entry';
-      remove.hidden = readOnly;
-      item.querySelector('.record__time').after(remove);
-      return item;
+      const actions = [];
+      if (!readOnly && !selecting) {
+        const remove = iconButton('close', `Remove ${words}`);
+        remove.classList.add('entry__remove');
+        remove.dataset.action = 'remove-entry';
+        remove.title = 'Remove this entry';
+        actions.push(remove);
+      }
+      return entryItem(doc, {
+        id: entry.id, time: entry['creation-time'], who: recordAuthor(entry, userId), text: words, comment: entry.label,
+        oneDay, options, select: selecting && !readOnly, checked: selectedIds.has(entry.id), selectLabel: STRINGS.selectEntry(words), actions,
+      });
     }));
     entriesEmpty.hidden = liveEntries.length > 0;
-    entriesTotal.hidden = liveEntries.length === 0;
-    entriesTotal.textContent = STRINGS.entriesTotal(`${formatMeasure(p.measure, p.value, p.unit, locale)}${carried ? STRINGS.carried : ''}`);
-    if (focusedUndo && !entriesList.contains(doc.activeElement)) {
-      (entriesList.querySelector('button[data-action="remove-entry"]:not([hidden])') ?? statusLine).focus();
+    if (focusedInside && !entriesList.contains(doc.activeElement)) {
+      (entriesList.querySelector('button[data-action="remove-entry"]:not([hidden]), .entry__pick') ?? statusLine).focus();
     }
   }
 
@@ -1374,71 +1622,109 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Show the status, progress, and entries of the current occurrence, and gate the actions.
+   * Show the status, period navigation, progress, verdict, and entries of the viewed occurrence, and gate the actions.
    * A focused control that disables or hides passes the focus to the status line.
    */
   function fillStatus() {
     const shownTask = displayTask(task, now());
-    let occurrence = shownTask['current-occurrence'];
     const rules = task['lifecycle-rules'];
-    const removed = [...pendingRemovals.values()].map(({ entry }) => entry).filter((entry) => entry.occurrence === occurrence.occurrence);
-    if (removed.length) {
-      const undone = new Set(loggedEvents.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
-      const carriedReading = loggedEvents.filter((event) => event.type === 'log' && event.occurrence < occurrence.occurrence
-        && typeof event.amount === 'number' && !undone.has(event.id) && !pendingRemovals.has(event.id))
-        .sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1))[0]?.amount ?? null;
-      const events = occurrenceEvents.filter((event) => event.occurrence === occurrence.occurrence && !pendingRemovals.has(event.id));
-      const goal = { direction: occurrence['goal-direction'], measure: occurrence['goal-measure'], target: occurrence['goal-target'] };
-      const folded = foldLog({ goal, recurring: isRecurring(rules), events: logEvents(occurrence, events, rules), carriedReading });
-      occurrence = { ...occurrence, ...folded };
-      pendingProgress?.set(taskId, occurrence);
+    const recurring = isRecurring(rules);
+    if (!recurring) {
+      viewedOccurrence = null;
+    }
+    let current = shownTask['current-occurrence'];
+    const currentRemoved = [...pendingRemovals.values()].map(({ entry }) => entry).filter((entry) => entry.occurrence === current.occurrence);
+    const affectsReading = (occurrence) => occurrence['goal-measure'] === 'reading'
+      && [...pendingRemovals.values()].some(({ entry }) => entry.occurrence <= occurrence.occurrence);
+    if (currentRemoved.length || affectsReading(current)) {
+      current = refoldDisplay(current, rules);
+      pendingProgress?.set(taskId, current);
     }
     else {
       pendingProgress?.clear(taskId);
     }
+
+    // The header always shows the task's current status, matching the task row.
+    const stale = shownTask !== task;
+    const upcoming = isUpcoming(shownTask, now());
+    const currentTrack = trackOf(current, now());
+    statusLine.dataset.status = upcoming ? 'ready' : current.status;
+    statusLine.dataset.track = currentTrack;
+    statusIcon.firstElementChild.setAttribute('href', `img/icons.svg#status-${upcoming ? 'upcoming' : current.status}`);
+    statusText.textContent = upcoming ? 'Upcoming'
+      : `${STATUS_LABELS[current.status]}${current.status === 'in-progress' && currentTrack !== 'on-track' ? STRINGS.notOnTrack : ''}`;
+
+    // Resolve the viewed period (current by default, or a navigated past occurrence).
+    const known = knownOccurrences(shownTask);
+    let occurrence = viewedOccurrence !== null ? known.find((item) => item.occurrence === viewedOccurrence) ?? null : null;
+    if (!occurrence) {
+      viewedOccurrence = null;
+      occurrence = current;
+    }
+    const isCurrent = occurrence.occurrence === current.occurrence;
+    if (!isCurrent) {
+      const removedHere = [...pendingRemovals.values()].some(({ entry }) => entry.occurrence === occurrence.occurrence);
+      const remoteOnly = !localOccurrences.some((item) => item.occurrence === occurrence.occurrence);
+      const localDelta = remoteOnly && loggedEvents.some((event) => localEventIds.has(event.id)
+        && (event.occurrence === occurrence.occurrence || (occurrence['goal-measure'] === 'reading' && event.occurrence <= occurrence.occurrence)));
+      if (removedHere || affectsReading(occurrence) || localDelta) {
+        occurrence = refoldDisplay(occurrence, rules);
+      }
+    }
+
     const { status } = occurrence;
     const p = progressOf(occurrence, rules);
     const track = trackOf(occurrence, now());
     const closed = occurrence['close-time'] !== null;
-    const stale = shownTask !== task;
     const focused = statusSection.contains(doc.activeElement) ? doc.activeElement : null;
     shownOccurrence = occurrence;
-    closedSeries = isRecurring(rules) && closed;
-    liveEntries = stale ? [] : entriesOf(occurrence.occurrence);
-    const upcoming = isUpcoming(shownTask, now());
-    statusLine.dataset.status = upcoming ? 'ready' : status;
-    statusLine.dataset.track = track;
-    statusIcon.firstElementChild.setAttribute('href', `img/icons.svg#status-${upcoming ? 'upcoming' : status}`);
-    statusText.textContent = upcoming ? 'Upcoming' : `${STATUS_LABELS[status]}${status === 'in-progress' && track !== 'on-track' ? STRINGS.notOnTrack : ''}`;
-    windowLine.textContent = upcoming ? STRINGS.startsText(editorDay(occurrence['start-time'], { ...dayOptions(), lower: true }).text) : windowWords(occurrence, rules);
-    windowLine.title = upcoming ? editorDay(occurrence['start-time'], dayOptions()).title : occurrence['due-time']
-      ? (isRecurring(rules) ? [occurrence['start-time'], occurrence['due-time']] : [occurrence['due-time']])
-        .map((value) => editorDay(value, dayOptions()).title).join(' – ') : '';
+    closedSeries = recurring && isCurrent && closed;
+    liveEntries = isCurrent && stale ? [] : entriesOf(occurrence.occurrence);
+
+    // Period navigation heads Status on recurring tasks; one-off tasks keep windowLine.
+    const connected = Boolean(api) && session?.state?.() === 'connected';
+    periodNav.hidden = !recurring;
+    if (recurring) {
+      const info = periodHeading(occurrence, rules, isCurrent, dayOptions());
+      periodTitle.textContent = info.text;
+      periodTitle.title = info.title;
+      periodNav.dataset.current = String(isCurrent);
+      todayPeriod.hidden = isCurrent;
+      nextPeriod.disabled = isCurrent;
+      const hasEarlier = known.some((item) => item.occurrence < occurrence.occurrence) || (connected && !remoteLoaded && occurrence.occurrence > 1);
+      prevPeriod.disabled = !hasEarlier;
+    }
+    windowLine.textContent = upcoming ? STRINGS.startsText(editorDay(current['start-time'], { ...dayOptions(), lower: true }).text)
+      : recurring ? '' : windowWords(current, rules);
+    windowLine.title = upcoming ? editorDay(current['start-time'], dayOptions()).title : !recurring && current['due-time']
+      ? editorDay(current['due-time'], dayOptions()).title : '';
     windowLine.hidden = windowLine.textContent === '';
     uncancelHint.hidden = status !== 'cancelled';
 
-    // The progress box: large text, the meter, and the line on what comes next.
+    // The progress box: large text (with Failed/Cancelled suffix on past periods), the meter, and next/verdict line.
     const carried = p.measure === 'reading' && p.value !== null && !liveEntries.some((entry) => typeof entry.amount === 'number');
-    progressText.textContent = `${formatMeasure(p.measure, p.value, null, locale)}${carried ? STRINGS.carried : ''} / ${p.direction === 'at-most' ? STRINGS.max : ''}${formatMeasure(p.measure, p.target, p.unit, locale)}`;
+    const verdictSuffix = !isCurrent && status === 'failed' ? ' · Failed' : !isCurrent && status === 'cancelled' ? ' · Cancelled' : '';
+    progressText.textContent = `${formatMeasure(p.measure, p.value, null, locale)}${carried ? STRINGS.carried : ''} / ${p.direction === 'at-most' ? STRINGS.max : ''}${formatMeasure(p.measure, p.target, p.unit, locale)}${verdictSuffix}`;
     progressBox.dataset.state = overage(occurrence) > 0 ? 'over' : 'normal';
     meter.dataset.color = meterColor(occurrence);
     meter.setAttribute('aria-valuemax', String(p.target));
     meter.setAttribute('aria-valuenow', String(p.value ?? 0));
     meter.style.setProperty('--meter-share', `${Math.min(100, p.share * 100)}%`);
-    nextLine.textContent = nextWords(occurrence, p, track, rules);
+    nextLine.textContent = isCurrent ? nextWords(occurrence, p, track, rules) : pastVerdict(occurrence, p, liveEntries);
     const pace = paceNow(occurrence, now());
-    const showsPace = p.measure === 'checks' && p.target > 1 && p.direction === 'at-least' && pace !== null && !closed;
+    const showsPace = isCurrent && p.measure === 'checks' && p.target > 1 && p.direction === 'at-least' && pace !== null && !closed;
     paceMark.hidden = !showsPace;
     if (showsPace) {
       paceMark.textContent = STRINGS.paceNow((Math.round(pace * 10) / 10).toLocaleString(locale));
       paceMark.style.setProperty('--pace-share', `${windowShare(occurrence, now()) * 100}%`);
     }
 
-    // The actions that no log derives: viewers and deleted tasks see none.
+    // The actions that no log derives and the Log form show only on the current period for editors.
     const cancelled = status === 'cancelled';
     const countable = p.measure === 'checks';
-    actions.hidden = readOnly;
-    logForm.hidden = readOnly;
+    statusFields.hidden = !isCurrent || readOnly;
+    actions.hidden = !isCurrent || readOnly;
+    logForm.hidden = !isCurrent || readOnly;
     checkOff.hidden = !countable || p.target > 1;
     checkOff.disabled = closed;
     const live = liveEntries.some((entry) => entry.checked);
@@ -1454,26 +1740,28 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       && !(occurrence.entries?.length > 0);
     markStarted.hidden = !(status === 'ready' || started) || closedSeries || stale;
     markStarted.textContent = status === 'ready' ? STRINGS.markStarted : STRINGS.unmarkStarted;
-    reopen.hidden = !(closedSeries || (status === 'failed' && !isRecurring(rules) && p.direction === 'at-least'));
+    reopen.hidden = !(closedSeries || (status === 'failed' && !recurring && p.direction === 'at-least'));
     graceNumber = graceOccurrence(task, now());
     previousPeriod.hidden = graceNumber === null || !countable || graceDone;
     previousPeriod.disabled = cancelled;
     if (graceNumber !== null) {
       // The previous period ends where the current one starts; a cached one past its end ends at its due time.
-      const current = task['current-occurrence'];
-      const end = Date.parse(graceNumber === current.occurrence ? current['due-time'] : current['start-time']);
+      const baseCurrent = task['current-occurrence'];
+      const end = Date.parse(graceNumber === baseCurrent.occurrence ? baseCurrent['due-time'] : baseCurrent['start-time']);
       const day = editorDay(end - 1, dayOptions()).text;
       graceDay = editorDay(end - 1, { ...dayOptions(), lower: true }).text;
       previousPeriod.textContent = STRINGS.previousPeriod(day);
       previousPeriod.title = editorDay(end - 1, dayOptions()).title;
     }
-    cancelTask.textContent = cancelled ? STRINGS.uncancelTask : STRINGS.cancelTask;
+    const currentCancelled = current.status === 'cancelled';
+    cancelTask.textContent = currentCancelled ? STRINGS.uncancelTask : STRINGS.cancelTask;
     // Cancel task needs an open occurrence; a cancelled one offers Uncancel, and a finished one neither.
-    const finished = !cancelled && closed;
+    const finished = !currentCancelled && current['close-time'] !== null;
     cancelTask.disabled = readOnly || finished;
     cancelTask.title = finished ? STRINGS.cancelFinished : '';
     showLogForm(p, { checks: cancelled, closed: closed && !cancelled });
-    showEntries(p, carried);
+    showEntries(p);
+    updateSelectBar();
     // Only a part of the controls counts as hidden; the Status tab itself may be hidden while a store change fills it.
     const hiddenAncestor = focused?.closest('[hidden]');
     if (focused?.isConnected && (focused.disabled || (hiddenAncestor && statusSection.contains(hiddenAncestor)))) {
@@ -1740,24 +2028,40 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         panel.close();
         return;
       }
-      // Only an open period 1 needs the events, to tell whether Starts may still change; while connected, the server holds them.
+      // Only an open period 1, a period with entries, or a navigated past period needs events; moving back loads them lazily.
       const connected = Boolean(api) && session?.state?.() === 'connected';
       const firstOpen = next['current-occurrence'].occurrence === 1 && next['current-occurrence']['close-time'] === null;
-      // The server history and the local events add up: an event still queued locally is not on the server yet.
+      const needsEvents = firstOpen || next['current-occurrence'].entries?.length > 0 || viewedOccurrence !== null;
+      const needsRemoteEvents = connected && needsEvents;
       const readEvents = async () => {
-        const [remote, local] = await Promise.all([connected ? readServerEvents(api, taskId) : null, store.eventsOfTask ? store.eventsOfTask(taskId) : []]);
-        return [...(remote ?? []), ...local];
+        const [remoteEv, localEv] = await Promise.all([
+          needsRemoteEvents ? readServerEvents(api, taskId) : Promise.resolve(remoteEvents),
+          needsEvents && store.eventsOfTask ? store.eventsOfTask(taskId) : Promise.resolve([]),
+        ]);
+        return { remoteEv, localEv };
       };
-      // Check off previous period offers only an unmet period. While connected, the service may know more than the device.
+      // Check off previous period offers only an unmet checks period. While connected, the service may know more than the device.
       const grace = graceOccurrence(next, now());
-      const readGrace = async () => (connected && grace !== null && grace !== next['current-occurrence'].occurrence ? readServerOccurrences(api, taskId) : null);
-      const [all, ids, notes, occurrences, user, events, remote] = await Promise.all([store.listLists(), store.listsOfTask(taskId), store.notesOfTask(taskId),
-        store.occurrencesOfTask(taskId), store.queue?.getState?.('user-id'), firstOpen || next['current-occurrence'].entries?.length > 0 ? readEvents() : [],
-        readGrace()]);
+      const checksGoal = (next['current-occurrence']['goal-measure'] ?? 'checks') === 'checks';
+      const readGrace = async () => (connected && checksGoal && grace !== null && grace !== next['current-occurrence'].occurrence
+        ? readServerOccurrences(api, taskId)
+        : connected && remoteLoaded ? readServerOccurrences(api, taskId) : null);
+      const [all, ids, notes, occurrences, user, eventPair, remote] = await Promise.all([store.listLists(), store.listsOfTask(taskId), store.notesOfTask(taskId),
+        store.occurrencesOfTask(taskId), store.queue?.getState?.('user-id'), readEvents(), readGrace()]);
       if (destroyed) {
         return;
       }
       task = next;
+      localOccurrences = occurrences;
+      if (remote) {
+        remoteOccurrences = remote;
+      }
+      if (eventPair.remoteEv) {
+        remoteEvents = eventPair.remoteEv;
+      }
+      if (needsEvents) {
+        localEventsLoaded = true;
+      }
       for (const [id, removal] of pendingRemovals) {
         if (removal.committing && removal.entry.occurrence === next['current-occurrence'].occurrence
           && Array.isArray(next['current-occurrence'].entries)
@@ -1765,17 +2069,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
           pendingRemovals.delete(id);
         }
       }
-      graceDone = [next['current-occurrence'], ...occurrences, ...(remote ?? [])]
+      graceDone = [next['current-occurrence'], ...occurrences, ...(remoteOccurrences ?? [])]
         .some((occurrence) => occurrence.occurrence === grace && occurrence.status === 'completed');
       userId = user ?? null;
-      userEvents = events.filter((event) => USER_EVENT_TYPES.includes(event.type));
-      occurrenceEvents = [...new Map(events.map((event) => [event.id, event])).values()];
-      loggedEvents = [...new Map(events.filter((event) => event.type === 'log' || event.type === 'undo-log').map((event) => [event.id, event])).values()];
-      for (const event of loggedEvents) {
-        if (event.type === 'undo-log') {
-          pendingRemovals.delete(event['target-event-id']);
-        }
-      }
+      setEvents(eventPair.localEv, eventPair.remoteEv);
       lists = [...all].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       members = ids;
       fill(notes, occurrences);

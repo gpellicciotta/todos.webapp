@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
-import { expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The task editor: fields that save on change, lists, notes, delete, and the read-only deleted task.
 
@@ -531,9 +531,22 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     expect(entry.ends).toEqual({ '.task-editor__entries [data-action="remove-entry"] svg': entry.right });
     const entryGeometry = await panel.locator('.task-editor__entries > li').evaluate((item) => {
       const box = (selector) => item.querySelector(selector).getBoundingClientRect();
-      return { time: box('time'), value: box('.record__text'), comment: box('.record__comment'), icon: box('button svg') };
+      return {
+        entriesWidth: item.parentElement.getBoundingClientRect().width,
+        time: box('time'),
+        value: box('.entry__value'),
+        comment: box('.entry__comment'),
+        icon: box('button svg'),
+      };
     });
-    expect(entryGeometry.value.top - entryGeometry.time.bottom).toBeLessThan(8);
+    if (entryGeometry.entriesWidth < 576) {
+      expect(entryGeometry.value.top).toBeGreaterThanOrEqual(entryGeometry.time.bottom - 1);
+      expect(Math.abs(entryGeometry.value.left - entryGeometry.time.left)).toBeLessThanOrEqual(2);
+    }
+    else {
+      expect(Math.abs(entryGeometry.value.top - entryGeometry.time.top)).toBeLessThanOrEqual(2);
+    }
+    expect(Math.abs(entryGeometry.comment.left - entryGeometry.value.left)).toBeLessThanOrEqual(2);
     expect(entryGeometry.comment.top - entryGeometry.value.bottom).toBeLessThan(8);
     expect(Math.abs(entryGeometry.icon.right - entry.right)).toBeLessThanOrEqual(2);
 
@@ -547,11 +560,14 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
   });
 }
 
-for (const width of [390, 1280]) {
-  test(`a Status entry looks like its History entry, plus a remove button, at ${width} px`, async ({ page }) => {
+for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280, null], ['1280 px wide panel', 1280, 40]]) {
+  test(`Status entries use the shared time/body/Remove row layout with aligned columns and optical edge at ${label}`, async ({ page }) => {
     const problems = watch(page);
     await page.clock.install({ time: new Date('2026-11-25T12:30:00Z') });
     await page.setViewportSize({ width, height: 900 });
+    if (panelRem) {
+      await page.addInitScript((rem) => localStorage.setItem('todos.view.panels', JSON.stringify({ editor: rem })), panelRem);
+    }
     await page.goto('/#/tasks');
     await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
     const id = await page.evaluate(async () => {
@@ -565,31 +581,26 @@ for (const width of [390, 1280]) {
     });
     await page.goto(`/#/tasks/${id}`);
     const panel = page.locator('[data-editor-slot] .editor-panel');
-    const status = panel.locator('[data-part="entries"] > li').first();
+    const progressBox = panel.locator('[data-part="progress-box"]');
+    const entriesList = panel.locator('[data-part="entries"]');
+    const status = entriesList.locator('> li').first();
     await expect(status).toBeVisible();
-    /** Read the look of a record: styles of its parts, and where its text starts against its time. */
-    const look = (record) => record.evaluate((item) => {
-      const part = (selector) => {
-        const node = item.querySelector(selector);
-        const style = getComputedStyle(node);
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return { size: style.fontSize, color: style.color, weight: style.fontWeight, left: range.getBoundingClientRect().left, top: node.getBoundingClientRect().top, height: range.getClientRects()[0].height };
-      };
-      const time = part('.record__time');
-      const parts = { time, who: part('.record__who'), text: part('.record__text'), comment: part('.record__comment') };
-      return Object.fromEntries(Object.entries(parts).map(([name, value]) => [name, { size: value.size, color: value.color, weight: value.weight, indent: Math.round(value.left - time.left), below: Math.round(value.top - time.top) }]));
-    });
-    const statusLook = await look(status);
+    const entriesBox = await entriesList.boundingBox();
+    await expectLeftAligned(progressBox, status.locator('.entry__time'), { label: `${label}: time column left edge` });
+    if (entriesBox.width < 576) {
+      await expectStackedBelow(status.locator('.entry__time'), status.locator('.entry__body'), { label: `${label}: body stacked below time` });
+      await expectLeftAligned(status.locator('.entry__time'), status.locator('.entry__value'), { label: `${label}: time and value share left edge` });
+    }
+    else {
+      await expectTopAligned(status.locator('.entry__time'), status.locator('.entry__body'), { label: `${label}: time and body top edge` });
+    }
+    await expectLeftAligned(status.locator('.entry__value'), status.locator('.entry__comment'), { label: `${label}: value and comment left edge` });
+    await expectRightAligned(progressBox, status.locator('[data-action="remove-entry"] svg'), { label: `${label}: remove icon optical right edge` });
     const button = await status.locator('[data-action="remove-entry"] svg').boundingBox();
-    const timeLine = await status.locator('.record__time').boundingBox();
-    expect(Math.abs(button.y + button.height / 2 - (timeLine.y + timeLine.height / 2)), 'remove button on the time line').toBeLessThanOrEqual(2);
-    const textRight = await status.locator('.record__comment').evaluate((node) => node.getBoundingClientRect().right);
-    expect(textRight, 'comment clear of the remove button').toBeLessThanOrEqual(button.x + 0.5);
-    await showTab(panel, 'History');
-    const history = panel.locator('[data-history="occurrences"] [data-record="entry"]').first();
-    await expect(history).toBeVisible();
-    expect(statusLook, 'same look as History').toEqual(await look(history));
+    const timeLine = await status.locator('.entry__time').boundingBox();
+    expect(Math.abs(button.y + button.height / 2 - (timeLine.y + timeLine.height / 2)), `${label}: remove button centered on line 1`).toBeLessThanOrEqual(2);
+    const textRight = await status.locator('.entry__comment').evaluate((node) => node.getBoundingClientRect().right);
+    expect(textRight, `${label}: comment clear of the remove button`).toBeLessThanOrEqual(button.x + 0.5);
     expect(problems).toEqual([]);
   });
 }
@@ -897,8 +908,8 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
     await page.setViewportSize(WIDE);
     await page.emulateMedia({ colorScheme: 'light' });
   }
-  await expect(panel.locator('.task-editor__entries .record__comment').first()).toHaveText(commentText);
-  await expect(panel.locator('.task-editor__entries .record__comment').first()).toHaveCSS('white-space', 'pre-line');
+  await expect(panel.locator('.task-editor__entries .entry__comment').first()).toHaveText(commentText);
+  await expect(panel.locator('.task-editor__entries .entry__comment').first()).toHaveCSS('white-space', 'pre-line');
   await expect(box).toHaveAttribute('data-state', 'normal');
   await expect(panel.locator('[data-part="meter"]')).toHaveAttribute('data-color', 'orange');
   await log('220', 'Pizza');
@@ -906,7 +917,8 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await expect(box).toContainText('120 kcal over the limit');
   await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress, not on track');
   await expect(panel.locator('[data-part="entries"] > li')).toHaveText([/220 kcal[\s\S]*Pizza/, /1,500 kcal[\s\S]*Lunch[\s\S]*Second line/]);
-  await expect(panel.locator('[data-part="entries-total"]')).toContainText('1,720 kcal');
+  await expect(panel.locator('[data-part="progress"]')).toContainText('1,720 / max 1,600 kcal');
+  await expect(panel.locator('[data-part="entries-total"]')).toHaveCount(0);
 
   const pizza = panel.locator('[data-part="entries"] > li', { hasText: 'Pizza' });
   const taskRow = page.locator('.task-row', { hasText: 'Buy paint' });
@@ -1327,6 +1339,164 @@ for (const width of [390, 1280]) {
   });
 }
 
+test.describe('Status period navigation and Select (TSK-25)', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      await page.clock.install({ time: new Date('2026-11-15T09:00:00Z') });
+      await page.goto('/#/tasks');
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+      const id = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const task = await store.createTask({ description: 'Calories' });
+        await store.updateRules(task.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+          'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        await store.logEntry(task.id, { amount: 1400, label: 'Sunday meals' });
+        store.close();
+        return task.id;
+      });
+      // Day 2 (Mon 16 Nov): 3 entries totaling 1,720 kcal -> Failed; Day 3 (Tue 17 Nov): 2 entries totaling 1,220 kcal.
+      for (const [hours, amount, label] of [
+        [23, 580, 'Bread'], [4, 640, 'Pasta salad'], [6, 500, 'Pizza'],
+        [16, 580, 'Oatmeal'], [3, 640, 'Salad'],
+      ]) {
+        await page.clock.fastForward(hours * 3_600_000);
+        await page.evaluate(async ([taskId, value, text]) => {
+          const { openStore } = await import('/js/store/db.js');
+          const store = await openStore({ broadcast: true });
+          await store.logEntry(taskId, { amount: value, label: text });
+          store.close();
+        }, [id, amount, label]);
+      }
+
+      await page.goto(`/#/tasks/${id}`);
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      const nav = panel.locator('[data-part="period-nav"]');
+      const prev = nav.getByRole('button', { name: 'Previous period' });
+      const next = nav.getByRole('button', { name: 'Next period' });
+      const todayBtn = nav.getByRole('button', { name: 'Today', exact: true });
+      const title = nav.locator('[data-part="period-title"]');
+      const progressBox = panel.locator('[data-part="progress-box"]');
+      const entriesHead = panel.locator('[data-part="entries-head"]');
+
+      await expect(nav).toBeVisible();
+      await expect(title).toHaveText('Today, Tue 17 Nov');
+      await expect(prev).toBeEnabled();
+      await expect(next).toBeDisabled();
+      await expect(todayBtn).toBeHidden();
+      await expect(panel.getByText(/^Total:/)).toHaveCount(0);
+
+      // Geometry on Today: optical edges of ‹ and › align with progressBox, and controls share center line.
+      await expectLeftAligned(progressBox, prev.locator('svg'), { label: 'prev chevron left edge' });
+      await expectRightAligned(progressBox, next.locator('svg'), { label: 'next chevron right edge' });
+      await expectCenterAligned(title, prev, { tolerance: 1, label: 'title and prev' });
+      await expectCenterAligned(title, next, { tolerance: 1, label: 'title and next' });
+      await expectCenterAligned(entriesHead.getByRole('heading', { name: 'Entries' }), entriesHead.getByRole('button', { name: 'Select', exact: true }),
+        { tolerance: 1, label: 'Entries heading and Select' });
+
+      // Navigate to yesterday (Mon 16 Nov) by pointer.
+      await prev.click();
+      await expect(title).toHaveText('Mon 16 Nov');
+      await expect(next).toBeEnabled();
+      await expect(todayBtn).toBeVisible();
+      await expect(progressBox).toHaveAttribute('data-state', 'over');
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,720 / max 1,600 kcal · Failed');
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Ended 120 kcal over the limit.');
+      const entries = panel.locator('[data-part="entries"] > li');
+      await expect(entries).toHaveCount(3);
+      await expect(entries).toHaveText([/500 kcal[\s\S]*Pizza/, /640 kcal[\s\S]*Pasta salad/, /580 kcal[\s\S]*Bread/]);
+
+      // Geometry on Yesterday: Today right-aligns with progressBox, nav items share center line, entry columns and optical edges align.
+      await expectLeftAligned(progressBox, prev.locator('svg'), { label: 'yesterday prev chevron left edge' });
+      await expectRightAligned(progressBox, todayBtn, { label: 'Today button right edge' });
+      await expectCenterAligned(todayBtn, prev, { tolerance: 1, label: 'Today and prev' });
+      await expectCenterAligned(todayBtn, title, { tolerance: 1, label: 'Today and title' });
+      await expectCenterAligned(todayBtn, next, { tolerance: 1, label: 'Today and next' });
+      await expectLeftAligned(progressBox, entries.first().locator('.entry__time'), { label: 'yesterday time column left edge' });
+      await expectLeftAligned(entries.first().locator('.entry__time'), entries.nth(1).locator('.entry__time'), { label: 'time column aligned across rows' });
+      const entriesBox = await panel.locator('[data-part="entries"]').boundingBox();
+      if (entriesBox.width < 576) {
+        await expectStackedBelow(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: 'body stacked below time' });
+        await expectLeftAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__value'), { label: 'time and value share left edge' });
+      }
+      else {
+        await expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: 'time and body top-aligned' });
+      }
+      await expectLeftAligned(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), { label: 'value and comment share left edge' });
+      await expectLeftAligned(entries.first().locator('.entry__value'), entries.nth(1).locator('.entry__value'), { label: 'value column aligned across rows' });
+      await expectRightAligned(progressBox, entries.first().locator('[data-action="remove-entry"] svg'), { label: 'yesterday remove icon right edge' });
+      await expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1),
+        { label: 'entry lines closer than sibling entries' });
+
+      // Navigate to Sunday and back to Monday by keyboard.
+      await prev.focus();
+      await page.keyboard.press('Enter');
+      await expect(title).toHaveText('Sun 15 Nov');
+      await expect(prev).toBeDisabled();
+      await expect(next).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(title).toHaveText('Mon 16 Nov');
+
+      // Remove one entry on yesterday and see the verdict flip to Completed, then Undo.
+      await entries.first().getByRole('button', { name: /^Remove/ }).click();
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,220 / max 1,600 kcal');
+      await expect(progressBox).toHaveAttribute('data-state', 'normal');
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Completed: stayed within the limit.');
+      await page.locator('.toast', { hasText: 'Removed 500 kcal.' }).getByRole('button', { name: 'Undo' }).click();
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,720 / max 1,600 kcal · Failed');
+      await expect(entries).toHaveCount(3);
+
+      // Use Select by keyboard and pointer to remove two entries at once.
+      const selectBtn = entriesHead.getByRole('button', { name: 'Select', exact: true });
+      await selectBtn.focus();
+      await page.keyboard.press('Enter');
+      const removeSelected = entriesHead.getByRole('button', { name: /^Remove/ });
+      const doneBtn = entriesHead.getByRole('button', { name: 'Done', exact: true });
+      await expect(removeSelected).toBeDisabled();
+      await expect(doneBtn).toBeVisible();
+      await expectCenterAligned(removeSelected, doneBtn, { tolerance: 1, label: 'Remove selected and Done' });
+      const picks = panel.locator('[data-part="entries"] .entry__pick');
+      await expect(picks).toHaveCount(3);
+      await expectLeftAligned(progressBox, picks.first(), { label: 'select checkbox left edge' });
+      await expectLeftAligned(entries.first().locator('.entry__value'), entries.nth(1).locator('.entry__value'), { label: 'select value column aligned' });
+      await expect(picks.first()).toBeFocused();
+      await page.keyboard.press('Space');
+      await picks.nth(1).check();
+      await expect(removeSelected).toHaveText('Remove 2 entries');
+      await expect(removeSelected).toBeEnabled();
+      await removeSelected.click();
+      await expect(entries).toHaveCount(1);
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('580 / max 1,600 kcal');
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Completed: stayed within the limit.');
+      const bulkToast = page.locator('.toast', { hasText: 'Removed 2 entries.' });
+      await expect(bulkToast).toBeVisible();
+      await bulkToast.dispatchEvent('keydown', { key: 'Escape', bubbles: false });
+
+      // Jump back to Today and verify no overflow; reload and verify yesterday's new verdict persisted.
+      await todayBtn.click();
+      await expect(title).toHaveText('Today, Tue 17 Nov');
+      await expect(todayBtn).toBeHidden();
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+      await page.reload();
+      await expect(panel.locator('[data-part="period-title"]')).toHaveText('Today, Tue 17 Nov');
+      await panel.getByRole('button', { name: 'Previous period' }).click();
+      await expect(panel.locator('[data-part="period-title"]')).toHaveText('Mon 16 Nov');
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('580 / max 1,600 kcal');
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Completed: stayed within the limit.');
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(1);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
 for (const width of [390, 1280]) {
   test(`renders clickable plain-text links in entry comments and the task editor header at ${width} px (TSK-19, TSK-21, TSK-23)`, async ({ page, context }) => {
     const problems = watch(page);
@@ -1383,7 +1553,7 @@ for (const width of [390, 1280]) {
     await openedHeader.close();
 
     // Status tab entry comment renders all four links without horizontal scroll.
-    const statusComment = panel.locator('.task-editor__entries .record__comment').first();
+    const statusComment = panel.locator('.task-editor__entries .entry__comment').first();
     const commentLinks = statusComment.locator('a');
     await expect(commentLinks).toHaveCount(4);
     await expect(commentLinks.nth(0)).toHaveAttribute('href', 'https://example.com/swatches');

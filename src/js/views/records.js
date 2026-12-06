@@ -1,9 +1,13 @@
 /**
- * Records: the shared look of an entry, a change, or a note in the task editor's Status and History tabs.
+ * Records: the shared History record look (`.records` / `.record`), the shared Status and quick-entry row
+ * (`.entries` / `.entry`), and period/day heading formats for Status period navigation and verdicts.
  *
- * A record takes a time line, the time then " · " and its author, with its contents indented below:
- * the value or change, then a muted multiline comment. Times inside a one-day period show the clock;
- * longer periods add the weekday and day, such as "Mon 16, 19:10". The time's tooltip names the full date.
+ * A History record takes a time line, the time then " · " and its author, with its contents indented below.
+ * An entry row places the time in its own column, then the value with its clickable-link comment below,
+ * and trailing actions (or a leading checkbox in Select mode), separated by row dividers.
+ * Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
+ * Period headings name current periods like "Today, Tue 17 Nov" or "This week, 16 – 22 Nov",
+ * and past periods by date alone like "Mon 16 Nov" or "9 – 15 Nov".
  * See docs/specs/ui-design.md, Task Editor.
  */
 
@@ -12,7 +16,10 @@ import { editorDay } from './editor-day.js';
 import { make as el } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
 
-const STRINGS = Object.freeze({ you: 'You', collaborator: 'Collaborator', formerMember: 'Former member' });
+const STRINGS = Object.freeze({
+  you: 'You', collaborator: 'Collaborator', formerMember: 'Former member',
+  today: 'Today', thisWeek: 'This week', thisMonth: 'This month', thisYear: 'This year',
+});
 
 /**
  * Read the time zone of the day options, when valid.
@@ -33,6 +40,66 @@ function calendarDay(value, zone) {
   const fields = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' })
     .formatToParts(new Date(value)).map((part) => [part.type, part.value]));
   return `${fields.year}-${fields.month}-${fields.day}`;
+}
+
+/** Break an ISO calendar day into weekday, day, month, and year parts in one consistent order. */
+function dayParts(day, locale = 'en-GB') {
+  return Object.fromEntries(new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+  }).formatToParts(new Date(`${day}T12:00:00Z`)).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
+}
+
+/**
+ * Format an instant as a short day in the task timezone, such as `Sat 14 Nov` (adding the year when different from now).
+ * @param {string|number|Date} value the instant
+ * @param {{locale?: string, timeZone?: string, now?: Date}} [options] the day options
+ * @returns {string} the short day text
+ */
+export function shortDay(value, options = {}) {
+  const zone = zoneOf(options);
+  const parts = dayParts(calendarDay(value, zone), options.locale ?? 'en-GB');
+  const year = parts.year !== calendarDay(options.now ?? new Date(), zone).slice(0, 4) ? ` ${parts.year}` : '';
+  return `${parts.weekday} ${parts.day} ${parts.month}${year}`;
+}
+
+/**
+ * Format the heading and full-date tooltip of a recurring period for Status period navigation (`TSK-25`).
+ * @param {object} occurrence the occurrence
+ * @param {object|null} rules the task's lifecycle rules
+ * @param {boolean} isCurrent whether the occurrence is the current period
+ * @param {{locale?: string, timeZone?: string, now?: Date}} [options] the day options
+ * @returns {{text: string, title: string}} the heading text and tooltip
+ */
+export function periodHeading(occurrence, rules, isCurrent, options = {}) {
+  const zone = zoneOf(options);
+  const locale = options.locale ?? 'en-GB';
+  const days = periodDays(occurrence, options);
+  const todayDay = calendarDay(options.now ?? new Date(), zone);
+  const nowYear = todayDay.slice(0, 4);
+  const first = dayParts(days.first, locale);
+  const full = (parts) => `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}`;
+  if (days.oneDay) {
+    const date = `${first.weekday} ${first.day} ${first.month}${first.year !== nowYear ? ` ${first.year}` : ''}`;
+    return { text: isCurrent && days.first === todayDay ? `${STRINGS.today}, ${date}` : date, title: full(first) };
+  }
+  const last = dayParts(days.last, locale);
+  const sameYear = first.year === last.year;
+  const sameMonth = sameYear && days.first.slice(5, 7) === days.last.slice(5, 7);
+  const yearTail = last.year !== nowYear ? ` ${last.year}` : '';
+  const range = sameMonth ? `${first.day} – ${last.day} ${last.month}${yearTail}`
+    : sameYear ? `${first.day} ${first.month} – ${last.day} ${last.month}${yearTail}`
+      : `${first.day} ${first.month} ${first.year} – ${last.day} ${last.month} ${last.year}`;
+  const unit = rules?.['recurrence-unit'];
+  const single = (rules?.['recurrence-interval'] ?? 1) === 1;
+  const currentPrefix = { week: STRINGS.thisWeek, month: STRINGS.thisMonth, year: STRINGS.thisYear }[unit];
+  let text = range;
+  if (isCurrent && single && currentPrefix && days.first <= todayDay && todayDay <= days.last) {
+    text = `${currentPrefix}, ${unit === 'year' && sameYear ? first.year : range}`;
+  }
+  else if (!isCurrent && single && unit === 'year' && sameYear && days.first.endsWith('-01-01') && days.last.endsWith('-12-31')) {
+    text = first.year;
+  }
+  return { text, title: `${full(first)} – ${full(last)}` };
 }
 
 /**
@@ -98,6 +165,45 @@ export function recordItem(doc, { time, who, text, comment = '', oneDay, options
     const note = el(doc, 'span', 'record__comment');
     note.append(...renderLinks(comment, doc));
     item.append(note);
+  }
+  return item;
+}
+
+/**
+ * Create one entry row shared by Status and quick entry (`TSK-24`): time column, value and comment column,
+ * and optional trailing actions (or a leading checkbox in Select mode).
+ * @param {Document} doc the document
+ * @param {{id?: string, time: string|number|Date, who?: string, text: string, comment?: string, oneDay: boolean,
+ *   options: object, select?: boolean, checked?: boolean, selectLabel?: string, actions?: HTMLElement[]}} entry the entry parts
+ * @returns {HTMLLIElement} the `.entry` list item for an `.entries` list
+ */
+export function entryItem(doc, { id, time, who = '', text, comment = '', oneDay, options, select = false, checked = false, selectLabel = '', actions = [] }) {
+  const item = el(doc, 'li', select ? 'entry entry--select' : 'entry');
+  if (id !== undefined) {
+    item.dataset.entry = id;
+  }
+  if (select) {
+    const pick = el(doc, 'input', 'checkbox__control entry__pick');
+    pick.type = 'checkbox';
+    pick.checked = checked;
+    pick.setAttribute('aria-label', selectLabel || `Select ${text}`);
+    item.append(pick);
+  }
+  const timeEl = recordTime(doc, time, oneDay, options);
+  timeEl.className = 'entry__time';
+  if (who) {
+    timeEl.title = `${timeEl.title} · ${who}`;
+  }
+  const body = el(doc, 'span', 'entry__body');
+  body.append(el(doc, 'span', 'entry__value', text));
+  if (comment) {
+    const note = el(doc, 'span', 'entry__comment');
+    note.append(...renderLinks(comment, doc));
+    body.append(note);
+  }
+  item.append(timeEl, body);
+  if (!select && actions.length) {
+    item.append(...actions);
   }
   return item;
 }
