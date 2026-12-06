@@ -1,11 +1,11 @@
 ---
 id: T0374
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0374-wireframe-and-specify-the-entry-form-quick-entry
+worktree: .plan/work/T0374-wireframe-and-specify-the-entry-form-quick-entry
+status: active
+started_at: "2026-12-06T10:31:21Z"
 ended_at: —
 review: human
 preview: none
