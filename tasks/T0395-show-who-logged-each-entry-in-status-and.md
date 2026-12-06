@@ -1,11 +1,11 @@
 ---
 id: T0395
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0395-show-who-logged-each-entry-in-status-and
+worktree: .plan/work/T0395-show-who-logged-each-entry-in-status-and
+status: active
+started_at: "2026-12-06T20:55:15Z"
 ended_at: —
 review: human
 preview: none
