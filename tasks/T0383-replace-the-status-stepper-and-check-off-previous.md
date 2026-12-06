@@ -5,17 +5,22 @@ session: antigravity-20261206-c37465
 needs: []
 branch: task/T0383-replace-the-status-stepper-and-check-off-previous
 worktree: .plan/work/T0383-replace-the-status-stepper-and-check-off-previous
-status: active
+status: completed
 started_at: "2026-12-06T21:15:56Z"
-ended_at: —
+ended_at: "2026-12-06T21:37:56Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1025.0, input: 338801, output: 61895, cache_read: 14351748}
-review_status: pending
+  review: {turns: 1, duration_s: 262.9, input: 129698, output: 16481, cache_read: 2144242}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T21:33:25Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261206-3daede
+work_duration: 1320.5
+completion-commit: 12956f66ba980dac1d8f4f8a40dc19f623096a4a
 ---
 # T0383: Replace the Status stepper and Check off previous period with Log one and Mark not done
 
@@ -34,7 +39,7 @@ Size estimate: 5 files, 250 lines
 - [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
 - [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -68,4 +73,11 @@ Size estimate: 5 files, 250 lines
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0383-replace-the-status-stepper-and-check-off-previous/review-findings-1.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
