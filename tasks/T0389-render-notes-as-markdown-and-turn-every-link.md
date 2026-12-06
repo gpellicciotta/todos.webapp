@@ -1,11 +1,11 @@
 ---
 id: T0389
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0389-render-notes-as-markdown-and-turn-every-link
+worktree: .plan/work/T0389-render-notes-as-markdown-and-turn-every-link
+status: active
+started_at: "2026-12-06T14:44:37Z"
 ended_at: —
 review: human
 preview: none
