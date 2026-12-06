@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 585.7, input: 174561, output: 34607, cache_read: 4875140}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T20:52:21Z"
 ---
 # T0396: Show food suggestions only once something is typed in Food, not when the empty field gets focus
 
@@ -69,4 +74,7 @@ Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playw
 
 - [2026-12-06] **[Doc]**
   Added the Food suggestions trigger rules to Food Parts in ui-design.md and recorded the change in CHANGELOG.md.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
