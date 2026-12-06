@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1025.0, input: 338801, output: 61895, cache_read: 14351748}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T21:33:25Z"
 ---
 # T0383: Replace the Status stepper and Check off previous period with Log one and Mark not done
 
@@ -60,4 +65,7 @@ Size estimate: 5 files, 250 lines
   - Files touched: 5.
   - Lines touched: 412.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
