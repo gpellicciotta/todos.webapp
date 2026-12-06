@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1141.0, input: 481799, output: 79092, cache_read: 18218072}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-06T15:19:06Z"
+work_duration: 1152.2
+reviewed_by: "@giova"
 ---
 # T0375: Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries
 
@@ -59,4 +66,11 @@ Size estimate: 6 files, 650 lines
   - Files touched: 5.
   - Lines touched: 576.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @giova: First review by Claude at the owner's request: in Status Add entry, Log ends the last row, the When row.
+  - Findings: [review-findings-1.md](T0375-wireframe-and-specify-status-period-navigation-add-entry/review-findings-1.md).
 
