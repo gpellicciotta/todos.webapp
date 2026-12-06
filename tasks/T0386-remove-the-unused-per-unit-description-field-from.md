@@ -1,10 +1,11 @@
 ---
 id: T0386
 owner: "@codex"
+session: codex-20261206-c8de53
 needs: []
 branch: task/T0386-remove-the-unused-per-unit-description-field-from
 worktree: .plan/work/T0386-remove-the-unused-per-unit-description-field-from
-status: active
+status: suspended
 started_at: "2026-12-06T10:35:32Z"
 ended_at: —
 review: agent
@@ -33,3 +34,10 @@ Size estimate: 5 files, 120 lines
 ## Execution Log
 - [2026-12-06] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-06] **[Read]**
+  The food editor and catalogue display unit notes; the task specification incorrectly says the screen does not show them. ADR-0007 says the server stores food settings without field validation.
+
+- [2026-12-06] **[Blocked]**
+  Owner decision needed: remove the existing Note control and discard stored notes, or retain them and revise the requested scope. No code was changed.
+
