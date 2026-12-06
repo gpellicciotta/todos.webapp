@@ -5,19 +5,23 @@ session: antigravity-20261206-144987
 needs: []
 branch: task/T0386-remove-the-unused-per-unit-description-field-from
 worktree: .plan/work/T0386-remove-the-unused-per-unit-description-field-from
-status: active
+status: completed
 started_at: "2026-12-06T10:35:32Z"
-ended_at: —
+ended_at: "2026-12-06T12:40:15Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 730.9, input: 277600, output: 40983, cache_read: 7085903, cache_write: 0}
-work_duration: 65.6
+  review: {turns: 1, duration_s: 93.9, input: 14, output: 2336, cache_read: 366143, cache_write: 38277}
+work_duration: 153.3
 contributors: "@codex"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T12:38:34Z"
+reviewed_by: "@claude"
+review_session: claude-20261206-8cd0cf
+completion-commit: 2a5ffc79c78592d8ead4e83627016a4a3b553459
 ---
 # T0386: Remove the unused per-unit description field from the food catalogue format, store, import, and export
 
@@ -36,7 +40,7 @@ Size estimate: 5 files, 120 lines
 - [x] **[Implement]** Remove the field from the format, store, export, and validation.
 - [x] **[Verify]**    Run the unit suite, lint, and the service-worker check.
 - [x] **[Doc]**       Update foods-format.md and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -64,4 +68,11 @@ Size estimate: 5 files, 120 lines
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @claude: The work meets the goals.
+  - Findings: [review-findings-1.md](T0386-remove-the-unused-per-unit-description-field-from/review-findings-1.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 

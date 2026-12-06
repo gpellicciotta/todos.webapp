@@ -14,7 +14,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0383 [needs: T0380] Replace the Status stepper and Check off previous period with Log one and Mark not done.
 - [ ] T0384 [needs: T0380] Add an Edit entries button to each History occurrence that opens Status at that period.
 - [ ] T0385 [needs: T0377, T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
-- [~] T0386 [owner: @codex] Remove the unused per-unit description field from the food catalogue format, store, import, and export.
+- [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
 - [!] T0387 [reason: awaiting human preview] List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 
 ## Backlog

@@ -4,10 +4,13 @@ round: 1
 verdict: approved
 blocking: 0
 reviewer: "@claude"
-reviewed_at: 2026-12-06T12:38:35Z
+reviewed_at: 2026-12-06T12:40:12Z
 reviewed_commit: "65ac27f"
 base_commit: "b405e0d"
 branch: task/T0386-remove-the-unused-per-unit-description-field-from
+session: claude-20261206-8cd0cf
+session_agent: claude-code
+session_created_at: 2026-12-06T12:38:35Z
 ---
 # Review Findings: Task T0386 (Round 1)
 
