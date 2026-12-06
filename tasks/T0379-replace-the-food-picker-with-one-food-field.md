@@ -1,11 +1,11 @@
 ---
 id: T0379
-owner: ~
-needs: ['T0378', 'T0388']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0379-replace-the-food-picker-with-one-food-field
+worktree: .plan/work/T0379-replace-the-food-picker-with-one-food-field
+status: active
+started_at: "2026-12-06T19:37:38Z"
 ended_at: —
 review: human
 preview: none
