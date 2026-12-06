@@ -1,6 +1,7 @@
 ---
 id: T0395
 owner: "@gemini"
+session: antigravity-20261206-1dd565
 needs: []
 branch: task/T0395-show-who-logged-each-entry-in-status-and
 worktree: .plan/work/T0395-show-who-logged-each-entry-in-status-and
@@ -27,13 +28,13 @@ The owner decided this on 2026-12-06, after T0380 dropped the author from Status
 - Follow the Layout and Alignment Rules; assert the time line with tests/e2e/geometry.js at 390 and 1280 px.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read entryItem and recordAuthor in records.js, Status entries in task-editor.js, and quick-log.js.
-- [ ] **[Implement]** Author failing unit tests for a shared and an unshared task, in Status and in quick entry.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Show the author on shared tasks in both places.
-- [ ] **[Verify]**    Run unit and affected e2e suites, geometry checks at 390 and 1280 px, lint, and the SW check.
-- [ ] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot Status and quick entry on a shared task, before and after, at 390 and 1280 px.
+- [x] **[Read]**      Read entryItem and recordAuthor in records.js, Status entries in task-editor.js, and quick-log.js.
+- [x] **[Implement]** Author failing unit tests for a shared and an unshared task, in Status and in quick entry.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Show the author on shared tasks in both places.
+- [x] **[Verify]**    Run unit and affected e2e suites, geometry checks at 390 and 1280 px, lint, and the SW check.
+- [x] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot Status and quick entry on a shared task, before and after, at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -42,4 +43,26 @@ The owner decided this on 2026-12-06, after T0380 dropped the author from Status
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Read]**
+  Inspected entryItem and recordAuthor in records.js, Status entries in task-editor.js, quick-log.js, task-list.js, and permissions.js.
+
+- [2026-12-06] **[Implement]**
+  Rendered entry authors after time on shared tasks via entryItem, CSS truncation, and isSharedList checks in Status and quick entry.
+  - Size note: single feature across shared row, callers, CSS, docs, tests.
+  - Bumped service-worker VERSION to 2026-12-06.12 and refreshed precache hashes.
+
+- [2026-12-06] **[Doc]**
+  Updated Status Tab and Quick Entry rules in ui-design.md, added quick-entry/shared wireframe state, and added CHANGELOG.md bullet.
+
+- [2026-12-06] **[Visual]**
+  Captured and inspected before/after screenshots of Status and quick entry on a shared task at 390 and 1280 px.
+  - Before: before-quick-entry-1280-light.png, before-status-390-light.png (and dark pairs).
+  - After: after-quick-entry-1280-light.png, after-status-390-light.png (and dark pairs).
+
+- [2026-12-06] **[Verify]**
+  Passed 2486 unit tests, 112 affected e2e and geometry checks at 390/1280 px, ESLint, and SW version check.
+  - Files touched: 13.
+  - Lines touched: 450.
+  - Reopenings: 0.
 
