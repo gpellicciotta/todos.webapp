@@ -1,6 +1,7 @@
 ---
 id: T0388
 owner: "@gemini"
+session: antigravity-20261206-b49b7e
 needs: []
 branch: task/T0388-send-and-read-the-optional-food-values-on
 worktree: .plan/work/T0388-send-and-read-the-optional-food-values-on
@@ -22,12 +23,12 @@ Completion check: `npx vitest run tests/unit/store-tasks.test.js tests/unit/back
 Size estimate: 8 files, 300 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the `food` object in todos.server rest-api-spec.md, read-only, and server-info.js.
-- [ ] **[Implement]** Author failing tests: store, push with and without support, pull, and backup round trip.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Add `food` to the log input, events store, push, pull, merge, and backup.
-- [ ] **[Verify]**    Run the unit suite, lint, and the service-worker check.
-- [ ] **[Doc]**       Update local-store.md, backup-format.md, and CHANGELOG.md.
+- [x] **[Read]**      Read the `food` object in todos.server rest-api-spec.md, read-only, and server-info.js.
+- [x] **[Implement]** Author failing tests: store, push with and without support, pull, and backup round trip.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Add `food` to the log input, events store, push, pull, merge, and backup.
+- [x] **[Verify]**    Run the unit suite, lint, and the service-worker check.
+- [x] **[Doc]**       Update local-store.md, backup-format.md, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -36,3 +37,22 @@ Size estimate: 8 files, 300 lines
 
 - [2026-12-06] **[Doc]**
   Filed after todos.server T0332 landed the server side of the food values.
+
+- [2026-12-06] **[Implement]**
+  Added optional food values on log entries across store, sync queue, push, adopt, server-info, and backup, with service worker bump.
+
+- [2026-12-06] **[Verify]**
+  Verified unit suite (87 files, 2444 tests), ESLint, and service worker check. Size note: 15 counted files cover store, sync, backup, tests, and specs together.
+  - Files touched: 15.
+  - Lines touched: 335.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Read]**
+  Reviewed todos.server rest-api-spec food object rules and server-info.js capabilities.
+
+- [2026-12-06] **[Verify]**
+  Ran newly authored food tests in red phase and confirmed 20 expected failures across 6 test files.
+
+- [2026-12-06] **[Doc]**
+  Updated local-store.md, backup-format.md, and CHANGELOG.md for optional food values on log entries.
+

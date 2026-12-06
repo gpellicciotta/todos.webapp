@@ -21,9 +21,15 @@
 ### Declared Files
 - src/js/store/tasks.js
 - src/js/sync/server-info.js
+- src/js/sync/queue.js
 - src/js/sync/push.js
+- src/js/sync/adopt.js
 - src/js/core/backup.js
 - tests/unit/store-tasks.test.js
+- tests/unit/server-info.test.js
+- tests/unit/push.test.js
+- tests/unit/adopt.test.js
+- tests/unit/pull.test.js
 - tests/unit/backup.test.js
 - docs/specs/local-store.md
 - docs/specs/backup-format.md
@@ -31,8 +37,6 @@
 
 Mechanical command: node scripts/check-sw-version.mjs --update
 Mechanical files: scripts/sw-precache-hashes.json
-
-Add the pull, merge, and push test files once found.
 
 ### Tests
 - Unit: the store keeps a log with all four values and refuses a partial `food` and a `food` without `amount`.
