@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { installFocusIndicator } from './focus-indicator.js';
+import { expectLeftAligned, expectStackedBelow } from './geometry.js';
 
 // The Lists overview and the list editor: counts, Search or add a list, editing, and deleting a list.
 
@@ -68,9 +70,10 @@ test('the overview shows each list with its description and counts, which follow
   const problems = watch(page);
   const homeId = await seed(page);
   await page.goto('/#/lists');
+  const items = page.locator('.lists-view .list-item');
   const rows = page.locator('.lists-view .list-row');
   await expect(rows.locator('.list-row__name')).toHaveText(['Home', 'Work']);
-  await expect(rows.first().locator('.list-row__description')).toHaveText('Chores and repairs around the house');
+  await expect(items.first().locator('.list-row__description')).toHaveText('Chores and repairs around the house');
   await expect(rows.locator('.list-row__counts')).toHaveText(['2 open · 3 total', '0 open · 0 total']);
   await storeChange(page, 'complete', homeId);
   await expect(rows.first().locator('.list-row__counts')).toHaveText('1 open · 3 total');
@@ -159,7 +162,7 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await expect(create).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/lists$/);
-  await expect(page.locator('.list-row', { hasText: 'Garden' }).locator('.list-row__description')).toHaveText('Flowers and vegetables');
+  await expect(page.locator('.list-item', { hasText: 'Garden' }).locator('.list-row__description')).toHaveText('Flowers and vegetables');
   await expect(page.locator('.app__sidebar .nav-item--list .nav-item__label')).toHaveText(['Garden', 'Home', 'Work']);
   expect(problems).toEqual([]);
 });
@@ -373,3 +376,141 @@ test('Edit list renames the list, and deleting it keeps its tasks visible in All
   await expect(page.locator('.app__sidebar .nav-item--list .nav-item__label')).toHaveText(['Work']);
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`list description links work on Lists overview and List view without nesting anchors at ${width} px (LST-2, NOT-7)`, async ({ page, context }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const ids = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const home = await store.createList({
+        name: 'Home',
+        description: 'Docs at https://example.com/home-guide and www.example.com/checklist.',
+      });
+      const guide = await store.createList({
+        name: 'Long URL',
+        description: 'Guide: https://example.com/very-long-list-description-url-that-must-wrap-cleanly-on-phone/details',
+      });
+      store.close();
+      return { homeId: home.id, guideId: guide.id };
+    });
+
+    await page.goto('/#/lists');
+    await expect(page.locator('.lists-view .list-item')).toHaveCount(2);
+    await expect(page.locator('a a')).toHaveCount(0);
+
+    const homeItem = page.locator('.lists-view .list-item', { hasText: 'Home' });
+    const rowLinks = homeItem.locator('.list-row__description a');
+    await expect(rowLinks).toHaveCount(2);
+    await expect(rowLinks.nth(0)).toHaveAttribute('href', 'https://example.com/home-guide');
+    await expect(rowLinks.nth(0)).toHaveAttribute('target', '_blank');
+    await expect(rowLinks.nth(0)).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(rowLinks.nth(1)).toHaveAttribute('href', 'https://www.example.com/checklist');
+
+    await expectStackedBelow(homeItem.locator('.list-row__name'), homeItem.locator('.list-row__description'), { label: 'list row description below name' });
+    await expectLeftAligned(homeItem.locator('.list-row__name'), homeItem.locator('.list-row__description'), { label: 'list row description aligned with name' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Clicking the visible part of the description link opens a new tab without opening the list or scrolling.
+    await context.route('https://example.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Home</title>' }));
+    const popupPromise = context.waitForEvent('page');
+    await rowLinks.nth(0).click({ position: { x: 12, y: 8 } });
+    const popup = await popupPromise;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(popup.url()).toBe('https://example.com/home-guide');
+    await popup.close();
+    await expect(page).toHaveURL(/#\/lists$/);
+    expect(await homeItem.locator('.list-row__description').evaluate((node) => node.scrollLeft)).toBe(0);
+
+    // Clicking the list name still opens the list view.
+    await homeItem.locator('.list-row__name').click();
+    await expect(page).toHaveURL(new RegExp(`#/lists/${ids.homeId}$`));
+
+    const viewLinks = page.locator('.list-view__description a');
+    await expect(viewLinks).toHaveCount(2);
+    await expect(viewLinks.nth(0)).toHaveAttribute('href', 'https://example.com/home-guide');
+    await expect(viewLinks.nth(1)).toHaveAttribute('href', 'https://www.example.com/checklist');
+    await installFocusIndicator(page);
+    await viewLinks.nth(0).focus();
+    await page.keyboard.press('Shift');
+    expect(await viewLinks.nth(0).evaluate((node) => window.focusIndicator(node)), 'list view link focus ring').toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Long URL in list view description wraps without horizontal scroll.
+    await page.goto(`/#/lists/${ids.guideId}`);
+    await expect(page.locator('.list-view__description a')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect(problems).toEqual([]);
+  });
+
+  test(`tabbing through four links in a truncated Lists overview description reveals each link and stays unscrolled at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const longDescription = 'Reference docs at https://example.com/one and https://example.com/two plus https://example.com/three and checklists at https://example.com/four for the entire renovation project schedule';
+    await page.evaluate(async (desc) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      await store.createList({ name: 'Renovation', description: desc });
+      store.close();
+    }, longDescription);
+
+    await page.goto('/#/lists');
+    const item = page.locator('.lists-view .list-item', { hasText: 'Renovation' });
+    const description = item.locator('.list-row__description');
+    const links = description.locator('a');
+    await expect(links).toHaveCount(4);
+
+    const before = await description.evaluate((node) => ({
+      truncated: node.scrollWidth > node.clientWidth,
+      scrollLeft: node.scrollLeft,
+      scrollTop: node.scrollTop,
+    }));
+    expect(before.truncated).toBe(true);
+    expect(before.scrollLeft).toBe(0);
+    expect(before.scrollTop).toBe(0);
+
+    await installFocusIndicator(page);
+    await item.locator('.list-row').focus();
+    for (let index = 0; index < 4; index += 1) {
+      await page.keyboard.press('Tab');
+      const target = links.nth(index);
+      await expect(target).toBeFocused();
+      const visibility = await target.evaluate((anchor) => {
+        const container = anchor.closest('.list-row__description');
+        const box = anchor.getBoundingClientRect();
+        const outer = container.getBoundingClientRect();
+        return {
+          inContainer: box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1
+            && box.left >= outer.left - 1 && box.right <= outer.right + 1,
+          inViewport: box.top >= 0 && box.bottom <= window.innerHeight && box.left >= 0 && box.right <= window.innerWidth,
+          focusRing: window.focusIndicator(anchor),
+          scrollLeft: container.scrollLeft,
+          scrollTop: container.scrollTop,
+        };
+      });
+      expect(visibility.inContainer, `list row link ${index + 1} visible in description`).toBe(true);
+      expect(visibility.inViewport, `list row link ${index + 1} visible in viewport`).toBe(true);
+      expect(visibility.focusRing, `list row link ${index + 1} focus ring`).toBe(true);
+      expect(visibility.scrollLeft, `list row link ${index + 1} scrollLeft`).toBe(0);
+      expect(visibility.scrollTop, `list row link ${index + 1} scrollTop`).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+
+    await page.keyboard.press('Tab');
+    await expect(description.locator('a:focus')).toHaveCount(0);
+    const after = await description.evaluate((node) => ({
+      truncated: node.scrollWidth > node.clientWidth,
+      scrollLeft: node.scrollLeft,
+      scrollTop: node.scrollTop,
+    }));
+    expect(after.truncated).toBe(true);
+    expect(after.scrollLeft).toBe(0);
+    expect(after.scrollTop).toBe(0);
+    expect(problems).toEqual([]);
+  });
+}

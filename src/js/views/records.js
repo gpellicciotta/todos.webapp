@@ -10,6 +10,7 @@
 import { isValidTimezone } from '../core/periods.js';
 import { editorDay } from './editor-day.js';
 import { make as el } from '../ui/dom.js';
+import { renderLinks } from '../ui/markdown.js';
 
 const STRINGS = Object.freeze({ you: 'You', collaborator: 'Collaborator', formerMember: 'Former member' });
 
@@ -94,7 +95,9 @@ export function recordItem(doc, { time, who, text, comment = '', oneDay, options
   line.append(recordTime(doc, time, oneDay, options), el(doc, 'span', 'record__who', ` · ${who}`));
   item.append(line, el(doc, 'span', 'record__text', text));
   if (comment) {
-    item.append(el(doc, 'span', 'record__comment', comment));
+    const note = el(doc, 'span', 'record__comment');
+    note.append(...renderLinks(comment, doc));
+    item.append(note);
   }
   return item;
 }

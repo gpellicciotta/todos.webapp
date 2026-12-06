@@ -25,7 +25,7 @@ test.describe('Food suggestion pointer behavior', () => {
         await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
         store.close();
       });
-      await page.locator('.task-row__open', { hasText: 'Calories' }).click();
+      await page.locator('.task-row', { hasText: 'Calories' }).locator('.task-row__open').click();
       const picker = page.locator('[data-editor-slot] .food-picker');
       const food = picker.getByRole('combobox', { name: 'Food' });
       await food.fill('Pot');
@@ -117,7 +117,7 @@ async function seed(page) {
  * @returns {Promise<import('@playwright/test').Locator>} the editor panel
  */
 async function openEditor(page) {
-  await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
@@ -301,7 +301,7 @@ test('keeps History selected and focused when the first task read finishes', asy
     });
   });
   await seed(page);
-  await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
   const history = panel.getByRole('tab', { name: 'History' });
   await history.click();
@@ -417,7 +417,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/#\/tasks$/);
     await expect(panel).toHaveCount(0);
-    await expect(page.locator('.task-row__open', { hasText: 'Buy paint' })).toBeFocused();
+    await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open')).toBeFocused();
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(viewport.width);
     expect(problems).toEqual([]);
@@ -691,9 +691,9 @@ test('a click on the row of the open task closes the editor, and another row swi
   await page.setViewportSize(WIDE);
   await seed(page);
   const panel = await openEditor(page);
-  await page.locator('.task-row__open', { hasText: 'Book flights' }).click();
+  await page.locator('.task-row', { hasText: 'Book flights' }).locator('.task-row__open').click();
   await expect(panel.getByLabel('Description')).toHaveValue('Book flights');
-  await page.locator('.task-row__open', { hasText: 'Book flights' }).click();
+  await page.locator('.task-row', { hasText: 'Book flights' }).locator('.task-row__open').click();
   await expect(page).toHaveURL(/#\/tasks$/);
   await expect(page.locator('[data-editor-slot] .editor-panel')).toHaveCount(0);
   expect(problems).toEqual([]);
@@ -1323,6 +1323,172 @@ for (const width of [390, 1280]) {
     await panel.locator('.note .note__text a', { hasText: 'Settings' }).click();
     await expect(page).toHaveURL(/#\/settings$/);
     await expect(page.locator('[data-role="edit"]')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`renders clickable plain-text links in entry comments and the task editor header at ${width} px (TSK-19, TSK-21, TSK-23)`, async ({ page, context }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.clock.install({ time: new Date('2026-11-04T10:00:00Z') });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const description = 'Check https://example.com/paint-shop and buy matte paint for the hallway walls before Friday afternoon';
+    const comment = 'Swatches at https://example.com/swatches, shop www.example.com/hardware, mailto:ann@example.com, '
+      + 'guide https://example.com/very-long-comment-link-segment-for-wrapping-check/details.';
+    const taskId = await page.evaluate(async ({ description: desc, comment: text }) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: desc });
+      await store.updateRules(task.id, { 'goal-measure': 'time', 'goal-target': 3600 });
+      await store.logEntry(task.id, { 'time-spent-seconds': 1800, label: text });
+      store.close();
+      return task.id;
+    }, { description, comment });
+
+    await page.goto(`/#/tasks/${taskId}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    await expect(panel).toBeVisible();
+
+    // Editor header keeps one-line ellipsis while turning its link clickable.
+    const headingText = panel.locator('.task-editor__heading-text');
+    const headingLink = headingText.locator('a');
+    await expect(headingLink).toHaveCount(1);
+    await expect(headingLink).toHaveText('https://example.com/paint-shop');
+    await expect(headingLink).toHaveAttribute('href', 'https://example.com/paint-shop');
+    await expect(headingLink).toHaveAttribute('target', '_blank');
+    await expect(headingLink).toHaveAttribute('rel', 'noopener noreferrer');
+    const headerMetrics = await headingText.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        whiteSpace: style.whiteSpace,
+        textOverflow: style.textOverflow,
+        overflowX: style.overflowX,
+        truncated: node.scrollWidth > node.clientWidth,
+      };
+    });
+    expect(headerMetrics.whiteSpace).toBe('nowrap');
+    expect(headerMetrics.textOverflow).toBe('ellipsis');
+    expect(headerMetrics.overflowX).toBe('clip');
+    expect(headerMetrics.truncated).toBe(true);
+    await expect(panel.locator('.task-editor__heading')).toHaveAttribute('title', description);
+
+    await context.route('https://example.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Shop</title>' }));
+    const headerPopup = context.waitForEvent('page');
+    await headingLink.click();
+    const openedHeader = await headerPopup;
+    await openedHeader.waitForLoadState('domcontentloaded');
+    expect(openedHeader.url()).toBe('https://example.com/paint-shop');
+    await openedHeader.close();
+
+    // Status tab entry comment renders all four links without horizontal scroll.
+    const statusComment = panel.locator('.task-editor__entries .record__comment').first();
+    const commentLinks = statusComment.locator('a');
+    await expect(commentLinks).toHaveCount(4);
+    await expect(commentLinks.nth(0)).toHaveAttribute('href', 'https://example.com/swatches');
+    await expect(commentLinks.nth(1)).toHaveAttribute('href', 'https://www.example.com/hardware');
+    await expect(commentLinks.nth(2)).toHaveAttribute('href', 'mailto:ann@example.com');
+    await expect(commentLinks.nth(3)).toHaveAttribute('href', 'https://example.com/very-long-comment-link-segment-for-wrapping-check/details');
+    for (let index = 0; index < 4; index += 1) {
+      await expect(commentLinks.nth(index)).toHaveAttribute('target', '_blank');
+      await expect(commentLinks.nth(index)).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+
+    await installFocusIndicator(page);
+    await commentLinks.nth(0).focus();
+    await page.keyboard.press('Shift');
+    expect(await commentLinks.nth(0).evaluate((node) => window.focusIndicator(node)), 'comment link focus ring').toBe(true);
+    expect(await panel.locator('.editor-panel__body').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // History tab renders the same clickable links in the entry comment without overflow.
+    await showTab(panel, 'History');
+    const historyComment = panel.locator('[data-record="entry"] .record__comment').first();
+    await expect(historyComment.locator('a')).toHaveCount(4);
+    await expect(historyComment.locator('a').nth(1)).toHaveAttribute('href', 'https://www.example.com/hardware');
+    expect(await panel.locator('.editor-panel__body').evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Configuration description field stays plain text.
+    await showTab(panel, 'Configuration');
+    await expect(panel.getByLabel('Description')).toHaveValue(description);
+    expect(problems).toEqual([]);
+  });
+
+  test(`tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const longDescription = 'Compare paint samples at https://example.com/one and https://example.com/two then order rollers at https://example.com/three and tape at https://example.com/four';
+    const taskId = await page.evaluate(async (desc) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: desc });
+      store.close();
+      return task.id;
+    }, longDescription);
+
+    await page.goto(`/#/tasks/${taskId}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const headingText = panel.locator('.task-editor__heading-text');
+    const links = headingText.locator('a');
+    await expect(links).toHaveCount(4);
+
+    // Truncated to one line before focus, with zero scroll offset.
+    const before = await headingText.evaluate((node) => ({
+      truncated: node.scrollWidth > node.clientWidth,
+      whiteSpace: getComputedStyle(node).whiteSpace,
+      scrollLeft: node.scrollLeft,
+      scrollTop: node.scrollTop,
+    }));
+    expect(before.truncated).toBe(true);
+    expect(before.whiteSpace).toBe('nowrap');
+    expect(before.scrollLeft).toBe(0);
+    expect(before.scrollTop).toBe(0);
+
+    // Tab through all four header links; each focused link is visible without clipping or scrolling.
+    await installFocusIndicator(page);
+    await panel.locator('.task-editor__heading-line').focus();
+    for (let index = 0; index < 4; index += 1) {
+      await page.keyboard.press('Tab');
+      const target = links.nth(index);
+      await expect(target).toBeFocused();
+      const visibility = await target.evaluate((anchor) => {
+        const container = anchor.closest('.task-editor__heading-text');
+        const box = anchor.getBoundingClientRect();
+        const outer = container.getBoundingClientRect();
+        return {
+          inContainer: box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1
+            && box.left >= outer.left - 1 && box.right <= outer.right + 1,
+          inViewport: box.top >= 0 && box.bottom <= window.innerHeight && box.left >= 0 && box.right <= window.innerWidth,
+          focusRing: window.focusIndicator(anchor),
+          scrollLeft: container.scrollLeft,
+          scrollTop: container.scrollTop,
+        };
+      });
+      expect(visibility.inContainer, `header link ${index + 1} visible in heading`).toBe(true);
+      expect(visibility.inViewport, `header link ${index + 1} visible in viewport`).toBe(true);
+      expect(visibility.focusRing, `header link ${index + 1} focus ring`).toBe(true);
+      expect(visibility.scrollLeft, `header link ${index + 1} scrollLeft`).toBe(0);
+      expect(visibility.scrollTop, `header link ${index + 1} scrollTop`).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+
+    // Tab past the last header link to Close: one-line ellipsis returns and heading stays unscrolled.
+    await page.keyboard.press('Tab');
+    await expect(headingText.locator('a:focus')).toHaveCount(0);
+    const after = await headingText.evaluate((node) => ({
+      truncated: node.scrollWidth > node.clientWidth,
+      whiteSpace: getComputedStyle(node).whiteSpace,
+      scrollLeft: node.scrollLeft,
+      scrollTop: node.scrollTop,
+    }));
+    expect(after.truncated).toBe(true);
+    expect(after.whiteSpace).toBe('nowrap');
+    expect(after.scrollLeft).toBe(0);
+    expect(after.scrollTop).toBe(0);
     expect(problems).toEqual([]);
   });
 }

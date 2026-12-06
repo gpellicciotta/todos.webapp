@@ -50,7 +50,8 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 ### Lists
 - LST-1: Users create a list with a name of 1 to 100 characters and an optional description.
   Create or Enter in the name field saves the draft; closing with Escape or the close button discards it.
-- LST-2: A list description holds at most 1000 characters.
+- LST-2: A list description holds at most 1000 characters of plain text.
+  Bare `https://`, `http://`, `www.`, and `mailto:` addresses in it render as clickable links (`NOT-7`).
 - LST-3: List names are unique per owner, compared case-insensitively; a duplicate name is rejected with a message.
 - LST-4: Users rename a list and edit its description.
   Changes to existing lists save automatically.
@@ -129,10 +130,14 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-19: A task row shows a status button, its description, and a meta line with the due or repeat text on the left and the lists on the right.
   Overdue due text uses the danger color and stays as text; a row has no menu or More button.
   Goal rows add a meter and their progress, and failed rows say Failed (`TSK-22`).
+  Bare `https://`, `http://`, `www.`, and `mailto:` addresses in a task description render as clickable links (`NOT-7`).
+  The description stays plain text; clicking a link in a row opens only the link, not the editor.
 - TSK-20: Users set an optional start time; before it, a task is upcoming and takes no events.
   The start time lies before the due time and the recurrence end.
   It changes only while period 1 is the only period, open, and free of user events.
 - TSK-21: Users log entries with optional comments up to 500 characters, or 100 with an older server.
+  Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`NOT-7`).
+  Comments stay plain text, with no other Markdown formatting.
   Quick entry dates entries now and shows current-period entries with Edit and Remove.
   Log stays disabled until the measure's value is filled; a Times entry is always valid and always counts.
   Status also allows comment-only entries on Amount and Reading tasks, and bulk removal through Select.

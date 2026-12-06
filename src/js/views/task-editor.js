@@ -37,6 +37,7 @@ import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
 
 import { DESCRIPTION_MAX } from '../store/tasks.js';
+import { renderLinks } from '../ui/markdown.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
@@ -1714,7 +1715,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const current = task['current-occurrence'];
     const known = [...occurrences.filter((occurrence) => occurrence.occurrence !== current.occurrence), current];
     thread.render(notes, deleted || !can(role, 'add-note'), userId, { occurrences: known, current: current.occurrence });
-    headingText.textContent = task.description;
+    headingText.replaceChildren(...renderLinks(task.description, doc));
     heading.title = task.description;
     if (wasDeleted && !deleted) {
       showTab('status');

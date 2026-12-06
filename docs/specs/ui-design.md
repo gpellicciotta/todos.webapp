@@ -324,6 +324,13 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - the lists, right-aligned on the same line: plain text joined by " · " below 48rem of list width, small pills from 48rem.
   - The left texts stay left-aligned; list text that does not fit ends in an ellipsis.
 - The description clamps to 2 lines with an ellipsis on every width.
+- Bare `https://`, `http://`, `www.`, and `mailto:` addresses in task descriptions render as clickable links (`TSK-19`, `NOT-7`).
+  Descriptions stay plain text with no Markdown; `[label](url)` shows as written with only its address linked.
+  Other schemes stay text; app routes open in the same tab, and other links open in a new tab with `rel="noopener noreferrer"`.
+  **[Decided]** The description sits outside the open link, which covers the row through a stretched link while description links sit above it with `position: relative`.
+  A click or Enter on a description link opens only that link; anywhere else in the row opens the editor.
+  Inline links keep a visible focus ring and are exempt from the 44 px target size; row focus, `x`, `e`, arrows, drags, and selection stay unchanged.
+  Truncated descriptions clip without scrolling (`overflow: clip`). Keyboard focus on a link shows the full text until focus leaves.
 - A row is 48 px high without a meta line and grows with its content; the whole row opens the task editor.
   The status button stays on the first line; the row has no trailing control, so the text takes the room.
 - Overdue due text and its clock use the danger color (orange) at regular weight; in-time ones stay muted (`OVD-2`).
@@ -762,6 +769,8 @@ Wireframe: [All tasks](../design/ui-wireframes.html#all-tasks).
 Wireframe: [List](../design/ui-wireframes.html#list).
 
 - The header shows the list name, its description, the owner and role when shared, and the actions.
+  Bare `https://`, `http://`, `www.`, and `mailto:` addresses in the list description render as clickable links (`LST-2`, `NOT-7`).
+  Long addresses wrap anywhere; the description stays plain text with no Markdown.
   A list shared with the user shows "Shared by {{owner}} · {{role}}" under the description (`SHR-3`).
 - Actions: Edit list, Edit view options, Share list, and Delete list in a More menu; no other action buttons show.
   The menu sits in the top bar beside the user button.
@@ -792,6 +801,10 @@ Wireframe: [List](../design/ui-wireframes.html#list).
 Wireframes: [Lists](../design/ui-wireframes.html#lists) with a few lists, [Lists with many lists](../design/ui-wireframes.html#lists-many) and [Finding a list](../design/ui-wireframes.html#lists-find) with 14, including no match and a taken name.
 
 - Each list row shows its name, description start, "4 open · 10 total", and sharing state (`LST-5`).
+  Bare `https://`, `http://`, `www.`, and `mailto:` addresses in the row description render as clickable links (`LST-2`, `NOT-7`).
+  The description sits outside the stretched row link so no link nests inside another.
+  Clicking or pressing Enter on a description link opens only that link without opening the list; the one-line ellipsis stays.
+  Truncated row descriptions clip without scrolling. Keyboard focus on a link shows the full text until focus leaves.
 - Shared lists show the owner's name when owned by someone else.
 - **[Decided]** An always-visible Search or add a list bar replaces the floating New list button.
   Reason: tasks and foods already search and add from one bar, so Lists follows the same pattern.
@@ -927,6 +940,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The row's status icon precedes the medium-weight description, with muted status words underneath.
   - The description keeps to one line, centered on Close, and never wraps.
     A long one ends in an ellipsis, and its tooltip holds the whole text.
+    Bare `https://`, `http://`, `www.`, and `mailto:` addresses in it are clickable links while keeping the ellipsis (`TSK-19`, `NOT-7`).
+    The header clips without scrolling. Keyboard focus on a link shows the full text until focus leaves.
   - It stays in place while a tab scrolls; Configuration edits it.
 - Editor dates use the task timezone and name Today, Yesterday, or Tomorrow, otherwise a date with its year.
   A tooltip gives the full date and time; mid-sentence day names use lowercase.
@@ -962,6 +977,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The header row puts `Entries` on the left and a quiet `Select` button on the right.
   - `Select` turns entries into checkboxes, replaces `Select` with `Remove {{n}} entries` (danger) and `Done`, and hides `Add entry`.
   - Each entry row shows time, value and optional comment, and Edit and Remove icon buttons, matching quick entry.
+  - Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`TSK-21`, `NOT-7`).
+    Long addresses wrap anywhere; comments stay plain text, and edit fields, toasts, tooltips, and search stay plain text.
   - Times follow History rules, so longer periods add weekday and day, such as `"Mon 16, 19:10"`.
   - **[Decided]** There is no `"Total"` line under entries: the progress box shows the period's total.
   - Remove hides the entry, updates the row and editor, and shows an Undo toast; dismissal or leaving posts `undo-log`.
@@ -1065,7 +1082,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
     It shares a center-aligned row with that title and opens the Status tab at that occurrence's period (`TSK-25`).
     Viewers and deleted tasks see no `Edit entries` button.
   - Each record takes a time line, then its contents indented below, so long values and comments keep the width.
-  - Entries show values, then the multiline comment; undone entries never show.
+  - Entries show values, then the multiline comment with clickable plain-text links (`TSK-21`, `NOT-7`); undone entries never show.
   - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
   - Notes render the same Markdown subset and clickable links as the Notes tab (`NOT-1`, `NOT-7`).
   - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".

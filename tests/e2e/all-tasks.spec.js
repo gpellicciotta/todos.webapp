@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { assertTopAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectTopAligned } from './geometry.js';
+import { installFocusIndicator } from './focus-indicator.js';
+import { assertTopAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The All tasks screen: first launch, the add bar, the status button, the view options, search, and the info line.
 
@@ -705,9 +706,9 @@ test('a row opens the task editor route, and the selected row is marked', async 
   await page.setViewportSize(WIDE);
   await openApp(page);
   await seed(page);
-  await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
   await expect(page).toHaveURL(/#\/tasks\/[0-9a-f-]+$/);
-  await expect(page.locator('.task-row__open[aria-current="page"]')).toHaveText(/Buy paint/);
+  await expect(page.locator('.task-row__open[aria-current="page"]')).toHaveAccessibleName(/Buy paint/);
   await expect(page.locator('[data-editor-slot]')).toHaveAttribute('data-editor', 'task');
   expect(problems).toEqual([]);
 });
@@ -1192,3 +1193,155 @@ test('Finished today only shows open tasks and the tasks finished today, survive
   await expect(reopened.getByLabel('Finished today only')).not.toBeChecked();
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`task row description links open without opening the editor and keep row layout and shortcuts at ${width} px (TSK-19, NOT-7)`, async ({ page, context }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await openApp(page);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const home = await store.createList({ name: 'Home' });
+      const due = new Date(Date.now() + 3 * 3_600_000).toISOString();
+      await store.createTask({
+        description: 'Review spec at https://example.com/guide and www.example.com/docs.',
+        'due-time': due,
+      }, { lists: [home.id] });
+      await store.createTask({
+        description: 'Plain task without links',
+        'due-time': due,
+      }, { lists: [home.id] });
+      store.close();
+    });
+
+    const linkedRow = page.locator('.task-row', { hasText: 'Review spec at' });
+    const plainRow = page.locator('.task-row', { hasText: 'Plain task without links' });
+    await expect(linkedRow).toBeVisible();
+    await expect(plainRow).toBeVisible();
+
+    // No nested anchors anywhere on the page.
+    await expect(page.locator('a a')).toHaveCount(0);
+
+    const links = linkedRow.locator('.task-row__description a');
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveText('https://example.com/guide');
+    await expect(links.nth(0)).toHaveAttribute('href', 'https://example.com/guide');
+    await expect(links.nth(0)).toHaveAttribute('target', '_blank');
+    await expect(links.nth(0)).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(links.nth(1)).toHaveText('www.example.com/docs');
+    await expect(links.nth(1)).toHaveAttribute('href', 'https://www.example.com/docs');
+    await expect(links.nth(1)).toHaveAttribute('target', '_blank');
+    await expect(links.nth(1)).toHaveAttribute('rel', 'noopener noreferrer');
+
+    // Geometry: top alignment, description/meta stack, and left edge match a plain row without horizontal scroll.
+    await expectStackedBelow(linkedRow.locator('.task-row__description'), linkedRow.locator('.task-row__meta'), { label: 'linked row meta below description' });
+    await expectLeftAligned(linkedRow.locator('.task-row__description'), linkedRow.locator('.task-row__meta'), { label: 'linked row meta left edge' });
+    await expectLeftAligned(linkedRow.locator('.task-row__description'), plainRow.locator('.task-row__description'), { label: 'linked and plain row descriptions aligned' });
+    await expectLeftAligned(linkedRow.locator('.status-button'), plainRow.locator('.status-button'), { label: 'status buttons aligned' });
+    const [linkedStatus, linkedTop, plainStatus, plainTop] = await Promise.all([
+      linkedRow.locator('.status-button').boundingBox(),
+      linkedRow.boundingBox(),
+      plainRow.locator('.status-button').boundingBox(),
+      plainRow.boundingBox(),
+    ]);
+    expect(Math.abs((linkedStatus.y - linkedTop.y) - (plainStatus.y - plainTop.y))).toBeLessThanOrEqual(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Clicking the description link opens a new tab and does NOT open the task editor.
+    await context.route('https://example.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Guide</title>' }));
+    const popupPromise = context.waitForEvent('page');
+    await links.nth(0).click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(popup.url()).toBe('https://example.com/guide');
+    await popup.close();
+    await expect(page).toHaveURL(/#\/tasks$/);
+    await expect(page.locator('[data-editor-slot]')).toBeHidden();
+
+    // Tab reaches the description link with a visible focus ring, and pressing x on the focused row still ticks.
+    await installFocusIndicator(page);
+    await linkedRow.locator('.task-row__open').focus();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(0)).toBeFocused();
+    expect(await links.nth(0).evaluate((node) => window.focusIndicator(node)), 'row link focus ring').toBe(true);
+    await linkedRow.locator('.task-row__open').focus();
+    await page.keyboard.press('x');
+    await expect(linkedRow).toHaveAttribute('data-status', 'completed');
+
+    // Clicking the row outside the description links still opens the task editor.
+    await linkedRow.locator('.task-row__open').click({ position: { x: 8, y: 12 } });
+    await expect(page.locator('[data-editor-slot] .editor-panel')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test(`tabbing through four links in a clamped task row reveals each focused link and leaves text unscrolled at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await openApp(page);
+    const longDescription = 'Review the full hallway and kitchen renovation specification document carefully with the contractor using https://example.com/one and compare paint supplier swatches and pricing tables using https://example.com/two then confirm every electrical and plumbing checklist requirement at https://example.com/three and finally verify delivery dates and invoice notes at https://example.com/four before the weekly release review meeting';
+    await page.evaluate(async (desc) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      await store.createTask({ description: desc });
+      await store.createTask({ description: 'Next task after links' });
+      store.close();
+    }, longDescription);
+
+    const row = page.locator('.task-row', { hasText: 'Review the full hallway' });
+    const description = row.locator('.task-row__description');
+    const links = description.locator('a');
+    await expect(links).toHaveCount(4);
+
+    // Clamped before focus, with zero scroll offset.
+    const before = await description.evaluate((node) => ({
+      clamped: node.scrollHeight > node.clientHeight + 1,
+      scrollTop: node.scrollTop,
+      scrollLeft: node.scrollLeft,
+    }));
+    expect(before.clamped).toBe(true);
+    expect(before.scrollTop).toBe(0);
+    expect(before.scrollLeft).toBe(0);
+
+    // Tab through all four links; each focused link must be fully visible inside the expanded description.
+    await installFocusIndicator(page);
+    await row.locator('.task-row__open').focus();
+    for (let index = 0; index < 4; index += 1) {
+      await page.keyboard.press('Tab');
+      const target = links.nth(index);
+      await expect(target).toBeFocused();
+      const visibility = await target.evaluate((anchor) => {
+        const container = anchor.closest('.task-row__description');
+        const box = anchor.getBoundingClientRect();
+        const outer = container.getBoundingClientRect();
+        return {
+          inContainer: box.top >= outer.top - 1 && box.bottom <= outer.bottom + 1
+            && box.left >= outer.left - 1 && box.right <= outer.right + 1,
+          inViewport: box.top >= 0 && box.bottom <= window.innerHeight && box.left >= 0 && box.right <= window.innerWidth,
+          focusRing: window.focusIndicator(anchor),
+          scrollTop: container.scrollTop,
+          scrollLeft: container.scrollLeft,
+        };
+      });
+      expect(visibility.inContainer, `link ${index + 1} visible in description`).toBe(true);
+      expect(visibility.inViewport, `link ${index + 1} visible in viewport`).toBe(true);
+      expect(visibility.focusRing, `link ${index + 1} focus ring`).toBe(true);
+      expect(visibility.scrollTop, `link ${index + 1} scrollTop`).toBe(0);
+      expect(visibility.scrollLeft, `link ${index + 1} scrollLeft`).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+
+    // Tab past the last link: truncation returns and the clipped text stays completely unscrolled.
+    await page.keyboard.press('Tab');
+    await expect(description.locator('a:focus')).toHaveCount(0);
+    const after = await description.evaluate((node) => ({
+      clamped: node.scrollHeight > node.clientHeight + 1,
+      scrollTop: node.scrollTop,
+      scrollLeft: node.scrollLeft,
+    }));
+    expect(after.clamped).toBe(true);
+    expect(after.scrollTop).toBe(0);
+    expect(after.scrollLeft).toBe(0);
+    expect(problems).toEqual([]);
+  });
+}

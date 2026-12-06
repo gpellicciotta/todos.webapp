@@ -40,6 +40,7 @@ import { onSettingsChange, PREFIX, readEnterAdds, touchesSetting } from '../core
 import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { formatRoute } from '../ui/router.js';
+import { renderLinks } from '../ui/markdown.js';
 import { actionsLabel, createListMenuElement, runListAction } from './list-actions.js';
 import { attachReorder } from './reorder.js';
 import { make, spriteIcon } from './task-list.js';
@@ -130,17 +131,21 @@ function row(doc, list, count, reorderable) {
   grip.setAttribute('aria-hidden', 'true');
   grip.hidden = !reorderable;
   grip.append(spriteIcon(doc, 'grip'));
+  const body = make(doc, 'div', 'list-item__body');
   const link = make(doc, 'a', 'list-row');
   link.dataset.role = 'open';
   link.href = formatRoute('list', { listId: list.id });
   link.append(make(doc, 'span', 'list-row__name', list.name));
-  if (list.description) {
-    link.append(make(doc, 'span', 'list-row__description', list.description));
-  }
   link.append(make(doc, 'span', 'list-row__counts', STRINGS.counts(count.open, count.total)));
   const sharing = sharingText(list);
   if (sharing) {
     link.append(make(doc, 'span', 'list-row__sharing', sharing));
+  }
+  body.append(link);
+  if (list.description) {
+    const description = make(doc, 'span', 'list-row__description');
+    description.append(...renderLinks(list.description, doc));
+    body.append(description);
   }
   const more = make(doc, 'button', 'icon-button list-item__more');
   more.type = 'button';
@@ -151,7 +156,7 @@ function row(doc, list, count, reorderable) {
   more.setAttribute('aria-label', actionsLabel(list.name));
   more.append(spriteIcon(doc, 'more'));
   more.dataset.role = 'more';
-  item.append(grip, link, more);
+  item.append(grip, body, more);
   return { item, more };
 }
 
@@ -730,7 +735,7 @@ export function mountLists(view, {
   function move(listId, { index }) {
     const active = doc.activeElement;
     const inRow = active?.closest?.('.list-item')?.dataset.listId === listId;
-    refocus ??= inRow ? { id: listId, role: active.dataset.role } : null;
+    refocus ??= inRow ? { id: listId, role: active.dataset.role ?? 'open' } : null;
     const stored = writeListOrder(moveListTo(shown.map((list) => list.id), listId, index));
     announcer.announce(stored ? movedMessage(shown.find((list) => list.id === listId)?.name ?? '', index + 1, shown.length)
       : STRINGS.notSaved);

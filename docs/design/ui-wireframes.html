@@ -567,7 +567,7 @@ const STATUS_NAMES = { ready: 'To do', 'in-progress': 'In progress', completed: 
 
 const TASKS = [
   { text: 'Buy paint for the hallway', due: 'Today 18:00', lists: ['Home'] },
-  { text: 'Call the plumber about the leak', due: 'Yesterday 16:00', track: 'overdue', lists: ['Home'] },
+  { text: 'Call the plumber at https://example.com/plumber about the leak', html: 'Call the plumber at <a href="https://example.com/plumber" target="_blank" rel="noopener noreferrer">https://example.com/plumber</a> about the leak', due: 'Yesterday 16:00', track: 'overdue', lists: ['Home'] },
   { text: 'Prepare slides for the team review', status: 'in-progress', count: '2/3', due: 'Tomorrow 16:00', lists: ['Work'] },
   { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 85, text: '2 h 50 / 3 h 20 min' }, go: 'quick-entry' },
   { text: 'Calories', status: 'in-progress', track: 'over-limit', repeat: 'Daily', goal: { color: 'orange', share: 100, text: '1,720 / max 1,600 kcal · 120 over', over: true }, go: 'quick-entry' },
@@ -593,9 +593,10 @@ function taskRow(task, { quickLog = '', quickLogTask = 'Sport', selected = '' } 
     task.goal ? `<span class="task-row__goal"><span class="task-row__meter" data-color="${task.goal.color}" aria-hidden="true" style="--meter-share: ${task.goal.share}%;"></span><span class="task-row__progress${task.goal.over ? ' task-row__progress--over' : ''}">${task.goal.over ? icon('alert', 'icon--sm') : ''}${task.goal.text}</span></span>` : '',
     task.lists ? `<span class="task-row__lists">${task.lists.map((name) => `<span class="task-row__list">${name}</span>`).join('')}</span>` : '',
   ].join('');
+  const descId = nextId();
   return `<li class="task-row" data-status="${shape}" data-track="${track}"${upcoming ? ' data-upcoming="true"' : ''}>`
     + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}"${fixed ? ' aria-disabled="true"' : ''} data-status="${shape}" data-track="${track}"${go}>${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
-    + `<a class="task-row__open" href="#/tasks/${task.text === 'Sport' ? 'sport' : 'task'}"${current(task.text === selected)}><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
+    + `<div class="task-row__body"><a class="task-row__open" href="#/tasks/${task.text === 'Sport' ? 'sport' : 'task'}" aria-labelledby="${descId}"${current(task.text === selected)}></a><span class="task-row__description" id="${descId}">${task.html ?? esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</div>`
     + `${quickLog && task.text === quickLogTask ? quickLog : ''}</li>`;
 }
 
@@ -630,7 +631,7 @@ const allTasks = (o, more = {}) => shell({
 /* ---------- Lists ---------- */
 
 const OVERVIEW = [
-  ['Home', 'Chores and repairs around the house', '2 open · 4 total', 'Shared with 2 people'],
+  ['Home', 'Chores and repairs — <a href="https://example.com/home" target="_blank" rel="noopener noreferrer">https://example.com/home</a>', '2 open · 4 total', 'Shared with 2 people'],
   ['Travel', 'Spring trip planning', '1 open · 1 total', 'Shared by Ann'],
   ['Work', 'Projects and follow-ups', '3 open · 5 total', ''],
 ];
@@ -640,7 +641,7 @@ function listRows(rows, { movable = true, menuFor = '' } = {}) {
   return '<div class="lists-view"><ul class="lists-view__rows" aria-label="Lists">'
     + rows.map(([name, description, counts, sharing]) => '<li class="list-item">'
       + `<span class="list-item__handle" aria-hidden="true"${movable ? '' : ' hidden'}>${icon('grip')}</span>`
-      + `<a class="list-row" href="#/lists/${name.toLowerCase()}"><span class="list-row__name">${name}</span>${description ? `<span class="list-row__description">${description}</span>` : ''}<span class="list-row__counts">${counts}</span>${sharing ? `<span class="list-row__sharing">${sharing}</span>` : ''}</a>`
+      + `<div class="list-item__body"><a class="list-row" href="#/lists/${name.toLowerCase()}"><span class="list-row__name">${name}</span><span class="list-row__counts">${counts}</span>${sharing ? `<span class="list-row__sharing">${sharing}</span>` : ''}</a>${description ? `<span class="list-row__description">${description}</span>` : ''}</div>`
       + iconButton('more', `List actions: ${name}`, `aria-haspopup="menu" aria-expanded="false"${menuFor === name ? ' aria-controls="row-menu"' : ' data-wf-go="lists/menu"'}`, 'list-item__more')
       + (menuFor === name ? menu('row-menu', `List actions: ${name}`, [['Edit list', 'list-editor'], ['Edit view options', 'view-options'], ['Share list', 'list-editor/shared'], ['Move to bottom'], ['Delete list', '', '', true]], true) : '')
       + '</li>').join('')
@@ -695,7 +696,7 @@ function homeList(o, more = {}) {
   const entries = shared
     ? [['List details', 'list-editor/shared'], ['Edit view options', 'view-options']]
     : [['Edit list', 'list-editor'], ['Edit view options', 'view-options'], ['Share list', 'list-editor/shared'], ['Delete list', '', '', true]];
-  const head = `<p class="list-view__description">Chores and repairs around the house</p>${shared ? '<p class="list-view__owner">Shared by Sam Roe · Task editor</p>' : ''}`;
+  const head = `<p class="list-view__description">Chores and repairs — <a href="https://example.com/home" target="_blank" rel="noopener noreferrer">https://example.com/home</a></p>${shared ? '<p class="list-view__owner">Shared by Sam Roe · Task editor</p>' : ''}`;
   return shell({
     ...o, title: 'Home', current: 'Home', tab: 'Lists', connected: shared, dataView: 'list',
     actions: { label: 'Home actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'list/menu', entries },

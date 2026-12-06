@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { renderNote } from '../../src/js/ui/markdown.js';
+import { renderLinks, renderNote } from '../../src/js/ui/markdown.js';
 
 /**
  * Render note nodes to HTML text, for comparison.
@@ -143,5 +143,93 @@ describe('renderNote', () => {
   it('returns an empty array for empty or blank notes', () => {
     expect(renderNote('', document)).toEqual([]);
     expect(renderNote('   \n\n  ', document)).toEqual([]);
+  });
+});
+
+/**
+ * Render plain-text link nodes inside a container element for DOM assertions.
+ * @param {string} text the plain text
+ * @returns {HTMLDivElement} the container
+ */
+function plainBox(text) {
+  const host = document.createElement('div');
+  host.append(...renderLinks(text, document));
+  return host;
+}
+
+describe('renderLinks', () => {
+  it('turns bare https, http, www, mailto, and app-route addresses into clickable links', () => {
+    const root = plainBox(
+      'See https://example.com/guide, http://example.com/old, www.example.com/shop, '
+      + 'mailto:ann@example.com, and https://todos.pellicciotta.com/#/tasks',
+    );
+    const links = [...root.querySelectorAll('a')].map((anchor) => ({
+      text: anchor.textContent,
+      href: anchor.getAttribute('href'),
+      target: anchor.getAttribute('target'),
+      rel: anchor.getAttribute('rel'),
+    }));
+    expect(links).toEqual([
+      { text: 'https://example.com/guide', href: 'https://example.com/guide', target: '_blank', rel: 'noopener noreferrer' },
+      { text: 'http://example.com/old', href: 'http://example.com/old', target: '_blank', rel: 'noopener noreferrer' },
+      { text: 'www.example.com/shop', href: 'https://www.example.com/shop', target: '_blank', rel: 'noopener noreferrer' },
+      { text: 'mailto:ann@example.com', href: 'mailto:ann@example.com', target: '_blank', rel: 'noopener noreferrer' },
+      { text: 'https://todos.pellicciotta.com/#/tasks', href: '#/tasks', target: null, rel: null },
+    ]);
+  });
+
+  it('leaves trailing punctuation outside bare links while keeping balanced parentheses', () => {
+    const root = plainBox(
+      'Check https://example.com/a., (see https://example.com/b), www.example.com/c!, '
+      + 'mailto:ann@example.com., and (read https://en.wikipedia.org/wiki/Paint_(material)).',
+    );
+    const links = [...root.querySelectorAll('a')].map((anchor) => anchor.getAttribute('href'));
+    expect(links).toEqual([
+      'https://example.com/a',
+      'https://example.com/b',
+      'https://www.example.com/c',
+      'mailto:ann@example.com',
+      'https://en.wikipedia.org/wiki/Paint_(material)',
+    ]);
+    expect(root.textContent).toBe(
+      'Check https://example.com/a., (see https://example.com/b), www.example.com/c!, '
+      + 'mailto:ann@example.com., and (read https://en.wikipedia.org/wiki/Paint_(material)).',
+    );
+  });
+
+  it('keeps Markdown syntax and line breaks literal, linking only bare addresses inside [label](url)', () => {
+    const text = '# Heading\n**bold** *italic* `code` [label](https://example.com/doc) and ![alt](www.example.com/pic.png)';
+    const root = plainBox(text);
+    expect(root.querySelector('h1, strong, em, code, img, p, br')).toBeNull();
+    expect(root.textContent).toBe(text);
+    const links = [...root.querySelectorAll('a')].map((anchor) => ({
+      text: anchor.textContent,
+      href: anchor.getAttribute('href'),
+    }));
+    expect(links).toEqual([
+      { text: 'https://example.com/doc', href: 'https://example.com/doc' },
+      { text: 'www.example.com/pic.png', href: 'https://www.example.com/pic.png' },
+    ]);
+  });
+
+  it('keeps unsafe HTML, disallowed schemes, and embedded tokens as literal plain text', () => {
+    const root = plainBox(
+      '<script>alert(1)</script> '
+      + '<img onerror="alert(1)" src=x> '
+      + 'javascript:alert(1) data:text/html,hi ftp://example.com '
+      + 'foohttps://example.com a.www.example.com foomailto:a@b.com mailto:not-an-email',
+    );
+    expect(root.querySelector('script, img, a')).toBeNull();
+    expect(root.textContent).toContain('<script>alert(1)</script>');
+    expect(root.textContent).toContain('<img onerror="alert(1)" src=x>');
+    expect(root.textContent).toContain('javascript:alert(1)');
+    expect(root.textContent).toContain('data:text/html,hi');
+    expect(root.textContent).toContain('ftp://example.com');
+  });
+
+  it('returns an empty array for empty, null, or undefined input', () => {
+    expect(renderLinks('', document)).toEqual([]);
+    expect(renderLinks(null, document)).toEqual([]);
+    expect(renderLinks(undefined, document)).toEqual([]);
   });
 });

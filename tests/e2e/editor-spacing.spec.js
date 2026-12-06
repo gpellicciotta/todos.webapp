@@ -44,7 +44,7 @@ test('a task added through the add field opens its editor on Configuration, and 
   await expect(panel.locator('[data-tab="configuration"]')).toBeVisible();
   await expect(field).toBeFocused();
 
-  await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
   await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
   await expect(tabs.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
 });
@@ -68,7 +68,7 @@ for (const viewport of VIEWPORTS) {
     expect(barTop).toBeGreaterThanOrEqual(12);
     expect(barBottom).toBeGreaterThanOrEqual(12);
 
-    await page.locator('.task-row__open', { hasText: 'Buy paint' }).click();
+    await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
     const panel = page.locator('[data-editor-slot] .editor-panel');
     await panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab', { name: 'History' }).click();
     const sections = panel.locator('.task-history__section');

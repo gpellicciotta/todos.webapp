@@ -19,6 +19,7 @@ import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { DEFAULT_HASH, formatRoute } from '../ui/router.js';
+import { renderLinks } from '../ui/markdown.js';
 import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, notifyIfHidden } from './add-bar.js';
 import { can, listRole, ROLE_LABELS } from '../core/permissions.js';
 import { createListMenu, fillListMenu, runListAction } from './list-actions.js';
@@ -233,7 +234,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
     }
     taskList.element.querySelector('.task-list').setAttribute('aria-label', data.list.name);
     actions.refresh();
-    description.textContent = data.list.description ?? '';
+    description.replaceChildren(...renderLinks(data.list.description ?? '', doc));
     description.hidden = !data.list.description;
     const role = listRole(data.list);
     owner.textContent = data.list.owner && role !== 'owner' ? STRINGS.sharedBy(data.list.owner.name || data.list.owner.email || '', ROLE_LABELS[role]) : '';

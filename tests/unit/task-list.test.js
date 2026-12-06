@@ -128,10 +128,11 @@ describe('createTaskList', () => {
     const first = rows[0];
     expect(first.querySelector('.status-button').getAttribute('aria-label')).toBe('Mark Call the plumber completed');
     expect(first.querySelector('.status-button use').getAttribute('href')).toBe('img/icons.svg#status-in-progress');
-    const open = first.querySelector('.task-row__open');
+    const body = first.querySelector('.task-row__body');
+    const open = body.querySelector('.task-row__open');
     expect(open.getAttribute('href')).toBe('#/tasks/t1');
-    expect([...open.children].map((child) => child.className)).toEqual(['task-row__description', 'task-row__meta']);
-    const meta = open.querySelector('.task-row__meta');
+    expect([...body.children].map((child) => child.className)).toEqual(['task-row__open', 'task-row__description', 'task-row__meta']);
+    const meta = body.querySelector('.task-row__meta');
     expect([...meta.children].map((child) => child.className)).toEqual(['task-row__due task-row__due--overdue', 'task-row__lists']);
     expect(meta.querySelector('.task-row__due').textContent).toBe(`Yesterday ${clock(10)}`);
     expect(meta.querySelector('.task-row__due use').getAttribute('href')).toBe('img/icons.svg#clock');
@@ -174,8 +175,8 @@ describe('createTaskList', () => {
     expect(document.querySelector('.task-list-frame .menu, .status-menu')).toBeNull();
     expect(document.querySelector('.task-row__more, [data-role="more"], .task-row [aria-haspopup]')).toBeNull();
     for (const row of document.querySelectorAll('.task-row')) {
-      expect([...row.children].map((child) => child.dataset.role)).toEqual(['status', 'open']);
-      expect(row.lastElementChild.classList.contains('task-row__open')).toBe(true);
+      expect([...row.querySelectorAll('[data-role]')].map((child) => child.dataset.role)).toEqual(['status', 'open']);
+      expect(row.lastElementChild.classList.contains('task-row__body')).toBe(true);
     }
   });
 

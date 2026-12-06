@@ -6,6 +6,7 @@
  * Notes (`renderNote`): paragraphs with kept line breaks, one level of `-`/`*` bullet and `1.` numbered lists,
  * `#` to `###` headings as bold paragraph lines, `**bold**`, `*italic*`, inline code, Markdown links, and bare `https://`,
  * `http://`, and `www.` links. Images show as their alt text and never load a file.
+ * Plain text with links (`renderLinks`): bare `https://`, `http://`, `www.`, and `mailto:` addresses become links with no other Markdown.
  * Anything else, such as raw HTML, shows as plain text.
  * Nodes come from `createElement` and `textContent` only, never `innerHTML`, so text never becomes markup.
  * A link to a route of the app, `#/…` or under the app's public address, stays in the tab, whatever serves the app;
@@ -20,6 +21,8 @@ const APP_ROUTE = `${DEFAULT_SERVER_URL}/#/`;
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\*([^\s*][^*]*?)\*|!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
 /** Inline constructs for notes: help constructs plus bare `https://`, `http://`, and `www.` addresses. */
 const INLINE_NOTE = /`([^`]+)`|\*\*(.+?)\*\*|\*([^\s*][^*]*?)\*|!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|(?<![\w])(https?:\/\/[^\s<>]+)|(?<![\w/.])(www\.[^\s<>]+)/gi;
+/** Bare links for plain text: `https://`, `http://`, `www.`, and `mailto:` addresses. */
+const BARE_LINK = /(?<![\w])(https?:\/\/[^\s<>]+)|(?<![\w/.])(www\.[^\s<>]+)|(?<![\w])(mailto:[^\s<>]+)/gi;
 const NOTE_HEADING = /^#{1,3}\s+(.+)$/;
 const BULLET = /^[-*]\s+(.*)$/;
 const NUMBERED = /^\d+\.\s+(.*)$/;
@@ -397,4 +400,35 @@ export function parseHelpDoc(text, doc = globalThis.document) {
 export function renderNote(text, doc = globalThis.document) {
   const lines = String(text ?? '').split(/\r?\n/);
   return blocks(lines).flatMap((lineBlock) => block(doc, lineBlock, true));
+}
+
+/**
+ * Render plain text into safe DOM nodes with bare `https://`, `http://`, `www.`, and `mailto:` addresses linked (`NOT-7`, `TSK-19`, `TSK-21`, `LST-2`).
+ * No Markdown syntax is parsed; `[label](url)` stays literal with only its address linked.
+ * @param {string} text the plain text
+ * @param {Document} [doc] the document that creates the nodes, the global one by default
+ * @returns {Node[]} the text and anchor nodes
+ */
+export function renderLinks(text, doc = globalThis.document) {
+  const value = String(text ?? '');
+  if (value === '') {
+    return [];
+  }
+  const nodes = [];
+  let last = 0;
+  for (const match of value.matchAll(BARE_LINK)) {
+    if (match.index > last) {
+      nodes.push(doc.createTextNode(value.slice(last, match.index)));
+    }
+    const { url, tail } = splitTrailingPunctuation(match[0]);
+    nodes.push(link(doc, url, url, true));
+    if (tail) {
+      nodes.push(doc.createTextNode(tail));
+    }
+    last = match.index + match[0].length;
+  }
+  if (last < value.length) {
+    nodes.push(doc.createTextNode(value.slice(last)));
+  }
+  return nodes;
 }

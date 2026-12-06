@@ -372,12 +372,14 @@
 }
 
 /*
- * The open link stacks the description line over the meta line and stretches to the row height,
- * so a short row centers its text; the larger top padding lines the first line up with the status icon.
+ * The open link fills the row body, stacking the description line over the meta line.
+ * Live task rows keep the description outside the open link inside `.task-row__body` so description links never nest
+ * inside another anchor; `.task-row__open` stretches over the body while description links sit above it.
  */
+.task-row__body,
 .task-row__open {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   justify-content: center;
   align-self: stretch;
@@ -389,22 +391,127 @@
   text-decoration: none;
 }
 
+.task-row__body {
+  position: relative;
+}
+
+.task-row__body > .task-row__open {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+}
+
+.task-row__body > .task-row__open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 /* The row draws the glow for its open link, so the link draws none of its own. */
 .task-row__open:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-/* Description line: wraps to at most 2 lines on every width, then ends in an ellipsis. */
+/* Inline plain-text links in task rows, list rows, the editor header, entry comments, and list descriptions (`NOT-7`). */
+.task-row__description a,
+.list-row__description a {
+  position: relative;
+  border-radius: var(--radius-chip);
+}
+
+.task-row__description a:focus-visible,
+.list-row__description a:focus-visible,
+.task-editor__heading-text a:focus-visible {
+  box-shadow: var(--focus-glow-inset);
+}
+
+.task-editor__header .task-editor__heading-text {
+  overflow: clip;
+}
+
+/* Reveal the full heading while keyboard focus is on a link inside it, then restore the one-line ellipsis. */
+.task-editor__header .task-editor__heading-text:has(:focus-visible) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.record__comment a,
+.list-view__description a {
+  border-radius: var(--radius-chip);
+  overflow-wrap: anywhere;
+}
+
+.list-view__description {
+  overflow-wrap: anywhere;
+}
+
+/* List overview row body: keeps the description outside `.list-row` so links never nest while the whole row opens the list. */
+.list-item__body {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  align-self: stretch;
+  column-gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.list-item__body > .list-row {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+}
+
+.list-item__body > .list-row::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.list-item__body > .list-row > .list-row__sharing {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.list-item__body > .list-row__description {
+  grid-column: 1;
+  grid-row: 2;
+  margin-inline-start: var(--space-3);
+  overflow: clip;
+}
+
+/* Reveal the full list description while keyboard focus is on a link inside it, then restore the one-line ellipsis. */
+.list-item__body > .list-row__description:has(:focus-visible) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* Description line: wraps to at most 2 lines on every width, then ends in an ellipsis without creating a scroll container. */
 .task-row__description {
   display: -webkit-box;
-  overflow: hidden;
+  overflow: clip;
   font-weight: var(--weight-medium);
   line-height: var(--leading-tight);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+/* Reveal the full task description while keyboard focus is on a link inside it, then restore the two-line clamp. */
+.task-row__description:has(:focus-visible) {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
 }
 
 .task-row[data-status='completed'] .task-row__description,

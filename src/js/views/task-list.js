@@ -39,6 +39,7 @@ import { isOverdue } from '../core/overdue.js';
 import { can, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, progressOf, trackOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
+import { renderLinks } from '../ui/markdown.js';
 import { listFoods } from '../core/foods.js';
 import { readFoodCatalogue } from '../core/preferences.js';
 import { createQuickLog } from './quick-log.js';
@@ -64,6 +65,8 @@ const ROW_PX = 48;
 const HEADER_PX = 32;
 /** The most renders for one change: each measures the rows that showed for the first time, so few are needed. */
 const MAX_PASSES = 4;
+/** Counter for unique task-row description IDs referenced by `aria-labelledby` on the stretched open link. */
+let descriptionIds = 0;
 /** Long-press hold time, move limit, and follow-up click swallow duration on a Times status button. */
 const HOLD_MS = 400;
 const HOLD_PX = 10;
@@ -509,10 +512,11 @@ function rowTemplate(doc, handle) {
   status.type = 'button';
   status.dataset.role = 'status';
   status.append(spriteIcon(doc, 'status-ready'));
+  const body = make(doc, 'div', 'task-row__body');
   const open = make(doc, 'a', 'task-row__open');
   open.dataset.role = 'open';
-  open.append(make(doc, 'span', 'task-row__description'));
-  row.append(status, open);
+  body.append(open, make(doc, 'span', 'task-row__description'));
+  row.append(status, body);
   return row;
 }
 
@@ -604,8 +608,10 @@ function renderRow(doc, task, view, template, selected) {
   const row = template.cloneNode(true);
   row.dataset.status = statusOf(task);
   row.dataset.taskId = task.id;
-  const open = row.lastElementChild;
-  const status = open.previousElementSibling;
+  const body = row.lastElementChild;
+  const status = body.previousElementSibling;
+  const open = body.firstElementChild;
+  const description = open.nextElementSibling;
   const occurrence = task['current-occurrence'];
   // A click that does nothing leaves the button focusable for the row keys, but aria-disabled; a viewer's stays disabled.
   const inert = !view.locked && view.click === null;
@@ -644,10 +650,12 @@ function renderRow(doc, task, view, template, selected) {
   if (task.id === selected) {
     open.setAttribute('aria-current', 'page');
   }
-  open.firstElementChild.textContent = task.description;
+  description.id = `task-row-desc-${(descriptionIds += 1)}`;
+  open.setAttribute('aria-labelledby', description.id);
+  description.replaceChildren(...renderLinks(task.description, doc));
   const meta = metaOf(doc, view);
   if (meta) {
-    open.append(meta);
+    body.append(meta);
   }
   status.disabled = view.locked;
   return row;
@@ -660,9 +668,9 @@ function renderRow(doc, task, view, template, selected) {
  * @param {object} view the row content of `viewOf`
  */
 function updateMeta(doc, row, view) {
-  const open = row.querySelector('.task-row__open');
+  const body = row.querySelector('.task-row__body');
   const meta = metaOf(doc, view);
-  const old = open.querySelector('.task-row__meta');
+  const old = body.querySelector('.task-row__meta');
   if (old && meta) {
     old.replaceWith(meta);
   }
@@ -670,7 +678,7 @@ function updateMeta(doc, row, view) {
     old.remove();
   }
   else if (meta) {
-    open.append(meta);
+    body.append(meta);
   }
 }
 
