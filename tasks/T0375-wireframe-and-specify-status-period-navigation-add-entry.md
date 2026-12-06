@@ -1,11 +1,11 @@
 ---
 id: T0375
-owner: ~
-needs: [T0374]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0375-wireframe-and-specify-status-period-navigation-add-entry
+worktree: .plan/work/T0375-wireframe-and-specify-status-period-navigation-add-entry
+status: active
+started_at: "2026-12-06T14:59:55Z"
 ended_at: —
 review: human
 preview: none

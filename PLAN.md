@@ -6,7 +6,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0389 [reason: awaiting human review] [owner: @gemini] Render notes as Markdown and turn every link in a note into a clickable link.
 - [x] T0388 Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them.
 - [x] T0374 Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
-- [ ] T0375 Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
+- [~] T0375 [owner: @gemini] Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
 - [x] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
 - [ ] T0377 Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
 - [ ] T0378 [needs: T0377] Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
