@@ -45,6 +45,54 @@ describe('the UI wireframe page', () => {
     expect(foodBlock).not.toContain('Comment');
   });
 
+  it('specifies Status period navigation, Add entry with When and count checkbox, and no Total line', () => {
+    const html = page();
+    for (const state of ['today', 'adding', 'editing', 'yesterday', 'verdict', 'select', 'week', 'time-only', 'edit-run', 'edit-gone', 'edit-legacy', 'actions']) {
+      expect(html).toContain(`state('${state}',`);
+    }
+    const statusStart = html.indexOf('function statusTab(');
+    const statusEnd = html.indexOf('function hiddenLabelArea(');
+    const statusBlock = html.slice(statusStart, statusEnd);
+    expect(html).toContain('function periodNav(');
+    expect(html).toContain('Previous period');
+    expect(html).toContain('Next period');
+    expect(statusBlock).toContain('Today, Tue 17 Nov');
+    expect(statusBlock).toContain('Mon 16 Nov');
+    expect(statusBlock).toContain('This week, 16 – 22 Nov');
+    expect(statusBlock).toContain('9 – 15 Nov');
+    expect(statusBlock).toContain('Add entry');
+    expect(statusBlock).toContain('Add entry on 9 – 15 Nov');
+    expect(statusBlock).toContain('whenPart(');
+    expect(html).toContain('whenPart(whenText, action)');
+    expect(statusBlock).toContain("whenPart('Now', logButton())");
+    expect(statusBlock).toContain("whenPart('Sun 15 Nov, 12:00', logButton(true))");
+    expect(statusBlock).toContain('Counts as done');
+    expect(statusBlock).toContain('Counts as one');
+    expect(statusBlock).not.toContain('Total:');
+    expect(html).not.toContain('From food catalogue');
+    expect(html).not.toContain('Check & Log');
+  });
+
+  it('specifies verdict warning, Status actions without a stepper, food edge edits, and History Edit entries', () => {
+    const html = page();
+    expect(html).toContain('Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal.');
+    expect(html).toContain('Mark started');
+    expect(html).toContain('Check off');
+    expect(html).toContain('Mark not done');
+    expect(html).toContain('Log one');
+    expect(html).not.toContain('task-editor__stepper');
+    expect(html).not.toContain("button('Check off previous period'");
+    expect(html).not.toContain("button('Mark completed'");
+    expect(html).toContain('No longer in the catalogue: the quantity uses the stored 230 kcal per piece.');
+    expect(html).toContain("plain: '2282'");
+    expect(html).toContain('Remove 2 entries');
+
+    const historyStart = html.indexOf('function historyTab(');
+    const historyEnd = html.indexOf('function calendarFeed(');
+    const historyBlock = html.slice(historyStart, historyEnd);
+    expect(historyBlock).toContain('Edit entries');
+  });
+
   it('specifies the Lists search and add bar without a floating action', () => {
     expect(page()).toContain('Search or add a list');
     expect(page()).not.toContain('const FAB =');

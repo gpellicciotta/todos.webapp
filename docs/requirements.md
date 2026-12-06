@@ -86,6 +86,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Failed, cancelled, and upcoming rows, and a closed recurring series, take no click.
   A log offers Details and Undo; Details edits that entry in quick entry, and an uncheck offers Undo.
   Long-press, right-click, or `e` opens quick entry on a Times task without logging.
+  Status actions sit under the progress box: Mark started and Check off (then Mark not done) for one-check goals.
+  Multi-check Times goals offer Log one without a stepper; failed "at least" one-offs offer Reopen.
+  A goal of None with Mark completed is planned for a later decision.
   Cancel task and Uncancel sit in the Configuration tab's Danger zone.
 - TSK-5: Users set, change, or clear an optional due time.
 - TSK-6: A due date without a time of day means 23:59 local time on that date.
@@ -108,16 +111,21 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-16: Users make a task recur daily, weekly, monthly, or yearly, every 1 to 99 units, in an IANA timezone.
   A recurrence may end on a date or after a number of periods; a recurring task comes back as to do each period.
   Rows show the repeat text, such as "Weekly", on the meta line; past its period end a task shows as to do until it rolls over.
-  For 24 hours after a period ends, users can still complete that period from the editor's Status tab.
+  Past periods stay editable through Status period navigation (`TSK-25`, `TSK-26`).
 - TSK-18: The task editor groups its fields in four tabs: Status, Notes, Configuration, and History.
   A tab chosen while the task loads remains selected and keeps its focus when loading finishes.
 - TSK-23: The task editor shows the task's description above its tabs, so every tab says which task it edits.
-  Status holds the status, progress, Log form, and entries; Notes holds the notes.
+  Status holds period navigation, progress, actions, entries with Select and Edit, and Add entry; Notes holds notes.
   Configuration holds the description, lists, goal, recurrence, time window, and Danger zone.
   It opens on Status.
 - TSK-24: One entry form serves quick entry, Status Add entry, and entry editing.
   Status also allows a date, optional time spent, and uncounted Times entries.
   Quick entry edits its own fields in place and directs date and count changes to Status.
+- TSK-25: On recurring tasks, Status navigates between periods with previous and next controls, plus Today away from the current period.
+  Each period shows its progress box with any verdict, its entries, and an Add entry control defaulting inside that period.
+- TSK-26: Users add, edit, or remove entries in any past period at any age, even when that changes its verdict.
+  Editing posts a new `log` at the entry time then an `undo-log` of the old entry.
+  A save that changes a verdict warns the user first; every save and removal shows an Undo toast.
 - TSK-19: A task row shows a status button, its description, and a meta line with the due or repeat text on the left and the lists on the right.
   Overdue due text uses the danger color and stays as text; a row has no menu or More button.
   Goal rows add a meter and their progress, and failed rows say Failed (`TSK-22`).
@@ -127,6 +135,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-21: Users log entries with optional comments up to 500 characters, or 100 with an older server.
   Quick entry dates entries now and shows current-period entries with Edit and Remove.
   Log stays disabled until the measure's value is filled; a Times entry is always valid and always counts.
+  Status also allows comment-only entries on Amount and Reading tasks, and bulk removal through Select.
   Reading starts with its latest value selected; food uses Food and Quantity without a Comment field.
   Log closes quick entry and offers Undo; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
@@ -134,7 +143,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   A reached "at least" target turns green; an "at most" overage shows in orange with an alert icon.
   Red marks Failed only; in progress shows orange when not on track, judged by the share of the window gone.
 - TSK-17: Users see a task's history: its occurrences in a date range, newest first, 20 at a time with more on request.
-  Each occurrence holds its rule changes, its live entries, and its notes.
+  Each occurrence holds its rule changes, its live entries, its notes, and an Edit entries link to Status.
   It reads the server while connected, and the local stores in local mode.
 
 ### Notes

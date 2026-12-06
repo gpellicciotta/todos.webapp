@@ -716,7 +716,7 @@ function editorPanel(title, body, { heading = '', close = 'all-tasks', text = he
 
 /** The task row's icon, its description in one line, and its status words name the task editor on every tab. */
 function taskHeading(name, { id, text = name }) {
-  const task = TASKS.find((entry) => entry.text === name) ?? {};
+  const task = TASKS.find((entry) => entry.text === name) ?? PTASKS.find((entry) => entry.text === name) ?? {};
   const status = task.status ?? 'ready';
   const track = task.track ?? 'on-track';
   const words = `${STATUS_NAMES[status]}${status === 'in-progress' && track !== 'on-track' ? ', not on track' : ''}`;
@@ -740,11 +740,11 @@ const LONG_CALORIES = 'Calories: stay under the daily limit, and log every meal 
 const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
 
 /** The task editor on one of its tabs, beside All tasks on a desktop and over it on a phone. */
-function taskEditor(o, tab, heading, body) {
+function taskEditor(o, tab, heading, body, { proposalRows = false } = {}) {
   const tabs = '<div class="tabs task-editor__tabs"><div class="tabs__list" role="tablist" aria-label="Task sections">'
     + TABS.map(([name, go]) => `<button class="tabs__tab" type="button" role="tab" aria-selected="${name === tab}" data-wf-go="${go}">${name}</button>`).join('')
     + `</div><div class="tabs__panel task-editor__panel" role="tabpanel">${body}</div></div>`;
-  const rows = taskView(taskList('All tasks', TASKS, { selected: heading }));
+  const rows = taskView(proposalRows ? prows(PTASKS, { selected: heading }) : taskList('All tasks', TASKS, { selected: heading }));
   return allTasks(o, { connected: true, view: rows, panel: editorPanel('Task', tabs, { heading, text: o.text }) });
 }
 
@@ -762,40 +762,121 @@ function duration(label, hours = '', minutes = '') {
 
 const checkBox = (text) => `<label class="checkbox"><input class="checkbox__control" type="checkbox">${esc(text)}</label>`;
 
-/** every field of an entry always shows, the goal's own first; no "+ Time spent", "+ Amount", or "+ Check". */
-function logForm(fields, picker = '') {
-  return `<h3 class="editor-panel__section-title">Log</h3><form class="task-editor__log" aria-label="Log an entry">${picker}<div class="task-editor__log-fields">${fields.join('')}`
-    + `${field('Comment', '', { control: 'textarea' })}</div><div class="task-editor__log-actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
+/** Period navigation on Status: previous, the period title on one line, next, and Today when away from the current period. */
+function periodNav(title, { today = false } = {}) {
+  return `<div class="period-nav">${iconButton('back', 'Previous period', 'title="Previous period"')}<h3 class="period-nav__title">${title}</h3>`
+    + `${iconButton('chevron-right', 'Next period', `title="Next period"${today ? ' disabled' : ''}`)}${today ? '' : button('Today', 'button--secondary period-nav__today')}</div>`;
 }
 
-/** Entries look like History records, plus a remove button; a longer period adds the weekday and day to each time. */
-function entryList(rows, total, { oneDay = true } = {}) {
-  return '<h3 class="editor-panel__section-title">Entries</h3><div class="task-editor__part"><ul class="records task-editor__entries">'
-    + rows.map(([back, clock, value, label, who = 'You']) => `<li class="record"><span class="record__time"><time title="${when(back, clock).match(/title="([^"]*)"/)[1]}">${oneDay ? clock : `${when(back, clock).match(/title="(\w+ \d+)/)[1]}, ${clock}`}</time><span class="record__who"> · ${who}</span></span>${iconButton('close', `Remove ${value}`, 'title="Remove this entry"', 'task-editor__entry-remove')}<span class="record__text">${value}</span>${label ? `<span class="record__comment">${label}</span>` : ''}</li>`).join('')
-    + `</ul><p class="task-editor__part editor-panel__details">Total: ${total}</p></div>`;
+function progressBox(value, share, color, next, stateName = '') {
+  return `<div class="progress-box"${stateName ? ` data-state="${stateName}"` : ''}><p class="progress-box__value">${value}</p><div class="progress-box__meter">`
+    + `<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}" data-color="${color}" style="--meter-share: ${share}%;"><div class="progress-meter__fill"></div></div></div>`
+    + `<p class="progress-box__next">${next}</p></div>`;
+}
+
+/** When: a chip defaulting inside the shown period, sharing a center-aligned row with its label (and Log on Add entry). */
+function whenPart(text, actionHtml = '') {
+  const controls = `<span class="qe-controls qe-value__control"><button class="filter-chip" type="button">${esc(text)}${icon('chevron-down', 'icon--sm')}</button></span>`;
+  const group = actionHtml ? `<span class="qe-value-row__group">${controls}<span class="qe-submit">${actionHtml}</span></span>` : controls;
+  return `<div class="qe-value-row"><span class="field__label qe-label">When</span>${group}</div>`;
+}
+
+/** The Times check box: "Counts as done" on an "at least 1" task, "Counts as one" on any other; no hint line. */
+function countsPart(label, on) {
+  return `<div class="qe-check"><label class="checkbox"><input class="checkbox__control" type="checkbox"${on ? ' checked' : ''}>${label}</label></div>`;
+}
+
+/** Add entry in Status: the shared entry form box, titled with its period, with Log on its last row (When). */
+function addBox(title, parts) {
+  return `<form class="quick-log qe qe-form qe-add" aria-label="${title}"><div class="quick-log__head"><p class="quick-log__title">${title}</p>${iconButton('close', 'Close Add entry', 'title="Close"', 'quick-log__close')}</div>`
+    + `<div class="qe-fields qe-fields--status">${parts.join('')}</div></form>`;
+}
+
+const addButton = (target) => `<p class="add-entry">${button(`${icon('plus')}Add entry${target ? ` on ${target}` : ''}`, 'button--secondary')}</p>`;
+const entriesHead = (select) => `<div class="entries-head"><h3 class="editor-panel__section-title">Entries</h3>${select ? button('Remove 2 entries', 'button--danger') + button('Done', 'button--secondary') : button('Select', 'button--quiet')}</div>`;
+
+const OLD_FOOD = [['22:46', '2,282 kcal', '1 × Banana, 1 large · 8 × Bread, 1 slice · 2 × Cheese, 1 slice · 1 × Yogurt, 1 bowl'], ['09:00', '460 kcal', 'Croissant · 2 × 1 piece']];
+const YESTERDAY_FOOD = [['20:15', '410 kcal', 'Pizza · 1 × slice'], ['19:00', '640 kcal', 'Pasta salad · 1 × bowl', true], ['12:30', '90 kcal', 'Apple · 1 × large', true], ['08:00', '580 kcal', 'Bread · 4 × slice']];
+
+/** Food entry parts in Status: Food and Quantity, then optional Time spent, Comment, and When (with Log on Add entry). */
+function foodForm(food, whenText, extra = {}) {
+  const action = extra.add ? logButton() : '';
+  return [foodQuick(extra.plain ? 'amount' : 'chosen', { ...food, ...extra }), durationRow('Time spent', extra.hours ?? '', extra.minutes ?? ''), commentPart(extra.comment ?? ''), whenPart(whenText, action)];
 }
 
 function statusTab(o) {
-  if (o.state === 'upcoming') {
-    return taskEditor(o, 'Status', 'Plan the spring trip', '<fieldset class="task-editor__fields">' + section(`<p class="editor-panel__details">Starts ${when(-1, '06:00', true)}. It takes no logs yet.</p>`) + '</fieldset>');
+  const st = o.state;
+  let body;
+  let heading = 'Calories';
+  if (st === 'today' || st === 'editing' || st === 'adding') {
+    const form = quickEdit(foodForm({ food: 'Pasta salad, bowl', kcal: 640, quantity: '1' }, 'Today 12:30'), '', '', { status: true });
+    body = periodNav('Today, Tue 17 Nov', { today: true })
+      + progressBox('1,280 / max 1,600 kcal', 80, 'orange', '320 kcal left today.')
+      + RULE + entriesHead(false) + entryRows(TODAY_FOOD, { editing: st === 'editing' ? 0 : -1, editForm: form })
+      + (st === 'adding' ? addBox('Add entry', foodForm({}, 'Now', { add: true })) : addButton(''));
   }
-  if (o.state === 'time') {
-    const progress = '<div class="progress-box"><p class="progress-box__value">2 h 50 min / 3 h 20 min</p><div class="progress-box__meter">'
-      + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="200" aria-valuenow="170" data-color="yellow" style="--meter-share: 85%;"><div class="progress-meter__fill"></div></div></div>'
-      + '<p class="progress-box__next">30 min to go this week.</p></div>';
-    const log = logForm([duration('Time spent'), field('Amount')]);
-    const entries = entryList([[0, '07:15', '1 h 10 min', 'Run'], [1, '19:10', '1 h 40 min', 'Swim']], '2 h 50 min', { oneDay: false });
-    return taskEditor(o, 'Status', 'Sport', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">This week, 16 – 22 Nov 2026</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+  else if (st === 'yesterday' || st === 'verdict' || st === 'select') {
+    const select = st === 'select';
+    const form = quickEdit(foodForm({ food: 'Pasta salad, small bowl', kcal: 460, quantity: '1' }, 'Mon 16 Nov, 19:00'), '', 'Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal.', { status: true });
+    body = periodNav('Mon 16 Nov')
+      + progressBox('1,720 / max 1,600 kcal · Failed', 100, 'orange', 'Ended 120 kcal over the limit.', 'over')
+      + RULE + entriesHead(select) + entryRows(YESTERDAY_FOOD, { select, editing: st === 'verdict' ? 1 : -1, editForm: form })
+      + (select ? '' : addButton('Mon 16 Nov'));
   }
-  const progress = '<div class="progress-box" data-state="over"><p class="progress-box__value">1,720 / max 1,600 kcal</p><div class="progress-box__meter">'
-    + '<div class="progress-meter" role="meter" aria-label="Progress" aria-valuemin="0" aria-valuemax="1600" aria-valuenow="1720" data-color="orange" style="--meter-share: 100%;"><div class="progress-meter__fill"></div></div></div>'
-    + '<p class="progress-box__next">120 kcal over the limit.<br>The window fails if the progress stays above the limit at its end.</p></div>';
-  const log = logForm([field('Amount (kcal)', '', { name: 'log-amount' }), duration('Time spent')], o.state === 'food' ? foodPicker() : '');
-  if (o.state === 'entry-removed') {
-    o = { ...o, toast: `<div class="toast"><p class="toast__text">Removed 640 kcal.</p>${button('Undo', 'button--quiet', 'data-wf-go="task-editor"')}</div>` };
+  else if (st === 'edit-gone' || st === 'edit-legacy') {
+    const gone = st === 'edit-gone';
+    const form = gone
+      ? quickEdit(foodForm({ food: 'Croissant, 1 piece', kcal: 230, quantity: '2' }, 'Sun 15 Nov, 09:00', { note: 'No longer in the catalogue: the quantity uses the stored 230 kcal per piece.' }), '', '', { status: true })
+      : quickEdit(foodForm({}, 'Sun 15 Nov, 22:46', { plain: '2282', comment: OLD_FOOD[0][2] }), '', '', { status: true });
+    body = periodNav('Sun 15 Nov')
+      + progressBox('2,742 / max 1,600 kcal · Failed', 100, 'orange', 'Ended 1,142 kcal over the limit.', 'over')
+      + RULE + entriesHead(false) + entryRows(OLD_FOOD, { editing: gone ? 1 : 0, editForm: form })
+      + addButton('Sun 15 Nov');
   }
-  const entries = entryList([...(o.state === 'entry-removed' ? [] : [[0, '12:30', '640 kcal', 'Lunch: pasta salad\nand an apple']]), [0, '08:00', '1,080 kcal', 'Breakfast']], o.state === 'entry-removed' ? '1,080 kcal' : '1,720 kcal');
-  return taskEditor(o, 'Status', 'Calories', `<fieldset class="task-editor__fields">${section(`<p class="task-editor__part editor-panel__details">${when(0, '00:00')}</p>${progress}${RULE}${log}${RULE}${entries}`)}</fieldset>`);
+  else if (st === 'edit-run') {
+    heading = 'Run';
+    const form = quickEdit([countsPart('Counts as one', true), durationRow('Time spent', 1, 10), commentPart('9 km'), whenPart('Mon 16 Nov, 07:10')], '', '', { status: true });
+    body = periodNav('This week, 16 – 22 Nov', { today: true })
+      + progressBox('1 / 3', 33, 'blue', '2 more runs by Sun 22 Nov.')
+      + `<div class="task-editor__actions">${button('Log one', 'button--primary')}</div>`
+      + RULE + entriesHead(false) + entryRows(RUNS, { editing: 0, editForm: form })
+      + addButton('');
+  }
+  else if (st === 'actions') {
+    heading = 'Water the plants';
+    body = periodNav('This week, 16 – 22 Nov', { today: true })
+      + progressBox('1 / 1', 100, 'green', 'Completed on Tue 17 Nov.')
+      + `<div class="task-editor__actions">${button('Mark not done', 'button--secondary')}</div>`
+      + '<div class="wf-block"><p>Actions under the progress box, by task:</p><ul>'
+      + '<li>Times, at least 1: Mark started, Check off; once done, Mark not done.</li>'
+      + '<li>Times, at least N: Log one; the stepper goes, since Remove on an entry replaces its minus.</li>'
+      + '<li>Failed one-off: Reopen. Cancel stays in the Danger zone.</li>'
+      + '<li>Check off previous period goes: ‹ and Add entry on that period replace it.</li>'
+      + '<li>No goal, one-off (planned): Mark completed; once completed, Reopen.</li></ul></div>'
+      + RULE + entriesHead(false) + entryRows([['Tue 17, 08:15', '✓', 'Balcony and living room']])
+      + addButton('');
+  }
+  else if (st === 'time-only') {
+    heading = 'Write the report';
+    body = progressBox('0 / 1 · 2 h spent', 0, 'blue', 'Due Fri 20 Nov.')
+      + `<div class="task-editor__actions">${button('Mark started', 'button--secondary')}${button('Check off', 'button--primary')}</div>`
+      + RULE + entriesHead(false) + entryRows([['Mon 16, 15:00', '2 h', 'Outline and sources']])
+      + addBox('Add entry', [countsPart('Counts as done', false), durationRow('Time spent', 2, 0), commentPart('Draft of chapter 2'), whenPart('Now', logButton())]);
+  }
+  else if (st === 'week') {
+    heading = 'Sport';
+    body = periodNav('9 – 15 Nov')
+      + progressBox('3 h 30 min / 3 h 20 min', 100, 'green', 'Completed: reached on Sat 14 Nov.')
+      + RULE + entriesHead(false) + entryRows([['Sat 14, 09:00', '1 h 30 min', 'Run'], ['Thu 12, 18:30', '1 h 15 min', 'Swim'], ['Mon 9, 07:00', '45 min', 'Crosstrainer']])
+      + addBox('Add entry on 9 – 15 Nov', [durationRow('Time spent', '', ''), commentPart(), whenPart('Sun 15 Nov, 12:00', logButton(true))]);
+  }
+  else {
+    body = periodNav('Today, Tue 17 Nov', { today: true })
+      + progressBox('1,280 / max 1,600 kcal', 80, 'orange', '320 kcal left today.')
+      + RULE + entriesHead(false) + entryRows(TODAY_FOOD)
+      + addButton('');
+  }
+  return taskEditor(o, 'Status', heading, `<fieldset class="task-editor__fields">${section(body)}</fieldset>`, { proposalRows: true });
 }
 
 /** a text area named by a hidden label only, so it spans the whole editor. */
@@ -979,12 +1060,16 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 /**
  * Proposed: one titled list of an occurrence, such as its changes, entries, or notes, newest first.
  * Each record takes a time line with its author after the time, then its contents indented below.
+ * The first group title shares a center-aligned row with the quiet Edit entries button.
  */
-function historyGroup(title, records, days) {
+function historyGroup(title, records, days, editButton = '') {
   if (!records.length) {
     return '';
   }
-  return `<div class="task-history__group"><p class="task-history__group-title">${title}</p><ul class="records" aria-label="${title}">`
+  const heading = editButton
+    ? `<div class="task-history__group-head"><p class="task-history__group-title">${title}</p>${editButton}</div>`
+    : `<p class="task-history__group-title">${title}</p>`;
+  return `<div class="task-history__group">${heading}<ul class="records" aria-label="${title}">`
     + records.map((record) => `<li class="record"><span class="record__time">${stampAt(record.back, record.clock, record.who, days)}`
       + `<span class="record__who" aria-hidden="true"> · ${esc(record.who)}</span></span>`
       + `<span class="record__text">${esc(record.text)}</span>`
@@ -1020,25 +1105,22 @@ function historyTab(o) {
       + `<span class="task-history__item-number">#${entry.n}</span><span class="task-history__fold-period">${entry.period}</span></span>`;
     const counts = [plural(entry.entries.length, 'entry', 'entries'), ...(entry.notes.length ? [plural(entry.notes.length, 'note', 'notes')] : []),
       ...(entry.markers.length ? [plural(entry.markers.length, 'change', 'changes')] : [])].join(' · ');
+    const editTarget = model.days ? 'task-editor/week' : index === 0 ? 'task-editor/today' : 'task-editor/yesterday';
+    const editBtn = button('Edit entries', 'button--quiet history-edit', `data-wf-go="${editTarget}"`);
+    const groups = [['Changes', entry.markers], ['Entries', entry.entries], ['Notes', entry.notes]].filter(([, list]) => list.length);
+    const foldBody = groups.length
+      ? groups.map(([title, list], groupIndex) => historyGroup(title, list, model.days, groupIndex === 0 ? editBtn : '')).join('')
+      : `<div class="task-history__group-head task-history__group-head--only">${editBtn}</div>`;
     return `<li class="task-history__item task-history__item--occurrence"><details class="task-history__fold"${index === 0 || entry.open ? ' open' : ''}>`
       + `<summary class="task-history__fold-summary"><span class="task-history__fold-text">${head}<span class="task-history__item-detail">${entry.progress}</span>`
       + `<span class="task-history__fold-counts">${counts}</span></span>${icon('chevron-down', 'task-history__fold-icon')}</summary>`
-      + `<div class="task-history__fold-body">${historyGroup('Changes', entry.markers, model.days)}${historyGroup('Entries', entry.entries, model.days)}${historyGroup('Notes', entry.notes, model.days)}</div></details></li>`;
+      + `<div class="task-history__fold-body">${foldBody}</div></details></li>`;
   });
   const more = model.occurrences.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
   const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
 
   const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div>`;
   return taskEditor(o, 'History', model.heading, body);
-}
-
-/* The existing Status preview keeps its picker until the Status redesign. */
-function foodPicker(finding = false) {
-  return '<fieldset class="food-picker"><legend>From food catalogue</legend><div class="food-picker__fields"><label class="food-picker__field food-picker__food">Food <input class="field__control" role="combobox" aria-expanded="' + finding + '" value="' + (finding ? 'Pot' : 'Potatoes') + '">'
-    + (finding ? '<div class="food-picker__options" role="listbox"><div class="food-picker__option" role="option"><span>Potatoes</span><small>100g baked 122 kcal · 100g boiled 93 kcal</small></div></div>' : '') + '</label>'
-    + '<label class="food-picker__field food-picker__unit">Unit <select class="field__control"' + (finding ? ' disabled><option>Choose a food first' : '><option>100g baked · 122 kcal') + '</option></select></label>'
-    + '<label class="food-picker__field food-picker__quantity">Quantity <input class="field__control" type="number" value="' + (finding ? '1' : '1.5') + '"></label></div>'
-    + '<div class="food-picker__sum"><p class="food-picker__text">' + (finding ? 'Choose a food to see its kcal.' : '1.5 × 122 kcal = <strong>183 kcal</strong>') + '</p><button class="button button--secondary food-picker__apply" type="button"' + (finding ? ' disabled' : '') + '>↓ Add</button></div></fieldset>';
 }
 
 /** Example private calendar link controls for connected and local users. */
@@ -1296,7 +1378,7 @@ const PTASKS = [
 ];
 
 /** A task row as the app draws it, plus an optional annotation; done tasks stay clickable, since a click unchecks them. */
-function prow(task, { quick = '', notes = false } = {}) {
+function prow(task, { quick = '', notes = false, selected = '' } = {}) {
   const status = task.status ?? 'ready';
   const track = task.track ?? 'on-track';
   const meta = [
@@ -1308,11 +1390,11 @@ function prow(task, { quick = '', notes = false } = {}) {
   ].join('');
   return `<li class="task-row" data-status="${status}" data-track="${track}">`
     + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}" data-status="${status}" data-track="${track}">${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
-    + `<a class="task-row__open" href="#/tasks/task"><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
+    + `<a class="task-row__open" href="#/tasks/task"${current(task.text === selected)}><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
     + `${notes && task.note ? `<span class="wf-note"><span>${esc(task.note)}</span></span>` : ''}${quick}</li>`;
 }
 
-const prows = (tasks, options = {}, quickFor = '') => `<ul class="task-list" aria-label="All tasks">${tasks.map((task) => prow(task, { notes: options.notes, quick: task.text === quickFor ? options.quick : '' })).join('')}</ul>`;
+const prows = (tasks, options = {}, quickFor = '') => `<ul class="task-list" aria-label="All tasks">${tasks.map((task) => prow(task, { notes: options.notes, selected: options.selected, quick: task.text === quickFor ? options.quick : '' })).join('')}</ul>`;
 const toast = (text, buttons) => `<div class="toast"><p class="toast__text">${text}</p>${buttons.map((label) => button(label, 'button--quiet')).join('')}</div>`;
 
 function rowClicks(o) {
@@ -1362,7 +1444,8 @@ function foodQuick(mode = 'chosen', { food = 'Potatoes, 100g baked', kcal = 122,
   const foodField = `<div class="qe-food-name"><label class="field__label qe-label" for="${foodId}">Food</label><input class="field__control" id="${foodId}" role="combobox" aria-expanded="${Boolean(list)}" value="${esc(value)}">`
     + `${list ? `<div class="food-picker__options" role="listbox">${list}</div>` : ''}</div>`;
   const qtyControls = `<span class="qe-controls qe-value__control"><span class="qe-unit-pair"><input class="field__control" id="${qtyId}" inputmode="decimal" value="${mode === 'amount' ? '' : quantity}"${mode === 'amount' ? ' disabled' : ''}></span></span>`;
-  const qtyRow = `<div class="qe-value-row"><label class="field__label qe-label" for="${qtyId}">Quantity</label><span class="qe-value-row__group">${qtyControls}<span class="qe-submit">${actionHtml}</span></span></div>`;
+  const qtyGroup = actionHtml ? `<span class="qe-value-row__group">${qtyControls}<span class="qe-submit">${actionHtml}</span></span>` : qtyControls;
+  const qtyRow = `<div class="qe-value-row"><label class="field__label qe-label" for="${qtyId}">Quantity</label>${qtyGroup}</div>`;
   return `<div class="qe-fields qe-fields--food">${foodField}${qtyRow}</div>`
     + `<p class="qe-sum">${sum}</p>${note ? `<p class="qe-hint qe-line">${icon('alert', 'icon--sm')}<span>${note}</span></p>` : ''}`;
 }
@@ -1416,11 +1499,15 @@ function quickEntryScreen(o) {
 const FOOD_TITLE = 'Today · 1,280 of max 1,600 kcal';
 
 /** Editing an entry, in quick entry or Status: the same parts as adding it, filled in, with Cancel and Save where Log sits. */
-function quickEdit(parts, more = '', verdict = '') {
-  return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--edit">${parts.join('')}`
-    + `<div class="qe-submit">${button('Cancel', 'button--secondary')}${button('Save', 'button--primary')}</div></div>`
-    + `${verdict ? `<p class="entry-edit__verdict qe-line">${icon('alert', 'icon--sm')}<span>${verdict}</span></p>` : ''}`
-    + `${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
+function quickEdit(parts, more = '', verdict = '', { status = false } = {}) {
+  const actions = `<div class="qe-submit">${button('Cancel', 'button--secondary')}${button('Save', 'button--primary')}</div>`;
+  const warning = verdict ? `<p class="entry-edit__verdict qe-line">${icon('alert', 'icon--sm')}<span>${verdict}</span></p>` : '';
+  if (status) {
+    return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--status">${parts.join('')}</div>${warning}${actions}`
+      + `${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
+  }
+  return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--edit">${parts.join('')}${actions}</div>`
+    + `${warning}${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
 }
 
 const TODAY_FOOD = [['12:30', '640 kcal', 'Pasta salad · 1 × bowl'], ['10:15', '60 kcal', 'Coffee · 1 × large cup'], ['08:00', '580 kcal', 'Bread · 4 × slice']];
@@ -1439,6 +1526,8 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .entries { display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
 .entry { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:last-child { border-block-end: 0; }
+.entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); }
+.entry__pick { margin-block-start: 0.15em; }
 .entry__time { color: var(--color-text-muted); }
 .entry__body { display: grid; min-inline-size: 0; }
 .entry__value { font-weight: var(--weight-medium); }
@@ -1447,6 +1536,27 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .entry__remove { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
 .entry--editing { display: block; padding-block: var(--space-2); }
 .entry-edit { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+.entry-edit__verdict { color: var(--color-text); font-size: var(--text-sm); }
+.entry-edit__verdict .icon { color: var(--color-warning); }
+.entries-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.entries-head > .editor-panel__section-title { flex: 1 1 auto; margin: 0; }
+/* Period navigation on Status: previous, the period, next, and Today when away from it. */
+.period-nav { display: flex; gap: var(--space-1); align-items: center; }
+.period-nav > .icon-button:first-child { margin-inline-start: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav > .icon-button:last-child { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.period-nav__today { white-space: nowrap; }
+.period-nav__title { flex: 1 1 auto; margin: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); text-align: center; white-space: nowrap; }
+/* History: Edit entries shares a center-aligned flex row with the fold's first group title. */
+.task-history__group-head { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; }
+.task-history__group-head--only { justify-content: flex-end; }
+.history-edit { margin: calc((1em * var(--leading-normal) - var(--target-min)) / 2) 0; padding-inline: var(--space-1); font-size: var(--text-xs); }
+.add-entry { display: flex; justify-content: flex-end; margin: var(--space-3) 0 0; }
+.qe-add { margin-block-start: var(--space-3); border: 0; border-radius: var(--radius-md); padding-block: var(--space-2) var(--space-3); }
+.qe-check { display: flex; min-block-size: var(--target-min); align-items: center; }
+/* Wireframe annotation block: lists cases the drawing doesn't show; not part of the design. */
+.wf-block { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-block p, .wf-block ul { margin: 0; }
+.wf-block ul { padding-inline-start: var(--space-4); }
 
 /*
  * The entry form, one layout for quick entry, Add entry, and editing an entry, in quick entry and in Status.
@@ -1462,6 +1572,7 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .qe-value-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-inline-size: 0; }
 .qe-value-row__group { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; max-inline-size: 100%; min-inline-size: 0; }
 .qe-controls { display: flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; max-inline-size: 100%; min-inline-size: 0; }
+.qe-controls .filter-chip { white-space: nowrap; }
 .qe-value-row__group > .qe-controls { margin-inline-start: 0; }
 .qe-unit-pair { display: inline-flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: center; gap: var(--space-1); white-space: nowrap; min-inline-size: 0; }
 .qe-unit-pair > .field__control { min-inline-size: 2.5ch; flex: 0 1 auto; }
@@ -1574,19 +1685,19 @@ const SCREENS = [
     },
   },
   {
-    id: 'task-editor', caption: 'The editor opens on Status, under the description of the task: the status as text, the progress, the Log form, and the entries with Undo.',
-    states: [state('over', 'Over a limit'), state('food', 'From food catalogue'), state('entry-removed', 'Entry removed'), state('time', 'Time goal'), state('upcoming', 'Upcoming')], render: statusTab,
+    id: 'task-editor', caption: 'Status moves between periods with ‹ ›; each period shows its progress and entries. Add entry and editing use the shared entry form, with When, the Times check box, and optional Time spent.',
+    states: [state('today', 'Today'), state('adding', 'Adding an entry'), state('editing', 'Editing an entry'), state('yesterday', 'Yesterday'), state('verdict', 'Edit changes a verdict'), state('select', 'Select several'), state('week', 'Last week: time goal'), state('time-only', 'Time without checking off'), state('edit-run', 'Editing a run'), state('edit-gone', 'Food left the catalogue'), state('edit-legacy', 'Old merged food entry'), state('actions', 'Actions')], render: statusTab,
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
   {
-    id: 'task-editor-history', caption: 'Summary and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, and notes. Weekly periods name their days.',
+    id: 'task-editor-history', caption: 'Summary and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, notes, and Edit entries opening Status at that period.',
     states: [state('daily', 'Daily goal'), state('weekly', 'Weekly goal'), state('long', 'Long range')], render: historyTab,
   },
   {
     id: 'task-editor-header', caption: 'The status icon, the description, and the status words replace the "Task" title beside Close. The description keeps to one line, ending in an ellipsis, with the whole text in its tooltip.',
     states: [state('short', 'Short description'), state('long', 'Long description')],
-    render: (o) => statusTab({ ...o, state: 'over', text: o.state === 'long' ? LONG_CALORIES : undefined }),
+    render: (o) => statusTab({ ...o, state: 'today', text: o.state === 'long' ? LONG_CALORIES : undefined }),
   },
   { id: 'row-clicks', caption: 'The status button acts by measure. Times logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
@@ -1690,13 +1801,13 @@ async function draw(frame, screen, stateId) {
   ids = 0;
   paint(doc);
   doc.getElementById('wf-entry-styles')?.remove();
-  if (['row-clicks', 'quick-entry'].includes(screen.id)) {
+  if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-history', 'task-editor-header'].includes(screen.id)) {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';
     styles.textContent = ENTRY_CSS;
     doc.head.append(styles);
   }
-  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
+  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
     + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
   const sortMenu = doc.getElementById('list-sort-preview');
   if (sortMenu) {

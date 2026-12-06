@@ -432,10 +432,12 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 #### Entry Form
 - **[Decided]** Quick entry, Status Add entry, and every edit share one form (`TSK-24`).
 - On a narrow form, a number, Time spent, or When shares a row with its unbroken label.
-  Add forms place the fields, units, and Log in one non-wrapping group at the row's right end.
+  Add forms place Log at the right end of their last single-line row, grouped without wrapping beside its controls.
+  Quick entry's last single-line row is the value line, with Comment below.
+  Status Add entry's last row is When, placing Log beside the date chip.
   When the label and group do not fit on one line, flex wrapping moves the whole group below, right-aligned.
-  Food sits full width above Quantity and Log; Comment follows at full width, where Enter still logs.
-  Edits keep Cancel and Save at the end, right-aligned, since two buttons do not fit beside the fields.
+  Food sits full width above Quantity; Comment takes full width, where Enter still logs.
+  Edits keep Cancel and Save on their own line at the end, right-aligned, since two buttons do not fit.
 - From 36rem of form width, a container query puts labels above fields and buttons.
   Log, or Cancel and Save, ends at the right edge even when wrapped.
 - Status adds When, optional Time spent, and the Times count checkbox.
@@ -454,7 +456,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Weight and volume convert at 1 g per ml, marked approximate and rounded to three decimals.
   An incompatible unit disables Log.
 - Quantity and unit kcal produce a sum, such as "1.5 × 122 kcal = 183 kcal".
-  Log sits directly right of Quantity on the same line; the kcal sum sits below, right-aligned.
+  In quick entry, Log sits directly right of Quantity on the same line; the kcal sum sits below, right-aligned.
   Log creates one entry, with kcal as its amount and readable food and quantity as its comment.
   There is no separate Add step, catalogue band, or hint to enter another food.
 - Each food entry retains food name, unit name, unit kcal, and quantity.
@@ -686,6 +688,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
 
 ### Toasts and Banners
 - Toasts confirm actions, offer Undo for 8 seconds, and never hold the only copy of an error.
+- Saving an edited entry, removing an entry, or removing selected entries each shows an Undo toast.
 - A Times row log also offers Details, which opens quick entry editing that entry.
 - A newer app version in another tab shows a lasting banner with Reload, not a toast; the live region reads it.
 - Banners sit above the content for lasting states, such as view-only lists or an expired session.
@@ -936,34 +939,53 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 #### Status Tab
 - **[Decided]** Status shows progress and only the actions that change it; it has no status buttons.
   What is logged decides the status, as ADR-0006 defines.
-- A muted line starts the tab with the window, such as "Today, Tue 17 Nov 2026" or "Due tomorrow".
-- The progress box follows: the progress and target in large text, a meter, and a line on what comes next.
-  - Above an "at most" limit, the box turns orange and reads "120 kcal over the limit".
-    It adds that the window fails if the progress stays above the limit at its end.
-  - A checks goal marks the current pace on its meter, such as "pace now: 1.5".
+- **[Decided]** On recurring tasks, period navigation heads the tab with `‹`, the period title, `›`, and `Today` (`TSK-25`).
+  - Current period titles read like `"Today, Tue 17 Nov"` or `"This week, 16 – 22 Nov"`; `›` is disabled and `Today` hides.
+  - Past period titles show only their date, such as `"Mon 16 Nov"` or `"9 – 15 Nov"`, keeping one line beside `Today`.
+  - One-off tasks have no period navigation.
+- The progress box follows: the progress and target in large text, a meter, and a second line for what comes next or the verdict.
+  - A past period puts its verdict on the second line, such as `"Completed: reached on Sat 14 Nov."`
+  - Above an "at most" limit, the box turns orange and shows the overage, such as `"Ended 120 kcal over the limit."`
+  - A checks goal marks the current pace on its meter, such as `"pace now: 1.5"`.
     The words stay inside the box at every point of the window.
-    Behind pace, it reads "Behind pace: half the week is gone, 1 of 3 done."
-- Actions show only while their events apply:
-  - Check off, the main button of a Check goal, logs one check.
-  - A checks goal shows the stepper `[−] 1 of 3 [+]` under the progress box, at the right.
-    Plus logs a check; minus undoes the latest live check; the count is a polite live region.
-  - Mark started posts `start` while the task is To do.
-    It then reads Unmark started, which posts `unstart` while no entry applies and progress is 0 or empty.
-    A carried reading counts as progress, so it hides Unmark started.
-  - Reopen posts `reopen` on an "at least" one-off task that failed at its due time.
-    The task then stays open and overdue, since `expire` never repeats.
-    A failed "at most" task offers no Reopen; undoing its entries changes its verdict instead.
-  - For 24 hours after a period ends, a button checks off that period (`TSK-16`).
-    Its label names the period's last day in the task's timezone, such as "Check off previous period (5 Nov)".
-    It hides once that period is completed, and a toast confirms the check, such as "Checked off the period of 5 Nov.".
-- Status Add entry and edits use the shared [entry form](#entry-form) (`TSK-21`).
-- The entries follow, under a rule: the live entries of the current period, newest first, with their total.
-  - Each entry looks like its History record, with a remove button at the end of its time line.
-  - Times follow the History rules, so a longer period adds weekday and day, such as "Mon 16, 19:10".
-  - Remove hides the entry, updates the task row and editor, and offers Undo; dismissal posts `undo-log`.
-  - Closing the editor or leaving the page posts pending removals immediately.
-  - Entries of earlier periods sit in the History tab.
-- A cancelled task reads Cancelled, with "Uncancel in Configuration".
+    Behind pace, it reads `"Behind pace: half the week is gone, 1 of 3 done."`
+- **[Decided]** Status actions sit under the progress box, right-aligned, only while their preconditions hold (`TSK-4`):
+  - Times, at least 1: `Mark started` (or `Unmark started` while no entry applies and progress is 0) and `Check off`; once done, `Mark not done`.
+    A carried reading counts as progress, so it hides `Unmark started`.
+  - Times, at least N: `Log one`; the checks stepper goes, since Remove on an entry replaces its minus.
+  - Failed "at least" one-off: `Reopen`; the task stays open and overdue, since `expire` never repeats.
+    A failed "at most" task offers no `Reopen`; editing or removing its entries changes its verdict instead.
+  - `"Check off previous period"` goes: `‹` and `Add entry` on that period replace it (`TSK-16`, `TSK-25`).
+  - Planned (not drawn as live): a goal of None on a one-off task will offer `Mark completed` and `Reopen` once its event is decided.
+  - Cancel task and Uncancel stay in the Configuration tab's Danger zone.
+- The entries follow, under a rule: the live entries of the shown period, newest first (`TSK-24`).
+  - The header row puts `Entries` on the left and a quiet `Select` button on the right.
+  - `Select` turns entries into checkboxes, replaces `Select` with `Remove {{n}} entries` (danger) and `Done`, and hides `Add entry`.
+  - Each entry row shows time, value and optional comment, and Edit and Remove icon buttons, matching quick entry.
+  - Times follow History rules, so longer periods add weekday and day, such as `"Mon 16, 19:10"`.
+  - **[Decided]** There is no `"Total"` line under entries: the progress box shows the period's total.
+  - Remove hides the entry, updates the row and editor, and shows an Undo toast; dismissal or leaving posts `undo-log`.
+- **[Decided]** A right-aligned `+ Add entry` button (or `+ Add entry on {{period}}`) opens the shared [entry form](#entry-form) in place (`TSK-21`, `TSK-25`).
+  - The box is titled `"Add entry"` or `"Add entry on {{period}}"`, with a close button; opening focuses its first key field.
+  - It holds the measure's parts, optional `Time spent` on any measure except Time spent, `Comment`, and `When`.
+  - `When` is a chip with `Now`, `Earlier today`, `Yesterday`, and a date and time; it defaults inside the shown period.
+  - A Times task adds a checkbox: `"Counts as done"` on "at least 1" tasks, `"Counts as one"` on others.
+    Off logs only time and comment without counting; it has no hint line.
+  - Status allows an entry with only a comment on Amount and Reading tasks; quick entry does not.
+  - Food tasks use [Food Parts](#food-parts) directly, with no `"From food catalogue"` heading or separate Amount field.
+- **[Decided]** Editing and past corrections work at any age, even when they change a past verdict (`TSK-26`).
+  - Selecting Edit replaces the row with the filled [entry form](#entry-form) and right-aligned `Cancel` and `Save`.
+  - An edit posts a new `log` at the entry's original time (or updated `When`), then an `undo-log` of the old entry.
+    There is no `edit-log` event.
+  - A save that changes a verdict warns above `Cancel` and `Save` first.
+    Example: `"Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal."`
+  - Each save, removal, and bulk removal shows an Undo toast.
+  - Editing a food entry fills Food, Quantity, and the kcal sum from its stored food values.
+    Until the service stores food values, derive them from the comment and amount.
+    A food removed from the catalogue keeps its quantity editable from its stored unit kcal, with an alert note.
+    Choosing another food or unit uses the current catalogue; an entry without food values edits as plain kcal and comment.
+  - The client's 24-hour grace rule is removed; dropping the service's 7-day late-event limit is tracked separately.
+- A cancelled task reads Cancelled, with `"Uncancel in Configuration"`.
   Checks are then disabled, while time and amounts still log, as ADR-0006 allows.
 - A focused control that becomes disabled or hidden passes the focus to the status line.
 - A viewer or a deleted task sees the status, progress, and entries without modification controls.
@@ -1039,6 +1061,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - A missed period shows the To do icon, and a partly done one the In progress icon.
   - A one-day period shows its day; a longer one shows its first and last day, such as "26 Oct – 1 Nov 2026".
 - An open occurrence lists its Changes, then its live Entries, then its Notes, each newest first.
+  - **[Decided]** Each occurrence offers `Edit entries`, a quiet button beside the fold's first group title (`TSK-17`).
+    It shares a center-aligned row with that title and opens the Status tab at that occurrence's period (`TSK-25`).
+    Viewers and deleted tasks see no `Edit entries` button.
   - Each record takes a time line, then its contents indented below, so long values and comments keep the width.
   - Entries show values, then the multiline comment; undone entries never show.
   - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
@@ -1064,9 +1089,10 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - A viewer sees all fields read-only and a banner naming the list owner (`SHR-4`).
   Only the task owner or the owner of a list holding the task sees the Danger zone.
 - A deleted task opens read-only with a Restore button (`BIN-6`).
-  It hides Clear, Add to list, the chip remove buttons, the add note field, and the Danger zone.
+  It hides Clear, Add to list, chip remove buttons, Add entry, Select, entry Edit and Remove, History Edit entries, add note, and Danger zone.
 - [task-editor.js](../../src/js/views/task-editor.js) and [notes.js](../../src/js/views/notes.js) build it.
 - Escape closes the editor, also from a text field, whose change saves first; the value saves once.
+  Escape inside an open Status Add entry form or inline entry edit cancels that form first without closing the editor.
 - A due time without a date shows "Enter a date to set a time." on the date field.
 - The due date and time save once focus leaves both, not per digit; a year below 1000 is an error.
   A due time of exactly 23:59 shows as date-only (`TSK-6`); field errors also go to a polite live region.
@@ -1327,8 +1353,9 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 2. They enter 45 min and select Log; a toast offers Undo (`TSK-21`).
 3. The row's meter and text update; from 80% the meter turns yellow, and at the target the row completes.
 4. Calories, a daily "at most" goal, turns orange from 80% and names the overage above the limit (`TSK-22`).
-5. In the editor's Status tab, the user undoes the Pizza entry; the progress drops below the limit.
-6. At the period end, the period closes as Completed or Failed, and History shows the verdict.
+5. In the editor's Status tab, the user steps to a past period with `‹` or opens it via History's `Edit entries` (`TSK-25`).
+6. Editing a past entry that flips a verdict warns before saving; saving, removing, or bulk removing via `Select` offers Undo (`TSK-26`).
+7. At the period end, the period closes as Completed or Failed, and History shows the verdict.
 
 ### Connecting
 Wireframe: [Connect](../design/ui-wireframes.html#connect).

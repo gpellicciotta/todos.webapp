@@ -174,6 +174,23 @@ test('entry form keeps labels unbroken and wraps duration parts with Log across 
       expect(overflow, `${state} at ${width}px: no horizontal scroll`).toBeLessThanOrEqual(0);
       await assertValueRowAlignment(frame.locator('form.qe-form'), true, `${state} at ${width}px`);
     }
+    await show(page, 'task-editor', 'week', 'light');
+    const statusOverflow = await frame.locator('html').evaluate((root) => root.scrollWidth - root.clientWidth);
+    expect(statusOverflow, `task-editor/week at ${width}px: no horizontal scroll`).toBeLessThanOrEqual(0);
+    const whenRow = frame.locator('form.qe-add .qe-value-row', { hasText: 'When' });
+    const whenLabel = whenRow.locator('> .qe-label');
+    const whenGroup = whenRow.locator('> .qe-value-row__group');
+    const whenChip = whenRow.locator('.filter-chip');
+    const logBtn = whenRow.getByRole('button', { name: 'Log', exact: true });
+    await expectSingleLineLabel(whenLabel, `task-editor/week at ${width}px`);
+    await expectSharedCenterLine(logBtn, [whenChip], `task-editor/week at ${width}px When group`);
+    const [labelBox, groupBox, logBox] = await Promise.all([whenLabel.boundingBox(), whenGroup.boundingBox(), logBtn.boundingBox()]);
+    if (groupBox.y >= labelBox.y + labelBox.height - 1) {
+      await expectStackedBelow(whenLabel, whenGroup, { label: `task-editor/week at ${width}px: wrapped When group` });
+    }
+    else {
+      assertCenterAligned(labelBox, logBox, { tolerance: 1, label: `task-editor/week at ${width}px: When label and Log` });
+    }
   }
   expect(problems).toEqual([]);
 });
@@ -233,6 +250,225 @@ test('row click examples explain logging and unchecking', async ({ page }) => {
   }
   expect(problems).toEqual([]);
 });
+
+for (const theme of ['light', 'dark']) {
+  test(`Status tab wireframes specify period navigation, Select, and Add entry (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 1100 });
+    const problems = await open(page);
+    for (const state of ['today', 'adding', 'yesterday', 'select', 'week', 'time-only']) {
+      await show(page, 'task-editor', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const tag = `task-editor/${state} ${title} ${theme}`;
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        const panel = frame.locator('.task-editor__panel');
+        const checks = [
+          expect(panel, tag).toBeVisible(),
+          expect(panel.getByText(/^Total:/), `${tag}: no Total line`).toHaveCount(0),
+          expect(panel.locator('.task-editor__stepper'), `${tag}: no checks stepper`).toHaveCount(0),
+          expect(panel.getByRole('button', { name: 'Mark completed' }), `${tag}: Mark completed is planned, not live`).toHaveCount(0),
+        ];
+
+        const nav = panel.locator('.period-nav');
+        const progressBox = panel.locator('.progress-box');
+        if (state !== 'time-only') {
+          const prev = nav.getByRole('button', { name: 'Previous period' });
+          const next = nav.getByRole('button', { name: 'Next period' });
+          const navTitle = nav.locator('.period-nav__title');
+          checks.push(
+            expect(nav, `${tag}: period navigation`).toBeVisible(),
+            expectSingleLineLabel(navTitle, `${tag} period title`),
+            expectLeftAligned(progressBox, prev.locator('svg'), { label: `${tag}: previous chevron left edge` }),
+          );
+          if (['today', 'adding'].includes(state)) {
+            checks.push(
+              expect(next, `${tag}: next disabled on current period`).toBeDisabled(),
+              expect(nav.getByRole('button', { name: 'Today' }), `${tag}: no Today on current period`).toHaveCount(0),
+              expectCenterAligned(navTitle, prev, { tolerance: 1, label: `${tag}: title and prev` }),
+              expectCenterAligned(navTitle, next, { tolerance: 1, label: `${tag}: title and next` }),
+              expectRightAligned(progressBox, next.locator('svg'), { label: `${tag}: next chevron right edge` }),
+            );
+          }
+          else {
+            const todayBtn = nav.getByRole('button', { name: 'Today', exact: true });
+            checks.push(
+              expect(next, `${tag}: next enabled on past period`).toBeEnabled(),
+              expect(todayBtn, `${tag}: Today shown on past period`).toBeVisible(),
+              expectSharedCenterLine(todayBtn, [prev, navTitle, next], `${tag} period nav`),
+              expectRightAligned(progressBox, todayBtn, { label: `${tag}: Today right edge` }),
+            );
+          }
+        }
+
+        const head = panel.locator('.entries-head');
+        const entriesHeading = head.getByRole('heading', { name: 'Entries' });
+        if (state === 'select') {
+          const removeBtn = head.getByRole('button', { name: 'Remove 2 entries' });
+          const doneBtn = head.getByRole('button', { name: 'Done', exact: true });
+          checks.push(
+            expect(removeBtn, tag).toBeVisible(),
+            expect(doneBtn, tag).toBeVisible(),
+            expectCenterAligned(removeBtn, doneBtn, { tolerance: 1, label: `${tag}: Remove and Done` }),
+            expect(panel.getByRole('button', { name: /Add entry/ }), `${tag}: no Add entry while selecting`).toHaveCount(0),
+            expect(panel.locator('.entry__pick:checked'), `${tag}: 2 selected`).toHaveCount(2),
+          );
+        }
+        else {
+          const selectBtn = head.getByRole('button', { name: 'Select', exact: true });
+          checks.push(
+            expect(selectBtn, tag).toBeVisible(),
+            expectCenterAligned(entriesHeading, selectBtn, { tolerance: 1, label: `${tag}: Entries and Select` }),
+          );
+        }
+
+        if (state === 'today') {
+          const entries = panel.locator('.entry');
+          checks.push(
+            expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'), { label: `${tag}: time and body` }),
+            expectRightAligned(progressBox, entries.first().locator('.entry__remove svg'), { label: `${tag}: remove icon right edge` }),
+            expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1), { label: `${tag}: entry proximity` }),
+            expectRightAligned(progressBox, panel.getByRole('button', { name: 'Add entry' }), { label: `${tag}: Add entry right edge` }),
+          );
+        }
+
+        if (['adding', 'week', 'time-only'].includes(state)) {
+          const addForm = panel.locator('form.qe-add');
+          const logBtn = addForm.getByRole('button', { name: 'Log', exact: true });
+          const whenRow = addForm.locator('.qe-value-row', { hasText: 'When' });
+          const whenLabel = whenRow.locator('> .qe-label');
+          const whenChip = whenRow.locator('.filter-chip');
+          const whenGroup = whenRow.locator('> .qe-value-row__group');
+          const measureRows = addForm.locator('.qe-value-row:not(:has(.filter-chip))');
+          checks.push(
+            expect(addForm, tag).toBeVisible(),
+            expect(addForm.getByRole('button', { name: 'Close Add entry' }), tag).toBeVisible(),
+            expect(whenRow.getByRole('button', { name: 'Log', exact: true }), `${tag}: Log sits on When row`).toHaveCount(1),
+            expect(measureRows.locator('.qe-submit'), `${tag}: no Log on measure rows`).toHaveCount(0),
+            expectSingleLineLabel(whenLabel, `${tag} When label`),
+            expectRightAligned(addForm.locator('> .qe-fields'), logBtn, { label: `${tag}: Log right edge` }),
+            expectSharedCenterLine(logBtn, [whenChip], `${tag} When chip and Log`),
+          );
+          const [labelBox, groupBox, logBox] = await Promise.all([whenLabel.boundingBox(), whenGroup.boundingBox(), logBtn.boundingBox()]);
+          if (groupBox.y >= labelBox.y + labelBox.height - 1) {
+            checks.push(expectStackedBelow(whenLabel, whenGroup, { label: `${tag}: wrapped When group below label` }));
+          }
+          else {
+            assertCenterAligned(labelBox, logBox, { tolerance: 1, label: `${tag}: When label and Log` });
+          }
+          const firstMeasure = measureRows.first();
+          const measureInputs = firstMeasure.locator('input');
+          const measureUnits = firstMeasure.locator('.duration-field__unit, .quick-log__unit');
+          const [inputCount, unitCount] = await Promise.all([measureInputs.count(), measureUnits.count()]);
+          const measurePeers = [
+            ...Array.from({ length: inputCount }, (_, i) => measureInputs.nth(i)),
+            ...Array.from({ length: unitCount }, (_, i) => measureUnits.nth(i)),
+          ];
+          checks.push(
+            expectSingleLineLabel(firstMeasure.locator('> .qe-label'), `${tag} measure label`),
+            expectSharedCenterLine(firstMeasure.locator('> .qe-label'), measurePeers, `${tag} measure row`),
+          );
+          if (state === 'week') {
+            checks.push(
+              expect(addForm.getByText('Add entry on 9 – 15 Nov'), tag).toBeVisible(),
+              expect(logBtn, `${tag}: Log disabled when Time spent is empty`).toBeDisabled(),
+            );
+          }
+          if (state === 'time-only') {
+            checks.push(
+              expect(addForm.getByRole('checkbox', { name: 'Counts as done' }), tag).not.toBeChecked(),
+              expect(panel.getByRole('button', { name: 'Mark started' }), tag).toBeVisible(),
+              expect(panel.getByRole('button', { name: 'Check off' }), tag).toBeVisible(),
+            );
+          }
+        }
+        await Promise.all(checks);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test(`Status tab wireframes specify inline edits, verdict warning, food edge cases, and actions (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 1100 });
+    const problems = await open(page);
+    for (const state of ['editing', 'verdict', 'edit-run', 'edit-gone', 'edit-legacy', 'actions']) {
+      await show(page, 'task-editor', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const tag = `task-editor/${state} ${title} ${theme}`;
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        const panel = frame.locator('.task-editor__panel');
+        const progressBox = panel.locator('.progress-box');
+        const checks = [
+          expect(panel, tag).toBeVisible(),
+          expect(panel.getByText(/^Total:/), `${tag}: no Total line`).toHaveCount(0),
+          expect(panel.locator('.task-editor__stepper'), `${tag}: no checks stepper`).toHaveCount(0),
+          expect(panel.getByRole('button', { name: 'Mark completed' }), `${tag}: Mark completed is planned, not live`).toHaveCount(0),
+        ];
+        if (state === 'actions') {
+          const markNotDone = panel.getByRole('button', { name: 'Mark not done' });
+          checks.push(
+            expect(markNotDone, tag).toBeVisible(),
+            expectRightAligned(progressBox, markNotDone, { label: `${tag}: action right-aligned` }),
+          );
+        }
+        else {
+          const edit = panel.locator('.entry-edit');
+          const cancel = edit.getByRole('button', { name: 'Cancel', exact: true });
+          const save = edit.getByRole('button', { name: 'Save', exact: true });
+          checks.push(
+            expect(edit, tag).toBeVisible(),
+            expectCenterAligned(cancel, save, { tolerance: 1, label: `${tag}: Cancel and Save` }),
+          );
+          if (state === 'verdict') {
+            const warning = edit.locator('.entry-edit__verdict');
+            checks.push(
+              expect(warning, tag).toContainText('Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal.'),
+              expectStackedBelow(warning, save, { label: `${tag}: Save below verdict warning` }),
+            );
+          }
+          if (state === 'edit-run') {
+            checks.push(
+              expect(edit.getByRole('checkbox', { name: 'Counts as one' }), tag).toBeChecked(),
+              expect(panel.getByRole('button', { name: 'Log one' }), tag).toBeVisible(),
+            );
+          }
+          if (state === 'edit-gone') {
+            checks.push(expect(edit.getByText('No longer in the catalogue: the quantity uses the stored 230 kcal per piece.'), tag).toBeVisible());
+          }
+          if (state === 'edit-legacy') {
+            checks.push(
+              expect(edit.getByLabel('Quantity'), tag).toBeDisabled(),
+              expect(edit.getByText('2,282 kcal'), tag).toBeVisible(),
+            );
+          }
+        }
+        await Promise.all(checks);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test(`History tab offers Edit entries beside the fold first group title and opens Status (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 1100 });
+    const problems = await open(page);
+    for (const state of ['daily', 'weekly']) {
+      await show(page, 'task-editor-history', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const tag = `task-editor-history/${state} ${title} ${theme}`;
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        const firstOpen = frame.locator('.task-history__fold[open]').first();
+        const groupHead = firstOpen.locator('.task-history__group-head').first();
+        const groupTitle = groupHead.locator('.task-history__group-title');
+        const editBtn = groupHead.getByRole('button', { name: 'Edit entries', exact: true });
+        await expect(editBtn, tag).toBeVisible();
+        await expectCenterAligned(groupTitle, editBtn, { tolerance: 1, label: `${tag}: group title and Edit entries` });
+        await expectRightAligned(firstOpen.locator('.task-history__fold-body'), editBtn, { label: `${tag}: Edit entries right edge` });
+      }
+    }
+    const desktop = page.frameLocator('iframe[title="Desktop preview"]');
+    await desktop.locator('.task-history__fold[open]').first().getByRole('button', { name: 'Edit entries', exact: true }).click();
+    await expect(page).toHaveURL(/#task-editor/);
+    expect(problems).toEqual([]);
+  });
+}
 
 test('Lists Sort wireframe opens the menu and previews each order', async ({ page }) => {
   const problems = await open(page);
@@ -436,14 +672,17 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(['row-clicks', 'quick-entry'].includes(screen) ? ['<style>'] : [])]);
+          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-history', 'task-editor-header'];
+          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
           expect(preview.overflow, `${tag} sideways scrolling`).toBeLessThanOrEqual(0);
           expect(preview.brokenIcons, tag).toEqual([]);
           expect(preview.unopened, `${tag} closed menus`).toBe(0);
           expect(preview.text, tag).toBeGreaterThan(10);
-          const proposed = ['row-clicks', 'quick-entry'].includes(screen) ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries|wf-note)$/ : /$a/;
+          const proposed = proposalScreens.includes(screen)
+            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block)$/
+            : /$a/;
           expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
         }
@@ -512,7 +751,7 @@ test('the task editor header names the task beside Close in one line over its st
   await page.setViewportSize({ width: 1440, height: 900 });
   const problems = await open(page);
   const heights = {};
-  const shown = [['task-editor-header', 'short'], ['task-editor-header', 'long'], ['task-editor', 'over'], ['task-editor-notes', 'thread'],
+  const shown = [['task-editor-header', 'short'], ['task-editor-header', 'long'], ['task-editor', 'today'], ['task-editor-notes', 'thread'],
     ['task-editor-configuration', 'repeating'], ['task-editor-history', 'daily']];
   for (const [screen, state] of shown) {
     await show(page, screen, state, 'light');
