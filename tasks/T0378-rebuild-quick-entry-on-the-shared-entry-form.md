@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1459.0, input: 420778, output: 106195, cache_read: 20295182}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-06T18:09:55Z"
+  worker: {turns: 3, duration_s: 1727.3, input: 461578, output: 121661, cache_read: 25023320}
+review_status: pending
+review_round: 3
+review_requested_at: "2026-12-06T19:13:55Z"
 work_duration: 1458.9
-reviewed_by: "@giova"
 ---
 # T0378: Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log
 
@@ -103,4 +102,7 @@ Size estimate: 7 files, 400 lines
   - Files touched: 13.
   - Lines touched: 1458.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 3 requested (mode: agent).
 
