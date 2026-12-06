@@ -11,6 +11,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1430.8, input: 565172, output: 108389, cache_read: 30706504}
+work_duration: 1443.5
 ---
 # T0381: Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent
 
