@@ -1,10 +1,11 @@
 ---
 id: T0376
 owner: "@codex"
+session: codex-20261206-8f15b5
 needs: []
 branch: task/T0376-let-the-store-post-log-and-undo-log
 worktree: .plan/work/T0376-let-the-store-post-log-and-undo-log
-status: active
+status: suspended
 started_at: "2026-12-06T10:33:23Z"
 ended_at: —
 review: agent
@@ -22,10 +23,10 @@ Completion check: `npx vitest run tests/unit/store-tasks.test.js` passes.
 Size estimate: 4 files, 250 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read postLogEvent, graceOccurrence, and GRACE_MS in src/js/store/tasks.js, and local-store.md.
+- [x] **[Read]**      Read postLogEvent, graceOccurrence, and GRACE_MS in src/js/store/tasks.js, and local-store.md.
 - [ ] **[Read]**      Read the late-event rules in the service business logic spec, read-only, in the sibling todos.server.
 - [ ] **[Implement]** Author failing store tests for logs and undos in a week-old and a year-old occurrence.
-- [ ] **[Verify]**    Run the store tests and confirm they fail for the expected reason.
+- [x] **[Verify]**    Run the store tests and confirm they fail for the expected reason.
 - [ ] **[Implement]** Allow log and undo-log into any earlier occurrence, locally and through the sync queue.
 - [ ] **[Verify]**    Run the unit suite and lint.
 - [ ] **[Doc]**       Update local-store.md, the store header, and CHANGELOG.md.
@@ -34,3 +35,10 @@ Size estimate: 4 files, 250 lines
 ## Execution Log
 - [2026-12-06] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-06] **[Verify]**
+  Historical-entry tests failed on the previous-occurrence restriction, then passed after the local change. Service refusals arrive asynchronously after store writes return.
+
+- [2026-12-06] **[Blocked]**
+  A service refusal cannot reach the original store caller under the offline queue contract. Decide whether asynchronous rejection reporting satisfies this requirement or whether writes must wait for sync.
+
