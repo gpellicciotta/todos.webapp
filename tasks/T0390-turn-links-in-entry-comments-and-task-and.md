@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1754.3, input: 540552, output: 92389, cache_read: 32628022}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-06T15:48:56Z"
+  worker: {turns: 2, duration_s: 2582.9, input: 1192289, output: 132820, cache_read: 40926388}
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-06T19:02:39Z"
 work_duration: 1766.9
-reviewed_by: "@giova"
 ---
 # T0390: Turn links in entry comments and task and list descriptions into clickable links
 
@@ -103,4 +102,7 @@ Size estimate: 9 files, 400 lines
   - Files touched: 18.
   - Lines touched: 841.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 2 requested (mode: agent).
 
