@@ -1,6 +1,7 @@
 ---
 id: T0396
 owner: "@gemini"
+session: antigravity-20261206-c9c2c7
 needs: []
 branch: task/T0396-show-food-suggestions-only-once-something-is-typed
 worktree: .plan/work/T0396-show-food-suggestions-only-once-something-is-typed
@@ -27,13 +28,13 @@ The owner decided this on 2026-12-06.
 - Add this rule to Food Parts in docs/specs/ui-design.md.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read food-picker.js, its focus and input handlers, and the Food Parts rules.
-- [ ] **[Implement]** Author failing tests: no list on focus, a list after typing, and ArrowDown on an empty field.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Open the list on input and ArrowDown only.
-- [ ] **[Verify]**    Run tests/unit/food-picker.test.js, tests/e2e/quick-log-food.spec.js, lint, and the SW check.
-- [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot quick entry just after opening, before and after, at 390 and 1280 px.
+- [x] **[Read]**      Read food-picker.js, its focus and input handlers, and the Food Parts rules.
+- [x] **[Implement]** Author failing tests: no list on focus, a list after typing, and ArrowDown on an empty field.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Open the list on input and ArrowDown only.
+- [x] **[Verify]**    Run tests/unit/food-picker.test.js, tests/e2e/quick-log-food.spec.js, lint, and the SW check.
+- [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot quick entry just after opening, before and after, at 390 and 1280 px.
 
 Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playwright test tests/e2e/quick-log-food.spec.js` pass.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
@@ -41,3 +42,31 @@ Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playw
 ## Execution Log
 - [2026-12-06] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-06] **[Implement]**
+  Opened Food combobox suggestions only on non-empty input or ArrowDown, bumped service worker VERSION, and updated docs and CHANGELOG.
+
+- [2026-12-06] **[Verify]**
+  Verified red-phase failures, then confirmed all tests, lint, and service worker check pass.
+  - Unit suite: 88 files, 2483 tests passed.
+  - Affected E2E: 11 tests passed across 390 and 1280 px.
+  - ESLint clean and SW VERSION 2026-12-06.11 matched.
+
+- [2026-12-06] **[Visual]**
+  Captured before and after quick-entry screenshots at 390 and 1280 px in light and dark themes.
+  - Before: [390 light](T0396-show-food-suggestions-only-once-something-is-typed/before-quick-entry-390-light.png), [1280 light](T0396-show-food-suggestions-only-once-something-is-typed/before-quick-entry-1280-light.png).
+  - After: [390 light](T0396-show-food-suggestions-only-once-something-is-typed/after-quick-entry-390-light.png), [1280 light](T0396-show-food-suggestions-only-once-something-is-typed/after-quick-entry-1280-light.png).
+  - Dark: [390 before](T0396-show-food-suggestions-only-once-something-is-typed/before-quick-entry-390-dark.png), [390 after](T0396-show-food-suggestions-only-once-something-is-typed/after-quick-entry-390-dark.png), [1280 after](T0396-show-food-suggestions-only-once-something-is-typed/after-quick-entry-1280-dark.png).
+
+- [2026-12-06] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 8.
+  - Lines touched: 116.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Read]**
+  Read food-picker.js, Food Parts in ui-design.md, and all Food combobox unit and E2E tests.
+
+- [2026-12-06] **[Doc]**
+  Added the Food suggestions trigger rules to Food Parts in ui-design.md and recorded the change in CHANGELOG.md.
+
