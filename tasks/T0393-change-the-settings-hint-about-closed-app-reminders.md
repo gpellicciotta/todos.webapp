@@ -1,6 +1,7 @@
 ---
 id: T0393
 owner: "@gemini"
+session: antigravity-20261206-dac647
 needs: []
 branch: task/T0393-change-the-settings-hint-about-closed-app-reminders
 worktree: .plan/work/T0393-change-the-settings-hint-about-closed-app-reminders
@@ -21,12 +22,12 @@ Completion check: `npx vitest run` and `npx playwright test tests/e2e/reminders.
 Size estimate: 4 files, 10 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Find every mention of the 4-hour lag in src, tests, docs, and the wireframes.
-- [ ] **[Implement]** Add a failing test in reminders.spec.js that expects the 1-hour wording while connected.
-- [ ] **[Verify]**    Run the new test and confirm it fails for the expected reason.
-- [ ] **[Implement]** Change the pushOn hint in settings.js to say up to 1 hour.
-- [ ] **[Verify]**    Run the unit suite and the reminders e2e spec.
-- [ ] **[Doc]**       Fix the wording in ui-wireframes.html, the Help text if any, and CHANGELOG.md.
+- [x] **[Read]**      Find every mention of the 4-hour lag in src, tests, docs, and the wireframes.
+- [x] **[Implement]** Add a failing test in reminders.spec.js that expects the 1-hour wording while connected.
+- [x] **[Verify]**    Run the new test and confirm it fails for the expected reason.
+- [x] **[Implement]** Change the pushOn hint in settings.js to say up to 1 hour.
+- [x] **[Verify]**    Run the unit suite and the reminders e2e spec.
+- [x] **[Doc]**       Fix the wording in ui-wireframes.html, the Help text if any, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -35,3 +36,28 @@ Size estimate: 4 files, 10 lines
 
 - [2026-12-06] **[Doc]**
   Filed from the daily email digest plan in todos.server (T0335 to T0341), at the owner's request on 2026-12-06. Start it only after the server's hourly job is deployed.
+
+- [2026-12-06] **[Read]**
+  Found five 4-hour closed-app reminder lag mentions across src and docs.
+  - src/js/views/settings.js:56 and docs/design/ui-wireframes.html:1245.
+  - docs/tutorial/faq.md:75, docs/specs/ui-design.md:1270, docs/requirements.md:190.
+
+- [2026-12-06] **[Verify]**
+  Confirmed new reminders e2e test fails with 4-hour wording before implementation.
+
+- [2026-12-06] **[Implement]**
+  Updated Settings pushOn hint, docs, wireframes, CHANGELOG, and service worker VERSION; added reminders e2e test.
+  - Undeclared files: faq.md, ui-design.md, requirements.md, service-worker.js, sw-precache-hashes.json.
+  - Recounted size: 8 counted files, 70 changed lines, within typical line.
+
+- [2026-12-06] **[Visual]**
+  Verified Settings Reminders before and after captures at 1280 px light and 390 px dark.
+  - Light 1280 px: [before](T0393-change-the-settings-hint-about-closed-app-reminders/before-light-1280.png) and [after](T0393-change-the-settings-hint-about-closed-app-reminders/after-light-1280.png).
+  - Dark 390 px: [before](T0393-change-the-settings-hint-about-closed-app-reminders/before-dark-390.png) and [after](T0393-change-the-settings-hint-about-closed-app-reminders/after-dark-390.png).
+
+- [2026-12-06] **[Verify]**
+  Passed unit suite (2484 tests), reminders e2e spec (4 tests), ESLint, and check:sw; recorded outcomes.
+  - Files touched: 8.
+  - Lines touched: 70.
+  - Reopenings: 0.
+
