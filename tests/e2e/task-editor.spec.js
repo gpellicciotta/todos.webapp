@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { installFocusIndicator } from './focus-indicator.js';
 import { expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The task editor: fields that save on change, lists, notes, delete, and the read-only deleted task.
@@ -1228,3 +1229,100 @@ test.describe('note links in local mode', () => {
     expect(problems).toEqual([]);
   });
 });
+
+for (const width of [390, 1280]) {
+  test(`renders Markdown notes and clickable links in Notes and History without horizontal scroll at ${width} px (NOT-1, NOT-7)`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.clock.install({ time: new Date('2026-11-04T10:00:00Z') });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    await pick(panel, 'Day');
+    await showTab(panel, 'Notes');
+
+    const source = [
+      '## Paint plan',
+      'Use **matte** white, *two* coats, and `primer`.',
+      '- Check [sample card](https://example.com/swatches)',
+      '- Open [Settings](#/settings)',
+      'Guide: https://example.com/very-long-paint-coverage-guide-with-extra-segments-for-wrapping-check/details.',
+      'Shop at www.example.com/hardware!',
+      '<script>alert(1)</script>',
+    ].join('\n');
+
+    const field = panel.getByRole('textbox', { name: 'Add or search notes' });
+    await field.fill(source);
+    await panel.getByRole('button', { name: 'Add note' }).click();
+    await expect(field).toHaveValue('');
+
+    const note = panel.locator('.note').first();
+    const body = note.locator('.note__text');
+    await expect(body.locator('h1, h2, h3, script, img')).toHaveCount(0);
+    await expect(body.locator('p strong').first()).toHaveText('Paint plan');
+    await expect(body.locator('em')).toHaveText('two');
+    await expect(body.locator('code')).toHaveText('primer');
+    await expect(body.locator('ul > li')).toHaveCount(2);
+    await expect(body).toContainText('<script>alert(1)</script>');
+
+    const links = body.locator('a');
+    await expect(links).toHaveCount(4);
+    await expect(links.nth(0)).toHaveText('sample card');
+    await expect(links.nth(0)).toHaveAttribute('href', 'https://example.com/swatches');
+    await expect(links.nth(0)).toHaveAttribute('target', '_blank');
+    await expect(links.nth(0)).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(links.nth(1)).toHaveText('Settings');
+    await expect(links.nth(1)).toHaveAttribute('href', '#/settings');
+    await expect(links.nth(1)).not.toHaveAttribute('target');
+    await expect(links.nth(2)).toHaveAttribute('href', 'https://example.com/very-long-paint-coverage-guide-with-extra-segments-for-wrapping-check/details');
+    await expect(links.nth(2)).toHaveAttribute('target', '_blank');
+    await expect(links.nth(2)).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(links.nth(3)).toHaveText('www.example.com/hardware');
+    await expect(links.nth(3)).toHaveAttribute('href', 'https://www.example.com/hardware');
+    await expect(links.nth(3)).toHaveAttribute('target', '_blank');
+    await expect(links.nth(3)).toHaveAttribute('rel', 'noopener noreferrer');
+
+    // Links are reachable by Tab with a visible focus ring.
+    await installFocusIndicator(page);
+    const more = note.getByRole('button', { name: /More actions for your note/ });
+    await more.focus();
+    await page.keyboard.press('Tab');
+    await expect(links.nth(0)).toBeFocused();
+    expect(await links.nth(0).evaluate((node) => window.focusIndicator(node)), 'link focus ring').toBe(true);
+
+    // Layout and zero horizontal overflow on Notes.
+    await expectStackedBelow(note.locator('.note__header'), body, { label: 'note body under its header' });
+    await expectRightAligned(note, more.locator('svg'), { label: 'note More icon aligned to note edge', tolerance: 14 });
+    expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Search matches the Markdown source text.
+    await field.fill('**matte**');
+    await expect(panel.locator('.note')).toHaveCount(1);
+    await field.fill('');
+
+    // Editing shows the raw Markdown source in a plain-text textarea.
+    await more.click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    const edit = note.getByRole('textbox', { name: 'Edit note' });
+    await expect(edit).toHaveValue(source);
+    await note.getByRole('button', { name: 'Cancel' }).click();
+
+    // History renders the same Markdown note and clickable links without overflow.
+    await showTab(panel, 'History');
+    const historyNote = panel.locator('[data-history="occurrences"] [data-occurrence="1"] [data-record="note"] .record__text');
+    await expect(historyNote.locator('h1, h2, h3, script, img')).toHaveCount(0);
+    await expect(historyNote.locator('strong').first()).toHaveText('Paint plan');
+    await expect(historyNote.locator('a')).toHaveCount(4);
+    await expect(historyNote.locator('a').nth(3)).toHaveAttribute('href', 'https://www.example.com/hardware');
+    expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    // Clicking an app-route link in a note follows it without starting an edit.
+    await showTab(panel, 'Notes');
+    await panel.locator('.note .note__text a', { hasText: 'Settings' }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page.locator('[data-role="edit"]')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+}

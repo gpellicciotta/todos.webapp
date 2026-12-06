@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Rendered task notes as safe Markdown with clickable Markdown and bare web links in Notes and History.
 - Docs: Wireframed and specified measure-based row actions, quick entry, and the shared entry form.
 - FrontEnd: Stored, synced, and backed up optional food values on log entries when the server supports them.
 - FrontEnd: Removed the unused per-unit `description` field and Note column from foods and exports, dropping it on import.

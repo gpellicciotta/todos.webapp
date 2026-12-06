@@ -17,6 +17,7 @@
  */
 
 import { TEXT_MAX } from '../store/notes.js';
+import { renderNote as renderNoteMarkdown } from '../ui/markdown.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { createEditorField } from './editor-panel.js';
 import { occurrenceLabel } from './task-history.js';
@@ -368,9 +369,9 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
       renderEdit(item, note);
     }
     else {
-      const text = doc.createElement('p');
-      text.className = 'note__text';
-      text.textContent = note.text;
+      const text = doc.createElement('div');
+      text.className = 'note__text note-markdown';
+      text.append(...renderNoteMarkdown(note.text, doc));
       item.append(text);
       if (confirming === note.id && !readOnly) {
         renderConfirm(item, note, when);

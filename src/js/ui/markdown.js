@@ -1,23 +1,26 @@
 /**
- * Markdown renderer for the help docs of `docs/tutorial`: the subset of the T0309 specification, as DOM nodes.
+ * Markdown renderer for the help docs of `docs/tutorial` and task notes (`NOT-1`, `NOT-7`), as safe DOM nodes.
  *
- * Supported: a level-1 title, level-2 parts, paragraphs, one level of `-` bullet and `1.` numbered lists, tables,
- * `**bold**`, `*italic*`, inline code, links, and two kinds of image. Anything else, such as raw HTML, shows as plain text.
- * Nodes come from `createElement` and `textContent` only, never `innerHTML`, so doc text never becomes markup.
+ * Help docs (`parseHelpDoc`): a level-1 title, level-2 parts, paragraphs, one level of `-` bullet and `1.` numbered lists,
+ * tables, `**bold**`, `*italic*`, inline code, links, and two kinds of image.
+ * Notes (`renderNote`): paragraphs with kept line breaks, one level of `-`/`*` bullet and `1.` numbered lists,
+ * `#` to `###` headings as bold paragraph lines, `**bold**`, `*italic*`, inline code, Markdown links, and bare `https://`,
+ * `http://`, and `www.` links. Images show as their alt text and never load a file.
+ * Anything else, such as raw HTML, shows as plain text.
+ * Nodes come from `createElement` and `textContent` only, never `innerHTML`, so text never becomes markup.
  * A link to a route of the app, `#/…` or under the app's public address, stays in the tab, whatever serves the app;
- * the docs write the address, so their links also work outside the app. Another `https:` link opens in a new tab,
- * and any other link shows as its label.
- * An image `img/icons/{{name}}.svg` draws that icon of the app sprite, so it follows the theme; its text names it.
- * An image `img/{{name}}.png` on a line of its own is a screenshot, with `img/{{name}}-dark.png` for the dark theme.
- * Other images show as their text, so a doc never loads a file from elsewhere.
+ * other allowed links open in a new tab with `rel="noopener noreferrer"`, and disallowed schemes show as their label.
  */
 
 import { DEFAULT_SERVER_URL } from '../core/preferences.js';
 
 /** The start of a route of the app under its public address, which the docs write. */
 const APP_ROUTE = `${DEFAULT_SERVER_URL}/#/`;
-/** Inline constructs, in one pattern: code, bold, italic, image, then link. */
+/** Inline constructs for help docs: code, bold, italic, image, then link. */
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\*([^\s*][^*]*?)\*|!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+/** Inline constructs for notes: help constructs plus bare `https://`, `http://`, and `www.` addresses. */
+const INLINE_NOTE = /`([^`]+)`|\*\*(.+?)\*\*|\*([^\s*][^*]*?)\*|!\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|(?<![\w])(https?:\/\/[^\s<>]+)|(?<![\w/.])(www\.[^\s<>]+)/gi;
+const NOTE_HEADING = /^#{1,3}\s+(.+)$/;
 const BULLET = /^[-*]\s+(.*)$/;
 const NUMBERED = /^\d+\.\s+(.*)$/;
 const ICON = /^img\/icons\/([a-z0-9-]+)\.svg$/;
@@ -42,21 +45,64 @@ function element(doc, tag, text) {
 }
 
 /**
- * Create the node of a link: an anchor for an app route or an `https:` target, otherwise the label as text.
+ * Split trailing sentence punctuation from a bare URL, keeping closing parentheses that the URL itself opened.
+ * @param {string} raw the matched URL candidate
+ * @returns {{url: string, tail: string}} the URL and any trailing punctuation left as text
+ */
+function splitTrailingPunctuation(raw) {
+  let end = raw.length;
+  while (end > 0) {
+    const char = raw[end - 1];
+    if (/[.,!?;:'"”’]/.test(char)) {
+      end -= 1;
+      continue;
+    }
+    if (char === ')') {
+      const slice = raw.slice(0, end);
+      const opens = (slice.match(/\(/g) ?? []).length;
+      const closes = (slice.match(/\)/g) ?? []).length;
+      if (closes > opens) {
+        end -= 1;
+        continue;
+      }
+    }
+    if (char === ']') {
+      const slice = raw.slice(0, end);
+      const opens = (slice.match(/\[/g) ?? []).length;
+      const closes = (slice.match(/\]/g) ?? []).length;
+      if (closes > opens) {
+        end -= 1;
+        continue;
+      }
+    }
+    break;
+  }
+  return { url: raw.slice(0, end), tail: raw.slice(end) };
+}
+
+/**
+ * Create the node of a link: an anchor for an allowed target, otherwise the label as text.
+ * Help docs allow app routes and `https:`; notes also allow `http:`, `mailto:`, and `www.` targets.
  * @param {Document} doc the document
  * @param {string} label the label text
  * @param {string} target the link target
+ * @param {boolean} [note] true when rendering a task note
  * @returns {Node} the anchor or the text node
  */
-function link(doc, label, target) {
-  const route = target.startsWith(APP_ROUTE) ? target.slice(DEFAULT_SERVER_URL.length + 1) : target;
-  const isWeb = /^https:\/\/[^\s/]/i.test(route);
-  if (!isWeb && !route.startsWith('#/')) {
+function link(doc, label, target, note = false) {
+  const normalized = note && /^www\.[^\s./]+\.[^\s/]/i.test(target) ? `https://${target}` : target;
+  const route = normalized.toLowerCase().startsWith(APP_ROUTE.toLowerCase())
+    ? normalized.slice(DEFAULT_SERVER_URL.length + 1) : normalized;
+  const isAppRoute = route.startsWith('#/');
+  const isExternal = note
+    ? /^https?:\/\/[^\s/]/i.test(route) || /^mailto:[^\s@]+@[^\s@]+/i.test(route)
+    : /^https:\/\/[^\s/]/i.test(route);
+  if (!isExternal && !isAppRoute) {
     return doc.createTextNode(label);
   }
   const anchor = element(doc, 'a', label);
   anchor.setAttribute('href', route);
-  if (isWeb) {
+  if (isExternal) {
     anchor.target = '_blank';
     anchor.rel = 'noopener noreferrer';
   }
@@ -120,34 +166,42 @@ function screenshot(doc, alt, name) {
  * Render inline text to nodes.
  * @param {Document} doc the document
  * @param {string} text the inline Markdown
+ * @param {boolean} [note] true when rendering a task note
  * @returns {Node[]} the nodes
  */
-function inline(doc, text) {
+function inline(doc, text, note = false) {
   const nodes = [];
   let last = 0;
-  for (const match of text.matchAll(INLINE)) {
+  for (const match of text.matchAll(note ? INLINE_NOTE : INLINE)) {
     if (match.index > last) {
       nodes.push(doc.createTextNode(text.slice(last, match.index)));
     }
-    const [, code, bold, italic, alt, source, label, target] = match;
+    const [, code, bold, italic, alt, source, label, target, bareHttp, bareWww] = match;
     if (code !== undefined) {
       nodes.push(element(doc, 'code', code));
     }
     else if (bold !== undefined) {
       const strong = doc.createElement('strong');
-      strong.append(...inline(doc, bold));
+      strong.append(...inline(doc, bold, note));
       nodes.push(strong);
     }
     else if (italic !== undefined) {
       const emphasis = doc.createElement('em');
-      emphasis.append(...inline(doc, italic));
+      emphasis.append(...inline(doc, italic, note));
       nodes.push(emphasis);
     }
     else if (alt !== undefined) {
-      nodes.push(image(doc, alt, source));
+      nodes.push(note ? doc.createTextNode(alt) : image(doc, alt, source));
+    }
+    else if (label !== undefined) {
+      nodes.push(link(doc, label, target, note));
     }
     else {
-      nodes.push(link(doc, label, target));
+      const { url, tail } = splitTrailingPunctuation(bareHttp ?? bareWww);
+      nodes.push(link(doc, url, url, true));
+      if (tail) {
+        nodes.push(doc.createTextNode(tail));
+      }
     }
     last = match.index + match[0].length;
   }
@@ -200,16 +254,18 @@ function table(doc, lines) {
 }
 
 /**
- * Render the lines of a block: a table, a screenshot, a list when every line is an item of one kind, or else paragraphs.
+ * Render the lines of a block: for help docs, a table, a screenshot, lists, or paragraphs;
+ * for notes, bold heading lines, lists, or paragraphs with kept line breaks.
  * @param {Document} doc the document
  * @param {string[]} lines the trimmed lines of one block
+ * @param {boolean} [note] true when rendering a task note
  * @returns {HTMLElement[]} the elements
  */
-function block(doc, lines) {
-  if (lines.length > 1 && lines.every((line) => line.startsWith('|')) && DELIMITER.test(lines[1])) {
+function block(doc, lines, note = false) {
+  if (!note && lines.length > 1 && lines.every((line) => line.startsWith('|')) && DELIMITER.test(lines[1])) {
     return [table(doc, lines)];
   }
-  const shot = lines.length === 1 ? SCREENSHOT.exec(lines[0]) : null;
+  const shot = !note && lines.length === 1 ? SCREENSHOT.exec(lines[0]) : null;
   if (shot) {
     return [screenshot(doc, shot[1], shot[2])];
   }
@@ -219,12 +275,35 @@ function block(doc, lines) {
   const flushParagraph = () => {
     if (paragraph.length > 0) {
       const node = doc.createElement('p');
-      node.append(...inline(doc, paragraph.join(' ')));
+      if (note) {
+        paragraph.forEach((line, index) => {
+          if (index > 0) {
+            node.append(doc.createElement('br'));
+          }
+          node.append(...inline(doc, line, true));
+        });
+      }
+      else {
+        node.append(...inline(doc, paragraph.join(' ')));
+      }
       out.push(node);
       paragraph = [];
     }
   };
   for (const line of lines) {
+    if (note) {
+      const heading = NOTE_HEADING.exec(line);
+      if (heading) {
+        flushParagraph();
+        list = null;
+        const node = doc.createElement('p');
+        const strong = doc.createElement('strong');
+        strong.append(...inline(doc, heading[1], true));
+        node.append(strong);
+        out.push(node);
+        continue;
+      }
+    }
     const bullet = BULLET.exec(line);
     const numbered = bullet ? null : NUMBERED.exec(line);
     const item = bullet ?? numbered;
@@ -240,7 +319,7 @@ function block(doc, lines) {
       out.push(list);
     }
     const entry = doc.createElement('li');
-    entry.append(...inline(doc, item[1]));
+    entry.append(...inline(doc, item[1], note));
     list.append(entry);
   }
   flushParagraph();
@@ -307,4 +386,15 @@ export function parseHelpDoc(text, doc = globalThis.document) {
   }
   flush();
   return result;
+}
+
+/**
+ * Render a task note from Markdown source into safe DOM nodes (`NOT-1`, `NOT-7`).
+ * @param {string} text the Markdown source text
+ * @param {Document} [doc] the document that creates the nodes, the global one by default
+ * @returns {HTMLElement[]} the rendered block elements
+ */
+export function renderNote(text, doc = globalThis.document) {
+  const lines = String(text ?? '').split(/\r?\n/);
+  return blocks(lines).flatMap((lineBlock) => block(doc, lineBlock, true));
 }

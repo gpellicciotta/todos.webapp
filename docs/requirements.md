@@ -138,7 +138,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   It reads the server while connected, and the local stores in local mode.
 
 ### Notes
-- NOT-1: Users add notes to a task; each note holds 1 to 2000 characters of plain text.
+- NOT-1: Users add notes to a task; each note holds 1 to 2000 characters of Markdown source, rendered on display.
 - NOT-2: Each note records its creation time, its last edit time, and, when connected, its author.
 - NOT-3: A task shows its notes in creation order, newest first.
 - NOT-4: Users edit or delete their own notes.
@@ -147,6 +147,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   A new note on a recurring task belongs to the occurrence of its creation time.
   A new note on a one-off task is global.
   A task shows its global notes, then its linked notes; the history shows each occurrence's notes.
+- NOT-7: Markdown links and bare `https://`, `http://`, and `www.` addresses in a note render as clickable links.
+  Only `https:`, `http:`, `mailto:`, and app routes become links.
+  App routes stay in the tab, and other links open in a new tab.
 
 ### Overdue Handling
 - OVD-1: A task is overdue when its due time has passed and its status is `ready` or `in-progress`.

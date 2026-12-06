@@ -968,12 +968,23 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - [task-editor.js](../../src/js/views/task-editor.js) builds the Status tab.
 
 #### Notes Tab
-- An add field, then the note thread, newest first (`NOT-1` to `NOT-6`).
+- An add field, then the note thread, newest first (`NOT-1` to `NOT-7`).
 - Adding a note returns focus to the cleared add field.
-  The full-width field is named "Add or search notes"; typing also filters the thread to the notes that match.
+  The full-width field is named "Add or search notes"; typing filters the thread against the Markdown source text.
   The match ignores case; a search without a match shows "No notes match.".
   The thread shows global notes, then those of the current occurrence, then those of earlier ones.
   A note on an earlier occurrence shows its number and period, such as "#2 · Yesterday"; current ones need no mark.
+- Notes render a safe Markdown subset built with DOM nodes only, never `innerHTML` (`NOT-1`, `NOT-7`).
+  - Supported blocks: paragraphs with kept line breaks, one-level `-` or `*` bullet lists, and `1.` numbered lists.
+  - Headings `#` to `###` render as bold paragraph lines, never document headings, keeping the page outline intact.
+  - Supported inline syntax: `**bold**`, `*italic*`, inline `code`, and `[label](url)` links.
+  - Images show as their alt text and never load files; raw HTML and unsupported syntax stay plain text.
+  - Bare `https://`, `http://`, and `www.` addresses become links, with `www.` linked as `https://www.`.
+  - Links end before trailing punctuation like `.`, `,`, `)`, or `!`, unless the address opened the parenthesis.
+  - Only `https:`, `http:`, `mailto:`, and app routes (`#/...` or public URL) become links; other schemes stay text.
+  - App routes open in the same tab; other links open in a new tab with `rel="noopener noreferrer"`.
+  - Long addresses wrap anywhere inside a note; links keep the app link style, focus ring, and Tab order.
+  - The add and edit fields remain plain-text textareas holding Markdown source; clicking a link never starts editing.
 
 #### Configuration Tab
 - **[Decided]** The parts come in this order, with a horizontal rule between each:
@@ -1029,6 +1040,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Each record takes a time line, then its contents indented below, so long values and comments keep the width.
   - Entries show values, then the multiline comment; undone entries never show.
   - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
+  - Notes render the same Markdown subset and clickable links as the Notes tab (`NOT-1`, `NOT-7`).
   - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
   - Each time line shows the author after the time, such as "Mon 2, 08:05 · Sam Roe", or You in local mode.
   - The time's tooltip names the full date.

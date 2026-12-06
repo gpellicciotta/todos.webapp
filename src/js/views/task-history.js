@@ -14,6 +14,7 @@
 
 import { entryWords, formatMeasure, progressOf, trackOf } from '../core/progress.js';
 import { isValidTimezone } from '../core/periods.js';
+import { renderNote as renderNoteMarkdown } from '../ui/markdown.js';
 import { editorDay, editorTime } from './editor-day.js';
 import { periodDays as daysOf, recordAuthor, recordItem } from './records.js';
 import { countWords, make as el, STATUS_LABELS } from './task-list.js';
@@ -468,7 +469,12 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
 
   /** One record of an occurrence: its time line with the author after the time, then its contents indented below. */
   function record(kind, id, time, who, text, comment, oneDay) {
-    const item = recordItem(doc, { time, who, text, comment, oneDay, options: { ...dayOptions(), timeZone: zone() } });
+    const item = recordItem(doc, { time, who, text: kind === 'note' ? '' : text, comment, oneDay, options: { ...dayOptions(), timeZone: zone() } });
+    if (kind === 'note') {
+      const bodyNode = el(doc, 'div', 'record__text note-markdown');
+      bodyNode.append(...renderNoteMarkdown(text, doc));
+      item.querySelector('.record__text').replaceWith(bodyNode);
+    }
     item.dataset.record = kind;
     item.dataset[kind === 'note' ? 'note' : 'event'] = id;
     return item;

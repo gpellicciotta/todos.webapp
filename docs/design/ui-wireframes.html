@@ -806,10 +806,13 @@ function hiddenLabelArea(label) {
 
 function notesTab(o) {
   const stamp = (back, clock) => when(back, clock).replace(/>([^<]*)<\/time>$/, `>$1, ${clock}</time>`);
-  const notes = o.state === 'empty' ? [] : [['You', stamp(0, '09:40'), 'Ann prefers the warm white from the sample card.'], ['Sam Roe', stamp(2, '18:05'), 'Two tins are enough for both coats.']];
+  const notes = o.state === 'empty' ? [] : [
+    ['You', stamp(0, '09:40'), '<p>Ann prefers <strong>warm white</strong> from the <a href="https://example.com/swatches" target="_blank" rel="noopener noreferrer">sample card</a>.</p><ul><li>Two tins for both coats</li><li>Coverage chart: <a href="https://example.com/paint-guide" target="_blank" rel="noopener noreferrer">https://example.com/paint-guide</a></li></ul>'],
+    ['Sam Roe', stamp(2, '18:05'), '<p>Order rollers from <a href="https://www.example.com/hardware" target="_blank" rel="noopener noreferrer">www.example.com/hardware</a> before Friday.</p>'],
+  ];
   const thread = `<div class="note-thread"><div class="note-thread__add">${hiddenLabelArea('Add or search notes')}<div class="note-thread__actions">${button('Add note', 'button--secondary')}</div></div>`
     + (notes.length
-      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta">${time} · <span class="note__author">${author}</span></p>${iconButton('more', `More actions for the note of ${author}`)}</div><p class="note__text">${text}</p></li>`).join('')}</ol>`
+      ? `<ol class="note-thread__list" aria-label="Notes, newest first">${notes.map(([author, time, text]) => `<li class="note"><div class="note__header"><p class="note__meta">${time} · <span class="note__author">${author}</span></p>${iconButton('more', `More actions for the note of ${author}`)}</div><div class="note__text note-markdown">${text}</div></li>`).join('')}</ol>`
       : '<p class="note-thread__empty">No notes yet.</p>')
     + '</div>';
   return taskEditor(o, 'Notes', 'Buy paint for the hallway', `<fieldset class="task-editor__fields">${section(thread, 'notes')}</fieldset>`);
