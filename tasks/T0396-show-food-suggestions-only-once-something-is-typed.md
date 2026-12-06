@@ -5,17 +5,22 @@ session: antigravity-20261206-c9c2c7
 needs: []
 branch: task/T0396-show-food-suggestions-only-once-something-is-typed
 worktree: .plan/work/T0396-show-food-suggestions-only-once-something-is-typed
-status: active
+status: completed
 started_at: "2026-12-06T20:42:23Z"
-ended_at: —
+ended_at: "2026-12-06T20:54:54Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 585.7, input: 174561, output: 34607, cache_read: 4875140}
-review_status: pending
+  review: {turns: 1, duration_s: 146.9, input: 73470, output: 7364, cache_read: 799418}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T20:52:21Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261206-a6c7fa
+work_duration: 751.8
+completion-commit: 180bd232796b245b1aaf25cbbf8b256600c33963
 ---
 # T0396: Show food suggestions only once something is typed in Food, not when the empty field gets focus
 
@@ -42,7 +47,7 @@ The owner decided this on 2026-12-06.
 - [x] **[Visual]**    Screenshot quick entry just after opening, before and after, at 390 and 1280 px.
 
 Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playwright test tests/e2e/quick-log-food.spec.js` pass.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -77,4 +82,11 @@ Completion check: `npx vitest run tests/unit/food-picker.test.js` and `npx playw
 
 - [2026-12-06] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0396-show-food-suggestions-only-once-something-is-typed/review-findings-1.md).
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
