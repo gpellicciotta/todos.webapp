@@ -104,3 +104,6 @@ Size estimate: 6 files, 650 lines
   Round 3 rejected by @giova: Owner via Claude: align the Times and Time spent value lines in one flex or grid row, and add the global row alignment rule.
   - Findings: [review-findings-3.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-3.md).
 
+- [2026-12-06] **[Review]**
+  Owner screenshot added to round 3 findings: the Time spent line overflows narrow phones; label and units must never wrap, and fields with Log wrap as one group.
+
