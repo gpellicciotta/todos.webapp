@@ -12,9 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 107.3, input: 50025, output: 3850, cache_read: 872192, cache_write: 0}
+  worker: {turns: 2, duration_s: 797.6, input: 394960, output: 56286, cache_read: 8445438, cache_write: 0}
 work_duration: 112.8
 contributors: "@codex"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-06T12:25:25Z"
 ---
 # T0376: Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule
 
@@ -62,4 +65,7 @@ Size estimate: 4 files, 250 lines
 
 - [2026-12-06] **[Read]**
   Reviewed postLogEvent, grace helpers, local-store.md, sync queue rollback, and todos.server late-event rules.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: agent).
 
