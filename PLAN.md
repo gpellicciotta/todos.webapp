@@ -21,4 +21,6 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0393 Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
+- [ ] T0392 [needs: T0391] Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
+- [ ] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
