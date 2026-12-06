@@ -15,7 +15,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0384 [needs: T0380] Add an Edit entries button to each History occurrence that opens Status at that period.
 - [ ] T0385 [needs: T0377, T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
-- [~] T0387 [owner: @claude] List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
+- [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 
 ## Backlog
 *(Currently no tasks)*

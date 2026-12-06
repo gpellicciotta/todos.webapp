@@ -4,9 +4,9 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-06T13:09:51Z"
-ended_at: —
+ended_at: "2026-12-06T13:34:12Z"
 review: human
 preview: human
 protocol: standard
@@ -22,6 +22,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T13:10:03Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 2a5ffc79c78592d8ead4e83627016a4a3b553459
 ---
 # T0387: List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup
 
@@ -69,4 +70,10 @@ Completion check: the owner approves the list in review.
 
 - [2026-12-06] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-06] **[Decided]**
+  Owner decided: G&H and the sick-day task migrate on the server; goal changes and two cancellations happen in the app.
+
+- [2026-12-06] **[Complete]**
+  Task completed successfully.
 
