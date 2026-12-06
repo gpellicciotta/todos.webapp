@@ -114,7 +114,7 @@ The primitives are private to the vendored neutral look; app styles never use th
 Definitions live in the vendored [look.css](../../src/vendor/design/looks/neutral/look.css); the gallery's Color section shows them live.
 - Palette: a slate gray ramp, a blue ramp as the one signal hue, and deep orange for danger, all private to the look.
 - Grounds: `--color-bg` for the page, `--color-surface` for panels and dialogs, `--color-surface-sunken` for wells and chips.
-  Use `--color-surface-group` for the food picker band on either ground.
+  The entry form has no food picker band.
 - Hover and selection: `--color-surface-hover` for hovered rows, `--color-surface-selected` for the current row, route, and pressed toggles.
 - Pressed: `--color-surface-active` for gray controls while pressed; only text and link colors sit on it.
 - Text: `--color-text`, `--color-text-muted` for secondary lines and done tasks, `--color-text-disabled` for disabled controls only.
@@ -265,14 +265,13 @@ Defined in [app-components.css](../../src/css/app-components.css) and [app-chrom
 App states use attributes the app sets, such as `data-status` and `aria-current`, never gallery classes.
 
 - [Status button](../../src/demo/visual-style-gallery.html#status-button): an `.icon-button.status-button`.
-  For Check and checks goals, a click logs a check: a `log` event with `checked: true`.
-  It logs at target 1 while open, and above target 1 unless cancelled or failed, also past the target.
-  For time, amount, and reading goals, a click opens the quick log under the row instead.
-  It opens no menu; the task editor holds the other status actions.
+  A Times click logs one; a completed "at least 1" task instead unchecks with Undo.
+  Time spent, Amount, and Reading clicks open quick entry under the row.
+  Long-press, right-click, or `e` opens Times quick entry without logging.
   Its tooltip names the status, with the counts above target 1, such as "In progress, 2 of 3 done".
   Its `aria-label` names the click action, such as "Mark Buy paint completed" or "Tick French exercises, 2 of 3 done".
   A button whose click does nothing sets `aria-disabled="true"`, with no hover ground and a default cursor.
-  It keeps its status color, and its `aria-label` drops the verb, such as "Water the plants, completed".
+  It keeps its status color, and its `aria-label` drops the verb, such as "Submit the grant report, failed".
   The icon shapes differ, so status never relies on color. The app sets `data-status` on the button, which colors the icon:
   - `ready`: an empty circle, in the muted text color.
   - `in-progress`: a circle with a filled bottom half, in blue on track and orange when not on track.
@@ -300,8 +299,9 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   - `.task-row__pace` reads "behind pace" and `.task-row__failed` reads "Failed", both in `--color-danger`.
   - `.task-row__start` shows the start of an upcoming row, such as "Starts tomorrow 07:00".
   - The [quick log](../../src/demo/visual-style-gallery.html#quick-log) wraps inside its row under the status button and text.
-    Log and Log anyway are primary; Check & Log and Change are secondary.
+    Log and Log anyway are primary; Change is secondary.
     The question of a long duration takes its own line, above its two buttons, which replace those of the form.
+    The proposed [entry form](ui-design.md#entry-form) uses a container query and right-aligned actions.
 
   The `.task-row__count` badge sits inside the status button on the icon's bottom-right corner, such as "2/3".
   It is `aria-hidden`, since the button's name holds the counts, in 10 px semibold tabular figures.
@@ -448,6 +448,11 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Top-align the row and align the close glyph with the content's right edge using the trailing icon margin below.
 - Keep the control clear of cards, search controls, and the Inbox sticky toolbar at phone and desktop widths.
 - Top-align every multi-field row or grid (`align-items: start`) whenever any sibling can wrap or grow, such as a `textarea`.
+- Give side-by-side row items one shared flex or grid container with one alignment rule.
+- Center-align single-line controls, their labels, units, and buttons on one shared center line (`align-items: center`).
+- Keep the top-alignment rule on rows holding a growing control, such as a `textarea`.
+- Never use `order` swaps, offsets, or per-item margins to fake alignment across row items.
+- Keep labels and field-unit pairs unbroken; wrap a label's fields, units, and action together as one right-aligned group.
 - Never use `align-items: center` or `align-items: flex-end` across rows holding multi-line text, wrapping cells, or `44px` icon buttons.
 - Align side-by-side labels with the first text line of their control using `padding-block-start: calc(var(--space-2) + var(--border-width))`, as in [views.css](../../src/css/views.css).
 - Align borderless `.icon-button` controls at container edges by their `--icon-md` glyph rather than their `--target-min` hit box.
@@ -458,7 +463,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Use `editor-columns` for the shared label column in task, list, and food editors.
 - Compact food units share one grid row for handle, unit, kcal, and remove controls at every width.
 - Write gallery specimens and visual-review fixtures with natural prose; avoid `<br>` or mid-sentence `\n` outside multi-paragraph tests.
-- Assert top edges, optical edges, and proximity at `390` and `1280` px in browser specs using [geometry.js](../../tests/e2e/geometry.js).
+- Assert top edges, shared center lines, optical edges, and proximity in browser specs using [geometry.js](../../tests/e2e/geometry.js).
 
 ---
 

@@ -80,13 +80,13 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-3: A task status is one of `ready`, `in-progress`, `completed`, `failed`, or `cancelled`.
   Only a closed window is `failed`; `cancelled` means that a user dropped the task.
 - TSK-4: What users log decides a task status, through events offered only while their preconditions hold.
-  One click on a row's status button logs a check for Check and checks goals, and never lowers the count.
-  It does nothing once cancelled, failed, or completed at target 1; above target 1 the count may pass the target.
-  For time, amount, and reading goals, the click opens the quick log instead (`TSK-21`).
-  Every logged check shows an Undo toast; the row offers no other status action.
-  The editor's Status tab shows the status as text, with no button per status.
-  It offers Check off, a stepper for checks goals, Mark started, and Reopen for a failed "at least" task.
-  Cancel task and Uncancel sit in the Danger zone of the Configuration tab.
+  The measure decides row clicks; the goal decides the verdict.
+  A Times click logs one, except a done "at least 1" task becomes not done.
+  A Time spent, Amount, or Reading click opens quick entry (`TSK-21`).
+  Failed, cancelled, and upcoming rows, and a closed recurring series, take no click.
+  A log offers Details and Undo; Details edits that entry in quick entry, and an uncheck offers Undo.
+  Long-press, right-click, or `e` opens quick entry on a Times task without logging.
+  Cancel task and Uncancel sit in the Configuration tab's Danger zone.
 - TSK-5: Users set, change, or clear an optional due time.
 - TSK-6: A due date without a time of day means 23:59 local time on that date.
 - TSK-7: Users set the overdue behavior to `keep` or `fail` on an "at least" task with a due time.
@@ -115,6 +115,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Status holds the status, progress, Log form, and entries; Notes holds the notes.
   Configuration holds the description, lists, goal, recurrence, time window, and Danger zone.
   It opens on Status.
+- TSK-24: One entry form serves quick entry, Status Add entry, and entry editing.
+  Status also allows a date, optional time spent, and uncounted Times entries.
+  Quick entry edits its own fields in place and directs date and count changes to Status.
 - TSK-19: A task row shows a status button, its description, and a meta line with the due or repeat text on the left and the lists on the right.
   Overdue due text uses the danger color and stays as text; a row has no menu or More button.
   Goal rows add a meter and their progress, and failed rows say Failed (`TSK-22`).
@@ -122,7 +125,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   The start time lies before the due time and the recurrence end.
   It changes only while period 1 is the only period, open, and free of user events.
 - TSK-21: Users log entries with optional comments up to 500 characters, or 100 with an older server.
-  The editor lists entries with remove controls and Undo toasts; logging above 12 hours asks first.
+  Quick entry dates entries now and shows current-period entries with Edit and Remove.
+  Log stays disabled until the measure's value is filled; a Times entry is always valid and always counts.
+  Reading starts with its latest value selected; food uses Food and Quantity without a Comment field.
+  Log closes quick entry and offers Undo; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.
   A reached "at least" target turns green; an "at most" overage shows in orange with an alert icon.
@@ -300,7 +306,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - FOOD-1: Users keep a personal food catalogue with named units and kcal per unit, locally and across connected devices.
 - FOOD-2: Users add, edit, find, and delete foods on the Food catalogue screen, with Undo after deletion.
 - FOOD-5: Users enable the food catalogue in Settings; it is off by default and follows the account.
-- FOOD-3: A kcal amount goal can fill its amount from a food, unit, and count, weight, volume, or kcal quantity.
+- FOOD-3: A kcal entry chooses food and unit together, then a quantity; Log records one food and its calculated kcal.
+  A plain number can instead be logged as kcal, with Quantity disabled.
+  Food entries retain food, unit, unit kcal, and quantity for editing independently of the catalogue.
+  Until the service stores those values, edits derive them from the comment and amount when possible.
 - FOOD-4: Users export and import foods as JSON, including counters data exports, with a preview before import.
 
 ### Notifications

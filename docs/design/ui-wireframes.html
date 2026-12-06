@@ -85,7 +85,8 @@ a { color: var(--wf-accent) }
       <li id="task-editor-configuration"><a href="#task-editor-configuration">Task editor · Configuration</a></li>
       <li id="task-editor-history"><a href="#task-editor-history">Task editor · History</a></li>
       <li id="task-editor-header"><a href="#task-editor-header">Task editor · Header</a></li>
-      <li id="quick-log"><a href="#quick-log">Quick log</a></li>
+      <li id="row-clicks"><a href="#row-clicks">Row clicks</a></li>
+      <li id="quick-entry"><a href="#quick-entry">Quick entry</a></li>
       <li id="foods"><a href="#foods">Foods</a></li>
       <li id="list-editor"><a href="#list-editor">List editor</a></li>
       <li id="recycle-bin"><a href="#recycle-bin">Recycle bin</a></li>
@@ -568,8 +569,8 @@ const TASKS = [
   { text: 'Buy paint for the hallway', due: 'Today 18:00', lists: ['Home'] },
   { text: 'Call the plumber about the leak', due: 'Yesterday 16:00', track: 'overdue', lists: ['Home'] },
   { text: 'Prepare slides for the team review', status: 'in-progress', count: '2/3', due: 'Tomorrow 16:00', lists: ['Work'] },
-  { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 85, text: '2 h 50 / 3 h 20 min' }, go: 'quick-log' },
-  { text: 'Calories', status: 'in-progress', track: 'over-limit', repeat: 'Daily', goal: { color: 'orange', share: 100, text: '1,720 / max 1,600 kcal · 120 over', over: true }, go: 'quick-log' },
+  { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 85, text: '2 h 50 / 3 h 20 min' }, go: 'quick-entry' },
+  { text: 'Calories', status: 'in-progress', track: 'over-limit', repeat: 'Daily', goal: { color: 'orange', share: 100, text: '1,720 / max 1,600 kcal · 120 over', over: true }, go: 'quick-entry' },
   { text: 'Paint the garden fence', status: 'completed', lists: ['Home'] },
   { text: 'Submit the grant report', status: 'failed', track: 'failed', due: 'Yesterday 17:00', lists: ['Work'] },
   { text: 'Buy a new lawn mower', status: 'cancelled', lists: ['Home'] },
@@ -1028,31 +1029,13 @@ function historyTab(o) {
   return taskEditor(o, 'History', model.heading, body);
 }
 
+/* The existing Status preview keeps its picker until the Status redesign. */
 function foodPicker(finding = false) {
   return '<fieldset class="food-picker"><legend>From food catalogue</legend><div class="food-picker__fields"><label class="food-picker__field food-picker__food">Food <input class="field__control" role="combobox" aria-expanded="' + finding + '" value="' + (finding ? 'Pot' : 'Potatoes') + '">'
     + (finding ? '<div class="food-picker__options" role="listbox"><div class="food-picker__option" role="option"><span>Potatoes</span><small>100g baked 122 kcal · 100g boiled 93 kcal</small></div></div>' : '') + '</label>'
     + '<label class="food-picker__field food-picker__unit">Unit <select class="field__control"' + (finding ? ' disabled><option>Choose a food first' : '><option>100g baked · 122 kcal') + '</option></select></label>'
     + '<label class="food-picker__field food-picker__quantity">Quantity <input class="field__control" type="number" value="' + (finding ? '1' : '1.5') + '"></label></div>'
     + '<div class="food-picker__sum"><p class="food-picker__text">' + (finding ? 'Choose a food to see its kcal.' : '1.5 × 122 kcal = <strong>183 kcal</strong>') + '</p><button class="button button--secondary food-picker__apply" type="button"' + (finding ? ' disabled' : '') + '>↓ Add</button></div></fieldset>';
-}
-
-function quickLogForm(o) {
-  if (o.state === 'food' || o.state === 'finding-food') {
-    return `<form class="quick-log" role="group" aria-label="Log for Calories"><div class="quick-log__head"><p class="quick-log__title">Log for Calories</p>${iconButton('close', 'Close the quick log', 'title="Close"', 'quick-log__close')}</div>`
-      + foodPicker(o.state === 'finding-food')
-      + '<div class="quick-log__part"><label class="quick-log__field">Amount <input class="field__control" name="amount" inputmode="decimal"></label><span class="quick-log__unit">kcal</span></div>'
-      + '<div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment <textarea class="field__control log-comment" rows="1"></textarea></label></div>'
-      + `<div class="quick-log__actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary')}</div></form>`;
-  }
-  const confirm = o.state === 'confirm';
-  return `<form class="quick-log" role="group" aria-label="Log for Sport"><div class="quick-log__head"><p class="quick-log__title">Log for Sport</p>${iconButton('close', 'Close the quick log', 'title="Close" data-wf-go="all-tasks"', 'quick-log__close')}</div>`
-    + `<div class="quick-log__part quick-log__time field duration-field" role="group" aria-label="Time spent"><span class="field__label">Time spent</span><span class="duration-field__parts"><input class="field__control duration-field__part" aria-label="Hours" type="number" value="${confirm ? '13' : '0'}"><span class="duration-field__unit">h</span><input class="field__control duration-field__part" aria-label="Minutes" type="number" value="${confirm ? '0' : '45'}"><span class="duration-field__unit">min</span></span></div>`
-    + '<div class="quick-log__part quick-log__wide"><label class="quick-log__field"><span class="quick-log__label">Comment</span><textarea class="field__control"></textarea></label></div>'
-    + '<p class="quick-log__error field__error" role="status"></p>'
-    + (confirm
-      ? `<div class="quick-log__confirm" role="alert"><p class="quick-log__question">Log 13 h 0 min? That is more than 12 hours.</p>${button('Change', 'button--secondary')}${button('Log anyway', 'button--primary')}</div>`
-      : `<div class="quick-log__actions">${button('Check & Log', 'button--secondary')}${button('Log', 'button--primary', 'data-wf-go="all-tasks/ticked"')}</div>`)
-    + '</form>';
 }
 
 /** Example private calendar link controls for connected and local users. */
@@ -1293,6 +1276,222 @@ function broadcastBanners(o) {
 
 /* ---------- The screens, in the order of the list above ---------- */
 
+/* ---------- Entry proposal: example data, today is Tue 17 Nov 2026 ---------- */
+
+/** One row per measure and goal; `note` says what a click does, as a wireframe annotation. */
+const PTASKS = [
+  { text: 'Pay Sam back', due: 'Fri 20 Nov', lists: ['Home'], note: 'Times, at least 1 · click checks off' },
+  { text: 'Water the plants', status: 'completed', repeat: 'Weekly', lists: ['Home'], note: 'Times, at least 1, done · click unchecks, with Undo' },
+  { text: 'Run', status: 'in-progress', count: '1/3', repeat: 'Weekly', note: 'Times, at least 3 · click logs one run · long-press opens quick entry' },
+  { text: 'Coffee', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 75, text: '3 / max 4' }, note: 'Times, at most 4 · click logs one coffee' },
+  { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'yellow', share: 85, text: '2 h 50 / 3 h 20 min' }, note: 'Time spent, at least · click asks for time only' },
+  { text: 'Sit-ups', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 60, text: '90 / 150' }, note: 'Amount, at least · click asks for an amount' },
+  { text: 'Calories', status: 'in-progress', repeat: 'Daily', track: 'approaching', goal: { color: 'orange', share: 80, text: '1,280 / max 1,600 kcal' }, note: 'Amount in kcal, at most · click opens the food picker' },
+  { text: 'Weight', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 98, text: '76.5 / max 78 kg' }, note: 'Reading, at most · click asks for the new value' },
+  { text: 'Drinks', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 0, text: '6 today' }, note: 'Times, no goal · click logs one drink' },
+  { text: 'Write the report', status: 'in-progress', spent: '2 h spent', lists: ['Work'], note: 'Times, at least 1 · click checks off · time without checking off: task editor' },
+];
+
+/** A task row as the app draws it, plus an optional annotation; done tasks stay clickable, since a click unchecks them. */
+function prow(task, { quick = '', notes = false } = {}) {
+  const status = task.status ?? 'ready';
+  const track = task.track ?? 'on-track';
+  const meta = [
+    task.repeat ? `<span class="task-row__repeat">${icon('repeat', 'icon--sm')}${task.repeat}</span>` : '',
+    task.due ? `<span class="task-row__due">${icon('clock', 'icon--sm')}${task.due}</span>` : '',
+    task.spent ? `<span class="task-row__spent">${icon('timer', 'icon--sm')}${task.spent}</span>` : '',
+    task.goal ? `<span class="task-row__goal">${task.goal.share ? `<span class="task-row__meter" data-color="${task.goal.color}" aria-hidden="true" style="--meter-share: ${task.goal.share}%;"></span>` : ''}<span class="task-row__progress">${task.goal.text}</span></span>` : '',
+    task.lists ? `<span class="task-row__lists">${task.lists.map((name) => `<span class="task-row__list">${name}</span>`).join('')}</span>` : '',
+  ].join('');
+  return `<li class="task-row" data-status="${status}" data-track="${track}">`
+    + `<button class="icon-button status-button" type="button" aria-label="${STATUS_NAMES[status]}: ${esc(task.text)}" title="${STATUS_NAMES[status]}" data-status="${status}" data-track="${track}">${icon(`status-${status}`)}${task.count ? `<span class="task-row__count" aria-hidden="true">${task.count}</span>` : ''}</button>`
+    + `<a class="task-row__open" href="#/tasks/task"><span class="task-row__description">${esc(task.text)}</span>${meta ? `<span class="task-row__meta">${meta}</span>` : ''}</a>`
+    + `${notes && task.note ? `<span class="wf-note"><span>${esc(task.note)}</span></span>` : ''}${quick}</li>`;
+}
+
+const prows = (tasks, options = {}, quickFor = '') => `<ul class="task-list" aria-label="All tasks">${tasks.map((task) => prow(task, { notes: options.notes, quick: task.text === quickFor ? options.quick : '' })).join('')}</ul>`;
+const toast = (text, buttons) => `<div class="toast"><p class="toast__text">${text}</p>${buttons.map((label) => button(label, 'button--quiet')).join('')}</div>`;
+
+function rowClicks(o) {
+  let tasks = PTASKS;
+  let more = {};
+  if (o.state === 'logged') {
+    tasks = PTASKS.map((task) => (task.text === 'Run' ? { ...task, count: '2/3' } : task));
+    more = { toast: toast('Logged Run, 2 of 3.', ['Details', 'Undo']) };
+  }
+  if (o.state === 'unchecked') {
+    tasks = PTASKS.map((task) => (task.text === 'Water the plants' ? { ...task, status: 'ready' } : task));
+    more = { toast: toast('Marked Water the plants not done.', ['Undo']) };
+  }
+  return allTasks(o, { view: taskView(prows(tasks, { notes: true })), ...more });
+}
+
+/* ---------- Quick entry ---------- */
+
+function durationRow(label, hours, minutes, actionHtml = '') {
+  const controls = `<span class="qe-controls duration-field__parts" role="group" aria-label="${label}">`
+    + `<span class="qe-unit-pair"><input class="field__control duration-field__part" aria-label="Hours" type="number" value="${hours}"><span class="duration-field__unit">h</span></span>`
+    + `<span class="qe-unit-pair"><input class="field__control duration-field__part" aria-label="Minutes" type="number" value="${minutes}"><span class="duration-field__unit">min</span></span></span>`;
+  const group = actionHtml ? `<span class="qe-value-row__group">${controls}<span class="qe-submit">${actionHtml}</span></span>` : controls;
+  return `<div class="qe-value-row"><span class="field__label qe-label">${label}</span>${group}</div>`;
+}
+/** A number with its label on one line on a phone, like Time spent; on a wide screen every label sits over its field. */
+function valueRow(label, value, unit, name = 'amount', actionHtml = '') {
+  const id = nextId();
+  const controls = `<span class="qe-controls qe-value__control"><span class="qe-unit-pair"><input class="field__control" id="${id}" name="${name}" inputmode="decimal" value="${value}">${unit ? `<span class="quick-log__unit">${unit}</span>` : ''}</span></span>`;
+  const group = actionHtml ? `<span class="qe-value-row__group">${controls}<span class="qe-submit">${actionHtml}</span></span>` : controls;
+  return `<div class="qe-value-row"><label class="field__label qe-label" for="${id}">${label}</label>${group}</div>`;
+}
+
+/** The food parts of every entry form: Food (food and unit in one field) and Quantity, then the kcal sum; Log logs that one food.
+    An edit fills them from the entry's stored food values; `plain` edits an entry without them as a kcal number. */
+function foodQuick(mode = 'chosen', { food = 'Potatoes, 100g baked', kcal = 122, quantity = '1.5', plain = '', note = '' } = {}, actionHtml = '') {
+  const option = (name, unit, kcalText, selected = false) => `<div class="food-picker__option" role="option" aria-selected="${selected}"><span>${name}, ${unit}</span><small>${kcalText}</small></div>`;
+  const list = {
+    search: option('Potatoes', '100g baked', '122 kcal', true) + option('Potatoes', '100g boiled', '77 kcal') + option('Potatoes', '1 medium', '130 kcal') + option('Sweet potato', '100g baked', '90 kcal'),
+    amount: plain ? '' : '<div class="food-picker__option" role="option" aria-selected="true"><span>250 kcal as a plain amount</span><small></small></div>',
+  }[mode] ?? '';
+  const number = Number(plain || 250).toLocaleString('en-US');
+  const value = { chosen: food, search: 'pota', amount: plain || '250' }[mode];
+  const sum = { chosen: `${quantity} × ${kcal} kcal = <strong>${(Number(quantity) * kcal).toLocaleString('en-US')} kcal</strong>`, search: '', amount: `= <strong>${number} kcal</strong>` }[mode];
+  const foodId = nextId();
+  const qtyId = nextId();
+  const foodField = `<div class="qe-food-name"><label class="field__label qe-label" for="${foodId}">Food</label><input class="field__control" id="${foodId}" role="combobox" aria-expanded="${Boolean(list)}" value="${esc(value)}">`
+    + `${list ? `<div class="food-picker__options" role="listbox">${list}</div>` : ''}</div>`;
+  const qtyControls = `<span class="qe-controls qe-value__control"><span class="qe-unit-pair"><input class="field__control" id="${qtyId}" inputmode="decimal" value="${mode === 'amount' ? '' : quantity}"${mode === 'amount' ? ' disabled' : ''}></span></span>`;
+  const qtyRow = `<div class="qe-value-row"><label class="field__label qe-label" for="${qtyId}">Quantity</label><span class="qe-value-row__group">${qtyControls}<span class="qe-submit">${actionHtml}</span></span></div>`;
+  return `<div class="qe-fields qe-fields--food">${foodField}${qtyRow}</div>`
+    + `<p class="qe-sum">${sum}</p>${note ? `<p class="qe-hint qe-line">${icon('alert', 'icon--sm')}<span>${note}</span></p>` : ''}`;
+}
+const commentPart = (text = '') => {
+  const id = nextId();
+  return `<div class="qe-comment"><label class="field__label qe-label" for="${id}">Comment</label><textarea class="field__control log-comment" id="${id}" rows="1">${esc(text)}</textarea></div>`;
+};
+
+
+function entriesPart(title, rows, options = {}) {
+  return `<div class="qe-entries"><p class="qe-entries__title">${title}</p>${entryRows(rows, options)}</div>`;
+}
+
+/** Entry rows: time, value and comment, then edit and remove; `select` adds a check box, `editing` swaps a row for its form. */
+function entryRows(rows, { select = false, editing = -1, editForm = '' } = {}) {
+  return '<ul class="entries">' + rows.map(([time, value, comment = '', picked = false], index) => (index === editing
+    ? `<li class="entry entry--editing">${editForm}</li>`
+    : `<li class="entry${select ? ' entry--select' : ''}">${select ? `<input class="checkbox__control entry__pick" type="checkbox" aria-label="Select ${esc(value)}"${picked ? ' checked' : ''}>` : ''}`
+      + `<span class="entry__time">${time}</span><span class="entry__body"><span class="entry__value">${value}</span>${comment ? `<span class="entry__comment">${esc(comment)}</span>` : ''}</span>`
+      + `${select ? '' : `${iconButton('edit', `Edit ${value}`, 'title="Edit"', 'entry__edit')}${iconButton('close', `Remove ${value}`, 'title="Remove"', 'entry__remove')}`}</li>`)).join('') + '</ul>';
+}
+
+function quickEntry(title, fieldsHtml, entriesHtml) {
+  return `<form class="quick-log qe qe-form" role="group" aria-label="${title}"><div class="quick-log__head"><p class="quick-log__title">${title}</p>${iconButton('close', 'Close quick entry', 'title="Close"', 'quick-log__close')}</div>`
+    + `${fieldsHtml}${entriesHtml}</form>`;
+}
+
+const logButton = (disabled = false) => button('Log', 'button--primary', disabled ? 'disabled' : '');
+const measureFields = (rowHtml, comment = '') => `<div class="qe-fields qe-fields--measure">${rowHtml}${commentPart(comment)}</div>`;
+
+const RUNS = [['Mon 16, 07:10', '✓ 1 h 10 min', '12 km']];
+const SPORT_ENTRIES = [['Tue 17, 07:15', '1 h 10 min', 'Run'], ['Mon 16, 19:10', '1 h 40 min', 'Swim']];
+
+function quickEntryScreen(o) {
+  const forms = {
+    times: ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', 1, 5, logButton()), '10 km'), entriesPart('This week · 1 of 3', RUNS))],
+    time: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
+    'time-empty': ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', '', '', logButton(true))), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
+    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', '', 'amount', logButton())), entriesPart('This week · 90 of 150', [['Tue 17, 07:30', '40'], ['Mon 16, 08:00', '50']]))],
+    food: ['Calories', () => quickEntry('Log for Calories', foodQuick('chosen', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
+    'food-search': ['Calories', () => quickEntry('Log for Calories', foodQuick('search', {}, logButton(true)), entriesPart(FOOD_TITLE, TODAY_FOOD))],
+    'food-amount': ['Calories', () => quickEntry('Log for Calories', foodQuick('amount', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
+    'edit-inline': ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', '', '', logButton())), entriesPart('This week · 1 of 3', RUNS, { editing: 0, editForm: quickEdit([durationRow('Time spent', 1, 10), commentPart('9 km')], 'Date and Counts as one: in Status') }))],
+    reading: ['Weight', () => quickEntry('Log for Weight', measureFields(valueRow('Weight', '76.5', 'kg', 'reading', logButton())), entriesPart('This week · latest 76.5 kg, max 78', [['Mon 16, 07:00', '76.5 kg']]))],
+  };
+  const [task, form] = forms[o.state] ?? forms.times;
+  const ordered = [PTASKS[0], PTASKS.find((entry) => entry.text === task), ...PTASKS.slice(1).filter((entry) => entry.text !== task)];
+  return allTasks(o, { view: taskView(prows(ordered, { quick: form() }, task)) });
+}
+
+const FOOD_TITLE = 'Today · 1,280 of max 1,600 kcal';
+
+/** Editing an entry, in quick entry or Status: the same parts as adding it, filled in, with Cancel and Save where Log sits. */
+function quickEdit(parts, more = '', verdict = '') {
+  return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--edit">${parts.join('')}`
+    + `<div class="qe-submit">${button('Cancel', 'button--secondary')}${button('Save', 'button--primary')}</div></div>`
+    + `${verdict ? `<p class="entry-edit__verdict qe-line">${icon('alert', 'icon--sm')}<span>${verdict}</span></p>` : ''}`
+    + `${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
+}
+
+const TODAY_FOOD = [['12:30', '640 kcal', 'Pasta salad · 1 × bowl'], ['10:15', '60 kcal', 'Coffee · 1 × large cup'], ['08:00', '580 kcal', 'Bread · 4 × slice']];
+
+const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in each preview. */
+:root { --wf-note-ink: light-dark(#6d28d9, #c4b5fd); }
+/* Wireframe annotation: what a row's click does; not part of the design. */
+.wf-note { box-sizing: border-box; flex: 0 0 100%; padding: 0 var(--space-3) var(--space-2) calc(var(--target-min) + var(--space-2)); color: var(--wf-note-ink); font-size: var(--text-xs); }
+.wf-note > span { display: inline-block; padding: 0 var(--space-2); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); }
+.task-row { flex-wrap: wrap; }
+/* Quick entry: the period's entries under the form. */
+.qe-hint { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.qe-entries { display: grid; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); min-inline-size: 0; }
+.qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+/* Entry rows, shared by quick entry and Status: time, value and comment, then Edit and Remove at the text edge. */
+.entries { display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entry { display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
+.entry:last-child { border-block-end: 0; }
+.entry__time { color: var(--color-text-muted); }
+.entry__body { display: grid; min-inline-size: 0; }
+.entry__value { font-weight: var(--weight-medium); }
+.entry__comment { color: var(--color-text-muted); overflow-wrap: anywhere; white-space: pre-line; }
+.entry__edit, .entry__remove { margin-block: calc((1em * var(--leading-normal) - var(--target-min)) / 2); color: var(--color-text-muted); }
+.entry__remove { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.entry--editing { display: block; padding-block: var(--space-2); }
+.entry-edit { padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface-sunken); }
+
+/*
+ * The entry form, one layout for quick entry, Add entry, and editing an entry, in quick entry and in Status.
+ * Narrow (a phone, the editor panel): each measure row shares one flex container with align-items: center;
+ * unbroken label on the left, fields + units + Log as one non-wrapping group pushed to the right.
+ * When label and group do not fit on one line, the whole group wraps below, right-aligned.
+ * Edits keep Cancel and Save at the end, right-aligned.
+ * Wide (from 36rem of form): one grid puts labels on row 1 and fields and buttons on row 2.
+ */
+.qe-form { container: entry-form / inline-size; display: grid; gap: var(--space-2); min-inline-size: 0; }
+.qe-fields { display: grid; gap: var(--space-2); min-inline-size: 0; }
+.qe-label { font-size: var(--text-sm); font-weight: var(--weight-medium); white-space: nowrap; }
+.qe-value-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-inline-size: 0; }
+.qe-value-row__group { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; max-inline-size: 100%; min-inline-size: 0; }
+.qe-controls { display: flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; max-inline-size: 100%; min-inline-size: 0; }
+.qe-value-row__group > .qe-controls { margin-inline-start: 0; }
+.qe-unit-pair { display: inline-flex; flex: 0 1 auto; flex-wrap: nowrap; align-items: center; gap: var(--space-1); white-space: nowrap; min-inline-size: 0; }
+.qe-unit-pair > .field__control { min-inline-size: 2.5ch; flex: 0 1 auto; }
+.qe-unit-pair > .quick-log__unit { align-self: auto; padding: 0; font-size: var(--text-sm); }
+.qe-value__control .field__control { inline-size: 6rem; text-align: end; font-variant-numeric: tabular-nums; }
+.qe-submit { display: flex; flex: none; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.qe-comment, .qe-food-name { display: grid; gap: var(--space-1); min-inline-size: 0; }
+.qe-food-name { position: relative; }
+.qe-food-name .field__control, .qe-comment .field__control { inline-size: 100%; box-sizing: border-box; }
+.qe-food-name .food-picker__option { grid-template-columns: 1fr auto; gap: var(--space-2); }
+.qe-sum { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); text-align: end; font-variant-numeric: tabular-nums; }
+.qe-sum strong { color: var(--color-text); }
+.qe-sum:empty { display: none; }
+.qe-line { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.qe-line .icon { flex: none; margin-block-start: 0.2em; }
+.qe-edit__more { margin: 0; text-align: end; }
+@container entry-form (min-width: 36rem) {
+  .qe-fields--measure, .qe-fields--edit { grid-template-columns: auto minmax(12rem, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: start; }
+  .qe-fields--measure > .qe-value-row, .qe-fields--measure .qe-value-row__group, .qe-fields--measure > .qe-comment,
+  .qe-fields--edit > .qe-value-row, .qe-fields--edit > .qe-comment { display: contents; }
+  .qe-fields--measure .qe-value-row > .qe-label, .qe-fields--edit .qe-value-row > .qe-label { grid-column: 1; grid-row: 1; }
+  .qe-fields--measure .qe-comment > .qe-label, .qe-fields--edit .qe-comment > .qe-label { grid-column: 2; grid-row: 1; }
+  .qe-fields--measure .qe-controls, .qe-fields--edit .qe-controls { grid-column: 1; grid-row: 2; margin-inline-start: 0; }
+  .qe-fields--measure .qe-comment > .field__control, .qe-fields--edit .qe-comment > .field__control { grid-column: 2; grid-row: 2; }
+  .qe-fields--measure .qe-submit, .qe-fields--edit > .qe-submit { grid-column: 3; grid-row: 2; }
+  .qe-fields--food { grid-template-columns: minmax(12rem, 1fr) auto; column-gap: var(--space-3); align-items: start; }
+  .qe-fields--food > .qe-value-row { display: grid; gap: var(--space-1); }
+  .qe-fields--food .qe-value-row__group { margin-inline-start: 0; gap: var(--space-3); }
+}
+/* In quick entry an edited row shares the box's background, so it needs no inset of its own. */
+.qe-entries .qe-edit { padding: var(--space-2) 0; }
+`;
+
 const state = (id, label) => ({ id, label });
 
 const SCREENS = [
@@ -1386,10 +1585,8 @@ const SCREENS = [
     states: [state('short', 'Short description'), state('long', 'Long description')],
     render: (o) => statusTab({ ...o, state: 'over', text: o.state === 'long' ? LONG_CALORIES : undefined }),
   },
-  {
-    id: 'quick-log', caption: 'The status button of a time, amount, or reading goal opens the quick log under its row.', states: [state('form', 'Form'), state('confirm', 'Unusual value'), state('food', 'From food catalogue'), state('finding-food', 'Finding a food')],
-    render: (o) => allTasks(o, { view: taskView(taskList('All tasks', TASKS, { quickLog: quickLogForm(o), quickLogTask: ['food', 'finding-food'].includes(o.state) ? 'Calories' : 'Sport' })) }),
-  },
+  { id: 'row-clicks', caption: 'The status button acts by measure. Times logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
+  { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
@@ -1489,7 +1686,14 @@ async function draw(frame, screen, stateId) {
   const doc = frame.contentDocument;
   ids = 0;
   paint(doc);
-  doc.body.innerHTML = document.getElementById('wf-sprite').innerHTML
+  doc.getElementById('wf-entry-styles')?.remove();
+  if (['row-clicks', 'quick-entry'].includes(screen.id)) {
+    const styles = doc.createElement('style');
+    styles.id = 'wf-entry-styles';
+    styles.textContent = ENTRY_CSS;
+    doc.head.append(styles);
+  }
+  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
     + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
   const sortMenu = doc.getElementById('list-sort-preview');
   if (sortMenu) {

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertCenterAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -8,6 +8,231 @@ import { expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedB
 const root = new URL('../../', import.meta.url);
 const PAGE = new URL('docs/design/ui-wireframes.html', root);
 const SCREENS = [...readFileSync(PAGE, 'utf8').matchAll(/<li id="([a-z0-9-]+)">/g)].map((match) => match[1]);
+
+/**
+ * Assert that every locator in `items` shares one horizontal center line with `anchor` within 1 px.
+ * @param {import('@playwright/test').Locator} anchor reference element
+ * @param {import('@playwright/test').Locator[]} items sibling elements on the same line
+ * @param {string} label context label for error messages
+ */
+async function expectSharedCenterLine(anchor, items, label) {
+  const [anchorBox, ...boxes] = await Promise.all([anchor.boundingBox(), ...items.map((item) => item.boundingBox())]);
+  for (const [index, box] of boxes.entries()) {
+    assertCenterAligned(anchorBox, box, { tolerance: 1, label: `${label} item ${index + 1}` });
+  }
+}
+
+/**
+ * Assert that a label keeps a single line of text without wrapping.
+ * @param {import('@playwright/test').Locator} label locator for the label
+ * @param {string} name context label
+ */
+async function expectSingleLineLabel(label, name) {
+  const { height, lineHeight } = await label.evaluate((node) => ({
+    height: node.getBoundingClientRect().height,
+    lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+  }));
+  expect(height, `${name}: label stays on one line`).toBeLessThan(lineHeight * 1.6);
+}
+
+/**
+ * Assert that a measure row keeps its label unbroken, aligns all inputs, units, and Log on one center line
+ * within 1 px, and wraps the group below the label when the row is narrow.
+ * @param {import('@playwright/test').Locator} form the quick-entry form
+ * @param {boolean} narrow whether the form is in its narrow layout
+ * @param {string} tag context label for failures
+ */
+async function assertValueRowAlignment(form, narrow, tag) {
+  const row = form.locator('> .qe-fields .qe-value-row').first();
+  const label = row.locator('> .qe-label');
+  const group = row.locator('> .qe-value-row__group');
+  const log = form.getByRole('button', { name: 'Log', exact: true });
+  const inputs = row.locator('input');
+  const units = row.locator('.duration-field__unit, .quick-log__unit');
+  const [inputCount, unitCount] = await Promise.all([inputs.count(), units.count()]);
+  const peers = [
+    ...Array.from({ length: inputCount }, (_, i) => inputs.nth(i)),
+    ...Array.from({ length: unitCount }, (_, i) => units.nth(i)),
+  ];
+  await Promise.all([
+    expectSingleLineLabel(label, tag),
+    expectRightAligned(form.locator('.qe-entries'), log, { label: `${tag}: Log right edge` }),
+    expectSharedCenterLine(log, peers, `${tag} value group`),
+  ]);
+  if (narrow) {
+    const [labelBox, groupBox, logBox] = await Promise.all([label.boundingBox(), group.boundingBox(), log.boundingBox()]);
+    if (groupBox.y >= labelBox.y + labelBox.height - 1) {
+      await expectStackedBelow(label, group, { label: `${tag}: wrapped group below label` });
+    }
+    else {
+      assertCenterAligned(labelBox, logBox, { tolerance: 1, label: `${tag}: label and Log` });
+    }
+  }
+}
+
+for (const theme of ['light', 'dark']) {
+  test(`quick entry presents measure-specific fields and right-aligned Log (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 1100 });
+    const problems = await open(page);
+    for (const state of ['times', 'time', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
+      await show(page, 'quick-entry', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const form = page.frameLocator(`iframe[title="${title}"]`).locator('form.qe-form');
+        const narrow = title === 'Phone preview';
+        const log = form.getByRole('button', { name: 'Log', exact: true });
+        await expect(form).toBeVisible();
+        await expect(form.getByText('When', { exact: true })).toHaveCount(0);
+        await expect(form.getByText('Count it', { exact: true })).toHaveCount(0);
+        if (['time-empty', 'food-search'].includes(state)) {
+          await expect(log).toBeDisabled();
+        }
+        await assertValueRowAlignment(form, narrow, `${state} ${title}`);
+        if (state === 'food') {
+          await expect(form.getByRole('combobox', { name: 'Food' })).toHaveCount(1);
+          await expect(form.getByLabel('Quantity')).toBeVisible();
+          await expect(form.getByText('183 kcal')).toBeVisible();
+          await expect(form.getByLabel('Comment')).toHaveCount(0);
+        }
+        if (['times', 'time', 'time-empty', 'amount', 'reading'].includes(state)) {
+          if (narrow) {
+            await expectStackedBelow(log, form.getByLabel('Comment').first(), { label: `${state} narrow: Comment below value line` });
+          }
+          else {
+            await expectCenterAligned(log, form.getByLabel('Comment').first(), { tolerance: 1, label: `${state} wide: Comment and Log` });
+            await expectCenterAligned(
+              form.locator('> .qe-fields .qe-value-row > .qe-label').first(),
+              form.locator('> .qe-fields .qe-comment > .qe-label'),
+              { tolerance: 1, label: `${state} wide: labels` },
+            );
+          }
+        }
+        if (['food', 'food-search', 'food-amount'].includes(state)) {
+          const quantity = form.getByLabel('Quantity');
+          const [quantityBox, logBox] = await Promise.all([quantity.boundingBox(), log.boundingBox()]);
+          const gap = logBox.x - (quantityBox.x + quantityBox.width);
+          expect(gap, `${state} ${title}: Log directly right of Quantity`).toBeGreaterThan(0);
+          expect(gap, `${state} ${title}: nothing between Quantity and Log`).toBeLessThan(logBox.width);
+          if (!narrow) {
+            await expectCenterAligned(form.getByRole('combobox', { name: 'Food' }), log, { tolerance: 1, label: `${state} wide: Food and Log` });
+          }
+          if (state !== 'food-search') {
+            const sum = form.locator('.qe-sum');
+            await expectStackedBelow(log, sum, { label: `${state} ${title}: sum below Log` });
+            await expectRightAligned(form.locator('.qe-entries'), sum, { label: `${state} ${title}: sum right-aligned` });
+          }
+        }
+        if (state === 'edit-inline') {
+          const edit = form.locator('.qe-edit');
+          const editRow = edit.locator('.qe-value-row');
+          const cancel = edit.getByRole('button', { name: 'Cancel', exact: true });
+          const save = edit.getByRole('button', { name: 'Save', exact: true });
+          const editInputs = editRow.locator('input');
+          const editUnits = editRow.locator('.duration-field__unit');
+          const editAnchor = editInputs.first();
+          await Promise.all([
+            expectRightAligned(form.locator('.qe-entries'), save),
+            expectCenterAligned(cancel, save, { tolerance: 1, label: `edit-inline ${title}: Cancel and Save` }),
+            expectSharedCenterLine(editAnchor, [editInputs.nth(1), editUnits.nth(0), editUnits.nth(1)], `edit-inline ${title} duration`),
+          ]);
+          if (narrow) {
+            await expectCenterAligned(editRow.locator('> .qe-label'), editAnchor, { tolerance: 1, label: 'edit-inline narrow: label and duration' });
+            await expectStackedBelow(edit.getByLabel('Comment'), save, { label: 'edit-inline narrow: Save below Comment' });
+          }
+          else {
+            await expectSharedCenterLine(editAnchor, [edit.getByLabel('Comment'), save], 'edit-inline wide');
+          }
+        }
+        if (['time', 'food'].includes(state)) {
+          const entries = form.locator('.entry');
+          await Promise.all([
+            expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body')),
+            expectRightAligned(form.locator('.qe-entries'), entries.first().locator('.entry__remove svg')),
+            expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1)),
+          ]);
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test('entry form keeps labels unbroken and wraps duration parts with Log across narrow phone widths', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const problems = await open(page);
+  const phoneFrame = page.locator('iframe[title="Phone preview"]');
+  const frame = page.frameLocator('iframe[title="Phone preview"]');
+  for (const width of [340, 360, 375, 390]) {
+    await phoneFrame.evaluate((node, w) => {
+      node.dataset.width = String(w);
+      node.width = w;
+      node.style.transform = 'none';
+      node.parentElement.style.width = `${w}px`;
+    }, width);
+    for (const state of ['times', 'time', 'amount', 'reading', 'food', 'edit-inline']) {
+      await show(page, 'quick-entry', state, 'light');
+      const overflow = await frame.locator('html').evaluate((root) => root.scrollWidth - root.clientWidth);
+      expect(overflow, `${state} at ${width}px: no horizontal scroll`).toBeLessThanOrEqual(0);
+      await assertValueRowAlignment(frame.locator('form.qe-form'), true, `${state} at ${width}px`);
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test('entry form holds alignment at 200% text zoom and on narrow wireframe page widths', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const problems = await open(page);
+  const phoneFrame = page.locator('iframe[title="Phone preview"]');
+  const frame = page.frameLocator('iframe[title="Phone preview"]');
+  await phoneFrame.evaluate((node) => {
+    node.dataset.width = '360';
+    node.width = 360;
+    node.style.transform = 'none';
+    node.parentElement.style.width = '360px';
+  });
+  await show(page, 'quick-entry', 'time', 'light');
+  await frame.locator('html').evaluate((root) => {
+    root.style.fontSize = '200%';
+  });
+  const form360 = frame.locator('form.qe-form');
+  const row360 = form360.locator('> .qe-fields .qe-value-row').first();
+  await expectSingleLineLabel(row360.locator('> .qe-label'), 'time at 360px 200% zoom');
+  await expectSharedCenterLine(form360.getByRole('button', { name: 'Log', exact: true }), [
+    row360.getByLabel('Hours'),
+    row360.locator('.duration-field__unit').nth(0),
+    row360.getByLabel('Minutes'),
+    row360.locator('.duration-field__unit').nth(1),
+  ], 'time at 360px 200% zoom');
+
+  await phoneFrame.evaluate((node) => {
+    node.dataset.width = '390';
+  });
+  for (const pageWidth of [340, 360, 375, 390]) {
+    await page.setViewportSize({ width: pageWidth, height: 800 });
+    await show(page, 'quick-entry', 'time', 'light');
+    const pageOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(pageOverflow, `wireframe page at ${pageWidth}px: no horizontal scroll`).toBeLessThanOrEqual(0);
+    await expectSingleLineLabel(frame.locator('form.qe-form > .qe-fields .qe-value-row > .qe-label').first(), `wireframe page ${pageWidth}px`);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('row click examples explain logging and unchecking', async ({ page }) => {
+  const problems = await open(page);
+  for (const [state, message] of [['logged', 'Logged Run, 2 of 3.'], ['unchecked', 'Marked Water the plants not done.']]) {
+    for (const theme of ['light', 'dark']) {
+      await show(page, 'row-clicks', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        await expect(frame.getByText(message)).toBeVisible();
+        await expect(frame.getByRole('button', { name: 'Undo' })).toBeVisible();
+        if (state === 'logged') {
+          await expect(frame.getByRole('button', { name: 'Details' })).toBeVisible();
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
 
 test('Lists Sort wireframe opens the menu and previews each order', async ({ page }) => {
   const problems = await open(page);
@@ -211,14 +436,15 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          expect(preview.sheets, tag).toEqual(['../../src/css/style.css']);
+          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(['row-clicks', 'quick-entry'].includes(screen) ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
           expect(preview.overflow, `${tag} sideways scrolling`).toBeLessThanOrEqual(0);
           expect(preview.brokenIcons, tag).toEqual([]);
           expect(preview.unopened, `${tag} closed menus`).toBe(0);
           expect(preview.text, tag).toBeGreaterThan(10);
-          expect(preview.classes.filter((name) => !isKnown(name)), `${tag} classes the app does not know`).toEqual([]);
+          const proposed = ['row-clicks', 'quick-entry'].includes(screen) ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries|wf-note)$/ : /$a/;
+          expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
         }
       }

@@ -36,6 +36,21 @@ export function assertTopAligned(firstBox, secondBox, { tolerance = 2, label = '
 }
 
 /**
+ * Assert that two boxes share the same vertical center line within `tolerance` CSS pixels.
+ * @param {{x: number, y: number, width: number, height: number}} firstBox first box
+ * @param {{x: number, y: number, width: number, height: number}} secondBox second box
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertCenterAligned(firstBox, secondBox, { tolerance = 1, label = 'center lines' } = {}) {
+  const firstCenter = firstBox.y + firstBox.height / 2;
+  const secondCenter = secondBox.y + secondBox.height / 2;
+  const delta = Math.abs(firstCenter - secondCenter);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstCenter)}px vs ${round(secondCenter)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
  * Assert that two boxes share the same left edge within `tolerance` CSS pixels.
  * @param {{x: number, y: number, width: number, height: number}} firstBox first box
  * @param {{x: number, y: number, width: number, height: number}} secondBox second box
@@ -105,6 +120,17 @@ export function assertCloserThan(headBox, detailBox, nextItemBox, { label = 'int
 export async function expectTopAligned(first, second, options) {
   const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
   assertTopAligned(firstBox, secondBox, options);
+}
+
+/**
+ * Verify that two Playwright locators share the same vertical center line.
+ * @param {import('@playwright/test').Locator} first first locator
+ * @param {import('@playwright/test').Locator} second second locator
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectCenterAligned(first, second, options) {
+  const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
+  assertCenterAligned(firstBox, secondBox, options);
 }
 
 /**

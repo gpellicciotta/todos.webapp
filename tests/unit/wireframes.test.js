@@ -10,13 +10,40 @@ const text = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\
 const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
-  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'quick-log', 'foods', 'list-editor', 'recycle-bin', 'settings',
+  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'settings',
   'help', 'sync-log', 'connect', 'import', 'nav-rail',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];
 
 describe('the UI wireframe page', () => {
   const page = () => text(PAGE);
+
+  it('specifies row clicks and measure-specific quick entry', () => {
+    const html = page();
+    expect(html).toContain("id: 'row-clicks'");
+    expect(html).toContain("id: 'quick-entry'");
+    for (const state of ['list', 'logged', 'unchecked']) {
+      expect(html).toContain(`state('${state}',`);
+    }
+    for (const state of ['times', 'time', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
+      expect(html).toContain(`state('${state}',`);
+    }
+    const quickStart = html.indexOf('/* ---------- Quick entry ---------- */');
+    const quickEnd = html.indexOf('const ENTRY_CSS =');
+    const quickBlock = html.slice(quickStart, quickEnd);
+    expect(quickBlock).not.toContain('Count it');
+    expect(quickBlock).not.toContain('When');
+    expect(quickBlock).toContain('250 kcal as a plain amount');
+    expect(quickBlock).toContain('Date and Counts as one: in Status');
+
+    const foodStart = quickBlock.indexOf('function foodQuick(');
+    const foodEnd = quickBlock.indexOf('const commentPart =');
+    const foodBlock = quickBlock.slice(foodStart, foodEnd);
+    expect(foodBlock.match(/role="combobox"/g)).toHaveLength(1);
+    expect(foodBlock).toContain('Quantity');
+    expect(foodBlock).toContain('qe-sum');
+    expect(foodBlock).not.toContain('Comment');
+  });
 
   it('specifies the Lists search and add bar without a floating action', () => {
     expect(page()).toContain('Search or add a list');

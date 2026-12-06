@@ -309,7 +309,7 @@ An unknown route or identifier opens All tasks with a toast naming the missing i
 ## Shared Components
 
 ### Task Row
-Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../design/ui-wireframes.html#list), and [Quick log](../design/ui-wireframes.html#quick-log).
+Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../design/ui-wireframes.html#list), and [Row clicks](../design/ui-wireframes.html#row-clicks).
 
 ```text
 | [status 2/3] Description text, wrapping to at most 2 lines                              |
@@ -332,38 +332,28 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - Add to list and Remove from a list sit in the Lists part of the editor's Configuration tab (`TSK-8`).
   - Delete task sits in the Danger zone of the Configuration tab, with an Undo toast (`TSK-11`).
   - Drags and the Alt keys move rows, as in [Task Reordering](#task-reordering) (`LV-3`).
-- A click on the status button runs the goal's most frequent change (`TSK-4`); `x` on the focused row does too.
-  - A Check goal or a checks goal logs a check: a `log` event with `checked: true`.
-  - A time, amount, or reading goal opens the [Quick Log](#quick-log) under the row.
-- Checks per status:
-
-  | Status      | Click at target 1 | Click above target 1                 |
-  | :---------- | :---------------- | :----------------------------------- |
-  | Ready       | logs a check      | logs a check, so 1 of 3, In progress |
-  | In progress | logs a check      | logs a check; Completed at target    |
-  | Completed   | nothing           | logs a check, so 4 of 3              |
-  | Failed      | nothing           | nothing                              |
-  | Cancelled   | nothing           | nothing; the count stays             |
-
-- An open "at most" checks goal always logs a check, such as a fourth coffee of at most 3.
-- A closed recurring series takes no click; the editor reopens it.
-- Every logged check shows an Undo toast, which Ctrl+Z also runs, since a target 1 row cannot untick.
-  It shows also when the row stays in view; Undo posts `undo-log` of that entry.
-  It reads "Task marked completed." when the status changes, and "Ticked, 2 of 3 done." when only the count does.
+- **[Decided]** The measure decides the status button's click; `x` on the focused row does the same (`TSK-4`).
+  - Times logs one, including on an open "at most" task.
+  - A completed "at least 1" Times task unchecks, with Undo.
+  - Time spent, Amount, and Reading open [Quick Entry](#quick-entry).
+- Long-press or right-click the status button, or press `e` on the focused row, to open Times quick entry without logging.
+- Failed, cancelled, and upcoming rows, and a closed recurring series, take no click; reopen or uncancel in the editor.
+- A logged Times entry offers Details and Undo; Details edits that entry in quick entry.
+  Ctrl+Z also runs Undo, which posts `undo-log` for that entry.
 - Above target 1, a corner badge on the status icon shows the counts, such as "2/3" (`TSK-15`).
   The badge is part of the status button, so a tap on it ticks.
   It is a pill on the icon's bottom-right corner: a light tint of the status color with dark text in both themes.
   A ring in the row ground separates it from the icon; the row shows no other count.
   Above an "at most" limit, the badge takes an orange tint, such as "4/3".
 - The status button's name states the action and the progress, such as "Tick French exercises, 2 of 3 done".
+  A done "at least 1" Times row names the uncheck action, such as "Mark Water the plants not done".
   A goal row's name states the log action, such as "Log time for Sport, 2 h 50 of 3 h 20".
 - The tooltip names the status and the progress above target 1, or for a goal row.
 - A row whose click does nothing marks its status button `aria-disabled="true"`.
   The button stays focusable for the row keys and keeps its status color, without a hover ground.
-  Its name drops the verb, such as "Water the plants, completed".
+  Its name drops the verb, such as "Submit the grant report, failed".
   Its tooltip reads "Open the task to change its status."
-- There is no right-click, long-press, Down, Up, Shift+F10, or Menu key menu on a row.
-  These inputs keep their browser defaults; the editor holds every other status action.
+- Down, Up, Shift+F10, and Menu keep their browser defaults; the editor holds other status actions.
 - **[Decided]** The status icons differ in shape, not only in color:
   - `ready`: an empty circle, in the muted text color.
   - `in-progress`: a circle with a filled bottom half, in blue when on track and orange when not (`TSK-22`).
@@ -416,34 +406,59 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
 - Lists use the same Alt+Home and Alt+End, replacing the planned Alt+Shift+Up and Alt+Shift+Down.
 - **[Decided]** Every drag keeps a keyboard alternative but needs no visible button.
 
-### Quick Log
-Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
+### Quick Entry
+Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 
-- The status button of a time, amount, or reading goal opens the quick log under its row (`TSK-21`).
-- It is a non-modal pop-up, the row's width on compact layouts, titled after the task, such as "Log for Sport".
-- The goal's own field comes first, except for the food picker described below.
-- A shared food picker appears above Amount in both log forms for kcal amount goals when the catalogue is enabled and foods have units.
+- **[Decided]** Quick entry opens beneath the row as a non-modal form named for its task (`TSK-21`).
+- Times shows Time spent and Comment; an entry always counts, even when both are empty.
+- Time spent shows hours, minutes, and Comment; Amount and Reading show their value and Comment.
+- Reading prefills and selects the latest value.
+- Food shows Food and Quantity, then the kcal sum, without Comment.
+- Log stays disabled until the required value is filled; Times is always valid.
+- Enter logs the entry dated now; Log closes the form and offers Undo, including for food.
+  Close and Escape discard changes and return focus to the status button.
+- The current period's entries follow the form, headed like "This week · 1 of 3".
+  Each shows time, value, and comment, with Edit and Remove.
+  Edit replaces the row with the filled form and Cancel and Save.
+  It says "Date and Counts as one: in Status"; quick entry offers neither control.
+- **[Decided]** Quick entry has no Count it, When, or Recent chips.
+- Time uses whole minutes; amounts have at most three decimals.
+  Comments hold up to 500 characters, or 100 with an older server, and preserve line breaks.
+- A duration above 12 hours asks in place first, with Change and Log anyway.
+  Log anyway takes focus; Change returns focus to hours.
+
+#### Entry Form
+- **[Decided]** Quick entry, Status Add entry, and every edit share one form (`TSK-24`).
+- On a narrow form, a number, Time spent, or When shares a row with its unbroken label.
+  Add forms place the fields, units, and Log in one non-wrapping group at the row's right end.
+  When the label and group do not fit on one line, flex wrapping moves the whole group below, right-aligned.
+  Food sits full width above Quantity and Log; Comment follows at full width, where Enter still logs.
+  Edits keep Cancel and Save at the end, right-aligned, since two buttons do not fit beside the fields.
+- From 36rem of form width, a container query puts labels above fields and buttons.
+  Log, or Cancel and Save, ends at the right edge even when wrapped.
+- Status adds When, optional Time spent, and the Times count checkbox.
+  The checkbox reads "Counts as done" for at least one, or "Counts as one" otherwise.
+  An unchecked entry can record time or a comment without counting.
+- Editing prefills the applicable fields; Enter saves, and Cancel discards changes.
+
+#### Food Parts
+- When the catalogue is enabled, kcal Amount entries use one Food combobox and Quantity (`FOOD-3`).
   A kcal goal is one whose trimmed unit is `kcal`, case ignored.
-  Food filters names ignoring case and accents; suggestions show each unit and its calories.
-  Suggestions close on selection, focus loss, or Escape; Escape keeps the typed food text.
-  Unit defaults to the first, and Quantity defaults to 1.
+  Food filters names ignoring case and accents and lists one option per food unit with its kcal.
+  Suggestions close on selection, focus loss, or Escape; Escape keeps the typed text.
+  A plain number offers, for example, "250 kcal as a plain amount" and disables Quantity.
+- Choosing a food and unit defaults Quantity to 1.
   Quantity accepts counts and fractions, kcal, or mg, g, kg, ml, cl, dl, and l against a measured unit.
-  Weight and volume convert at 1 g per ml, marked as approximate and rounded to three decimals; incompatible units disable Add.
-  The sum changes neither field until Add adds it to Amount and appends a food line to Comment.
-  Add clears the picker and returns focus to Food; logging posts a normal amount and comment.
-- Comment always follows the goal field; the task editor offers the other measures.
-- Log posts one `log` event and closes the pop-up; Close and Escape close it without a change.
-  Focus then returns to the status button.
-- **[Decided]** Check & Log posts the entered values and a check, or a check alone.
-- **[Decided]** Only Log and Log anyway look like main actions; Check & Log and Change are secondary buttons.
-- **[Decided]** A duration above 12 hours asks in place first, as ADR-0006 asks of clients.
-  The question reads "Log 14 h 0 min? That is more than 12 hours.", with Change and Log anyway.
-  Meanwhile the action row hides, and Log anyway takes the focus; Change returns to the hours.
-  Another Enter replaces the question with one about the current values, or logs them.
-- Each log shows an Undo toast, such as "Logged 45 min on Sport."; Undo posts `undo-log` of that entry.
-- Time uses whole minutes; amounts have at most 3 decimals.
-  Comments hold up to 500 characters, or 100 with an older server.
-- The Comment text area accepts several lines; Status and History preserve their line breaks.
+  Weight and volume convert at 1 g per ml, marked approximate and rounded to three decimals.
+  An incompatible unit disables Log.
+- Quantity and unit kcal produce a sum, such as "1.5 × 122 kcal = 183 kcal".
+  Log sits directly right of Quantity on the same line; the kcal sum sits below, right-aligned.
+  Log creates one entry, with kcal as its amount and readable food and quantity as its comment.
+  There is no separate Add step, catalogue band, or hint to enter another food.
+- Each food entry retains food name, unit name, unit kcal, and quantity.
+  Until the service stores those values, derive them from the comment and amount when possible.
+  An old merged entry without recoverable food values edits as plain kcal and comment.
+  A removed catalogue item keeps its stored unit kcal; another selection uses the current catalogue.
 
 ### Add Bar
 - One text field and an Add button; Add, Shift+Enter, Alt+Enter, or Enter creates the task (`TSK-1`, `VO-3`).
@@ -669,6 +684,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
 
 ### Toasts and Banners
 - Toasts confirm actions, offer Undo for 8 seconds, and never hold the only copy of an error.
+- A Times row log also offers Details, which opens quick entry editing that entry.
 - A newer app version in another tab shows a lasting banner with Reload, not a toast; the live region reads it.
 - Banners sit above the content for lasting states, such as view-only lists or an expired session.
 - A waiting service worker shows an Update toast, "A new version is ready", with an Update button (`TEC-19`).
@@ -938,11 +954,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - For 24 hours after a period ends, a button checks off that period (`TSK-16`).
     Its label names the period's last day in the task's timezone, such as "Check off previous period (5 Nov)".
     It hides once that period is completed, and a toast confirms the check, such as "Checked off the period of 5 Nov.".
-- The Log form shows Amount, Time spent, Comment, Check & Log, and Log (`TSK-21`).
-  - The goal's measure comes first; one entry may hold any mix of measures.
-  - Time uses compact hours and minutes fields; above 12 hours, Log asks in place first.
-  - An amount or reading takes at most 3 decimals and shows the goal's unit.
-    The unit is the task rules' current one, trimmed, since the service sends occurrences without one.
+- Status Add entry and edits use the shared [entry form](#entry-form) (`TSK-21`).
 - The entries follow, under a rule: the live entries of the current period, newest first, with their total.
   - Each entry looks like its History record, with a remove button at the end of its time line.
   - Times follow the History rules, so a longer period adds weekday and day, such as "Mon 16, 19:10".
@@ -1120,11 +1132,11 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
 - Compact rows show only the days left and an icon-only Delete permanently; the question takes its own line.
 
 ### Foods
-Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../design/ui-wireframes.html#quick-log).
+Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](../design/ui-wireframes.html#quick-entry).
 
 - Settings enables the Food catalogue, off by default and synced with the account.
 - When enabled, Foods appears below sidebar lists and after Lists in the bottom bar.
-- When disabled, food routes redirect to All tasks and the quick log food picker is hidden.
+- When disabled, food routes redirect to All tasks and the food picker is hidden.
 - The Food catalogue actions menu offers Export foods and Import foods at every width.
 - Foods sort by name with `localeCompare`; each row shows its name and aligned kcal and unit columns.
 - A food with an info link shows a muted `link` icon at `--icon-sm` at the top right of its row.
@@ -1147,7 +1159,7 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick log](../d
 - The food editor focuses its first empty name or info link field, or Name when both are filled.
 - Drag a unit's gutter handle or use Alt+arrow keys, Alt+Home, or Alt+End to reorder saved units.
 - Touch devices show each saved unit's handle with a 44-pixel target; dragging lifts the row and marks its destination.
-- The saved order appears in the catalogue and pickers; the first unit is the picker default.
+- The saved order appears in the catalogue and the Food combobox.
 - Add unit inserts a row first and focuses its Unit name; saved units appear first in the catalogue.
 - Removing a unit offers Undo.
 - A Danger zone explains that deleting food keeps its logged entries and provides Delete food.
@@ -1295,9 +1307,9 @@ Wireframe: [First launch](../design/ui-wireframes.html#first-launch).
 5. Every step works offline; the user menu stays at Local only.
 
 ### Logging Progress
-Wireframe: [Quick log](../design/ui-wireframes.html#quick-log).
+Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 
-1. The user taps the status button of Sport, a weekly time goal; the quick log opens under the row.
+1. The user taps the status button of Sport, a weekly time goal; quick entry opens under the row.
 2. They enter 45 min and select Log; a toast offers Undo (`TSK-21`).
 3. The row's meter and text update; from 80% the meter turns yellow, and at the target the row completes.
 4. Calories, a daily "at most" goal, turns orange from 80% and names the overage above the limit (`TSK-22`).
@@ -1388,6 +1400,7 @@ Wireframe: [Import](../design/ui-wireframes.html#import).
 - Every screen works with keyboard alone, in a logical tab order (`TEC-15`).
 - Shortcuts: `n` and `/` focus the add and search field, `l` focuses the sidebar find field, and Escape closes the editor or a dialog.
 - `x` acts on the task of the focused row, as a click on its status button does.
+- `e` opens quick entry on a focused Times row without logging.
 - Shift+Enter or Alt+Enter in the add and search field adds the typed task, like the Add button.
 - On the Lists screen `/` focuses the find field; `l` focuses the sidebar's find field, or opens Lists where there is none.
 - Alt+Up, Alt+Down, Alt+Home, and Alt+End move a focused list by one place or to an end.

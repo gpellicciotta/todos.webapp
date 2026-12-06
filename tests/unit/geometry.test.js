@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  assertCenterAligned,
   assertCloserThan,
   assertLeftAligned,
   assertRightAligned,
   assertStackedBelow,
   assertTopAligned,
+  expectCenterAligned,
   expectCloserThan,
   expectLeftAligned,
   expectRightAligned,
@@ -32,6 +34,23 @@ describe('UI geometry assertions', () => {
       locator({ x: 0, y: 52, width: 60, height: 20 }),
       locator({ x: 80, y: 40, width: 120, height: 44 }),
     )).rejects.toThrow(/top edges/i);
+  });
+
+  it('verifies vertical center-line alignment within 1 px and rejects drift', async () => {
+    assertCenterAligned({ x: 10, y: 52, width: 70, height: 20 }, { x: 90, y: 40, width: 60, height: 44 });
+    expect(() => assertCenterAligned(
+      { x: 10, y: 40, width: 70, height: 20 },
+      { x: 90, y: 40, width: 60, height: 44 },
+    )).toThrow(/center lines.*50.*62/i);
+
+    await expectCenterAligned(
+      locator({ x: 10, y: 52.5, width: 70, height: 20 }),
+      locator({ x: 90, y: 40, width: 60, height: 44 }),
+    );
+    await expect(expectCenterAligned(
+      locator({ x: 10, y: 48, width: 70, height: 20 }),
+      locator({ x: 90, y: 40, width: 60, height: 44 }),
+    )).rejects.toThrow(/center lines/i);
   });
 
   it('verifies left-edge and optical right-edge alignment', async () => {
