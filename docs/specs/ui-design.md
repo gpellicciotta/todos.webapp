@@ -459,6 +459,8 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - When the catalogue is enabled, kcal Amount entries use one Food combobox and Quantity (`FOOD-3`).
   A kcal goal is one whose trimmed unit is `kcal`, case ignored.
   Food filters names ignoring case and accents and lists one option per food unit with its kcal.
+  Suggestions open only after typing or on ArrowDown, never on focus; clearing the field closes them.
+  ArrowDown in an empty field opens the full catalogue; focusing a filled field opens nothing until typed into.
   Suggestions close on selection, focus loss, or Escape; Escape keeps the typed text.
   A plain number offers, for example, "250 kcal as a plain amount" and disables Quantity.
 - Choosing a food and unit defaults Quantity to 1.

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Opened Food combobox suggestions only on typing or ArrowDown, keeping them closed on focus and when cleared.
 - FrontEnd: Replaced the food picker with one Food combobox, plain kcal input, Quantity, and live kcal sum.
 - FrontEnd: Added Status period navigation with past progress, verdicts, entry removal, and Select bulk removal without a Total line.
 - FrontEnd: Rebuilt quick entry on the shared entry form with period entries, inline Edit, Remove, and disabled Log.

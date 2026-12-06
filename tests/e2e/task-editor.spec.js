@@ -28,6 +28,14 @@ test.describe('Food suggestion pointer behavior', () => {
       await page.locator('.task-row', { hasText: 'Calories' }).locator('.task-row__open').click();
       const picker = page.locator('[data-editor-slot] [data-part="log-form"]');
       const food = picker.getByRole('combobox', { name: 'Food' });
+      // Focusing empty Food in Status opens nothing; ArrowDown opens the full catalogue.
+      await food.click();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
+      await food.press('ArrowDown');
+      await expect(picker.locator('[role="listbox"]')).toBeVisible();
+      await food.press('Escape');
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.fill('Pot');
       await picker.getByRole('option', { name: /Potatoes, 100g baked/ }).tap();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
@@ -45,11 +53,13 @@ test.describe('Food suggestion pointer behavior', () => {
       await expect(picker.getByLabel('Quantity')).toBeFocused();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.focus();
-      await expect(picker.locator('[role="listbox"]')).toBeVisible();
+      await expect(picker.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
       await food.press('Tab');
       await expect(picker.getByLabel('Quantity')).toBeFocused();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
-      await food.focus();
+      await food.fill('Pot');
+      await expect(picker.locator('[role="listbox"]')).toBeVisible();
       await picker.getByRole('option', { name: /Potatoes, 100g baked/ }).click();
       await expect(picker.locator('[role="listbox"]')).toBeHidden();
       await food.press('Tab');

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.10",
+  "version": "2026-12-06.11",
   "files": {
     "index.html": "b8885c5c646f2e8aecd55ebc7dae1840ec5c1e2f5c34a64654d3b8c381557a16",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -83,7 +83,7 @@
     "js/views/list.js": "89c9c847b4b7c2fb30ca09fd27da84ec71e1f2d4435945e6a4b5b9a0f024f0b3",
     "js/views/lists.js": "1c2f68183defb4859e78bfe054c19bef0e40891f64dd86dfdb082f4bee0cdee0",
     "js/views/notes.js": "9cb5e53849ee20c1fcbf43d39fda815f5979546b7a45bff62f928bcb7101d620",
-    "js/views/food-picker.js": "e83acc34fa01a8e9c73a1b54ca91bccc955a2234aa0b8a37ccbb293cc2443946",
+    "js/views/food-picker.js": "2febf95803254b7d8dd1c172e08855c1b96bcd3329515d07f7a4b52bd718f19e",
     "js/core/food-quantity.js": "34ee994b5811bb02e4eb6a8071b33f23328da5fa382bda59b7cf160724fbc80b",
     "js/views/entry-form.js": "d36483f6656060413edadef815687d102c2ae6956043f1631720635a9684e125",
     "js/views/quick-log.js": "a7da038031f8fdb005566ca8c4a9a364600dd8a94ccde58df8b79996c24f493e",

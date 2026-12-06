@@ -35,6 +35,25 @@ test.describe('Food suggestion pointer behavior', () => {
       await row.getByRole('button', { name: /^Log amount for Calories/ }).click();
       const quick = row.locator('.quick-log');
       const food = quick.getByRole('combobox', { name: 'Food' });
+      // Opening quick entry focuses empty Food without opening suggestions.
+      await expect(food).toBeFocused();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
+      await food.click();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
+      // ArrowDown in an empty field opens the full list; Escape closes it.
+      await food.press('ArrowDown');
+      await expect(quick.locator('[role="listbox"]')).toBeVisible();
+      await expect(food).toHaveAttribute('aria-expanded', 'true');
+      await expect(quick.getByRole('option', { name: /Potatoes, 100g baked/ })).toBeVisible();
+      await food.press('Escape');
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveValue('');
+      // Typing opens filtered suggestions; clearing the field closes them again.
+      await food.fill('Pot');
+      await expect(quick.locator('[role="listbox"]')).toBeVisible();
+      await food.fill('');
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.fill('Pot');
       await quick.getByRole('option', { name: /Potatoes, 100g baked/ }).tap();
       await expect(quick.locator('[role="listbox"]')).toBeHidden();
@@ -50,12 +69,15 @@ test.describe('Food suggestion pointer behavior', () => {
       await food.press('Tab');
       await expect(quick.getByLabel('Quantity')).toBeFocused();
       await expect(quick.locator('[role="listbox"]')).toBeHidden();
+      // Focusing a field that already holds a chosen food opens nothing; typing reopens the list.
       await food.focus();
-      await expect(quick.locator('[role="listbox"]')).toBeVisible();
+      await expect(quick.locator('[role="listbox"]')).toBeHidden();
+      await expect(food).toHaveAttribute('aria-expanded', 'false');
       await food.press('Tab');
       await expect(quick.getByLabel('Quantity')).toBeFocused();
       await expect(quick.locator('[role="listbox"]')).toBeHidden();
-      await food.focus();
+      await food.fill('Pot');
+      await expect(quick.locator('[role="listbox"]')).toBeVisible();
       await quick.getByRole('option', { name: /Potatoes, 100g baked/ }).click();
       await expect(quick.locator('[role="listbox"]')).toBeHidden();
       await food.press('Tab');

@@ -217,7 +217,7 @@ describe('createQuickLog', () => {
 
   it.each(['0', '-1', '1.2345'])('disables Log for invalid quantity %s', (value) => {
     const quick = open({ measure: 'amount', unit: 'kcal' }, foods);
-    field(quick, 'food').dispatchEvent(new Event('focus', { bubbles: true }));
+    field(quick, 'food').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     quick.element.querySelector('[role="option"]').click();
     field(quick, 'quantity').value = value;
     field(quick, 'quantity').dispatchEvent(new Event('input', { bubbles: true }));

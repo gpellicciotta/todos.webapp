@@ -89,6 +89,54 @@ it('filters accents, defaults Quantity to 1 on choice, and formats Croissant com
   });
 });
 
+it('shows suggestions only after typing or ArrowDown, not on focus', () => {
+  document.body.innerHTML = '';
+  const picker = createFoodPicker({ document, foods: [
+    { food: { name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }, { name: '100g boiled', kcal: 77 }] } },
+    { food: { name: 'Croissant', units: [{ name: '1 piece', kcal: 230 }] } },
+  ] });
+  document.body.append(picker.element);
+  const food = picker.element.querySelector('[name="food"]');
+  const quantity = picker.element.querySelector('[name="quantity"]');
+  const list = picker.element.querySelector('[role="listbox"]');
+
+  // Focusing an empty field shows no suggestions, and ArrowUp keeps them closed.
+  food.focus();
+  expect([list.hidden, food.getAttribute('aria-expanded')]).toEqual([true, 'false']);
+  food.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+  expect([list.hidden, food.getAttribute('aria-expanded')]).toEqual([true, 'false']);
+
+  // ArrowDown in an empty field opens the full catalogue and activates the first option.
+  food.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  expect([list.hidden, food.getAttribute('aria-expanded'), list.querySelectorAll('[role="option"]').length]).toEqual([false, 'true', 3]);
+  expect(food.getAttribute('aria-activedescendant')).toBe(list.children[0].id);
+  food.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect([list.hidden, food.getAttribute('aria-expanded'), food.hasAttribute('aria-activedescendant')]).toEqual([true, 'false', false]);
+
+  // Typing opens filtered suggestions; clearing the field closes them again.
+  food.value = 'Pot';
+  food.dispatchEvent(new Event('input'));
+  expect([list.hidden, food.getAttribute('aria-expanded'), list.querySelectorAll('[role="option"]').length]).toEqual([false, 'true', 2]);
+  food.value = '';
+  food.dispatchEvent(new Event('input'));
+  expect([list.hidden, food.getAttribute('aria-expanded'), food.hasAttribute('aria-activedescendant')]).toEqual([true, 'false', false]);
+  food.value = '   ';
+  food.dispatchEvent(new Event('input'));
+  expect([list.hidden, food.getAttribute('aria-expanded')]).toEqual([true, 'false']);
+
+  // A field that already holds a chosen food opens nothing on focus; typing reopens the list.
+  food.value = 'Croi';
+  food.dispatchEvent(new Event('input'));
+  list.querySelector('[role="option"]').click();
+  expect([food.value, list.hidden]).toEqual(['Croissant, 1 piece', true]);
+  quantity.focus();
+  food.focus();
+  expect([list.hidden, food.getAttribute('aria-expanded')]).toEqual([true, 'false']);
+  food.value = 'Crois';
+  food.dispatchEvent(new Event('input'));
+  expect([list.hidden, food.getAttribute('aria-expanded'), list.querySelectorAll('[role="option"]').length]).toEqual([false, 'true', 1]);
+});
+
 it('closes suggestions on a pointer choice, focus loss, and Escape', () => {
   document.body.innerHTML = '';
   const picker = createFoodPicker({ document, foods: [{ food: { name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }] } }] });
@@ -97,11 +145,14 @@ it('closes suggestions on a pointer choice, focus loss, and Escape', () => {
   const quantity = picker.element.querySelector('[name="quantity"]');
   const list = picker.element.querySelector('[role="listbox"]');
   food.focus();
+  food.value = 'Pot';
+  food.dispatchEvent(new Event('input'));
   picker.element.querySelector('[role="option"]').click();
   expect([food.value, picker.element.querySelector('[aria-live]').textContent, list.hidden, food.getAttribute('aria-expanded')])
     .toEqual(['Potatoes, 100g baked', '1 × 122 kcal = 122 kcal', true, 'false']);
   food.focus();
   food.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+  expect([list.hidden, food.hasAttribute('aria-activedescendant')]).toEqual([false, true]);
   quantity.focus();
   expect([list.hidden, food.getAttribute('aria-expanded'), food.hasAttribute('aria-activedescendant')]).toEqual([true, 'false', false]);
   food.focus();

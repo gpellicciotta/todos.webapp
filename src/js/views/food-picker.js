@@ -155,14 +155,15 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
     update(true);
   }
 
-  function showOptions() {
-    if (disabled) {
+  function showOptions({ allowEmpty = false } = {}) {
+    const raw = food.value.trim();
+    if (disabled || (!allowEmpty && !raw)) {
       closeOptions();
       return;
     }
     list.replaceChildren();
     active = -1;
-    const raw = food.value.trim();
+    food.removeAttribute('aria-activedescendant');
     const folded = foldText(raw);
     const plain = parsePlainAmount(raw, maxAmount);
     const addOption = (main, detail, onChoose) => {
@@ -189,7 +190,6 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
     food.setAttribute('aria-expanded', String(!list.hidden));
   }
 
-  food.addEventListener('focus', showOptions);
   foodWrap.addEventListener('focusout', (event) => {
     if (!foodWrap.contains(event.relatedTarget)) {
       closeOptions();
@@ -211,10 +211,13 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
     showOptions();
   });
   food.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || (event.key === 'ArrowUp' && !list.hidden)) {
       event.preventDefault();
       if (list.hidden) {
-        showOptions();
+        showOptions({ allowEmpty: true });
+      }
+      if (list.hidden) {
+        return;
       }
       const options = [...list.children];
       if (!options.length) {
