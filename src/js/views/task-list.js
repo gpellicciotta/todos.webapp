@@ -6,10 +6,11 @@
  * Under the description, a meta line shows the due time or the repeat interval, then up to two lists;
  * a row without either has no meta line. Overdue due text keeps its time and takes the danger color (`OVD-2`).
  * The open link fills the row and opens the task editor route.
- * A click on the status button only ever ticks, posting `complete`: at target 1 while open, and above target 1
- * unless cancelled, also past the target; `x` does the same on the focused row (`TSK-4`).
+ * A click on the status button follows the goal measure: Times logs one check (or unchecks a completed "at least 1"
+ * task with Undo); Time spent, Amount, and Reading open quick entry under the row; `x` does the same (`TSK-4`).
+ * Long-press or right-click on a Times status button, or `e` on the focused row, opens quick entry without logging.
  * A row whose click would post nothing marks the button `aria-disabled`, which keeps it focusable for the row keys.
- * Every tick shows an Undo toast, which posts `uncomplete` and which Ctrl+Z also runs.
+ * Every Times log shows a toast with Details (editing that entry in quick entry) and Undo, which Ctrl+Z also runs.
  * The status button opens no menu: every other status action, and Complete for previous period, live in the task editor.
  * A recurring row shows its repeat interval, such as Weekly, instead of a due time, and is never overdue.
  * Past its period end it shows as `ready` with count 0 until the roll-over (the display rule), also on the minute tick.
@@ -63,6 +64,10 @@ const ROW_PX = 48;
 const HEADER_PX = 32;
 /** The most renders for one change: each measures the rows that showed for the first time, so few are needed. */
 const MAX_PASSES = 4;
+/** Long-press hold time, move limit, and follow-up click swallow duration on a Times status button. */
+const HOLD_MS = 400;
+const HOLD_PX = 10;
+const CLICK_MS = 300;
 
 /** Status names, in lifecycle order. */
 export const STATUS_LABELS = Object.freeze({
@@ -105,15 +110,18 @@ export function countWords(occurrence) {
 
 /** Row strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  tick:(description, occurrence) => (showsCount(occurrence)
+  tick: (description, occurrence) => (showsCount(occurrence)
     ? `Tick ${description}, ${countWords(occurrence)}`
     : `Mark ${description} completed`),
+  uncheck: (description) => `Mark ${description} not done`,
   inert: (description, occurrence, start) => `${description}, ${start ? 'upcoming' : STATUS_LABELS[occurrence.status].toLowerCase()}`
     + `${showsCount(occurrence) ? `, ${countWords(occurrence)}` : ''}`,
   statusHint: (occurrence, progress) => `${STATUS_LABELS[occurrence.status]}${showsCount(occurrence) ? `, ${countWords(occurrence)}` : ''}`
     + `${progress ? `, ${progress.name}` : ''}`,
   inertHint: 'Open the task to change its status.',
   marked: (status) => `Task marked ${STATUS_LABELS[status].toLowerCase()}.`,
+  unchecked: (description) => `Marked ${description} not done.`,
+  details: 'Details',
   ticked: (occurrence) => `Ticked, ${countWords(occurrence)}.`,
   failed: 'That change could not be saved.',
   yesterday: 'Yesterday',
@@ -136,13 +144,13 @@ const STRINGS = Object.freeze({
 
 /**
  * Return what one click on the status button does, the goal's most frequent change (`TSK-4`, `TSK-21`).
- * A time, amount, or reading goal opens the quick log; a checks goal logs a check, which never lowers the count.
- * A checks goal at target 1 takes a check while open; above target 1, also once completed, so a count may pass its target.
- * Failed and Cancelled occurrences, a closed recurring series, and an upcoming task take nothing.
+ * A time, amount, or reading goal opens quick entry; a Times goal logs a check, except a completed "at least 1"
+ * Times task unchecks. Above target 1, a Times goal keeps logging past the target.
+ * Failed and Cancelled occurrences, a closed recurring series, an ended at-most task, and an upcoming task take nothing.
  * @param {object} occurrence the current occurrence
  * @param {object} [rules] the lifecycle rules
  * @param {Date|number} [now] the current time; given, a task before its start time takes nothing
- * @returns {'check'|'log'|null} the action, or null when a click does nothing
+ * @returns {'check'|'uncheck'|'log'|null} the action, or null when a click does nothing
  */
 export function clickOf(occurrence, rules = undefined, now = undefined) {
   if (occurrence.status === 'cancelled' || occurrence.status === 'failed' || (isRecurring(rules) && occurrence['close-time'] !== null)) {
@@ -154,7 +162,70 @@ export function clickOf(occurrence, rules = undefined, now = undefined) {
   if (isGoalRow(occurrence)) {
     return 'log';
   }
-  return occurrence.status === 'completed' && occurrence['goal-target'] <= 1 ? null : 'check';
+  const { direction, target } = progressOf(occurrence);
+  if (occurrence.status === 'completed') {
+    if (direction === 'at-most') {
+      return null;
+    }
+    return target <= 1 ? 'uncheck' : 'check';
+  }
+  return 'check';
+}
+
+/**
+ * Copy the loggable fields of a stored log entry into an input payload for `store.logEntry`.
+ * @param {object} entry the stored `log` event
+ * @returns {object} the entry input
+ */
+function entryInputOf(entry) {
+  const input = {};
+  if (entry.checked) {
+    input.checked = true;
+  }
+  if (typeof entry['time-spent-seconds'] === 'number') {
+    input['time-spent-seconds'] = entry['time-spent-seconds'];
+  }
+  if (typeof entry.amount === 'number') {
+    input.amount = entry.amount;
+  }
+  if (entry.label) {
+    input.label = entry.label;
+  }
+  if (entry.food) {
+    input.food = entry.food;
+  }
+  return input;
+}
+
+/**
+ * Insert a secondary quiet button (such as Details) before the Undo button of the newest matching toast.
+ * Kept outside the vendored toast module so Undo, Escape, hover/focus pause, and Ctrl+Z stay unchanged.
+ * @param {Document} doc the document
+ * @param {Function|undefined} dismiss the dismiss handle returned by `toaster.show`
+ * @param {string} message the toast text to match
+ * @param {string} label the button text
+ * @param {() => void} onAction the click handler
+ */
+function attachDetailsAction(doc, dismiss, message, label, onAction) {
+  const toast = doc.querySelector('.toast-region')?.lastElementChild;
+  if (!toast?.classList.contains('toast') || toast.querySelector('.toast__text')?.textContent !== message
+    || toast.querySelector('[data-toast-action="details"]')) {
+    return;
+  }
+  const button = make(doc, 'button', 'button button--quiet', label);
+  button.type = 'button';
+  button.dataset.toastAction = 'details';
+  button.addEventListener('click', () => {
+    dismiss?.();
+    onAction();
+  });
+  const undo = toast.querySelector('button');
+  if (undo) {
+    toast.insertBefore(button, undo);
+  }
+  else {
+    toast.append(button);
+  }
 }
 
 
@@ -546,6 +617,9 @@ function renderRow(doc, task, view, template, selected) {
   else if (view.click === 'log') {
     status.setAttribute('aria-label', STRINGS.logAction(LOG_NOUNS[progressOf(occurrence).measure], task.description, progress.name));
   }
+  else if (view.click === 'uncheck') {
+    status.setAttribute('aria-label', STRINGS.uncheck(task.description));
+  }
   else {
     status.setAttribute('aria-label', STRINGS.tick(task.description, occurrence));
   }
@@ -715,10 +789,8 @@ export function createTaskList({
   });
 
   /**
-   * Tick a task, and show an Undo toast, whose Undo posts the inverse event. The toast names the new status, or the
-   * counts when only they changed. Nothing posts when the user's role locks its status (`SHR-4`), when the task has no
-   * tick, as when completed at target 1 or cancelled, or when the event's precondition fails, as after another tab
-   * changed the task.
+   * Tick a Times task, and show a toast with Details (editing that entry in quick entry) and Undo.
+   * The toast names the new status, or the counts when only they changed.
    * @param {object|undefined} task the task
    */
   function tick(task) {
@@ -729,15 +801,73 @@ export function createTaskList({
       return;
     }
     store.logEntry(task.id, { checked: true }).then(({ event }) => {
-      toaster.show(occurrence.status === before.status ? STRINGS.ticked(occurrence) : STRINGS.marked(occurrence.status), {
+      const message = occurrence.status === before.status ? STRINGS.ticked(occurrence) : STRINGS.marked(occurrence.status);
+      const openDetails = () => {
+        const current = byId.get(task.id);
+        if (current) {
+          openQuick(current, { entry: event });
+        }
+      };
+      const dismiss = toaster.show(message, {
         undo: true,
         onAction: () => store.undoLog(task.id, event.id).catch(fail),
+        secondaryAction: { label: STRINGS.details, onAction: openDetails },
+      });
+      attachDetailsAction(doc, dismiss, message, STRINGS.details, openDetails);
+    }, fail);
+  }
+
+  /**
+   * Uncheck a completed "at least 1" Times task and show an Undo toast that restores the undone check.
+   * @param {object} task the task
+   */
+  function uncheck(task) {
+    const latest = (task['current-occurrence'].entries ?? []).findLast((entry) => entry.checked);
+    const restore = latest ? entryInputOf(latest) : { checked: true };
+    const request = latest ? store.undoLog(task.id, latest.id) : store.postEvent(task.id, 'uncomplete');
+    request.then(() => {
+      toaster.show(STRINGS.unchecked(task.description), {
+        undo: true,
+        onAction: () => store.logEntry(task.id, restore).catch(fail),
       });
     }, fail);
   }
 
-  /** The task whose quick log is open, and the form. */
+  /** The task whose quick log is open, the edited entry id when any, and the form. */
   let quick = null;
+  /** Pending long-press on a Times status button, and flags suppressing follow-up click and touch context menu. */
+  let hold = null;
+  let swallowClick = false;
+  let swallowContext = false;
+  let swallowTimer = null;
+  let keyContext = false;
+
+  /** Cancel a pending long-press timer. */
+  function cancelHold() {
+    if (hold?.timer) {
+      clearTimeout(hold.timer);
+    }
+    hold = null;
+  }
+
+  /** Clear follow-up click and context-menu suppression shortly after pointer release. */
+  function forgetSwallowSoon() {
+    clearTimeout(swallowTimer);
+    swallowTimer = setTimeout(() => {
+      swallowClick = false;
+      swallowContext = false;
+    }, CLICK_MS);
+  }
+
+  /**
+   * Tell whether a Times task may open quick entry by long-press, right-click, or `e`.
+   * @param {object|undefined} task the task
+   * @returns {boolean} true when Times quick entry is allowed
+   */
+  function canQuickTimes(task) {
+    return Boolean(task && !isLocked(task, ctx) && !isGoalRow(task['current-occurrence'])
+      && clickOf(task['current-occurrence'], task['lifecycle-rules'], ctx.now) !== null);
+  }
 
   /**
    * Find the rendered row of a task.
@@ -766,13 +896,26 @@ export function createTaskList({
   }
 
   /**
-   * Open the quick log under the row of a time, amount, or reading goal, or close it when it is already open (`TSK-21`).
-   * Log posts one entry, then shows an Undo toast, whose Undo posts `undo-log` of that entry.
+   * Open quick entry under a row, or close it when toggled on the same row without an entry (`TSK-21`).
+   * With `entry`, edits that logged entry by posting the replacement and undoing the prior event.
    * @param {object} task the task
+   * @param {{entry?: object|null}} [settings] optional logged entry to edit
    */
-  function openQuick(task) {
-    if (quick?.taskId === task.id) {
+  function openQuick(task, { entry = null } = {}) {
+    if (!entry && quick?.taskId === task.id) {
       closeQuick();
+      return;
+    }
+    if (entry && quick?.taskId === task.id && quick.entryId === entry.id) {
+      quick.form.focus();
+      return;
+    }
+    const item = items.find((candidate) => candidate.task?.id === task.id);
+    if (item && !rows.has(item.key)) {
+      draw(false, [item.key]);
+    }
+    const row = rowOf(task.id);
+    if (!row) {
       return;
     }
     closeQuick(true);
@@ -781,15 +924,26 @@ export function createTaskList({
       document: doc,
       description: task.description,
       goal: { measure, unit },
+      entry,
       labelMax: () => store.labelMax?.() ?? 500,
-      foods: readFoodCatalogue() ? listFoods().filter((entry) => !entry.errors) : [],
-      submit: async (entry) => {
+      foods: readFoodCatalogue() ? listFoods().filter((itemFood) => !itemFood.errors) : [],
+      submit: async (nextEntry) => {
         try {
-          const { event } = await store.logEntry(task.id, entry);
-          toaster.show(STRINGS.logged(entryWords(entry, { measure, unit }), task.description), {
-            undo: true,
-            onAction: () => store.undoLog(task.id, event.id).catch(fail),
-          });
+          const { event } = await store.logEntry(task.id, nextEntry);
+          if (entry) {
+            await store.undoLog(task.id, entry.id);
+            const prior = entryInputOf(entry);
+            toaster.show(STRINGS.logged(entryWords(nextEntry, { measure, unit }), task.description), {
+              undo: true,
+              onAction: () => store.undoLog(task.id, event.id).then(() => store.logEntry(task.id, prior)).catch(fail),
+            });
+          }
+          else {
+            toaster.show(STRINGS.logged(entryWords(nextEntry, { measure, unit }), task.description), {
+              undo: true,
+              onAction: () => store.undoLog(task.id, event.id).catch(fail),
+            });
+          }
         }
         catch (error) {
           if (error?.name !== 'ValidationError') {
@@ -800,13 +954,13 @@ export function createTaskList({
       },
       close: () => closeQuick(),
     });
-    quick = { taskId: task.id, form };
-    rowOf(task.id)?.append(form.element);
+    quick = { taskId: task.id, entryId: entry?.id ?? null, form };
+    row.append(form.element);
     form.focus();
   }
 
   /**
-   * Run the click of a status button: log a check, or open the quick log, as the goal asks (`TSK-4`).
+   * Run the click of a status button: log a check, uncheck a done target-1 task, or open quick entry (`TSK-4`).
    * Nothing happens when the user's role locks the task, or when a click does nothing for its status (`SHR-4`).
    * @param {object|undefined} task the task
    */
@@ -814,6 +968,9 @@ export function createTaskList({
     const click = task && !isLocked(task, ctx) ? clickOf(task['current-occurrence'], task['lifecycle-rules'], ctx.now) : null;
     if (click === 'log') {
       openQuick(task);
+    }
+    else if (click === 'uncheck') {
+      uncheck(task);
     }
     else if (click === 'check') {
       tick(task);
@@ -1276,6 +1433,73 @@ export function createTaskList({
       doc.defaultView.location.hash = closeHref;
     }
   });
+  list.addEventListener('pointerdown', (event) => {
+    cancelHold();
+    const button = event.target.closest?.('[data-role="status"]');
+    if (event.button === 2) {
+      swallowContext = false;
+      return;
+    }
+    swallowClick = false;
+    swallowContext = false;
+    if (!button || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    const task = taskOf(event);
+    if (!canQuickTimes(task)) {
+      return;
+    }
+    const taskId = task.id;
+    hold = {
+      taskId, button, pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+      timer: setTimeout(() => {
+        const current = hold;
+        hold = null;
+        const live = current?.button.isConnected ? byId.get(current.taskId) : null;
+        if (!live || !canQuickTimes(live)) {
+          return;
+        }
+        swallowClick = true;
+        swallowContext = true;
+        openQuick(live);
+      }, HOLD_MS),
+    };
+  });
+  list.addEventListener('pointermove', (event) => {
+    if (hold && event.pointerId === hold.pointerId && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > HOLD_PX) {
+      cancelHold();
+    }
+  });
+  const endHold = (event) => {
+    if (hold && (event.pointerId === undefined || event.pointerId === hold.pointerId)) {
+      cancelHold();
+    }
+    if (swallowClick || swallowContext) {
+      forgetSwallowSoon();
+    }
+  };
+  list.addEventListener('pointerup', endHold);
+  list.addEventListener('pointercancel', endHold);
+  list.addEventListener('contextmenu', (event) => {
+    const button = event.target.closest?.('[data-role="status"]');
+    if (!button) {
+      return;
+    }
+    if (keyContext || (event.pointerType === '' && event.button === 0)) {
+      keyContext = false;
+      return;
+    }
+    if (swallowContext) {
+      swallowContext = false;
+      event.preventDefault();
+      return;
+    }
+    const task = taskOf(event);
+    if (canQuickTimes(task)) {
+      event.preventDefault();
+      openQuick(task);
+    }
+  });
   list.addEventListener('click', (event) => {
     const header = event.target.closest?.('[data-role="toggle"]')?.closest('.group-header');
     if (header) {
@@ -1283,13 +1507,36 @@ export function createTaskList({
       return;
     }
     if (event.target.closest?.('[data-role="status"]')) {
+      if (swallowClick) {
+        swallowClick = false;
+        event.preventDefault();
+        return;
+      }
       act(taskOf(event));
     }
   });
   list.addEventListener('keydown', (event) => {
-    if (event.key === 'x' && !event.altKey && !event.ctrlKey && !event.metaKey && !inTextField(event) && taskOf(event)) {
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      keyContext = true;
+      setTimeout(() => {
+        keyContext = false;
+      }, 0);
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || inTextField(event)) {
+      return;
+    }
+    const task = taskOf(event);
+    if (!task) {
+      return;
+    }
+    if (event.key === 'x') {
       event.preventDefault();
-      act(taskOf(event));
+      act(task);
+    }
+    else if (event.key === 'e' && canQuickTimes(task)) {
+      event.preventDefault();
+      openQuick(task);
     }
   });
   doc.addEventListener('scroll', onScroll, { capture: true, passive: true });
@@ -1465,6 +1712,8 @@ export function createTaskList({
 
     /** Stop adding rows and following scrolls. */
     destroy() {
+      cancelHold();
+      clearTimeout(swallowTimer);
       clearTimeout(addedTimer);
       cancelFill();
       doc.removeEventListener('scroll', onScroll, { capture: true });

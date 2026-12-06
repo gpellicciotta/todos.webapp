@@ -335,11 +335,13 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
 - **[Decided]** The measure decides the status button's click; `x` on the focused row does the same (`TSK-4`).
   - Times logs one, including on an open "at most" task.
   - A completed "at least 1" Times task unchecks, with Undo.
+    Its toast reads "Marked {{description}} not done." and Undo restores the undone check entry.
   - Time spent, Amount, and Reading open [Quick Entry](#quick-entry).
 - Long-press or right-click the status button, or press `e` on the focused row, to open Times quick entry without logging.
+  A 400 ms primary press moving at most 10 px counts as a long-press and suppresses the follow-up click and touch context menu.
 - Failed, cancelled, and upcoming rows, and a closed recurring series, take no click; reopen or uncancel in the editor.
 - A logged Times entry offers Details and Undo; Details edits that entry in quick entry.
-  Ctrl+Z also runs Undo, which posts `undo-log` for that entry.
+  Saving Details replaces that logged entry without adding a second count; Ctrl+Z also runs Undo, which posts `undo-log`.
 - Above target 1, a corner badge on the status icon shows the counts, such as "2/3" (`TSK-15`).
   The badge is part of the status button, so a tap on it ticks.
   It is a pill on the icon's bottom-right corner: a light tint of the status color with dark text in both themes.

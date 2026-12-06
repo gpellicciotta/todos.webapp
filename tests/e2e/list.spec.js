@@ -400,29 +400,40 @@ test.describe('List screen', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a completed target-1 row is inert to a click, to x, and to a right-click (TSK-4)', async ({ page }) => {
+  test('a completed target-1 row unchecks on click with Undo, while a cancelled row stays inert (TSK-4)', async ({ page }) => {
     const problems = watch(page);
     await openList(page, { statuses: null });
     const plants = page.locator('.list-view .task-row', { hasText: 'Water the plants' });
-    const button = plants.getByRole('button', { name: 'Water the plants, completed' });
-    await expect(button).toHaveAttribute('aria-disabled', 'true');
-    await expect(button).toHaveAttribute('title', 'Open the task to change its status.');
-    // Playwright waits for aria-disabled buttons to enable; force sends the real mouse click a user would.
-    await button.click({ force: true });
-    await button.focus();
-    await page.keyboard.press('x');
+    const button = plants.getByRole('button', { name: 'Mark Water the plants not done' });
+    await expect(button).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(button).toHaveAttribute('title', 'Completed');
+    await button.click();
+    await expect(plants).toHaveAttribute('data-status', 'ready');
+    const toast = page.locator('.toast', { hasText: 'Marked Water the plants not done.' });
+    await toast.getByRole('button', { name: 'Undo' }).click();
     await expect(plants).toHaveAttribute('data-status', 'completed');
-    await expect(page.locator('.toast')).toHaveCount(0);
-    await button.click({ button: 'right', force: true });
-    await expect(page.getByRole('menu')).toHaveCount(0);
-    const status = await page.evaluate(async () => {
+
+    // A cancelled row stays inert to click, x, and right-click.
+    await page.evaluate(async () => {
       const { openStore } = await import('/js/store/db.js');
-      const store = await openStore();
-      const tasks = await store.listTasks();
+      const store = await openStore({ broadcast: true });
+      const lists = await store.listLists();
+      const home = lists.find((list) => list.name === 'Home');
+      const task = await store.createTask({ description: 'Old chore' }, { lists: [home.id] });
+      await store.postEvent(task.id, 'cancel');
       store.close();
-      return tasks.find((task) => task.description === 'Water the plants')['current-occurrence'].status;
     });
-    expect(status).toBe('completed');
+    const old = page.locator('.list-view .task-row', { hasText: 'Old chore' });
+    const inert = old.getByRole('button', { name: 'Old chore, cancelled' });
+    await expect(inert).toHaveAttribute('aria-disabled', 'true');
+    await expect(inert).toHaveAttribute('title', 'Open the task to change its status.');
+    await inert.click({ force: true });
+    await inert.focus();
+    await page.keyboard.press('x');
+    await expect(old).toHaveAttribute('data-status', 'cancelled');
+    await inert.click({ button: 'right', force: true });
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(old.locator('.quick-log')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 

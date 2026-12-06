@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06.3",
+  "version": "2026-12-06.4",
   "files": {
     "index.html": "e5a63b364030b352a31b2cd02d6712e98667363956fb4429e4a44d842e426a71",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -85,7 +85,7 @@
     "js/views/notes.js": "9cb5e53849ee20c1fcbf43d39fda815f5979546b7a45bff62f928bcb7101d620",
     "js/views/food-picker.js": "d593a51ae4c1f6e1de5ebdfa5ed44efec510eb680a978653a56b8299d1059751",
     "js/core/food-quantity.js": "34ee994b5811bb02e4eb6a8071b33f23328da5fa382bda59b7cf160724fbc80b",
-    "js/views/quick-log.js": "7da0e45073cf93de29de3c7a079b6c513ade1764df1da5975a08a01a1f01867c",
+    "js/views/quick-log.js": "23ed8ca8f3d2b0c1dafd263be1dd2fe3313ea4b2566bc852eb744d2582957901",
     "js/views/recycle-bin.js": "6d499ebf93013410b299872339d0f0083939209cbfa604218925b4c962a283a1",
     "js/views/reorder.js": "5e7ce353db519d9321fb984e445cb85aa3c12479c66897280d6c3ac8e488b589",
     "js/views/settings.js": "be484a0f906dc6706fa373a72a80d16682cbba74a25e80c92f84c8f3ae6f4be1",
@@ -95,7 +95,7 @@
     "js/views/task-editor.js": "a8972ea0e6351236a69ec1741fe49fb327b0b9606a3c0da456ec9dc808566512",
     "js/views/records.js": "e69319ed283a28c35f1b4b2dc23bdc58ef5b68a8dbcf6307c520bcde6a0d45b9",
     "js/views/task-history.js": "232bdbe89e7cd3713d3342641141910441a364cdfe139bbed46b6dd5ccfc7c41",
-    "js/views/task-list.js": "ff69fe67aded42c8bd311842c286b7461a60cd8651dc2cc9299a337437405997",
+    "js/views/task-list.js": "1d6179d804171069fa32788e56888377e938c41b18b7c27e64dc09949f0774d4",
     "js/views/view-controls.js": "79197fa2bad33af3088d88b9a90e7e48a66806d76f388943d1e1ed11e0427150",
     "vendor/design/css/base.css": "46b65af8acf470f4e01723f93a0150ce111c3877592518b0fa120e20656f63a5",
     "vendor/design/css/components/account-menu.css": "96db76ceb23a45cbd29f2ef63180ca1a913214813d32af6f5fe168989f473dfc",

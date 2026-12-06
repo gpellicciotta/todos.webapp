@@ -724,4 +724,63 @@ describe('mountAllTasks', () => {
       expect(session.listeners.size).toBe(0);
     });
   });
+
+  describe('unchecking a done target-1 task (TSK-4)', () => {
+    it('unchecks a done "at least 1" task on click and restores it on Undo', async () => {
+      document.body.innerHTML = '<div data-view="tasks"></div>';
+      const entry = { id: 'e-done', type: 'log', checked: true, 'time-spent-seconds': 600, label: 'Balcony' };
+      const done = shapeTask({ id: 't1', description: 'Water the plants', status: 'completed', 'due-time': null });
+      done['current-occurrence'].entries = [entry];
+      const store = {
+        snapshot: async () => ({ lists: [], tasks: [done], memberships: [], notes: [] }),
+        subscribe: () => () => {},
+        undoLog: vi.fn(async () => ({ event: { id: 'e-undo' }, task: done })),
+        logEntry: vi.fn(async () => ({ event: { id: 'e-restored' }, task: done })),
+        postEvent: vi.fn(async () => ({ event: { id: 'e-ev' }, task: done })),
+      };
+      const toaster = { show: vi.fn() };
+      screen = mountAllTasks(document.querySelector('[data-view]'), {
+        store, toaster, getStorage: () => ({ getItem: () => null, setItem: vi.fn() }),
+      });
+      await screen.idle();
+      const status = document.querySelector('.task-row[data-task-id="t1"] .status-button');
+      expect(status.getAttribute('aria-label')).toBe('Mark Water the plants not done');
+      expect(status.hasAttribute('aria-disabled')).toBe(false);
+      status.click();
+      await vi.waitFor(() => expect(toaster.show).toHaveBeenCalledTimes(1));
+      expect(store.undoLog).toHaveBeenCalledWith('t1', 'e-done');
+      const [message, settings] = toaster.show.mock.lastCall;
+      expect(message).toBe('Marked Water the plants not done.');
+      expect(settings.undo).toBe(true);
+      expect(settings.secondaryAction).toBeUndefined();
+      await settings.onAction();
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true, 'time-spent-seconds': 600, label: 'Balcony' });
+    });
+
+    it('falls back to uncomplete when a completed target-1 task has no embedded entries', async () => {
+      document.body.innerHTML = '<div data-view="tasks"></div>';
+      const done = shapeTask({ id: 't1', description: 'Water the plants', status: 'completed', 'due-time': null });
+      const store = {
+        snapshot: async () => ({ lists: [], tasks: [done], memberships: [], notes: [] }),
+        subscribe: () => () => {},
+        undoLog: vi.fn(async () => ({})),
+        logEntry: vi.fn(async () => ({ event: { id: 'e-restored' }, task: done })),
+        postEvent: vi.fn(async () => ({ event: { id: 'e-ev' }, task: done })),
+      };
+      const toaster = { show: vi.fn() };
+      screen = mountAllTasks(document.querySelector('[data-view]'), {
+        store, toaster, getStorage: () => ({ getItem: () => null, setItem: vi.fn() }),
+      });
+      await screen.idle();
+      const open = document.querySelector('.task-row[data-task-id="t1"] .task-row__open');
+      open.focus();
+      open.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(toaster.show).toHaveBeenCalledTimes(1));
+      expect(store.postEvent).toHaveBeenCalledWith('t1', 'uncomplete');
+      const [message, settings] = toaster.show.mock.lastCall;
+      expect(message).toBe('Marked Water the plants not done.');
+      await settings.onAction();
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true });
+    });
+  });
 });

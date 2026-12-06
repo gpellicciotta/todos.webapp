@@ -59,10 +59,10 @@ describe('clickOf', () => {
     return clickOf(task['current-occurrence'], task['lifecycle-rules']);
   };
 
-  it('completes open tasks at target 1, and leaves completed and cancelled ones alone (TSK-4)', () => {
+  it('completes open tasks and unchecks completed ones at target 1, leaving cancelled and failed alone (TSK-4)', () => {
     expect(tickOf('ready', 1)).toBe('check');
     expect(tickOf('in-progress', 1)).toBe('check');
-    expect(tickOf('completed', 1)).toBeNull();
+    expect(tickOf('completed', 1)).toBe('uncheck');
     expect(tickOf('cancelled', 1)).toBeNull();
     expect(tickOf('failed', 1)).toBeNull();
     expect(tickOf('failed', 3, 1)).toBeNull();
@@ -267,11 +267,12 @@ describe('createTaskList', () => {
       list.render(four, ctx);
     });
 
-    it('ticks: completes open tasks on one click, and never changes completed or cancelled ones at target 1', () => {
+    it('ticks open tasks, unchecks completed target-1 ones, and never changes cancelled ones', () => {
       for (const { id } of four) {
         statusOf(id).click();
       }
       expect(store.logEntry.mock.calls).toEqual([['a', { checked: true }], ['b', { checked: true }]]);
+      expect(store.postEvent.mock.calls).toEqual([['c', 'uncomplete']]);
       expect(store.updateTask).not.toHaveBeenCalled();
       expect(menusShowing()).toBe(0);
     });
@@ -279,20 +280,25 @@ describe('createTaskList', () => {
     it('names the action of the click and the current status, without a menu popup', () => {
       expect(statusOf('a').getAttribute('aria-label')).toBe('Mark Buy paint completed');
       expect(statusOf('b').getAttribute('aria-label')).toBe('Mark Call the plumber completed');
+      expect(statusOf('c').getAttribute('aria-label')).toBe('Mark Water the plants not done');
       expect(statusOf('a').title).toBe('To do');
       expect(statusOf('b').title).toBe('In progress');
+      expect(statusOf('c').title).toBe('Completed');
       expect(statusOf('a').hasAttribute('aria-haspopup')).toBe(false);
       expect(statusOf('a').hasAttribute('aria-disabled')).toBe(false);
       expect(statusOf('b').hasAttribute('aria-disabled')).toBe(false);
+      expect(statusOf('c').hasAttribute('aria-disabled')).toBe(false);
     });
 
     it('marks an inert status button aria-disabled, focusable, and named by its status alone', () => {
-      expect(statusOf('c').getAttribute('aria-label')).toBe('Water the plants, completed');
+      const failed = shapeTask({ id: 'f', description: 'Submit report', status: 'failed', 'due-time': null });
+      list.render([...four, failed], ctx);
+      expect(statusOf('f').getAttribute('aria-label')).toBe('Submit report, failed');
       expect(statusOf('d').getAttribute('aria-label')).toBe('Renew the gym pass, cancelled');
       list.render([shapeTask({ id: 'g', description: 'Gym', status: 'cancelled', 'goal-target': 3, progress: 2 })], ctx);
       expect(statusOf('g').getAttribute('aria-label')).toBe('Gym, cancelled, 2 of 3 done');
-      list.render(four, ctx);
-      for (const id of ['c', 'd']) {
+      list.render([...four, failed], ctx);
+      for (const id of ['d', 'f']) {
         expect(statusOf(id).getAttribute('aria-disabled'), id).toBe('true');
         expect(statusOf(id).disabled, id).toBe(false);
         expect(statusOf(id).title, id).toBe('Open the task to change its status.');
@@ -301,11 +307,11 @@ describe('createTaskList', () => {
       }
     });
 
-    it('opens no menu on a right-click of the status button, and leaves the browser its own menu', async () => {
+    it('opens quick entry on right-click of a clickable Times status button, and leaves inert ones to the browser', async () => {
       for (const { id } of four) {
         const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
         statusOf(id).dispatchEvent(event);
-        expect(event.defaultPrevented, id).toBe(false);
+        expect(event.defaultPrevented, id).toBe(id !== 'd');
         expect(menusShowing(), id).toBe(0);
       }
       await new Promise((resolve) => setTimeout(resolve));
@@ -325,17 +331,18 @@ describe('createTaskList', () => {
       expect(store.logEntry).not.toHaveBeenCalled();
     });
 
-    it('opens no menu on a long press by touch, so its release ticks like any tap', () => {
+    it('opens quick entry on a long press by touch without logging on release', () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       try {
         const button = statusOf('a');
-        button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: 10, clientY: 10 }));
-        vi.advanceTimersByTime(2000);
+        button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', button: 0, pointerId: 1, clientX: 10, clientY: 10 }));
+        vi.advanceTimersByTime(450);
         expect(menusShowing()).toBe(0);
-        button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+        expect(document.querySelector('.task-row[data-task-id="a"] .quick-log')).not.toBeNull();
+        button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 1 }));
         button.click();
         expect(menusShowing()).toBe(0);
-        expect(store.logEntry.mock.calls).toEqual([['a', { checked: true }]]);
+        expect(store.logEntry).not.toHaveBeenCalled();
       }
       finally {
         vi.useRealTimers();
@@ -352,7 +359,9 @@ describe('createTaskList', () => {
     });
 
     it('posts nothing on x in a row whose click is inert', async () => {
-      for (const id of ['c', 'd']) {
+      const failed = shapeTask({ id: 'f', description: 'Submit report', status: 'failed', 'due-time': null });
+      list.render([...four, failed], ctx);
+      for (const id of ['d', 'f']) {
         const open = document.querySelector(`.task-row[data-task-id="${id}"] .task-row__open`);
         open.focus();
         press(open, 'x');
@@ -361,6 +370,7 @@ describe('createTaskList', () => {
       }
       await new Promise((resolve) => setTimeout(resolve));
       expect(store.logEntry).not.toHaveBeenCalled();
+      expect(store.postEvent).not.toHaveBeenCalled();
       expect(toaster.show).not.toHaveBeenCalled();
     });
 
@@ -1138,7 +1148,7 @@ describe('createTaskList', () => {
       list.render([recurring()], { ...ctx, now: new Date('2026-11-02T08:00:00Z') });
       const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
       rowOf().querySelector('.status-button').dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(false);
+      expect(event.defaultPrevented).toBe(true);
       expect(menusShowing()).toBe(0);
       expect(rowOf().querySelector('[aria-haspopup]')).toBeNull();
       expect(list.element.textContent).not.toContain('previous period');

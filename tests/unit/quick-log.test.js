@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createToast } from '../../src/vendor/design/js/toast.js';
 import { createQuickLog, parseEntry } from '../../src/js/views/quick-log.js';
+import { createTaskList } from '../../src/js/views/task-list.js';
+import { shapeTask } from './task-shape.js';
 
 const EMPTY = { checked: false, amount: '', hours: '', minutes: '', label: '' };
 
@@ -271,5 +274,148 @@ describe('createQuickLog', () => {
     click(quick, 'log');
     await vi.waitFor(() => expect(quick.element.querySelector('[data-part="error"]').textContent).toBe('Too much time.'));
     expect(close).not.toHaveBeenCalled();
+  });
+
+  it('shows Time spent and Comment for a Times goal, hides Check & Log, and logs checked even when empty', async () => {
+    const quick = open({ measure: 'checks', unit: null });
+    expect(field(quick, 'hours').closest('[hidden]')).toBeNull();
+    expect(field(quick, 'amount').closest('[hidden]')).not.toBeNull();
+    expect(quick.element.querySelector('[data-action="check-log"]').hidden).toBe(true);
+    click(quick, 'log');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true }));
+    expect(close).toHaveBeenCalledWith('logged');
+  });
+
+  it('prefills an existing entry for Details editing with a Save button', async () => {
+    const quick = createQuickLog({
+      document,
+      description: 'Run',
+      goal: { measure: 'checks', unit: null },
+      entry: { id: 'e-run', checked: true, 'time-spent-seconds': 4200, label: '10 km' },
+      submit,
+      close,
+    });
+    document.body.append(quick.element);
+    expect(quick.element.dataset.entryId).toBe('e-run');
+    expect(field(quick, 'hours').value).toBe('1');
+    expect(field(quick, 'minutes').value).toBe('10');
+    expect(field(quick, 'label').value).toBe('10 km');
+    expect(quick.element.querySelector('[data-action="log"]').textContent).toBe('Save');
+    expect(quick.element.querySelector('[data-action="check-log"]').hidden).toBe(true);
+    field(quick, 'minutes').value = '15';
+    click(quick, 'log');
+    await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true, 'time-spent-seconds': 4500, label: '10 km' }));
+    expect(close).toHaveBeenCalledWith('logged');
+  });
+});
+
+describe('Times quick entry and Details toast', () => {
+  let store;
+  let toaster;
+  let list;
+  const NOW = new Date(2026, 10, 4, 12, 0);
+  const runTask = () => shapeTask({ id: 'r1', description: 'Run', status: 'in-progress', 'goal-target': 3, progress: 1 });
+  const todoTask = () => shapeTask({ id: 't1', description: 'Buy paint', status: 'ready' });
+  const cancelledTask = () => shapeTask({ id: 'c1', description: 'Old', status: 'cancelled' });
+
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    let seq = 0;
+    store = {
+      logEntry: vi.fn(async (id, input) => ({ event: { id: `e-${id}-${seq += 1}`, type: 'log', ...input }, task: {} })),
+      undoLog: vi.fn(async () => ({})),
+      postEvent: vi.fn(async () => ({})),
+    };
+    toaster = createToast({ document, undoShortcut: true });
+    list = createTaskList({ document, store, toaster, label: 'All tasks', hrefOf: (task) => `#/tasks/${task.id}` });
+    document.body.append(list.element);
+    list.render([runTask(), todoTask(), cancelledTask()], { now: NOW });
+  });
+
+  afterEach(() => {
+    list.destroy();
+    toaster.destroy();
+  });
+
+  const rowOf = (id) => document.querySelector(`.task-row[data-task-id="${id}"]`);
+  const statusOf = (id) => rowOf(id).querySelector('.status-button');
+
+  it('opens quick entry on long-press, right-click, and e without logging', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const button = statusOf('t1');
+      button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', button: 0, pointerId: 1, clientX: 10, clientY: 10 }));
+      vi.advanceTimersByTime(450);
+      expect(rowOf('t1').querySelector('.quick-log')).not.toBeNull();
+      // Subsequent touch contextmenu and synthetic click after release must not close or log.
+      const cm = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      button.dispatchEvent(cm);
+      expect(cm.defaultPrevented).toBe(true);
+      button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', pointerId: 1 }));
+      button.click();
+      expect(rowOf('t1').querySelector('.quick-log')).not.toBeNull();
+      expect(store.logEntry).not.toHaveBeenCalled();
+
+      // Close via Escape, then open via right-click without logging.
+      rowOf('t1').querySelector('.quick-log').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(rowOf('t1').querySelector('.quick-log')).toBeNull();
+      vi.advanceTimersByTime(400);
+      const rightClick = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      button.dispatchEvent(rightClick);
+      expect(rightClick.defaultPrevented).toBe(true);
+      expect(rowOf('t1').querySelector('.quick-log')).not.toBeNull();
+      expect(store.logEntry).not.toHaveBeenCalled();
+
+      // Close via Escape, then open via e on the focused row without logging.
+      rowOf('t1').querySelector('.quick-log').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(rowOf('t1').querySelector('.quick-log')).toBeNull();
+      const openLink = rowOf('t1').querySelector('.task-row__open');
+      openLink.focus();
+      const key = new KeyboardEvent('keydown', { key: 'e', bubbles: true, cancelable: true });
+      openLink.dispatchEvent(key);
+      expect(key.defaultPrevented).toBe(true);
+      expect(rowOf('t1').querySelector('.quick-log')).not.toBeNull();
+      expect(store.logEntry).not.toHaveBeenCalled();
+
+      // Inert rows stay untouched by right-click and e.
+      const inertClick = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      statusOf('c1').dispatchEvent(inertClick);
+      expect(inertClick.defaultPrevented).toBe(false);
+      expect(rowOf('c1').querySelector('.quick-log')).toBeNull();
+
+      // Keyboard ContextMenu and Shift+F10 keep their browser defaults instead of opening quick entry.
+      rowOf('t1').querySelector('.quick-log')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      button.focus();
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true, cancelable: true }));
+      const keyMenu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+      button.dispatchEvent(keyMenu);
+      expect(keyMenu.defaultPrevented).toBe(false);
+      expect(rowOf('t1').querySelector('.quick-log')).toBeNull();
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('opens quick entry on the logged entry from the toast Details button and saves without double counting', async () => {
+    statusOf('r1').click();
+    await vi.waitFor(() => expect(document.querySelector('.toast')).not.toBeNull());
+    expect(store.logEntry).toHaveBeenCalledWith('r1', { checked: true });
+    const toast = document.querySelector('.toast');
+    const buttons = [...toast.querySelectorAll('button')].map((button) => button.textContent);
+    expect(buttons).toEqual(['Details', 'Undo']);
+    toast.querySelector('button').click();
+    expect(document.querySelector('.toast')).toBeNull();
+    const quick = rowOf('r1').querySelector('.quick-log');
+    expect(quick).not.toBeNull();
+    expect(quick.dataset.entryId).toBe('e-r1-1');
+    expect(document.activeElement).toBe(quick.querySelector('[name="hours"]'));
+    quick.querySelector('[name="minutes"]').value = '45';
+    quick.querySelector('[name="label"]').value = '10 km';
+    quick.querySelector('[data-action="log"]').click();
+    await vi.waitFor(() => expect(store.undoLog).toHaveBeenCalledWith('r1', 'e-r1-1'));
+    expect(store.logEntry).toHaveBeenNthCalledWith(2, 'r1', { checked: true, 'time-spent-seconds': 2700, label: '10 km' });
+    expect(rowOf('r1').querySelector('.quick-log')).toBeNull();
+    expect(document.activeElement).toBe(statusOf('r1'));
   });
 });

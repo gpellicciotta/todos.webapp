@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertCloserThan, assertLeftAligned, assertRightAligned, assertTopAligned } from './geometry.js';
+import { assertCloserThan, assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned } from './geometry.js';
 
 test.describe('Food suggestion pointer behavior', () => {
   test.use({ hasTouch: true });
@@ -274,4 +274,116 @@ test('shows the unit and food pickers of a synced kcal goal whose occurrence has
   await expect(editorLog.getByLabel('Amount (kcal)')).toBeVisible();
   await expect(editorLog.getByRole('combobox', { name: 'Food' })).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test.describe('Times row clicks, Details toast, and long-press quick entry', () => {
+  test.use({ hasTouch: true });
+  for (const width of [390, 1280]) {
+    test(`logs a run with Details, unchecks a done to-do with Undo, and long-presses a to-do at ${width}px`, async ({ page }) => {
+      const problems = [];
+      page.on('console', (message) => {
+        if (message.type() === 'error') {
+          problems.push(message.text());
+        }
+      });
+      page.on('pageerror', (error) => problems.push(error.message));
+      page.on('requestfailed', (request) => problems.push(request.url()));
+      page.on('response', (response) => {
+        if (response.status() >= 400) {
+          problems.push(`${response.status()} ${response.url()}`);
+        }
+      });
+      await page.setViewportSize({ width, height: 900 });
+      expect((await page.goto('/#/tasks')).status()).toBe(200);
+      await expect(page.locator('html')).toHaveAttribute('data-shell', 'ready');
+      await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.createTask({ description: 'Buy paint' });
+        await store.createTask({ description: 'Water the plants', status: 'completed' });
+        const run = await store.createTask({ description: 'Run' });
+        await store.updateRules(run.id, { 'goal-target': 3, 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
+        await store.logEntry(run.id, { checked: true });
+        store.close();
+      });
+
+      // 1. Click Run to log one check, verify Details + Undo toast alignment, open Details, and save time + comment.
+      const run = page.locator('.task-row', { hasText: 'Run' });
+      await expect(run.locator('.task-row__count')).toHaveText('1/3');
+      await run.getByRole('button', { name: 'Tick Run, 1 of 3 done' }).click();
+      await expect(run.locator('.task-row__count')).toHaveText('2/3');
+      const toast = page.locator('.toast', { hasText: 'Ticked, 2 of 3 done.' });
+      const detailsBtn = toast.getByRole('button', { name: 'Details' });
+      const undoBtn = toast.getByRole('button', { name: 'Undo' });
+      await expect(detailsBtn).toBeVisible();
+      await expect(undoBtn).toBeVisible();
+      await expectCenterAligned(toast.locator('.toast__text'), detailsBtn, { label: 'toast text and Details' });
+      await expectCenterAligned(detailsBtn, undoBtn, { label: 'toast Details and Undo' });
+
+      await detailsBtn.click();
+      await expect(toast).toHaveCount(0);
+      const runQuick = run.locator('.quick-log');
+      await expect(runQuick).toBeVisible();
+      await expect(runQuick.getByLabel('Hours')).toBeFocused();
+      // Geometry checks on the open Times quick entry at 390 and 1280 px.
+      const hoursBox = await runQuick.getByLabel('Hours').boundingBox();
+      const minutesBox = await runQuick.getByLabel('Minutes').boundingBox();
+      assertTopAligned(hoursBox, minutesBox, { label: 'Hours and Minutes' });
+      assertRightAligned(
+        await runQuick.locator('[aria-label="Close the quick log"] svg').boundingBox(),
+        await runQuick.getByRole('button', { name: 'Save', exact: true }).boundingBox(),
+        { label: 'Close icon and Save button right edge' },
+      );
+      assertCloserThan(
+        await runQuick.locator('.quick-log__wide .quick-log__label').boundingBox(),
+        await runQuick.getByLabel('Comment').boundingBox(),
+        await runQuick.getByRole('button', { name: 'Save', exact: true }).boundingBox(),
+        { label: 'Comment label proximity' },
+      );
+      await runQuick.getByLabel('Minutes').fill('45');
+      await runQuick.getByLabel('Comment').fill('10 km');
+      await runQuick.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(runQuick).toHaveCount(0);
+      await expect(run.locator('.task-row__count')).toHaveText('2/3');
+      await expect(run.locator('.task-row__spent')).toHaveText('45 min spent');
+
+      // 2. Click done "at least 1" to-do to uncheck with Undo, then restore with Undo.
+      const plants = page.locator('.task-row', { hasText: 'Water the plants' });
+      await plants.getByRole('button', { name: 'Mark Water the plants not done' }).click();
+      await expect(plants).toHaveAttribute('data-status', 'ready');
+      const uncheckedToast = page.locator('.toast', { hasText: 'Marked Water the plants not done.' });
+      await expect(uncheckedToast).toBeVisible();
+      await expect(uncheckedToast.getByRole('button', { name: 'Details' })).toHaveCount(0);
+      await uncheckedToast.getByRole('button', { name: 'Undo' }).click();
+      await expect(plants).toHaveAttribute('data-status', 'completed');
+
+      // 3. Long-press Buy paint status button to open quick entry without logging, then Escape to close.
+      const paint = page.locator('.task-row', { hasText: 'Buy paint' });
+      const paintStatus = paint.locator('.status-button');
+      await paintStatus.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, button: 0, pointerId: 1, clientX: 5, clientY: 5 });
+      await page.waitForTimeout(450);
+      await expect(paint.locator('.quick-log')).toBeVisible();
+      await paintStatus.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true, pointerId: 1 });
+      await expect(paint).toHaveAttribute('data-status', 'ready');
+      await page.keyboard.press('Escape');
+      await expect(paint.locator('.quick-log')).toHaveCount(0);
+      await expect(paintStatus).toBeFocused();
+
+      // 4. Right-click and keyboard `e` on Buy paint open quick entry without logging.
+      await paintStatus.click({ button: 'right' });
+      await expect(paint.locator('.quick-log')).toBeVisible();
+      await expect(paint).toHaveAttribute('data-status', 'ready');
+      await page.keyboard.press('Escape');
+      await expect(paint.locator('.quick-log')).toHaveCount(0);
+
+      await paint.locator('.task-row__open').focus();
+      await page.keyboard.press('e');
+      await expect(paint.locator('.quick-log')).toBeVisible();
+      await expect(paint).toHaveAttribute('data-status', 'ready');
+      await page.keyboard.press('Escape');
+      await expect(paint.locator('.quick-log')).toHaveCount(0);
+
+      expect(problems).toEqual([]);
+    });
+  }
 });

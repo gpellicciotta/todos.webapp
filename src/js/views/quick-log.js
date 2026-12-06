@@ -1,13 +1,15 @@
 /**
- * Quick log: the small non-modal form under a task row that logs one entry of a time, amount, or reading goal (`TSK-21`).
+ * Quick log: the small non-modal form under a task row that logs or edits one entry (`TSK-21`).
  *
- * It is titled after the task, such as "Log for Sport". The goal's own field comes first: Time spent as hours and minutes,
- * or the Amount or Reading with the goal's unit, followed by Comment. Check & Log adds a check to the entry.
+ * It is titled after the task, such as "Log for Sport". Time spent and Times goals show Time spent as hours and
+ * minutes; Amount and Reading goals show their value with the goal's unit, followed by Comment.
+ * Times entries always count as checked, even when time and comment are empty.
+ * With `entry`, the form prefills that logged entry and labels its submit button Save (for the log toast's Details).
  * Log posts one `log` entry through `submit` and closes the form; Close and Escape
  * close it without a change. A duration above 12 hours asks in place first, with Change and Log anyway.
  * `parseEntry` checks the values against the service limits: whole minutes, amounts with at most 3 decimals,
  * and labels limited by the connected server.
- * See docs/specs/ui-design.md, Quick Log.
+ * See docs/specs/ui-design.md, Quick Entry.
  */
 
 import { make } from '../ui/dom.js';
@@ -27,6 +29,7 @@ const STRINGS = Object.freeze({
   reading: 'Reading',
   label: 'Comment',
   log: 'Log',
+  save: 'Save',
   change: 'Change',
   anyway: 'Log anyway',
   ask: (seconds) => `Log ${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min? That is more than 12 hours.`,
@@ -122,16 +125,20 @@ function buttonOf(doc, action, text, kind) {
  * @param {Document} [options.document] the document
  * @param {string} options.description the task description, in the title
  * @param {{measure: string, unit: string|null}} options.goal the measure and unit of the goal, which choose its own field
+ * @param {object|null} [options.entry] an existing log entry to edit in place, prefilling the fields and showing Save
  * @param {(entry: object) => Promise<unknown>} options.submit posts the entry; a rejection with name `ValidationError` shows
  *   its message in the form, any other rejection closes the form after the caller reported it
  * @param {(reason: 'logged'|'cancel'|'failed') => void} options.close tells the caller to remove the form
  * @returns {{element: HTMLFormElement, focus: () => void}} the form and its focus action
  */
-export function createQuickLog({ document: doc = globalThis.document, description, goal, foods = [], labelMax = () => MAX_LABEL, submit, close }) {
+export function createQuickLog({ document: doc = globalThis.document, description, goal, entry = null, foods = [], labelMax = () => MAX_LABEL, submit, close }) {
   const element = make(doc, 'form', 'quick-log');
   element.setAttribute('role', 'group');
   element.setAttribute('aria-label', STRINGS.title(description));
   element.noValidate = true;
+  if (entry?.id) {
+    element.dataset.entryId = entry.id;
+  }
   const title = make(doc, 'p', 'quick-log__title', STRINGS.title(description));
   const head = make(doc, 'div', 'quick-log__head');
   const closeButton = make(doc, 'button', 'icon-button quick-log__close');
@@ -147,7 +154,8 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   closeButton.setAttribute('aria-label', 'Close the quick log');
   closeButton.title = 'Close';
   head.append(title, closeButton);
-  const own = goal.measure === 'time' ? 'time' : 'amount';
+  const isTimes = goal.measure === 'checks';
+  const own = goal.measure === 'time' || isTimes ? 'time' : 'amount';
   const hours = fieldOf(doc, 'hours', STRINGS.hours, { name: 'hours', type: 'number', min: '0', step: '1', inputMode: 'numeric' });
   const minutes = fieldOf(doc, 'minutes', STRINGS.minutes, { name: 'minutes', type: 'number', min: '0', max: '59', step: '1', inputMode: 'numeric' });
   const time = make(doc, 'div', 'quick-log__part quick-log__time field duration-field');
@@ -196,10 +204,28 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
   const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
   confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
   const actions = make(doc, 'div', 'quick-log__actions');
-  const log = buttonOf(doc, 'log', STRINGS.log, 'primary');
+  const log = buttonOf(doc, 'log', entry ? STRINGS.save : STRINGS.log, 'primary');
   const checkLog = buttonOf(doc, 'check-log', 'Check & Log', 'secondary');
+  checkLog.hidden = isTimes || Boolean(entry);
   actions.append(checkLog, log);
   element.append(head, time, amountPart, labelPart, error, confirm, actions);
+
+  if (entry) {
+    if (typeof entry['time-spent-seconds'] === 'number' && entry['time-spent-seconds'] > 0) {
+      const totalMinutes = Math.floor(entry['time-spent-seconds'] / 60);
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      hours.control.value = h > 0 ? String(h) : '';
+      minutes.control.value = m > 0 || h > 0 ? String(m) : '';
+    }
+    if (typeof entry.amount === 'number') {
+      amount.control.value = String(entry.amount);
+    }
+    if (entry.label) {
+      comment.value = entry.label;
+      growLogComment(comment);
+    }
+  }
 
   if (goal.measure === 'amount' && goal.unit?.toLowerCase() === 'kcal' && foods.some((entry) => entry.food?.units?.length)) {
     element.insertBefore(createFoodPicker({ document: doc, foods, amount: amount.control, comment }), time);
@@ -269,7 +295,7 @@ export function createQuickLog({ document: doc = globalThis.document, descriptio
     // Each attempt replaces an open question, so Log anyway never posts values that changed since.
     endQuestion();
     const read = parseEntry({
-      checked: withCheck,
+      checked: withCheck || isTimes || Boolean(entry?.checked),
       amount: hidden.amount ? '' : amount.control.value,
       hours: hidden.time ? '' : hours.control.value,
       minutes: hidden.time ? '' : minutes.control.value,
