@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>T0375 Status &amp; History wireframe review</title>
+<style>
+body { font: 16px/1.5 system-ui; max-width: 1100px; margin: auto; padding: 1rem; }
+section { border-top: 1px solid #888; padding: 1rem 0; }
+.comparison { display: flex; gap: 1rem; flex-wrap: wrap; }
+figure { margin: 0; flex: 1 1 300px; }
+img { max-width: 100%; border: 1px solid #aaa; }
+iframe { width: 100%; height: 650px; border: 1px solid #888; }
+textarea { display: block; width: 100%; box-sizing: border-box; }
+small { font-size: .7em; }
+button, select { font: inherit; }
+</style>
+</head>
+<body>
+<h1>T0375 Status &amp; History wireframe review</h1>
+<p>Choose Accept, Change, Drop, or Discuss and add a note. Decisions stay in this browser.</p>
+<p>Use j/k to move between entries; 1–4 selects a decision when outside a field.</p>
+<button id="export" type="button">Export Markdown</button>
+
+<section id="S1">
+<h2>S1: Status period navigation and entries <small>Severity: medium</small></h2>
+<p>Observed: Status showed only the current period, an inline Log form with Check &amp; Log, and a Total line.</p>
+<p>Proposed: Period navigation with ‹ › and Today, progress box with verdict, Select and Edit/Remove entries, no Total line, and right-aligned Add entry.</p>
+<div class="comparison">
+<figure><figcaption>Before · 390 px</figcaption><img src="before-task-editor-over-390-light.png" alt="Before Status tab"></figure>
+<figure><figcaption>After · 390 px</figcaption><img src="after-task-editor-today-390-light.png" alt="After Status today"></figure>
+</div>
+<p><a href="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/today">Open interactive wireframe</a> · <a href="before-task-editor-over-390-dark.png">Before, phone dark</a> · <a href="after-task-editor-today-390-dark.png">After, phone dark</a> · <a href="before-task-editor-over-1280-light.png">Before, desktop light</a> · <a href="after-task-editor-today-1280-light.png">After, desktop light</a> · <a href="after-task-editor-yesterday-390-light.png">Yesterday, phone</a> · <a href="after-task-editor-select-390-dark.png">Select, phone dark</a></p>
+<iframe title="Interactive Status today" src="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/today"></iframe>
+<p><label>Decision <select data-id="S1"><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p>
+<label>Note <textarea data-id="S1" rows="3"></textarea></label>
+</section>
+
+<section id="S2">
+<h2>S2: Status Add entry box <small>Severity: medium</small></h2>
+<p>Observed: Food logging used a separate From food catalogue band and Amount field with Check &amp; Log.</p>
+<p>Proposed: Right-aligned Add entry opens the shared entry form in place with Log on the measure row, optional Time spent, Comment, When chip, and Times count checkbox without a hint line.</p>
+<div class="comparison">
+<figure><figcaption>Before · 390 px</figcaption><img src="before-task-editor-food-390-light.png" alt="Before Status food form"></figure>
+<figure><figcaption>After · 390 px</figcaption><img src="after-task-editor-adding-390-light.png" alt="After Status Add entry"></figure>
+</div>
+<p><a href="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/adding">Open interactive wireframe</a> · <a href="after-task-editor-adding-1280-dark.png">Adding, desktop dark</a> · <a href="after-task-editor-time-only-390-light.png">Time without checking off, phone</a> · <a href="after-task-editor-week-390-light.png">Last week, phone</a></p>
+<iframe title="Interactive Status Add entry" src="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/adding"></iframe>
+<p><label>Decision <select data-id="S2"><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p>
+<label>Note <textarea data-id="S2" rows="3"></textarea></label>
+</section>
+
+<section id="S3">
+<h2>S3: Inline editing, verdict warning, and food edge cases <small>Severity: medium</small></h2>
+<p>Observed: Entries could only be removed within 24 hours, with no inline edit or verdict warning.</p>
+<p>Proposed: Inline edit with Cancel and Save, verdict change warning above Save, editable removed-catalogue food from stored unit kcal, and plain kcal edit for legacy merged entries.</p>
+<div class="comparison">
+<figure><figcaption>Verdict warning · 390 px</figcaption><img src="after-task-editor-verdict-390-light.png" alt="After verdict warning"></figure>
+<figure><figcaption>Food left catalogue · 390 px</figcaption><img src="after-task-editor-edit-gone-390-light.png" alt="After food left catalogue"></figure>
+</div>
+<p><a href="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/verdict">Open interactive wireframe</a> · <a href="after-task-editor-editing-390-light.png">Editing today, phone</a> · <a href="after-task-editor-edit-run-390-light.png">Editing a run, phone</a> · <a href="after-task-editor-edit-legacy-390-dark.png">Legacy food, phone dark</a></p>
+<iframe title="Interactive verdict warning" src="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/verdict"></iframe>
+<p><label>Decision <select data-id="S3"><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p>
+<label>Note <textarea data-id="S3" rows="3"></textarea></label>
+</section>
+
+<section id="S4">
+<h2>S4: Status actions <small>Severity: medium</small></h2>
+<p>Observed: Multi-check goals showed a checks stepper and previous periods offered a 24-hour Check off previous period button.</p>
+<p>Proposed: Right-aligned actions under the progress box: Mark started / Check off / Mark not done, Log one without a stepper, Reopen for failed one-offs; goal of None with Mark completed documented as planned, not drawn live.</p>
+<div class="comparison">
+<figure><figcaption>Done to-do · Mark not done</figcaption><img src="after-task-editor-actions-390-light.png" alt="After Status actions"></figure>
+<figure><figcaption>Open to-do · Mark started &amp; Check off</figcaption><img src="after-task-editor-time-only-390-light.png" alt="After Status time-only actions"></figure>
+</div>
+<p><a href="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/actions">Open interactive wireframe</a> · <a href="after-task-editor-actions-1280-dark.png">Actions, desktop dark</a> · <a href="after-task-editor-edit-run-390-light.png">Log one, phone</a></p>
+<iframe title="Interactive Status actions" src="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor/actions"></iframe>
+<p><label>Decision <select data-id="S4"><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p>
+<label>Note <textarea data-id="S4" rows="3"></textarea></label>
+</section>
+
+<section id="S5">
+<h2>S5: History Edit entries <small>Severity: medium</small></h2>
+<p>Observed: History occurrences were read-only without a direct jump to Status.</p>
+<p>Proposed: Quiet Edit entries button aligned on the fold's first group title row, opening Status at that occurrence's period.</p>
+<div class="comparison">
+<figure><figcaption>Before · 390 px</figcaption><img src="before-task-editor-history-daily-390-light.png" alt="Before History"></figure>
+<figure><figcaption>After · 390 px</figcaption><img src="after-task-editor-history-daily-390-light.png" alt="After History Edit entries"></figure>
+</div>
+<p><a href="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor-history/daily">Open interactive wireframe</a> · <a href="before-task-editor-history-daily-1280-dark.png">Before, desktop dark</a> · <a href="after-task-editor-history-daily-1280-dark.png">After, desktop dark</a> · <a href="after-task-editor-history-weekly-1280-dark.png">Weekly, desktop dark</a></p>
+<iframe title="Interactive History Edit entries" src="../../work/T0375-wireframe-and-specify-status-period-navigation-add-entry/docs/design/ui-wireframes.html#task-editor-history/daily"></iframe>
+<p><label>Decision <select data-id="S5"><option value="">Undecided</option><option>Accept</option><option>Change</option><option>Drop</option><option>Discuss</option></select></label></p>
+<label>Note <textarea data-id="S5" rows="3"></textarea></label>
+</section>
+
+<script>
+const key = 't0375-review';
+const fields = [...document.querySelectorAll('select,textarea')];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+for (const field of fields) {
+  field.value = saved[field.dataset.id + '-' + field.tagName] || '';
+  field.addEventListener('input', () => {
+    saved[field.dataset.id + '-' + field.tagName] = field.value;
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+}
+const sections = [...document.querySelectorAll('section')];
+let current = 0;
+document.addEventListener('keydown', (e) => {
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'j' || e.key === 'k') {
+    current = Math.max(0, Math.min(sections.length - 1, current + (e.key === 'j' ? 1 : -1)));
+    sections[current].scrollIntoView();
+  }
+  if ('1234'.includes(e.key)) {
+    const select = sections[current].querySelector('select');
+    select.selectedIndex = Number(e.key);
+    select.dispatchEvent(new Event('input'));
+  }
+});
+document.querySelector('#export').onclick = () => {
+  const lines = ['# T0375 Status & History wireframe review', ''];
+  for (const section of sections) {
+    lines.push('## ' + section.querySelector('h2').textContent, 'Decision: ' + (section.querySelector('select').value || 'Undecided'), '', 'Note: ' + section.querySelector('textarea').value, '');
+  }
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/markdown' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 't0375-review.md';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+</script>
+</body>
+</html>
