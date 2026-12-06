@@ -22,6 +22,8 @@
 
 Mechanical command: node scripts/check-sw-version.mjs --update
 Mechanical files: scripts/sw-precache-hashes.json
+Mechanical command: node scripts/sync-wireframe-icons.mjs
+Mechanical files: docs/design/ui-wireframes.html
 
 ### Tests
 - Unit: `tests/unit/quick-log.test.js` shows Time spent and Comment for Times, the number and Comment for Amount and Reading.

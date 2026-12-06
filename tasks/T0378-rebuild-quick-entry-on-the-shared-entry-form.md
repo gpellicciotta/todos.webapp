@@ -1,6 +1,7 @@
 ---
 id: T0378
 owner: "@gemini"
+session: antigravity-20261206-9f1352
 needs: []
 branch: task/T0378-rebuild-quick-entry-on-the-shared-entry-form
 worktree: .plan/work/T0378-rebuild-quick-entry-on-the-shared-entry-form
@@ -22,13 +23,13 @@ Completion check: `npx vitest run tests/unit/quick-log.test.js` and `npx playwri
 Size estimate: 7 files, 400 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0374 entry form and Quick Log rules and wireframes, and quick-log.js.
-- [ ] **[Implement]** Author failing unit tests and e2e scenarios for each measure, the disabled Log, closing, and the entries list.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Build the entry form as a shared module and rebuild quick entry on it.
-- [ ] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
-- [ ] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read the approved T0374 entry form and Quick Log rules and wireframes, and quick-log.js.
+- [x] **[Implement]** Author failing unit tests and e2e scenarios for each measure, the disabled Log, closing, and the entries list.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Build the entry form as a shared module and rebuild quick entry on it.
+- [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
+- [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +38,31 @@ Size estimate: 7 files, 400 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Verify]**
+  Confirmed new unit and e2e tests fail before implementation.
+  - Unit: 16 failed in quick-log.test.js.
+  - E2E: 2 failed on enabled Log while empty.
+
+- [2026-12-06] **[Implement]**
+  Built shared entry-form.js and rebuilt quick-log.js with period entries, inline Edit, Remove with Undo, and disabled Log.
+  - Undeclared: task-list.js, icons.svg, index.html, list.spec.js, task-list.test.js.
+  - Size note: Rebuilding quick-log.js and tests crossed typical line; single cohesive subsystem.
+
+- [2026-12-06] **[Visual]**
+  Captured before and after quick entry screenshots at 390 and 1280 px in light and dark.
+  - Before: [before-quick-entry-time-1280-light.png](T0378-rebuild-quick-entry-on-the-shared-entry-form/before-quick-entry-time-1280-light.png).
+  - After: [after-quick-entry-time-1280-light.png](T0378-rebuild-quick-entry-on-the-shared-entry-form/after-quick-entry-time-1280-light.png).
+
+- [2026-12-06] **[Verify]**
+  Verified 2467 unit tests, 8 quick-log-food e2e tests, 3 list e2e tests, ESLint, and service worker.
+  - Files touched: 11.
+  - Lines touched: 1184.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Read]**
+  Reviewed T0374 quick-entry wireframes, Entry Form and Quick Entry specs, visual alignment rules, and quick-log.js.
+
+- [2026-12-06] **[Doc]**
+  Updated module headers, Entry Form and Quick Entry rules in ui-design.md, and CHANGELOG.md.
 
