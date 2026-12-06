@@ -1,6 +1,7 @@
 ---
 id: T0379
 owner: "@gemini"
+session: antigravity-20261206-0fae0e
 needs: []
 branch: task/T0379-replace-the-food-picker-with-one-food-field
 worktree: .plan/work/T0379-replace-the-food-picker-with-one-food-field
@@ -21,13 +22,13 @@ Completion check: `npx vitest run tests/unit/food-picker.test.js tests/unit/quic
 Size estimate: 7 files, 380 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0374 food rules and wireframes, food-picker.js, quick-log.js, and task-editor.js.
-- [ ] **[Implement]** Author failing unit tests and e2e scenarios for food-and-unit options, a plain number, and logging one food.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Rebuild the food picker as the food parts on the entry form.
-- [ ] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
-- [ ] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read the approved T0374 food rules and wireframes, food-picker.js, quick-log.js, and task-editor.js.
+- [x] **[Implement]** Author failing unit tests and e2e scenarios for food-and-unit options, a plain number, and logging one food.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Rebuild the food picker as the food parts on the entry form.
+- [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
+- [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -36,4 +37,26 @@ Size estimate: 7 files, 380 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Verify]**
+  Confirmed red phase: 16 unit assertions and e2e food spec fail against old food picker.
+
+- [2026-12-06] **[Implement]**
+  Rebuilt food-picker.js as Food combobox, plain kcal input, Quantity, and live kcal sum across quick entry and Status.
+
+- [2026-12-06] **[Doc]**
+  Updated food-picker.js and entry-form.js headers, bumped service worker to 2026-12-06.10, and added CHANGELOG.md bullet.
+
+- [2026-12-06] **[Visual]**
+  Captured before and after screenshots of quick entry and Status Log form at 390 and 1280 px in light and dark.
+  - Before: [before-quick-entry-1280-light.png](T0379-replace-the-food-picker-with-one-food-field/before-quick-entry-1280-light.png), [before-status-log-1280-light.png](T0379-replace-the-food-picker-with-one-food-field/before-status-log-1280-light.png).
+  - After: [after-quick-entry-1280-light.png](T0379-replace-the-food-picker-with-one-food-field/after-quick-entry-1280-light.png), [after-status-log-1280-light.png](T0379-replace-the-food-picker-with-one-food-field/after-status-log-1280-light.png).
+
+- [2026-12-06] **[Verify]**
+  All 2,482 unit tests, 99 Playwright specs, geometry checks, ESLint, SW check, and design check passed.
+  - Undeclared files: src/js/views/entry-form.js and tests/e2e/task-editor.spec.js.
+  - Size note: shared entry-form integration and food test rewrites crossed typical line.
+  - Files touched: 9.
+  - Lines touched: 993.
+  - Reopenings: 0.
 
