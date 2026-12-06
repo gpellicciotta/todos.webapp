@@ -1,6 +1,7 @@
 ---
 id: T0377
 owner: "@gemini"
+session: antigravity-20261206-988e09
 needs: []
 branch: task/T0377-make-a-click-uncheck-a-done-to-do
 worktree: .plan/work/T0377-make-a-click-uncheck-a-done-to-do
@@ -22,13 +23,13 @@ Completion check: `npx vitest run tests/unit/quick-log.test.js tests/unit/all-ta
 Size estimate: 6 files, 300 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the approved T0374 rules in ui-design.md and the wireframes, task-list.js, and quick-log.js.
-- [ ] **[Implement]** Author failing unit tests and e2e scenarios for unchecking, Details, long-press, right-click, and the key.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Build the row clicks and the Details toast action.
-- [ ] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
-- [ ] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
+- [x] **[Read]**      Read the approved T0374 rules in ui-design.md and the wireframes, task-list.js, and quick-log.js.
+- [x] **[Implement]** Author failing unit tests and e2e scenarios for unchecking, Details, long-press, right-click, and the key.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Build the row clicks and the Details toast action.
+- [x] **[Verify]**    Run unit and e2e suites, geometry checks at 390 and 1280 px, lint, and the service-worker check.
+- [x] **[Doc]**       Update module headers, ui-design.md where the spec left gaps, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the changed screens before and after at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +38,26 @@ Size estimate: 6 files, 300 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Implement]**
+  Implemented target-1 uncheck with Undo, Details toast editing, and Times quick entry via long-press, right-click, and e.
+  - Undeclared files: tests/unit/task-list.test.js, tests/e2e/list.spec.js, docs/specs/ui-design.md.
+  - Size note: updated pre-T0374 assertions and added full pointer/keyboard coverage.
+
+- [2026-12-06] **[Visual]**
+  Captured and inspected before/after screenshots at 390 and 1280 px in light and dark themes.
+  - Before: [390 light](T0377-make-a-click-uncheck-a-done-to-do/before-390-light.png), [1280 dark](T0377-make-a-click-uncheck-a-done-to-do/before-1280-dark.png).
+  - After: [390 light](T0377-make-a-click-uncheck-a-done-to-do/after-390-light.png), [1280 dark](T0377-make-a-click-uncheck-a-done-to-do/after-details-1280-dark.png).
+
+- [2026-12-06] **[Verify]**
+  Verified 2462 unit tests, 71 Playwright tests with geometry checks, lint, and service-worker hashes.
+  - Files touched: 9.
+  - Lines touched: 763.
+  - Reopenings: 0.
+
+- [2026-12-06] **[Read]**
+  Reviewed T0374 row-click specs, wireframes, task-list.js, quick-log.js, and vendored toast behavior.
+
+- [2026-12-06] **[Doc]**
+  Updated task-list.js and quick-log.js headers, clarified row-click details in ui-design.md, and added a CHANGELOG entry.
 
