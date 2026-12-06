@@ -6,7 +6,7 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
  *
  * Four tabs under the header split the sections, with the vendored tabs.js; each open starts on Status (`TSK-18`).
  * Status: period navigation (`‹`, `›`, `Today`) on recurring tasks (`TSK-25`), the progress box with its meter and verdict,
- * the actions no log derives (Check off, the checks stepper, Mark started, Reopen, Check off previous period), the Log form,
+ * the actions no log derives (Mark started, Check off, Mark not done, Log one, Reopen), the Log form,
  * and the period's live entries with Remove, Select bulk removal, and Undo (TSK-21, TSK-22, TSK-24).
  * Past periods read from the service while connected and from the local stores in local mode.
  * What is logged decides the status, so there are no status buttons; the rules of progress sit in core/progress.js.
@@ -33,7 +33,7 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
  * there the panel sits beside the rows, so the user keeps typing the next task (`TSK-13`).
  */
 
-import { displayTask, foldLog, graceOccurrence, isPeriodEnd, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
+import { displayTask, foldLog, isPeriodEnd, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
 import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
@@ -51,12 +51,11 @@ import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
 /** Editor strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
   sections: 'Task sections', status: 'Status', notes: 'Notes', configuration: 'Configuration', history: 'History',
-  description: 'Description', completions: 'Completions', stepDown: 'Undo a completion', stepUp: 'Add a completion',
+  description: 'Description',
   count: (done, target) => `${done} of ${target}`,
-  previousPeriod: (day) => `Check off previous period (${day})`,
-  previousChecked: (day) => `Checked off the period of ${day}.`,
   uncancelHint: 'Uncancel in Configuration.',
-  checkOff: 'Check off', markStarted: 'Mark started', unmarkStarted: 'Unmark started', reopen: 'Reopen', notOnTrack: ', not on track',
+  checkOff: 'Check off', markNotDone: 'Mark not done', markedNotDone: (description) => `Marked ${description} not done.`,
+  logOne: 'Log one', markStarted: 'Mark started', unmarkStarted: 'Unmark started', reopen: 'Reopen', notOnTrack: ', not on track',
   progress: 'Progress', paceNow: (value) => `pace now: ${value}`,
   today: (day) => `Today, ${day}`, dueOn: (day) => `Due ${day}`,
   overLimit: (words) => `${words} over the limit`, overFails: 'The window fails if the progress stays above the limit at its end.',
@@ -182,6 +181,31 @@ function startValue(iso) {
   }
   const start = new Date(iso);
   return `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}T${pad(start.getHours())}:${pad(start.getMinutes())}`;
+}
+
+/**
+ * Copy the loggable fields of a stored log entry into an input payload for `store.logEntry`.
+ * @param {object} entry the stored `log` event
+ * @returns {object} the entry input
+ */
+function entryInputOf(entry) {
+  const input = {};
+  if (entry.checked) {
+    input.checked = true;
+  }
+  if (typeof entry['time-spent-seconds'] === 'number') {
+    input['time-spent-seconds'] = entry['time-spent-seconds'];
+  }
+  if (typeof entry.amount === 'number') {
+    input.amount = entry.amount;
+  }
+  if (entry.label) {
+    input.label = entry.label;
+  }
+  if (entry.food) {
+    input.food = entry.food;
+  }
+  return input;
 }
 
 /**
@@ -491,25 +515,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   nextLine.dataset.part = 'next';
   progressBox.append(progressText, meterWrap, nextLine);
 
-  // The actions that no log derives, and the checks stepper, centered under the progress box.
-  const checkOff = actionButton('check-off', STRINGS.checkOff, 'primary');
-  const stepper = el(doc, 'div', 'task-editor__stepper');
-  stepper.setAttribute('role', 'group');
-  stepper.setAttribute('aria-label', STRINGS.completions);
-  const stepDown = iconButton('minus', STRINGS.stepDown);
-  stepDown.dataset.step = 'down';
-  const stepUp = iconButton('plus', STRINGS.stepUp);
-  stepUp.dataset.step = 'up';
-  const countText = el(doc, 'span', 'task-editor__count');
-  countText.setAttribute('aria-live', 'polite');
-  stepper.append(stepDown, countText, stepUp);
-  stepper.hidden = true;
+  // Status actions, right-aligned under the progress box: secondary before primary so the main action ends on the right.
   const markStarted = actionButton('mark-started', STRINGS.markStarted);
+  const checkOff = actionButton('check-off', STRINGS.checkOff, 'primary');
+  const markNotDone = actionButton('mark-not-done', STRINGS.markNotDone);
+  const logOne = actionButton('log-one', STRINGS.logOne, 'primary');
   const reopen = actionButton('reopen', STRINGS.reopen);
-  const previousPeriod = actionButton('previous-period', '');
-  previousPeriod.classList.add('task-editor__previous');
   const actions = el(doc, 'div', 'task-editor__actions');
-  actions.append(checkOff, stepper, markStarted, reopen, previousPeriod);
+  actions.append(markStarted, checkOff, markNotDone, logOne, reopen);
 
   // The Log form shows every measure, with the goal's measure first.
   const logForm = el(doc, 'form', 'task-editor__log');
@@ -628,9 +641,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   // What the last fill showed, so a click acts on the state the user saw.
   let shownOccurrence = null;
   let closedSeries = false;
-  let graceNumber = null;
-  let graceDay = '';
-  let graceDone = false;
   let liveEntries = [];
   const pendingRemovals = new Map();
   let posting = Promise.resolve();
@@ -654,6 +664,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {string[]} types the event types
    */
   function post(types) {
+    flushRemovals();
     run(async () => {
       for (const type of types) {
         await store.postEvent(taskId, type);
@@ -662,26 +673,38 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   checkOff.addEventListener('click', () => run(() => store.logEntry(taskId, { checked: true })));
-  markStarted.addEventListener('click', () => post([shownOccurrence?.status === 'ready' ? 'start' : 'unstart']));
-  reopen.addEventListener('click', () => post(['reopen']));
-  stepper.addEventListener('click', (event) => {
-    const button = event.target.closest?.('button[data-step]');
-    if (!button || button.disabled || !shownOccurrence) {
+  logOne.addEventListener('click', () => run(() => store.logEntry(taskId, { checked: true })));
+  markNotDone.addEventListener('click', () => {
+    if (!task || !shownOccurrence) {
       return;
     }
-    const latest = liveEntries.find((entry) => entry.checked);
-    run(() => (button.dataset.step === 'up' ? store.logEntry(taskId, { checked: true }) : latest ? store.undoLog(taskId, latest.id) : Promise.resolve()));
-  });
-  previousPeriod.addEventListener('click', () => {
-    if (graceNumber !== null && !previousPeriod.disabled) {
-      const named = graceNumber;
-      const day = graceDay;
-      run(async () => {
-        await store.logEntry(taskId, { checked: true }, { occurrence: named });
-        toaster.show(STRINGS.previousChecked(day));
+    const checked = liveEntries.filter((entry) => entry.checked);
+    const embedded = checked.length
+      ? checked
+      : (shownOccurrence.entries ?? []).filter((entry) => typeof entry === 'object' && entry?.checked);
+    const restore = embedded.length ? embedded.map(entryInputOf) : [{ checked: true }];
+    const description = task.description;
+    run(async () => {
+      if (embedded.length) {
+        for (const entry of embedded) {
+          await store.undoLog(taskId, entry.id);
+        }
+      }
+      else {
+        await store.postEvent(taskId, 'uncomplete');
+      }
+      toaster.show(STRINGS.markedNotDone(description), {
+        undo: true,
+        onAction: () => run(async () => {
+          for (const input of restore) {
+            await store.logEntry(taskId, input);
+          }
+        }),
       });
-    }
+    });
   });
+  markStarted.addEventListener('click', () => post([shownOccurrence?.status === 'ready' ? 'start' : 'unstart']));
+  reopen.addEventListener('click', () => post(['reopen']));
   function commitRemoval(id) {
     const removal = pendingRemovals.get(id);
     if (!removal || removal.committing) {
@@ -1742,40 +1765,23 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       paceMark.style.setProperty('--pace-share', `${windowShare(occurrence, now()) * 100}%`);
     }
 
-    // The actions that no log derives and the Log form show only on the current period for editors.
+    // Status actions and the Log form show only on the current period for editors, and only while preconditions hold (`TSK-4`).
     const cancelled = status === 'cancelled';
     const countable = p.measure === 'checks';
+    const checkGoal = countable && p.direction === 'at-least' && p.target <= 1;
+    const done = status === 'completed';
+    const canLog = !cancelled && status !== 'failed' && !closedSeries && !upcoming;
     statusFields.hidden = !isCurrent || readOnly;
-    actions.hidden = !isCurrent || readOnly;
     logForm.hidden = !isCurrent || readOnly;
-    checkOff.hidden = !countable || p.target > 1;
-    checkOff.disabled = closed;
-    const live = liveEntries.some((entry) => entry.checked);
-    stepper.hidden = !countable || p.target <= 1;
-    const count = STRINGS.count(p.value ?? 0, p.target);
-    // The count is a live region, so it changes only when the count does.
-    if (countText.textContent !== count) {
-      countText.textContent = count;
-    }
-    stepDown.disabled = cancelled || closed || !live;
-    stepUp.disabled = cancelled || closed;
+    checkOff.hidden = !checkGoal || done || !canLog;
+    markNotDone.hidden = !checkGoal || !done || cancelled || closedSeries || upcoming;
+    logOne.hidden = !countable || checkGoal || !canLog || (closed && p.direction === 'at-most');
     const started = status === 'in-progress' && !(p.value !== null && (p.measure === 'reading' || p.value > 0)) && liveEntries.length === 0
       && !(occurrence.entries?.length > 0);
-    markStarted.hidden = !(status === 'ready' || started) || closedSeries || stale;
+    markStarted.hidden = !(status === 'ready' || started) || closedSeries || stale || upcoming;
     markStarted.textContent = status === 'ready' ? STRINGS.markStarted : STRINGS.unmarkStarted;
     reopen.hidden = !(closedSeries || (status === 'failed' && !recurring && p.direction === 'at-least'));
-    graceNumber = graceOccurrence(task, now());
-    previousPeriod.hidden = graceNumber === null || !countable || graceDone;
-    previousPeriod.disabled = cancelled;
-    if (graceNumber !== null) {
-      // The previous period ends where the current one starts; a cached one past its end ends at its due time.
-      const baseCurrent = task['current-occurrence'];
-      const end = Date.parse(graceNumber === baseCurrent.occurrence ? baseCurrent['due-time'] : baseCurrent['start-time']);
-      const day = editorDay(end - 1, dayOptions()).text;
-      graceDay = editorDay(end - 1, { ...dayOptions(), lower: true }).text;
-      previousPeriod.textContent = STRINGS.previousPeriod(day);
-      previousPeriod.title = editorDay(end - 1, dayOptions()).title;
-    }
+    actions.hidden = !isCurrent || readOnly || [markStarted, checkOff, markNotDone, logOne, reopen].every((button) => button.hidden);
     const currentCancelled = current.status === 'cancelled';
     cancelTask.textContent = currentCancelled ? STRINGS.uncancelTask : STRINGS.cancelTask;
     // Cancel task needs an open occurrence; a cancelled one offers Uncancel, and a finished one neither.
@@ -2090,14 +2096,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         ]);
         return { remoteEv, localEv };
       };
-      // Check off previous period offers only an unmet checks period. While connected, the service may know more than the device.
-      const grace = graceOccurrence(next, now());
-      const checksGoal = (next['current-occurrence']['goal-measure'] ?? 'checks') === 'checks';
-      const readGrace = async () => (connected && checksGoal && grace !== null && grace !== next['current-occurrence'].occurrence
-        ? readServerOccurrences(api, taskId)
-        : connected && remoteLoaded ? readServerOccurrences(api, taskId) : null);
+      const readRemote = async () => (connected && remoteLoaded ? readServerOccurrences(api, taskId) : null);
       const [all, ids, notes, occurrences, user, eventPair, remote] = await Promise.all([store.listLists(), store.listsOfTask(taskId), store.notesOfTask(taskId),
-        store.occurrencesOfTask(taskId), store.queue?.getState?.('user-id'), readEvents(), readGrace()]);
+        store.occurrencesOfTask(taskId), store.queue?.getState?.('user-id'), readEvents(), readRemote()]);
       if (destroyed) {
         return;
       }
@@ -2119,8 +2120,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
           pendingRemovals.delete(id);
         }
       }
-      graceDone = [next['current-occurrence'], ...occurrences, ...(remoteOccurrences ?? [])]
-        .some((occurrence) => occurrence.occurrence === grace && occurrence.status === 'completed');
       userId = user ?? null;
       setEvents(eventPair.localEv, eventPair.remoteEv);
       lists = [...all].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));

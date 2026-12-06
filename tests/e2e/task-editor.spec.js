@@ -822,46 +822,121 @@ test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle 
   expect(problems).toEqual([]);
 });
 
-test('the stepper steps a target-3 task up to 2 and back to 0 with undos, and Mark started toggles the start', async ({ page }) => {
+test('Log one increments a target-3 task without a stepper, Remove undoes entries, and Mark started toggles the start', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
-  const id = await seed(page);
+  await seed(page);
   const panel = await openEditor(page);
   await setTarget(panel, '3');
   await showTab(panel, 'Status');
-  const stepper = panel.getByRole('group', { name: 'Completions' });
   const line = panel.locator('.task-editor__heading-status');
+  const logOne = panel.getByRole('button', { name: 'Log one', exact: true });
+  await expect(panel.locator('.task-editor__stepper')).toHaveCount(0);
   await expect(panel.getByRole('button', { name: 'Check off', exact: true })).toBeHidden();
+  await expect(logOne).toBeVisible();
   await expect(line).toHaveText('To do');
-  await expect(stepper.getByRole('button', { name: 'Undo a completion' })).toBeDisabled();
   for (const done of [1, 2]) {
-    await stepper.getByRole('button', { name: 'Add a completion' }).click();
-    await expect(stepper.locator('.task-editor__count')).toHaveText(`${done} of 3`);
+    await logOne.click();
+    await expect(panel.locator('[data-part="progress"]')).toContainText(`${done} / 3`);
   }
   await expect(line).toHaveText('In progress');
   await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(2);
   await expect(panel.getByRole('button', { name: 'Unmark started' })).toBeHidden();
-  for (const left of [1, 0]) {
-    await stepper.getByRole('button', { name: 'Undo a completion' }).click();
-    await expect(stepper.locator('.task-editor__count')).toHaveText(`${left} of 3`);
+  // Remove both entries via Select bulk removal, then confirm Mark started / Unmark started work again.
+  await panel.getByRole('button', { name: 'Select', exact: true }).click();
+  for (const checkbox of await panel.locator('[data-part="entries"] .entry__pick').all()) {
+    await checkbox.check();
   }
+  await panel.getByRole('button', { name: 'Remove 2 entries', exact: true }).click();
+  await expect(panel.locator('[data-part="progress"]')).toContainText('0 / 3');
   await expect(line).toHaveText('To do');
   await panel.getByRole('button', { name: 'Mark started' }).click();
   await expect(line).toHaveText('In progress');
   await panel.getByRole('button', { name: 'Unmark started' }).click();
   await expect(line).toHaveText('To do');
-  const stored = await page.evaluate(async (taskId) => {
-    const { openStore } = await import('/js/store/db.js');
-    const store = await openStore();
-    const task = await store.getTask(taskId);
-    const events = await store.eventsOfTask(taskId);
-    store.close();
-    return { occurrence: task['current-occurrence'], events: events.map((event) => event.type) };
-  }, id);
-  expect(stored.occurrence).toMatchObject({ progress: 0, status: 'ready' });
-  expect(stored.events).toEqual(['create', 'edit-lifecycle-rules', 'log', 'log', 'undo-log', 'undo-log', 'start', 'unstart']);
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`Status actions log one on a 3-a-week task and mark a done to-do not done by pointer and keyboard at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    expect((await page.goto('/#/tasks')).status()).toBe(200);
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const { runId, todoId } = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const run = await store.createTask({ description: 'Run 3 times a week' });
+      await store.updateRules(run.id, {
+        'goal-direction': 'at-least',
+        'goal-measure': 'checks',
+        'goal-target': 3,
+        'recurrence-unit': 'week',
+        'recurrence-interval': 1,
+        timezone: 'UTC',
+      });
+      const todo = await store.createTask({ description: 'Water the plants' });
+      store.close();
+      return { runId: run.id, todoId: todo.id };
+    });
+
+    // 1. 3-a-week Times task: Log one + Mark started right-aligned under progress box, no stepper, no previous period.
+    await page.goto(`/#/tasks/${runId}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const progressBox = panel.locator('[data-part="progress-box"]');
+    const markStarted = panel.getByRole('button', { name: 'Mark started', exact: true });
+    const logOne = panel.getByRole('button', { name: 'Log one', exact: true });
+    await expect(logOne).toBeVisible();
+    await expect(markStarted).toBeVisible();
+    await expect(panel.locator('.task-editor__stepper')).toHaveCount(0);
+    await expect(panel.locator('[data-action="previous-period"]')).toHaveCount(0);
+    await expect(panel.getByRole('button', { name: 'Check off', exact: true })).toBeHidden();
+    await expectStackedBelow(progressBox, logOne, { minGap: 8, label: `${width}px: Log one below progress box` });
+    await expectRightAligned(progressBox, logOne, { label: `${width}px: Log one right-aligned with progress box` });
+    await expectCenterAligned(markStarted, logOne, { label: `${width}px: Mark started and Log one center-aligned` });
+
+    // Pointer click logs first check; keyboard Enter logs second check.
+    await logOne.click();
+    await expect(panel.locator('[data-part="progress"]')).toContainText('1 / 3');
+    await expect(markStarted).toBeHidden();
+    await logOne.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel.locator('[data-part="progress"]')).toContainText('2 / 3');
+    await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(2);
+
+    // 2. "At least 1" Times task: Check off -> done -> Mark not done -> Undo toast restores done.
+    await page.goto(`/#/tasks/${todoId}`);
+    const checkOff = panel.getByRole('button', { name: 'Check off', exact: true });
+    const markNotDone = panel.getByRole('button', { name: 'Mark not done', exact: true });
+    await expect(checkOff).toBeVisible();
+    await expect(markStarted).toBeVisible();
+    await expect(markNotDone).toBeHidden();
+    await expectCenterAligned(markStarted, checkOff, { label: `${width}px: Mark started and Check off center-aligned` });
+    await expectRightAligned(progressBox, checkOff, { label: `${width}px: Check off right-aligned with progress box` });
+
+    await checkOff.click();
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
+    await expect(checkOff).toBeHidden();
+    await expect(markNotDone).toBeVisible();
+    await expectStackedBelow(progressBox, markNotDone, { minGap: 8, label: `${width}px: Mark not done below progress box` });
+    await expectRightAligned(progressBox, markNotDone, { label: `${width}px: Mark not done right-aligned with progress box` });
+
+    // Keyboard activation of Mark not done marks not done, moves focus to status line, and shows Undo toast.
+    await markNotDone.focus();
+    await page.keyboard.press('Enter');
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('To do');
+    await expect(markNotDone).toBeHidden();
+    await expect(checkOff).toBeVisible();
+    await expect(panel.locator('.task-editor__status')).toBeFocused();
+    const toast = page.locator('.toast', { hasText: 'Marked Water the plants not done.' });
+    await expect(toast).toBeVisible();
+    await toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(panel.locator('.task-editor__heading-status')).toHaveText('Completed');
+    await expect(markNotDone).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    expect(problems).toEqual([]);
+  });
+}
 
 test('logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22)', async ({ page }) => {
   const problems = watch(page);

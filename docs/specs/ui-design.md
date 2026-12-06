@@ -973,8 +973,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
     Behind pace, it reads `"Behind pace: half the week is gone, 1 of 3 done."`
 - **[Decided]** Status actions sit under the progress box, right-aligned, only while their preconditions hold (`TSK-4`):
   - Times, at least 1: `Mark started` (or `Unmark started` while no entry applies and progress is 0) and `Check off`; once done, `Mark not done`.
+    `Mark not done` undoes the check entry and shows the same Undo toast as a row uncheck (`"Marked {{description}} not done."`).
     A carried reading counts as progress, so it hides `Unmark started`.
-  - Times, at least N: `Log one`; the checks stepper goes, since Remove on an entry replaces its minus.
+  - Times, at least N (and open Times, at most): `Log one`; the checks stepper goes, since Remove on an entry replaces its minus.
   - Failed "at least" one-off: `Reopen`; the task stays open and overdue, since `expire` never repeats.
     A failed "at most" task offers no `Reopen`; editing or removing its entries changes its verdict instead.
   - `"Check off previous period"` goes: `‹` and `Add entry` on that period replace it (`TSK-16`, `TSK-25`).

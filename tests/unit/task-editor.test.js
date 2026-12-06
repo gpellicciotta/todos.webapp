@@ -1649,42 +1649,74 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   it('makes Check off the main action of a Check goal, logging a check', async () => {
     await open(goalTask({}));
     expect(visible(action('check-off'))).toBe(true);
-    expect(visible(q('.task-editor__stepper'))).toBe(false);
+    expect(visible(action('mark-not-done'))).toBe(false);
+    expect(visible(action('log-one'))).toBe(false);
+    expect(q('.task-editor__stepper')).toBeNull();
+    const buttons = [...document.querySelectorAll('.task-editor__actions > button:not([hidden])')];
+    expect(buttons.map((button) => button.dataset.action)).toEqual(['mark-started', 'check-off']);
     await click(action('check-off'));
     expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true });
     expect(store.postEvent).not.toHaveBeenCalled();
   });
 
-  it('disables Check off once the task finished or was cancelled', async () => {
-    await open(goalTask({}, { status: 'completed', progress: 1, 'close-time': '2026-11-24T00:00:00.000Z' }));
-    expect(action('check-off').disabled).toBe(true);
-    await panel.destroy();
-    await open(goalTask({}, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
-    expect(action('check-off').disabled).toBe(true);
-  });
-
-  it('shows the stepper of a checks goal above 1, centered, logging a check with plus and undoing the latest with minus', async () => {
-    const events = [logged('c1', { checked: true }, '2026-11-24T09:00:00.000Z'), logged('c2', { checked: true }, '2026-11-25T09:00:00.000Z')];
-    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 2, entries: ['c1', 'c2'] }), { events });
-    const stepper = q('.task-editor__stepper');
-    expect(visible(stepper)).toBe(true);
+  it('shows Mark not done on a done "at least 1" task, undoing its check with an Undo toast', async () => {
+    const toaster = { show: vi.fn() };
+    const entry = logged('c1', { checked: true, label: 'Balcony' }, '2026-11-24T09:00:00.000Z');
+    await open(goalTask({}, { status: 'completed', progress: 1, 'close-time': '2026-11-24T09:00:00.000Z', entries: ['c1'] }), { events: [entry], toaster });
     expect(visible(action('check-off'))).toBe(false);
-    const count = stepper.querySelector('.task-editor__count');
-    expect([count.textContent, count.getAttribute('aria-live')]).toEqual(['2 of 3', 'polite']);
-    await click(stepper.querySelector('button[data-step="up"]'));
-    expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true });
-    await click(stepper.querySelector('button[data-step="down"]'));
-    expect(store.undoLog).toHaveBeenCalledWith('t1', 'c2');
+    expect(visible(action('mark-not-done'))).toBe(true);
+    expect(action('mark-not-done').textContent).toBe('Mark not done');
+    await click(action('mark-not-done'));
+    expect(store.undoLog).toHaveBeenCalledWith('t1', 'c1');
+    expect(toaster.show).toHaveBeenCalledTimes(1);
+    const [message, options] = toaster.show.mock.lastCall;
+    expect(message).toBe('Marked Eat well not done.');
+    expect(options.undo).toBe(true);
+    await options.onAction();
+    expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true, label: 'Balcony' });
   });
 
-  it('disables minus without a live check, and both steps on a cancelled task', async () => {
-    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 0 }));
-    const step = (direction) => q(`.task-editor__stepper button[data-step="${direction}"]`);
-    expect([step('down').disabled, step('up').disabled]).toEqual([true, false]);
+  it('shows Mark not done on a done recurring "at least 1" period and falls back to uncomplete without a live entry', async () => {
+    const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+    await open(goalTask({}, { status: 'completed', progress: 1, 'close-time': null }, weekly));
+    expect(visible(action('check-off'))).toBe(false);
+    expect(visible(action('mark-not-done'))).toBe(true);
+    await click(action('mark-not-done'));
+    expect(store.postEvent).toHaveBeenCalledWith('t1', 'uncomplete');
+  });
+
+  it('hides Check off, Mark not done, and Log one on cancelled or upcoming tasks', async () => {
+    await open(goalTask({}, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
+    expect([visible(action('check-off')), visible(action('mark-not-done')), visible(action('log-one'))]).toEqual([false, false, false]);
     await panel.destroy();
-    await open(goalTask({ target: 3 }, { status: 'cancelled', progress: 1, 'close-time': '2026-11-24T00:00:00.000Z', entries: ['c1'] }),
-      { events: [logged('c1', { checked: true }, '2026-11-24T09:00:00.000Z')] });
-    expect([step('down').disabled, step('up').disabled]).toEqual([true, true]);
+    await open(goalTask({}, { 'start-time': '2026-11-27T09:00:00.000Z' }), { now: '2026-11-26T12:00:00.000Z' });
+    expect([visible(action('check-off')), visible(action('mark-started')), visible(action('mark-not-done'))]).toEqual([false, false, false]);
+  });
+
+  it('shows Log one and no stepper on an "at least N" Times task, logging one check on click', async () => {
+    const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+    const events = [logged('c1', { checked: true }, '2026-11-24T09:00:00.000Z')];
+    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 1, entries: ['c1'] }, weekly), { events });
+    expect(q('.task-editor__stepper')).toBeNull();
+    expect(visible(action('check-off'))).toBe(false);
+    expect(visible(action('mark-not-done'))).toBe(false);
+    expect(visible(action('log-one'))).toBe(true);
+    expect(action('log-one').textContent).toBe('Log one');
+    expect(action('log-one').classList.contains('button--primary')).toBe(true);
+    await click(action('log-one'));
+    expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true });
+  });
+
+  it('keeps Log one available above target on a recurring "at least N" task, and hides it when cancelled or failed', async () => {
+    const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+    await open(goalTask({ target: 3 }, { status: 'completed', progress: 3, 'close-time': null }, weekly));
+    expect(visible(action('log-one'))).toBe(true);
+    await panel.destroy();
+    await open(goalTask({ target: 3 }, { status: 'cancelled', progress: 1, 'close-time': '2026-11-24T00:00:00.000Z' }));
+    expect(visible(action('log-one'))).toBe(false);
+    await panel.destroy();
+    await open(goalTask({ target: 3 }, { status: 'failed', progress: 1, 'close-time': '2026-11-24T00:00:00.000Z' }));
+    expect(visible(action('log-one'))).toBe(false);
   });
 
   it('offers Mark started while To do, posting start, then Unmark started while nothing was logged', async () => {
@@ -1725,62 +1757,22 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   it('offers Reopen on a closed recurring series, which opens a fresh period', async () => {
     const rules = { 'recurrence-unit': 'day', 'recurrence-interval': 1, 'recurrence-end-count': 1, timezone: 'UTC' };
     await open(goalTask({}, { status: 'completed', progress: 1, 'close-time': '2026-11-24T00:00:00.000Z', 'start-time': '2026-11-23T00:00:00.000Z', 'due-time': '2026-11-24T00:00:00.000Z' }, rules));
-    expect(action('check-off').disabled).toBe(true);
+    expect(visible(action('check-off'))).toBe(false);
+    expect(visible(action('mark-not-done'))).toBe(false);
+    expect(visible(action('reopen'))).toBe(true);
     await click(action('reopen'));
     expect(store.postEvent).toHaveBeenCalledWith('t1', 'reopen');
   });
 
-  it('checks off the previous period within 24 hours after it ended, naming its last day', async () => {
+  it('finds no Check off previous period button in a new period (TSK-16, TSK-25)', async () => {
     const daily = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
     const second = { occurrence: 2, 'start-time': '2026-11-05T00:00:00.000Z', 'due-time': '2026-11-06T00:00:00.000Z' };
-    await open(goalTask({}, second, daily), { now: '2026-11-05T10:00:00.000Z' });
-    expect(action('previous-period').textContent).toBe('Check off previous period (Yesterday)');
-    await click(action('previous-period'));
-    expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true }, { occurrence: 1 });
-    await panel.destroy();
-    await open(goalTask({}, second, daily), { now: '2026-11-07T10:00:00.000Z' });
-    expect(visible(action('previous-period'))).toBe(false);
-  });
-
-  describe('a previous period that is already completed', () => {
-    const daily = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
-    const today = { occurrence: 2, 'start-time': '2026-11-05T00:00:00.000Z', 'due-time': '2026-11-06T00:00:00.000Z' };
-    const yesterday = { 'task-id': 't1', occurrence: 1, 'start-time': '2026-11-04T00:00:00.000Z', 'due-time': '2026-11-05T00:00:00.000Z', status: 'completed' };
-    const now = '2026-11-05T10:00:00.000Z';
-
-    it('hides the previous period button', async () => {
-      await open(goalTask({}, today, daily), { now, occurrences: [yesterday] });
-      expect(visible(action('previous-period'))).toBe(false);
-    });
-
-    it('asks the service while connected, as the local copy may be behind', async () => {
-      const api = {
-        send: vi.fn(async (method, path) => ({ status: 200, ok: true, headers: { get: () => null }, body: path.endsWith('/occurrences') ? [yesterday] : [] })),
-      };
-      await open(goalTask({}, today, daily), { now, occurrences: [{ ...yesterday, status: 'failed' }], api });
-      expect(visible(action('previous-period'))).toBe(false);
-    });
-
-    it('keeps the button for an unmet period, and confirms the check with a toast', async () => {
-      const toaster = { show: vi.fn() };
-      await open(goalTask({}, today, daily), { now, occurrences: [{ ...yesterday, status: 'failed' }], toaster });
-      await click(action('previous-period'));
-      expect(toaster.show).toHaveBeenCalledWith('Checked off the period of yesterday.');
-    });
-  });
-
-  it('disables the previous period button on a cancelled task, and posts nothing', async () => {
-    const daily = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
-    const cancelled = { occurrence: 2, 'start-time': '2026-11-05T00:00:00.000Z', 'due-time': '2026-11-06T00:00:00.000Z', status: 'cancelled', 'close-time': '2026-11-05T05:00:00.000Z' };
-    await open(goalTask({}, cancelled, daily), { now: '2026-11-05T10:00:00.000Z' });
-    expect(action('previous-period').disabled).toBe(true);
-    await click(action('previous-period'));
-    expect(store.logEntry).not.toHaveBeenCalled();
-  });
-
-  it('hides the previous period button on a one-off task', async () => {
-    await open(goalTask({}));
-    expect(visible(action('previous-period'))).toBe(false);
+    const first = { 'task-id': 't1', occurrence: 1, 'start-time': '2026-11-04T00:00:00.000Z', 'due-time': '2026-11-05T00:00:00.000Z', status: 'failed' };
+    const api = { send: vi.fn(async () => ({ status: 200, ok: true, headers: { get: () => null }, body: [first] })) };
+    await open(goalTask({}, second, daily), { now: '2026-11-05T10:00:00.000Z', occurrences: [first], api });
+    expect(action('previous-period')).toBeNull();
+    expect(document.body.textContent).not.toContain('Check off previous period');
+    expect(api.send).not.toHaveBeenCalledWith('GET', '/api/tasks/t1/occurrences');
   });
 
   it('shows the status, with Uncancel in Configuration, on a cancelled task whose time and amounts still log', async () => {
@@ -2265,14 +2257,15 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   });
 
   describe('focus', () => {
-    it('passes the focus of a control that disables to the status line', async () => {
+    it('passes the focus of a control that hides to the status line', async () => {
       const task = goalTask({}, {});
       await open(task);
       action('check-off').focus();
       task['current-occurrence'] = { ...task['current-occurrence'], status: 'completed', progress: 1, 'close-time': '2026-11-26T00:00:00.000Z' };
       store.listeners.forEach((listener) => listener({ operation: 'logEntry' }));
-      await vi.waitFor(() => expect(action('check-off').disabled).toBe(true));
+      await vi.waitFor(() => expect(visible(action('check-off'))).toBe(false));
       await tick();
+      expect(visible(action('mark-not-done'))).toBe(true);
       expect(document.activeElement).toBe(document.querySelector('.task-editor__status'));
     });
   });
