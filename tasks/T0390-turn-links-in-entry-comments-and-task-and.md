@@ -13,10 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 2582.9, input: 1192289, output: 132820, cache_read: 40926388}
-review_status: pending
+  review: {turns: 1, duration_s: 143.5, input: 16, output: 2418, cache_read: 393371, cache_write: 30903}
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-06T19:02:39Z"
-work_duration: 1766.9
+work_duration: 13539.6
+reviewed_by: "@claude"
+review_session: claude-20261206-daa61a
 ---
 # T0390: Turn links in entry comments and task and list descriptions into clickable links
 
@@ -38,7 +41,7 @@ Size estimate: 9 files, 400 lines
 - [x] **[Verify]**    Run the unit suite, the affected e2e specs, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot each surface before and after at 390 and 1280 px in light and dark.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -105,4 +108,8 @@ Size estimate: 9 files, 400 lines
 
 - [2026-12-06] **[Review]**
   Round 2 requested (mode: agent).
+
+- [2026-12-06] **[Review]**
+  Round 2 approved by @claude: The Round 1 blocking defect is fixed.
+  - Findings: [review-findings-2.md](T0390-turn-links-in-entry-comments-and-task-and/review-findings-2.md).
 
