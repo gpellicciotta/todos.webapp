@@ -1,7 +1,7 @@
 ---
 id: T0374
-owner: "@codex"
-session: codex-20261206-142c9d
+owner: "@gemini"
+session: antigravity-20261206-31203d
 needs: []
 branch: task/T0374-wireframe-and-specify-the-entry-form-quick-entry
 worktree: .plan/work/T0374-wireframe-and-specify-the-entry-form-quick-entry
@@ -12,8 +12,9 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 98.1, input: 55814, output: 3158, cache_read: 729600, cache_write: 0}
-work_duration: 104.8
+  worker: {turns: 2, duration_s: 767.6, input: 55814, output: 3158, cache_read: 729600, cache_write: 0}
+work_duration: 5520.0
+contributors: "@codex"
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
 
@@ -28,11 +29,11 @@ Size estimate: 6 files, 650 lines
 ## Task Execution Steps
 - [x] **[Read]**      Read design/design-notes.md, the proposal screens, Task Row, Quick Log, and Foods in ui-design.md.
 - [x] **[Implement]** Author failing wireframe unit and e2e tests for the entry form, quick entry, and row clicks.
-- [ ] **[Verify]**    Run the wireframe tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Redraw the quick entry and row click wireframes from the proposal, as its states show them.
-- [ ] **[Doc]**       Update requirements, ui-design.md, visual-style-guide.md where needed, and CHANGELOG.md.
-- [ ] **[Verify]**    Run the wireframe tests, lint, the service-worker check, and markdown lint.
-- [ ] **[Visual]**    Screenshot the changed wireframes before and after at 390 and 1280 px in light and dark.
+- [x] **[Verify]**    Run the wireframe tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Redraw the quick entry and row click wireframes from the proposal, as its states show them.
+- [x] **[Doc]**       Update requirements, ui-design.md, visual-style-guide.md where needed, and CHANGELOG.md.
+- [x] **[Verify]**    Run the wireframe tests, lint, the service-worker check, and markdown lint.
+- [x] **[Visual]**    Screenshot the changed wireframes before and after at 390 and 1280 px in light and dark.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -47,4 +48,22 @@ Size estimate: 6 files, 650 lines
 
 - [2026-12-06] **[Review]**
   Manager: not blocked. Continue past the red phase: redraw the wireframes, update the docs, verify, then request review.
+
+- [2026-12-06] **[Implement]**
+  Redrew row-clicks and quick-entry wireframes from the proposal with measure-specific fields, food combobox, inline edit, and aligned entry rows.
+
+- [2026-12-06] **[Doc]**
+  Updated requirements, ui-design.md, visual-style-guide.md, and CHANGELOG.md for measure-based row clicks, quick entry, shared entry form, and food parts.
+
+- [2026-12-06] **[Visual]**
+  Captured before and after wireframe screenshots at 390 and 1280 px in light and dark themes.
+  - Before: [before-quick-log-form-1280-light.png](T0374-wireframe-and-specify-the-entry-form-quick-entry/before-quick-log-form-1280-light.png).
+  - After: [after-quick-entry-time-1280-light.png](T0374-wireframe-and-specify-the-entry-form-quick-entry/after-quick-entry-time-1280-light.png).
+  - Review page: [review.html](T0374-wireframe-and-specify-the-entry-form-quick-entry/review.html).
+
+- [2026-12-06] **[Verify]**
+  All 11 wireframe unit tests, 38 Playwright tests, ESLint, service-worker check, and markdown lint on edited specs passed.
+  - Files touched: 6.
+  - Lines touched: 482.
+  - Reopenings: 0.
 
