@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [x] T0396 Show food suggestions only once something is typed in Food, not when the empty field gets focus.
-- [~] T0395 [owner: @gemini] Show who logged each entry in Status and quick entry on shared tasks, after the time as History does.
+- [!] T0395 [reason: awaiting human review] [owner: @gemini] Show who logged each entry in Status and quick entry on shared tasks, after the time as History does.
 - [x] T0390 Turn links in entry comments and task and list descriptions into clickable links.
 - [x] T0389 Render notes as Markdown and turn every link in a note into a clickable link.
 - [x] T0388 Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them.
@@ -16,7 +16,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0380 Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
 - [!] T0381 [reason: needs review: decide comment-only log schema for Reading and unchecked Times (Option A: allow label-only log events across store/backup/server; Option B: scope comment-only to Amount via amount:0)] [owner: @gemini] Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
 - [ ] T0382 [needs: T0381] Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
-- [ ] T0383 Replace the Status stepper and Check off previous period with Log one and Mark not done.
+- [~] T0383 [owner: @gemini] Replace the Status stepper and Check off previous period with Log one and Mark not done.
 - [ ] T0384 Add an Edit entries button to each History occurrence that opens Status at that period.
 - [ ] T0385 [needs: T0382] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.

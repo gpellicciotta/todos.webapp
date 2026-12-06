@@ -1,13 +1,13 @@
 ---
 id: T0383
-owner: ~
-needs: [T0380]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0383-replace-the-status-stepper-and-check-off-previous
+worktree: .plan/work/T0383-replace-the-status-stepper-and-check-off-previous
+status: active
+started_at: "2026-12-06T21:15:56Z"
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 ---
@@ -36,4 +36,7 @@ Size estimate: 5 files, 250 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-06] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: After UI design is finished, agent reviews are fine.
 
