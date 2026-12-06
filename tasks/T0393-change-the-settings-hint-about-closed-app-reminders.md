@@ -1,11 +1,11 @@
 ---
 id: T0393
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0393-change-the-settings-hint-about-closed-app-reminders
+worktree: .plan/work/T0393-change-the-settings-hint-about-closed-app-reminders
+status: active
+started_at: "2026-12-06T22:05:23Z"
 ended_at: —
 review: agent
 preview: none
