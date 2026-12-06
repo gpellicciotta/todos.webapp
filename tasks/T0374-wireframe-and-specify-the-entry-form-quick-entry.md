@@ -12,9 +12,13 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 767.6, input: 55814, output: 3158, cache_read: 729600, cache_write: 0}
-work_duration: 5520.0
+  worker: {turns: 3, duration_s: 1372.6, input: 321460, output: 40213, cache_read: 8052142, cache_write: 0}
+work_duration: 6132.7
 contributors: "@codex"
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-06T12:13:32Z"
+reviewed_by: "@giova"
 ---
 # T0374: Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign
 
@@ -66,4 +70,11 @@ Size estimate: 6 files, 650 lines
   - Files touched: 6.
   - Lines touched: 482.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-06] **[Review]**
+  Round 1 rejected by @giova: Review by Claude at the owner's request: Log right of Quantity in the wide food form, restore Quantity input rules, fix TSK-4 no-click rows.
+  - Findings: [review-findings-1.md](T0374-wireframe-and-specify-the-entry-form-quick-entry/review-findings-1.md).
 

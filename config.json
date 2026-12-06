@@ -1,14 +1,9 @@
 {
   "plan-version": "3.1.19-pre",
-  "work-max-usage": "week=60%",
   "work-agents": [
     "codex",
     "agy",
     "claude"
   ],
-  "work-agent-max-usage": {
-    "claude-code": "week=60%",
-    "antigravity": "week=50%",
-    "codex": "week=100%"
-  }
+  "work-max-usage": "week=50%"
 }

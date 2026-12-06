@@ -14,7 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 797.6, input: 394960, output: 56286, cache_read: 8445438, cache_write: 0}
   review: {turns: 1, duration_s: 88.0, input: 20, output: 4104, cache_read: 525440, cache_write: 69822}
-work_duration: 195.3
+work_duration: 885.7
 contributors: "@codex"
 review_status: approved
 review_round: 1
