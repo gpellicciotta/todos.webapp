@@ -75,3 +75,8 @@ Size estimate: 4 files, 10 lines
 - [2026-12-07] **[Size]**
   Size approved by @gpellicciotta for 8 files, 70 lines.
 
+- [2026-12-07] **[Verify]**
+  Rebased onto main (3f59b2b), bumped service worker to 2026-12-07.5, and re-verified all checks.
+  - Vitest: 2495 passed; reminders e2e: 4 passed; wireframes e2e: 47 passed.
+  - ESLint and check:sw passed; 8 files, 70 lines unchanged.
+

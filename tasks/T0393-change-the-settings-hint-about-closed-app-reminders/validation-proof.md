@@ -2,7 +2,7 @@
 
 ### Summary of Changes
 - Updated `STRINGS.pushOn` in `src/js/views/settings.js` from `up to 4 hours before they are due` to `up to 1 hour before they are due`.
-- Bumped `VERSION` in `src/service-worker.js` to `2026-12-06.14` and regenerated `scripts/sw-precache-hashes.json` with `node scripts/check-sw-version.mjs --update`.
+- Bumped `VERSION` in `src/service-worker.js` to `2026-12-07.5` and regenerated `scripts/sw-precache-hashes.json` with `node scripts/check-sw-version.mjs --update`.
 - Added an end-to-end test in `tests/e2e/reminders.spec.js` verifying the 1-hour closed-app reminder hint in Settings while connected.
 - Updated matching closed-app reminder lag wording in `docs/design/ui-wireframes.html`, `docs/tutorial/faq.md`, `docs/specs/ui-design.md`, `docs/requirements.md`, and `CHANGELOG.md`.
 
@@ -45,12 +45,12 @@ Exit code: `0`
 
 
  Test Files  88 passed (88)
-      Tests  2484 passed (2484)
-   Start at  23:10:48
-   Duration  31.75s (tests 47%, environment 36%, import 9%, transform 2%, worker 1%, setup 1%)
+      Tests  2495 passed (2495)
+   Start at  11:55:03
+   Duration  34.15s (tests 49%, environment 39%, import 8%, transform 3%, worker 1%, setup 1%)
 
-    Isolate  88 workers spawned · ~1.28s startup each (spawn + environment, per file)
-             at least ~14.82s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  88 workers spawned · ~1.34s startup each (spawn + environment, per file)
+             at least ~15.45s faster with isolate: false — reuses workers across files instead of one per file
 ```
 
 Command: `$env:NO_PROXY = '127.0.0.1,localhost'; $env:no_proxy = '127.0.0.1,localhost'; npx playwright test tests/e2e/reminders.spec.js`
@@ -59,12 +59,12 @@ Exit code: `0`
 ```text
 Running 4 tests using 4 workers
 
-  ok 4 [chromium] › tests\e2e\reminders.spec.js:119:1 › a denied permission leaves the switch off and says why (2.9s)
   ok 3 [chromium] › tests\e2e\reminders.spec.js:107:3 › pushed reminders › shows a pushed reminder with the tag of the local one, and a summary for several (3.8s)
-  ok 2 [chromium] › tests\e2e\reminders.spec.js:128:1 › shows the 1-hour closed-app reminder hint in Settings while connected (4.3s)
-  ok 1 [chromium] › tests\e2e\reminders.spec.js:37:1 › a task due in one minute notifies once, and the click opens its editor (4.8s)
+  ok 4 [chromium] › tests\e2e\reminders.spec.js:119:1 › a denied permission leaves the switch off and says why (4.2s)
+  ok 2 [chromium] › tests\e2e\reminders.spec.js:37:1 › a task due in one minute notifies once, and the click opens its editor (5.1s)
+  ok 1 [chromium] › tests\e2e\reminders.spec.js:128:1 › shows the 1-hour closed-app reminder hint in Settings while connected (5.8s)
 
-  4 passed (17.4s)
+  4 passed (13.2s)
 ```
 
 Command: `npm run lint`
@@ -82,5 +82,5 @@ Exit code: `0`
 > todos-webapp@1.2.0-pre check:sw
 > node scripts/check-sw-version.mjs
 
-OK: 179 precached files match VERSION 2026-12-06.14.
+OK: 179 precached files match VERSION 2026-12-07.5.
 ```
