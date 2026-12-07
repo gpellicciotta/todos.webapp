@@ -99,7 +99,7 @@ describe('mountHelp', () => {
     const welcome = view.querySelector('[data-help-page-topics="welcome"]');
     expect([...welcome.querySelectorAll('h3')].map((heading) => heading.textContent)).toContain('Recycle bin');
     const tutorial = view.querySelector('[data-help-page-topics="tutorial"]');
-    expect(tutorial.querySelectorAll('h3')).toHaveLength(9);
+    expect(tutorial.querySelectorAll('h3')).toHaveLength(12);
   });
 
   it('builds one FAQ item per question, collapsed, with the answer', async () => {

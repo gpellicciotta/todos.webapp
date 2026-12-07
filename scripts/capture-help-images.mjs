@@ -122,12 +122,19 @@ async function capture(browser, base, theme) {
   await shoot('add-task', { top: Math.max(0, bar.y - 12), bottom: bar.y + bar.height });
   await add.fill('');
 
-  await open('#/tasks');
+  await open('#/tasks', 900);
   await page.locator('.task-row', { hasText: 'Study French' }).locator('.status-button').click();
   await page.locator('.quick-log').waitFor();
   await page.waitForTimeout(500);
   const log = await box('.quick-log');
-  await shoot('quick-log', { top: Math.max(0, log.y - 150), bottom: Math.min(760, log.y + log.height + 24) });
+  await shoot('quick-log', { top: Math.max(0, log.y - 120), bottom: Math.min(900, log.y + log.height + 24) });
+
+  await open('#/tasks', 900);
+  await page.locator('.task-row', { hasText: 'Prepare slides for the review' }).locator('.status-button').click({ button: 'right' });
+  await page.locator('.quick-log').waitFor();
+  await page.waitForTimeout(500);
+  const entry = await box('.quick-log');
+  await shoot('quick-entry', { top: Math.max(0, entry.y - 120), bottom: Math.min(900, entry.y + entry.height + 24) });
 
   await open('#/tasks');
   await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.status-button').click();
@@ -140,6 +147,30 @@ async function capture(browser, base, theme) {
   await open(`#/tasks/${ids.slides}`, 780);
   await shoot('task-editor');
 
+  await open(`#/tasks/${ids.slides}`, 960);
+  await page.locator('[data-action="open-add-entry"]').click();
+  await page.locator('.status-add').waitFor();
+  await page.waitForTimeout(500);
+  const statusAdd = await box('.status-add');
+  await shoot('status-add-entry', { top: Math.max(0, statusAdd.y - 180), bottom: Math.min(960, statusAdd.y + statusAdd.height + 24) });
+
+  const caloriesId = await page.evaluate(async () => {
+    const { openStore } = await import('./js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const task = await store.createTask({
+      description: 'Daily calories',
+      'lifecycle-rules': {
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'Europe/Brussels',
+      },
+    });
+    store.close();
+    return task.id;
+  });
+  await open(`#/tasks/${caloriesId}?tab=configuration`, 1400);
+  const goalSection = await box('[data-section="goal"]');
+  await shoot('goal-fields', { top: Math.max(0, goalSection.y - 16), bottom: Math.min(1400, goalSection.y + goalSection.height + 16) });
+
   await open('#/tasks/view-options', 760);
   await shoot('view-options');
 
@@ -147,12 +178,12 @@ async function capture(browser, base, theme) {
   await shoot('lists');
 
   for (const [name, hash, key] of [['settings-data', '#/settings', 'data'], ['settings-connection', '#/settings', 'connection']]) {
-    await open(hash, 1600);
+    await open(hash, 2600);
     const section = await box(`section[aria-labelledby="settings-${key}"]`);
     await shoot(name, { top: section.y - 8, bottom: section.y + section.height + 8 });
   }
 
-  await open('#/bin', 440);
+  await open('#/bin', 540);
   await shoot('recycle-bin');
   await context.close();
   problems.push(...HELP_SHOTS.filter((name) => !taken.has(name)).map((name) => `${theme}: no screenshot ${name}`));

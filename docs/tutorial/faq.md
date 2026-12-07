@@ -58,9 +58,40 @@ To make `Enter` only search, turn off **Make Enter add** in [Settings, Adding ta
 ## How do repeating tasks and target counts work?
 In the task editor, make a task repeat daily, weekly, monthly, or yearly, every 1 to 99 units. ![](img/icons/repeat.svg)
 It comes back as *To do* each period, and it can end on a date or after a number of periods.
-A task can ask for several checks. Each click on its status button counts one, and the row shows a count like `1/3`.
-A goal in time spent, amounts, or latest values shows a small meter and its progress, and its status button opens a quick log under the row.
-After each log, a toast offers Undo.
+A **Check count** task with a target above 1 shows a count badge on its status button, like `1/3`.
+A **Time spent**, **Amount (sum)**, or **Latest value** goal shows a meter and its progress on the row.
+
+## What kinds of task goals are there?
+Every goal keeps one number at or above a target (**At least**) or at or below a limit (**At most**).
+**Check** is the default for a plain to-do that needs a single check.
+The **Measure** picks how entries feed that number:
+- **Check count:** adds one per check. A plain to-do needs one check, "Stretch 3 times a day" needs at least 3, and "At most 4 cups of coffee a day" allows 4.
+- **Time spent:** sums logged durations, such as at least 3 hours in the gym a week.
+- **Amount (sum):** sums numbers with a unit and up to 3 decimals, such as at most 1600 kcal a day.
+- **Latest value:** records a direct measurement, such as a weight of at most 80 kg. The latest value carries into later periods until you log a new one.
+
+**At most** goals need a due time or a recurrence so the period can close with a verdict.
+
+## How do clicking a task and quick entry work?
+Clicking a task's status button, or pressing `x` on a focused row, follows its measure:
+- **Check count:** logs one check, or marks a completed single-check task not done with **Undo**.
+- **Time spent**, **Amount (sum)**, or **Latest value:** opens quick entry beneath the row.
+
+On a **Check count** task, open quick entry without logging in three ways:
+- Long-press the status button on touch or desktop.
+- Right-click the status button.
+- Focus the task row and press `e`.
+
+After logging a **Check count** entry, the toast offers **Details** and **Undo**.
+Choose **Details** to edit that entry in quick entry—for example, to add time spent or a comment—without adding another check.
+Quick entry also lists the current period's entries with **Edit** and **Remove** actions.
+
+## How do I correct or add entries for an earlier period?
+Open the task editor's **Status** tab to edit entries inline, remove one, or bulk-remove several with **Select**.
+Choose **Add entry** to log with **When**, optional **Time spent**, or an unchecked time-only entry on a **Check count** task.
+On a repeating task, use `‹` and `›` at the top of **Status** to step to any earlier period, and **Today** to return.
+You can also open **History**, expand any past period, and choose **Edit entries** to open **Status** at that period.
+Corrections work at any age. If saving changes a past verdict, ToDo's warns you first, and every change offers **Undo**.
 
 ## What happens when a task becomes overdue?
 An open task is overdue once its due time passes. ![](img/icons/clock.svg)
@@ -109,21 +140,20 @@ Choose it to switch, so your open tabs never mix old and new versions.
 ## Which keyboard shortcuts can I use?
 Single keys, such as `n` and `x`, work while you are not typing in a field.
 
-| Keys                         | Where                             | What happens                                              |
-|:-----------------------------|:----------------------------------|:----------------------------------------------------------|
-| `n` or `/`                   | Task views                        | Jump to the search and add field.                         |
-| `/`                          | Lists, with a find field          | Jump to the find field.                                   |
-| `l`                          | Any screen                        | Jump to the find field of the sidebar, or open Lists.     |
-| `Enter`                      | Search and add field              | Add the task while **Make Enter add** is on, else search. |
-| `Shift+Enter` or `Alt+Enter` | Search and add field              | Add the task.                                             |
-| `Enter`                      | Find field on Lists               | Open the first matching list.                             |
-| `x`                          | A focused task                    | Click its status button; a toast offers Undo.             |
-| `Up` or `Down`               | Lists                             | Move to the previous or next list.                        |
-| `Alt+Up` or `Alt+Down`       | A list, or a task in manual order | Move it up or down.                                       |
-| `Alt+Home` or `Alt+End`      | A list, or a task in manual order | Move it to the top or bottom.                             |
-| `Left` or `Right`            | Tabs of the task editor           | Switch to the next tab.                                   |
-| `Escape`                     | Field, panel, dialog, or view     | Clear search, or close the panel, dialog, or utility view.|
-| `Ctrl+Z` or `Cmd+Z`          | Any screen                        | Undo the newest change shown in a toast.                  |
+| Keys                         | Where                             | What happens                                               |
+|:-----------------------------|:----------------------------------|:-----------------------------------------------------------|
+| `n` or `/`                   | Task views and Lists              | Jump to the search and add field.                          |
+| `l`                          | Any screen                        | Jump to the find field of the sidebar, or open Lists.      |
+| `Enter`                      | Search and add field              | Add the item while **Make Enter add** is on, else search.  |
+| `Shift+Enter` or `Alt+Enter` | Search and add field              | Add the item.                                              |
+| `x`                          | A focused task                    | Click its status button (log, uncheck, or quick entry).    |
+| `e`                          | A focused Check count task        | Open quick entry without logging.                          |
+| `Up` or `Down`               | Lists                             | Move to the previous or next list.                         |
+| `Alt+Up` or `Alt+Down`       | A list, or a task in manual order | Move it up or down.                                        |
+| `Alt+Home` or `Alt+End`      | A list, or a task in manual order | Move it to the top or bottom.                              |
+| `Left` or `Right`            | Tabs of the task editor           | Switch to the next tab.                                    |
+| `Escape`                     | Field, panel, dialog, or view     | Clear search, or close the panel, dialog, or utility view. |
+| `Ctrl+Z` or `Cmd+Z`          | Any screen                        | Undo the newest change shown in a toast.                   |
 
 ## Where can I report a problem or suggest an idea?
 Use the **Report a problem** link in [Application Info & Support](https://todos.pellicciotta.com/#/help?topic=info).

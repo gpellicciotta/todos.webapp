@@ -138,7 +138,7 @@ describe('parseHelpDoc', () => {
 describe('the docs of docs/tutorial', () => {
   it.each([
     ['welcome.md', "Welcome to ToDo's", 8],
-    ['getting-started.md', 'Getting Started Tutorial', 9],
+    ['getting-started.md', 'Getting Started Tutorial', 12],
     ['faq.md', 'Frequently Asked Questions', null],
   ])('%s keeps the structure contract', (name, title, count) => {
     const result = parseHelpDoc(doc(name));
@@ -167,7 +167,7 @@ describe('the docs of docs/tutorial', () => {
     const table = answer.body.map((node) => node.querySelector?.('table')).find(Boolean);
     expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['Keys', 'Where', 'What happens']);
     const keys = [...table.querySelectorAll('tbody tr')].map((row) => row.querySelector('td').textContent);
-    for (const key of ['n', '/', 'l', 'x', 'Escape', 'Enter', 'Shift+Enter or Alt+Enter', 'Alt+Up or Alt+Down', 'Alt+Home or Alt+End', 'Ctrl+Z or Cmd+Z']) {
+    for (const key of ['n', '/', 'l', 'x', 'e', 'Escape', 'Enter', 'Shift+Enter or Alt+Enter', 'Alt+Up or Alt+Down', 'Alt+Home or Alt+End', 'Ctrl+Z or Cmd+Z']) {
       expect(keys.some((cell) => cell.split(' or ').includes(key) || cell === key), key).toBe(true);
     }
   });

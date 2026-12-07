@@ -40,7 +40,7 @@ describe('HELP_FILES', () => {
       'help/getting-started.md': 'docs/tutorial/getting-started.md',
       'help/faq.md': 'docs/tutorial/faq.md',
       'help/CHANGELOG.md': 'CHANGELOG.md',
-      ...Object.fromEntries(['add-task', 'all-tasks', 'lists', 'quick-log', 'recycle-bin', 'settings-connection', 'settings-data', 'task-editor', 'toast-undo', 'view-options']
+      ...Object.fromEntries(['add-task', 'all-tasks', 'goal-fields', 'lists', 'quick-entry', 'quick-log', 'recycle-bin', 'settings-connection', 'settings-data', 'status-add-entry', 'task-editor', 'toast-undo', 'view-options']
         .flatMap((name) => [`help/img/${name}.png`, `help/img/${name}-dark.png`])
         .map((path) => [path, path.replace('help/', 'docs/tutorial/')])),
     });

@@ -12,7 +12,7 @@ A task has a description, optional notes, and an optional due time.
 Add one in the search and add field of [All tasks](https://todos.pellicciotta.com/#/tasks), with `Enter` or the ![Add](img/icons/plus.svg) button.
 Open a task to change it. Its tabs hold the **Status**, **Notes**, **Configuration**, and **History**.
 
-![The task editor, with the description above its tabs, the progress of the task, and the log form](img/task-editor.png)
+![The task editor, with the description above its tabs, the progress of the task, and its entries](img/task-editor.png)
 
 ## Statuses
 The button at the start of a row shows the status of the task.
@@ -33,9 +33,9 @@ Click the status button to tick a task off. A toast offers **Undo** right after.
 ## Lists
 A task can sit in several lists, or in none.
 [All tasks](https://todos.pellicciotta.com/#/tasks) shows every task, whatever its lists.
-Open your lists on the [Lists](https://todos.pellicciotta.com/#/lists) screen, where the ![New list](img/icons/plus.svg) button creates one.
+Open your lists on the [Lists](https://todos.pellicciotta.com/#/lists) screen, where the Search or add a list bar and ![Add](img/icons/plus.svg) button create one.
 
-![The Lists screen, with two lists and the button that creates a list](img/lists.png)
+![The Lists screen, with two lists and the Search or add a list bar](img/lists.png)
 
 ## Due times and overdue tasks
 Give a task a due date, a time, or both. ![](img/icons/clock.svg)
@@ -47,9 +47,9 @@ It stays open, unless you set **When overdue** to **Fail** in its configuration.
 A task can repeat daily, weekly, monthly, or yearly. ![](img/icons/repeat.svg)
 It comes back as *To do* each period.
 A goal can ask for several checks, such as 3 times a week. The row then shows a count like `1/3`.
-A goal can also measure time spent, amounts, or latest values; its status button then opens a quick log.
+A goal can also measure **Time spent**, **Amount (sum)**, or **Latest value**; its status button then opens quick entry.
 
-![The quick log under a task with a time goal, with fields for hours and minutes](img/quick-log.png)
+![Quick entry under a task with a time goal, with fields for hours, minutes, and its entries](img/quick-log.png)
 
 ## Search and view options
 The search and add field filters your tasks as you type.

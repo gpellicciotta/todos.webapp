@@ -6,7 +6,8 @@
  */
 /** The screenshots of the help docs, each in light and dark; scripts/capture-help-images.mjs takes them. */
 export const HELP_SHOTS = Object.freeze([
-  'add-task', 'all-tasks', 'lists', 'quick-log', 'recycle-bin', 'settings-connection', 'settings-data', 'task-editor', 'toast-undo', 'view-options',
+  'add-task', 'all-tasks', 'goal-fields', 'lists', 'quick-entry', 'quick-log',
+  'recycle-bin', 'settings-connection', 'settings-data', 'status-add-entry', 'task-editor', 'toast-undo', 'view-options',
 ]);
 
 export const HELP_FILES = Object.freeze({

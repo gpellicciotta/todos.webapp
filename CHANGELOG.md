@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- Docs: Documented quick entry, past-entry corrections, and goal kinds in Help, refreshing every tutorial screenshot.
 - FrontEnd: Renamed the Checks and Reading goal measures to Check count and Latest value, with Value entry labels.
 - FrontEnd: Enabled inline entry editing in quick entry and Status with food refilling, live verdict warnings, and Undo.
 - FrontEnd: Replaced the Status Log form with an Add entry box holding When, optional Time spent, and the Times checkbox.
