@@ -200,7 +200,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - Filters, grouping, and sort persist in `localStorage`, such as `todos.view.tasks`, or `todos.view.list.{{list-id}}` for a list (`TV-12`).
   [preferences.js](../../src/js/core/preferences.js) reads and writes these keys; blocked storage falls back to defaults.
 - While connected, some settings follow the account through the service's user settings routes (`SYN-13`).
-  - Synced: the view options, the Lists screen sort, the list order, Make Enter add, and sidebar visibility.
+  - Synced: view options, Lists sort, list order, Make Enter add, sidebar visibility, foods, daily email digest, and account timezone.
   - Kept on the device: the theme, the server URL, the panel widths, the sidebar state, and reminders.
   - Each setting merges by edit time, so the latest change wins, also after an offline period.
   - [settings.js](../../src/js/sync/settings.js) runs in each sync run, after the feed pull.
@@ -1269,6 +1269,29 @@ Settings is one page with these sections:
   While connected with reminders on, a second line (`data-reminders="push"`) says how pushes to a closed app stand (`REM-11` to `REM-14`):
   on (reminders also arrive with ToDo's closed, up to 4 hours early), the service cannot push right now, the browser cannot receive pushes,
   or, on iPhone and iPad, ToDo's must be on the Home Screen. It stays hidden while push is off.
+
+- Daily email digest: sits after Reminders and before Calendar feed, reachable via `#/settings?section=daily-digest` (`DIG-1` to `DIG-6`).
+  - **[Decided]** Local mode shows the section with a brief hint and a Connect link to `#/connect` (`DIG-2`).
+    It matches Calendar feed and Sharing, keeping Settings' layout steady across modes without disabled controls or network requests (`LOC-3`).
+    Rejected: hiding the section completely in local mode, or showing disabled digest controls.
+
+  - Connected mode shows the "Send a daily email digest" switch, off by default (`DIG-1`).
+    Its hint names the contents: overdue tasks and tasks due today, tomorrow, and within 7 days, skipping empty days (`DIG-4`).
+
+  - **[Decided]** "Send around" uses a native `<input type="time">` defaulting to `07:30`, disabled while the switch is off (`DIG-3`).
+    It reuses the app's canonical time control and preserves any synced 24-hour `HH:MM` value without rounding.
+    Its hint reads "Arrives within an hour after this time."
+    Rejected: a 48-option half-hour select, which is long on phones and drops non-half-hour values from other clients.
+
+  - **[Decided]** "Time zone" uses the canonical IANA timezone input with `Intl.supportedValuesOf('timeZone')` suggestions, disabled while off (`DIG-5`).
+    Turning the digest on stores the device time zone (`browserTimezone()`, else `UTC`) as account `timezone` only when unset.
+    An existing account `timezone` stays unchanged; an enabled digest without one displays `UTC`, matching the service fallback.
+    Edits validate with `isValidTimezone` and save on change; invalid names show a field error and do not save.
+    Its hint explains that it sets the account time zone used for the digest and date-only server reminders.
+
+  - `todos.daily-digest` (`{ "enabled": true, "time": "07:30" }`) and unprefixed `timezone` sync via user settings (`DIG-6`, `SYN-13`).
+    Implementation must extend `SYNCED_SETTINGS` and [settings.js](../../src/js/sync/settings.js) `NAME_RULE` so unprefixed `timezone` syncs cleanly.
+    Disconnecting hides the controls and returns to the local Connect link without changing the account's stored server setting.
 - Data: Export backup, Import backup, and Delete all data (`BAK-1`, `BAK-5`, `BAK-15`).
 - Delete all data is a danger button, last in Data; it is enabled in every mode.
 - Connected or expired, the dialog counts only the lists and tasks the user owns, adds a line for lists shared with the user,
@@ -1325,7 +1348,7 @@ Help is the vendored help page in the centered `--width-main` column, with a clo
   - Rejected: HTML docs, which would need markup in the page that the renderer never builds from text.
   - A link under the app's public address, such as `https://todos.pellicciotta.com/#/bin`, opens that screen in place.
     Outside the app the same link opens the live app.
-  - `#/settings?section=data` opens Settings at that section and focuses its heading; `adding` and `reminders` work too.
+  - `#/settings?section=data` opens Settings at that section and focuses its heading; `adding`, `reminders`, and `daily-digest` work too.
   - An icon draws the app's own symbol in its status color; the files in `docs/tutorial/img/icons` show it elsewhere.
   - A screenshot shows at phone width, in the light or dark theme of the app.
   A task that adds a shortcut updates the FAQ answer in [faq.md](../tutorial/faq.md).

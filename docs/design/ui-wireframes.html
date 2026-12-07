@@ -453,14 +453,15 @@ let ids = 0;
 const nextId = () => `wf-${ids += 1}`;
 
 /** A labeled field; `control` is `input`, `textarea`, or a list of select options. */
-function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '', name = '' } = {}) {
+function field(label, value = '', { type = 'text', control = 'input', hint = '', counter = '', error = '', placeholder = '', name = '', disabled = false } = {}) {
   const id = nextId();
-  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"${name ? ` name="${esc(name)}"` : ''}>`;
+  const off = disabled ? ' disabled' : '';
+  let body = `<input class="field__control" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}"${name ? ` name="${esc(name)}"` : ''}${off}>`;
   if (control === 'textarea') {
-    body = `<textarea class="field__control" id="${id}" placeholder="${esc(placeholder)}">${esc(value)}</textarea>`;
+    body = `<textarea class="field__control" id="${id}" placeholder="${esc(placeholder)}"${off}>${esc(value)}</textarea>`;
   }
   if (Array.isArray(control)) {
-    body = `<select class="field__control" id="${id}">${control.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select>`;
+    body = `<select class="field__control" id="${id}"${off}>${control.map((option) => `<option${option === value ? ' selected' : ''}>${esc(option)}</option>`).join('')}</select>`;
   }
   return `<div class="field"><label class="field__label" for="${id}">${esc(label)}</label>${body}`
     + `${hint ? `<p class="field__hint">${esc(hint)}</p>` : ''}${counter ? `<p class="field__counter">${esc(counter)}</p>` : ''}`
@@ -1231,10 +1232,18 @@ function recycleBin(o) {
 }
 
 function settings(o) {
-  const connected = o.state === 'connected';
+  const connected = ['connected', 'digest-on'].includes(o.state);
+  const digestOn = o.state === 'digest-on';
   const block = (id, title, body) => `<section class="settings__section" aria-labelledby="settings-${id}"><h2 class="settings__title" id="settings-${id}">${title}</h2>${body}</section>`;
   const toggle = (text, on) => `<label class="switch"><input class="switch__control" type="checkbox" role="switch"${on ? ' checked' : ''}>${text}</label>`;
   const hint = (text) => `<p class="settings__hint">${text}</p>`;
+  const digest = connected
+    ? `${toggle('Send a daily email digest', digestOn)}`
+      + `${hint('Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. Skips days with none.')}`
+      + `${field('Send around', '07:30', { type: 'time', hint: 'Arrives within an hour after this time.', disabled: !digestOn })}`
+      + `${field('Time zone', 'Europe/Brussels', { hint: 'Sets your account time zone, used for the digest and date-only server reminders.', disabled: !digestOn })}`
+    : `${hint('Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. The service sends the mail, so it needs an account.')}`
+      + '<a class="sharing__connect" href="#/connect">Connect to turn on the daily email digest.</a>';
   const connection = connected
     ? `<div class="settings__live" data-phase="signed-in"><p class="settings__text connect__status">${icon('check')}Signed in as Jane Doe (jane@example.com)</p></div><div class="settings__body">${hint('Server: https://todos.example.com')}<p class="settings__hint settings__sync-state">Sync state: Synced</p><div class="settings__actions"><a class="button button--secondary" href="#/settings/sync-log">Sync log</a>${button('Disconnect', 'button--secondary')}${button('Delete account', 'button--danger')}</div></div>`
     : `<div class="settings__live" data-phase="intro"><p class="settings__text">Not connected. Your data stays on this device.</p><p class="settings__text">Connecting syncs your data across devices and lets you share lists.</p><p class="settings__text">It needs an account, so you are no longer anonymous. Access is by invitation.</p></div><div class="settings__body">${hint('Server: https://todos.example.com')}<div class="settings__actions">${button('Sign in', '', 'data-wf-go="settings/connected"')}</div>${field('Server URL', 'https://todos.example.com', { type: 'url' })}</div>`;
@@ -1243,6 +1252,7 @@ function settings(o) {
     + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
     + block('sidebar', 'Sidebar', `${toggle('Hide lists without open tasks', o.state === 'sidebar-hidden')}${hint('The current list stays visible. Find a list can still find hidden lists.')}`)
     + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 4 hours before they are due.") : ''}`)
+    + block('daily-digest', 'Daily email digest', digest)
     + block('calendar-feed', 'Calendar feed', calendarFeed(connected))
     + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
     + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
@@ -1722,7 +1732,7 @@ const SCREENS = [
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
-  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
+  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },

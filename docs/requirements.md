@@ -191,6 +191,14 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - REM-13: Turning reminders off, disconnecting, and signing out unsubscribe the browser and delete the registration; an expired session unsubscribes the browser, and the service drops the registration once its push service reports the subscription gone.
 - REM-14: A change of the lead time updates the registration. Settings says when the service cannot push or the browser cannot receive pushes, and that an iPhone or iPad needs ToDo's on the Home Screen.
 
+### Daily Email Digest
+- DIG-1: The daily email digest is off by default and sends no mail until turned on in Settings.
+- DIG-2: Turning it on requires connected mode; local mode shows a link to connect and sends no requests (`LOC-3`).
+- DIG-3: Users pick a 24-hour local time, defaulting to 07:30; the service mails within one hour after.
+- DIG-4: The digest lists overdue tasks and tasks due today, tomorrow, and within 7 days, skipping days with none.
+- DIG-5: Enabling the digest stores the device time zone as account `timezone` when unset; users can change it there.
+- DIG-6: The `todos.daily-digest` setting and account `timezone` follow the account across connected devices (`SYN-13`).
+
 ### List View
 - LV-1: The list view shows all tasks of one list, with the list name and description.
 - LV-2: The list view shows tasks in the list's manual order by default.
@@ -314,7 +322,8 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SYN-11: When the service refuses the app's version or speaks a newer sync protocol, syncing stops and the app asks for an update.
 - SYN-12: Several open tabs sync as one: a single tab uploads changes and polls the service.
 - SYN-13: While connected, the user's settings follow the account to every device, and the latest change wins.
-  They cover view options (`TV-12`), list order (`LST-8`), Lists sort (`LST-12`), Enter adding (`VO-3`), foods (`FOOD-1`), and sidebar visibility (`LST-16`).
+  They cover view options (`TV-12`), list order (`LST-8`), Lists sort (`LST-12`), Enter adding (`VO-3`), and foods (`FOOD-1`).
+  They also cover sidebar visibility (`LST-16`), the daily email digest (`DIG-6`), and the account `timezone`.
   Each food syncs separately, including deletion tombstones and offline changes.
   The server URL, the theme, and panel widths stay on the device; in local mode, every setting stays on the device.
   The manual order of tasks in a list is list data, shared with collaborators and synced like other changes (`LV-4`).
