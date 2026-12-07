@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 145.5, input: 81462, output: 8818, cache_read: 1371680}
-review_status: pending
+  review: {turns: 1, duration_s: 64.8, input: 48437, output: 2659, cache_read: 564207}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T20:11:06Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261207-91fbde
+work_duration: 250.0
 ---
 # T0400: Show behind pace only once half of the window is gone, then judge it by the pace of the window
 
@@ -35,7 +39,7 @@ Size estimate: 6 files, 80 lines
 - [x] **[Implement]** Add PACE_GRACE to progress.js and require it in trackOf before behind pace.
 - [x] **[Verify]**    Run the progress, task list, and task editor unit tests; move affected fixtures past half.
 - [x] **[Doc]**       Update TSK-22, ui-design.md, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
@@ -59,4 +63,8 @@ Size estimate: 6 files, 80 lines
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gemini: Adds PACE_GRACE = 0.5 to progress.js; trackOf returns on-track while less than half of the window is gone.
+  - Findings: [review-findings-1.md](T0400-show-behind-pace-only-once-half-of-the/review-findings-1.md).
 
