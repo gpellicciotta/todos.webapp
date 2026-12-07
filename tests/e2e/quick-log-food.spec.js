@@ -504,11 +504,11 @@ test.describe('Shared entry form quick entry for Time, Amount, and Reading', () 
         await expectTopAligned(hours, logBtn, { label: 'time 1280px: Hours and Log row 2' });
       }
 
-      // Inline Edit opens read-only form with Cancel and disabled Save; Cancel restores the row.
+      // Inline Edit opens the filled form with Cancel and enabled Save; Cancel restores the row.
       await entries.first().locator('.entry__edit').click();
       const editBox = quick.locator('.entry--editing .entry-edit');
       await expect(editBox).toBeVisible();
-      await expect(editBox.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+      await expect(editBox.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
       await editBox.getByRole('button', { name: 'Cancel', exact: true }).click();
       await expect(editBox).toHaveCount(0);
 

@@ -1,13 +1,16 @@
 /**
  * Shared entry form: the measure-specific fields, validation, long-duration check, and submit actions
- * shared by quick entry, Status Add entry (T0381), and inline entry editing (T0382) (`TSK-24`).
+ * shared by quick entry, Status Add entry, and inline entry editing (`TSK-24`, `TSK-26`).
  *
  * Times and Time spent show Time spent (`h` and `min`) and Comment; Amount and Reading show their value
  * with the goal's unit and Comment. kcal Amount goals with an enabled food catalogue show the food parts
- * (Food combobox, Quantity, and live kcal sum), without Comment in quick entry. Reading prefills and selects its latest value on add.
+ * (Food combobox, Quantity, live kcal sum, and removed-item alert note on edit), without Comment in quick entry
+ * except when editing an unparsable plain-kcal entry. Reading prefills and selects its latest value on add.
  * Status adds the Times count checkbox ("Counts as done" or "Counts as one"), optional Time spent on
  * Amount and Reading, and the When chip popover with Now, Earlier today, Yesterday, and a date-and-time
  * picker; on Status Add entry, Log sits on the When row.
+ * In edit mode, Cancel and Save sit right-aligned at the end, preceded by a live verdict-change warning when provided;
+ * quick entry edits preserve hidden Status fields (such as Times count state or optional Time spent).
  * Log stays disabled until the required value is filled (Times checked or Time spent, Time spent, Amount, or Reading);
  * Times in quick entry always counts and is always valid. Comment is always optional; there are no comment-only entries.
  * A container query at 36rem moves labels above fields and aligns value controls, Comment, and actions on row 2
@@ -20,7 +23,7 @@
 import { attachPopover } from '../../vendor/design/js/popover.js';
 import { isValidTimezone } from '../core/periods.js';
 import { make } from '../ui/dom.js';
-import { createFoodPicker, growLogComment } from './food-picker.js';
+import { createFoodPicker, growLogComment, parseFoodEntry } from './food-picker.js';
 import { shortDay } from './records.js';
 
 /** A duration above this many seconds asks for a confirmation first. */
@@ -223,9 +226,10 @@ function uniqueId(prefix) {
  * @param {'add'|'edit'} [options.mode] `'add'` places Log on the last single-line row; `'edit'` places Cancel and Save at the end
  * @param {object|null} [options.entry] existing entry to prefill
  * @param {object[]} [options.foods] food catalogue entries for kcal amount goals
+ * @param {boolean} [options.foodCatalogue] whether the opt-in food catalogue is enabled
  * @param {number|null} [options.latestReading] latest reading value to prefill and select on Reading add
  * @param {() => number} [options.labelMax] active server comment length limit
- * @param {boolean} [options.readOnly] when true, keeps Save disabled and inputs read-only (for preview before T0382)
+ * @param {boolean} [options.readOnly] when true, keeps Save disabled and inputs read-only
  * @param {boolean} [options.showWhen] show the Status When chip and popover, moving Log to the When row on add
  * @param {string|null} [options.defaultWhen] default ISO timestamp for When (null means Now)
  * @param {() => Date} [options.now] clock for When presets and formatting
@@ -234,6 +238,7 @@ function uniqueId(prefix) {
  * @param {string} [options.countLabel] label for the Times count checkbox
  * @param {boolean} [options.disableCount] disable and uncheck the Times count checkbox (for cancelled tasks)
  * @param {boolean} [options.showExtraTime] show optional Time spent alongside Amount or Reading in Status
+ * @param {(draft: {entry: object, when: string|null}) => string} [options.verdictWarning] computes a live verdict-change warning above Cancel and Save
  * @param {(entry: object, meta?: {when: string}) => Promise<unknown>} options.submit posts the validated entry
  * @param {() => void} [options.onCancel] called on Cancel (or Escape in edit mode)
  * @param {() => void} [options.onFailed] called when `submit` rejects with a non-ValidationError
@@ -245,6 +250,7 @@ export function createEntryForm({
   mode = 'add',
   entry = null,
   foods = [],
+  foodCatalogue = false,
   latestReading = null,
   labelMax = () => MAX_LABEL,
   readOnly = false,
@@ -256,6 +262,7 @@ export function createEntryForm({
   countLabel = 'Counts as one',
   disableCount = false,
   showExtraTime = false,
+  verdictWarning = null,
   submit,
   onCancel,
   onFailed,
@@ -265,8 +272,11 @@ export function createEntryForm({
   const isTime = goal.measure === 'time' || isTimes;
   const isEdit = mode === 'edit';
   const isStatus = showWhen || showCount || showExtraTime;
-  const isFood = !isEdit && goal.measure === 'amount' && goal.unit?.trim().toLowerCase() === 'kcal'
-    && foods.some((item) => item.food?.units?.length);
+  const isKcalAmount = goal.measure === 'amount' && goal.unit?.trim().toLowerCase() === 'kcal';
+  const parsedFood = isEdit && entry && isKcalAmount ? parseFoodEntry(entry, foods) : null;
+  const isFood = isKcalAmount && (foods.some((item) => item.food?.units?.length) || (isEdit && foodCatalogue && parsedFood?.kind === 'food'));
+  const showComment = isStatus || !isFood || (isEdit && parsedFood?.kind === 'plain');
+  const preservedExtraComment = isEdit && isFood && !showComment && parsedFood?.kind === 'food' ? parsedFood.extraComment : '';
 
   let hoursInput = null;
   let minutesInput = null;
@@ -416,6 +426,7 @@ export function createEntryForm({
       }
       syncWhen();
       fail('');
+      syncVerdict();
       whenPopoverCtrl.close('select');
     });
 
@@ -431,6 +442,7 @@ export function createEntryForm({
         const opts = { ...dayOptions(), now: now() };
         chipText.textContent = formatWhenChip(whenIso, opts);
         fail('');
+        syncVerdict();
       }
     };
     whenInput.addEventListener('input', onWhenInput);
@@ -487,8 +499,16 @@ export function createEntryForm({
   commentWrap.append(commentLabel, comment, commentCounter);
 
   const submitOnWhen = showWhen && !isEdit;
+  const verdict = make(doc, 'p', 'entry-edit__verdict qe-line');
+  verdict.dataset.part = 'verdict-warning';
+  verdict.setAttribute('role', 'status');
+  verdict.hidden = true;
+  const verdictText = make(doc, 'span');
+  verdict.append(smallIcon(doc, 'alert'), verdictText);
+
+  const editFooterOutside = isEdit && (isStatus || isFood);
   let fields = null;
-  if (isFood && !isStatus) {
+  if (isFood && !isStatus && !isEdit) {
     foodPicker = createFoodPicker({
       document: doc,
       foods,
@@ -496,20 +516,23 @@ export function createEntryForm({
       onChange: () => {
         fail('');
         syncSubmit();
+        syncVerdict();
       },
     });
   }
   else {
-    const fieldsClass = isStatus ? 'entry-form__fields--status' : isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure';
+    const fieldsClass = isStatus || (isEdit && isFood) ? 'entry-form__fields--status' : isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure';
     fields = make(doc, 'div', `entry-form__fields ${fieldsClass}`);
     if (isFood) {
       foodPicker = createFoodPicker({
         document: doc,
         foods,
+        initial: parsedFood,
         action: null,
         onChange: () => {
           fail('');
           syncSubmit();
+          syncVerdict();
         },
       });
       fields.append(foodPicker.element);
@@ -534,11 +557,13 @@ export function createEntryForm({
       extraTimeRow.append(make(doc, 'span', 'field__label entry-form__label', STRINGS.timeSpent), buildDurationControls());
       fields.append(extraTimeRow);
     }
-    fields.append(commentWrap);
+    if (showComment) {
+      fields.append(commentWrap);
+    }
     if (showWhen) {
       fields.append(buildWhenRow(submitOnWhen ? submitWrap : null));
     }
-    if (isEdit) {
+    if (isEdit && !editFooterOutside) {
       fields.append(submitWrap);
     }
   }
@@ -554,7 +579,12 @@ export function createEntryForm({
   const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
   confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
 
-  element.append(fields ?? foodPicker.element, error, confirm);
+  if (editFooterOutside) {
+    element.append(fields, verdict, submitWrap, error, confirm);
+  }
+  else {
+    element.append(fields ?? foodPicker.element, verdict, error, confirm);
+  }
 
   // Prefill from an existing entry, or latest reading on Reading add.
   let selectReadingOnFocus = false;
@@ -569,8 +599,9 @@ export function createEntryForm({
     if (amountInput && typeof entry.amount === 'number') {
       amountInput.value = String(entry.amount);
     }
-    if (entry.label) {
-      comment.value = entry.label;
+    const initialComment = isFood && parsedFood ? parsedFood.extraComment : (entry.label ?? '');
+    if (initialComment && showComment) {
+      comment.value = initialComment;
       growLogComment(comment);
       updateCommentCounter();
     }
@@ -606,7 +637,7 @@ export function createEntryForm({
     const hasTime = (hoursInput?.value.trim() ?? '') !== '' || (minutesInput?.value.trim() ?? '') !== '';
     if (isTimes) {
       if (!showCount) {
-        return true;
+        return isEdit && entry && !entry.checked ? hasTime : true;
       }
       return Boolean(countInput?.checked) || hasTime;
     }
@@ -616,11 +647,91 @@ export function createEntryForm({
     return (amountInput?.value.trim() ?? '') !== '';
   }
 
+  /**
+   * Read the current form fields into a validated draft entry and optional `when` timestamp.
+   * @returns {{entry: object, seconds: number, when: string|null}|{error: string|null}} validated draft or error
+   */
+  function readDraft() {
+    const when = showWhen && whenMode === 'custom' && whenIso ? whenIso : null;
+    if (foodPicker) {
+      const foodRead = foodPicker.read();
+      if (foodRead.error) {
+        return { error: foodRead.error };
+      }
+      if (!foodRead.entry) {
+        return { error: null };
+      }
+      const merged = { ...foodRead.entry };
+      let seconds = 0;
+      if (isStatus && hoursInput && minutesInput) {
+        const extra = parseEntry({
+          checked: false,
+          amount: '0',
+          hours: hoursInput.value,
+          minutes: minutesInput.value,
+          label: '',
+        }, labelMax());
+        if (extra.errors?.time) {
+          return { error: extra.errors.time };
+        }
+        if (extra.entry?.['time-spent-seconds']) {
+          merged['time-spent-seconds'] = extra.entry['time-spent-seconds'];
+          seconds = extra.seconds;
+        }
+      }
+      else if (isEdit && typeof entry?.['time-spent-seconds'] === 'number' && entry['time-spent-seconds'] > 0) {
+        merged['time-spent-seconds'] = entry['time-spent-seconds'];
+      }
+      const extraComment = showComment ? comment.value.trim() : (foodRead.entry.label ? preservedExtraComment : '');
+      const combinedLabel = [foodRead.entry.label, extraComment].filter(Boolean).join('\n');
+      if (combinedLabel) {
+        merged.label = combinedLabel;
+      }
+      if (merged.label && [...merged.label].length > labelMax()) {
+        return { error: `Use at most ${labelMax()} characters.` };
+      }
+      return { entry: merged, seconds, when };
+    }
+    const checked = showCount && isTimes
+      ? Boolean(countInput?.checked)
+      : isEdit && isTimes
+        ? Boolean(entry?.checked)
+        : isTimes || Boolean(entry?.checked);
+    const read = parseEntry({
+      checked,
+      amount: amountInput ? amountInput.value : '',
+      hours: hoursInput ? hoursInput.value : '',
+      minutes: minutesInput ? minutesInput.value : '',
+      label: comment.value,
+    }, labelMax());
+    if (read.errors) {
+      return { error: read.errors.time ?? read.errors.amount ?? read.errors.label ?? read.errors.nothing };
+    }
+    if (isEdit && !isTime && !showExtraTime && typeof entry?.['time-spent-seconds'] === 'number' && entry['time-spent-seconds'] > 0) {
+      read.entry['time-spent-seconds'] = entry['time-spent-seconds'];
+    }
+    return { entry: read.entry, seconds: read.seconds, when };
+  }
+
+  /** Synchronize the live verdict-change warning above Cancel and Save. */
+  function syncVerdict() {
+    if (!verdictWarning || readOnly) {
+      verdict.hidden = true;
+      verdictText.textContent = '';
+      return;
+    }
+    const draft = readDraft();
+    const message = draft.entry ? (verdictWarning({ entry: draft.entry, when: draft.when }) || '') : '';
+    verdictText.textContent = message;
+    verdict.hidden = !message;
+  }
+
   /** Synchronize submit button disabled state with current input values. */
   function syncSubmit() {
     submitButton.disabled = readOnly || pending || !hasRequiredValue();
   }
   syncSubmit();
+  syncVerdict();
 
   /** Hide the long-duration confirmation and restore the form's submit button(s). */
   function endQuestion() {
@@ -682,84 +793,36 @@ export function createEntryForm({
       syncSubmit();
       return;
     }
-    if (foodPicker) {
-      const foodRead = foodPicker.read();
-      if (foodRead.error) {
-        fail(foodRead.error);
-        return;
+    const draft = readDraft();
+    if (!draft.entry) {
+      if (draft.error) {
+        fail(draft.error);
       }
-      if (!foodRead.entry) {
+      else {
         syncSubmit();
-        return;
       }
-      const merged = { ...foodRead.entry };
-      let seconds = 0;
-      if (isStatus) {
-        const extra = parseEntry({
-          checked: false,
-          amount: '0',
-          hours: hoursInput ? hoursInput.value : '',
-          minutes: minutesInput ? minutesInput.value : '',
-          label: '',
-        }, labelMax());
-        if (extra.errors?.time) {
-          fail(extra.errors.time);
-          return;
-        }
-        if (extra.entry?.['time-spent-seconds']) {
-          merged['time-spent-seconds'] = extra.entry['time-spent-seconds'];
-          seconds = extra.seconds;
-        }
-        const combinedLabel = [foodRead.entry.label, comment.value.trim()].filter(Boolean).join('\n');
-        if (combinedLabel) {
-          merged.label = combinedLabel;
-        }
-      }
-      if (merged.label && [...merged.label].length > labelMax()) {
-        fail(`Use at most ${labelMax()} characters.`);
-        return;
-      }
-      if (seconds > CONFIRM_ABOVE_SECONDS) {
-        question.textContent = STRINGS.ask(seconds);
-        confirm.hidden = false;
-        submitWrap.hidden = true;
-        element.dataset.pending = JSON.stringify(merged);
-        anyway.focus();
-        return;
-      }
-      post(merged);
       return;
     }
-    const checked = showCount && isTimes
-      ? Boolean(countInput?.checked)
-      : isTimes || Boolean(entry?.checked);
-    const read = parseEntry({
-      checked,
-      amount: amountInput ? amountInput.value : '',
-      hours: hoursInput ? hoursInput.value : '',
-      minutes: minutesInput ? minutesInput.value : '',
-      label: comment.value,
-    }, labelMax());
-    if (read.errors) {
-      fail(read.errors.time ?? read.errors.amount ?? read.errors.label ?? read.errors.nothing);
-      return;
-    }
-    if (read.seconds > CONFIRM_ABOVE_SECONDS) {
-      question.textContent = STRINGS.ask(read.seconds);
+    if (draft.seconds > CONFIRM_ABOVE_SECONDS) {
+      question.textContent = STRINGS.ask(draft.seconds);
       confirm.hidden = false;
       submitWrap.hidden = true;
-      element.dataset.pending = JSON.stringify(read.entry);
+      element.dataset.pending = JSON.stringify(draft.entry);
       anyway.focus();
       return;
     }
-    post(read.entry);
+    post(draft.entry);
   }
 
   element.addEventListener('input', () => {
     fail('');
     syncSubmit();
+    syncVerdict();
   });
-  element.addEventListener('change', syncSubmit);
+  element.addEventListener('change', () => {
+    syncSubmit();
+    syncVerdict();
+  });
 
   element.addEventListener('click', (event) => {
     const action = event.target.closest?.('[data-action]')?.dataset.action;
@@ -779,7 +842,7 @@ export function createEntryForm({
   });
 
   element.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isEdit && onCancel) {
+    if (event.key === 'Escape' && !event.defaultPrevented && !whenPopoverCtrl?.isOpen() && isEdit && onCancel) {
       event.preventDefault();
       event.stopPropagation();
       onCancel();

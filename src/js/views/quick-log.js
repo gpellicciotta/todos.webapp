@@ -6,7 +6,8 @@
  * and closes after Log with an Undo toast from its caller.
  * Reading prefills and selects the latest value. With `entry`, the top form edits that logged entry (for the Details toast).
  * Under the form, the current period's entries appear newest first under a period heading such as "This week · 1 of 3",
- * each with Edit (opening the shared form in place; T0382 enables Save) and Remove (undoing with an Undo toast).
+ * each with Edit (opening the shared form in place with Cancel and Save, posting a new log at the original time then undo-log)
+ * and Remove (undoing with an Undo toast).
  * See docs/specs/ui-design.md, Quick Entry.
  */
 
@@ -175,6 +176,7 @@ function sortNewestFirst(list) {
  * @param {{measure: string, unit?: string|null, target?: number, direction?: string}} options.goal goal metadata
  * @param {object|null} [options.entry] logged entry to edit in the top form (from the Details toast)
  * @param {object[]} [options.foods] food catalogue entries for kcal goals
+ * @param {boolean} [options.foodCatalogue] whether the opt-in food catalogue is enabled
  * @param {number|null} [options.latestReading] latest reading value to prefill for Reading goals
  * @param {object[]|null} [options.entries] live entries of the current period
  * @param {string} [options.periodTitle] heading of the current period entries block
@@ -195,6 +197,7 @@ export function createQuickLog({
   goal,
   entry = null,
   foods = [],
+  foodCatalogue = false,
   latestReading = null,
   entries = null,
   periodTitle = '',
@@ -227,6 +230,7 @@ export function createQuickLog({
     mode: entry ? 'edit' : 'add',
     entry,
     foods,
+    foodCatalogue,
     latestReading,
     labelMax,
     submit: async (nextEntry) => {
@@ -252,29 +256,66 @@ export function createQuickLog({
   let currentShared = Boolean(shared);
   let currentUserId = userId;
   let editingId = null;
+  let editController = null;
+  let pendingFocusEntryId = null;
 
   const statusMore = goal.measure === 'checks' && (goal.direction ?? 'at-least') === 'at-least' && (goal.target ?? 1) <= 1
     ? STRINGS.statusMoreDone
     : STRINGS.statusMoreOne;
 
   /**
-   * Close an open inline edit row and optionally return focus to its Edit button.
-   * @param {boolean} [restoreFocus] whether to focus the entry's Edit button
+   * Focus the Edit button of a specific entry when present in the list, clearing any pending target.
+   * @param {string|null} targetId entry identifier
+   * @returns {boolean} true when focus moved to that entry's Edit button
    */
-  function closeInlineEdit(restoreFocus = false) {
+  function focusEntryEdit(targetId) {
+    const targetBtn = targetId ? entriesList.querySelector(`.entry[data-entry="${targetId}"] .entry__edit`) : null;
+    if (targetBtn) {
+      pendingFocusEntryId = null;
+      targetBtn.focus();
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Close an open inline edit row and optionally return focus to its (or its replacement's) Edit button.
+   * @param {boolean} [restoreFocus] whether to focus the entry's Edit button
+   * @param {string|null} [focusId] replacement entry id to focus after a save
+   */
+  function closeInlineEdit(restoreFocus = false, focusId = null) {
     const id = editingId;
-    if (!id) {
+    if (id || editController) {
+      editController?.form.destroy();
+      editController = null;
+      editingId = null;
+      drawEntries();
+    }
+    if (!restoreFocus) {
+      pendingFocusEntryId = null;
       return;
     }
-    editingId = null;
-    drawEntries();
-    if (restoreFocus) {
-      entriesList.querySelector(`.entry[data-entry="${id}"] .entry__edit`)?.focus();
+    const targetId = focusId ?? id;
+    if (focusEntryEdit(targetId)) {
+      return;
+    }
+    if (focusId) {
+      pendingFocusEntryId = focusId;
+    }
+    else {
+      pendingFocusEntryId = null;
+      (entriesList.querySelector('.entry__edit') ?? topForm).focus();
     }
   }
 
   /** Render the current period's entries section (or hide it when neither title nor entries were given). */
   function drawEntries() {
+    const focusedEntry = entriesList.contains(doc.activeElement)
+      ? {
+        id: doc.activeElement.closest?.('li.entry')?.dataset.entry ?? null,
+        action: doc.activeElement.closest?.('[data-action]')?.dataset.action ?? null,
+      }
+      : null;
     const hasTitle = Array.isArray(currentTitle) ? currentTitle.length > 0 : Boolean(currentTitle);
     const showSection = hasTitle || currentEntries.length > 0;
     entriesSection.hidden = !showSection;
@@ -292,11 +333,17 @@ export function createQuickLog({
     entriesEmpty.hidden = currentEntries.length > 0;
     entriesList.hidden = currentEntries.length === 0;
     if (editingId && !currentEntries.some((item) => item.id === editingId)) {
+      editController?.form.destroy();
+      editController = null;
       editingId = null;
     }
     let pendingFocus = null;
     entriesList.replaceChildren(...currentEntries.map((item) => {
       if (item.id === editingId) {
+        if (editController?.id === item.id) {
+          return editController.li;
+        }
+        editController?.form.destroy();
         const li = make(doc, 'li', 'entry entry--editing');
         li.dataset.entry = item.id;
         const wrap = make(doc, 'div', 'entry-edit qe-edit');
@@ -305,19 +352,26 @@ export function createQuickLog({
           goal,
           mode: 'edit',
           entry: item,
+          foods,
+          foodCatalogue,
           labelMax,
           readOnly: !onEditSave,
           submit: async (nextEntry) => {
             if (!onEditSave) {
               return;
             }
-            await onEditSave(item, nextEntry);
-            closeInlineEdit(true);
+            const created = await onEditSave(item, nextEntry);
+            const nextId = created?.id ?? null;
+            if (created && currentEntries.some((candidate) => candidate.id === item.id)) {
+              currentEntries = sortNewestFirst([...currentEntries.filter((candidate) => candidate.id !== item.id), created]);
+            }
+            closeInlineEdit(true, nextId);
           },
           onCancel: () => closeInlineEdit(true),
         });
         wrap.append(editForm.element, make(doc, 'p', 'qe-hint qe-edit__more', statusMore));
         li.append(wrap);
+        editController = { id: item.id, form: editForm, li };
         pendingFocus = editForm;
         return li;
       }
@@ -338,6 +392,12 @@ export function createQuickLog({
     if (pendingFocus) {
       pendingFocus.focus();
     }
+    else if (pendingFocusEntryId) {
+      focusEntryEdit(pendingFocusEntryId);
+    }
+    else if (focusedEntry?.id && focusedEntry.action && !entriesList.contains(doc.activeElement)) {
+      entriesList.querySelector(`.entry[data-entry="${focusedEntry.id}"] [data-action="${focusedEntry.action}"]`)?.focus();
+    }
   }
   drawEntries();
 
@@ -345,16 +405,19 @@ export function createQuickLog({
     const button = event.target.closest?.('[data-action]');
     const action = button?.dataset.action;
     if (action === 'close') {
+      pendingFocusEntryId = null;
       close('cancel');
     }
     else if (action === 'edit-entry') {
       const id = button.closest('li.entry')?.dataset.entry;
       if (id) {
+        pendingFocusEntryId = null;
         editingId = id;
         drawEntries();
       }
     }
     else if (action === 'remove-entry' && onRemove) {
+      pendingFocusEntryId = null;
       const li = button.closest('li.entry');
       const item = currentEntries.find((candidate) => candidate.id === li?.dataset.entry);
       if (!item || button.disabled) {

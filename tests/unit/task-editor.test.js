@@ -2226,13 +2226,13 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] });
     const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
 
-    it('draws each entry as the shared quick-entry row: time column, value and comment body, and a remove button', async () => {
+    it('draws each entry as the shared quick-entry row: time column, value and comment body, and edit and remove buttons', async () => {
       await open(cake(), { events: EVENTS });
       const list = document.querySelector('[data-section="status"] [data-part="entries"]');
       expect(list.classList.contains('entries')).toBe(true);
       const [first] = items();
       expect(first.classList.contains('entry')).toBe(true);
-      expect([...first.children].map((child) => child.className)).toEqual(['entry__time', 'entry__body', 'icon-button entry__remove']);
+      expect([...first.children].map((child) => child.className)).toEqual(['entry__time', 'entry__body', 'icon-button entry__edit', 'icon-button entry__remove']);
       expect(first.querySelector('.entry__time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
       expect(first.querySelector('.entry__who')).toBeNull();
       expect(first.querySelector('time').title).not.toContain(' · ');
@@ -2694,6 +2694,266 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       tabByName('History').click();
       await vi.waitFor(() => expect(document.querySelector('[data-history="occurrences"] [data-occurrence="2"]')).not.toBeNull());
       expect(document.querySelectorAll('[data-history="occurrences"] button[data-action="edit-entries"]')).toHaveLength(0);
+    });
+  });
+
+  describe('entry editing in Status (TSK-24, TSK-26)', () => {
+    const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
+    beforeEach(() => {
+      localStorage.clear();
+    });
+
+    it('edits yesterday food quantity, shows the verdict warning, saves at original time with undo-log, and restores on Undo', async () => {
+      const { createFood } = await import('../../src/js/core/foods.js');
+      const { writeFoodCatalogue } = await import('../../src/js/core/preferences.js');
+      writeFoodCatalogue(true);
+      createFood({ name: 'Bread', units: [{ name: 'slice', kcal: 145 }] });
+      createFood({ name: 'Pasta salad', units: [{ name: 'bowl', kcal: 640 }, { name: 'small bowl', kcal: 460 }] });
+      createFood({ name: 'Pizza', units: [{ name: 'slice', kcal: 500 }] });
+
+      const { store: realStore, clock } = await freshStore();
+      clock.now = Date.parse('2026-11-16T08:00:00.000Z');
+      const toastShows = [];
+      const realToaster = { show: vi.fn((message, opts) => toastShows.push({ message, opts })), clear: vi.fn() };
+      try {
+        const created = await realStore.createTask({ description: 'Calories' });
+        await realStore.updateRules(created.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+          'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        await realStore.logEntry(created.id, {
+          amount: 580, label: 'Bread · 4 × slice',
+          food: { name: 'Bread', unit: 'slice', 'unit-kcal': 145, quantity: 4 },
+        });
+        clock.now = Date.parse('2026-11-16T19:00:00.000Z');
+        const pastaLog = await realStore.logEntry(created.id, {
+          amount: 640, label: 'Pasta salad · 1 × bowl',
+          food: { name: 'Pasta salad', unit: 'bowl', 'unit-kcal': 640, quantity: 1 },
+        });
+        clock.now = Date.parse('2026-11-16T21:00:00.000Z');
+        await realStore.logEntry(created.id, {
+          amount: 500, label: 'Pizza · 1 × slice',
+          food: { name: 'Pizza', unit: 'slice', 'unit-kcal': 500, quantity: 1 },
+        });
+        clock.now = Date.parse('2026-11-17T12:00:00.000Z');
+        await realStore.rollOverTask(created.id);
+        await realStore.logEntry(created.id, {
+          amount: 640, label: 'Pasta salad · 1 × bowl',
+          food: { name: 'Pasta salad', unit: 'bowl', 'unit-kcal': 640, quantity: 1 },
+        });
+
+        panel?.destroy();
+        resetBody('<div data-editor-slot></div>');
+        let editor;
+        panel = createEditorPanel({
+          slot: document.querySelector('[data-editor-slot]'),
+          close: vi.fn(),
+          editors: {
+            task: (view, route) => {
+              editor = mountTaskEditor(view, route, {
+                store: realStore, toaster: realToaster, locale: 'en', now: () => new Date(clock.now),
+              });
+              return editor;
+            },
+          },
+        });
+        panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: created.id } });
+        await editor.idle();
+
+        // Navigate back to Mon 16 Nov (Failed: 1,720 / max 1,600 kcal).
+        await click(q('[data-action="prev-period"]'));
+        await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov'));
+        expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed');
+
+        // Open inline edit on Pasta salad · 1 × bowl.
+        const pastaRow = document.querySelector(`[data-part="entries"] > li[data-entry="${pastaLog.event.id}"]`);
+        expect(pastaRow).not.toBeNull();
+        pastaRow.querySelector('[data-action="edit-entry"]').click();
+        const edit = document.querySelector('.entry--editing .entry-edit');
+        expect(edit).not.toBeNull();
+        expect(edit.querySelector('[name="food"]').value).toBe('Pasta salad, bowl');
+        expect(edit.querySelector('[name="quantity"]').value).toBe('1');
+        expect(edit.querySelector('[data-part="when-chip"]').textContent).toBe('Mon 16 Nov, 19:00');
+        expect(edit.querySelector('[data-part="verdict-warning"]').hidden).toBe(true);
+
+        // Lower quantity from 1 to 0.5 (320 kcal -> 1,400 of max 1,600 kcal): verdict warning appears.
+        const qty = edit.querySelector('[name="quantity"]');
+        qty.value = '0.5';
+        qty.dispatchEvent(new Event('input', { bubbles: true }));
+        const warning = edit.querySelector('[data-part="verdict-warning"]');
+        expect(warning.hidden).toBe(false);
+        expect(warning.textContent).toBe('Saving changes Mon 16 Nov from Failed to Completed: 1,400 of max 1,600 kcal.');
+
+        // Save posts new log at original time and undo-log of old entry, focusing the replacement entry's Edit button.
+        edit.querySelector('[data-action="log"]').click();
+        await vi.waitFor(() => expect(q('[data-part="progress"]').textContent).toBe('1,400 / max 1,600 kcal'));
+        expect(q('[data-part="next"]').textContent).toBe('Completed: stayed within the limit.');
+        expect(items()).toHaveLength(3);
+        const eventsAfterSave = await realStore.eventsOfTask(created.id);
+        const replaced = eventsAfterSave.find((e) => e.type === 'log' && e.occurrence === 1 && e.amount === 320);
+        expect(replaced).toBeTruthy();
+        expect(replaced['creation-time']).toBe('2026-11-16T19:00:00.000Z');
+        expect(eventsAfterSave.some((e) => e.type === 'undo-log' && e['target-event-id'] === pastaLog.event.id)).toBe(true);
+        await vi.waitFor(() => expect(document.activeElement).toBe(
+          document.querySelector(`[data-part="entries"] > li[data-entry="${replaced.id}"] .entry__edit`),
+        ));
+
+        // Undo restores the original 640 kcal entry and Failed verdict.
+        expect(toastShows.at(-1)?.opts?.undo).toBe(true);
+        await toastShows.at(-1).opts.onAction();
+        await vi.waitFor(() => expect(q('[data-part="progress"]').textContent).toBe('1,720 / max 1,600 kcal · Failed'));
+        expect(items()).toHaveLength(3);
+        expect(items().some((li) => li.textContent.includes('640 kcal') && li.textContent.includes('Pasta salad · 1 × bowl'))).toBe(true);
+      }
+      finally {
+        realStore.close();
+      }
+    });
+
+    it('edits a food missing from the catalogue and an old multi-food entry as plain kcal and comment', async () => {
+      const { createFood } = await import('../../src/js/core/foods.js');
+      const { writeFoodCatalogue } = await import('../../src/js/core/preferences.js');
+      writeFoodCatalogue(true);
+      createFood({ name: 'Pasta salad', units: [{ name: 'bowl', kcal: 640 }] });
+
+      const { store: realStore, clock } = await freshStore();
+      clock.now = Date.parse('2026-11-15T09:00:00.000Z');
+      const realToaster = { show: vi.fn(), clear: vi.fn() };
+      const multiLabel = '1 × Banana, 1 large · 8 × Bread, 1 slice · 2 × Cheese, 1 slice · 1 × Yogurt, 1 bowl';
+      try {
+        const created = await realStore.createTask({ description: 'Calories' });
+        await realStore.updateRules(created.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+          'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        const goneLog = await realStore.logEntry(created.id, { amount: 460, label: 'Croissant · 2 × 1 piece' });
+        clock.now = Date.parse('2026-11-15T22:46:00.000Z');
+        const oldLog = await realStore.logEntry(created.id, { amount: 2282, label: multiLabel });
+        clock.now = Date.parse('2026-11-16T10:00:00.000Z');
+        await realStore.rollOverTask(created.id);
+
+        panel?.destroy();
+        resetBody('<div data-editor-slot></div>');
+        let editor;
+        panel = createEditorPanel({
+          slot: document.querySelector('[data-editor-slot]'),
+          close: vi.fn(),
+          editors: {
+            task: (view, route) => {
+              editor = mountTaskEditor(view, route, {
+                store: realStore, toaster: realToaster, locale: 'en', now: () => new Date(clock.now),
+              });
+              return editor;
+            },
+          },
+        });
+        panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: created.id } });
+        await editor.idle();
+        await click(q('[data-action="prev-period"]'));
+        await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Sun 15 Nov'));
+
+        // 1. Missing catalogue food keeps quantity editable from derived 230 kcal/piece with an alert note.
+        document.querySelector(`[data-part="entries"] > li[data-entry="${goneLog.event.id}"] [data-action="edit-entry"]`).click();
+        let edit = document.querySelector('.entry--editing .entry-edit');
+        expect(edit.querySelector('[name="food"]').value).toBe('Croissant, 1 piece');
+        expect(edit.querySelector('[name="quantity"]').value).toBe('2');
+        expect(edit.querySelector('[name="quantity"]').disabled).toBe(false);
+        expect(edit.querySelector('.entry-form__sum').textContent).toBe('2 × 230 kcal = 460 kcal');
+        const note = edit.querySelector('[data-part="missing-food-note"]');
+        expect(note.hidden).toBe(false);
+        expect(note.textContent).toBe('No longer in the catalogue: the quantity uses the stored 230 kcal per piece.');
+        const qty = edit.querySelector('[name="quantity"]');
+        qty.value = '1';
+        qty.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(edit.querySelector('.entry-form__sum').textContent).toBe('1 × 230 kcal = 230 kcal');
+        edit.querySelector('[data-action="log"]').click();
+        await vi.waitFor(() => expect(items().some((li) => li.textContent.includes('230 kcal') && li.textContent.includes('Croissant · 1 × 1 piece'))).toBe(true));
+
+        // 2. Old multi-food entry edits as plain kcal and comment.
+        document.querySelector(`[data-part="entries"] > li[data-entry="${oldLog.event.id}"] [data-action="edit-entry"]`).click();
+        edit = document.querySelector('.entry--editing .entry-edit');
+        expect(edit.querySelector('[name="food"]').value).toBe('2282');
+        expect(edit.querySelector('[name="quantity"]').disabled).toBe(true);
+        expect(edit.querySelector('[name="quantity"]').value).toBe('');
+        expect(edit.querySelector('[name="label"]').value).toBe(multiLabel);
+        expect(edit.querySelector('[data-part="missing-food-note"]').hidden).toBe(true);
+        const foodInput = edit.querySelector('[name="food"]');
+        foodInput.value = '2000';
+        foodInput.dispatchEvent(new Event('input', { bubbles: true }));
+        const commentInput = edit.querySelector('[name="label"]');
+        commentInput.value = 'Updated meal';
+        commentInput.dispatchEvent(new Event('input', { bubbles: true }));
+        edit.querySelector('[data-action="log"]').click();
+        await vi.waitFor(() => expect(items().some((li) => li.textContent.includes('2,000 kcal') && li.textContent.includes('Updated meal'))).toBe(true));
+        expect(items()).toHaveLength(2);
+      }
+      finally {
+        realStore.close();
+      }
+    });
+
+    it('edits a run entry in Status with Times checkbox, Time spent, Comment, and When, and cancels on Escape without closing the editor', async () => {
+      const { store: realStore, clock } = await freshStore();
+      clock.now = Date.parse('2026-11-16T07:10:00.000Z');
+      const closePanel = vi.fn();
+      const realToaster = { show: vi.fn(), clear: vi.fn() };
+      try {
+        const created = await realStore.createTask({ description: 'Run' });
+        await realStore.updateRules(created.id, {
+          'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3,
+          'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        const loggedRun = await realStore.logEntry(created.id, { checked: true, 'time-spent-seconds': 4200, label: '12 km' });
+        clock.now = Date.parse('2026-11-17T10:00:00.000Z');
+
+        panel?.destroy();
+        resetBody('<div data-editor-slot></div>');
+        let editor;
+        panel = createEditorPanel({
+          slot: document.querySelector('[data-editor-slot]'),
+          close: closePanel,
+          editors: {
+            task: (view, route) => {
+              editor = mountTaskEditor(view, route, {
+                store: realStore, toaster: realToaster, locale: 'en', now: () => new Date(clock.now),
+              });
+              return editor;
+            },
+          },
+        });
+        panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: created.id } });
+        await editor.idle();
+
+        const row = document.querySelector(`[data-part="entries"] > li[data-entry="${loggedRun.event.id}"]`);
+        row.querySelector('[data-action="edit-entry"]').click();
+        const edit = document.querySelector('.entry--editing .entry-edit');
+        expect(edit.querySelector('[name="checked"]').checked).toBe(true);
+        expect(edit.querySelector('[name="hours"]').value).toBe('1');
+        expect(edit.querySelector('[name="minutes"]').value).toBe('10');
+        expect(edit.querySelector('[name="label"]').value).toBe('12 km');
+
+        // Escape cancels inline edit without closing the editor panel.
+        edit.querySelector('[name="label"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(document.querySelector('.entry--editing')).toBeNull();
+        expect(closePanel).not.toHaveBeenCalled();
+
+        // Re-open, edit comment and uncheck Counts as one, then save.
+        document.querySelector(`[data-part="entries"] > li[data-entry="${loggedRun.event.id}"] [data-action="edit-entry"]`).click();
+        const editAgain = document.querySelector('.entry--editing .entry-edit');
+        const check = editAgain.querySelector('[name="checked"]');
+        check.checked = false;
+        check.dispatchEvent(new Event('change', { bubbles: true }));
+        const label = editAgain.querySelector('[name="label"]');
+        label.value = '9 km';
+        label.dispatchEvent(new Event('input', { bubbles: true }));
+        editAgain.querySelector('[data-action="log"]').click();
+        await vi.waitFor(() => expect(q('[data-part="progress"]').textContent).toBe('0 / 3'));
+        expect(items()).toHaveLength(1);
+        expect(items()[0].textContent).toContain('9 km');
+      }
+      finally {
+        realStore.close();
+      }
     });
   });
 

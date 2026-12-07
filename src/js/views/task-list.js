@@ -144,6 +144,7 @@ const STRINGS = Object.freeze({
   over: (words) => ` · ${words} over`,
   logAction: (noun, description, progress) => `Log ${noun} for ${description}, ${progress}`,
   logged: (words, description) => `Logged ${words} on ${description}.`,
+  saved: (words) => `Saved ${words}.`,
 });
 
 /**
@@ -963,6 +964,7 @@ export function createTaskList({
     closeQuick(true);
     const state = quickEntriesState(task);
     const { measure, unit } = state.goal;
+    const catalogueOn = readFoodCatalogue();
     const form = createQuickLog({
       document: doc,
       description: task.description,
@@ -976,7 +978,8 @@ export function createTaskList({
       shared: state.shared,
       userId: state.userId,
       labelMax: () => store.labelMax?.() ?? 500,
-      foods: readFoodCatalogue() ? listFoods().filter((itemFood) => !itemFood.errors) : [],
+      foods: catalogueOn ? listFoods().filter((itemFood) => !itemFood.errors) : [],
+      foodCatalogue: catalogueOn,
       onRemove: async (removed) => {
         try {
           await store.undoLog(task.id, removed.id);
@@ -991,15 +994,40 @@ export function createTaskList({
           throw error;
         }
       },
+      onEditSave: async (oldEntry, nextEntry) => {
+        try {
+          const opts = oldEntry['creation-time'] ? { time: oldEntry['creation-time'] } : undefined;
+          const { event } = await (opts ? store.logEntry(task.id, nextEntry, opts) : store.logEntry(task.id, nextEntry));
+          await store.undoLog(task.id, oldEntry.id);
+          const prior = entryInputOf(oldEntry);
+          const words = entryWords(nextEntry, { measure, unit }, ctx.locale) || nextEntry.label || 'entry';
+          toaster.show(STRINGS.saved(words), {
+            undo: true,
+            onAction: () => (opts ? store.logEntry(task.id, prior, opts) : store.logEntry(task.id, prior))
+              .then(() => event?.id && store.undoLog(task.id, event.id))
+              .catch(fail),
+          });
+          return event;
+        }
+        catch (error) {
+          if (error?.name !== 'ValidationError') {
+            fail(error);
+          }
+          throw error;
+        }
+      },
       submit: async (nextEntry) => {
         try {
-          const { event } = await store.logEntry(task.id, nextEntry);
+          const opts = entry?.['creation-time'] ? { time: entry['creation-time'] } : undefined;
+          const { event } = await (opts ? store.logEntry(task.id, nextEntry, opts) : store.logEntry(task.id, nextEntry));
           if (entry) {
             await store.undoLog(task.id, entry.id);
             const prior = entryInputOf(entry);
             toaster.show(STRINGS.logged(entryWords(nextEntry, { measure, unit }), task.description), {
               undo: true,
-              onAction: () => store.undoLog(task.id, event.id).then(() => store.logEntry(task.id, prior)).catch(fail),
+              onAction: () => (opts ? store.logEntry(task.id, prior, opts) : store.logEntry(task.id, prior))
+                .then(() => event?.id && store.undoLog(task.id, event.id))
+                .catch(fail),
             });
           }
           else {
@@ -1424,6 +1452,12 @@ export function createTaskList({
    * @returns {{key: string, role: string, index: number}|null} the memo
    */
   function remember() {
+    if (quick?.form.element.contains(doc.activeElement)) {
+      const row = quick.form.element.closest('.task-row');
+      return row && list.contains(row)
+        ? { key: row.dataset.rowKey, insideQuick: true, control: doc.activeElement, index: places.get(row.dataset.rowKey) ?? 0 }
+        : null;
+    }
     const focused = doc.activeElement?.closest?.('.task-row, .group-header');
     return focused && list.contains(focused)
       ? { key: focused.dataset.rowKey, role: doc.activeElement.dataset.role ?? 'open', index: places.get(focused.dataset.rowKey) }
@@ -1451,6 +1485,12 @@ export function createTaskList({
    */
   function restore(memo) {
     if (!memo) {
+      return;
+    }
+    if (memo.insideQuick && quick) {
+      if (!quick.form.element.contains(doc.activeElement) && memo.control?.isConnected && quick.form.element.contains(memo.control)) {
+        memo.control.focus();
+      }
       return;
     }
     if (items.length === 0) {
@@ -1675,8 +1715,12 @@ export function createTaskList({
         quick.form.update(quickEntriesState(byId.get(quick.taskId)));
       }
       layout();
+      const quickFocus = quick?.form.element.contains(doc.activeElement) ? doc.activeElement : null;
       // The focused row stays rendered, or the row now at its place when it left, so focus can stay or pass on.
       draw(true, memo ? [memo.key, items[Math.min(memo.index, items.length - 1)]?.key] : [], lean ? 0 : BUFFER_ROWS);
+      if (quickFocus && quick?.form.element.contains(quickFocus) && quickFocus.isConnected && !quick.form.element.contains(doc.activeElement)) {
+        quickFocus.focus();
+      }
       restore(memo);
       if (lean) {
         fillLater();

@@ -6,8 +6,9 @@ import { readFoodCatalogue } from '../core/preferences.js';
  * Four tabs under the header split the sections, with the vendored tabs.js; each open starts on Status (`TSK-18`).
  * Status: period navigation (`‹`, `›`, `Today`) on recurring tasks (`TSK-25`), the progress box with its meter and verdict,
  * the actions no log derives (Mark started, Check off, Mark not done, Log one, Reopen),
- * the period's live entries with Remove, Select bulk removal, and Undo, and the right-aligned Add entry button that opens
- * the shared entry form box in place with When, optional Time spent, Comment, and the Times count checkbox (`TSK-21`, `TSK-22`, `TSK-24`, `TSK-26`).
+ * the period's live entries with inline Edit (posting a new log plus undo-log with live verdict warnings), Remove, Select bulk removal, and Undo,
+ * and the right-aligned Add entry button that opens the shared entry form box in place with When, optional Time spent,
+ * Comment, and the Times count checkbox (`TSK-21`, `TSK-22`, `TSK-24`, `TSK-26`).
  * Past periods read from the service while connected and from the local stores in local mode.
  * What is logged decides the status, so there are no status buttons; the rules of progress sit in core/progress.js.
  * Notes: the note thread (`NOT-1` to `NOT-6`), whose add field also searches it.
@@ -70,6 +71,8 @@ const STRINGS = Object.freeze({
   futureWhen: 'Enter a time that is not in the future.', outsidePeriods: 'That time is outside the task\'s periods.',
   beforeStart: 'Enter a time on or after the task starts.',
   entries: 'Entries', entriesEmpty: 'No entries yet.',
+  edit: 'Edit', editEntry: (what) => `Edit ${what}`, saved: (what) => `Saved ${what}.`,
+  verdictChange: (subject, from, to, progress) => `Saving changes ${subject} from ${from} to ${to}: ${progress}.`,
   prevPeriod: 'Previous period', nextPeriod: 'Next period', todayButton: 'Today',
   select: 'Select', done: 'Done', remove: 'Remove',
   removeSelected: (count) => (count === 0 ? 'Remove' : count === 1 ? 'Remove 1 entry' : `Remove ${count} entries`),
@@ -601,6 +604,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let closedSeries = false;
   let liveEntries = [];
   let addEntryController = null;
+  let editEntryController = null;
+  let pendingEditFocusId = null;
   const pendingRemovals = new Map();
   let posting = Promise.resolve();
 
@@ -745,7 +750,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
     const trigger = delta < 0 ? prevPeriod : nextPeriod;
     const hadFocus = doc.activeElement === trigger;
+    pendingEditFocusId = null;
     closeAddEntry(false);
+    closeEditEntry(false);
     selecting = false;
     selectedIds.clear();
     if (delta < 0) {
@@ -774,6 +781,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!task) {
       return;
     }
+    pendingEditFocusId = null;
+    closeAddEntry(false);
+    closeEditEntry(false);
     selecting = false;
     selectedIds.clear();
     if (occurrence.occurrence !== task['current-occurrence'].occurrence) {
@@ -811,7 +821,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       return;
     }
     const hadFocus = doc.activeElement === todayPeriod;
+    pendingEditFocusId = null;
     closeAddEntry(false);
+    closeEditEntry(false);
     selecting = false;
     selectedIds.clear();
     viewedOccurrence = null;
@@ -826,6 +838,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!entries.length || !shownOccurrence) {
       return;
     }
+    pendingEditFocusId = null;
     const p = progressOf(shownOccurrence, task['lifecycle-rules']);
     for (const entry of entries) {
       pendingRemovals.set(entry.id, { entry, committing: false });
@@ -857,6 +870,14 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   entriesList.addEventListener('click', (event) => {
+    const editBtn = event.target.closest?.('button[data-action="edit-entry"]');
+    if (editBtn && !editBtn.disabled) {
+      const entry = liveEntries.find((item) => item.id === editBtn.closest('li')?.dataset.entry);
+      if (entry) {
+        openEditEntry(entry);
+      }
+      return;
+    }
     const button = event.target.closest?.('button[data-action="remove-entry"]');
     const entry = button && liveEntries.find((item) => item.id === button.closest('li').dataset.entry);
     if (entry && !button.disabled) {
@@ -872,7 +893,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   });
   selectEntries.addEventListener('click', () => {
     if (!readOnly && liveEntries.length) {
+      pendingEditFocusId = null;
       closeAddEntry(false);
+      closeEditEntry(false);
       selecting = true;
       selectedIds.clear();
       showEntries(progressOf(shownOccurrence, task['lifecycle-rules']));
@@ -1539,18 +1562,110 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return status === 'in-progress' ? STRINGS.pastPartly : STRINGS.pastMissed;
   }
 
-  /** Refold an occurrence excluding pending removals, preserving closed recurring verdicts. */
-  function refoldDisplay(base, rules) {
+  /**
+   * Simulate refolding an occurrence with an entry removed and/or a draft entry added.
+   * @param {object} base the occurrence to fold
+   * @param {object} rules the lifecycle rules
+   * @param {{removeId?: string|null, addEvent?: object|null}} [change] optional edits
+   * @returns {object} the folded occurrence
+   */
+  function refoldWith(base, rules, { removeId = null, addEvent = null } = {}) {
     const undone = new Set(loggedEvents.filter((event) => event.type === 'undo-log').map((event) => event['target-event-id']));
     const carriedReading = loggedEvents.filter((event) => event.occurrence < base.occurrence && event.type === 'log'
-      && typeof event.amount === 'number' && !undone.has(event.id) && !pendingRemovals.has(event.id))
+      && typeof event.amount === 'number' && !undone.has(event.id) && !pendingRemovals.has(event.id) && event.id !== removeId)
       .sort((a, b) => Date.parse(b['creation-time']) - Date.parse(a['creation-time']) || (a.id < b.id ? 1 : -1))[0]?.amount ?? null;
-    const events = occurrenceEvents.filter((event) => event.occurrence === base.occurrence && !pendingRemovals.has(event.id));
+    const events = occurrenceEvents.filter((event) => event.occurrence === base.occurrence && !pendingRemovals.has(event.id) && event.id !== removeId);
+    if (addEvent && addEvent.occurrence === base.occurrence) {
+      events.push(addEvent);
+    }
     if (base['close-time'] !== null && isRecurring(rules) && base.status !== 'cancelled' && !events.some((event) => isPeriodEnd(event.type))) {
       events.push({ id: '', type: 'roll-over', occurrence: base.occurrence, 'creation-time': base['close-time'] });
     }
     const goal = { direction: base['goal-direction'], measure: base['goal-measure'], target: base['goal-target'] };
     return { ...base, ...foldLog({ goal, recurring: isRecurring(rules), events: logEvents(base, events, rules), carriedReading }) };
+  }
+
+  /** Refold an occurrence excluding pending removals, preserving closed recurring verdicts. */
+  function refoldDisplay(base, rules) {
+    return refoldWith(base, rules);
+  }
+
+  /** Name an occurrence status for a verdict-change warning. */
+  function verdictLabel(status, pastRecurring) {
+    if (pastRecurring) {
+      return { completed: 'Completed', failed: 'Failed', cancelled: 'Cancelled', 'in-progress': 'Partly done', ready: 'Missed' }[status]
+        ?? STATUS_LABELS[status];
+    }
+    return STATUS_LABELS[status] ?? status;
+  }
+
+  /** Format progress after the colon in a verdict-change warning, such as `1,540 of max 1,600 kcal`. */
+  function verdictProgress(occ, rules) {
+    const p = progressOf(occ, rules);
+    const max = p.direction === 'at-most' ? STRINGS.max : '';
+    if (p.measure === 'checks') {
+      return `${p.value ?? 0} of ${max}${p.target}`;
+    }
+    if (p.measure === 'time') {
+      return `${formatMeasure('time', p.value ?? 0, null, locale)} of ${max}${formatMeasure('time', p.target, null, locale)}`;
+    }
+    if (p.measure === 'reading') {
+      const bound = `${p.direction === 'at-most' ? 'max ' : 'min '}${formatMeasure('reading', p.target, p.unit, locale)}`;
+      return p.value === null ? `no reading, ${bound}` : `${formatMeasure('reading', p.value, p.unit, locale)} (${bound})`;
+    }
+    return `${formatMeasure('amount', p.value ?? 0, null, locale)} of ${max}${formatMeasure('amount', p.target, p.unit, locale)}`;
+  }
+
+  /**
+   * Compute a live warning when saving an edited entry would change a settled occurrence's verdict (`TSK-26`).
+   * @param {object} oldEntry the entry being edited
+   * @param {{entry: object, when: string|null}} draft current valid form draft
+   * @returns {string} warning sentence, or empty when no verdict changes
+   */
+  function computeVerdictWarning(oldEntry, draft) {
+    if (!task || !shownOccurrence || !draft?.entry) {
+      return '';
+    }
+    const rules = task['lifecycle-rules'];
+    const recurring = isRecurring(rules);
+    const shownTask = displayTask(task, now());
+    const current = shownTask['current-occurrence'];
+    const known = knownOccurrences(shownTask);
+    let targetOcc = shownOccurrence;
+    const draftTime = draft.when ?? now().toISOString();
+    if (recurring) {
+      if (!draft.when) {
+        targetOcc = current;
+      }
+      else if (draft.when !== oldEntry['creation-time']) {
+        const ms = Date.parse(draft.when);
+        targetOcc = known.find((occ) => ms >= Date.parse(occ['start-time']) && ms < (occ['due-time'] ? Date.parse(occ['due-time']) : Infinity)) ?? null;
+      }
+    }
+    const draftEvent = targetOcc
+      ? { id: 'draft-edit', type: 'log', occurrence: targetOcc.occurrence, 'creation-time': draftTime, ...draft.entry }
+      : null;
+    const checkOne = (occ, removeId, addEvent) => {
+      if (!occ || occ['close-time'] === null || occ.status === 'cancelled') {
+        return '';
+      }
+      const next = refoldWith(occ, rules, { removeId, addEvent });
+      if (next.status === occ.status) {
+        return '';
+      }
+      const isCurrentOcc = occ.occurrence === current.occurrence;
+      const subject = recurring ? periodHeading(occ, rules, isCurrentOcc, dayOptions()).text : 'this task';
+      return STRINGS.verdictChange(
+        subject,
+        verdictLabel(occ.status, recurring),
+        verdictLabel(next.status, recurring),
+        verdictProgress(next, rules),
+      );
+    };
+    if (!targetOcc || targetOcc.occurrence === shownOccurrence.occurrence) {
+      return checkOne(shownOccurrence, oldEntry.id, draftEvent);
+    }
+    return [checkOne(shownOccurrence, oldEntry.id, null), checkOne(targetOcc, null, draftEvent)].filter(Boolean).join(' ');
   }
 
   /** Update Select, Remove N entries, and Done buttons from selection state. */
@@ -1581,12 +1696,18 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Draw the entries of the shown period, with Remove or Select checkboxes for those who may change the task.
+   * Draw the entries of the shown period, with Edit and Remove (or Select checkboxes) for those who may change the task.
    * @param {ReturnType<typeof progressOf>} p the progress of the shown occurrence
    */
   function showEntries(p) {
     const focusedInside = entriesList.contains(doc.activeElement);
-    // Shared `.entries` / `.entry` rows matching quick entry (`TSK-24`): time column, value/comment column, and Remove (or Select checkbox).
+    const focusedEntry = focusedInside
+      ? {
+        id: doc.activeElement.closest?.('li.entry')?.dataset.entry ?? null,
+        action: doc.activeElement.closest?.('[data-action]')?.dataset.action ?? null,
+      }
+      : null;
+    // Shared `.entries` / `.entry` rows matching quick entry (`TSK-24`): time column, value/comment column, and Edit/Remove (or Select checkbox).
     const options = dayOptions();
     const oneDay = shownOccurrence ? periodDays(shownOccurrence, options).oneDay : true;
     const shared = lists.some((list) => members.includes(list.id) && isSharedList(list));
@@ -1595,15 +1716,26 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         selectedIds.delete(id);
       }
     }
+    if (editEntryController && (readOnly || selecting || !liveEntries.some((entry) => entry.id === editEntryController.id))) {
+      editEntryController.form.destroy();
+      editEntryController = null;
+    }
     entriesList.replaceChildren(...liveEntries.map((entry) => {
+      if (editEntryController?.id === entry.id) {
+        return editEntryController.li;
+      }
       const words = entryWords(entry, p, locale);
       const actions = [];
       if (!readOnly && !selecting) {
+        const edit = iconButton('edit', STRINGS.editEntry(words));
+        edit.classList.add('entry__edit');
+        edit.dataset.action = 'edit-entry';
+        edit.title = STRINGS.edit;
         const remove = iconButton('close', `Remove ${words}`);
         remove.classList.add('entry__remove');
         remove.dataset.action = 'remove-entry';
         remove.title = 'Remove this entry';
-        actions.push(remove);
+        actions.push(edit, remove);
       }
       return entryItem(doc, {
         id: entry.id, time: entry['creation-time'], who: shared ? recordAuthor(entry, userId) : '', text: words, comment: entry.label,
@@ -1611,9 +1743,241 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       });
     }));
     entriesEmpty.hidden = liveEntries.length > 0;
-    if (focusedInside && !entriesList.contains(doc.activeElement)) {
-      (entriesList.querySelector('button[data-action="remove-entry"]:not([hidden]), .entry__pick') ?? statusLine).focus();
+    if (pendingEditFocusId && focusEditedEntry(pendingEditFocusId)) {
+      return;
     }
+    if (focusedInside && !entriesList.contains(doc.activeElement)) {
+      const sameBtn = focusedEntry?.id && focusedEntry.action
+        ? entriesList.querySelector(`.entry[data-entry="${focusedEntry.id}"] [data-action="${focusedEntry.action}"]`)
+        : null;
+      (sameBtn ?? entriesList.querySelector('button[data-action="edit-entry"]:not([hidden]), button[data-action="remove-entry"]:not([hidden]), .entry__pick') ?? statusLine).focus();
+    }
+  }
+
+  /**
+   * Focus the Edit button of a rendered entry and clear `pendingEditFocusId`.
+   * @param {string|null} id entry identifier
+   * @returns {boolean} true when the entry's Edit button was found and focused
+   */
+  function focusEditedEntry(id) {
+    const targetBtn = id ? entriesList.querySelector(`.entry[data-entry="${id}"] .entry__edit`) : null;
+    if (targetBtn) {
+      pendingEditFocusId = null;
+      targetBtn.focus();
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Close an open inline edit row, destroy its form controller, and optionally return focus to its Edit button.
+   * @param {boolean} [refocus] whether to move focus back to the entry's Edit button
+   */
+  function closeEditEntry(refocus = false) {
+    if (refocus) {
+      pendingEditFocusId = null;
+    }
+    if (!editEntryController) {
+      return;
+    }
+    const id = editEntryController.id;
+    editEntryController.form.destroy();
+    editEntryController = null;
+    if (task && shownOccurrence) {
+      showEntries(progressOf(shownOccurrence, task['lifecycle-rules']));
+    }
+    if (refocus) {
+      (entriesList.querySelector(`.entry[data-entry="${id}"] .entry__edit`) ?? statusLine).focus();
+    }
+  }
+
+  /**
+   * Resolve a chosen `When` timestamp into `store.logEntry` options and optional period switch.
+   * @param {string|null} whenIso chosen ISO timestamp or null for Now
+   * @param {object|null} [keepEntry] original entry when editing; an unchanged timestamp keeps its occurrence directly
+   * @returns {Promise<{opts: object|null, nextViewed: number|null, switchPeriod: boolean}|null>} resolved target or null if destroyed
+   */
+  async function resolveWhenTarget(whenIso, keepEntry = null) {
+    const rules = task['lifecycle-rules'];
+    const recurring = isRecurring(rules);
+    let opts = null;
+    let nextViewed = viewedOccurrence;
+    let switchPeriod = false;
+    if (keepEntry && whenIso && whenIso === keepEntry['creation-time']) {
+      const current = displayTask(task, now())['current-occurrence'];
+      opts = recurring && keepEntry.occurrence !== current.occurrence
+        ? { occurrence: keepEntry.occurrence, time: whenIso }
+        : { time: whenIso };
+      return { opts, nextViewed, switchPeriod };
+    }
+    if (whenIso) {
+      const whenMs = Date.parse(whenIso);
+      if (whenMs > now().getTime() + 60_000) {
+        throw Object.assign(new Error(STRINGS.futureWhen), { name: 'ValidationError' });
+      }
+      if (recurring) {
+        await loadPastData();
+        if (destroyed || !task) {
+          return null;
+        }
+        const shownTask = displayTask(task, now());
+        const current = shownTask['current-occurrence'];
+        const matched = knownOccurrences(shownTask).find((occ) => {
+          const startMs = Date.parse(occ['start-time']);
+          const dueMs = occ['due-time'] ? Date.parse(occ['due-time']) : Infinity;
+          return whenMs >= startMs && whenMs < dueMs;
+        });
+        if (!matched) {
+          throw Object.assign(new Error(STRINGS.outsidePeriods), { name: 'ValidationError' });
+        }
+        opts = matched.occurrence === current.occurrence ? { time: whenIso } : { occurrence: matched.occurrence, time: whenIso };
+        if (matched.occurrence !== shownOccurrence?.occurrence) {
+          nextViewed = matched.occurrence === current.occurrence ? null : matched.occurrence;
+          switchPeriod = true;
+        }
+      }
+      else {
+        const startMs = Date.parse(shownOccurrence?.['start-time'] ?? '');
+        if (Number.isFinite(startMs) && whenMs < startMs) {
+          throw Object.assign(new Error(STRINGS.beforeStart), { name: 'ValidationError' });
+        }
+        opts = { time: whenIso };
+      }
+    }
+    else if (recurring && !shownIsCurrent) {
+      nextViewed = null;
+      switchPeriod = true;
+    }
+    return { opts, nextViewed, switchPeriod };
+  }
+
+  /**
+   * Save an inline entry edit in Status: post a new `log` at the original (or chosen) time, then `undo-log` of the old entry,
+   * with an Undo toast that restores the original entry and undoes the replacement (`TSK-26`).
+   * @param {object} oldEntry the entry being replaced
+   * @param {object} nextEntry validated replacement payload
+   * @param {{when?: string}} [meta] optional When metadata
+   */
+  async function submitEditEntry(oldEntry, nextEntry, meta) {
+    const resolved = await resolveWhenTarget(meta?.when ?? null, oldEntry);
+    if (!resolved || destroyed || !task) {
+      return;
+    }
+    const rules = task['lifecycle-rules'];
+    const recurring = isRecurring(rules);
+    const current = displayTask(task, now())['current-occurrence'];
+    const oldInput = entryInputOf(oldEntry);
+    const oldOpts = recurring && oldEntry.occurrence !== current.occurrence
+      ? { occurrence: oldEntry.occurrence, time: oldEntry['creation-time'] }
+      : oldEntry['creation-time'] ? { time: oldEntry['creation-time'] } : null;
+
+    pendingRemovals.set(oldEntry.id, { entry: oldEntry, committing: true });
+    let result;
+    try {
+      result = resolved.opts
+        ? await store.logEntry(taskId, nextEntry, resolved.opts)
+        : await store.logEntry(taskId, nextEntry);
+      await store.undoLog(taskId, oldEntry.id);
+    }
+    catch (error) {
+      pendingRemovals.delete(oldEntry.id);
+      throw error;
+    }
+    if (destroyed || !task) {
+      return;
+    }
+    const createdEvent = result?.event ?? null;
+    const newId = createdEvent?.id ?? null;
+    if (resolved.switchPeriod) {
+      viewedOccurrence = resolved.nextViewed;
+    }
+    pendingEditFocusId = newId;
+    closeEditEntry(false);
+    if (resolved.switchPeriod) {
+      fillStatus();
+    }
+    if (newId) {
+      focusEditedEntry(newId);
+    }
+    else {
+      pendingEditFocusId = null;
+    }
+    const p = progressOf(shownOccurrence, rules);
+    const words = entryWords(nextEntry, p, locale) || nextEntry.label || 'entry';
+    toaster.show(STRINGS.saved(words), {
+      undo: true,
+      onAction: () => run(async () => {
+        if (newId && createdEvent) {
+          pendingRemovals.set(newId, { entry: createdEvent, committing: true });
+        }
+        try {
+          await (oldOpts ? store.logEntry(taskId, oldInput, oldOpts) : store.logEntry(taskId, oldInput));
+          if (newId) {
+            await store.undoLog(taskId, newId);
+          }
+        }
+        catch (error) {
+          if (newId) {
+            pendingRemovals.delete(newId);
+          }
+          throw error;
+        }
+        if (!destroyed && task && recurring && oldEntry.occurrence !== shownOccurrence?.occurrence) {
+          const latestCurrent = displayTask(task, now())['current-occurrence'];
+          viewedOccurrence = oldEntry.occurrence === latestCurrent.occurrence ? null : oldEntry.occurrence;
+          fillStatus();
+        }
+      }),
+    });
+  }
+
+  /**
+   * Open the shared entry form in place for an existing entry in Status (`TSK-24`, `TSK-26`).
+   * @param {object} entry the live `log` event to edit
+   */
+  function openEditEntry(entry) {
+    if (!task || !shownOccurrence || readOnly || selecting) {
+      return;
+    }
+    pendingEditFocusId = null;
+    closeAddEntry(false);
+    closeEditEntry(false);
+    const rules = task['lifecycle-rules'];
+    const p = progressOf(shownOccurrence, rules);
+    const catalogueOn = readFoodCatalogue();
+    const foods = catalogueOn && p.measure === 'amount' && p.unit?.trim().toLowerCase() === 'kcal'
+      ? listFoods().filter((item) => !item.errors && item.food?.units?.length)
+      : [];
+    const countLabel = p.direction !== 'at-most' && p.target <= 1 ? STRINGS.countsAsDone : STRINGS.countsAsOne;
+    const li = el(doc, 'li', 'entry entry--editing');
+    li.dataset.entry = entry.id;
+    const wrap = el(doc, 'div', 'entry-edit');
+    const form = createEntryForm({
+      document: doc,
+      goal: { measure: p.measure, unit: p.unit, target: p.target, direction: p.direction },
+      mode: 'edit',
+      entry,
+      foods,
+      foodCatalogue: catalogueOn,
+      labelMax: () => store.labelMax?.() ?? 500,
+      showWhen: true,
+      defaultWhen: entry['creation-time'],
+      now,
+      dayOptions,
+      showCount: p.measure === 'checks',
+      countLabel,
+      disableCount: shownOccurrence.status === 'cancelled',
+      showExtraTime: p.measure !== 'checks' && p.measure !== 'time',
+      verdictWarning: (draft) => computeVerdictWarning(entry, draft),
+      submit: (nextEntry, meta) => submitEditEntry(entry, nextEntry, meta),
+      onCancel: () => closeEditEntry(true),
+      onFailed: fail,
+    });
+    wrap.append(form.element);
+    li.append(wrap);
+    editEntryController = { id: entry.id, occurrence: shownOccurrence.occurrence, form, li };
+    showEntries(p);
+    form.focus();
   }
 
   /**
@@ -1659,59 +2023,20 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {{when?: string}} [meta] optional custom When metadata
    */
   async function submitAddEntry(entry, meta) {
-    const whenIso = meta?.when ?? null;
+    const resolved = await resolveWhenTarget(meta?.when ?? null);
+    if (!resolved || destroyed || !task) {
+      return;
+    }
     const rules = task['lifecycle-rules'];
-    const recurring = isRecurring(rules);
-    let opts = null;
-    let nextViewed = viewedOccurrence;
-    let switchPeriod = false;
-    if (whenIso) {
-      const whenMs = Date.parse(whenIso);
-      if (whenMs > now().getTime() + 60_000) {
-        throw Object.assign(new Error(STRINGS.futureWhen), { name: 'ValidationError' });
-      }
-      if (recurring) {
-        await loadPastData();
-        if (destroyed || !task) {
-          return;
-        }
-        const shownTask = displayTask(task, now());
-        const current = shownTask['current-occurrence'];
-        const matched = knownOccurrences(shownTask).find((occ) => {
-          const startMs = Date.parse(occ['start-time']);
-          const dueMs = occ['due-time'] ? Date.parse(occ['due-time']) : Infinity;
-          return whenMs >= startMs && whenMs < dueMs;
-        });
-        if (!matched) {
-          throw Object.assign(new Error(STRINGS.outsidePeriods), { name: 'ValidationError' });
-        }
-        opts = matched.occurrence === current.occurrence ? { time: whenIso } : { occurrence: matched.occurrence, time: whenIso };
-        if (matched.occurrence !== shownOccurrence?.occurrence) {
-          nextViewed = matched.occurrence === current.occurrence ? null : matched.occurrence;
-          switchPeriod = true;
-        }
-      }
-      else {
-        const startMs = Date.parse(shownOccurrence?.['start-time'] ?? '');
-        if (Number.isFinite(startMs) && whenMs < startMs) {
-          throw Object.assign(new Error(STRINGS.beforeStart), { name: 'ValidationError' });
-        }
-        opts = { time: whenIso };
-      }
-    }
-    else if (recurring && !shownIsCurrent) {
-      nextViewed = null;
-      switchPeriod = true;
-    }
-    const result = opts ? await store.logEntry(taskId, entry, opts) : await store.logEntry(taskId, entry);
+    const result = resolved.opts ? await store.logEntry(taskId, entry, resolved.opts) : await store.logEntry(taskId, entry);
     if (destroyed || !task) {
       return;
     }
-    if (switchPeriod) {
-      viewedOccurrence = nextViewed;
+    if (resolved.switchPeriod) {
+      viewedOccurrence = resolved.nextViewed;
     }
     closeAddEntry(true);
-    if (switchPeriod) {
+    if (resolved.switchPeriod) {
       fillStatus();
       (!addEntryBar.hidden && !addEntryButton.disabled ? addEntryButton : statusLine).focus();
     }
@@ -1733,6 +2058,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     if (!task || !shownOccurrence || readOnly || selecting || addEntryButton.disabled || addEntryController) {
       return;
     }
+    pendingEditFocusId = null;
+    closeEditEntry(false);
     const rules = task['lifecycle-rules'];
     const p = progressOf(shownOccurrence, rules);
     const title = shownIsCurrent ? STRINGS.addEntry : STRINGS.addEntryOn(periodTitle.textContent);
@@ -1916,6 +2243,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     addEntryButton.disabled = cannotAdd;
     if (addEntryController && (readOnly || selecting || cannotAdd || addEntryController.occurrence !== occurrence.occurrence)) {
       closeAddEntry(false);
+    }
+    if (editEntryController && (readOnly || selecting || editEntryController.occurrence !== occurrence.occurrence)) {
+      closeEditEntry(false);
     }
     addEntryBar.hidden = readOnly || selecting || Boolean(addEntryController);
     showEntries(p);
@@ -2120,7 +2450,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {
       closing = true;
+      pendingEditFocusId = null;
       closeAddEntry(false);
+      closeEditEntry(false);
       flushRemovals();
       doc.defaultView?.removeEventListener('pagehide', flushRemovals);
       // Closing, such as with Back, fires no change or focusout, so typed values save here, also a fixed invalid one.

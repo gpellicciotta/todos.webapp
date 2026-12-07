@@ -435,6 +435,9 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
   Edit replaces the row with the filled form and Cancel and Save.
   It says "Date and Counts as one: in Status" (or "Counts as done" for target-1 Times); quick entry offers neither control.
+  Saving posts a new log at the original time, then `undo-log` of the old entry, with an Undo toast.
+  Quick entry edits keep hidden Status fields, such as whether a Times entry counted or optional Time spent.
+  An unparsable kcal entry edits as plain kcal and Comment; Cancel or Escape returns focus to Edit.
 - **[Decided]** Quick entry has no Count it, When, or Recent chips.
 - Time uses whole minutes; amounts have at most three decimals.
   Comments hold up to 500 characters, or 100 with an older server, and preserve line breaks.
@@ -1010,9 +1013,13 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Selecting Edit replaces the row with the filled [entry form](#entry-form) and right-aligned `Cancel` and `Save`.
   - An edit posts a new `log` at the entry's original time (or updated `When`), then an `undo-log` of the old entry.
     There is no `edit-log` event.
-  - A save that changes a verdict warns above `Cancel` and `Save` first.
+  - A save that changes a verdict warns live above `Cancel` and `Save` before saving.
     Example: `"Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal."`
+    Moving `When` across closed periods checks both the old and new periods for verdict changes.
   - Each save, removal, and bulk removal shows an Undo toast.
+    Undoing a save posts the original entry at its original time and period, then undoes the replacement.
+  - Cancel or Escape closes the inline edit without closing the editor and returns focus to Edit.
+    After saving, focus moves to the replacement entry's Edit button.
   - Editing a food entry fills Food, Quantity, and the kcal sum from its stored food values.
     Until the service stores food values, derive them from the comment and amount.
     A food removed from the catalogue keeps its quantity editable from its stored unit kcal, with an alert note.

@@ -482,7 +482,7 @@ for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280,
     ]);
     await statusList.scrollIntoViewIfNeeded();
     await expectLeftAligned(panel.locator('[data-part="progress-box"]'), statusList.locator('> li .entry__time').first(), { label: `Status ${label}: time aligns with progress box` });
-    await checkEntryRow(statusList, panel.locator('[data-part="progress-box"]'), `Status ${label}`, false);
+    await checkEntryRow(statusList, panel.locator('[data-part="progress-box"]'), `Status ${label}`, true);
 
     // 3. Status tab on unshared task keeps time alone.
     await page.goto('/#/tasks/t-solo');

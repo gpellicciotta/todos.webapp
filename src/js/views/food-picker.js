@@ -1,7 +1,9 @@
 /**
- * Food entry parts shared by quick entry and the Status Log form (`FOOD-3`).
+ * Food entry parts shared by quick entry, Status Add entry, and inline entry editing (`FOOD-3`, `TSK-24`, `TSK-26`).
  * One Food combobox lists each food and unit (or a plain kcal amount, disabling Quantity),
  * followed by Quantity and a live kcal sum; Log records one entry with no separate Add step.
+ * On edit, `parseFoodEntry` recovers stored or comment-derived food values, keeps removed catalogue
+ * items editable from their stored unit kcal with an alert note, and falls back to plain kcal and comment.
  * See docs/specs/ui-design.md, Food Parts.
  */
 
@@ -10,6 +12,7 @@ import { foldText } from '../core/list-find.js';
 import { calculateFoodQuantity, parseFoodQuantity } from '../core/food-quantity.js';
 
 const MAX_AMOUNT = 999_999_999_999.999;
+const SVG = 'http://www.w3.org/2000/svg';
 let nextFoodId = 0;
 
 /** Resize a comment textarea to fit its text without scrollbars. */
@@ -27,12 +30,141 @@ function parsePlainAmount(raw, maxAmount) {
   return Number.isFinite(value) && value <= maxAmount ? value : null;
 }
 
+function alertIcon(doc) {
+  const icon = doc.createElementNS(SVG, 'svg');
+  icon.setAttribute('class', 'icon icon--sm');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = doc.createElementNS(SVG, 'use');
+  use.setAttribute('href', 'img/icons.svg#alert');
+  icon.append(use);
+  return icon;
+}
+
+/**
+ * Recover editable food values from a stored log entry, using `entry.food` when present
+ * or deriving them from `"Food · q × unit"` / `"Food · q (unit)"` and `amount`.
+ * Falls back to plain kcal and full comment for unparsable or legacy multi-food entries.
+ * @param {object|null} entry stored `log` event
+ * @param {object[]} [foods] current food catalogue entries
+ * @returns {{kind: 'food', name: string, unit: string, unitKcal: number, quantityText: string, extraComment: string, missing: boolean, catalogueItem: object|null}
+ *   | {kind: 'plain', amount: number, extraComment: string}
+ *   | null} parsed food edit state
+ */
+export function parseFoodEntry(entry, foods = []) {
+  if (!entry || typeof entry.amount !== 'number') {
+    return null;
+  }
+  const items = foods.flatMap((record) => (record.food?.units ?? []).map((unit) => ({
+    food: record.food, unit, text: `${record.food.name}, ${unit.name}`, kcalText: `${unit.kcal} kcal`,
+  })));
+  const findItem = (name, unitName) => items.find((item) => item.food.name === name && item.unit.name === unitName)
+    ?? items.find((item) => foldText(item.food.name) === foldText(name) && foldText(item.unit.name) === foldText(unitName))
+    ?? null;
+  const rawLabel = typeof entry.label === 'string' ? entry.label : '';
+  const nl = rawLabel.indexOf('\n');
+  const firstLine = (nl < 0 ? rawLabel : rawLabel.slice(0, nl)).trim();
+  const rest = nl < 0 ? '' : rawLabel.slice(nl + 1).trim();
+
+  const stored = entry.food;
+  if (stored && typeof stored === 'object' && typeof stored.name === 'string' && stored.name.trim()
+    && typeof stored.unit === 'string' && stored.unit.trim()
+    && typeof stored['unit-kcal'] === 'number' && Number.isFinite(stored['unit-kcal'])
+    && typeof stored.quantity === 'number' && Number.isFinite(stored.quantity) && stored.quantity > 0) {
+    const name = stored.name.trim();
+    const unit = stored.unit.trim();
+    const unitKcal = stored['unit-kcal'];
+    let quantityText = String(stored.quantity);
+    let extraComment = rawLabel.trim();
+    const prefix = `${name} · `;
+    if (firstLine.startsWith(prefix)) {
+      extraComment = rest;
+      const tail = firstLine.slice(prefix.length).trim();
+      const match = tail.match(/^(.+?)\s*×\s*(.+)$/) ?? tail.match(/^(.+?)\s*\(([^()]+)\)$/);
+      if (match && match[2].trim() === unit) {
+        const calc = calculateFoodQuantity(match[1].trim(), { name: unit, kcal: unitKcal });
+        if (calc && Math.abs(calc.total - entry.amount) < 0.01) {
+          quantityText = match[1].trim();
+        }
+      }
+    }
+    const matched = findItem(name, unit);
+    return { kind: 'food', name, unit, unitKcal, quantityText, extraComment, missing: !matched, catalogueItem: matched };
+  }
+
+  if (firstLine) {
+    const sep = firstLine.indexOf(' · ');
+    if (sep > 0 && firstLine.indexOf(' · ', sep + 3) === -1) {
+      const foodName = firstLine.slice(0, sep).trim();
+      const tail = firstLine.slice(sep + 3).trim();
+      const timesMatch = tail.match(/^(.+?)\s*×\s*(.+)$/);
+      if (timesMatch) {
+        const rawQty = timesMatch[1].trim();
+        const unitName = timesMatch[2].trim();
+        const parsed = parseFoodQuantity(rawQty);
+        if (foodName && unitName && parsed && !parsed.measure && parsed.number > 0) {
+          const matched = findItem(foodName, unitName);
+          const unitKcal = Math.round((entry.amount / parsed.number) * 1000) / 1000;
+          return {
+            kind: 'food',
+            name: matched?.food.name ?? foodName,
+            unit: matched?.unit.name ?? unitName,
+            unitKcal,
+            quantityText: rawQty,
+            extraComment: rest,
+            missing: !matched,
+            catalogueItem: matched,
+          };
+        }
+      }
+      const measuredMatch = tail.match(/^(.+?)\s*\(([^()]+)\)$/);
+      if (measuredMatch) {
+        const rawQty = measuredMatch[1].trim();
+        const unitName = measuredMatch[2].trim();
+        const parsed = parseFoodQuantity(rawQty);
+        if (foodName && unitName && parsed && parsed.measure) {
+          const matched = findItem(foodName, unitName);
+          if (parsed.measure !== 'kcal') {
+            const factor = calculateFoodQuantity(rawQty, { name: unitName, kcal: 1 });
+            if (factor && factor.total > 0) {
+              const unitKcal = Math.round((entry.amount / factor.total) * 1000) / 1000;
+              return {
+                kind: 'food',
+                name: matched?.food.name ?? foodName,
+                unit: matched?.unit.name ?? unitName,
+                unitKcal,
+                quantityText: rawQty,
+                extraComment: rest,
+                missing: !matched,
+                catalogueItem: matched,
+              };
+            }
+          }
+          else if (matched && calculateFoodQuantity(rawQty, matched.unit)) {
+            return {
+              kind: 'food',
+              name: matched.food.name,
+              unit: matched.unit.name,
+              unitKcal: matched.unit.kcal,
+              quantityText: rawQty,
+              extraComment: rest,
+              missing: false,
+              catalogueItem: matched,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return { kind: 'plain', amount: entry.amount, extraComment: rawLabel.trim() };
+}
+
 /**
  * Create the Food combobox, Quantity field, and live kcal sum for kcal Amount forms.
- * @param {{document?: Document, foods?: object[], action?: HTMLElement|null, onChange?: (state: object) => void, maxAmount?: number}} [options]
+ * @param {{document?: Document, foods?: object[], initial?: ReturnType<typeof parseFoodEntry>, action?: HTMLElement|null, onChange?: (state: object) => void, maxAmount?: number}} [options]
  * @returns {{element: HTMLDivElement, foodInput: HTMLInputElement, quantityInput: HTMLInputElement, sum: HTMLParagraphElement, read: () => object, reset: () => void, focus: () => void, setDisabled: (disabled: boolean) => void}}
  */
-export function createFoodPicker({ document: doc = globalThis.document, foods = [], action = null, onChange = null, maxAmount = MAX_AMOUNT } = {}) {
+export function createFoodPicker({ document: doc = globalThis.document, foods = [], initial = null, action = null, onChange = null, maxAmount = MAX_AMOUNT } = {}) {
   const uid = ++nextFoodId;
   const items = foods.flatMap((entry) => (entry.food?.units ?? []).map((unit) => ({
     food: entry.food, unit, text: `${entry.food.name}, ${unit.name}`, kcalText: `${unit.kcal} kcal`,
@@ -81,14 +213,37 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
 
   const sum = make(doc, 'p', 'entry-form__sum');
   sum.setAttribute('aria-live', 'polite');
+  const missingNote = make(doc, 'p', 'qe-hint qe-line entry-form__note');
+  missingNote.dataset.part = 'missing-food-note';
+  missingNote.hidden = true;
+  const missingNoteText = make(doc, 'span');
+  missingNote.append(alertIcon(doc), missingNoteText);
   fields.append(foodWrap, qtyRow);
-  root.append(fields, sum);
+  root.append(fields, sum, missingNote);
 
   let chosen = null;
   let plainAmount = null;
   let disabled = false;
   let active = -1;
   let currentRead = { entry: null, invalid: false, error: null };
+
+  if (initial?.kind === 'food') {
+    chosen = {
+      food: initial.catalogueItem?.food ?? { name: initial.name },
+      unit: { ...(initial.catalogueItem?.unit ?? {}), name: initial.unit, kcal: initial.unitKcal },
+      text: `${initial.name}, ${initial.unit}`,
+      kcalText: `${initial.unitKcal} kcal`,
+      missing: Boolean(initial.missing),
+    };
+    food.value = chosen.text;
+    quantity.value = initial.quantityText;
+  }
+  else if (initial?.kind === 'plain') {
+    plainAmount = initial.amount;
+    food.value = String(initial.amount);
+    quantity.value = '';
+    quantity.disabled = true;
+  }
 
   function closeOptions() {
     list.hidden = true;
@@ -98,6 +253,11 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
   }
 
   function update(notify = false) {
+    missingNote.hidden = !chosen?.missing;
+    if (chosen?.missing) {
+      const unitWord = chosen.unit.name.replace(/^1\s+/, '');
+      missingNoteText.textContent = `No longer in the catalogue: the quantity uses the stored ${chosen.unit.kcal} kcal per ${unitWord}.`;
+    }
     if (plainAmount !== null) {
       sum.textContent = '= ';
       sum.append(make(doc, 'strong', '', `${plainAmount} kcal`));

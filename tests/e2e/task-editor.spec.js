@@ -546,7 +546,7 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
         time: box('time'),
         value: box('.entry__value'),
         comment: box('.entry__comment'),
-        icon: box('button svg'),
+        icon: box('[data-action="remove-entry"] svg'),
       };
     });
     if (entryGeometry.entriesWidth < 576) {
@@ -1995,6 +1995,180 @@ test.describe('History Edit entries (TSK-17, TSK-25)', () => {
       await showTab(panel, 'History');
       await expect(panel.locator('[data-history="occurrences"] [data-occurrence="4"]')).toBeVisible();
       await expect(panel.locator('[data-history="occurrences"] button[data-action="edit-entries"]')).toHaveCount(0);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+test.describe('Entry editing in quick entry and Status (TSK-24, TSK-26)', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`edits a run in quick entry and a past food entry with verdict warning and Undo in Status at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      await page.clock.install({ time: new Date('2026-11-16T08:00:00Z') });
+      await page.goto('/#/tasks');
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+
+      const ids = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const { createFood } = await import('/js/core/foods.js');
+        const { writeFoodCatalogue } = await import('/js/core/preferences.js');
+        writeFoodCatalogue(true);
+        createFood({ name: 'Bread', units: [{ name: 'slice', kcal: 145 }] });
+        createFood({ name: 'Pasta salad', units: [{ name: 'bowl', kcal: 640 }, { name: 'small bowl', kcal: 460 }] });
+        createFood({ name: 'Pizza', units: [{ name: 'slice', kcal: 500 }] });
+        const store = await openStore({ broadcast: true });
+        const kcal = await store.createTask({ description: 'Calories' });
+        await store.updateRules(kcal.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+          'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        await store.logEntry(kcal.id, {
+          amount: 580, label: 'Bread · 4 × slice',
+          food: { name: 'Bread', unit: 'slice', 'unit-kcal': 145, quantity: 4 },
+        });
+        const run = await store.createTask({ description: 'Run' });
+        await store.updateRules(run.id, {
+          'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3,
+          'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        await store.logEntry(run.id, { checked: true, 'time-spent-seconds': 4200, label: '12 km' });
+        store.close();
+        return { kcal: kcal.id, run: run.id };
+      });
+      await page.clock.fastForward(11 * 3_600_000); // Mon 16 Nov 19:00
+      await page.evaluate(async (taskId) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.logEntry(taskId, {
+          amount: 640, label: 'Pasta salad · 1 × bowl',
+          food: { name: 'Pasta salad', unit: 'bowl', 'unit-kcal': 640, quantity: 1 },
+        });
+        store.close();
+      }, ids.kcal);
+      await page.clock.fastForward(2 * 3_600_000); // Mon 16 Nov 21:00
+      await page.evaluate(async (taskId) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.logEntry(taskId, {
+          amount: 500, label: 'Pizza · 1 × slice',
+          food: { name: 'Pizza', unit: 'slice', 'unit-kcal': 500, quantity: 1 },
+        });
+        store.close();
+      }, ids.kcal);
+      await page.clock.fastForward(15 * 3_600_000); // Tue 17 Nov 12:00
+      await page.evaluate(async (taskId) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.rollOverTask(taskId);
+        await store.logEntry(taskId, {
+          amount: 640, label: 'Pasta salad · 1 × bowl',
+          food: { name: 'Pasta salad', unit: 'bowl', 'unit-kcal': 640, quantity: 1 },
+        });
+        store.close();
+      }, ids.kcal);
+
+      // 1. Quick entry: edit Run's comment, save with Enter, confirm one entry, and undo back to 12 km.
+      await page.goto('/#/tasks');
+      const runRow = page.locator(`.task-row[data-task-id="${ids.run}"]`);
+      await expect(runRow).toBeVisible();
+      await runRow.locator('.task-row__open').focus();
+      await page.keyboard.press('e');
+      const quick = runRow.locator('.quick-log');
+      await expect(quick).toBeVisible();
+      await quick.locator('.entry__edit').first().click();
+      const quickEdit = quick.locator('.entry--editing .entry-edit');
+      await expect(quickEdit).toBeVisible();
+      await expect(quickEdit.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+      const quickComment = quickEdit.getByLabel('Comment');
+      await quickComment.fill('9 km');
+      await quickComment.press('Enter');
+      await expect(quick.locator('.entry--editing')).toHaveCount(0);
+      await expect(quick.locator('.entries .entry__comment')).toHaveText(['9 km']);
+      await expect(quick.locator('.entries > li').first().locator('.entry__edit')).toBeFocused();
+      const quickUndo = page.locator('.toast').last().getByRole('button', { name: 'Undo' });
+      await expect(quickUndo).toBeVisible();
+      await quickUndo.click();
+      await expect(quick.locator('.entries .entry__comment')).toHaveText(['12 km']);
+      await expect(quick.locator('.entries > li')).toHaveCount(1);
+
+      // 2. Status tab: navigate to Mon 16 Nov, check geometry, edit Pasta salad -> small bowl, see verdict warning, save, and Undo.
+      await page.goto(`/#/tasks/${ids.kcal}`);
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      await expect(panel).toBeVisible();
+      await panel.getByRole('button', { name: 'Previous period' }).click();
+      await expect(panel.locator('[data-part="period-title"]')).toHaveText('Mon 16 Nov');
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,720 / max 1,600 kcal · Failed');
+
+      const entries = panel.locator('[data-part="entries"] > li');
+      await expect(entries).toHaveCount(3);
+      await expectRightAligned(panel.locator('[data-part="progress-box"]'), entries.first().locator('.entry__remove svg'),
+        { label: `Status ${viewport.width}px: entry Remove optical right edge` });
+      await expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1),
+        { label: `Status ${viewport.width}px: entry lines closer than sibling` });
+
+      // Open Pasta salad edit via keyboard.
+      const pastaEditBtn = entries.nth(1).locator('.entry__edit');
+      await pastaEditBtn.focus();
+      await page.keyboard.press('Enter');
+      const statusEdit = panel.locator('.entry--editing .entry-edit');
+      await expect(statusEdit).toBeVisible();
+
+      // Verify When popover opens and closes when focus leaves.
+      const whenChip = statusEdit.locator('[data-part="when-chip"]');
+      await expect(whenChip).toHaveText('Mon 16 Nov, 19:00');
+      await whenChip.click();
+      const whenPop = statusEdit.locator('.when-popover');
+      await expect(whenPop).toBeVisible();
+      await statusEdit.getByLabel('Food', { exact: true }).focus();
+      await expect(whenPop).toBeHidden();
+
+      // Change food to Pasta salad, small bowl (460 kcal) via keyboard and check suggestion popup closes.
+      const foodInput = statusEdit.getByLabel('Food', { exact: true });
+      await foodInput.fill('small bowl');
+      const foodOptions = statusEdit.locator('.food-picker__options');
+      await expect(foodOptions).toBeVisible();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(foodOptions).toBeHidden();
+
+      // Verdict warning appears above Cancel and Save.
+      const warning = statusEdit.locator('[data-part="verdict-warning"]');
+      await expect(warning).toBeVisible();
+      await expect(warning).toHaveText('Saving changes Mon 16 Nov from Failed to Completed: 1,540 of max 1,600 kcal.');
+      const cancelBtn = statusEdit.getByRole('button', { name: 'Cancel', exact: true });
+      const saveBtn = statusEdit.getByRole('button', { name: 'Save', exact: true });
+      await expectStackedBelow(warning, saveBtn, { label: `Status ${viewport.width}px: verdict warning above Save` });
+      await expectCenterAligned(cancelBtn, saveBtn, { label: `Status ${viewport.width}px: Cancel and Save center-aligned` });
+      await expectRightAligned(statusEdit.locator('.entry-form'), saveBtn, { label: `Status ${viewport.width}px: Save right-aligned` });
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+      // Save changes verdict to Completed with 3 entries and moves focus to the replacement entry's Edit button, then Undo brings Failed and 640 kcal back.
+      await saveBtn.click();
+      await expect(panel.locator('.entry--editing')).toHaveCount(0);
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,540 / max 1,600 kcal');
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Completed: stayed within the limit.');
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(3);
+      await expect(panel.locator('[data-part="entries"] > li', { hasText: 'Pasta salad' }).locator('.entry__edit')).toBeFocused();
+
+      const statusUndo = page.locator('.toast').last().getByRole('button', { name: 'Undo' });
+      await expect(statusUndo).toBeVisible();
+      await statusUndo.click();
+      await expect(panel.locator('[data-part="progress"]')).toHaveText('1,720 / max 1,600 kcal · Failed');
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(3);
+      await expect(panel.locator('[data-part="entries"]')).toContainText('640 kcal');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Pasta salad · 1 × bowl');
+
+      // Escape cancels inline edit without closing the editor and returns focus to Edit.
+      await panel.locator('[data-part="entries"] > li').first().locator('.entry__edit').click();
+      await expect(panel.locator('.entry--editing')).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(panel.locator('.entry--editing')).toHaveCount(0);
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('[data-part="entries"] > li').first().locator('.entry__edit')).toBeFocused();
       expect(problems).toEqual([]);
     });
   }

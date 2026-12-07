@@ -680,7 +680,7 @@
 .entry-form__sum strong { color: var(--color-text); }
 .entry-form__sum:empty { display: none; }
 .food-parts { container: entry-form / inline-size; display: grid; gap: var(--space-2); min-inline-size: 0; }
-.entry-form__submit[hidden], .quick-log__confirm[hidden], .qe-entries[hidden], .entries[hidden], .qe-hint[hidden] { display: none; }
+.entry-form__submit[hidden], .quick-log__confirm[hidden], .qe-entries[hidden], .entries[hidden], .qe-hint[hidden], .entry-edit__verdict[hidden], .entry-form__note[hidden] { display: none; }
 @container entry-form (min-width: 36rem) {
   .entry-form__fields--measure, .entry-form__fields--edit { grid-template-columns: auto minmax(12rem, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: start; }
   .entry-form__fields--measure > .entry-form__value-row, .entry-form__fields--measure .entry-form__value-group, .entry-form__fields--measure > .entry-form__comment, .entry-form__fields--edit > .entry-form__value-row, .entry-form__fields--edit > .entry-form__comment { display: contents; }
@@ -738,6 +738,10 @@
 .entry-edit .field__control:read-only:not(:disabled, select, :focus-within, .is-focus) { border-color: var(--color-border); }
 .qe-entries .qe-edit { padding: var(--space-2) 0; }
 .qe-edit__more { margin: 0; text-align: end; }
+.qe-line { display: flex; gap: var(--space-2); align-items: flex-start; margin: 0; }
+.qe-line .icon { flex: none; margin-block-start: 0.2em; }
+.entry-edit__verdict { color: var(--color-text); font-size: var(--text-sm); }
+.entry-edit__verdict .icon { color: var(--color-warning); }
 
 /* Combobox suggestion listboxes shared by food parts and the task add bar. */
 .quick-log [name='amount'], .task-editor__log [name='log-amount'] { text-align: end; font-variant-numeric: tabular-nums; }

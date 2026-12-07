@@ -660,6 +660,119 @@ describe('Times quick entry and Details toast', () => {
     expect(soloTimes).toEqual(['Mon 16, 19:10', 'Mon 16, 09:00']);
     expect(rowOf('solo-1').querySelector('.quick-log .entry__who')).toBeNull();
   });
+
+  it('edits a run comment in quick entry, posts a new log at the original time then undo-log, leaves one entry, and supports Undo', async () => {
+    const originalTime = '2026-11-02T07:10:00.000Z';
+    const base = shapeTask({ id: 'run-1', description: 'Run', status: 'in-progress', 'goal-target': 3, progress: 1, 'due-time': '2026-11-08T00:00:00Z' });
+    let live = [
+      { id: 'e-run-1', type: 'log', occurrence: 1, 'creation-time': originalTime, checked: true, 'time-spent-seconds': 4200, label: '12 km' },
+    ];
+    const renderRun = () => {
+      const task = {
+        ...base,
+        'lifecycle-rules': { ...base['lifecycle-rules'], 'goal-measure': 'checks', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' },
+        'current-occurrence': {
+          ...base['current-occurrence'],
+          'goal-measure': 'checks',
+          progress: live.filter((item) => item.checked).length,
+          'time-spent-seconds': live.reduce((sum, item) => sum + (item['time-spent-seconds'] ?? 0), 0),
+          entries: [...live],
+        },
+      };
+      list.render([task], { now: NOW });
+    };
+    let seq = 1;
+    const calls = [];
+    store.logEntry = vi.fn(async (id, input, opts) => {
+      calls.push(['logEntry', id, input, opts]);
+      const created = { id: `e-run-${seq += 1}`, type: 'log', occurrence: 1, 'creation-time': opts?.time ?? NOW.toISOString(), ...input };
+      live = [...live, created];
+      renderRun();
+      return { event: created, task: {} };
+    });
+    store.undoLog = vi.fn(async (id, targetId) => {
+      calls.push(['undoLog', id, targetId]);
+      live = live.filter((item) => item.id !== targetId);
+      renderRun();
+      return { event: { id: `u-${targetId}`, type: 'undo-log', 'target-event-id': targetId }, task: {} };
+    });
+
+    renderRun();
+    const openLink = rowOf('run-1').querySelector('.task-row__open');
+    openLink.focus();
+    openLink.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true, cancelable: true }));
+    const quick = rowOf('run-1').querySelector('.quick-log');
+    expect(quick).not.toBeNull();
+    quick.querySelector('.entry[data-entry="e-run-1"] .entry__edit').click();
+    const edit = quick.querySelector('.entry--editing .entry-edit');
+    expect(edit).not.toBeNull();
+    const saveBtn = edit.querySelector('[data-action="log"]');
+    expect(saveBtn.textContent).toBe('Save');
+    expect(saveBtn.disabled).toBe(false);
+
+    const comment = edit.querySelector('[name="label"]');
+    comment.value = '9 km';
+    comment.dispatchEvent(new Event('input', { bubbles: true }));
+    saveBtn.click();
+
+    await vi.waitFor(() => expect(store.undoLog).toHaveBeenCalledWith('run-1', 'e-run-1'));
+    expect(calls.map(([op]) => op)).toEqual(['logEntry', 'undoLog']);
+    expect(store.logEntry).toHaveBeenCalledWith(
+      'run-1',
+      { checked: true, 'time-spent-seconds': 4200, label: '9 km' },
+      { time: originalTime },
+    );
+    expect(live).toHaveLength(1);
+    const rowsAfter = [...quick.querySelectorAll('.entries > .entry')];
+    expect(rowsAfter).toHaveLength(1);
+    expect(rowsAfter[0].querySelector('.entry__comment').textContent).toBe('9 km');
+    expect(quick.querySelector('.entry--editing')).toBeNull();
+    expect(document.activeElement).toBe(rowsAfter[0].querySelector('.entry__edit'));
+
+    // Undo toast restores the original comment at the original time and undoes the replacement.
+    const toast = document.querySelector('.toast');
+    expect(toast).not.toBeNull();
+    toast.querySelector('button').click();
+    await vi.waitFor(() => expect(live).toHaveLength(1));
+    await vi.waitFor(() => expect(live[0].label).toBe('12 km'));
+    expect(live[0]['creation-time']).toBe(originalTime);
+  });
+
+  it('prefills and saves an inline food entry edit in quick entry', async () => {
+    const onEditSave = vi.fn(async () => ({ id: 'e-food-2' }));
+    const foodItems = [{ id: 'salad', food: { name: 'Pasta salad', units: [{ name: 'bowl', kcal: 640 }] }, errors: null }];
+    const quick = createQuickLog({
+      document,
+      description: 'Calories',
+      goal: { measure: 'amount', unit: 'kcal', target: 1600, direction: 'at-most' },
+      foods: foodItems,
+      entries: [
+        { id: 'e-food-1', type: 'log', 'creation-time': '2026-11-17T12:30:00Z', amount: 640, label: 'Pasta salad · 1 × bowl' },
+      ],
+      periodTitle: 'Today · 640 of max 1,600 kcal',
+      oneDay: true,
+      dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
+      onEditSave,
+      submit: vi.fn(async () => undefined),
+      close: vi.fn(),
+    });
+    document.body.append(quick.element);
+    quick.element.querySelector('.entry[data-entry="e-food-1"] .entry__edit').click();
+    const edit = quick.element.querySelector('.entry--editing .entry-edit');
+    expect(edit).not.toBeNull();
+    expect(edit.querySelector('[name="food"]').value).toBe('Pasta salad, bowl');
+    expect(edit.querySelector('[name="quantity"]').value).toBe('1');
+    expect(edit.querySelector('.entry-form__sum').textContent).toBe('1 × 640 kcal = 640 kcal');
+    const qty = edit.querySelector('[name="quantity"]');
+    qty.value = '1.5';
+    qty.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(edit.querySelector('.entry-form__sum').textContent).toBe('1.5 × 640 kcal = 960 kcal');
+    edit.querySelector('[data-action="log"]').click();
+    await vi.waitFor(() => expect(onEditSave).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'e-food-1' }),
+      { amount: 960, label: 'Pasta salad · 1.5 × bowl', food: { name: 'Pasta salad', unit: 'bowl', 'unit-kcal': 640, quantity: 1.5 } },
+    ));
+  });
 });
 
 describe('createEntryForm shared extensions', () => {
