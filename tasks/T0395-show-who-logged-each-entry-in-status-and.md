@@ -5,19 +5,20 @@ session: antigravity-20261206-1dd565
 needs: []
 branch: task/T0395-show-who-logged-each-entry-in-status-and
 worktree: .plan/work/T0395-show-who-logged-each-entry-in-status-and
-status: active
+status: completed
 started_at: "2026-12-06T20:55:15Z"
-ended_at: —
+ended_at: "2026-12-07T08:46:24Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1211.8, input: 478329, output: 82144, cache_read: 27089093}
+  worker: {turns: 2, duration_s: 1367.2, input: 911219, output: 86247, cache_read: 31186531}
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T21:15:36Z"
 work_duration: 1222.7
 reviewed_by: "@gpellicciotta"
+completion-commit: 4a7144622af075c913f984f9b7fb3da191d667d8
 ---
 # T0395: Show who logged each entry in Status and quick entry on shared tasks, after the time as History does
 
@@ -78,4 +79,7 @@ The owner decided this on 2026-12-06, after T0380 dropped the author from Status
 
 - [2026-12-07] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
