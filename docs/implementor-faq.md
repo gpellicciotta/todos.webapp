@@ -18,6 +18,26 @@ Details: [quick-log.js](../src/js/views/quick-log.js), [task-editor.js](../src/j
 
 ## Goals
 
+### What kinds of task goals are there, and where are they defined?
+A goal is Check, or at least or at most a target of one measure.
+- Checks counts entries, such as a journal written 5 times a week.
+- Time spent sums the time logged, such as 3 hours of practice.
+- Amount sums logged amounts with a unit, such as at most 1600 kcal a day.
+- Reading takes the latest logged value, such as a weight of at most 80 kg.
+- Reading means a measurement, not reading books; a reading carries over until a new one arrives.
+
+Details: [requirements.md](requirements.md) TSK-15, the Rules editor in [ui-design.md](specs/ui-design.md),
+and the server's ADR-0006 Goal section and business logic spec, which own the model.
+
+### Why can't an entry hold only a comment?
+Every entry carries a value, and its comment is optional.
+- A Checks entry carries a check; an unchecked one must carry a time spent.
+- Time spent, Amount, and Reading entries carry their time, amount, or reading.
+- The store, backups, and the server all reject a log event without a check, time, or amount.
+- Free-form remarks belong in the task's notes; the owner decided this on 2026-12-07.
+
+Details: [tasks.js](../src/js/store/tasks.js) `checkEntry`, [local-store.md](specs/local-store.md), and the server's ADR-0006.
+
 ### Where does an occurrence's goal unit come from?
 Screens read the unit from the task's current rules, not from the occurrence.
 - The service sends occurrences without `goal-unit`; its data model treats the unit as a label of the rules.
