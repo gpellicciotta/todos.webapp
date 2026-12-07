@@ -1587,7 +1587,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   });
 
   it('shows the status line, naming a task that is behind pace as not on track', async () => {
-    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 1 }));
+    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 0 }));
     expect(document.querySelector('.task-editor__heading-status').textContent).toBe('In progress, not on track');
     expect(document.querySelector('.task-editor__status').dataset.track).toBe('behind-pace');
     await panel.destroy();
@@ -1663,9 +1663,9 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
 
   it('marks the pace now of a checks goal on its meter, and says when it is behind pace', async () => {
     const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' };
-    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 1 }, weekly));
-    expect(q('[data-part="pace"]').textContent).toBe('pace now: 1.5');
-    expect(q('[data-part="next"]').textContent).toContain('Behind pace: half the week is gone, 1 of 3 done.');
+    await open(goalTask({ target: 3 }, { status: 'in-progress', progress: 0 }, weekly));
+    expect(q('[data-part="pace"]').textContent).toBe('pace now: 1');
+    expect(q('[data-part="next"]').textContent).toContain('Behind pace: half the week is gone, 0 of 3 done.');
   });
 
   it('makes Check off the main action of a Check goal, logging a check', async () => {

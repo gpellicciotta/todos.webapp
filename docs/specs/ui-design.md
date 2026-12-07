@@ -384,7 +384,9 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - A Check goal stays on track until it is overdue.
   - An "at least" goal is never behind pace before half of its window is gone (`PACE_GRACE = 0.5` in progress.js).
     From then on it is on track while its progress share is at least the share of the window gone.
-    For example, 1 of 3 checks is not behind pace on day 2 of a week, but is from the middle of day 4.
+    A Check count goal moves in whole checks, so its pace rounds down: it is behind pace only when done checks are fewer than the whole checks the window asks for.
+    For example, 1 of 3 checks is on track at half of a week and behind from two thirds of it; 3 of 7 is on track at half.
+    Time, Amount, and Latest value goals keep the continuous pace.
   - An "at least" goal without a window end is always on track; an overdue one never is.
   - An "at most" goal goes off track only above its limit.
   - Behind pace, the meta line adds "behind pace", so color never carries it alone.
@@ -980,9 +982,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - The progress box follows: the progress and target in large text, a meter, and a second line for what comes next or the verdict.
   - A past period puts its verdict on the second line, such as `"Completed: reached on Sat 14 Nov."`
   - Above an "at most" limit, the box turns orange and shows the overage, such as `"Ended 120 kcal over the limit."`
-  - A Check count goal marks the current pace on its meter, such as `"pace now: 1.5"`.
+  - A Check count goal marks the current pace on its meter, such as `"pace now: 1"`, a whole number; the marker stays at the share of the window gone.
     The words stay inside the box at every point of the window.
-    Behind pace, it reads `"Behind pace: half the week is gone, 1 of 3 done."`
+    Behind pace, it reads `"Behind pace: half the week is gone, 0 of 3 done."`
 - **[Decided]** Status actions sit under the progress box, right-aligned, only while their preconditions hold (`TSK-4`):
   - Check count, at least 1: `Mark started` (or `Unmark started` while no entry applies and progress is 0) and `Check off`; once done, `Mark not done`.
     `Mark not done` undoes the check entry and shows the same Undo toast as a row uncheck (`"Marked {{description}} not done."`).

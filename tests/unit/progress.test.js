@@ -91,8 +91,12 @@ describe('windowShare and paceNow', () => {
     expect(windowShare(occurrence({ 'due-time': null }), at(START))).toBeNull();
   });
 
-  it('gives the pace now of a goal as the target times the share gone', () => {
-    expect(paceNow(occurrence(), at(START + 3.5 * DAY))).toBe(1.5);
+  it('gives the pace now of a goal as the target times the share gone, whole checks for a Check count goal', () => {
+    expect(paceNow(occurrence(), at(START + 3.5 * DAY))).toBe(1);
+    expect(paceNow(occurrence({ 'goal-target': 7 }), at(START + 3.5 * DAY))).toBe(3);
+    expect(paceNow(occurrence({ 'goal-target': 7 }), at(START + 2 * DAY))).toBe(2);
+    expect(paceNow(occurrence(), at(START + (14 / 3) * DAY))).toBe(2);
+    expect(paceNow(occurrence({ 'goal-measure': 'amount', 'goal-target': 3 }), at(START + 3.5 * DAY))).toBe(1.5);
     expect(paceNow(occurrence({ 'due-time': null }), at(START))).toBeNull();
   });
 });
@@ -108,10 +112,22 @@ describe('trackOf and isOnTrack', () => {
   });
 
   it('puts an at-least goal behind pace when its progress share trails the share of the window gone', () => {
-    expect(trackOf(occurrence({ progress: 1 }), half)).toBe('behind-pace');
+    expect(trackOf(occurrence({ progress: 0 }), half)).toBe('behind-pace');
     expect(trackOf(occurrence({ progress: 2 }), half)).toBe('on-track');
     expect(trackOf(occurrence({ 'goal-measure': 'amount', 'goal-target': 100, progress: 50 }), half)).toBe('on-track');
-    expect(isOnTrack(occurrence({ progress: 1 }), half)).toBe(false);
+    expect(isOnTrack(occurrence({ progress: 0 }), half)).toBe(false);
+  });
+
+  it('judges a Check count goal against whole checks of pace', () => {
+    const week3 = (progress) => occurrence({ progress });
+    expect(trackOf(week3(1), half)).toBe('on-track');
+    expect(trackOf(week3(1), at(START + (14 / 3) * DAY - 1000))).toBe('on-track');
+    expect(trackOf(week3(1), at(START + (14 / 3) * DAY))).toBe('behind-pace');
+    expect(trackOf(week3(2), at(START + (14 / 3) * DAY))).toBe('on-track');
+    const week7 = (progress) => occurrence({ 'goal-target': 7, progress });
+    expect(trackOf(week7(3), half)).toBe('on-track');
+    expect(trackOf(week7(2), half)).toBe('behind-pace');
+    expect(trackOf(occurrence({ 'goal-measure': 'amount', 'goal-target': 3, progress: 1 }), at(START + 3.6 * DAY))).toBe('behind-pace');
   });
 
   it('shows behind pace only once half of the window is gone', () => {
@@ -121,7 +137,7 @@ describe('trackOf and isOnTrack', () => {
     expect(trackOf(nothing, at(START + 0.49 * 7 * DAY))).toBe('on-track');
     expect(trackOf(nothing, at(START + 0.5 * 7 * DAY))).toBe('behind-pace');
     expect(trackOf(occurrence({ progress: 1 }), at(START + 2 * DAY))).toBe('on-track');
-    expect(trackOf(occurrence({ progress: 1 }), at(START + 3.5 * DAY + 1))).toBe('behind-pace');
+    expect(trackOf(occurrence({ progress: 0 }), at(START + 3.5 * DAY + 1))).toBe('behind-pace');
   });
 
   it('keeps an at-least goal without a window end on track, and an overdue one never', () => {

@@ -88,11 +88,16 @@ export function windowShare(occurrence, now) {
  * Return the progress the pace of the window asks for now.
  * @param {object} occurrence the occurrence
  * @param {Date} now the moment
- * @returns {number|null} the target times the share of the window gone, or null without a window end
+ * @returns {number|null} the target times the share of the window gone, rounded down to whole checks for a Check count goal, or null without a window end
  */
 export function paceNow(occurrence, now) {
   const share = windowShare(occurrence, now);
-  return share === null ? null : progressOf(occurrence).target * share;
+  if (share === null) {
+    return null;
+  }
+  const { measure, target } = progressOf(occurrence);
+  // The epsilon keeps float noise, such as 3 * (2 / 3) = 1.9999999999999998, from losing a whole check.
+  return measure === 'checks' ? Math.floor(target * share + 1e-9) : target * share;
 }
 
 /**
@@ -132,7 +137,12 @@ export function trackOf(occurrence, now) {
     return 'on-track';
   }
   const gone = windowShare(occurrence, now);
-  return gone === null || gone < PACE_GRACE || share >= gone ? 'on-track' : 'behind-pace';
+  if (gone === null || gone < PACE_GRACE) {
+    return 'on-track';
+  }
+  // A Check count goal moves in whole checks, so it trails only the whole checks the window asks for.
+  const behind = measure === 'checks' ? progressOf(occurrence).value < paceNow(occurrence, now) : share < gone;
+  return behind ? 'behind-pace' : 'on-track';
 }
 
 /**
