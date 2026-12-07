@@ -36,7 +36,7 @@
 
 import { applyEvent, displayTask, dueTimeOf, isRecurring, isStale, isUpcoming, recurrenceLabel, statusOf } from '../core/occurrences.js';
 import { isOverdue } from '../core/overdue.js';
-import { can, taskRole } from '../core/permissions.js';
+import { can, isSharedList, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, progressOf, trackOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
@@ -439,6 +439,16 @@ function goalOf(task, now, locale) {
 function isLocked(task, ctx) {
   const held = (ctx.listsByTask?.get(task.id) ?? []).map((id) => ctx.lists?.get(id)).filter(Boolean);
   return !can(taskRole(task, held, ctx.userId ?? null), 'update-task');
+}
+
+/**
+ * Tell whether a task belongs to at least one shared list (`isSharedList`).
+ * @param {object} task the task
+ * @param {{lists?: Map<string, object>, listsByTask?: Map<string, string[]>, sharedListIds?: Set<string>}} ctx the render context
+ * @returns {boolean} true when any list holding the task is shared
+ */
+function isShared(task, ctx) {
+  return (ctx.listsByTask?.get(task.id) ?? []).some((id) => isSharedList(ctx.lists?.get(id)) || Boolean(ctx.sharedListIds?.has(id)));
 }
 
 /**
@@ -920,6 +930,8 @@ export function createTaskList({
       periodTitle: formatPeriodHeadingParts(occurrence, rules, ctx.locale),
       oneDay: periodDays(occurrence, dayOptions).oneDay,
       dayOptions,
+      shared: isShared(task, ctx),
+      userId: ctx.userId ?? null,
       latestReading: p.measure === 'reading' ? p.value : null,
       goal: { measure: p.measure, unit: p.unit, target: p.target, direction: p.direction },
     };
@@ -961,6 +973,8 @@ export function createTaskList({
       periodTitle: state.periodTitle,
       oneDay: state.oneDay,
       dayOptions: state.dayOptions,
+      shared: state.shared,
+      userId: state.userId,
       labelMax: () => store.labelMax?.() ?? 500,
       foods: readFoodCatalogue() ? listFoods().filter((itemFood) => !itemFood.errors) : [],
       onRemove: async (removed) => {

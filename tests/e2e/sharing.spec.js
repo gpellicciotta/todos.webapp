@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertCloserThan, assertTopAligned } from './geometry.js';
+import { assertCloserThan, assertTopAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The Sharing section, the role-aware controls, and the Shared filter, against a mock of the ToDo's service.
 // The mock sits on the app's own origin, so nothing reaches a live service (see connect.spec.js).
@@ -45,7 +45,8 @@ async function connect(page, feed, rules = [], schema = '0.23.0') {
   }, SESSION);
   await page.route(`${SERVER}/api/**`, (route) => {
     const request = route.request();
-    const { pathname } = new URL(request.url());
+    const url = new URL(request.url());
+    const { pathname } = url;
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     if (pathname === '/api/notifications') {
       return json([]);
@@ -57,7 +58,18 @@ async function connect(page, feed, rules = [], schema = '0.23.0') {
       return json(JANE);
     }
     if (pathname === '/api/changes') {
+      if (url.searchParams.get('cursor') === 'c1') {
+        return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
+      }
       return json({ cursor: 'c1', 'has-more': false, notes: [], tombstones: [], protocol: 1, ...feed });
+    }
+    const eventsMatch = pathname.match(/^\/api\/tasks\/([^/]+)\/events$/);
+    if (eventsMatch && feed.eventsByTask?.[eventsMatch[1]]) {
+      return json(feed.eventsByTask[eventsMatch[1]]);
+    }
+    const occMatch = pathname.match(/^\/api\/tasks\/([^/]+)\/occurrences$/);
+    if (occMatch && feed.occurrencesByTask?.[occMatch[1]]) {
+      return json(feed.occurrencesByTask[occMatch[1]]);
     }
     const body = request.postDataJSON?.() ?? undefined;
     state.calls.push({ method: request.method(), path: pathname, body });
@@ -307,3 +319,175 @@ test('All tasks offers no Shared filter in local mode (TV-7)', async ({ page }) 
   await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
   await expect(page.locator('[data-editor-slot] .view-options').getByRole('button', { name: /^Shared/ })).toBeHidden();
 });
+
+for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280, null], ['1280 px wide panel', 1280, 40]]) {
+  test(`shared task entries show authors after the time in quick entry and Status with aligned geometry at ${label}`, async ({ page }) => {
+    const problems = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        problems.push(`console: ${message.text()}`);
+      }
+    });
+    page.on('pageerror', (error) => problems.push(`page: ${error.message}`));
+    page.on('requestfailed', (request) => problems.push(`network: ${request.url()} ${request.failure()?.errorText}`));
+    page.on('response', (response) => {
+      if (response.status() >= 400) {
+        problems.push(`HTTP ${response.status()}: ${response.url()}`);
+      }
+    });
+
+    await page.clock.install({ time: new Date('2026-11-17T12:00:00Z') });
+    await page.setViewportSize({ width, height: 900 });
+    if (panelRem) {
+      await page.addInitScript((rem) => localStorage.setItem('todos.view.panels', JSON.stringify({ editor: rem })), panelRem);
+    }
+
+    const start = '2026-11-16T00:00:00Z';
+    const due = '2026-11-23T00:00:00Z';
+    const sharedEntries = [
+      { id: 'e-you', 'task-id': 't-shared', type: 'log', occurrence: 1, 'creation-time': '2026-11-16T09:00:00Z', 'time-spent-seconds': 4200, label: 'Morning run', 'owner-id': 3, revision: 11 },
+      { id: 'e-collab', 'task-id': 't-shared', type: 'log', occurrence: 1, 'creation-time': '2026-11-16T19:10:00Z', 'time-spent-seconds': 6000, label: 'Evening swim', 'owner-id': 9, revision: 12 },
+      { id: 'e-former', 'task-id': 't-shared', type: 'log', occurrence: 1, 'creation-time': '2026-11-16T07:30:00Z', 'time-spent-seconds': 1800, label: 'Warmup', 'owner-id': null, revision: 13 },
+    ];
+    const soloEntries = [
+      { id: 'e-solo', 'task-id': 't-solo', type: 'log', occurrence: 1, 'creation-time': '2026-11-16T09:00:00Z', 'time-spent-seconds': 1800, label: 'Stretch', 'owner-id': 3, revision: 14 },
+    ];
+    const weeklyRules = {
+      'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 18000, 'goal-unit': null,
+      'due-time': null, 'overdue-handling': 'keep', 'recurrence-unit': 'week', 'recurrence-interval': 1,
+      'recurrence-end-date': null, 'recurrence-end-count': null, timezone: 'UTC',
+    };
+    const sharedOcc = {
+      occurrence: 1, 'start-time': start, 'due-time': due, 'goal-direction': 'at-least', 'goal-measure': 'time',
+      'goal-target': 18000, progress: 12000, 'time-spent-seconds': 12000, status: 'in-progress', 'close-time': null, entries: sharedEntries,
+    };
+    const soloOcc = {
+      occurrence: 1, 'start-time': start, 'due-time': due, 'goal-direction': 'at-least', 'goal-measure': 'time',
+      'goal-target': 18000, progress: 1800, 'time-spent-seconds': 1800, status: 'in-progress', 'close-time': null, entries: soloEntries,
+    };
+    await connect(page, {
+      lists: [
+        list(FAMILY, 'Family', { owner: JANE, role: 'owner', sharing: RULES }),
+        list(SOLO, 'Solo', { owner: JANE, role: 'owner', sharing: [] }),
+      ],
+      tasks: [
+        task('t-shared', 'Weekly sport', { 'lifecycle-rules': weeklyRules, 'current-occurrence': sharedOcc }),
+        task('t-solo', 'Solo sport', { 'lifecycle-rules': weeklyRules, 'current-occurrence': soloOcc }),
+      ],
+      memberships: [member(FAMILY, 't-shared'), member(SOLO, 't-solo')],
+      eventsByTask: { 't-shared': sharedEntries, 't-solo': soloEntries },
+      occurrencesByTask: { 't-shared': [sharedOcc], 't-solo': [soloOcc] },
+    }, RULES);
+
+    expect((await page.goto('/#/tasks')).status()).toBe(200);
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const sharedRow = page.locator('.task-row', { hasText: 'Weekly sport' });
+    const soloRow = page.locator('.task-row', { hasText: 'Solo sport' });
+    await expect(sharedRow).toBeVisible();
+    await expect(page.locator('.sync-indicator')).toHaveAttribute('data-state', 'synced');
+
+    const checkEntryRow = async (listLocator, edgeLocator, tag, hasEdit) => {
+      const items = listLocator.locator('> li.entry');
+      const first = items.first();
+      const second = items.nth(1);
+      const time = first.locator('.entry__time');
+      const body = first.locator('.entry__body');
+      const value = first.locator('.entry__value');
+      const comment = first.locator('.entry__comment');
+      const removeSvg = first.locator('.entry__remove svg');
+      const firstAction = first.locator(hasEdit ? '.entry__edit' : '.entry__remove');
+      const [listBox, timeBox, bodyBox, actionBox, lineMetrics] = await Promise.all([
+        listLocator.boundingBox(),
+        time.boundingBox(),
+        body.boundingBox(),
+        firstAction.boundingBox(),
+        time.evaluate((node) => {
+          const style = getComputedStyle(node);
+          return {
+            height: node.getBoundingClientRect().height,
+            lineHeight: parseFloat(style.lineHeight),
+            whiteSpace: style.whiteSpace,
+            overflow: style.overflow,
+            textOverflow: style.textOverflow,
+          };
+        }),
+      ]);
+      expect(lineMetrics.height, `${tag}: time line stays on one line`).toBeLessThan(lineMetrics.lineHeight * 1.6);
+      expect(lineMetrics.whiteSpace, `${tag}: nowrap`).toBe('nowrap');
+      expect(lineMetrics.overflow, `${tag}: overflow hidden`).toBe('hidden');
+      expect(lineMetrics.textOverflow, `${tag}: ellipsis`).toBe('ellipsis');
+      expect(timeBox.x + timeBox.width, `${tag}: time clears action button`).toBeLessThanOrEqual(actionBox.x + 0.5);
+      await expectLeftAligned(time, second.locator('.entry__time'), { label: `${tag}: time left edges` });
+      if (listBox.width < 576) {
+        await expectStackedBelow(time, body, { label: `${tag}: body stacked below time` });
+        await expectLeftAligned(time, value, { label: `${tag}: time and value left edge` });
+      }
+      else {
+        await expectTopAligned(time, body, { label: `${tag}: time and body top-aligned` });
+        expect(timeBox.x + timeBox.width, `${tag}: time clears body`).toBeLessThanOrEqual(bodyBox.x + 0.5);
+      }
+      await expectRightAligned(edgeLocator, removeSvg, { label: `${tag}: remove icon optical edge` });
+      await expectCloserThan(value, comment, second, { label: `${tag}: intra-item proximity` });
+
+      // Long author name stays on one line and ends in an ellipsis without overflowing.
+      const longMetrics = await first.locator('.entry__who').evaluate((whoNode) => {
+        const original = whoNode.textContent;
+        whoNode.textContent = ' · Alexandria-Catherine-Montgomery-Featherstonehaugh-Longname';
+        const line = whoNode.parentElement;
+        const style = getComputedStyle(line);
+        const result = {
+          height: line.getBoundingClientRect().height,
+          lineHeight: parseFloat(style.lineHeight),
+          scrollWidth: line.scrollWidth,
+          clientWidth: line.clientWidth,
+          pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        };
+        whoNode.textContent = original;
+        return result;
+      });
+      expect(longMetrics.height, `${tag}: long author stays on one line`).toBeLessThan(longMetrics.lineHeight * 1.6);
+      expect(longMetrics.scrollWidth, `${tag}: long author truncates with ellipsis`).toBeGreaterThan(longMetrics.clientWidth);
+      expect(longMetrics.pageOverflow, `${tag}: no horizontal overflow`).toBeLessThanOrEqual(0);
+    };
+
+    // 1. Quick entry on shared task (skip redundant wide-panel case for quick entry).
+    if (!panelRem) {
+      await sharedRow.locator('.status-button').click();
+      const quick = sharedRow.locator('.quick-log');
+      const qeList = quick.locator('.entries');
+      await expect(qeList.locator('> li .entry__time')).toHaveText([
+        'Mon 16, 19:10 · Collaborator',
+        'Mon 16, 09:00 · You',
+        'Mon 16, 07:30 · Former member',
+      ]);
+      await checkEntryRow(qeList, quick.locator('.qe-entries'), `quick-entry ${label}`, true);
+      await page.keyboard.press('Escape');
+
+      // Quick entry on unshared task keeps time alone.
+      await soloRow.locator('.status-button').click();
+      const soloQuick = soloRow.locator('.quick-log');
+      await expect(soloQuick.locator('.entries > li .entry__time')).toHaveText(['Mon 16, 09:00']);
+      await expect(soloQuick.locator('.entry__who')).toHaveCount(0);
+      await page.keyboard.press('Escape');
+    }
+
+    // 2. Status tab on shared task.
+    await sharedRow.locator('.task-row__open').click();
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const statusList = panel.locator('[data-part="entries"]');
+    await expect(statusList.locator('> li .entry__time')).toHaveText([
+      'Mon 16, 19:10 · Collaborator',
+      'Mon 16, 09:00 · You',
+      'Mon 16, 07:30 · Former member',
+    ]);
+    await statusList.scrollIntoViewIfNeeded();
+    await expectLeftAligned(panel.locator('[data-part="progress-box"]'), statusList.locator('> li .entry__time').first(), { label: `Status ${label}: time aligns with progress box` });
+    await checkEntryRow(statusList, panel.locator('[data-part="progress-box"]'), `Status ${label}`, false);
+
+    // 3. Status tab on unshared task keeps time alone.
+    await page.goto('/#/tasks/t-solo');
+    await expect(statusList.locator('> li .entry__time')).toHaveText(['Mon 16, 09:00']);
+    await expect(statusList.locator('.entry__who')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+}

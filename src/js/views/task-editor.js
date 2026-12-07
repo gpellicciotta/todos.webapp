@@ -36,7 +36,7 @@ import { createFoodPicker, growLogComment } from './food-picker.js';
 
 import { displayTask, foldLog, isPeriodEnd, isRecurring, isUpcoming, logForm as logEvents, overdueHandlingOf, USER_EVENT_TYPES } from '../core/occurrences.js';
 import { browserTimezone, isValidTimezone } from '../core/periods.js';
-import { can, canTrashTask, listRole, taskRole } from '../core/permissions.js';
+import { can, canTrashTask, isSharedList, listRole, taskRole } from '../core/permissions.js';
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
 
 import { DESCRIPTION_MAX } from '../store/tasks.js';
@@ -1631,6 +1631,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     // Shared `.entries` / `.entry` rows matching quick entry (`TSK-24`): time column, value/comment column, and Remove (or Select checkbox).
     const options = dayOptions();
     const oneDay = shownOccurrence ? periodDays(shownOccurrence, options).oneDay : true;
+    const shared = lists.some((list) => members.includes(list.id) && isSharedList(list));
     for (const id of [...selectedIds]) {
       if (!liveEntries.some((entry) => entry.id === id)) {
         selectedIds.delete(id);
@@ -1647,7 +1648,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
         actions.push(remove);
       }
       return entryItem(doc, {
-        id: entry.id, time: entry['creation-time'], who: recordAuthor(entry, userId), text: words, comment: entry.label,
+        id: entry.id, time: entry['creation-time'], who: shared ? recordAuthor(entry, userId) : '', text: words, comment: entry.label,
         oneDay, options, select: selecting && !readOnly, checked: selectedIds.has(entry.id), selectLabel: STRINGS.selectEntry(words), actions,
       });
     }));

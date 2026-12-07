@@ -429,6 +429,8 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - The current period's entries follow the form, headed like "This week · 1 of 3" or "This period" for multi-unit intervals.
   An empty period shows "No entries yet." under its heading.
   Each shows time, value, and comment, with Edit and Remove; Remove undoes the entry with an Undo toast.
+  On a shared task, each time line adds the author after the time, as in "Mon 16, 19:10 · Collaborator".
+  Unshared tasks show the time alone; the author stays on one line and ends in an ellipsis if long.
   Each entry value and each heading value keeps its unit unbroken on one line without touching the icons.
   Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
   Edit replaces the row with the filled form and Cancel and Save.
@@ -990,6 +992,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`TSK-21`, `NOT-7`).
     Long addresses wrap anywhere; comments stay plain text, and edit fields, toasts, tooltips, and search stay plain text.
   - Times follow History rules, so longer periods add weekday and day, such as `"Mon 16, 19:10"`.
+  - On a shared task, the time line adds the author after the time: `You`, `Collaborator`, or `Former member`.
+    Unshared tasks keep the time alone; the author never wraps and ends in an ellipsis when long.
   - **[Decided]** There is no `"Total"` line under entries: the progress box shows the period's total.
   - Remove hides the entry, updates the row and editor, and shows an Undo toast; dismissal or leaving posts `undo-log`.
 - **[Decided]** A right-aligned `+ Add entry` button (or `+ Add entry on {{period}}`) opens the shared [entry form](#entry-form) in place (`TSK-21`, `TSK-25`).

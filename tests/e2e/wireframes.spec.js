@@ -74,7 +74,7 @@ for (const theme of ['light', 'dark']) {
   test(`quick entry presents measure-specific fields and right-aligned Log (${theme})`, async ({ page }) => {
     await page.setViewportSize({ width: 1700, height: 1100 });
     const problems = await open(page);
-    for (const state of ['times', 'time', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
+    for (const state of ['times', 'time', 'shared', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
       await show(page, 'quick-entry', state, theme);
       for (const title of ['Phone preview', 'Desktop preview']) {
         const form = page.frameLocator(`iframe[title="${title}"]`).locator('form.qe-form');
@@ -93,7 +93,7 @@ for (const theme of ['light', 'dark']) {
           await expect(form.getByText('183 kcal')).toBeVisible();
           await expect(form.getByLabel('Comment')).toHaveCount(0);
         }
-        if (['times', 'time', 'time-empty', 'amount', 'reading'].includes(state)) {
+        if (['times', 'time', 'shared', 'time-empty', 'amount', 'reading'].includes(state)) {
           if (narrow) {
             await expectStackedBelow(log, form.getByLabel('Comment').first(), { label: `${state} narrow: Comment below value line` });
           }
@@ -142,16 +142,24 @@ for (const theme of ['light', 'dark']) {
             await expectSharedCenterLine(editAnchor, [edit.getByLabel('Comment'), save], 'edit-inline wide');
           }
         }
-        if (['time', 'amount', 'food'].includes(state)) {
+        if (['time', 'shared', 'amount', 'food'].includes(state)) {
           const entries = form.locator('.entry');
           await Promise.all([
             narrow
               ? expectStackedBelow(entries.first().locator('.entry__time'), entries.first().locator('.entry__body'))
               : expectTopAligned(entries.first().locator('.entry__time'), entries.first().locator('.entry__body')),
+            expectSingleLineLabel(entries.first().locator('.entry__time'), `${state} ${title}: entry time`),
             expectSingleLineLabel(entries.first().locator('.entry__value'), `${state} ${title}: entry value`),
             expectRightAligned(form.locator('.qe-entries'), entries.first().locator('.entry__remove svg')),
             expectCloserThan(entries.first().locator('.entry__value'), entries.first().locator('.entry__comment'), entries.nth(1)),
           ]);
+          if (state === 'shared') {
+            await expect(entries.locator('.entry__time')).toHaveText([
+              'Tue 17, 07:15 · You',
+              'Mon 16, 19:10 · Collaborator',
+              'Mon 16, 07:30 · Former member',
+            ]);
+          }
         }
       }
     }

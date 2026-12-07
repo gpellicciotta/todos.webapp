@@ -1541,12 +1541,17 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
    * @param {{now?: string, events?: object[]}} [options] the moment and the stored events
    * @returns {Promise<void>} resolves once loaded
    */
-  async function open(task, { now = NOW, events = [], occurrences = [], api = null, toaster = { show: vi.fn() } } = {}) {
+  async function open(task, { now = NOW, events = [], occurrences = [], api = null, toaster = { show: vi.fn() }, lists = [], members = [], userId = null } = {}) {
     resetBody('<div data-editor-slot hidden></div>');
     store = fakeStore();
     store.getTask = vi.fn(async () => task);
     store.eventsOfTask = vi.fn(async () => events);
     store.occurrencesOfTask = vi.fn(async () => occurrences);
+    store.listLists = vi.fn(async () => lists);
+    store.listsOfTask = vi.fn(async () => members);
+    if (userId !== null) {
+      store.queue = { getState: vi.fn(async (key) => (key === 'user-id' ? userId : null)) };
+    }
     const session = api ? { state: () => 'connected' } : null;
     let editor;
     panel = createEditorPanel({
@@ -1932,11 +1937,63 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       const [first] = items();
       expect(first.classList.contains('entry')).toBe(true);
       expect([...first.children].map((child) => child.className)).toEqual(['entry__time', 'entry__body', 'icon-button entry__remove']);
-      expect(first.querySelector('time.entry__time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
-      expect(first.querySelector('time.entry__time').title).toContain(' · You');
+      expect(first.querySelector('.entry__time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+      expect(first.querySelector('.entry__who')).toBeNull();
+      expect(first.querySelector('time').title).not.toContain(' · ');
       expect(first.querySelector('.entry__value').textContent).toBe('300 kcal');
       expect(first.querySelector('.entry__comment').textContent).toBe('Cake');
       expect(first.querySelector('[data-action="remove-entry"]').getAttribute('aria-label')).toBe('Remove 300 kcal');
+    });
+
+    it('shows You, Collaborator, and Former member after the time on shared tasks, and keeps time alone on unshared tasks', async () => {
+      const daily = goalTask(
+        { direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' },
+        { 'start-time': '2026-11-26T00:00:00.000Z', 'due-time': '2026-11-27T00:00:00.000Z', status: 'in-progress', progress: 900, entries: ['s1', 's2', 's3'] },
+        { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' },
+      );
+      const sharedEvents = [
+        logged('s1', { amount: 200, 'owner-id': 3, revision: 2 }, '2026-11-26T09:00:00.000Z'),
+        logged('s2', { amount: 300, 'owner-id': 9, revision: 3 }, '2026-11-26T10:15:00.000Z'),
+        logged('s3', { amount: 400, 'owner-id': null, revision: 4 }, '2026-11-26T11:30:00.000Z'),
+      ];
+      const ownList = { id: 'l-own', name: 'Home', role: 'owner', sharing: [] };
+      const sharedList = { id: 'l-shared', name: 'Family', role: 'owner', sharing: [{ id: 1, 'shared-with-email': 'sam@example.com', 'shared-role': 'task-editor' }] };
+
+      // Unshared task (only in an unshared own list): keeps the time alone.
+      await open(daily, { events: sharedEvents, lists: [ownList], members: ['l-own'], userId: 3 });
+      expect(items().map((item) => item.querySelector('.entry__time').textContent)).toEqual(['11:30', '10:15', '09:00']);
+      expect(items().every((item) => item.querySelector('.entry__who') === null)).toBe(true);
+
+      // Shared task (in an unshared list AND a shared list): shows author after time.
+      await panel.destroy();
+      await open(daily, { events: sharedEvents, lists: [ownList, sharedList], members: ['l-own', 'l-shared'], userId: 3 });
+      expect(items().map((item) => item.querySelector('.entry__time').textContent)).toEqual([
+        '11:30 · Former member',
+        '10:15 · Collaborator',
+        '09:00 · You',
+      ]);
+      expect(items().map((item) => item.querySelector('.entry__who')?.textContent)).toEqual([
+        ' · Former member',
+        ' · Collaborator',
+        ' · You',
+      ]);
+
+      // List shared with the user (role !== 'owner') on a multi-day period also counts as shared.
+      await panel.destroy();
+      const collabList = { id: 'l-collab', name: 'Team', role: 'task-editor', owner: { id: 9, name: 'Sam Roe' } };
+      const weekly = goalTask(
+        { measure: 'time', target: 12000 },
+        { 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-23T00:00:00.000Z', status: 'in-progress', progress: 3600, entries: ['w1'] },
+        { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' },
+      );
+      await open(weekly, {
+        now: '2026-11-17T12:00:00.000Z',
+        events: [logged('w1', { 'time-spent-seconds': 3600, 'owner-id': 9, revision: 5 }, '2026-11-16T19:10:00.000Z')],
+        lists: [collabList],
+        members: ['l-collab'],
+        userId: 3,
+      });
+      expect(items()[0].querySelector('.entry__time').textContent).toBe('Mon 16, 19:10 · Collaborator');
     });
 
     it('reopens a completed one-off when its completing entry is pending removal', async () => {

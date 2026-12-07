@@ -700,7 +700,8 @@
 .qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .qe-entries__group { white-space: nowrap; }
 /* Entry rows shared by quick entry and Status (`TSK-24`): narrow stacks body below time; wide puts time beside it. */
-.entries { container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries { --entry-time: 7rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries:has(.entry__who) { --entry-time: 14rem; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:has(> .entry__remove) { grid-template-columns: minmax(0, 1fr) auto; }
 .entry:has(> .entry__edit) { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -708,7 +709,7 @@
 .entry--select { grid-template-columns: auto minmax(0, 1fr); }
 .entry__pick { position: relative; grid-column: 1; grid-row: 1 / span 2; margin-block-start: 0.15em; cursor: pointer; }
 .entry__pick::after { position: absolute; inset: calc((var(--icon-md) - var(--target-min)) / 2); content: ''; }
-.entry__time { grid-column: 1; grid-row: 1; color: var(--color-text-muted); white-space: nowrap; }
+.entry__time { grid-column: 1; grid-row: 1; min-inline-size: 0; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entry__body { grid-column: 1; grid-row: 2; display: grid; min-inline-size: 0; }
 .entry--select > .entry__time, .entry--select > .entry__body { grid-column: 2; }
 .entry__value { font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -719,10 +720,10 @@
 .entry__remove { grid-column: 2; margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
 .entry:has(> .entry__edit) > .entry__remove { grid-column: 3; }
 @container entries (min-width: 36rem) {
-  .entry { grid-template-columns: 7rem minmax(0, 1fr); }
-  .entry:has(> .entry__remove) { grid-template-columns: 7rem minmax(0, 1fr) auto; }
-  .entry:has(> .entry__edit) { grid-template-columns: 7rem minmax(0, 1fr) auto auto; }
-  .entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); }
+  .entry { grid-template-columns: var(--entry-time) minmax(0, 1fr); }
+  .entry:has(> .entry__remove) { grid-template-columns: var(--entry-time) minmax(0, 1fr) auto; }
+  .entry:has(> .entry__edit) { grid-template-columns: var(--entry-time) minmax(0, 1fr) auto auto; }
+  .entry--select { grid-template-columns: auto var(--entry-time) minmax(0, 1fr); }
   .entry__pick { grid-column: 1; grid-row: 1; }
   .entry__time { grid-column: 1; grid-row: 1; }
   .entry__body { grid-column: 2; grid-row: 1; }

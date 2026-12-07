@@ -14,7 +14,7 @@ import { isRecurring } from '../core/occurrences.js';
 import { durationWords, entryWords, formatMeasure, progressOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
 import { CONFIRM_ABOVE_SECONDS, createEntryForm, parseEntry } from './entry-form.js';
-import { entryItem } from './records.js';
+import { entryItem, recordAuthor } from './records.js';
 
 export { CONFIRM_ABOVE_SECONDS, parseEntry };
 
@@ -180,6 +180,8 @@ function sortNewestFirst(list) {
  * @param {string} [options.periodTitle] heading of the current period entries block
  * @param {boolean} [options.oneDay] whether the current period spans one calendar day
  * @param {object} [options.dayOptions] options passed to `recordTime`
+ * @param {boolean} [options.shared] whether the task belongs to any shared list (shows entry authors)
+ * @param {string|number|null} [options.userId] signed-in user id for `recordAuthor`
  * @param {() => number} [options.labelMax] active server comment limit
  * @param {(entry: object) => Promise<unknown>} options.submit posts the new (or Details-edited) entry
  * @param {(entry: object) => Promise<unknown>} [options.onRemove] removes a period entry with Undo
@@ -198,6 +200,8 @@ export function createQuickLog({
   periodTitle = '',
   oneDay = true,
   dayOptions = {},
+  shared = false,
+  userId = null,
   labelMax,
   submit,
   onRemove,
@@ -245,6 +249,8 @@ export function createQuickLog({
   let currentTitle = periodTitle;
   let currentOneDay = oneDay;
   let currentDayOptions = dayOptions;
+  let currentShared = Boolean(shared);
+  let currentUserId = userId;
   let editingId = null;
 
   const statusMore = goal.measure === 'checks' && (goal.direction ?? 'at-least') === 'at-least' && (goal.target ?? 1) <= 1
@@ -321,6 +327,7 @@ export function createQuickLog({
       return entryItem(doc, {
         id: item.id,
         time: item['creation-time'],
+        who: currentShared ? recordAuthor(item, currentUserId) : '',
         text: formatEntryValue(item, goal, currentDayOptions.locale),
         comment: item.label,
         oneDay: currentOneDay,
@@ -392,7 +399,7 @@ export function createQuickLog({
     focus() {
       topForm.focus();
     },
-    update({ entries: nextEntries, periodTitle: nextTitle, oneDay: nextOneDay, dayOptions: nextDayOptions } = {}) {
+    update({ entries: nextEntries, periodTitle: nextTitle, oneDay: nextOneDay, dayOptions: nextDayOptions, shared: nextShared, userId: nextUserId } = {}) {
       if (Array.isArray(nextEntries)) {
         currentEntries = sortNewestFirst(nextEntries);
       }
@@ -404,6 +411,12 @@ export function createQuickLog({
       }
       if (nextDayOptions) {
         currentDayOptions = nextDayOptions;
+      }
+      if (typeof nextShared === 'boolean') {
+        currentShared = nextShared;
+      }
+      if (nextUserId !== undefined) {
+        currentUserId = nextUserId;
       }
       drawEntries();
     },

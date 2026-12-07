@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Showed entry authors after the time in Status and quick entry on shared tasks, matching History.
 - Docs: Wireframed and specified the Daily email digest section of Settings, covering its switch, local time, and time zone.
 - FrontEnd: Added an Edit entries button to each History occurrence that opens Status at that period.
 - FrontEnd: Replaced the Status checks stepper and Check off previous period with Log one and Mark not done.

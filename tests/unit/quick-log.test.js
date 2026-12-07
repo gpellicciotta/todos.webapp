@@ -175,6 +175,50 @@ describe('createQuickLog', () => {
     await vi.waitFor(() => expect(onRemove).toHaveBeenCalledWith(entries[1]));
   });
 
+  it('shows entry authors after the time on shared tasks and omits them on unshared tasks', () => {
+    const entries = [
+      { id: 'e1', 'creation-time': '2026-11-16T09:00:00Z', 'time-spent-seconds': 1800, 'owner-id': 3, revision: 2 },
+      { id: 'e2', 'creation-time': '2026-11-16T19:10:00Z', 'time-spent-seconds': 3600, 'owner-id': 9, revision: 3 },
+      { id: 'e3', 'creation-time': '2026-11-16T20:00:00Z', 'time-spent-seconds': 900, 'owner-id': null, revision: 4 },
+    ];
+    const quick = createQuickLog({
+      document,
+      description: 'Sport',
+      goal: { measure: 'time', unit: null },
+      entries,
+      periodTitle: 'This week · 1 h 45 min of 3 h 20 min',
+      oneDay: false,
+      dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
+      shared: false,
+      userId: 3,
+      submit,
+      close,
+    });
+    document.body.append(quick.element);
+    const times = () => [...quick.element.querySelectorAll('.entries > .entry .entry__time')].map((node) => node.textContent);
+    expect(times()).toEqual(['Mon 16, 20:00', 'Mon 16, 19:10', 'Mon 16, 09:00']);
+    expect(quick.element.querySelector('.entry__who')).toBeNull();
+
+    quick.update({ shared: true, userId: 3 });
+    expect(times()).toEqual([
+      'Mon 16, 20:00 · Former member',
+      'Mon 16, 19:10 · Collaborator',
+      'Mon 16, 09:00 · You',
+    ]);
+    expect([...quick.element.querySelectorAll('.entry__who')].map((node) => node.textContent)).toEqual([
+      ' · Former member',
+      ' · Collaborator',
+      ' · You',
+    ]);
+
+    quick.update({ oneDay: true });
+    expect(times()).toEqual([
+      '20:00 · Former member',
+      '19:10 · Collaborator',
+      '09:00 · You',
+    ]);
+  });
+
   it('only offers food parts for kcal amount goals with foods', () => {
     for (const [goal, entries, visible] of [
       [{ measure: 'amount', unit: 'kcal' }, foods, true],
@@ -580,6 +624,41 @@ describe('Times quick entry and Details toast', () => {
     expect(toast?.textContent).toContain('Removed 1 h 10 min.');
     toast.querySelector('button').click();
     await vi.waitFor(() => expect(store.logEntry).toHaveBeenCalledWith('s1', { 'time-spent-seconds': 4200, label: 'Morning run' }));
+  });
+
+  it('passes shared-task authors into quick entry when any list holding the task is shared, and keeps time alone otherwise', () => {
+    const makeTask = (id, entries) => {
+      const base = shapeTask({ id, description: `Task ${id}`, status: 'in-progress', 'goal-target': 12000, progress: 4200, 'start-time': '2026-11-16T00:00:00Z', 'due-time': '2026-11-23T00:00:00Z' });
+      return {
+        ...base,
+        'lifecycle-rules': { ...base['lifecycle-rules'], 'goal-measure': 'time', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' },
+        'current-occurrence': { ...base['current-occurrence'], 'goal-measure': 'time', 'time-spent-seconds': 4200, entries },
+      };
+    };
+    const entries = [
+      { id: 'e-you', type: 'log', 'creation-time': '2026-11-16T09:00:00Z', 'time-spent-seconds': 1800, 'owner-id': 3, revision: 2 },
+      { id: 'e-collab', type: 'log', 'creation-time': '2026-11-16T19:10:00Z', 'time-spent-seconds': 2400, 'owner-id': 9, revision: 3 },
+    ];
+    const sharedTask = makeTask('shared-1', entries);
+    const soloTask = makeTask('solo-1', entries);
+    const lists = new Map([
+      ['l-own', { id: 'l-own', name: 'Home', role: 'owner', sharing: [] }],
+      ['l-shared', { id: 'l-shared', name: 'Family', role: 'task-editor', owner: { id: 9, name: 'Sam Roe' } }],
+    ]);
+    const listsByTask = new Map([
+      ['shared-1', ['l-own', 'l-shared']],
+      ['solo-1', ['l-own']],
+    ]);
+    list.render([sharedTask, soloTask], { now: new Date('2026-11-17T12:00:00Z'), lists, listsByTask, userId: 3, locale: 'en-GB' });
+
+    statusOf('shared-1').click();
+    const sharedTimes = [...rowOf('shared-1').querySelectorAll('.quick-log .entry__time')].map((node) => node.textContent);
+    expect(sharedTimes).toEqual(['Mon 16, 19:10 · Collaborator', 'Mon 16, 09:00 · You']);
+
+    statusOf('solo-1').click();
+    const soloTimes = [...rowOf('solo-1').querySelectorAll('.quick-log .entry__time')].map((node) => node.textContent);
+    expect(soloTimes).toEqual(['Mon 16, 19:10', 'Mon 16, 09:00']);
+    expect(rowOf('solo-1').querySelector('.quick-log .entry__who')).toBeNull();
   });
 });
 

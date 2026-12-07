@@ -1475,10 +1475,11 @@ function entriesPart(title, rows, options = {}) {
 
 /** Entry rows: time, value and comment, then edit and remove; `select` adds a check box, `editing` swaps a row for its form. */
 function entryRows(rows, { select = false, editing = -1, editForm = '' } = {}) {
-  return '<ul class="entries">' + rows.map(([time, value, comment = '', picked = false], index) => (index === editing
+  return '<ul class="entries">' + rows.map(([time, value, comment = '', picked = false, who = ''], index) => (index === editing
     ? `<li class="entry entry--editing">${editForm}</li>`
     : `<li class="entry${select ? ' entry--select' : ''}">${select ? `<input class="checkbox__control entry__pick" type="checkbox" aria-label="Select ${esc(value)}"${picked ? ' checked' : ''}>` : ''}`
-      + `<span class="entry__time">${time}</span><span class="entry__body"><span class="entry__value">${value}</span>${comment ? `<span class="entry__comment">${esc(comment)}</span>` : ''}</span>`
+      + `<span class="entry__time"><time>${time}</time>${who ? `<span class="entry__who" title="${esc(who)}"> · ${esc(who)}</span>` : ''}</span>`
+      + `<span class="entry__body"><span class="entry__value">${value}</span>${comment ? `<span class="entry__comment">${esc(comment)}</span>` : ''}</span>`
       + `${select ? '' : `${iconButton('edit', `Edit ${value}`, 'title="Edit"', 'entry__edit')}${iconButton('close', `Remove ${value}`, 'title="Remove"', 'entry__remove')}`}</li>`)).join('') + '</ul>';
 }
 
@@ -1492,11 +1493,17 @@ const measureFields = (rowHtml, comment = '') => `<div class="qe-fields qe-field
 
 const RUNS = [['Mon 16, 07:10', '✓ 1 h 10 min', '12 km']];
 const SPORT_ENTRIES = [['Tue 17, 07:15', '1 h 10 min', 'Run'], ['Mon 16, 19:10', '1 h 40 min', 'Swim']];
+const SHARED_SPORT_ENTRIES = [
+  ['Tue 17, 07:15', '1 h 10 min', 'Run', false, 'You'],
+  ['Mon 16, 19:10', '1 h 40 min', 'Swim', false, 'Collaborator'],
+  ['Mon 16, 07:30', '30 min', 'Warmup', false, 'Former member'],
+];
 
 function quickEntryScreen(o) {
   const forms = {
     times: ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', 1, 5, logButton()), '10 km'), entriesPart('This week · 1 of 3', RUNS))],
     time: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
+    shared: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 3 h 20 min of 3 h 20 min', SHARED_SPORT_ENTRIES))],
     'time-empty': ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', '', '', logButton(true))), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
     amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', 'repetitions', 'amount', logButton())), entriesPart('This week · 90 of 150 repetitions', [['Tue 17, 07:30', '40 repetitions', 'Warm up before work'], ['Mon 16, 08:00', '50 repetitions']]))],
     food: ['Calories', () => quickEntry('Log for Calories', foodQuick('chosen', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
@@ -1537,12 +1544,13 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .qe-entries { display: grid; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); min-inline-size: 0; }
 .qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 /* Entry rows, shared by quick entry and Status: narrow stacks value and comment below time up to the icons; wide puts time beside them. */
-.entries { container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries { --entry-time: 7rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries:has(.entry__who) { --entry-time: 14rem; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:last-child { border-block-end: 0; }
 .entry--select { grid-template-columns: auto minmax(0, 1fr); }
 .entry__pick { grid-column: 1; grid-row: 1 / span 2; margin-block-start: 0.15em; }
-.entry__time { grid-column: 1; grid-row: 1; color: var(--color-text-muted); white-space: nowrap; }
+.entry__time { grid-column: 1; grid-row: 1; min-inline-size: 0; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entry__body { grid-column: 1; grid-row: 2; display: grid; min-inline-size: 0; }
 .entry--select .entry__time { grid-column: 2; }
 .entry--select .entry__body { grid-column: 2; }
@@ -1552,8 +1560,8 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .entry__edit { grid-column: 2; }
 .entry__remove { grid-column: 3; margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
 @container entries (min-width: 36rem) {
-  .entry { grid-template-columns: 7rem minmax(0, 1fr) auto auto; }
-  .entry--select { grid-template-columns: auto 7rem minmax(0, 1fr); }
+  .entry { grid-template-columns: var(--entry-time) minmax(0, 1fr) auto auto; }
+  .entry--select { grid-template-columns: auto var(--entry-time) minmax(0, 1fr); }
   .entry__pick { grid-column: 1; grid-row: 1; }
   .entry__time { grid-column: 1; grid-row: 1; }
   .entry__body { grid-column: 2; grid-row: 1; }
@@ -1728,7 +1736,7 @@ const SCREENS = [
     render: (o) => statusTab({ ...o, state: 'today', text: o.state === 'long' ? LONG_CALORIES : undefined }),
   },
   { id: 'row-clicks', caption: 'The status button acts by measure. Times logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
-  { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
+  { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },

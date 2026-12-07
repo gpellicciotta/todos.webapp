@@ -3,8 +3,9 @@
  * (`.entries` / `.entry`), and period/day heading formats for Status period navigation and verdicts.
  *
  * A History record takes a time line, the time then " · " and its author, with its contents indented below.
- * An entry row places the time in its own column, then the value with its clickable-link comment below,
- * and trailing actions (or a leading checkbox in Select mode), separated by row dividers.
+ * An entry row places the time in its own column (followed by " · " and its author on shared tasks),
+ * then the value with its clickable-link comment below, and trailing actions (or a leading checkbox in Select mode),
+ * separated by row dividers.
  * Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
  * Period headings name current periods like "Today, Tue 17 Nov" or "This week, 16 – 22 Nov",
  * and past periods by date alone like "Mon 16 Nov" or "9 – 15 Nov".
@@ -189,10 +190,12 @@ export function entryItem(doc, { id, time, who = '', text, comment = '', oneDay,
     pick.setAttribute('aria-label', selectLabel || `Select ${text}`);
     item.append(pick);
   }
-  const timeEl = recordTime(doc, time, oneDay, options);
-  timeEl.className = 'entry__time';
+  const timeLine = el(doc, 'span', 'entry__time');
+  timeLine.append(recordTime(doc, time, oneDay, options));
   if (who) {
-    timeEl.title = `${timeEl.title} · ${who}`;
+    const author = el(doc, 'span', 'entry__who', ` · ${who}`);
+    author.title = who;
+    timeLine.append(author);
   }
   const body = el(doc, 'span', 'entry__body');
   body.append(el(doc, 'span', 'entry__value', text));
@@ -201,7 +204,7 @@ export function entryItem(doc, { id, time, who = '', text, comment = '', oneDay,
     note.append(...renderLinks(comment, doc));
     body.append(note);
   }
-  item.append(timeEl, body);
+  item.append(timeLine, body);
   if (!select && actions.length) {
     item.append(...actions);
   }
