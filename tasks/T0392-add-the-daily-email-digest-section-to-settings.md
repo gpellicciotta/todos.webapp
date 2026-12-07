@@ -1,11 +1,11 @@
 ---
 id: T0392
-owner: ~
-needs: ['T0391']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0392-add-the-daily-email-digest-section-to-settings
+worktree: .plan/work/T0392-add-the-daily-email-digest-section-to-settings
+status: active
+started_at: "2026-12-07T10:37:29Z"
 ended_at: —
 review: human
 preview: none
