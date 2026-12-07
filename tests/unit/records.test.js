@@ -15,7 +15,7 @@ describe('periodDays style', () => {
     expect(styleOf('2026-12-21', '2026-12-28')).toBe('weekday');
   });
 
-  it('names the day for a whole calendar month', () => {
+  it('names the weekday and day for a whole calendar month', () => {
     expect(styleOf('2026-12-01', '2027-01-01')).toBe('day');
     expect(styleOf('2028-02-01', '2028-03-01')).toBe('day');
   });
@@ -49,7 +49,7 @@ describe('recordTime', () => {
   it('renders each style', () => {
     expect(textOf('clock')).toBe('12:05');
     expect(textOf('weekday')).toBe('Mon, 12:05');
-    expect(textOf('day')).toBe('21');
+    expect(textOf('day')).toBe('Mon 21');
     expect(textOf('date')).toBe('21 Dec');
     expect(textOf('full')).toBe('2026-12-21 12:05');
   });

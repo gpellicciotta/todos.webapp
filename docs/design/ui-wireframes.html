@@ -986,7 +986,7 @@ const fullDay = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MON
 /**
  * Proposed: when an entry, change, or note happened; the tooltip names the full date and author, and screen readers hear the author.
  * A one-day period shows the clock, such as `12:30`; a week adds the weekday, such as `Mon, 19:10`.
- * A month shows the day, such as `16`; a year the day and month, such as `16 Nov`; any other multi-day period `2026-11-16 19:10`.
+ * A month shows the weekday and day, such as `Mon 16`; a year the day and month, such as `16 Nov`; any other multi-day period `2026-11-16 19:10`.
  */
 function stampAt(back, clock, who, days) {
   const day = dayOf(back);

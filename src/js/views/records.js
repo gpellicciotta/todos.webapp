@@ -7,7 +7,7 @@
  * then the value with its clickable-link comment below, and trailing actions (or a leading checkbox in Select mode),
  * separated by row dividers.
  * A time shows only what its period leaves open: the clock in a one-day period, "Mon, 19:10" in a week,
- * "16" in a month, "16 Nov" in a year, and "2026-11-16 19:10" in any other multi-day period.
+ * "Mon 16" in a month, "16 Nov" in a year, and "2026-11-16 19:10" in any other multi-day period.
  * Period headings name current periods like "Today, Tue 17 Nov" or "This week, 16 – 22 Nov",
  * and past periods by date alone like "Mon 16 Nov" or "9 – 15 Nov".
  * See docs/specs/ui-design.md, Task Editor.
@@ -120,7 +120,7 @@ export function periodDays(occurrence, options) {
 
 /**
  * Pick how much of a time its period leaves open: a day takes the clock, a Monday-to-Sunday week the weekday,
- * a calendar month the day, a calendar year the day and month, and any other period the full date.
+ * a calendar month the weekday and day, a calendar year the day and month, and any other period the full date.
  * @param {string} first the first calendar day of the period, such as 2026-11-16
  * @param {string} last the last calendar day of the period
  * @returns {'clock'|'weekday'|'day'|'date'|'full'} the style
@@ -160,7 +160,7 @@ export function recordAuthor(record, userId) {
  * Create the time of a record in the style of its period (see `periodDays`).
  * @param {Document} doc the document
  * @param {string|number|Date} value the instant
- * @param {'clock'|'weekday'|'day'|'date'|'full'} style the style: the clock, weekday and clock, day, day and month, or ISO date and clock
+ * @param {'clock'|'weekday'|'day'|'date'|'full'} style the style: the clock, weekday and clock, weekday and day, day and month, or ISO date and clock
  * @param {{locale?: string, timeZone?: string, now?: Date}} options the day options
  * @returns {HTMLTimeElement} the time, with the full date as its tooltip
  */
@@ -175,7 +175,7 @@ export function recordTime(doc, value, style, options) {
   const texts = {
     clock,
     weekday: `${fields.weekday}, ${clock}`,
-    day: fields.day,
+    day: `${fields.weekday} ${fields.day}`,
     date: `${fields.day} ${fields.month}`,
     full: `${calendarDay(value, zoneOf(options))} ${clock}`,
   };

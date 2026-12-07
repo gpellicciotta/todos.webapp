@@ -1112,7 +1112,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - **[Decided]** A time shows only what its period leaves open, judged from the period itself so older occurrences stay right after a rule edit:
     - A one-day period shows the clock, such as "19:10".
     - A Monday-to-Sunday week adds the weekday, such as "Mon, 19:10".
-    - A calendar month shows the day alone, such as "16", and a calendar year the day and month, such as "16 Nov".
+    - A calendar month shows the weekday and day, such as "Mon 16", and a calendar year the day and month, such as "16 Nov".
     - Any other multi-day period, including one-off tasks and multi-unit intervals, shows "2026-11-16 19:10".
   - Each time line shows the author after the time, such as "Mon, 08:05 · Sam Roe", or You in local mode.
   - The time's tooltip names the full date.
