@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 320.3, input: 125425, output: 21407, cache_read: 5494313}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T22:40:15Z"
 ---
 # T0403: Compute completion rate, streaks, averages, and per-period outcomes of recurring tasks from their occurrences
 
@@ -56,4 +61,7 @@ Size estimate: 2 files, 40 lines
 
 - [2026-12-07] **[Verify]**
   Confirmed stats.test.js failed with a missing stats.js module before implementing.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
