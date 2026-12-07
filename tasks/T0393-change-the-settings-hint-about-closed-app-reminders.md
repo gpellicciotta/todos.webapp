@@ -14,8 +14,8 @@ protocol: standard
 size_status: approved
 size_estimate: 8 files, 70 lines
 usage:
-  worker: {turns: 1, duration_s: 421.2, input: 158641, output: 24780, cache_read: 3826324}
-work_duration: 430.8
+  worker: {turns: 2, duration_s: 660.1, input: 350093, output: 33733, cache_read: 6478010}
+work_duration: 48239.7
 size_approved: 8 files, 70 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-07T08:35:45Z"
@@ -78,5 +78,10 @@ Size estimate: 4 files, 10 lines
 - [2026-12-07] **[Verify]**
   Rebased onto main (3f59b2b), bumped service worker to 2026-12-07.5, and re-verified all checks.
   - Vitest: 2495 passed; reminders e2e: 4 passed; wireframes e2e: 47 passed.
+  - ESLint and check:sw passed; 8 files, 70 lines unchanged.
+
+- [2026-12-07] **[Verify]**
+  Rebased onto main (701ce17c), bumped service worker to 2026-12-07.6, and re-verified all checks.
+  - Vitest: 2506 passed; reminders e2e: 4 passed; daily-digest e2e: 4 passed.
   - ESLint and check:sw passed; 8 files, 70 lines unchanged.
 
