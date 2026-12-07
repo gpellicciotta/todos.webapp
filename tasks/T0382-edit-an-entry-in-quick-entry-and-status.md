@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1767.6, input: 512786, output: 103528, cache_read: 29880004}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T09:34:56Z"
 ---
 # T0382: Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes
 
@@ -71,4 +76,7 @@ Size estimate: 8 files, 400 lines
   - Files touched: 13.
   - Lines touched: 1437.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
