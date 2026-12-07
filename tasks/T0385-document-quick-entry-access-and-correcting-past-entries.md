@@ -1,11 +1,11 @@
 ---
 id: T0385
-owner: ~
-needs: ['T0382', 'T0397']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0385-document-quick-entry-access-and-correcting-past-entries
+worktree: .plan/work/T0385-document-quick-entry-access-and-correcting-past-entries
+status: active
+started_at: "2026-12-07T10:18:38Z"
 ended_at: —
 review: agent
 preview: none
