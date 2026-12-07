@@ -786,7 +786,7 @@ function whenPart(text, actionHtml = '') {
   return `<div class="qe-value-row"><span class="field__label qe-label">When</span>${group}</div>`;
 }
 
-/** The Times check box: "Counts as done" on an "at least 1" task, "Counts as one" on any other; no hint line. */
+/** The Check count check box: "Counts as done" on an "at least 1" task, "Counts as one" on any other; no hint line. */
 function countsPart(label, on) {
   return `<div class="qe-check"><label class="checkbox"><input class="checkbox__control" type="checkbox"${on ? ' checked' : ''}>${label}</label></div>`;
 }
@@ -853,8 +853,8 @@ function statusTab(o) {
       + progressBox('1 / 1', 100, 'green', 'Completed on Tue 17 Nov.')
       + `<div class="task-editor__actions">${button('Mark not done', 'button--secondary')}</div>`
       + '<div class="wf-block"><p>Actions under the progress box, by task:</p><ul>'
-      + '<li>Times, at least 1: Mark started, Check off; once done, Mark not done.</li>'
-      + '<li>Times, at least N: Log one; the stepper goes, since Remove on an entry replaces its minus.</li>'
+      + '<li>Check count, at least 1: Mark started, Check off; once done, Mark not done.</li>'
+      + '<li>Check count, at least N: Log one; the stepper goes, since Remove on an entry replaces its minus.</li>'
       + '<li>Failed one-off: Reopen. Cancel stays in the Danger zone.</li>'
       + '<li>Check off previous period goes: ‹ and Add entry on that period replace it.</li>'
       + '<li>No goal, one-off (planned): Mark completed; once completed, Reopen.</li></ul></div>'
@@ -921,7 +921,7 @@ function headingSelect(label, options, value) {
 
 function configurationTab(o) {
   const lists = `${sectionTitle('Lists')}<div class="combo-box">${listField(['Home', 'Work'])}</div>`;
-  const goal = `${headingSelect('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Checks', 'Time spent', 'Amount', 'Reading'] })}</div>`
+  const goal = `${headingSelect('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Check count', 'Time spent', 'Amount (sum)', 'Latest value'] })}</div>`
     + `<div class="task-editor__part">${duration('Target', '3', '20')}</div>${details('Each week succeeds at 3 h 20 min or more.')}`;
   const recurrence = `${headingSelect('Recurrence', ['Never', 'Day', 'Week', 'Month', 'Year'], 'Week')}<div class="task-editor__recurrence">`
     + field('Every', '1', { type: 'number', hint: 'How many days, weeks, months, or years each period spans.' })
@@ -1379,16 +1379,16 @@ function broadcastBanners(o) {
 
 /** One row per measure and goal; `note` says what a click does, as a wireframe annotation. */
 const PTASKS = [
-  { text: 'Pay Sam back', due: 'Fri 20 Nov', lists: ['Home'], note: 'Times, at least 1 · click checks off' },
-  { text: 'Water the plants', status: 'completed', repeat: 'Weekly', lists: ['Home'], note: 'Times, at least 1, done · click unchecks, with Undo' },
-  { text: 'Run', status: 'in-progress', count: '1/3', repeat: 'Weekly', note: 'Times, at least 3 · click logs one run · long-press opens quick entry' },
-  { text: 'Coffee', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 75, text: '3 / max 4' }, note: 'Times, at most 4 · click logs one coffee' },
+  { text: 'Pay Sam back', due: 'Fri 20 Nov', lists: ['Home'], note: 'Check count, at least 1 · click checks off' },
+  { text: 'Water the plants', status: 'completed', repeat: 'Weekly', lists: ['Home'], note: 'Check count, at least 1, done · click unchecks, with Undo' },
+  { text: 'Run', status: 'in-progress', count: '1/3', repeat: 'Weekly', note: 'Check count, at least 3 · click logs one run · long-press opens quick entry' },
+  { text: 'Coffee', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 75, text: '3 / max 4' }, note: 'Check count, at most 4 · click logs one coffee' },
   { text: 'Sport', status: 'in-progress', repeat: 'Weekly', goal: { color: 'yellow', share: 85, text: '2 h 50 / 3 h 20 min' }, note: 'Time spent, at least · click asks for time only' },
   { text: 'Sit-ups', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 60, text: '90 / 150' }, note: 'Amount, at least · click asks for an amount' },
   { text: 'Calories', status: 'in-progress', repeat: 'Daily', track: 'approaching', goal: { color: 'orange', share: 80, text: '1,280 / max 1,600 kcal' }, note: 'Amount in kcal, at most · click opens the food picker' },
-  { text: 'Weight', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 98, text: '76.5 / max 78 kg' }, note: 'Reading, at most · click asks for the new value' },
-  { text: 'Drinks', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 0, text: '6 today' }, note: 'Times, no goal · click logs one drink' },
-  { text: 'Write the report', status: 'in-progress', spent: '2 h spent', lists: ['Work'], note: 'Times, at least 1 · click checks off · time without checking off: task editor' },
+  { text: 'Weight', status: 'in-progress', repeat: 'Weekly', goal: { color: 'blue', share: 98, text: '76.5 / max 78 kg' }, note: 'Latest value, at most · click asks for the new value' },
+  { text: 'Drinks', status: 'in-progress', repeat: 'Daily', goal: { color: 'blue', share: 0, text: '6 today' }, note: 'Check count, no goal · click logs one drink' },
+  { text: 'Write the report', status: 'in-progress', spent: '2 h spent', lists: ['Work'], note: 'Check count, at least 1 · click checks off · time without checking off: task editor' },
 ];
 
 /** A task row as the app draws it, plus an optional annotation; done tasks stay clickable, since a click unchecks them. */
@@ -1510,7 +1510,7 @@ function quickEntryScreen(o) {
     'food-search': ['Calories', () => quickEntry('Log for Calories', foodQuick('search', {}, logButton(true)), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'food-amount': ['Calories', () => quickEntry('Log for Calories', foodQuick('amount', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'edit-inline': ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', '', '', logButton())), entriesPart('This week · 1 of 3', RUNS, { editing: 0, editForm: quickEdit([durationRow('Time spent', 1, 10), commentPart('9 km')], 'Date and Counts as one: in Status') }))],
-    reading: ['Weight', () => quickEntry('Log for Weight', measureFields(valueRow('Weight', '76.5', 'kg', 'reading', logButton())), entriesPart('This week · latest 76.5 kg, max 78', [['Mon 16, 07:00', '76.5 kg']]))],
+    reading: ['Weight', () => quickEntry('Log for Weight', measureFields(valueRow('Value', '76.5', 'kg', 'reading', logButton())), entriesPart('This week · latest 76.5 kg, max 78', [['Mon 16, 07:00', '76.5 kg']]))],
   };
   const [task, form] = forms[o.state] ?? forms.times;
   const ordered = [PTASKS[0], PTASKS.find((entry) => entry.text === task), ...PTASKS.slice(1).filter((entry) => entry.text !== task)];
@@ -1721,7 +1721,7 @@ const SCREENS = [
     },
   },
   {
-    id: 'task-editor', caption: 'Status moves between periods with ‹ ›; each period shows its progress and entries. Add entry and editing use the shared entry form, with When, the Times check box, and optional Time spent.',
+    id: 'task-editor', caption: 'Status moves between periods with ‹ ›; each period shows its progress and entries. Add entry and editing use the shared entry form, with When, the Check count check box, and optional Time spent.',
     states: [state('today', 'Today'), state('adding', 'Adding an entry'), state('editing', 'Editing an entry'), state('yesterday', 'Yesterday'), state('verdict', 'Edit changes a verdict'), state('select', 'Select several'), state('week', 'Last week: time goal'), state('time-only', 'Time without checking off'), state('edit-run', 'Editing a run'), state('edit-gone', 'Food left the catalogue'), state('edit-legacy', 'Old merged food entry'), state('actions', 'Actions')], render: statusTab,
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
@@ -1735,8 +1735,8 @@ const SCREENS = [
     states: [state('short', 'Short description'), state('long', 'Long description')],
     render: (o) => statusTab({ ...o, state: 'today', text: o.state === 'long' ? LONG_CALORIES : undefined }),
   },
-  { id: 'row-clicks', caption: 'The status button acts by measure. Times logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
-  { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Times: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Reading'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
+  { id: 'row-clicks', caption: 'The status button acts by measure. Check count logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
+  { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },

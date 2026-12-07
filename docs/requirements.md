@@ -82,13 +82,13 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Only a closed window is `failed`; `cancelled` means that a user dropped the task.
 - TSK-4: What users log decides a task status, through events offered only while their preconditions hold.
   The measure decides row clicks; the goal decides the verdict.
-  A Times click logs one, except a done "at least 1" task becomes not done.
-  A Time spent, Amount, or Reading click opens quick entry (`TSK-21`).
+  A Check count click logs one, except a done "at least 1" task becomes not done.
+  A Time spent, Amount, or Latest value click opens quick entry (`TSK-21`).
   Failed, cancelled, and upcoming rows, and a closed recurring series, take no click.
   A log offers Details and Undo; Details edits that entry in quick entry, and an uncheck offers Undo.
-  Long-press, right-click, or `e` opens quick entry on a Times task without logging.
+  Long-press, right-click, or `e` opens quick entry on a Check count task without logging.
   Status actions sit under the progress box: Mark started and Check off (then Mark not done) for one-check goals.
-  Multi-check Times goals offer Log one without a stepper; failed "at least" one-offs offer Reopen.
+  Multi-check Check count goals offer Log one without a stepper; failed "at least" one-offs offer Reopen.
   A goal of None with Mark completed is planned for a later decision.
   Cancel task and Uncancel sit in the Configuration tab's Danger zone.
 - TSK-5: Users set, change, or clear an optional due time.
@@ -104,11 +104,11 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-14: A due date, a time, and list tags typed in the add field set the new task's due time and lists.
   A preview line under the field names what the add will set; the parser works offline, in US English.
 - TSK-15: Users set a task's goal: Check, At least, or At most a target of a measure.
-  The measure counts checks, sums time spent or amounts, or takes the latest reading.
-  Checks and time targets are whole numbers from 1 to 999,999,999,999.
-  Amount and reading targets run from 0 to 999,999,999,999.999, with up to 3 decimals and a unit of 20 characters.
+  The measure counts checks, sums time spent or amounts, or takes the latest value.
+  Check count and time targets are whole numbers from 1 to 999,999,999,999.
+  Amount and Latest value targets run from 0 to 999,999,999,999.999, with up to 3 decimals and a unit of 20 characters.
   An "at most" goal needs a due time or a recurrence.
-  Above target 1, rows show a checks goal's counts as a badge on the status icon, such as `2/3`.
+  Above target 1, rows show a Check count goal's counts as a badge on the status icon, such as `2/3`.
 - TSK-16: Users make a task recur daily, weekly, monthly, or yearly, every 1 to 99 units, in an IANA timezone.
   A recurrence may end on a date or after a number of periods; a recurring task comes back as to do each period.
   Rows show the repeat text, such as "Weekly", on the meta line; past its period end a task shows as to do until it rolls over.
@@ -120,7 +120,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Configuration holds the description, lists, goal, recurrence, time window, and Danger zone.
   It opens on Status.
 - TSK-24: One entry form serves quick entry, Status Add entry, and entry editing.
-  Status also allows a date, optional time spent, and uncounted Times entries.
+  Status also allows a date, optional time spent, and uncounted Check count entries.
   Quick entry edits its own fields in place and directs date and count changes to Status.
 - TSK-25: On recurring tasks, Status navigates between periods with previous and next controls, plus Today away from the current period.
   Each period shows its progress box with any verdict, its entries, and an Add entry control defaulting inside that period.
@@ -139,9 +139,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`NOT-7`).
   Comments stay plain text, with no other Markdown formatting.
   Quick entry dates entries now and shows current-period entries with Edit and Remove.
-  Log stays disabled until the entry has its value; a checked Times entry counts, while an unchecked one requires time.
+  Log stays disabled until the entry has its value; a checked Check count entry counts, while an unchecked one requires time.
   Status also adds bulk removal through Select; free-form remarks belong in Notes.
-  Reading starts with its latest value selected; food uses Food and Quantity without a Comment field.
+  Latest value starts with its latest value selected; food uses Food and Quantity without a Comment field.
   Log closes quick entry and offers Undo; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.
@@ -171,7 +171,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - OVD-3: An overdue task with behavior `keep` stays open and keeps its overdue mark.
 - OVD-4: An overdue task with behavior `fail` expires to `failed` within one minute while the app is open.
   An "at most" task gets its verdict at its due time: `completed` within its limit, else `failed`.
-  A reading goal without any reading, its own or carried, ends `failed`; recurring periods close the same way.
+  A Latest value goal without any value, its own or carried, ends `failed`; recurring periods close the same way.
 - OVD-5: On start, the app expires every task that became overdue with behavior `fail` while it was closed.
 - OVD-6: Overdue handling never changes deleted, `completed`, `failed`, or `cancelled` tasks.
 

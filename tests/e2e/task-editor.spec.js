@@ -2173,3 +2173,73 @@ test.describe('Entry editing in quick entry and Status (TSK-24, TSK-26)', () => 
     });
   }
 });
+
+test.describe('Goal measure labels and Latest value geometry', () => {
+  for (const width of [390, 1280]) {
+    test(`shows Check count and Latest value labels with aligned Rules editor and Status at ${width}px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.clock.install({ time: new Date('2026-11-16T08:00:00.000Z') });
+      await page.setViewportSize({ width, height: 844 });
+      expect((await page.goto('/#/tasks')).status()).toBe(200);
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+
+      const taskId = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const task = await store.createTask({ description: 'Weight' });
+        await store.updateRules(task.id, {
+          'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, 'goal-unit': 'kg',
+          'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        store.close();
+        return task.id;
+      });
+      await page.clock.fastForward(8 * 86_400_000);
+      await page.evaluate(async (id) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.rollOverTask(id);
+        store.close();
+      }, taskId);
+
+      await page.goto(`/#/tasks/${taskId}`);
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      await expect(panel).toBeVisible();
+
+      // Status tab: current period shows "No value yet." and Add entry labels the field "Value" followed by unit "kg".
+      await expect(panel.locator('[data-part="next"]')).toHaveText('No value yet.');
+      await panel.locator('[data-action="open-add-entry"]').click();
+      const addEntry = panel.locator('[data-part="add-entry"]');
+      await expect(addEntry).toBeVisible();
+      const valueInput = addEntry.getByLabel('Value', { exact: true });
+      await expect(valueInput).toBeVisible();
+      const valueLabel = addEntry.locator('.entry-form__value-row').first().locator('.entry-form__label');
+      const unitLabel = addEntry.locator('.quick-log__unit');
+      await expect(unitLabel).toHaveText('kg');
+      await expectCenterAligned(valueLabel, valueInput, { tolerance: 2, label: `Status ${width}px: Value label and input` });
+      await expectCenterAligned(valueInput, unitLabel, { tolerance: 2, label: `Status ${width}px: Value input and unit` });
+      await expectRightAligned(addEntry.locator('.quick-log__head'), addEntry.locator('.quick-log__close svg'),
+        { label: `Status ${width}px: Add entry close optical right edge` });
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+
+      // Previous period failed with no value logged.
+      await panel.getByRole('button', { name: 'Previous period' }).click();
+      await expect(panel.locator('[data-part="next"]')).toHaveText('Failed: no value logged.');
+
+      // Configuration tab (Rules editor): Check count and Latest value choices, aligned fields.
+      await showTab(panel, 'Configuration');
+      const goalSection = panel.locator('[data-section="goal"]');
+      const measureSelect = goalSection.getByLabel('Measure', { exact: true });
+      await expect(measureSelect.locator('option')).toHaveText(['Check count', 'Time spent', 'Amount (sum)', 'Latest value']);
+      const goalSelect = goalSection.getByLabel('Goal', { exact: true });
+      const targetInput = goalSection.getByRole('textbox', { name: 'Target', exact: true });
+      const unitInput = goalSection.getByLabel('Unit', { exact: true });
+      await expectLeftAligned(goalSelect, measureSelect, { label: `Rules ${width}px: Goal and Measure left edges` });
+      await expectLeftAligned(measureSelect, targetInput, { label: `Rules ${width}px: Measure and Target left edges` });
+      await expectLeftAligned(targetInput, unitInput, { label: `Rules ${width}px: Target and Unit left edges` });
+      await expectStackedBelow(measureSelect, targetInput, { minGap: 4, label: `Rules ${width}px: Target below Measure` });
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(problems).toEqual([]);
+    });
+  }
+});

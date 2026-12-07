@@ -1284,11 +1284,12 @@ describe('goal rows (TSK-4, TSK-15, TSK-21, TSK-22)', () => {
       expect(row().querySelector('.task-row__pace')).toBeNull();
     });
 
-    it('reads a carried reading as carried', () => {
+    it('reads a carried value as carried and names the status action Log value', () => {
       rows([goalTask({ status: 'ready' }, {
         'goal-measure': 'reading', 'goal-direction': 'at-most', 'goal-target': 80, 'goal-unit': 'kg', progress: 79.8, entries: [],
       })]);
       expect(row().querySelector('.task-row__progress').textContent).toBe('79.8 (carried) / max 80 kg');
+      expect(status().getAttribute('aria-label')).toMatch(/^Log value for /);
     });
 
     it('shows the logged time of a task whose goal is not time, with a timer', () => {

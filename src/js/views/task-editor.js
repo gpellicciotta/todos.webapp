@@ -63,7 +63,7 @@ const STRINGS = Object.freeze({
   today: (day) => `Today, ${day}`, dueOn: (day) => `Due ${day}`,
   overLimit: (words) => `${words} over the limit`, overFails: 'The window fails if the progress stays above the limit at its end.',
   behindPace: (gone, unit, done) => `Behind pace: ${gone} the ${unit} is gone, ${done} done.`,
-  toGo: (words) => `${words} to go.`, leftBefore: (words) => `${words} left before the limit.`, noReading: 'No reading yet.',
+  toGo: (words) => `${words} to go.`, leftBefore: (words) => `${words} left before the limit.`, noReading: 'No value yet.',
   reached: 'Target reached.', within: 'Stayed within the limit.', endedBelow: 'The window ended below the target.',
   endedAbove: 'The window ended above the limit.', cancelled: 'This task is cancelled.', carried: ' (carried)', max: 'max ',
   addEntry: 'Add entry', addEntryOn: (period) => `Add entry on ${period}`, closeAddEntry: 'Close Add entry', close: 'Close',
@@ -80,13 +80,13 @@ const STRINGS = Object.freeze({
   selectEntry: (what) => `Select ${what}`,
   pastReachedOn: (day) => `Completed: reached on ${day}.`, pastReached: 'Completed: target reached.',
   pastWithin: 'Completed: stayed within the limit.', pastOver: (words) => `Ended ${words} over the limit.`,
-  pastNoReading: 'Failed: no reading logged.', pastAbove: 'Failed: ended above the limit.',
+  pastNoReading: 'Failed: no value logged.', pastAbove: 'Failed: ended above the limit.',
   pastBelow: 'Failed: ended below the target.', pastCancelled: 'Cancelled.',
   pastMissed: 'Missed: ended below the target.', pastPartly: 'Partly done: ended below the target.',
   undo: 'Undo', undoEntry: (what) => `Undo ${what}`,
   you: 'You', collaborator: 'Collaborator', 
   goal: 'Goal', check: 'Check', atLeast: 'At least', atMost: 'At most', measure: 'Measure', target: 'Target', unit: 'Unit',
-  measures: [['checks', 'Checks'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Reading (latest)']],
+  measures: [['checks', 'Check count'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Latest value']],
   hours: 'Hours', minutes: 'Minutes',
   targetWhole: 'Enter a whole number from 1 to 999,999,999,999.',
   targetDecimal: 'Enter a number from 0 to 999,999,999,999.999, with at most 3 decimals.',
@@ -1611,7 +1611,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
     if (p.measure === 'reading') {
       const bound = `${p.direction === 'at-most' ? 'max ' : 'min '}${formatMeasure('reading', p.target, p.unit, locale)}`;
-      return p.value === null ? `no reading, ${bound}` : `${formatMeasure('reading', p.value, p.unit, locale)} (${bound})`;
+      return p.value === null ? `no value, ${bound}` : `${formatMeasure('reading', p.value, p.unit, locale)} (${bound})`;
     }
     return `${formatMeasure('amount', p.value ?? 0, null, locale)} of ${max}${formatMeasure('amount', p.target, p.unit, locale)}`;
   }

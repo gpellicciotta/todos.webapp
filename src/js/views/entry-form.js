@@ -40,7 +40,7 @@ const STRINGS = Object.freeze({
   hours: 'Hours',
   minutes: 'Minutes',
   amount: 'Amount',
-  reading: 'Reading',
+  reading: 'Value',
   label: 'Comment',
   when: 'When',
   whenNow: 'Now',

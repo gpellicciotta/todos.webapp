@@ -80,7 +80,7 @@ export const STATUS_LABELS = Object.freeze({
 
 /** The measures that a row shows with a meter and a progress text, and whose status button opens the quick log. */
 const GOAL_MEASURES = Object.freeze(['time', 'amount', 'reading']);
-const LOG_NOUNS = Object.freeze({ time: 'time', amount: 'amount', reading: 'reading' });
+const LOG_NOUNS = Object.freeze({ time: 'time', amount: 'amount', reading: 'value' });
 /** The group key and label of the upcoming rows (`TSK-20`). */
 const UPCOMING_GROUP = 'upcoming';
 

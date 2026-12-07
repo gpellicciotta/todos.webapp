@@ -552,11 +552,11 @@ test.describe('Shared entry form quick entry for Time, Amount, and Reading', () 
       await expect(amountQuick).toHaveCount(0);
       await expect(situps.locator('.task-row__progress')).toContainText('120');
 
-      // 3. Reading: prefills latest value, Log enabled, shows latest in period heading.
+      // 3. Latest value: prefills latest value, labeled Value, Log enabled, shows latest in period heading.
       const weight = page.locator('.task-row', { hasText: 'Weight' });
-      await weight.getByRole('button', { name: /^Log reading for Weight/ }).click();
+      await weight.getByRole('button', { name: /^Log value for Weight/ }).click();
       const readingQuick = weight.locator('.quick-log');
-      await expect(readingQuick.getByLabel('Reading')).toHaveValue('76.5');
+      await expect(readingQuick.getByLabel('Value')).toHaveValue('76.5');
       await expect(readingQuick.getByRole('button', { name: 'Log', exact: true })).toBeEnabled();
       await expect(readingQuick.locator('.qe-entries__title')).toHaveText('This week · latest 76.5 kg, max 78');
       await page.keyboard.press('Escape');
@@ -704,7 +704,7 @@ test('keeps entry values unbroken on one line with a 20-character unit and full-
   // 1b. Reading heading keeps latest value+unit and bound unbroken at 360px.
   await page.setViewportSize({ width: 360, height: 900 });
   const balance = page.locator('.task-row', { hasText: 'Balance' });
-  await balance.getByRole('button', { name: /^Log reading for Balance/ }).click();
+  await balance.getByRole('button', { name: /^Log value for Balance/ }).click();
   const balanceQuick = balance.locator('.quick-log');
   const balanceHeading = balanceQuick.locator('.qe-entries__title');
   await expect(balanceHeading).toHaveText('This week · latest 76.5 repetitions per side, max 78');

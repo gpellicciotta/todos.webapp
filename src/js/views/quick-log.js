@@ -106,7 +106,7 @@ export function formatPeriodHeadingParts(occurrence, rules, locale = undefined) 
   else if (p.measure === 'reading') {
     const bound = `${p.direction === 'at-most' ? 'max ' : 'min '}${formatMeasure('reading', p.target, p.value === null ? p.unit : null, locale)}`;
     if (p.value === null) {
-      parts.push({ text: 'no reading yet, ' }, { text: bound, nowrap: true });
+      parts.push({ text: 'no value yet, ' }, { text: bound, nowrap: true });
     }
     else {
       parts.push(

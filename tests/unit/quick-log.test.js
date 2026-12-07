@@ -94,7 +94,7 @@ describe('createQuickLog', () => {
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ 'time-spent-seconds': 50400 }));
   });
 
-  it('prefills and selects the latest value for Reading goals, enabling Log', () => {
+  it('prefills and selects the latest value for Latest value goals, labeled Value, enabling Log', () => {
     const quick = createQuickLog({
       document,
       description: 'Weight',
@@ -104,6 +104,7 @@ describe('createQuickLog', () => {
       close,
     });
     document.body.append(quick.element);
+    expect(quick.element.querySelector('.entry-form__label').textContent).toBe('Value');
     const input = field(quick, 'amount');
     expect(input.value).toBe('76.5');
     expect(quick.element.querySelector('[data-action="log"]').disabled).toBe(false);
@@ -816,6 +817,11 @@ describe('createEntryForm shared extensions', () => {
       { ...weekly, 'goal-unit': 'kg' },
       'en-US',
     )).toBe('This week · latest 76.5 kg, max 78');
+    expect(formatPeriodHeading(
+      { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, progress: null },
+      { ...weekly, 'goal-unit': 'kg' },
+      'en-US',
+    )).toBe('This week · no value yet, max 78 kg');
     const readingParts = formatPeriodHeadingParts(
       { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, progress: 76.5 },
       { ...weekly, 'goal-unit': 'kg' },

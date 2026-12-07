@@ -47,7 +47,7 @@ It stays open, unless you set **When overdue** to **Fail** in its configuration.
 A task can repeat daily, weekly, monthly, or yearly. ![](img/icons/repeat.svg)
 It comes back as *To do* each period.
 A goal can ask for several checks, such as 3 times a week. The row then shows a count like `1/3`.
-A goal can also measure time spent, amounts, or readings; its status button then opens a quick log.
+A goal can also measure time spent, amounts, or latest values; its status button then opens a quick log.
 
 ![The quick log under a task with a time goal, with fields for hours and minutes](img/quick-log.png)
 

@@ -210,7 +210,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - On start the app opens the store, purges expired bin entries, then starts the overdue timer.
   The timer's first run expires overdue tasks: `fail` tasks below target turn `failed`.
   "At most" tasks get their verdict at their due time: `completed` within the limit, else `failed`.
-  A reading goal without any reading, its own or carried, ends `failed`.
+  A Latest value goal without any value, its own or carried, ends `failed`.
 - A start-up failure replaces the view with an error banner asking for a reload.
 - The theme follows the system unless `localStorage` holds `todos.theme` as `light` or `dark`, plain or as JSON.
   Settings stores it plain, and choosing System removes the key.
@@ -319,7 +319,7 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
 - Line 1 holds the status button with its count badge, then the description, which wraps to at most 2 lines.
 - Line 2, the meta line, shows only with content, in small muted text:
   - a start text, a clock icon and the due text, or a repeat icon and the interval, such as Daily;
-  - a meter and the progress text of a time, amount, or reading goal, such as "2 h 50 / 3 h 20 min";
+  - a meter and the progress text of a Time spent, Amount, or Latest value goal, such as "2 h 50 / 3 h 20 min";
   - a timer icon and the logged time of other tasks, such as "6 h 15 min spent";
   - the lists, right-aligned on the same line: plain text joined by " · " below 48rem of list width, small pills from 48rem.
   - The left texts stay left-aligned; list text that does not fit ends in an ellipsis.
@@ -340,14 +340,14 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - Delete task sits in the Danger zone of the Configuration tab, with an Undo toast (`TSK-11`).
   - Drags and the Alt keys move rows, as in [Task Reordering](#task-reordering) (`LV-3`).
 - **[Decided]** The measure decides the status button's click; `x` on the focused row does the same (`TSK-4`).
-  - Times logs one, including on an open "at most" task.
-  - A completed "at least 1" Times task unchecks, with Undo.
+  - Check count logs one, including on an open "at most" task.
+  - A completed "at least 1" Check count task unchecks, with Undo.
     Its toast reads "Marked {{description}} not done." and Undo restores the undone check entry.
-  - Time spent, Amount, and Reading open [Quick Entry](#quick-entry).
-- Long-press or right-click the status button, or press `e` on the focused row, to open Times quick entry without logging.
+  - Time spent, Amount, and Latest value open [Quick Entry](#quick-entry).
+- Long-press or right-click the status button, or press `e` on the focused row, to open Check count quick entry without logging.
   A 400 ms primary press moving at most 10 px counts as a long-press and suppresses the follow-up click and touch context menu.
 - Failed, cancelled, and upcoming rows, and a closed recurring series, take no click; reopen or uncancel in the editor.
-- A logged Times entry offers Details and Undo; Details edits that entry in quick entry.
+- A logged Check count entry offers Details and Undo; Details edits that entry in quick entry.
   Saving Details replaces that logged entry without adding a second count; Ctrl+Z also runs Undo, which posts `undo-log`.
 - Above target 1, a corner badge on the status icon shows the counts, such as "2/3" (`TSK-15`).
   The badge is part of the status button, so a tap on it ticks.
@@ -355,7 +355,7 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   A ring in the row ground separates it from the icon; the row shows no other count.
   Above an "at most" limit, the badge takes an orange tint, such as "4/3".
 - The status button's name states the action and the progress, such as "Tick French exercises, 2 of 3 done".
-  A done "at least 1" Times row names the uncheck action, such as "Mark Water the plants not done".
+  A done "at least 1" Check count row names the uncheck action, such as "Mark Water the plants not done".
   A goal row's name states the log action, such as "Log time for Sport, 2 h 50 of 3 h 20".
 - The tooltip names the status and the progress above target 1, or for a goal row.
 - A row whose click does nothing marks its status button `aria-disabled="true"`.
@@ -378,7 +378,7 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - Above an "at most" limit, the text adds an alert icon and the overage.
     For example: "⚠ 1,720 / max 1,600 kcal · 120 over".
   - Yellow fills meters and icons only; text in that state uses a dark amber, which reaches 4.5:1.
-  - A carried reading reads "79.8 kg (carried) / max 80 kg"; the status stays To do until a new reading.
+  - A carried value reads "79.8 kg (carried) / max 80 kg"; the status stays To do until a new value.
 - **[Decided]** On track follows the pace of the window (`TSK-22`):
   - A Check goal stays on track until it is overdue.
   - An "at least" goal is on track while its progress share is at least the share of the window gone.
@@ -392,7 +392,7 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - Its meta line reads "▷ Starts tomorrow 07:00"; its status button is disabled, with the start as tooltip.
 - A recurring task shows its repeat text instead of a due text (`TSK-16`); it is never overdue.
 - Past its period end, until it rolls over, a recurring row shows Ready with progress 0, such as "0/3".
-  A reading goal keeps the carried reading, such as "79.8 kg (carried) / max 80 kg".
+  A Latest value goal keeps the carried value, such as "79.8 kg (carried) / max 80 kg".
   The minute tick redraws such a row when its period ends.
 - The meta line shows at most two list names and a "+n" count; the list view leaves out its own list.
 - A viewer has a disabled status button and no `x` (`SHR-4`).
@@ -419,11 +419,11 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
 Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 
 - **[Decided]** Quick entry opens beneath the row as a non-modal form named for its task (`TSK-21`).
-- Times shows Time spent and Comment; an entry always counts, even when both are empty.
-- Time spent shows hours, minutes, and Comment; Amount and Reading show their value and Comment.
-- Reading prefills and selects the latest value.
+- Check count shows Time spent and Comment; an entry always counts, even when both are empty.
+- Time spent shows hours, minutes, and Comment; Amount and Latest value show their value (labeled Amount or Value) and Comment.
+- Latest value prefills and selects the latest value.
 - Food shows Food and Quantity, then the kcal sum, without Comment.
-- Log stays disabled until the required value is filled; Times is always valid.
+- Log stays disabled until the required value is filled; Check count is always valid.
 - Enter logs the entry dated now; Log closes the form and offers Undo, including for food.
   Close and Escape discard changes and return focus to the status button.
 - The current period's entries follow the form, headed like "This week · 1 of 3" or "This period" for multi-unit intervals.
@@ -434,9 +434,9 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Each entry value and each heading value keeps its unit unbroken on one line without touching the icons.
   Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
   Edit replaces the row with the filled form and Cancel and Save.
-  It says "Date and Counts as one: in Status" (or "Counts as done" for target-1 Times); quick entry offers neither control.
+  It says "Date and Counts as one: in Status" (or "Counts as done" for target-1 Check count); quick entry offers neither control.
   Saving posts a new log at the original time, then `undo-log` of the old entry, with an Undo toast.
-  Quick entry edits keep hidden Status fields, such as whether a Times entry counted or optional Time spent.
+  Quick entry edits keep hidden Status fields, such as whether a Check count entry counted or optional Time spent.
   An unparsable kcal entry edits as plain kcal and Comment; Cancel or Escape returns focus to Edit.
 - **[Decided]** Quick entry has no Count it, When, or Recent chips.
 - Time uses whole minutes; amounts have at most three decimals.
@@ -455,7 +455,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Edits keep Cancel and Save on their own line at the end, right-aligned, since two buttons do not fit.
 - From 36rem of form width, a container query puts labels above fields and buttons.
   Log, or Cancel and Save, ends at the right edge even when wrapped.
-- Status adds When, optional Time spent, and the Times count checkbox.
+- Status adds When, optional Time spent, and the Check count checkbox.
   The checkbox reads "Counts as done" for at least one, or "Counts as one" otherwise.
   An unchecked entry records time spent without counting and requires a time.
 - Editing prefills the applicable fields; Enter saves, and Cancel discards changes.
@@ -706,7 +706,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
 ### Toasts and Banners
 - Toasts confirm actions, offer Undo for 8 seconds, and never hold the only copy of an error.
 - Saving an edited entry, removing an entry, or removing selected entries each shows an Undo toast.
-- A Times row log also offers Details, which opens quick entry editing that entry.
+- A Check count row log also offers Details, which opens quick entry editing that entry.
 - A newer app version in another tab shows a lasting banner with Reload, not a toast; the live region reads it.
 - Banners sit above the content for lasting states, such as view-only lists or an expired session.
 - A waiting service worker shows an Update toast, "A new version is ready", with an Update button (`TEC-19`).
@@ -973,14 +973,14 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - The progress box follows: the progress and target in large text, a meter, and a second line for what comes next or the verdict.
   - A past period puts its verdict on the second line, such as `"Completed: reached on Sat 14 Nov."`
   - Above an "at most" limit, the box turns orange and shows the overage, such as `"Ended 120 kcal over the limit."`
-  - A checks goal marks the current pace on its meter, such as `"pace now: 1.5"`.
+  - A Check count goal marks the current pace on its meter, such as `"pace now: 1.5"`.
     The words stay inside the box at every point of the window.
     Behind pace, it reads `"Behind pace: half the week is gone, 1 of 3 done."`
 - **[Decided]** Status actions sit under the progress box, right-aligned, only while their preconditions hold (`TSK-4`):
-  - Times, at least 1: `Mark started` (or `Unmark started` while no entry applies and progress is 0) and `Check off`; once done, `Mark not done`.
+  - Check count, at least 1: `Mark started` (or `Unmark started` while no entry applies and progress is 0) and `Check off`; once done, `Mark not done`.
     `Mark not done` undoes the check entry and shows the same Undo toast as a row uncheck (`"Marked {{description}} not done."`).
-    A carried reading counts as progress, so it hides `Unmark started`.
-  - Times, at least N (and open Times, at most): `Log one`; the checks stepper goes, since Remove on an entry replaces its minus.
+    A carried value counts as progress, so it hides `Unmark started`.
+  - Check count, at least N (and open Check count, at most): `Log one`; the checks stepper goes, since Remove on an entry replaces its minus.
   - Failed "at least" one-off: `Reopen`; the task stays open and overdue, since `expire` never repeats.
     A failed "at most" task offers no `Reopen`; editing or removing its entries changes its verdict instead.
   - `"Check off previous period"` goes: `‹` and `Add entry` on that period replace it (`TSK-16`, `TSK-25`).
@@ -1004,7 +1004,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - It holds the measure's parts, optional `Time spent` on any measure except Time spent, `Comment`, and `When`.
   - `When` is a chip with `Now`, `Earlier today`, `Yesterday`, and a date and time; it defaults to `Now` on the current period and to 12:00 on the last day of a past period, clamped inside its window.
     Choosing a time in another recurring period logs into that period and switches Status to it.
-  - A Times task adds a checkbox: `"Counts as done"` on "at least 1" tasks, `"Counts as one"` on others.
+  - A Check count task adds a checkbox: `"Counts as done"` on "at least 1" tasks, `"Counts as one"` on others.
     Off requires a time spent and logs it with an optional comment without counting; it has no hint line.
   - Every entry carries a value and Comment is always optional; free-form remarks belong in Notes.
   - Submitting closes the box, returns focus to `+ Add entry`, and shows an Undo toast.
@@ -1060,10 +1060,10 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - **[Decided]** Goal is a drop-down of Check, At least, and At most (`TSK-15`).
   - Check is a plain check-off, the default: at least 1 check, with no other field.
   - At least and At most add Measure, Target, and Unit.
-  - Measure: Checks, Time spent, Amount (sum), or Reading (latest).
-  - Target: a whole number for checks, hours and minutes for time, and up to 3 decimals for amounts and readings.
-    Checks and time allow 1 to 999,999,999,999; amounts and readings allow 0 to 999,999,999,999.999.
-  - Unit: a label of at most 20 characters, such as kcal or kg, for Amount and Reading only.
+  - Measure: Check count, Time spent, Amount (sum), or Latest value.
+  - Target: a whole number for Check count, hours and minutes for Time spent, and up to 3 decimals for Amount and Latest value.
+    Check count and Time spent allow 1 to 999,999,999,999; Amount and Latest value allow 0 to 999,999,999,999.999.
+  - Unit: a label of at most 20 characters, such as kcal or kg, for Amount and Latest value only.
   - A muted line says what succeeds, such as "Each week succeeds at 3 h 20 min or more."
   - At most needs a due time or a recurrence, or Goal shows "At most needs a due time or a recurrence."
 - **[Decided]** Recurrence is a drop-down of Never, Day, Week, Month, or Year (`TSK-16`).
@@ -1086,7 +1086,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Delete task moves the task to the recycle bin and shows the Undo toast (`TSK-11`).
 - Goal, recurrence, start time, due time, and overdue behavior save as lifecycle rule edits.
   Past its period end, the status shows Ready with progress 0 until the task rolls over.
-  A reading goal shows the carried reading instead, such as "79.8 kg (carried)".
+  A Latest value goal shows the carried value instead, such as "79.8 kg (carried)".
 
 #### History Tab
 - **[Decided]** History shows occurrences only; raw task events belong to the admin console.
@@ -1505,7 +1505,7 @@ Wireframe: [Import](../design/ui-wireframes.html#import).
 - Every screen works with keyboard alone, in a logical tab order (`TEC-15`).
 - Shortcuts: `n` and `/` focus the add and search field, `l` focuses the sidebar find field, and Escape closes the editor or a dialog.
 - `x` acts on the task of the focused row, as a click on its status button does.
-- `e` opens quick entry on a focused Times row without logging.
+- `e` opens quick entry on a focused Check count row without logging.
 - Shift+Enter or Alt+Enter in the add and search field adds the typed task, like the Add button.
 - On the Lists screen `/` focuses the find field; `l` focuses the sidebar's find field, or opens Lists where there is none.
 - Alt+Up, Alt+Down, Alt+Home, and Alt+End move a focused list by one place or to an end.

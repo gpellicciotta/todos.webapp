@@ -394,10 +394,10 @@ describe('mountTaskEditor', () => {
         expect(part('goal-line').textContent).toBe(`The task succeeds at ${(1600).toLocaleString()} kcal or less.`);
       });
 
-      it('offers the four measures, and the unit only for Amount and Reading', async () => {
+      it('offers the four measures, and the unit only for Amount and Latest value', async () => {
         choose('goal-mode', 'at-least');
         expect([...control('goal-measure').options].map((option) => [option.value, option.textContent])).toEqual([
-          ['checks', 'Checks'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Reading (latest)'],
+          ['checks', 'Check count'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Latest value'],
         ]);
         await refillWith({ 'goal-measure': 'time', 'goal-target': 12000 });
         expect(control('goal-unit').closest('[data-part]').hidden).toBe(true);
@@ -1632,6 +1632,33 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 1600 }));
     expect(q('[data-part="progress-box"]').dataset.state).toBe('normal');
     expect(q('[data-part="meter"]').dataset.color).toBe('orange');
+  });
+
+  it('uses value wording for Latest value progress, past verdict, and Add entry field', async () => {
+    await open(goalTask({ direction: 'at-most', measure: 'reading', target: 78, unit: 'kg' }, { progress: null }));
+    expect(q('[data-part="next"]').textContent).toBe('No value yet.');
+    await click(q('[data-action="open-add-entry"]'));
+    expect(q('[data-part="add-entry"] .entry-form__label').textContent).toBe('Value');
+    expect(q('[data-part="add-entry"] .quick-log__unit').textContent).toBe('kg');
+    await panel.destroy();
+
+    const past = {
+      occurrence: 1, 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-23T00:00:00.000Z',
+      'close-time': '2026-11-23T00:00:00.000Z', status: 'failed', 'goal-direction': 'at-most', 'goal-measure': 'reading',
+      'goal-target': 78, 'goal-unit': 'kg', progress: null, 'time-spent-seconds': 0, entries: [],
+    };
+    const current = {
+      occurrence: 2, 'start-time': '2026-11-23T00:00:00.000Z', 'due-time': '2026-11-30T00:00:00.000Z',
+      'close-time': null, status: 'ready', 'goal-direction': 'at-most', 'goal-measure': 'reading',
+      'goal-target': 78, 'goal-unit': 'kg', progress: 79.8, 'time-spent-seconds': 0, entries: [],
+    };
+    await open(
+      goalTask({ direction: 'at-most', measure: 'reading', target: 78, unit: 'kg' }, current, { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' }),
+      { occurrences: [past, current] },
+    );
+    expect(q('[data-part="progress"]').textContent).toBe('79.8 (carried) / max 78 kg');
+    await click(q('[data-action="prev-period"]'));
+    expect(q('[data-part="next"]').textContent).toBe('Failed: no value logged.');
   });
 
   it('marks the pace now of a checks goal on its meter, and says when it is behind pace', async () => {

@@ -33,7 +33,6 @@ The measure picks how entries feed that number, in one of three ways.
 - **A direct measurement:** the Latest value measure.
   - Each entry replaces the number, such as a weight of at most 80 kg.
   - The latest value carries into later periods until a new one is logged.
-- Until the rename ships, the Rules editor labels Check count as Checks and Latest value as Reading (latest).
 - Stored rules keep the `goal-measure` values `checks`, `time`, `amount`, and `reading`.
 
 Details: [requirements.md](requirements.md) TSK-15, the Rules editor in [ui-design.md](specs/ui-design.md),

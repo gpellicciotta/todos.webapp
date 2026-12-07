@@ -265,9 +265,9 @@ Defined in [app-components.css](../../src/css/app-components.css) and [app-chrom
 App states use attributes the app sets, such as `data-status` and `aria-current`, never gallery classes.
 
 - [Status button](../../src/demo/visual-style-gallery.html#status-button): an `.icon-button.status-button`.
-  A Times click logs one; a completed "at least 1" task instead unchecks with Undo.
-  Time spent, Amount, and Reading clicks open quick entry under the row.
-  Long-press, right-click, or `e` opens Times quick entry without logging.
+  A Check count click logs one; a completed "at least 1" task instead unchecks with Undo.
+  Time spent, Amount, and Latest value clicks open quick entry under the row.
+  Long-press, right-click, or `e` opens Check count quick entry without logging.
   Its tooltip names the status, with the counts above target 1, such as "In progress, 2 of 3 done".
   Its `aria-label` names the click action, such as "Mark Buy paint completed" or "Tick French exercises, 2 of 3 done".
   A button whose click does nothing sets `aria-disabled="true"`, with no hover ground and a default cursor.
@@ -292,7 +292,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   - `.task-row__due--overdue` draws the due text and clock in `--color-danger` at regular weight.
   - `.task-row__lists`, right-aligned: two names and a "+n" count, joined by " · " below 48rem of list width.
     From 48rem they are small sunken pills that truncate at `--width-chip-max`; narrow text ends in an ellipsis.
-  - `.task-row__goal` holds the `.task-row__meter` and the `.task-row__progress` text of a time, amount, or reading goal.
+  - `.task-row__goal` holds the `.task-row__meter` and the `.task-row__progress` text of a Time spent, Amount, or Latest value goal.
     The meter is 2.5rem wide and takes its fill from `data-color`: blue, yellow, green, gray, or orange.
     `.task-row__progress--over` adds an alert icon and the overage in `--color-danger`; yellow progress text uses the dark amber.
   - `.task-row__spent` shows a timer icon and the logged time of a task whose goal is not time.
@@ -410,7 +410,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Status shows the status as an icon and text, with no state buttons, since logging decides it.
   It holds the progress box, actions, Log form, and entries with remove controls and Undo toasts.
   Entries form a `.records` list, the History record look, with the remove button after each `.record__time` line.
-  A checks goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
+  A Check count goal puts a `.task-editor__stepper` under the progress, at the right, with a polite live count, such as "1 of 3".
   Configuration keeps labels in a left column, and fields, choices, and buttons in a right-hand column.
   A `.task-editor__heading` takes the title's place in the header, `.task-editor__header`, beside Close.
   It holds the description in one ellipsized line, over the status words.
