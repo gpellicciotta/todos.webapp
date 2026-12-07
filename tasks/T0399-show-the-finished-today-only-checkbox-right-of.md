@@ -5,12 +5,15 @@ session: antigravity-20261207-726841
 needs: []
 branch: task/T0399-show-the-finished-today-only-checkbox-right-of
 worktree: .plan/work/T0399-show-the-finished-today-only-checkbox-right-of
-status: suspended
+status: active
 started_at: "2026-12-07T20:14:25Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 372.2, input: 171495, output: 29234, cache_read: 6397696}
+work_duration: 397.2
 ---
 # T0399: Show the Finished today only checkbox right of a curly brace around Completed, Failed, and Cancelled in the Status filter
 
