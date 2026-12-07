@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 971.5, input: 322907, output: 51296, cache_read: 11983479}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T10:14:14Z"
 ---
 # T0397: Rename the Checks measure to Check count and Reading to Latest value in the app and its docs
 
@@ -81,4 +86,7 @@ Size estimate: 10 files, 150 lines
   - Files touched: 18.
   - Lines touched: 273.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
