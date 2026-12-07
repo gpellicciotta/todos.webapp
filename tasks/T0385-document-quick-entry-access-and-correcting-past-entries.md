@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 832.7, input: 270570, output: 48774, cache_read: 9472996}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T10:32:41Z"
 ---
 # T0385: Document quick entry access and correcting past entries in the Help tutorial and FAQ
 
@@ -59,4 +64,7 @@ Size estimate: 6 files, 250 lines, plus regenerated screenshots
   - Files touched: 8.
   - Lines touched: 194.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
