@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
+## v1.2.1-pre
+
 ## v1.2.0 [released: 2026-12-07]
 - FrontEnd: Updated the Settings and Help closed-app reminder hints from up to 4 hours to up to 1 hour.
 - FrontEnd: Added the connected-only Daily email digest section in Settings, syncing `todos.daily-digest` and the account `timezone`.
