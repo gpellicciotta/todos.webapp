@@ -5,21 +5,22 @@ session: antigravity-20261206-e9c35d
 needs: []
 branch: task/T0381-replace-the-status-log-form-with-an-add
 worktree: .plan/work/T0381-replace-the-status-log-form-with-an-add
-status: active
+status: completed
 started_at: "2026-12-06T19:55:59Z"
-ended_at: —
+ended_at: "2026-12-07T09:04:58Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 4, duration_s: 2236.4, input: 938064, output: 154690, cache_read: 38700614}
+  worker: {turns: 5, duration_s: 2583.1, input: 1013492, output: 175020, cache_read: 42760927}
   review: {turns: 3, duration_s: 1135.5, input: 545409, output: 41189, cache_read: 7368597, cache_write: 60309}
-work_duration: 46967.3
+work_duration: 47338.1
 review_status: approved
 review_round: 2
 review_requested_at: "2026-12-07T08:52:42Z"
 review_session: antigravity-20261207-c226a3
 reviewed_by: "@gemini"
+completion-commit: 9028d9b75041f977fdb59a9e291981993795e75b
 ---
 # T0381: Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent
 
@@ -130,4 +131,7 @@ Size estimate: 6 files, 380 lines
 - [2026-12-07] **[Review]**
   Round 2 approved by @gemini: Verdict: Approved (0 blocking defects).**.
   - Findings: [review-findings-2.md](T0381-replace-the-status-log-form-with-an-add/review-findings-2.md).
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
