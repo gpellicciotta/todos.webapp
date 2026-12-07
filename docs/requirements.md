@@ -147,7 +147,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.
   "Approaching" starts at 80% of the target: yellow for "at least" goals, orange for "at most" goals.
   A reached "at least" target turns green; an "at most" overage shows in orange with an alert icon.
-  Red marks Failed only; in progress shows orange when not on track, judged by the share of the window gone.
+  Red marks Failed only; in progress shows orange when not on track, judged by the share of the window gone once half of it is gone.
 - TSK-17: Users see a task's history: its occurrences in a date range, newest first, 20 at a time with more on request.
   Each occurrence holds its rule changes, its live entries, its notes, and an Edit entries link to Status.
   It reads the server while connected, and the local stores in local mode.

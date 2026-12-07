@@ -1276,11 +1276,15 @@ describe('goal rows (TSK-4, TSK-15, TSK-21, TSK-22)', () => {
       expect(status().dataset.track).toBe('on-track');
     });
 
-    it('adds "behind pace" to the meta line and marks the status button when the progress lags the window', () => {
-      rows([sport(3600, { 'goal-target': 36_000 })]);
+    it('adds "behind pace" to the meta line and marks the status button when the progress lags the window past half of it', () => {
+      const past = { ...ctx, now: new Date(2026, 10, 5, 9, 0) };
+      list.render([sport(3600, { 'goal-target': 36_000 })], ctx);
+      expect(row().querySelector('.task-row__pace')).toBeNull();
+      expect(status().dataset.track).toBe('on-track');
+      list.render([sport(3600, { 'goal-target': 36_000 })], past);
       expect(row().querySelector('.task-row__pace').textContent).toBe('behind pace');
       expect(status().dataset.track).toBe('behind-pace');
-      rows([sport(30_000, { 'goal-target': 36_000 })]);
+      list.render([sport(30_000, { 'goal-target': 36_000 })], past);
       expect(row().querySelector('.task-row__pace')).toBeNull();
     });
 

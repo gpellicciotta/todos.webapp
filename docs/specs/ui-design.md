@@ -382,8 +382,9 @@ Wireframes: [All tasks](../design/ui-wireframes.html#all-tasks), [List](../desig
   - A carried value reads "79.8 kg (carried) / max 80 kg"; the status stays To do until a new value.
 - **[Decided]** On track follows the pace of the window (`TSK-22`):
   - A Check goal stays on track until it is overdue.
-  - An "at least" goal is on track while its progress share is at least the share of the window gone.
-    For example, 1 of 3 checks with half the week gone is behind pace.
+  - An "at least" goal is never behind pace before half of its window is gone (`PACE_GRACE = 0.5` in progress.js).
+    From then on it is on track while its progress share is at least the share of the window gone.
+    For example, 1 of 3 checks is not behind pace on day 2 of a week, but is from the middle of day 4.
   - An "at least" goal without a window end is always on track; an overdue one never is.
   - An "at most" goal goes off track only above its limit.
   - Behind pace, the meta line adds "behind pace", so color never carries it alone.

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.1-pre
+- FrontEnd: Showed behind pace only once half of the window is gone, then judged it by the pace of the window (`TSK-22`).
 - FrontEnd: Shortened multi-day entry times to what their period leaves open: weekday for weeks, weekday and day for months, date for years, ISO otherwise.
 
 ## v1.2.0 [released: 2026-12-07]

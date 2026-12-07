@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  APPROACHING, durationWords, formatMeasure, isOnTrack, meterColor, overage, paceNow, progressOf, trackOf, windowShare,
+  APPROACHING, PACE_GRACE, durationWords, formatMeasure, isOnTrack, meterColor, overage, paceNow, progressOf, trackOf, windowShare,
 } from '../../src/js/core/progress.js';
 
 const DAY = 86_400_000;
@@ -112,6 +112,16 @@ describe('trackOf and isOnTrack', () => {
     expect(trackOf(occurrence({ progress: 2 }), half)).toBe('on-track');
     expect(trackOf(occurrence({ 'goal-measure': 'amount', 'goal-target': 100, progress: 50 }), half)).toBe('on-track');
     expect(isOnTrack(occurrence({ progress: 1 }), half)).toBe(false);
+  });
+
+  it('shows behind pace only once half of the window is gone', () => {
+    const nothing = occurrence({ progress: 0 });
+    expect(PACE_GRACE).toBe(0.5);
+    expect(trackOf(nothing, at(START))).toBe('on-track');
+    expect(trackOf(nothing, at(START + 0.49 * 7 * DAY))).toBe('on-track');
+    expect(trackOf(nothing, at(START + 0.5 * 7 * DAY))).toBe('behind-pace');
+    expect(trackOf(occurrence({ progress: 1 }), at(START + 2 * DAY))).toBe('on-track');
+    expect(trackOf(occurrence({ progress: 1 }), at(START + 3.5 * DAY + 1))).toBe('behind-pace');
   });
 
   it('keeps an at-least goal without a window end on track, and an overdue one never', () => {

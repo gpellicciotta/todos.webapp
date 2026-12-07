@@ -105,6 +105,9 @@ function isOverdue(occurrence, now) {
   return OPEN.includes(occurrence.status) && occurrence['close-time'] === null && Boolean(occurrence['due-time']) && now.getTime() > Date.parse(occurrence['due-time']);
 }
 
+/** The share of the window that must be gone before an at-least goal can be behind pace (`TSK-22`). */
+export const PACE_GRACE = 0.5;
+
 /**
  * Tell how an occurrence stands against the pace of its window.
  * @param {object} occurrence the occurrence
@@ -129,7 +132,7 @@ export function trackOf(occurrence, now) {
     return 'on-track';
   }
   const gone = windowShare(occurrence, now);
-  return gone === null || share >= gone ? 'on-track' : 'behind-pace';
+  return gone === null || gone < PACE_GRACE || share >= gone ? 'on-track' : 'behind-pace';
 }
 
 /**
