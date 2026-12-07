@@ -56,7 +56,7 @@ const STRINGS = Object.freeze({
   remindersBlocked: 'Notifications are blocked for this site. Allow them in the browser settings, then turn reminders on again.',
   remindersUnsupported: 'This browser does not support notifications, so reminders cannot work.',
   remindersNotSaved: 'The reminder choice could not be saved on this device, so it stays as it was.',
-  pushOn: 'While you are connected, reminders also arrive on this device with ToDo\'s closed, up to 4 hours before they are due.',
+  pushOn: 'While you are connected, reminders also arrive on this device with ToDo\'s closed, up to 1 hour before they are due.',
   pushUnavailable: 'The service cannot send reminders to a closed app right now. Reminders still work while ToDo\'s is open.',
   pushUnsupported: 'This browser cannot receive reminders while ToDo\'s is closed.',
   pushIos: 'On iPhone and iPad, reminders with ToDo\'s closed need ToDo\'s on the Home Screen: choose Share, then Add to Home Screen.',

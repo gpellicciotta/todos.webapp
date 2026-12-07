@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Updated the Settings and Help closed-app reminder hints from up to 4 hours to up to 1 hour.
 - FrontEnd: Added the connected-only Daily email digest section in Settings, syncing `todos.daily-digest` and the account `timezone`.
 - Docs: Documented quick entry, past-entry corrections, and goal kinds in Help, refreshing every tutorial screenshot.
 - FrontEnd: Renamed the Checks and Reading goal measures to Check count and Latest value, with Value entry labels.

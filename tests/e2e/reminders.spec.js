@@ -124,3 +124,57 @@ test('a denied permission leaves the switch off and says why', async ({ page }) 
   await expect(toggle).not.toBeChecked();
   await expect(page.locator('[data-reminders="problem"]')).toContainText('blocked');
 });
+
+test('shows the 1-hour closed-app reminder hint in Settings while connected', async ({ page }) => {
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  const server = `http://127.0.0.1:${process.env.E2E_PORT ?? 8754}`;
+  const session = { token: 'session-1', expiry: '2099-01-01T00:00:00Z', name: 'Jane Doe', email: 'jane@example.com', server };
+  await mockNotifications(page, 'granted');
+  await page.addInitScript(([url, record]) => {
+    localStorage.setItem('todos.server-url', JSON.stringify(url));
+    localStorage.setItem('todos.session', JSON.stringify(record));
+    let current = null;
+    PushManager.prototype.getSubscription = async () => current;
+    PushManager.prototype.subscribe = async () => {
+      current = {
+        endpoint: 'https://push.example/sub-1',
+        toJSON: () => ({ endpoint: 'https://push.example/sub-1', keys: { p256dh: 'k1', auth: 'a1' } }),
+        unsubscribe: async () => {
+          current = null;
+          return true;
+        },
+      };
+      return current;
+    };
+  }, [server, session]);
+  await page.route(`${server}/api/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    const json = (body) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (pathname === '/api/notifications') {
+      return json([]);
+    }
+    if (pathname === '/api/users/me') {
+      return json({ id: 3, email: 'jane@example.com', name: 'Jane Doe' });
+    }
+    if (pathname === '/api/changes') {
+      return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
+    }
+    if (pathname === '/api/users/me/settings') {
+      return json({ settings: {} });
+    }
+    if (pathname === '/api/push/vapid-public-key') {
+      return json({ 'public-key': 'AAAA' });
+    }
+    if (pathname === '/api/push-subscriptions') {
+      return json({ id: 'sub-1' });
+    }
+    return json({});
+  });
+  await open(page, '#/settings');
+  await page.getByRole('switch', { name: 'Remind me when tasks come due' }).click();
+  await expect(page.locator('[data-reminders="push"]')).toHaveText(
+    "While you are connected, reminders also arrive on this device with ToDo's closed, up to 1 hour before they are due.",
+  );
+  expect(problems).toEqual([]);
+});

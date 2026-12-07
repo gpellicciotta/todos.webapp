@@ -1280,7 +1280,7 @@ Settings is one page with these sections:
   The list is off until the switch is on. Turning the switch on asks for notification permission; a denial or a browser without support leaves it off,
   with a status line that names the reason. The hint says reminders work while ToDo's is open, and that a date-only task reminds at 9:00.
   While connected with reminders on, a second line (`data-reminders="push"`) says how pushes to a closed app stand (`REM-11` to `REM-14`):
-  on (reminders also arrive with ToDo's closed, up to 4 hours early), the service cannot push right now, the browser cannot receive pushes,
+  on (reminders also arrive with ToDo's closed, up to 1 hour early), the service cannot push right now, the browser cannot receive pushes,
   or, on iPhone and iPad, ToDo's must be on the Home Screen. It stays hidden while push is off.
 
 - Daily email digest: sits after Reminders and before Calendar feed, reachable via `#/settings?section=daily-digest` (`DIG-1` to `DIG-6`).

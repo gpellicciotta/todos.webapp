@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-07.5",
+  "version": "2026-12-07.6",
   "files": {
     "index.html": "b8885c5c646f2e8aecd55ebc7dae1840ec5c1e2f5c34a64654d3b8c381557a16",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -89,7 +89,7 @@
     "js/views/quick-log.js": "ac49fefe81df2f9918085b07dfb6a0e888c0e0c4502892020cf18e3365aaf2dd",
     "js/views/recycle-bin.js": "6d499ebf93013410b299872339d0f0083939209cbfa604218925b4c962a283a1",
     "js/views/reorder.js": "5e7ce353db519d9321fb984e445cb85aa3c12479c66897280d6c3ac8e488b589",
-    "js/views/settings.js": "8ae6ce0d2900c274b3182d0f569006b6f0ab3b9d82224a965ce4e3df9aea3217",
+    "js/views/settings.js": "3c4b1ad030e8092f223e5237be05f9544f69365174ac3a0aae445dfd21a90037",
     "js/views/sharing.js": "99b71079df8e51afecfc0f6a59b1d28ea0bcdce0808b125cb4b48a6e51b7cf25",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "21014495ee8a44416cb995dc2dcd88a8148b5d3df81e40aba4912ded577ed1ae",
