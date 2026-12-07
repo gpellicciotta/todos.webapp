@@ -1,11 +1,11 @@
 ---
 id: T0397
-owner: ~
-needs: ['T0381', 'T0382']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0397-rename-the-checks-measure-to-check-count-and
+worktree: .plan/work/T0397-rename-the-checks-measure-to-check-count-and
+status: active
+started_at: "2026-12-07T09:57:53Z"
 ended_at: —
 review: agent
 preview: none
