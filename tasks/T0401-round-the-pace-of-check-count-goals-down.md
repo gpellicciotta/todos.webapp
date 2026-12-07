@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 141.6, input: 84358, output: 10038, cache_read: 1639308}
-review_status: pending
+  review: {turns: 1, duration_s: 41.7, input: 14, output: 2627, cache_read: 263158, cache_write: 29238}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-07T22:44:38Z"
+reviewed_by: "@claude"
+review_session: claude-20261207-b85271
+work_duration: 198.9
 ---
 # T0401: Round the pace of Check count goals down to whole checks when judging behind pace
 
@@ -61,4 +65,11 @@ Size estimate: 5 files, 60 lines
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 rejected by @claude: The code and tests meet the goals, but the CHANGELOG.md edit is malformed, so the change is rejected.
+  - Findings: [review-findings-1.md](T0401-round-the-pace-of-check-count-goals-down/review-findings-1.md).
+
+- [2026-12-07] **[Doc]**
+  Fixed the literal backslash-n in CHANGELOG.md after review round 1; TSK-22 in requirements.md left unchanged because the pace rule lives in ui-design.md.
 
