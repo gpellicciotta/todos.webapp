@@ -38,6 +38,7 @@ The owner decided this on 2026-12-07, resolving Round 1 Defect 1 without store, 
 - In docs/specs/ui-design.md, drop "Status allows an entry with only a comment on Amount and Reading tasks".
 - Reword "An unchecked entry can record time or a comment without counting" to require a time.
 - Reword "Off logs only time and comment without counting" the same way.
+- In docs/requirements.md TSK-21, drop the comment-only clause and require a time on unchecked Times entries.
 - Replace the mocked comment-only unit test with tests that Log stays disabled for comment-only entries.
 - Add a test through the real store.logEntry for each entry kind the form enables.
 Completion check: `npx vitest run tests/unit/task-editor.test.js` and `npx playwright test tests/e2e/task-editor.spec.js` pass.
