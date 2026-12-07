@@ -29,6 +29,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - **Goal:** What counts as achieved in a window: Check, or at least or at most a target of a measure.
 - **Entry:** One `log` event: a check, time spent, an amount, or a mix, with an optional label.
 - **Occurrence:** One run of a task; the current occurrence holds the task's status and due time.
+- **Streak:** The number of Completed periods of a recurring task in a row, up to its latest finished period.
 - **Event:** An action on a task, such as `log`, `undo-log`, or `cancel`; events decide the status.
 - **Membership:** The link between a task and one list, holding the task's position in that list.
 - **Note:** A timestamped text entry attached to one task.
@@ -150,6 +151,14 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-17: Users see a task's history: its occurrences in a date range, newest first, 20 at a time with more on request.
   Each occurrence holds its rule changes, its live entries, its notes, and an Edit entries link to Status.
   It reads the server while connected, and the local stores in local mode.
+
+### Stats
+- STAT-1: Users see a recurring task's stats on its own tab: completion rate, current and best streak, average progress, and entries.
+- STAT-2: Stats count finished periods only; the open period is shown but not counted, and cancelled periods stay out.
+- STAT-3: Users see progress by period against the target or limit as a chart, or the same values as a table that opens each period in Status.
+- STAT-4: Users choose a range of 12 periods, 30 periods, or all of them; it defaults to 12.
+- STAT-5: Users compare every recurring task in one overview: completion rate, streak, and the outcome of its last 12 periods, the weakest first.
+- STAT-6: Stats derive from the occurrences and entries the app already reads, in both modes; nothing extra is stored or synced.
 
 ### Notes
 - NOT-1: Users add notes to a task; each note holds 1 to 2000 characters of Markdown source, rendered on display.

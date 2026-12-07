@@ -10,7 +10,7 @@ const text = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\
 const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
-  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'settings',
+  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'stats', 'settings',
   'help', 'sync-log', 'connect', 'import', 'nav-rail',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];
@@ -99,8 +99,8 @@ describe('the UI wireframe page', () => {
     expect(page()).toContain("state('taken', 'Taken name')");
   });
 
-  it('defines close controls only for the five utility view types', () => {
-    for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log']) {
+  it('defines close controls only for the six utility view types', () => {
+    for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log', 'Close Stats']) {
       expect(page()).toContain(name);
     }
     expect(page()).toContain('data-wf-go="all-tasks"');
@@ -110,6 +110,20 @@ describe('the UI wireframe page', () => {
     expect(page()).toContain('Show ended');
     expect(page().match(/Hide lists without open tasks/g).length).toBeGreaterThanOrEqual(2);
     expect(page()).toContain('1 list hidden');
+  });
+
+  it('specifies Stats of recurring tasks: tiles, a chart and a table, an overview, and the requirements behind them', () => {
+    const html = page();
+    for (const state of ['weekly', 'daily', 'tooltip', 'table', 'new', 'empty']) {
+      expect(html).toContain(`state('${state}',`);
+    }
+    for (const label of ['Completion rate', 'Current streak', 'Entries', 'Not enough history yet.', 'No recurring tasks.', 'Close Stats']) {
+      expect(html).toContain(label);
+    }
+    for (let number = 1; number <= 6; number += 1) {
+      expect(text('docs/requirements.md'), `STAT-${number} is required`).toContain(`- STAT-${number}:`);
+      expect(text('docs/specs/ui-design.md'), `STAT-${number} is cited`).toContain(`STAT-${number}`);
+    }
   });
 
   it('lists every screen once, with an anchor that specifications can link to', () => {

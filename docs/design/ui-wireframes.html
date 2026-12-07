@@ -84,12 +84,14 @@ a { color: var(--wf-accent) }
       <li id="task-editor-notes"><a href="#task-editor-notes">Task editor · Notes</a></li>
       <li id="task-editor-configuration"><a href="#task-editor-configuration">Task editor · Configuration</a></li>
       <li id="task-editor-history"><a href="#task-editor-history">Task editor · History</a></li>
+      <li id="task-editor-stats"><a href="#task-editor-stats">Task editor · Stats</a></li>
       <li id="task-editor-header"><a href="#task-editor-header">Task editor · Header</a></li>
       <li id="row-clicks"><a href="#row-clicks">Row clicks</a></li>
       <li id="quick-entry"><a href="#quick-entry">Quick entry</a></li>
       <li id="foods"><a href="#foods">Foods</a></li>
       <li id="list-editor"><a href="#list-editor">List editor</a></li>
       <li id="recycle-bin"><a href="#recycle-bin">Recycle bin</a></li>
+      <li id="stats"><a href="#stats">Stats</a></li>
       <li id="settings"><a href="#settings">Settings</a></li>
       <li id="help"><a href="#help">Help</a></li>
       <li id="sync-log"><a href="#sync-log">Sync log</a></li>
@@ -508,7 +510,7 @@ function topBar(o) {
     : '<p class="sync-panel__state">Local only</p><p class="sync-panel__time">Your data stays on this device.</p>'
       + '<div class="sync-panel__actions"><a class="button" href="#/connect">Connect</a></div>';
   const account = [['#/connect', o.connected ? 'icon-sync-synced' : 'icon-sync-local', o.connected ? 'Connected' : 'Local only'],
-    ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
+    ['#/stats', 'icon-stats', 'Stats'], ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
   const actions = o.actions
     ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
     : '';
@@ -524,7 +526,7 @@ function topBar(o) {
     + (o.connected ? '<span class="avatar avatar--sm avatar--initials" aria-hidden="true">JD</span>' : `<span class="avatar avatar--sm" aria-hidden="true">${look('icon-user')}</span>`)
     + '</button>'
     + `<div class="menu account-menu__panel" id="user-panel" role="menu" popover="auto"${o.userOpen ? ' data-wf-open' : ''}><p class="account-menu__name" aria-hidden="true">${user}</p>`
-    + account.map(([href, glyph, text]) => `<a class="menu__item" role="menuitem" href="${href}">${look(glyph)}${text}</a>`).join('')
+    + account.map(([href, glyph, text]) => `<a class="menu__item" role="menuitem" href="${href}">${glyph === 'icon-stats' ? icon('stats') : look(glyph)}${text}</a>`).join('')
     + '</div></div></div></header>';
 }
 
@@ -552,7 +554,7 @@ function bottomNav(tab, foods) {
 
 /** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
 function shell(o) {
-  const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' };
+  const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
   const close = closeNames[o.dataView] ? `<div class="utility-close">${iconButton('close', closeNames[o.dataView], 'data-wf-go="all-tasks"')}</div>` : '';
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
@@ -742,7 +744,8 @@ function when(back, clock, lower = false) {
 
 const LONG_CALORIES = 'Calories: stay under the daily limit, and log every meal and snack with its portion right after eating';
 
-const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
+/** Stats is the last tab and shows on recurring tasks only; every task drawn in these wireframes recurs. Its icon, `app-stats`, is a proposed one, added when a preview draws. */
+const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history'], ['Stats', 'task-editor-stats']];
 
 /** The task editor on one of its tabs, beside All tasks on a desktop and over it on a phone. */
 function taskEditor(o, tab, heading, body, { proposalRows = false } = {}) {
@@ -1127,6 +1130,188 @@ function historyTab(o) {
 
   const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div>`;
   return taskEditor(o, 'History', model.heading, body);
+}
+
+/* ---------- Stats of recurring tasks (proposed) ---------- */
+
+/** A duration in minutes as the app writes it: "3 h 26 min", "3 h", or "45 min". */
+function minutesText(total) {
+  const minutes = Math.round(total);
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60];
+  return hours ? (rest ? `${hours} h ${rest} min` : `${hours} h`) : `${minutes} min`;
+}
+const kcalText = (value) => `${kcal(Math.round(value))} kcal`;
+
+/** A period as plain text: a day such as "Mon 16 Nov", or several days such as "16 – 22 Nov"; the year shows only when it is not this one. */
+function periodText(first, last) {
+  const [a, b] = [dayOf(first), dayOf(last)];
+  if (first === last) {
+    return `${WEEKDAYS[a.getUTCDay()]} ${a.getUTCDate()} ${MONTHS[a.getUTCMonth()]}`;
+  }
+  return `${a.getUTCDate()}${a.getUTCMonth() === b.getUTCMonth() ? '' : ` ${MONTHS[a.getUTCMonth()]}`} – ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]}`;
+}
+const shortDate = (back) => `${dayOf(back).getUTCDate()} ${MONTHS[dayOf(back).getUTCMonth()]}`;
+
+/**
+ * Example data: a weekly "at least 3 h 20 min" goal over its last 12 weeks, from Monday; week 12 is open (today is Tue 17 Nov).
+ * A period holds its first and last day as days back from today, its progress, and its outcome.
+ */
+const SPORT_STATS = (() => {
+  const values = [200, 215, 205, 230, 200, 150, 205, 210, 185, 225, 245, 170];
+  const periods = values.map((value, i) => {
+    const weeksBack = values.length - 1 - i;
+    const open = i === values.length - 1;
+    return { n: i + 1, first: 1 + 7 * weeksBack, last: 7 * weeksBack - 5, value, open, status: open ? 'in-progress' : value >= 200 ? 'completed' : 'failed' };
+  });
+  return { heading: 'Sport', unit: 'week', units: 'weeks', measure: 'Time', limit: false, target: 200, targetText: '3 h 20 min', axisMax: 300, show: minutesText, periods, entries: 35, ranges: ['12 weeks', '30 weeks', 'All'], tickEvery: 4 };
+})();
+
+/** Example data: a daily "at most 1,600 kcal" limit over its last 30 days; today is open, and the last four days match the History tab. */
+const CALORIE_STATS = (() => {
+  const values = [1540, 1590, 1560, 1610, 1520, 1495, 1580, 1550, 1530, 1570, 1585, 1510, 1595, 1740, 1620, 1555, 1590, 1480, 1565, 1630, 1575, 1545, 1600, 1685, 1530, 1720, 1610, 1555, 1480, 1280];
+  const periods = values.map((value, i) => {
+    const back = values.length - 1 - i;
+    const open = back === 0;
+    return { n: 95 + i, first: back, last: back, value, open, status: open ? 'in-progress' : value <= 1600 ? 'completed' : 'failed' };
+  });
+  return { heading: 'Calories', unit: 'day', units: 'days', measure: 'Intake', limit: true, target: 1600, targetText: '1,600 kcal', axisMax: 2000, show: kcalText, periods, entries: 89, ranges: ['12 days', '30 days', 'All'], tickEvery: 7 };
+})();
+
+/** The numbers of the tiles: rate and average over the finished periods shown, streaks over the same periods. */
+function statsOf(model) {
+  const closed = model.periods.filter((period) => !period.open);
+  const completed = closed.filter((period) => period.status === 'completed').length;
+  let streak = 0;
+  for (let i = closed.length - 1; i >= 0 && closed[i].status === 'completed'; i -= 1) {
+    streak += 1;
+  }
+  let best = 0;
+  let run = 0;
+  for (const period of closed) {
+    run = period.status === 'completed' ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  return { closed: closed.length, completed, rate: Math.round((completed / closed.length) * 100), streak, best, average: closed.reduce((sum, period) => sum + period.value, 0) / closed.length };
+}
+
+const OUTCOME_NAMES = { completed: 'Completed', failed: 'Failed', 'in-progress': 'In progress' };
+const statTile = (label, value, note) => `<li class="stat-tile"><span class="stat-tile__label">${label}</span><strong class="stat-tile__value">${value}</strong><span class="stat-tile__note">${note}</span></li>`;
+
+/** One outcome with its icon, so shape and words carry it as well as color. */
+const outcome = (status) => `<span class="stats-outcome" data-status="${status}">${icon(`status-${status}`, 'icon--sm')}${OUTCOME_NAMES[status]}</span>`;
+
+/**
+ * Proposed: columns of progress, oldest to newest, with the target or limit as a line.
+ * Completed is solid, Failed is hatched and outlined, and the open period is a light fill with an outline, so color is never alone.
+ * A hovered or focused column shows its tooltip; `tip` draws it open on one column.
+ */
+function statsChart(model, tip = -1) {
+  const share = (value) => `${Math.min(100, (value / model.axisMax) * 100).toFixed(1)}%`;
+  const ticks = [[0, '0'], [model.target, model.targetText], [model.axisMax, model.show(model.axisMax)]];
+  const bars = model.periods.map((period, i) => {
+    const label = periodText(period.first, period.last);
+    const verdict = period.open ? 'Still open' : OUTCOME_NAMES[period.status];
+    const tooltip = i === tip
+      ? `<span class="stats-tip" role="tooltip"><span><strong class="stats-tip__value">${model.show(period.value)}</strong> of ${model.limit ? 'max ' : ''}${model.targetText}</span>`
+        + `<span class="stats-tip__line">${model.unit === 'week' ? `Week ${period.n}` : label}${model.unit === 'week' ? ` · ${label}` : ''}</span>`
+        + `<span class="stats-tip__line">${outcome(period.status)}</span></span>`
+      : '';
+    return `<li class="stats-bar" data-status="${period.status}" style="--share: ${share(period.value)};" aria-label="${label}: ${model.show(period.value)}, ${verdict}"><span class="stats-bar__fill"></span>${tooltip}</li>`;
+  }).join('');
+  // Date marks every few columns; each reaches the next mark, and the last reaches the end, so no label crowds its neighbor.
+  const markAt = model.periods.map((period, i) => i).filter((i) => i % model.tickEvery === 0 && model.periods.length - i >= model.tickEvery);
+  const marks = markAt.map((i, index) => `<li class="stats-chart__mark" style="grid-column: ${i + 1} / ${index + 1 < markAt.length ? markAt[index + 1] + 1 : -1};">${shortDate(model.periods[i].first)}</li>`).join('');
+  const summary = `${model.measure} per ${model.unit}, ${model.periods.length} ${model.units}: ${model.periods.filter((p) => p.status === 'completed').length} completed, ${model.periods.filter((p) => p.status === 'failed').length} failed, 1 open. Use the left and right arrow keys to move between periods; the table view lists the same values.`;
+  return `<figure class="stats-chart" style="--n: ${model.periods.length};"><div class="stats-chart__y" aria-hidden="true">`
+    + ticks.map(([value, text]) => `<span class="stats-chart__tick" style="--share: ${share(value)};">${text}</span>`).join('')
+    + `</div><div class="stats-chart__plot" role="group" tabindex="0" aria-label="${summary}">`
+    + ticks.map(([value], i) => `<span class="stats-chart__line${i === 1 ? ' stats-chart__line--target' : ''}" style="--share: ${share(value)};" aria-hidden="true"></span>`).join('')
+    + `<ol class="stats-chart__bars">${bars}</ol></div>`
+    + `<ol class="stats-chart__marks" aria-hidden="true">${marks}</ol>`
+    + `<figcaption class="stats-legend"><ul class="stats-legend__items" aria-label="Key">`
+    + ['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item"><span class="stats-key" data-status="${status}" aria-hidden="true"></span>${OUTCOME_NAMES[status]}</li>`).join('')
+    + `<li class="stats-legend__item"><span class="stats-key stats-key--line" aria-hidden="true"></span>${model.limit ? 'Limit' : 'Target'} ${model.targetText}</li></ul></figcaption></figure>`;
+}
+
+/** Proposed: the same values as a table, newest first; each period opens Status at that period. */
+function statsTable(model) {
+  const rows = [...model.periods].reverse().map((period) => `<tr><th scope="row"><a class="stats-table__period" href="#/tasks/task" data-wf-go="${period.open ? 'task-editor/today' : 'task-editor/week'}">${periodText(period.first, period.last)}</a></th>`
+    + `<td>${model.show(period.value)}</td><td>${outcome(period.status)}</td></tr>`).join('');
+  return `<table class="stats-table"><caption class="visually-hidden">${model.measure} per ${model.unit}, newest first; the ${model.limit ? 'limit' : 'target'} is ${model.targetText}</caption>`
+    + `<thead><tr><th scope="col">${model.unit === 'week' ? 'Week' : 'Day'}</th><th scope="col">${model.measure}</th><th scope="col">Outcome</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** Proposed: the Stats tab of a recurring task: range, four tiles, and progress by period as a chart or a table. */
+function statsTab(o) {
+  const model = o.state === 'daily' ? CALORIE_STATS : SPORT_STATS;
+  const { closed, completed, rate, streak, best, average } = statsOf(model);
+  const [ranges, shown] = [model.ranges, o.state === 'daily' ? 1 : 0];
+  let body;
+  if (o.state === 'new') {
+    body = `<div class="empty-state">${icon('stats', 'empty-state__icon')}<p class="empty-state__title">Not enough history yet.</p>`
+      + '<p class="empty-state__text">Stats appear after two weeks have ended. This week ends on Sun 22 Nov.</p></div>';
+  }
+  else {
+    const per = `a ${model.unit}`;
+    const tiles = `<ul class="stat-tiles" aria-label="Summary">`
+      + statTile('Completion rate', `${rate}%`, `${completed} of ${closed} ${model.units}`)
+      + statTile('Current streak', plural(streak, model.unit, model.units), `Best: ${plural(best, model.unit, model.units)}`)
+      + statTile(`Average ${per}`, model.show(average), `${model.limit ? 'Limit' : 'Target'} ${model.targetText}`)
+      + statTile('Entries', String(model.entries), `${(model.entries / model.periods.length).toFixed(1)} ${per}`)
+      + '</ul>'
+      + `<p class="stats__note">Rates and averages count finished ${model.units}. ${model.unit === 'week' ? 'This week' : 'Today'} is still open.</p>`;
+    const head = `<div class="stats__head">${sectionTitle(`Progress by ${model.unit}`)}${segmented('View', ['Chart', 'Table'], o.state === 'table' ? 'Table' : 'Chart')}</div>`;
+    const tip = o.state === 'tooltip' ? 5 : -1;
+    const annotation = o.state === 'weekly'
+      ? '<div class="wf-block"><p>Not drawn:</p><ul><li>One-off tasks have no Stats tab.</li><li>A Latest value goal draws its period-end values as a line, and its Average tile reads Latest.</li><li>A range with over 90 periods draws the latest 90 and says so under the chart.</li></ul></div>'
+      : '';
+    body = section(segmented('Range', ranges, ranges[shown], 'stats__range'), 'range') + section(tiles, 'summary')
+      + section(`${head}${o.state === 'table' ? statsTable(model) : statsChart(model, tip)}${annotation}`, 'chart');
+  }
+  return taskEditor(o, 'Stats', model.heading, `<div class="stats">${body}</div>`);
+}
+
+/** Proposed: one row of the Stats overview, from a string of outcomes, oldest first: c completed, f failed, o open. */
+const STATS_TASKS = [
+  { text: 'Calories', repeat: 'Daily', goal: 'at most 1,600 kcal', unit: 'day', outcomes: 'cfcccfcffcco' },
+  { text: 'Sport', repeat: 'Weekly', goal: 'at least 3 h 20 min', unit: 'week', outcomes: 'cccccfccfcco' },
+  { text: 'Drink water', repeat: 'Daily', goal: 'at least 8 checks', unit: 'day', outcomes: 'ccccccccfcco' },
+  { text: 'Water the plants', repeat: 'Weekly', goal: 'check off', unit: 'week', outcomes: 'cccccccfccco' },
+  { text: 'Pay rent', repeat: 'Monthly', goal: 'check off', unit: 'month', outcomes: 'ccccccccccco' },
+  { text: 'Daily stretching', repeat: 'Daily', goal: 'at least 10 min', unit: 'day', outcomes: 'ccfccccccccc', ended: 'Ended 8 Nov' },
+];
+const OUTCOME_OF = { c: 'completed', f: 'failed', o: 'in-progress' };
+
+function statsRow(task) {
+  const closed = [...task.outcomes].filter((mark) => mark !== 'o');
+  const completed = closed.filter((mark) => mark === 'c').length;
+  const streak = closed.length - 1 - closed.lastIndexOf('f');
+  const failed = closed.length - completed;
+  const open = task.outcomes.includes('o') ? ', 1 open' : '';
+  const dots = [...task.outcomes].map((mark) => `<span class="stats-dot" data-status="${OUTCOME_OF[mark]}"></span>`).join('');
+  return `<li class="stats-row"><a class="stats-row__open" href="#/tasks/task" data-wf-go="task-editor-stats">`
+    + `<span class="stats-row__name">${task.text}</span>`
+    + `<span class="stats-row__rate">${Math.round((completed / closed.length) * 100)}%${hidden(' completed')}</span>`
+    + `<span class="stats-row__meta"><span class="task-row__repeat">${icon('repeat', 'icon--sm')}${task.repeat}</span> · ${task.goal}${task.ended ? ` · ${task.ended}` : ''}</span>`
+    + `<span class="stats-row__streak">${streak ? `${streak}-${task.unit} streak` : 'No streak'}</span>`
+    + `<span class="stats-dots" role="img" aria-label="Last ${task.outcomes.length} ${task.unit}s: ${completed} completed, ${failed} failed${open}">${dots}</span></a></li>`;
+}
+
+/** Proposed: Stats, a utility view from the user menu: every recurring task, the weakest first, each opening its Stats tab. */
+function statsView(o) {
+  if (o.state === 'empty') {
+    return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view"><div class="empty-state">${icon('stats', 'empty-state__icon')}<p class="empty-state__title">No recurring tasks.</p>`
+      + '<p class="empty-state__text">Stats appear here once a task repeats. Set its Recurrence in the task\'s Configuration.</p><div class="empty-state__actions"><a class="button button--quiet" href="#/tasks">Open All tasks</a></div></div></div>' });
+  }
+  const rate = (task) => { const closed = [...task.outcomes].filter((mark) => mark !== 'o'); return closed.filter((mark) => mark === 'c').length / closed.length; };
+  const active = STATS_TASKS.filter((task) => !task.ended).sort((a, b) => rate(a) - rate(b) || a.text.localeCompare(b.text));
+  const rows = [...active, ...STATS_TASKS.filter((task) => task.ended)];
+  const legend = `<ul class="stats-legend__items" aria-label="Key">${['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item"><span class="stats-dot" data-status="${status}" aria-hidden="true"></span>${OUTCOME_NAMES[status]}</li>`).join('')}</ul>`;
+  return shell({
+    ...o, title: 'Stats', dataView: 'stats',
+    view: `<div class="stats-view"><div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, weakest first · the share completed over each one's last 12 periods</p></div>${legend}`
+      + `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul></div>`,
+  });
 }
 
 /** Example private calendar link controls for connected and local users. */
@@ -1590,6 +1775,8 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .add-entry { display: flex; justify-content: flex-end; margin: var(--space-3) 0 0; }
 .qe-add { margin-block-start: var(--space-3); border: 0; border-radius: var(--radius-md); padding-block: var(--space-2) var(--space-3); }
 .qe-check { display: flex; min-block-size: var(--target-min); align-items: center; }
+/* Five tabs, with Stats on recurring tasks, fit the 390 px panel only at --text-sm, so every task editor strip uses it. */
+.task-editor__tabs .tabs__tab { font-size: var(--text-sm); }
 /* Wireframe annotation block: lists cases the drawing doesn't show; not part of the design. */
 .wf-block { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px dashed var(--wf-note-ink); border-radius: var(--radius-sm); color: var(--wf-note-ink); font-size: var(--text-xs); }
 .wf-block p, .wf-block ul { margin: 0; }
@@ -1641,6 +1828,86 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 }
 /* In quick entry an edited row shares the box's background, so it needs no inset of its own. */
 .qe-entries .qe-edit { padding: var(--space-2) 0; }
+`;
+
+const STATS_CSS = `/*
+ * Stats of recurring tasks (proposed), loaded after ENTRY_CSS on the two Stats screens.
+ * The sizes --size-chart-plot, --width-chart-axis, --width-stats-rate, and --width-stats-streak become app-local tokens in tokens.css when built.
+ */
+.stats { --size-chart-plot: 10rem; --width-chart-axis: 5rem; --width-stats-rate: 4rem; --width-stats-streak: 8rem; display: grid; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+.stats-view { --width-stats-rate: 4rem; --width-stats-streak: 8rem; display: grid; gap: var(--space-3); align-content: start; max-inline-size: var(--width-main); padding-block-end: var(--space-4); }
+.stats__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-block-end: var(--space-3); }
+.stats__head > .editor-panel__section-title { margin: 0; }
+.stats__head > .segmented { flex: 0 1 16rem; margin-inline-start: auto; }
+.stats__note { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+/* Stat tiles: a label, one large value, and a note; two across in the editor panel, more where there is room. */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.stat-tile { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background-color: var(--color-surface-sunken); }
+.stat-tile__label, .stat-tile__note { color: var(--color-text-muted); font-size: var(--text-sm); }
+.stat-tile__value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+/* Outcome marks: Completed is solid, Failed hatched and outlined, in progress a light fill with an outline, so shape and fill differ beyond color. */
+.stats-bar[data-status='completed'] .stats-bar__fill, .stats-key[data-status='completed'] { background-color: var(--color-status-completed); }
+.stats-bar[data-status='failed'] .stats-bar__fill, .stats-key[data-status='failed'] {
+  background: repeating-linear-gradient(135deg, var(--color-status-failed) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2));
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-status-failed);
+}
+.stats-bar[data-status='in-progress'] .stats-bar__fill, .stats-key[data-status='in-progress'] {
+  background-color: color-mix(in srgb, var(--color-status-in-progress) 30%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-status-in-progress);
+}
+.stats-outcome { display: inline-flex; gap: var(--space-1); align-items: center; }
+.stats-outcome[data-status='completed'] > .icon { color: var(--color-status-completed); }
+.stats-outcome[data-status='failed'] > .icon { color: var(--color-status-failed); }
+.stats-outcome[data-status='in-progress'] > .icon { color: var(--color-status-in-progress); }
+/* The chart: a value axis, hairline lines at 0, the target, and the top, then one column per period. */
+.stats-chart { display: grid; grid-template-columns: var(--width-chart-axis) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding-block-start: var(--space-2); }
+.stats-chart__y { position: relative; block-size: var(--size-chart-plot); }
+.stats-chart__tick { position: absolute; inset-inline-end: 0; inset-block-end: var(--share); transform: translateY(50%); color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.stats-chart__plot { position: relative; block-size: var(--size-chart-plot); }
+.stats-chart__line { position: absolute; inset-inline: 0; inset-block-end: var(--share); border-block-start: var(--border-width) solid var(--color-border); }
+.stats-chart__line--target { border-block-start-color: var(--color-text); }
+.stats-chart__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.stats-bar { position: relative; display: flex; align-items: flex-end; padding-inline: var(--border-width); }
+.stats-bar__fill { display: block; inline-size: 100%; max-inline-size: var(--space-6); margin-inline: auto; block-size: var(--share); min-block-size: var(--border-width-strong); border-radius: var(--radius-chip) var(--radius-chip) 0 0; }
+.stats-chart__marks { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: var(--space-1) 0 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-xs); list-style: none; }
+.stats-chart__mark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-tip { position: absolute; inset-block-end: calc(var(--share) + var(--space-2)); inset-inline-start: 50%; z-index: var(--layer-popover); display: grid; gap: var(--space-1); inline-size: max-content; max-inline-size: 14rem; padding: var(--space-2) var(--space-3); transform: translateX(-50%); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background-color: var(--color-surface); box-shadow: var(--elevation-1); font-size: var(--text-sm); }
+.stats-tip__value { font-weight: var(--weight-semibold); }
+.stats-tip__line { color: var(--color-text-muted); }
+.stats-legend { grid-column: 1 / -1; margin-block-start: var(--space-3); }
+.stats-legend__items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-sm); list-style: none; }
+.stats-legend__item { display: inline-flex; gap: var(--space-2); align-items: center; }
+.stats-key { display: inline-block; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-chip); }
+.stats-key--line { inline-size: var(--space-4); block-size: var(--border-width); border-radius: 0; background-color: var(--color-text); }
+/* The table view: the same values, newest first, each period opening Status at it. */
+.stats-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.stats-table :is(th, td) { padding: 0 var(--space-2) 0 0; border-block-end: var(--border-width) solid var(--color-border); text-align: start; vertical-align: middle; }
+.stats-table tbody :is(th, td) { block-size: var(--target-min); }
+.stats-table thead th { padding-block: var(--space-1); color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.stats-table tbody th { font-weight: var(--weight-regular); }
+.stats-table__period { display: inline-flex; align-items: center; min-block-size: var(--target-min); }
+/* The overview: one row per recurring task; two lines and a dot strip narrow, one line wide. */
+.stats-rows { container: stats-rows / inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
+.stats-row { border-block-end: var(--border-width) solid var(--color-border); }
+.stats-row:last-child { border-block-end: 0; }
+.stats-row__open { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-3) var(--space-2); border-radius: var(--radius-control); color: inherit; text-decoration: none; }
+.stats-row__open:hover { background-color: var(--color-surface-hover); }
+.stats-row__name { grid-column: 1; grid-row: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.stats-row__rate { grid-column: 2; grid-row: 1; justify-self: end; font-weight: var(--weight-semibold); }
+.stats-row__meta { grid-column: 1; grid-row: 2; min-inline-size: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.stats-row__meta .task-row__repeat { display: inline-flex; gap: var(--space-1); align-items: center; }
+.stats-row__streak { grid-column: 2; grid-row: 2; justify-self: end; color: var(--color-text-muted); font-size: var(--text-sm); }
+.stats-dots { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
+.stats-dot { display: inline-block; box-sizing: border-box; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-round); }
+.stats-dot[data-status='completed'] { background-color: var(--color-status-completed); }
+.stats-dot[data-status='failed'] { box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-status-failed); }
+.stats-dot[data-status='in-progress'] { background-color: color-mix(in srgb, var(--color-status-in-progress) 30%, transparent); box-shadow: inset 0 0 0 var(--border-width) var(--color-status-in-progress); }
+@container stats-rows (min-width: 40rem) {
+  .stats-row__open { grid-template-columns: minmax(0, 1fr) auto var(--width-stats-rate) var(--width-stats-streak); align-items: center; }
+  .stats-dots { grid-column: 2; grid-row: 1 / span 2; margin-block-start: 0; }
+  .stats-row__rate { grid-column: 3; grid-row: 1 / span 2; }
+  .stats-row__streak { grid-column: 4; grid-row: 1 / span 2; }
+}
 `;
 
 const state = (id, label) => ({ id, label });
@@ -1732,6 +1999,10 @@ const SCREENS = [
     states: [state('daily', 'Daily goal'), state('weekly', 'Weekly goal'), state('long', 'Long range')], render: historyTab,
   },
   {
+    id: 'task-editor-stats', caption: 'Recurring tasks only: a range, four tiles, and progress by period as a chart or a table. The target or limit is a line; hover, focus, or the table gives each value.',
+    states: [state('weekly', 'Weekly time goal'), state('daily', 'Daily limit, 30 days'), state('tooltip', 'Column hovered'), state('table', 'Table view'), state('new', 'Not enough history')], render: statsTab,
+  },
+  {
     id: 'task-editor-header', caption: 'The status icon, the description, and the status words replace the "Task" title beside Close. The description keeps to one line, ending in an ellipsis, with the whole text in its tooltip.',
     states: [state('short', 'Short description'), state('long', 'Long description')],
     render: (o) => statusTab({ ...o, state: 'today', text: o.state === 'long' ? LONG_CALORIES : undefined }),
@@ -1740,6 +2011,7 @@ const SCREENS = [
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
+  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. A row opens that task on its Stats tab.', states: [state('rows', 'Recurring tasks'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
@@ -1780,7 +2052,7 @@ function fit(frame) {
 function screenOf(route) {
   const rules = [
     [/^#\/tasks\/view-options/, 'view-options'], [/^#\/tasks\/sport/, 'task-editor-configuration'], [/^#\/tasks\/./, 'task-editor'], [/^#\/tasks/, 'all-tasks'],
-    [/^#\/lists\/new/, 'list-editor'], [/^#\/lists\/./, 'list'], [/^#\/lists/, 'lists'], [/^#\/bin/, 'recycle-bin'],
+    [/^#\/lists\/new/, 'list-editor'], [/^#\/lists\/./, 'list'], [/^#\/lists/, 'lists'], [/^#\/bin/, 'recycle-bin'], [/^#\/stats/, 'stats'],
     [/^#\/settings\/sync-log/, 'sync-log'], [/^#\/settings/, 'settings'], [/^#\/connect/, 'connect'], [/^#\/help/, 'help'], [/^#\/inbox/, 'inbox'],
   ];
   return rules.find(([pattern]) => pattern.test(route))?.[1];
@@ -1838,13 +2110,13 @@ async function draw(frame, screen, stateId) {
   ids = 0;
   paint(doc);
   doc.getElementById('wf-entry-styles')?.remove();
-  if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-history', 'task-editor-header'].includes(screen.id)) {
+  if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'].includes(screen.id)) {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';
-    styles.textContent = ENTRY_CSS;
+    styles.textContent = ENTRY_CSS + (['task-editor-stats', 'stats'].includes(screen.id) ? STATS_CSS : '');
     doc.head.append(styles);
   }
-  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
+  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="app-stats" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
     + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
   const sortMenu = doc.getElementById('list-sort-preview');
   if (sortMenu) {

@@ -687,7 +687,7 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-history', 'task-editor-header'];
+          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'];
           expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
@@ -696,7 +696,7 @@ for (const screen of SCREENS) {
           expect(preview.unopened, `${tag} closed menus`).toBe(0);
           expect(preview.text, tag).toBeGreaterThan(10);
           const proposed = proposalScreens.includes(screen)
-            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block)$/
+            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?)$/
             : /$a/;
           expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
@@ -906,5 +906,63 @@ test('the broadcast bar spans the screen under the top bar, with the most severe
   await expect(desktop.locator('[data-notices-all]')).toHaveText('View all 3 alerts');
   await desktop.locator('[data-notices-all]').click();
   await expect(page).toHaveURL(/#inbox$/);
+  expect(problems).toEqual([]);
+});
+
+test('Stats tiles, chart, table, and rows align at a phone and a desktop width', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const [screen, state] of [['task-editor-stats', 'weekly'], ['task-editor-stats', 'daily']]) {
+    await show(page, screen, state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${screen}/${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const tiles = frame.locator('.stat-tile');
+      await expect(tiles, `${tag} four tiles`).toHaveCount(4);
+      await expectTopAligned(tiles.nth(0), tiles.nth(1), { label: `${tag} first tile row` });
+      await expectTopAligned(tiles.nth(2), tiles.nth(3), { label: `${tag} second tile row` });
+      await expectLeftAligned(tiles.nth(0), tiles.nth(2), { label: `${tag} tile columns` });
+      await expectLeftAligned(frame.locator('.stats-chart__plot'), frame.locator('.stats-chart__marks'), { label: `${tag} date marks under the plot` });
+      await expectRightAligned(frame.locator('.stats-chart__plot'), frame.locator('.stats-chart__marks'), { label: `${tag} date marks under the plot` });
+      await expectLeftAligned(frame.locator('.stats-chart__y'), frame.locator('.stats-legend'), { label: `${tag} legend under the axis` });
+      await expectCenterAligned(frame.locator('.stats-chart__tick').nth(1), frame.locator('.stats-chart__line--target'), { label: `${tag} target tick on its line` });
+      const bottoms = await frame.locator('.stats-bar__fill').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().bottom)));
+      expect(new Set(bottoms).size, `${tag} columns share one baseline`).toBe(1);
+      const strip = await frame.locator('.tabs__list').evaluate((node) => node.scrollWidth - node.clientWidth);
+      expect(strip, `${tag} five tabs fit without scrolling`).toBeLessThanOrEqual(0);
+    }
+  }
+  await show(page, 'task-editor-stats', 'table', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    // The desktop preview is scaled down on the page, so the target size is read inside the preview.
+    const heights = await frame.locator('.stats-table__period').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().height));
+    expect(heights.length, `${title} one link per period`).toBe(12);
+    expect(Math.min(...heights), `${title} period links are 44 px targets`).toBeGreaterThanOrEqual(43.5);
+    const row = frame.locator('.stats-table tbody tr').first();
+    await expectCenterAligned(row.locator('.stats-outcome > .icon'), row.locator('.stats-outcome'), { label: `${title} outcome icon centered on its words` });
+  }
+  await show(page, 'stats', 'rows', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const narrow = title === 'Phone preview';
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const [first, second] = [frame.locator('.stats-row').nth(0), frame.locator('.stats-row').nth(1)];
+    const [name, rate, meta, streak, dots] = ['.stats-row__name', '.stats-row__rate', '.stats-row__meta', '.stats-row__streak', '.stats-dots'].map((selector) => first.locator(selector));
+    await expectCloserThan(name, meta, second.locator('.stats-row__name'), { label: `${title} name, its meta line, then the next row` });
+    await expectLeftAligned(name, meta, { label: `${title} name over its meta line` });
+    if (narrow) {
+      await expectTopAligned(name, rate, { label: `${title} name and rate` });
+      await expectRightAligned(rate, streak, { label: `${title} rate over streak` });
+      await expectLeftAligned(name, dots, { label: `${title} dots under the name` });
+      await expectStackedBelow(meta, dots, { label: `${title} dots under the meta line` });
+    }
+    else {
+      await expectCenterAligned(dots, rate, { label: `${title} dots and rate` });
+      await expectCenterAligned(dots, streak, { label: `${title} dots and streak` });
+      await expectStackedBelow(first, second, { label: `${title} rows stack` });
+    }
+    const height = await first.locator('.stats-row__open').evaluate((node) => node.getBoundingClientRect().height);
+    expect(height, `${title} a row is a 44 px target`).toBeGreaterThanOrEqual(44);
+  }
   expect(problems).toEqual([]);
 });
