@@ -13,7 +13,7 @@
 - Quick entry before: [before-quick-entry-390-light.png](before-quick-entry-390-light.png), [before-quick-entry-390-dark.png](before-quick-entry-390-dark.png), [before-quick-entry-1280-light.png](before-quick-entry-1280-light.png), [before-quick-entry-1280-dark.png](before-quick-entry-1280-dark.png)
 - Quick entry after: [after-quick-entry-390-light.png](after-quick-entry-390-light.png), [after-quick-entry-390-dark.png](after-quick-entry-390-dark.png), [after-quick-entry-1280-light.png](after-quick-entry-1280-light.png), [after-quick-entry-1280-dark.png](after-quick-entry-1280-dark.png)
 
-### Verification Output
+### Round 1 Rework Verification Output
 
 Command: `npm.cmd run lint` (exit code: 0)
 ```text
@@ -36,22 +36,8 @@ Command: `npx.cmd vitest run tests/unit/task-editor.test.js tests/unit/quick-log
 
  Test Files  2 passed (2)
       Tests  207 passed (207)
-   Start at  10:31:24
-   Duration  24.39s (tests 92%, environment 6%, transform 1%, import 1%)
-```
-
-Command: `npx.cmd vitest run` (exit code: 0)
-```text
- RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0382-edit-an-entry-in-quick-entry-and-status
-
-
- Test Files  88 passed (88)
-      Tests  2494 passed (2494)
-   Start at  10:28:49
-   Duration  52.14s (environment 47%, tests 38%, import 10%, worker 2%, transform 2%, setup 1%)
-
-    Isolate  88 workers spawned · ~2.60s startup each (spawn + environment, per file)
-             at least ~30.06s faster with isolate: false — reuses workers across files instead of one per file
+   Start at  10:49:15
+   Duration  25.53s (tests 92%, environment 5%, transform 1%, import 1%)
 ```
 
 Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy='127.0.0.1,localhost'; npx.cmd playwright test tests/e2e/task-editor.spec.js tests/e2e/quick-log-food.spec.js tests/e2e/sharing.spec.js` (exit code: 0)
@@ -59,12 +45,11 @@ Command: `$env:NO_PROXY='127.0.0.1,localhost'; $env:no_proxy='127.0.0.1,localhos
 Running 73 tests using 4 workers
 
 [... 67 lines omitted ...]
-  ok 68 [chromium] › tests\e2e\task-editor.spec.js:1715:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (TSK-19, TSK-21, TSK-23) (2.8s)
-  ok 69 [chromium] › tests\e2e\task-editor.spec.js:1803:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px (2.3s)
-  ok 70 [chromium] › tests\e2e\task-editor.spec.js:1884:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 390 px (3.9s)
-  ok 72 [chromium] › tests\e2e\task-editor.spec.js:2007:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 390 px (4.8s)
-  ok 73 [chromium] › tests\e2e\task-editor.spec.js:2007:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 1280 px (4.7s)
-  ok 71 [chromium] › tests\e2e\task-editor.spec.js:1884:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 1280 px (5.1s)
+  ok 68 [chromium] › tests\e2e\task-editor.spec.js:1715:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (TSK-19, TSK-21, TSK-23) (4.1s)
+  ok 70 [chromium] › tests\e2e\task-editor.spec.js:1884:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 390 px (4.1s)
+  ok 71 [chromium] › tests\e2e\task-editor.spec.js:1884:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 1280 px (4.1s)
+  ok 72 [chromium] › tests\e2e\task-editor.spec.js:2007:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 390 px (4.1s)
+  ok 73 [chromium] › tests\e2e\task-editor.spec.js:2007:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 1280 px (3.5s)
 
   73 passed (1.4m)
 ```

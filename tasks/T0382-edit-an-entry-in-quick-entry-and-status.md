@@ -13,9 +13,13 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1767.6, input: 512786, output: 103528, cache_read: 29880004}
-review_status: pending
+  review: {turns: 1, duration_s: 513.4, input: 222014, output: 29272, cache_read: 6114454}
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-07T09:34:56Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261207-43cc01
+work_duration: 2296.4
 ---
 # T0382: Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes
 
@@ -79,4 +83,17 @@ Size estimate: 8 files, 400 lines
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 rejected by @gemini: Core inline entry editing in quick entry and Status, food parsing/refilling (including removed catalogue items and legacy plain-kcal fallback), live.
+  - Findings: [review-findings-1.md](T0382-edit-an-entry-in-quick-entry-and-status/review-findings-1.md).
+
+- [2026-12-07] **[Verify]**
+  Resolved Round 1 defects: preserved post-save Edit focus in quick entry and Status and derived measured food unit kcal.
+  - Unit: 2 files, 207 passed; E2E: 73 passed; lint and sw check passed.
+  - Added post-save focus assertions in quick-log, task-editor unit and E2E tests.
+  - Size note: Round 1 focus fixes and assertions added 83 counted lines.
+  - Files touched: 13.
+  - Lines touched: 1520.
+  - Reopenings: 0.
 
