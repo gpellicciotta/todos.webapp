@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 141.6, input: 84358, output: 10038, cache_read: 1639308}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T22:44:38Z"
 ---
 # T0401: Round the pace of Check count goals down to whole checks when judging behind pace
 
@@ -53,4 +58,7 @@ Size estimate: 5 files, 60 lines
 
 - [2026-12-07] **[Verify]**
   progress and task-editor tests pass, 187 of 187; fixtures moved from 1 of 3 to 0 of 3 at half.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
