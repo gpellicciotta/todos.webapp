@@ -6,6 +6,11 @@
 node_modules/
 .npm-cache/
 
+# Ignore local tool caches and scratch files
+/cache/
+/node-compile-cache/
+/playwright-transform-cache/
+
 # Ignore task worktrees
 work/
 
