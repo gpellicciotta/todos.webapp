@@ -26,7 +26,8 @@ test.describe('Food suggestion pointer behavior', () => {
         store.close();
       });
       await page.locator('.task-row', { hasText: 'Calories' }).locator('.task-row__open').click();
-      const picker = page.locator('[data-editor-slot] [data-part="log-form"]');
+      await page.locator('[data-editor-slot] [data-action="open-add-entry"]').click();
+      const picker = page.locator('[data-editor-slot] [data-part="add-entry"]');
       const food = picker.getByRole('combobox', { name: 'Food' });
       // Focusing empty Food in Status opens nothing; ArrowDown opens the full catalogue.
       await food.click();
@@ -525,18 +526,17 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
       ['[data-action="cancel-task"] ~ button']);
 
     await showTab(panel, 'Status');
-    await expect(panel.getByRole('group', { name: 'Time spent' })).toBeVisible();
-    await expect(panel.getByLabel('Amount', { exact: true })).toBeVisible();
-    await expect(panel.getByRole('button', { name: 'Check & Log' })).toBeVisible();
-    const duration = panel.getByRole('group', { name: 'Time spent' });
+    await panel.getByRole('button', { name: 'Add entry', exact: true }).click();
+    const addBox = panel.locator('[data-part="add-entry"]');
+    await expect(addBox.getByRole('group', { name: 'Time spent' })).toBeVisible();
+    await expect(addBox.getByLabel('Counts as one')).toBeChecked();
+    const duration = addBox.getByRole('group', { name: 'Time spent' });
     await duration.getByLabel('Hours', { exact: true }).fill('1');
     await duration.getByLabel('Minutes', { exact: true }).fill('30');
-    expect(await duration.locator('.duration-field__unit').last().evaluate((node) => Math.round(node.getBoundingClientRect().right)))
-      .toBe(await panel.getByLabel('Amount', { exact: true }).evaluate((node) => Math.round(node.getBoundingClientRect().right)));
-    await panel.getByLabel('Comment').fill('A walk');
-    await panel.getByRole('button', { name: 'Log', exact: true }).click();
+    await addBox.getByLabel('Comment').fill('A walk');
+    await addBox.getByRole('button', { name: 'Log', exact: true }).click();
     await expect(panel.locator('.task-editor__entries > li')).toHaveCount(1);
-    await expect(panel.getByLabel('Comment')).toHaveValue('');
+    await expect(addBox).toHaveCount(0);
     const entry = await measureColumns(panel, ['.task-editor__entries [data-action="remove-entry"] svg']);
     expect(entry.ends).toEqual({ '.task-editor__entries [data-action="remove-entry"] svg': entry.right });
     const entryGeometry = await panel.locator('.task-editor__entries > li').evaluate((item) => {
@@ -968,15 +968,17 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await showTab(panel, 'Status');
   const box = panel.locator('[data-part="progress-box"]');
   const log = async (amount, label) => {
-    await panel.getByLabel(/^Amount/).fill(amount);
-    const comment = panel.getByLabel('Comment', { exact: true });
+    await panel.getByRole('button', { name: 'Add entry', exact: true }).click();
+    const box = panel.locator('[data-part="add-entry"]');
+    await box.getByLabel(/^Amount/).fill(amount);
+    const comment = box.getByLabel('Comment', { exact: true });
     const [first, second] = label.split('\n');
     await comment.fill(first);
     if (second) {
-      await comment.press('Enter');
+      await comment.press('Shift+Enter');
       await comment.pressSequentially(second);
     }
-    await panel.getByRole('button', { name: 'Log', exact: true }).click();
+    await box.getByRole('button', { name: 'Log', exact: true }).click();
   };
   const commentText = `Lunch\nSecond line ${'with a longer comment '.repeat(5).trim()}`;
   await log('1500', commentText);
@@ -1577,6 +1579,133 @@ test.describe('Status period navigation and Select (TSK-25)', () => {
       await expect(panel.locator('[data-part="progress"]')).toHaveText('580 / max 1,600 kcal');
       await expect(panel.locator('[data-part="next"]')).toHaveText('Completed: stayed within the limit.');
       await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(1);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
+test.describe('Status Add entry box (TSK-24, TSK-25, TSK-26)', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`adds an entry on last week and logs time-only work with aligned geometry at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      await page.clock.install({ time: new Date('2026-11-10T09:00:00Z') });
+      await page.goto('/#/tasks');
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+      const ids = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const sport = await store.createTask({ description: 'Sport' });
+        await store.updateRules(sport.id, {
+          'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12_000,
+          'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC',
+        });
+        await store.logEntry(sport.id, { 'time-spent-seconds': 2700, label: 'Crosstrainer' });
+        const report = await store.createTask({ description: 'Write the report' });
+        store.close();
+        return { sport: sport.id, report: report.id };
+      });
+      await page.clock.fastForward(7 * 24 * 3_600_000);
+      await page.evaluate(async (id) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.rollOverTask(id);
+        store.close();
+      }, ids.sport);
+
+      // Navigate to last week (9 – 15 Nov) on Sport and add an entry dated Thu 12 Nov, 18:30.
+      await page.goto(`/#/tasks/${ids.sport}`);
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      const progressBox = panel.locator('[data-part="progress-box"]');
+      await expect(panel.locator('[data-part="period-title"]')).toHaveText('This week, 16 – 22 Nov');
+      await expect(panel.locator('form[data-part="log-form"]')).toHaveCount(0);
+      await panel.getByRole('button', { name: 'Previous period' }).click();
+      await expect(panel.locator('[data-part="period-title"]')).toHaveText('9 – 15 Nov');
+
+      const addBtn = panel.getByRole('button', { name: 'Add entry on 9 – 15 Nov' });
+      await expect(addBtn).toBeVisible();
+      await expectRightAligned(progressBox, addBtn, { label: 'Add entry button right edge' });
+
+      await addBtn.focus();
+      await page.keyboard.press('Enter');
+      const box = panel.locator('[data-part="add-entry"]');
+      await expect(box).toBeVisible();
+      await expect(box.locator('.quick-log__title')).toHaveText('Add entry on 9 – 15 Nov');
+      await expect(box.getByLabel('Hours', { exact: true })).toBeFocused();
+      await expect(box.getByRole('button', { name: 'Log', exact: true })).toBeDisabled();
+
+      const chip = box.locator('[data-part="when-chip"]');
+      await expect(chip).toHaveText('Sun 15 Nov, 12:00');
+      const closeBtn = box.getByRole('button', { name: 'Close Add entry' });
+      await expectCenterAligned(box.locator('.quick-log__title'), closeBtn, { tolerance: 1, label: 'Add entry title and Close' });
+      await expectCenterAligned(chip, box.getByRole('button', { name: 'Log', exact: true }), { tolerance: 1, label: 'When chip and Log' });
+      const closeIconRight = (await closeBtn.locator('svg').boundingBox()).x + (await closeBtn.locator('svg').boundingBox()).width;
+      const logRight = (await box.getByRole('button', { name: 'Log', exact: true }).boundingBox()).x + (await box.getByRole('button', { name: 'Log', exact: true }).boundingBox()).width;
+      expect(Math.abs(closeIconRight - logRight), 'Close glyph and Log right edges align').toBeLessThanOrEqual(2);
+
+      // Open When popover, check presets, close when focus leaves, and pick a custom date in last week.
+      await chip.click();
+      const popover = box.locator('.when-popover');
+      await expect(popover).toBeVisible();
+      await expect(popover.getByRole('button', { name: 'Now', exact: true })).toBeVisible();
+      await expect(popover.getByRole('button', { name: 'Earlier today', exact: true })).toBeVisible();
+      await expect(popover.getByRole('button', { name: 'Yesterday', exact: true })).toBeVisible();
+      await box.getByLabel('Hours', { exact: true }).focus();
+      await expect(popover).toBeHidden();
+
+      await chip.focus();
+      await page.keyboard.press('Enter');
+      await expect(popover).toBeVisible();
+      await popover.getByLabel('Date and time').fill('2026-11-12T18:30');
+      await page.keyboard.press('Escape');
+      await expect(popover).toBeHidden();
+      await expect(chip).toBeFocused();
+      await expect(chip).toHaveText('Thu 12 Nov, 18:30');
+
+      await box.getByLabel('Hours', { exact: true }).fill('1');
+      await box.getByLabel('Minutes', { exact: true }).fill('15');
+      await box.getByLabel('Comment', { exact: true }).fill('Swim');
+      await box.getByRole('button', { name: 'Log', exact: true }).click();
+      await expect(box).toHaveCount(0);
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(2);
+      await expect(panel.locator('[data-part="entries"]')).toContainText('1 h 15 min');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Swim');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Thu 12, 18:30');
+      await expect(panel.locator('[data-part="progress"]')).toContainText('2 h / 3 h 20 min');
+
+      // Reload and confirm the entry persists in last week.
+      await page.reload();
+      await panel.getByRole('button', { name: 'Previous period' }).click();
+      await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(2);
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Swim');
+
+      // On a one-off Times task, log 2 h with "Counts as done" off and keep the to-do open.
+      await page.goto(`/#/tasks/${ids.report}`);
+      await panel.getByRole('button', { name: 'Add entry', exact: true }).click();
+      const reportBox = panel.locator('[data-part="add-entry"]');
+      const counts = reportBox.getByLabel('Counts as done');
+      await expect(counts).toBeChecked();
+      await counts.uncheck();
+      await expect(reportBox.getByRole('button', { name: 'Log', exact: true })).toBeDisabled();
+      await reportBox.getByLabel('Hours', { exact: true }).fill('2');
+      await reportBox.getByLabel('Comment', { exact: true }).fill('Draft of chapter 2');
+      await reportBox.getByRole('button', { name: 'Log', exact: true }).click();
+      await expect(panel.locator('.task-editor__heading-status')).toHaveText('In progress');
+      await expect(panel.locator('[data-part="progress"]')).toContainText('0 / 1');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('2 h');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Draft of chapter 2');
+
+      // Escape closes the Add entry box without closing the editor.
+      await panel.getByRole('button', { name: 'Add entry', exact: true }).click();
+      await expect(panel.locator('[data-part="add-entry"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel.locator('[data-part="add-entry"]')).toHaveCount(0);
+      await expect(panel).toBeVisible();
+      await expect(panel.getByRole('button', { name: 'Add entry', exact: true })).toBeFocused();
+      expect(await panel.locator('.editor-panel__body').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
       expect(problems).toEqual([]);
     });
   }

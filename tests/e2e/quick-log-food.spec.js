@@ -209,7 +209,8 @@ test('picks a food by click and by keyboard, logs it, logs a plain number, and a
   // Open Status tab: no From food catalogue band, no Unit select, no Add step, no separate Amount field.
   await row.locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
-  const editorLog = panel.locator('[data-part="log-form"]');
+  await panel.getByRole('button', { name: 'Add entry', exact: true }).click();
+  const editorLog = panel.locator('[data-part="add-entry"]');
   await expect(editorLog.getByText('From food catalogue')).toHaveCount(0);
   await expect(editorLog.getByLabel('Unit')).toHaveCount(0);
   await expect(editorLog.getByRole('button', { name: '↓ Add' })).toHaveCount(0);
@@ -222,7 +223,6 @@ test('picks a food by click and by keyboard, logs it, logs a plain number, and a
   await editorQty.fill('1.5');
   const editorSum = editorLog.locator('.entry-form__sum');
   await expect(editorSum).toHaveText('1.5 × 122 kcal = 183 kcal');
-
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     const [fBox, qBox, sBox] = await Promise.all([editorFood.boundingBox(), editorQty.boundingBox(), editorSum.boundingBox()]);
@@ -301,7 +301,8 @@ test('shows the food parts of a synced kcal goal whose occurrence has no unit', 
     await quick.getByRole('button', { name: 'Close quick entry' }).click();
   }
   await page.locator('.task-row', { hasText: 'Synced calories' }).locator('.task-row__open').click();
-  const editorLog = page.locator('[data-editor-slot] .editor-panel [data-part="log-form"]');
+  await page.locator('[data-editor-slot] .editor-panel [data-action="open-add-entry"]').click();
+  const editorLog = page.locator('[data-editor-slot] .editor-panel [data-part="add-entry"]');
   await expect(editorLog.getByRole('combobox', { name: 'Food' })).toBeVisible();
   await expect(editorLog.getByLabel('Quantity')).toBeVisible();
   await expect(editorLog.getByLabel(/^Amount/)).toBeHidden();

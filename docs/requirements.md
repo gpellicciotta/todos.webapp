@@ -139,8 +139,8 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`NOT-7`).
   Comments stay plain text, with no other Markdown formatting.
   Quick entry dates entries now and shows current-period entries with Edit and Remove.
-  Log stays disabled until the measure's value is filled; a Times entry is always valid and always counts.
-  Status also allows comment-only entries on Amount and Reading tasks, and bulk removal through Select.
+  Log stays disabled until the entry has its value; a checked Times entry counts, while an unchecked one requires time.
+  Status also adds bulk removal through Select; free-form remarks belong in Notes.
   Reading starts with its latest value selected; food uses Food and Quantity without a Comment field.
   Log closes quick entry and offers Undo; logging above 12 hours asks first.
 - TSK-22: Rows and the editor show progress against the goal, and whether the task is on track.

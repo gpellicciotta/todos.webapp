@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEditorPanel } from '../../src/js/views/editor-panel.js';
 import { resetBody } from './dom-reset.js';
+import { installPopoverShim } from './popover-shim.js';
+import { freshStore } from './store-helpers.js';
 import { mountTaskEditor } from '../../src/js/views/task-editor.js';
 import { createTaskHistory, occurrenceLabel } from '../../src/js/views/task-history.js';
 import { shapeTask } from './task-shape.js';
@@ -1007,7 +1009,7 @@ describe('mountTaskEditor', () => {
     });
 
     it('holds the status on Status, the notes on Notes, and Details then History on History', () => {
-      expect(parts('Status')).toEqual(['status', 'rule', 'rule']);
+      expect(parts('Status')).toEqual(['status', 'rule']);
       expect(parts('Notes')).toEqual(['notes']);
       expect(parts('History')).toEqual(['history']);
     });
@@ -1541,7 +1543,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
    * @param {{now?: string, events?: object[]}} [options] the moment and the stored events
    * @returns {Promise<void>} resolves once loaded
    */
-  async function open(task, { now = NOW, events = [], occurrences = [], api = null, toaster = { show: vi.fn() }, lists = [], members = [], userId = null } = {}) {
+  async function open(task, { now = NOW, events = [], occurrences = [], api = null, toaster = { show: vi.fn() }, close = vi.fn(), lists = [], members = [], userId = null } = {}) {
     resetBody('<div data-editor-slot hidden></div>');
     store = fakeStore();
     store.getTask = vi.fn(async () => task);
@@ -1555,7 +1557,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     const session = api ? { state: () => 'connected' } : null;
     let editor;
     panel = createEditorPanel({
-      slot: document.querySelector('[data-editor-slot]'), close: vi.fn(),
+      slot: document.querySelector('[data-editor-slot]'), close,
       editors: { task: (view, route) => {
         editor = mountTaskEditor(view, route, { store, toaster, api, session, locale: 'en', now: () => new Date(now) });
         return editor;
@@ -1568,7 +1570,6 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
   const q = (selector) => document.querySelector(`[data-section="status"] ${selector}`);
   const action = (name) => q(`button[data-action="${name}"]`);
   const visible = (element) => Boolean(element) && element.closest('[hidden]') === null;
-  const field = (name) => q(`[name="${name}"]`);
   const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
   /**
    * Click a control and let the store calls it starts settle.
@@ -1579,17 +1580,6 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     control.click();
     await tick();
     await tick();
-  }
-  /**
-   * Type a value into a control of the Log form.
-   * @param {string} name the control name
-   * @param {string} value the value
-   */
-  function type(name, value) {
-    const control = field(name);
-    control.value = value;
-    control.dispatchEvent(new Event('input', { bubbles: true }));
-    control.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   afterEach(() => {
@@ -1784,138 +1774,444 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
     expect(document.querySelector('.task-editor__heading-status').textContent).toBe('Cancelled');
     expect(q('[data-part="uncancel-hint"]').textContent).toBe('Uncancel in Configuration.');
-    expect(field('log-amount').disabled).toBe(false);
-    expect(action('log').disabled).toBe(false);
+    expect(action('open-add-entry').disabled).toBe(false);
+    await click(action('open-add-entry'));
+    expect(q('[data-part="add-entry"] [name="amount"]').disabled).toBe(false);
   });
 
-  describe('Log form', () => {
-    it('does not submit a check when the check action is disabled', async () => {
-      await open(goalTask({ measure: 'amount', target: 100 }, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
-      expect(action('check-log').disabled).toBe(true);
-      action('check-log').dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      await tick();
-      expect(store.logEntry).not.toHaveBeenCalled();
+  describe('Add entry box', () => {
+    beforeEach(() => {
+      installPopoverShim();
     });
-    it('checks with values or alone using Check & Log', async () => {
-      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
-      type('log-amount', '2');
-      await click(action('check-log'));
-      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, amount: 2 });
-      await click(action('check-log'));
-      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true });
-    });
-    it('shows every log field with the goal measure first', async () => {
+
+    const addButton = () => action('open-add-entry');
+    const addBox = () => q('[data-part="add-entry"]');
+    const typeInput = (name, value) => {
+      const control = addBox().querySelector(`[name="${name}"]`);
+      control.value = value;
+      control.dispatchEvent(new Event('input', { bubbles: true }));
+      control.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    it('replaces the old Log form with a right-aligned Add entry button that opens and focuses its first field', async () => {
       await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
-      const form = q('form[data-part="log-form"]');
-      expect(form.querySelector('label[for="' + field('log-amount').id + '"]').textContent).toContain('kcal');
-      expect(field('log-label')).not.toBeNull();
-      expect(visible(field('log-hours'))).toBe(true);
-      expect(field('log-checked')).toBeNull();
-      expect(form.querySelector('[data-action="add-time"]')).toBeNull();
-      expect(form.querySelector('[data-part="log-amount"]').previousElementSibling).toBeNull();
-      expect(form.querySelector('label[for="' + field('log-label').id + '"]').textContent).toBe('Comment');
+      expect(q('form[data-part="log-form"]')).toBeNull();
+      expect(action('check-log')).toBeNull();
+      expect(visible(addButton())).toBe(true);
+      expect(addButton().textContent.trim()).toBe('Add entry');
+      await click(addButton());
+      expect(visible(addButton())).toBe(false);
+      expect(visible(addBox())).toBe(true);
+      expect(addBox().querySelector('.quick-log__title').textContent).toBe('Add entry');
+      expect(document.activeElement).toBe(addBox().querySelector('[name="amount"]'));
+      expect(addBox().querySelector('[data-part="when-chip"]').textContent.trim()).toBe('Now');
+      expect(addBox().querySelector('[name="hours"]')).not.toBeNull();
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
     });
 
-    it('puts a check goal first, followed by amount and time', async () => {
-      await open(goalTask({}));
-      expect([...q('.task-editor__log-fields').children].map((element) => element.dataset.part))
-        .toEqual(['log-amount', 'log-time']);
-    });
-
-    it('logs an amount with its label, then clears the form', async () => {
-      await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
-      type('log-amount', '320');
-      expect(field('log-label').tagName).toBe('TEXTAREA');
-      type('log-label', ' Croissant\nCake ');
-      await click(action('log'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 320, label: 'Croissant\nCake' });
-      expect([field('log-amount').value, field('log-label').value]).toEqual(['', '']);
-    });
-
-    it('counts and accepts a 500-character comment', async () => {
-      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
-      type('log-amount', '2');
-      type('log-label', '😀'.repeat(499) + '\n');
-      expect(q('[data-part="log-form"]').textContent).toContain('500 / 500');
-      await click(action('log'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 2, label: '😀'.repeat(499) });
-    });
-
-    it('shows and enforces the active 100-character limit', async () => {
-      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
-      store.labelMax = () => 100;
-      type('log-amount', '2');
-      type('log-label', 'x'.repeat(101));
-      expect(q('[data-part="log-form"]').textContent).toContain('101 / 100');
-      await click(action('log'));
-      expect(q('[data-part="log-form"]').textContent).toContain('Use at most 100 characters.');
-      expect(store.logEntry).not.toHaveBeenCalled();
-    });
-
-    it('logs hours and minutes as seconds for a time goal, and a mix with a check', async () => {
-      await open(goalTask({ measure: 'time', target: 12_000 }));
-      type('log-hours', '0');
-      type('log-minutes', '45');
-      await click(action('log'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 2700 });
-      type('log-hours', '1');
-      type('log-minutes', '30');
-      type('log-amount', '2');
-      type('log-label', 'Walk');
-      await click(action('check-log'));
-      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { checked: true, amount: 2, 'time-spent-seconds': 5400, label: 'Walk' });
-    });
-
-    it('rejects an amount of more than 3 decimals, a long label, and an empty entry, without logging', async () => {
-      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
-      const errorText = (control) => {
-        const ids = control.getAttribute('aria-describedby')?.split(' ') ?? [];
-        return ids.map((id) => document.getElementById(id)).find((element) => element?.matches('.field__error') && !element.hidden)?.textContent ?? null;
+    it('adds an entry on a past day and sees it in that period (TSK-25, TSK-26)', async () => {
+      const DAILY = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+      const KCAL = { direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' };
+      const MON = {
+        'task-id': 't1', occurrence: 2, 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-17T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 580, 'time-spent-seconds': 0, status: 'completed', 'close-time': '2026-11-17T00:00:00.000Z', entries: ['m1'],
       };
-      await click(action('log'));
-      expect(errorText(field('log-amount'))).toBe('Enter a value to log.');
-      type('log-amount', '1.2345');
-      await click(action('log'));
-      expect(errorText(field('log-amount'))).toBe('Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.');
-      type('log-amount', '2');
-      type('log-label', 'x'.repeat(501));
-      await click(action('log'));
-      expect(errorText(field('log-label'))).toBe('Use at most 500 characters.');
-      expect(store.logEntry).not.toHaveBeenCalled();
+      const TUE = {
+        'task-id': 't1', occurrence: 3, 'start-time': '2026-11-17T00:00:00.000Z', 'due-time': '2026-11-18T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 0, 'time-spent-seconds': 0, status: 'ready', 'close-time': null, entries: [],
+      };
+      const events = [logged('m1', { amount: 580, label: 'Bread' }, '2026-11-16T08:00:00.000Z', 2)];
+      const occurrences = [MON, TUE];
+      const task = goalTask(KCAL, TUE, DAILY);
+      await open(task, { now: '2026-11-17T10:00:00.000Z', occurrences, events });
+      store.logEntry.mockImplementation(async (taskId, entry, opts = {}) => {
+        const added = logged('m2', entry, opts.time ?? '2026-11-16T12:00:00.000Z', opts.occurrence ?? 3);
+        events.push(added);
+        if (opts.occurrence === 2) {
+          MON.progress += entry.amount ?? 0;
+        }
+        store.listeners.forEach((listener) => listener({ operation: 'logEntry' }));
+        return { event: added, task };
+      });
+
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      expect(addButton().textContent.trim()).toBe('Add entry on Mon 16 Nov');
+      await click(addButton());
+      expect(addBox().querySelector('.quick-log__title').textContent).toBe('Add entry on Mon 16 Nov');
+      expect(addBox().querySelector('[data-part="when-chip"]').textContent.trim()).toBe('Mon 16 Nov, 12:00');
+      typeInput('amount', '200');
+      typeInput('label', 'Dessert');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { amount: 200, label: 'Dessert' }, { occurrence: 2, time: '2026-11-16T12:00:00.000Z' });
+      await vi.waitFor(() => expect(q('[data-part="entries"]').textContent).toContain('Dessert'));
+      expect(q('[data-part="progress"]').textContent).toBe('780 / max 1,600 kcal');
     });
 
-    it('asks in place before logging more than 12 hours, offering Change and Log anyway', async () => {
+    it('logs 2 h with "Counts as done" off and keeps the to-do open', async () => {
+      await open(goalTask({ measure: 'checks', target: 1 }));
+      await click(addButton());
+      const box = addBox().querySelector('[name="checked"]');
+      expect(box.checked).toBe(true);
+      expect(box.closest('label').textContent.trim()).toBe('Counts as done');
+      expect(document.activeElement).toBe(addBox().querySelector('[name="hours"]'));
+      box.checked = false;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('hours', '2');
+      typeInput('label', 'Draft of chapter 2');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(false);
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 7200, label: 'Draft of chapter 2' });
+      expect(document.querySelector('.task-editor__heading-status').textContent).toBe('To do');
+    });
+
+    it('labels the Times checkbox "Counts as one" above target 1 or on at-most tasks', async () => {
+      await open(goalTask({ measure: 'checks', target: 3 }));
+      await click(addButton());
+      expect(addBox().querySelector('[name="checked"]').closest('label').textContent.trim()).toBe('Counts as one');
+      await panel.destroy();
+      await open(goalTask({ direction: 'at-most', measure: 'checks', target: 1 }));
+      await click(addButton());
+      expect(addBox().querySelector('[name="checked"]').closest('label').textContent.trim()).toBe('Counts as one');
+    });
+
+    it('keeps Log disabled for comment-only entries across every measure and enables it once the measure value is given', async () => {
+      await open(goalTask({ measure: 'checks', target: 1 }));
+      await click(addButton());
+      const box = addBox().querySelector('[name="checked"]');
+      box.checked = false;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      typeInput('label', 'Only a note');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('minutes', '15');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(false);
+
+      await panel.destroy();
+      await open(goalTask({ measure: 'time', target: 3600 }));
+      await click(addButton());
+      typeInput('label', 'Only a note');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('hours', '1');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(false);
+
+      await panel.destroy();
+      await open(goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }));
+      await click(addButton());
+      typeInput('label', 'Fasting day');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('hours', '1');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('amount', '0');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(false);
+
+      await panel.destroy();
+      await open(goalTask({ direction: 'at-most', measure: 'reading', target: 78, unit: 'kg' }, { progress: null }));
+      await click(addButton());
+      typeInput('label', 'Scale battery dead');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('hours', '1');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(true);
+      typeInput('amount', '0');
+      expect(addBox().querySelector('[data-action="log"]').disabled).toBe(false);
+    });
+
+    it('persists every entry kind the Add entry form enables through the real store.logEntry', async () => {
+      const { store: realStore, clock } = await freshStore();
+      const mountReal = async (taskId) => {
+        panel?.destroy();
+        resetBody('<div data-editor-slot></div>');
+        const realToaster = { show: vi.fn(), clear: vi.fn() };
+        let editor;
+        panel = createEditorPanel({
+          slot: document.querySelector('[data-editor-slot]'),
+          close: vi.fn(),
+          editors: {
+            task: (view, route) => {
+              editor = mountTaskEditor(view, route, {
+                store: realStore, toaster: realToaster, locale: 'en', now: () => new Date(clock.now),
+              });
+              return editor;
+            },
+          },
+        });
+        panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId } });
+        await editor.idle();
+        return editor;
+      };
+      try {
+        // 1. Times checked (Counts as done)
+        const checkedTask = await realStore.createTask({ description: 'Take pill' });
+        clock.tick();
+        await mountReal(checkedTask.id);
+        await click(addButton());
+        typeInput('label', 'With water');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(checkedTask.id))['current-occurrence'].status).toBe('completed'));
+        const checkedEvents = (await realStore.eventsOfTask(checkedTask.id)).filter((e) => e.type === 'log');
+        expect(checkedEvents).toHaveLength(1);
+        expect(checkedEvents[0]).toMatchObject({ checked: true, label: 'With water' });
+
+        // 2. Times unchecked with Time spent
+        const uncountedTask = await realStore.createTask({ description: 'Write chapter' });
+        clock.tick();
+        await mountReal(uncountedTask.id);
+        await click(addButton());
+        const check = addBox().querySelector('[name="checked"]');
+        check.checked = false;
+        check.dispatchEvent(new Event('change', { bubbles: true }));
+        typeInput('hours', '1');
+        typeInput('minutes', '30');
+        typeInput('label', 'Draft');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(uncountedTask.id))['current-occurrence']['time-spent-seconds']).toBe(5400));
+        const uncountedAfter = (await realStore.getTask(uncountedTask.id))['current-occurrence'];
+        expect(uncountedAfter.progress).toBe(0);
+        expect(uncountedAfter.status).not.toBe('completed');
+
+        // 3. Time spent goal
+        const timeTask = await realStore.createTask({
+          description: 'Study', 'lifecycle-rules': { 'goal-measure': 'time', 'goal-target': 3600 },
+        });
+        clock.tick();
+        await mountReal(timeTask.id);
+        await click(addButton());
+        typeInput('minutes', '45');
+        typeInput('label', 'Notes');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(timeTask.id))['current-occurrence'].progress).toBe(2700));
+
+        // 4. Amount goal (0 and positive with optional Time spent)
+        const amountTask = await realStore.createTask({
+          description: 'Calories',
+          'lifecycle-rules': { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'due-time': '2026-11-10T23:59:00.000Z' },
+        });
+        clock.tick();
+        await mountReal(amountTask.id);
+        await click(addButton());
+        typeInput('amount', '0');
+        typeInput('label', 'Water only');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.eventsOfTask(amountTask.id)).filter((e) => e.type === 'log')).toHaveLength(1));
+        clock.tick();
+        await click(addButton());
+        typeInput('amount', '250');
+        typeInput('minutes', '15');
+        typeInput('label', 'Snack');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(amountTask.id))['current-occurrence'].progress).toBe(250));
+        expect((await realStore.getTask(amountTask.id))['current-occurrence']['time-spent-seconds']).toBe(900);
+
+        // 5. Reading goal (0 and decimal with optional Time spent)
+        const readingTask = await realStore.createTask({
+          description: 'Weight',
+          'lifecycle-rules': { 'goal-direction': 'at-most', 'goal-measure': 'reading', 'goal-target': 78, 'goal-unit': 'kg', 'due-time': '2026-11-10T23:59:00.000Z' },
+        });
+        clock.tick();
+        await mountReal(readingTask.id);
+        await click(addButton());
+        typeInput('amount', '0');
+        typeInput('label', 'Calibration');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(readingTask.id))['current-occurrence'].progress).toBe(0));
+        clock.tick();
+        await click(addButton());
+        typeInput('amount', '76.5');
+        typeInput('minutes', '5');
+        await click(addBox().querySelector('[data-action="log"]'));
+        await vi.waitFor(async () => expect((await realStore.getTask(readingTask.id))['current-occurrence'].progress).toBe(76.5));
+        expect((await realStore.getTask(readingTask.id))['current-occurrence']['time-spent-seconds']).toBe(300);
+      }
+      finally {
+        realStore.close();
+      }
+    });
+
+    it('closes the When popover then the Add entry box on Escape without closing the editor', async () => {
+      const closeEditor = vi.fn();
+      await open(goalTask({ measure: 'time', target: 3600 }), { now: NOW, close: closeEditor });
+      await click(addButton());
+      const chip = addBox().querySelector('[data-part="when-chip"]');
+      await click(chip);
+      expect(chip.getAttribute('aria-expanded')).toBe('true');
+      const popover = addBox().querySelector('.when-popover');
+      popover.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(chip.getAttribute('aria-expanded')).toBe('false');
+      expect(visible(addBox())).toBe(true);
+      expect(closeEditor).not.toHaveBeenCalled();
+
+      addBox().querySelector('[name="hours"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(q('[data-part="add-entry"]')).toBeNull();
+      expect(visible(addButton())).toBe(true);
+      expect(document.activeElement).toBe(addButton());
+      expect(closeEditor).not.toHaveBeenCalled();
+    });
+
+    it('disables the Times checkbox on a cancelled task while still logging time and amounts', async () => {
+      await open(goalTask({ measure: 'checks', target: 1 }, { status: 'cancelled', 'close-time': '2026-11-24T00:00:00.000Z' }));
+      await click(addButton());
+      const box = addBox().querySelector('[name="checked"]');
+      expect(box.checked).toBe(false);
+      expect(box.disabled).toBe(true);
+      typeInput('minutes', '30');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 1800 });
+    });
+
+    it('counts and enforces the active comment length limit and asks above 12 hours', async () => {
       await open(goalTask({ measure: 'time', target: 12_000 }));
-      type('log-hours', '14');
-      type('log-minutes', '0');
-      await click(action('log'));
-      const confirm = q('[data-part="log-confirm"]');
+      store.labelMax = () => 100;
+      await click(addButton());
+      typeInput('hours', '1');
+      typeInput('label', 'x'.repeat(101));
+      expect(addBox().textContent).toContain('101 / 100');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(addBox().textContent).toContain('Use at most 100 characters.');
+      expect(store.logEntry).not.toHaveBeenCalled();
+
+      typeInput('label', 'Long session');
+      typeInput('hours', '14');
+      await click(addBox().querySelector('[data-action="log"]'));
+      const confirm = addBox().querySelector('[data-part="confirm"]');
       expect(visible(confirm)).toBe(true);
       expect(confirm.textContent).toContain('Log 14 h 0 min? That is more than 12 hours.');
-      expect(store.logEntry).not.toHaveBeenCalled();
-      await click(action('log-change'));
+      await click(addBox().querySelector('[data-action="change"]'));
       expect(visible(confirm)).toBe(false);
-      expect(document.activeElement).toBe(field('log-hours'));
-      await click(action('log'));
-      await click(action('log-anyway'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 50_400 });
-      expect(visible(confirm)).toBe(false);
+      expect(document.activeElement).toBe(addBox().querySelector('[name="hours"]'));
+      await click(addBox().querySelector('[data-action="log"]'));
+      await click(addBox().querySelector('[data-action="anyway"]'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 50_400, label: 'Long session' });
     });
 
-    it('does not ask for exactly 12 hours', async () => {
-      await open(goalTask({ measure: 'time', target: 12_000 }));
-      type('log-hours', '12');
-      type('log-minutes', '0');
-      await click(action('log'));
-      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 43_200 });
-    });
-
-    it('reports a rejected entry on the form instead of clearing it', async () => {
-      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
+    it('hides Add entry while Select mode is active and keeps typed values on ValidationError', async () => {
+      const event = logged('e1', { amount: 50, label: 'First' }, '2026-11-26T08:00:00.000Z');
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }, { status: 'in-progress', progress: 50, entries: ['e1'] }), { events: [event] });
+      await click(action('select-entries'));
+      expect(visible(addButton())).toBe(false);
+      await click(action('done-select'));
+      expect(visible(addButton())).toBe(true);
+      await click(addButton());
       store.logEntry.mockRejectedValueOnce(Object.assign(new Error('Not a valid amount.'), { name: 'ValidationError' }));
-      type('log-amount', '5');
-      await click(action('log'));
-      expect(field('log-amount').value).toBe('5');
+      typeInput('amount', '5');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(addBox().querySelector('[name="amount"]').value).toBe('5');
+      expect(addBox().textContent).toContain('Not a valid amount.');
+    });
+
+    it('does not ask for exactly 12 hours and rejects an amount with more than 3 decimals', async () => {
+      await open(goalTask({ measure: 'time', target: 12_000 }));
+      await click(addButton());
+      typeInput('hours', '12');
+      typeInput('minutes', '0');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenCalledWith('t1', { 'time-spent-seconds': 43_200 });
+
+      await panel.destroy();
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }));
+      await click(addButton());
+      typeInput('amount', '1.2345');
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(addBox().textContent).toContain('Enter a number with at most 3 decimals.');
+      expect(store.logEntry).not.toHaveBeenCalled();
+    });
+
+    it('switches to Today when choosing Now from a past recurring period, and keeps the viewed period on failure', async () => {
+      const DAILY = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+      const KCAL = { direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' };
+      const MON = {
+        'task-id': 't1', occurrence: 2, 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-17T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 580, 'time-spent-seconds': 0, status: 'completed', 'close-time': '2026-11-17T00:00:00.000Z', entries: ['m1'],
+      };
+      const TUE = {
+        'task-id': 't1', occurrence: 3, 'start-time': '2026-11-17T00:00:00.000Z', 'due-time': '2026-11-18T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 0, 'time-spent-seconds': 0, status: 'ready', 'close-time': null, entries: [],
+      };
+      const events = [logged('m1', { amount: 580, label: 'Bread' }, '2026-11-16T08:00:00.000Z', 2)];
+      const task = goalTask(KCAL, TUE, DAILY);
+      await open(task, { now: '2026-11-17T10:00:00.000Z', occurrences: [MON, TUE], events });
+
+      await click(action('prev-period'));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      await click(addButton());
+      await click(addBox().querySelector('[data-part="when-chip"]'));
+      await click(addBox().querySelector('.when-popover [data-when="now"]'));
+      expect(addBox().querySelector('[data-part="when-chip"]').textContent.trim()).toBe('Now');
+      typeInput('amount', '300');
+
+      // Failure must keep Status on the past period instead of switching prematurely.
+      store.logEntry.mockRejectedValueOnce(Object.assign(new Error('Could not log.'), { name: 'ValidationError' }));
+      await click(addBox().querySelector('[data-action="log"]'));
+      store.listeners.forEach((listener) => listener({ operation: 'refresh' }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov');
+      expect(addBox().textContent).toContain('Could not log.');
+
+      // Success logs into the current period without an occurrence override and switches Status to Today.
+      store.logEntry.mockImplementationOnce(async (taskId, entry) => {
+        const added = logged('t2', entry, '2026-11-17T10:00:00.000Z', 3);
+        events.push(added);
+        TUE.progress += entry.amount ?? 0;
+        store.listeners.forEach((listener) => listener({ operation: 'logEntry' }));
+        return { event: added, task };
+      });
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { amount: 300 });
+      await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Today, Tue 17 Nov'));
+      expect(addButton().textContent.trim()).toBe('Add entry');
+    });
+
+    it('switches from Today to Yesterday when choosing Yesterday in When, and rejects a one-off time before start-time', async () => {
+      const DAILY = { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'due-time': null, 'overdue-handling': null };
+      const KCAL = { direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' };
+      const MON = {
+        'task-id': 't1', occurrence: 2, 'start-time': '2026-11-16T00:00:00.000Z', 'due-time': '2026-11-17T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 580, 'time-spent-seconds': 0, status: 'completed', 'close-time': '2026-11-17T00:00:00.000Z', entries: ['m1'],
+      };
+      const TUE = {
+        'task-id': 't1', occurrence: 3, 'start-time': '2026-11-17T00:00:00.000Z', 'due-time': '2026-11-18T00:00:00.000Z',
+        'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        progress: 0, 'time-spent-seconds': 0, status: 'ready', 'close-time': null, entries: [],
+      };
+      const events = [logged('m1', { amount: 580, label: 'Bread' }, '2026-11-16T08:00:00.000Z', 2)];
+      const task = goalTask(KCAL, TUE, DAILY);
+      await open(task, { now: '2026-11-17T10:00:00.000Z', occurrences: [MON, TUE], events });
+
+      await click(addButton());
+      await click(addBox().querySelector('[data-part="when-chip"]'));
+      await click(addBox().querySelector('.when-popover [data-when="yesterday"]'));
+      typeInput('amount', '150');
+      store.logEntry.mockRejectedValueOnce(Object.assign(new Error('Rejected.'), { name: 'ValidationError' }));
+      await click(addBox().querySelector('[data-action="log"]'));
+      store.listeners.forEach((listener) => listener({ operation: 'refresh' }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(q('[data-part="period-title"]').textContent).toBe('Today, Tue 17 Nov');
+
+      store.logEntry.mockImplementationOnce(async (taskId, entry, opts) => {
+        const added = logged('m3', entry, opts.time, opts.occurrence);
+        events.push(added);
+        MON.progress += entry.amount ?? 0;
+        store.listeners.forEach((listener) => listener({ operation: 'logEntry' }));
+        return { event: added, task };
+      });
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenLastCalledWith('t1', { amount: 150 }, { occurrence: 2, time: '2026-11-16T12:00:00.000Z' });
+      await vi.waitFor(() => expect(q('[data-part="period-title"]').textContent).toBe('Mon 16 Nov'));
+
+      await panel.destroy();
+      await open(goalTask({ measure: 'amount', target: 100, unit: 'g' }, { 'start-time': '2026-11-26T00:00:00.000Z' }), { now: NOW });
+      await click(addButton());
+      await click(addBox().querySelector('[data-part="when-chip"]'));
+      await click(addBox().querySelector('.when-popover [data-when="yesterday"]'));
+      typeInput('amount', '10');
+      const callsBefore = store.logEntry.mock.calls.length;
+      await click(addBox().querySelector('[data-action="log"]'));
+      expect(store.logEntry).toHaveBeenCalledTimes(callsBefore);
+      expect(addBox().textContent).toContain('Enter a time on or after the task starts.');
     });
   });
 
@@ -2001,7 +2297,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       await open(goalTask({ measure: 'amount', target: 0.3, unit: 'g' }, { status: 'completed', progress: 0.3, 'close-time': event['creation-time'], entries: ['done'] }), { events: [event] });
       await click(items()[0].querySelector('[data-action="remove-entry"]'));
       expect(q('[data-part="progress"]').textContent).toContain('0');
-      expect(action('log').disabled).toBe(false);
+      expect(action('open-add-entry').disabled).toBe(false);
       expect(document.querySelector('.task-editor__heading-status').textContent).not.toContain('Completed');
     });
 

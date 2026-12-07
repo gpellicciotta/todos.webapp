@@ -537,13 +537,31 @@
 .entries-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .entries-head > .editor-panel__section-title { flex: 1 1 auto; margin: 0; }
 
+/* Status Add entry button, sunken box, Times checkbox row, and anchored When popover (`TSK-24`, `TSK-25`). */
+.add-entry { display: flex; justify-content: flex-end; margin-block-start: var(--space-3); }
+.add-entry[hidden], .status-add-slot:empty { display: none; }
+.status-add {
+  margin-block-start: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-card);
+  padding-block: var(--space-2) var(--space-3);
+}
+.entry-form__check { display: flex; min-block-size: var(--target-min); align-items: center; }
+.entry-form__controls > .filter-chip { white-space: nowrap; }
+.entry-form__counter { justify-self: end; }
+.entry-form__counter[hidden] { display: none; }
+.when-popover { gap: var(--space-2); padding: var(--space-2); }
+.when-popover__presets { display: grid; }
+.when-popover__custom { display: grid; gap: var(--space-1); padding: var(--space-1) var(--space-2) var(--space-2); }
+.when-popover__custom .field__control { inline-size: 100%; box-sizing: border-box; }
+
 /* A deleted task keeps its values readable and hides the controls it cannot use (BIN-6). */
 .task-editor__fields:disabled .field__control {
   color: var(--color-text-muted);
 }
 
 /* A viewer sees the status, progress, and entries; the controls that change them stay hidden (SHR-4). */
-.task-editor__fields:disabled :is(.combo-box, .editor-panel__row > .button, .chip--removable .chip__remove, .task-editor__actions, .task-editor__log) {
+.task-editor__fields:disabled :is(.combo-box, .editor-panel__row > .button, .chip--removable .chip__remove, .task-editor__actions, .add-entry, .status-add) {
   display: none;
 }
 

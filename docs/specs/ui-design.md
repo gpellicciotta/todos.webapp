@@ -454,7 +454,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Log, or Cancel and Save, ends at the right edge even when wrapped.
 - Status adds When, optional Time spent, and the Times count checkbox.
   The checkbox reads "Counts as done" for at least one, or "Counts as one" otherwise.
-  An unchecked entry can record time or a comment without counting.
+  An unchecked entry records time spent without counting and requires a time.
 - Editing prefills the applicable fields; Enter saves, and Cancel discards changes.
 
 #### Food Parts
@@ -999,10 +999,12 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - **[Decided]** A right-aligned `+ Add entry` button (or `+ Add entry on {{period}}`) opens the shared [entry form](#entry-form) in place (`TSK-21`, `TSK-25`).
   - The box is titled `"Add entry"` or `"Add entry on {{period}}"`, with a close button; opening focuses its first key field.
   - It holds the measure's parts, optional `Time spent` on any measure except Time spent, `Comment`, and `When`.
-  - `When` is a chip with `Now`, `Earlier today`, `Yesterday`, and a date and time; it defaults inside the shown period.
+  - `When` is a chip with `Now`, `Earlier today`, `Yesterday`, and a date and time; it defaults to `Now` on the current period and to 12:00 on the last day of a past period, clamped inside its window.
+    Choosing a time in another recurring period logs into that period and switches Status to it.
   - A Times task adds a checkbox: `"Counts as done"` on "at least 1" tasks, `"Counts as one"` on others.
-    Off logs only time and comment without counting; it has no hint line.
-  - Status allows an entry with only a comment on Amount and Reading tasks; quick entry does not.
+    Off requires a time spent and logs it with an optional comment without counting; it has no hint line.
+  - Every entry carries a value and Comment is always optional; free-form remarks belong in Notes.
+  - Submitting closes the box, returns focus to `+ Add entry`, and shows an Undo toast.
   - Food tasks use [Food Parts](#food-parts) directly, with no `"From food catalogue"` heading or separate Amount field.
 - **[Decided]** Editing and past corrections work at any age, even when they change a past verdict (`TSK-26`).
   - Selecting Edit replaces the row with the filled [entry form](#entry-form) and right-aligned `Cancel` and `Save`.

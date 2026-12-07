@@ -989,12 +989,16 @@ async function carryReadingForward(ctx, tx, task, fromOccurrence, carried) {
  * @param {string} id the task identifier
  * @param {'log'|'undo-log'} type the event type
  * @param {object} extra the log fields of the event
- * @param {{occurrence?: number}} options the occurrence a `log` names, the current one by default; an `undo-log` joins its target's
+ * @param {{occurrence?: number, time?: string}} options the occurrence and optional ISO timestamp a `log` names; an `undo-log` joins its target's
  * @returns {Promise<{event: object, task: object}>} the stored event and the updated task
  * @throws {StoreError} with code `conflict` for an undo of an event that is no `log` of the task, an unknown occurrence,
  *   or a time total above the limit
  */
-function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
+function postLogEvent(ctx, id, type, extra, { occurrence: named, time: customTime } = {}) {
+  const customMs = customTime !== undefined && customTime !== null ? Date.parse(customTime) : null;
+  if (customMs !== null && !Number.isFinite(customMs)) {
+    return Promise.reject(new ValidationError('time', 'invalid', 'Not a valid time.'));
+  }
   return transact(ctx.db, TASK_STORES, 'readwrite', async (tx) => {
     const stored = await mustGetLiveTask(tx, id);
     const now = ctx.now();
@@ -1012,7 +1016,7 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
       number = target.occurrence ?? current.occurrence;
     }
     const refuse = (reason) => new StoreError('conflict', `A ${type} event cannot join occurrence ${number}: ${reason}.`);
-    let time = now.toISOString();
+    let time = type === 'log' && customMs !== null ? new Date(Math.min(now.getTime(), customMs)).toISOString() : now.toISOString();
     let placed = number;
     let previous = null;
     if (number !== current.occurrence) {
@@ -1026,7 +1030,8 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
       const due = Date.parse(previous?.['due-time'] ?? '');
       if (type === 'log' && Number.isFinite(due)) {
         // Place the entry inside the occurrence's period, before the roll-over that closed it.
-        time = new Date(Math.min(now.getTime(), due - 1)).toISOString();
+        const targetMs = customMs !== null ? customMs : now.getTime();
+        time = new Date(Math.min(targetMs, due - 1)).toISOString();
       }
     }
     else if (isStale(task, now)) {
@@ -1036,13 +1041,15 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
         placed = null;
       }
       else if (type === 'log' && Number.isFinite(due)) {
-        time = new Date(due - 1).toISOString();
+        const targetMs = customMs !== null ? customMs : due - 1;
+        time = new Date(Math.min(targetMs, due - 1)).toISOString();
       }
     }
     else if (type === 'log' && isRecurring(task['lifecycle-rules']) && current['close-time'] !== null) {
       const due = Date.parse(current['due-time'] ?? '');
       if (Number.isFinite(due)) {
-        time = new Date(Math.min(now.getTime(), due - 1)).toISOString();
+        const targetMs = customMs !== null ? customMs : now.getTime();
+        time = new Date(Math.min(targetMs, due - 1)).toISOString();
       }
     }
     if (number === current.occurrence && type === 'log') {
@@ -1077,7 +1084,7 @@ function postLogEvent(ctx, id, type, extra, { occurrence: named } = {}) {
  * @param {{db: IDBDatabase, keyRange: typeof IDBKeyRange, now: () => Date}} ctx store context
  * @param {string} id the task identifier
  * @param {{checked?: boolean, 'time-spent-seconds'?: number, amount?: number, label?: string, food?: {name: string, unit: string, 'unit-kcal': number, quantity: number}}} input the entry
- * @param {{occurrence?: number}} [options] the occurrence the entry names, the current one by default
+ * @param {{occurrence?: number, time?: string}} [options] the occurrence and optional ISO timestamp the entry names, the current one and now by default
  * @returns {Promise<{event: object, task: object}>} the stored event and the updated task
  * @throws {ValidationError} for a broken field, or an entry with nothing to log
  */

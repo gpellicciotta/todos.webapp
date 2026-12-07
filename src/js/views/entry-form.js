@@ -4,24 +4,31 @@
  *
  * Times and Time spent show Time spent (`h` and `min`) and Comment; Amount and Reading show their value
  * with the goal's unit and Comment. kcal Amount goals with an enabled food catalogue show the food parts
- * (Food combobox, Quantity, and live kcal sum) without Comment. Reading prefills and selects its latest value on add.
- * Log stays disabled until the required value is filled; Times in quick entry always counts and is always valid.
- * A container query at 36rem moves labels above fields and aligns value controls, Comment, and actions on row 2.
- * Below 36rem, add forms keep the unbroken label with fields, units, and Log as one right-aligned group,
- * while edit forms place Cancel and Save right-aligned at the end.
+ * (Food combobox, Quantity, and live kcal sum), without Comment in quick entry. Reading prefills and selects its latest value on add.
+ * Status adds the Times count checkbox ("Counts as done" or "Counts as one"), optional Time spent on
+ * Amount and Reading, and the When chip popover with Now, Earlier today, Yesterday, and a date-and-time
+ * picker; on Status Add entry, Log sits on the When row.
+ * Log stays disabled until the required value is filled (Times checked or Time spent, Time spent, Amount, or Reading);
+ * Times in quick entry always counts and is always valid. Comment is always optional; there are no comment-only entries.
+ * A container query at 36rem moves labels above fields and aligns value controls, Comment, and actions on row 2
+ * for quick entry and edits; Status Add entry stacks vertically with When and Log ending the form.
  * Enter on inputs or Comment submits (Shift+Enter adds a newline in Comment; IME composition is respected).
  * A duration above 12 hours asks in place first, with Change and Log anyway.
  * See docs/specs/ui-design.md, Entry Form.
  */
 
+import { attachPopover } from '../../vendor/design/js/popover.js';
+import { isValidTimezone } from '../core/periods.js';
 import { make } from '../ui/dom.js';
 import { createFoodPicker, growLogComment } from './food-picker.js';
+import { shortDay } from './records.js';
 
 /** A duration above this many seconds asks for a confirmation first. */
 export const CONFIRM_ABOVE_SECONDS = 12 * 3600;
 const MAX_SECONDS = 2_147_483_647;
 const MAX_AMOUNT = 999_999_999_999.999;
 const MAX_LABEL = 500;
+const SVG = 'http://www.w3.org/2000/svg';
 
 let nextFieldId = 0;
 
@@ -33,6 +40,10 @@ const STRINGS = Object.freeze({
   reading: 'Reading',
   label: 'Comment',
   when: 'When',
+  whenNow: 'Now',
+  whenEarlier: 'Earlier today',
+  whenYesterday: 'Yesterday',
+  whenCustom: 'Date and time',
   log: 'Log',
   save: 'Save',
   cancel: 'Cancel',
@@ -43,6 +54,92 @@ const STRINGS = Object.freeze({
   amountInvalid: 'Enter a number with at most 3 decimals.',
   nothing: 'Enter a time, an amount, or a check to log.',
 });
+
+const pad = (value) => String(value).padStart(2, '0');
+
+/**
+ * Resolve a valid IANA time zone from day options, or undefined for local time.
+ * @param {{timeZone?: string}} options day options
+ * @returns {string|undefined} valid IANA zone or undefined
+ */
+function zoneOf(options) {
+  return isValidTimezone(options?.timeZone ?? '') ? options.timeZone : undefined;
+}
+
+/**
+ * Format an instant as `YYYY-MM-DDTHH:MM` in the browser's local timezone for `<input type="datetime-local">`.
+ * @param {string|number|Date} value the instant
+ * @returns {string} local datetime-local input value
+ */
+export function toDateTimeLocal(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * Convert a wall-clock date (`YYYY-MM-DD`) and hour/minute in a timezone (or local time) into an ISO string.
+ * @param {string} isoDay calendar day `YYYY-MM-DD`
+ * @param {number} hour hour 0–23
+ * @param {number} minute minute 0–59
+ * @param {string|undefined} zone optional IANA zone
+ * @returns {string} ISO-8601 instant
+ */
+export function zonedWallTime(isoDay, hour, minute, zone) {
+  const [year, month, day] = isoDay.split('-').map(Number);
+  if (!zone) {
+    return new Date(year, month - 1, day, hour, minute, 0, 0).toISOString();
+  }
+  const guess = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric',
+  }).formatToParts(new Date(guess)).filter((p) => p.type !== 'literal').map((p) => [p.type, Number(p.value)]));
+  const actual = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  return new Date(guess - (actual - guess)).toISOString();
+}
+
+/**
+ * Format a chosen `When` timestamp for the chip button, such as `Today, 09:00` or `Sun 15 Nov, 12:00`.
+ * @param {string} iso ISO timestamp
+ * @param {{locale?: string, timeZone?: string, now?: Date}} [options] day options
+ * @returns {string} readable chip text
+ */
+export function formatWhenChip(iso, options = {}) {
+  const zone = zoneOf(options);
+  const locale = options.locale ?? 'en-GB';
+  const dayKey = (instant) => {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  };
+  const clockParts = Object.fromEntries(new Intl.DateTimeFormat(locale, {
+    timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(iso)).filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
+  const clock = `${clockParts.hour}:${clockParts.minute}`;
+  if (dayKey(iso) === dayKey(options.now ?? new Date())) {
+    return `Today, ${clock}`;
+  }
+  return `${shortDay(iso, options)}, ${clock}`;
+}
+
+/**
+ * Create a small sprite icon for controls inside the entry form.
+ * @param {Document} doc the document
+ * @param {string} name symbol id in `img/icons.svg`
+ * @returns {SVGSVGElement} the icon
+ */
+function smallIcon(doc, name) {
+  const icon = doc.createElementNS(SVG, 'svg');
+  icon.setAttribute('class', 'icon icon--sm');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = doc.createElementNS(SVG, 'use');
+  use.setAttribute('href', `img/icons.svg#${name}`);
+  icon.append(use);
+  return icon;
+}
 
 /**
  * Read entry form values into a `log` entry payload.
@@ -123,20 +220,24 @@ function uniqueId(prefix) {
  * @param {object} options configuration
  * @param {Document} [options.document] the document
  * @param {{measure: string, unit?: string|null}} options.goal goal measure and unit
- * @param {'add'|'edit'} [options.mode] `'add'` places Log beside the value when narrow; `'edit'` places Cancel and Save at the end
+ * @param {'add'|'edit'} [options.mode] `'add'` places Log on the last single-line row; `'edit'` places Cancel and Save at the end
  * @param {object|null} [options.entry] existing entry to prefill
  * @param {object[]} [options.foods] food catalogue entries for kcal amount goals
  * @param {number|null} [options.latestReading] latest reading value to prefill and select on Reading add
  * @param {() => number} [options.labelMax] active server comment length limit
  * @param {boolean} [options.readOnly] when true, keeps Save disabled and inputs read-only (for preview before T0382)
- * @param {boolean} [options.showWhen] show the Status When field
+ * @param {boolean} [options.showWhen] show the Status When chip and popover, moving Log to the When row on add
+ * @param {string|null} [options.defaultWhen] default ISO timestamp for When (null means Now)
+ * @param {() => Date} [options.now] clock for When presets and formatting
+ * @param {() => {locale?: string, timeZone?: string, now?: Date}} [options.dayOptions] day formatting options
  * @param {boolean} [options.showCount] show the Status Times count checkbox
  * @param {string} [options.countLabel] label for the Times count checkbox
+ * @param {boolean} [options.disableCount] disable and uncheck the Times count checkbox (for cancelled tasks)
  * @param {boolean} [options.showExtraTime] show optional Time spent alongside Amount or Reading in Status
- * @param {(entry: object) => Promise<unknown>} options.submit posts the validated entry
+ * @param {(entry: object, meta?: {when: string}) => Promise<unknown>} options.submit posts the validated entry
  * @param {() => void} [options.onCancel] called on Cancel (or Escape in edit mode)
  * @param {() => void} [options.onFailed] called when `submit` rejects with a non-ValidationError
- * @returns {{element: HTMLDivElement, focus: () => void, submit: () => void, syncSubmit: () => void}} form handle
+ * @returns {{element: HTMLDivElement, focus: () => void, submit: () => void, syncSubmit: () => void, destroy: () => void}} form handle
  */
 export function createEntryForm({
   document: doc = globalThis.document,
@@ -148,8 +249,12 @@ export function createEntryForm({
   labelMax = () => MAX_LABEL,
   readOnly = false,
   showWhen = false,
+  defaultWhen = null,
+  now = () => new Date(),
+  dayOptions = () => ({}),
   showCount = false,
   countLabel = 'Counts as one',
+  disableCount = false,
   showExtraTime = false,
   submit,
   onCancel,
@@ -159,6 +264,7 @@ export function createEntryForm({
   const isTimes = goal.measure === 'checks';
   const isTime = goal.measure === 'time' || isTimes;
   const isEdit = mode === 'edit';
+  const isStatus = showWhen || showCount || showExtraTime;
   const isFood = !isEdit && goal.measure === 'amount' && goal.unit?.trim().toLowerCase() === 'kcal'
     && foods.some((item) => item.food?.units?.length);
 
@@ -167,6 +273,11 @@ export function createEntryForm({
   let amountInput = null;
   let countInput = null;
   let whenInput = null;
+  let whenChip = null;
+  let whenPopover = null;
+  let whenPopoverCtrl = null;
+  let whenMode = defaultWhen ? 'custom' : 'now';
+  let whenIso = defaultWhen ?? null;
   let foodPicker = null;
 
   /**
@@ -194,11 +305,11 @@ export function createEntryForm({
   }
 
   /**
-   * Build the primary value row: unbroken label + controls (+ Log in add mode).
-   * @param {HTMLElement} submitWrap the submit button wrapper
+   * Build the primary value row: unbroken label + controls (+ Log on quick entry add mode).
+   * @param {HTMLElement|null} actionWrap submit wrapper to group on this row, or null when placed on When
    * @returns {HTMLDivElement} the value row
    */
-  function buildValueRow(submitWrap) {
+  function buildValueRow(actionWrap) {
     const row = make(doc, 'div', 'entry-form__value-row');
     let labelNode;
     let controls;
@@ -220,13 +331,128 @@ export function createEntryForm({
       }
       controls.append(pair);
     }
-    if (isEdit) {
-      row.append(labelNode, controls);
+    if (actionWrap) {
+      const group = make(doc, 'span', 'entry-form__value-group');
+      group.append(controls, actionWrap);
+      row.append(labelNode, group);
     }
     else {
+      row.append(labelNode, controls);
+    }
+    return row;
+  }
+
+  /**
+   * Build the When chip and its anchored popover with Now, Earlier today, Yesterday, and a datetime-local field.
+   * @param {HTMLElement|null} actionWrap Log button wrapper on Status Add entry, or null in edit mode
+   * @returns {HTMLDivElement} the When row
+   */
+  function buildWhenRow(actionWrap) {
+    const row = make(doc, 'div', 'entry-form__value-row entry-form__when-row');
+    const label = make(doc, 'span', 'field__label entry-form__label', STRINGS.when);
+    const controls = make(doc, 'span', 'entry-form__controls');
+    whenChip = make(doc, 'button', 'filter-chip');
+    whenChip.type = 'button';
+    whenChip.dataset.part = 'when-chip';
+    const chipText = make(doc, 'span', 'entry-form__when-text');
+    whenChip.append(chipText, smallIcon(doc, 'chevron-down'));
+
+    whenPopover = make(doc, 'div', 'popover when-popover');
+    whenPopover.id = uniqueId('when-popover');
+    whenPopover.setAttribute('role', 'dialog');
+    whenPopover.setAttribute('aria-label', STRINGS.when);
+    const presets = make(doc, 'div', 'when-popover__presets');
+    for (const [key, text] of [['now', STRINGS.whenNow], ['earlier', STRINGS.whenEarlier], ['yesterday', STRINGS.whenYesterday]]) {
+      const item = make(doc, 'button', 'menu__item', text);
+      item.type = 'button';
+      item.dataset.when = key;
+      presets.append(item);
+    }
+    const custom = make(doc, 'div', 'when-popover__custom');
+    const whenId = uniqueId('when');
+    const customLabel = make(doc, 'label', 'field__label entry-form__label', STRINGS.whenCustom);
+    customLabel.htmlFor = whenId;
+    whenInput = make(doc, 'input', 'field__control');
+    Object.assign(whenInput, { id: whenId, name: 'when', type: 'datetime-local', autocomplete: 'off' });
+    custom.append(customLabel, whenInput);
+    whenPopover.append(presets, make(doc, 'hr', 'task-editor__rule'), custom);
+
+    const syncWhen = () => {
+      const opts = { ...dayOptions(), now: now() };
+      chipText.textContent = whenMode === 'now' || !whenIso ? STRINGS.whenNow : formatWhenChip(whenIso, opts);
+      whenInput.value = toDateTimeLocal(whenIso ?? opts.now);
+    };
+    syncWhen();
+
+    whenPopover.addEventListener('click', (event) => {
+      const preset = event.target.closest?.('button[data-when]')?.dataset.when;
+      if (!preset) {
+        return;
+      }
+      const currentNow = now();
+      const zone = zoneOf(dayOptions());
+      const calendarDay = (instant) => {
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+          timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
+        }).formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+        return `${p.year}-${p.month}-${p.day}`;
+      };
+      if (preset === 'now') {
+        whenMode = 'now';
+        whenIso = null;
+      }
+      else if (preset === 'earlier') {
+        const startOfToday = Date.parse(zonedWallTime(calendarDay(currentNow), 0, 0, zone));
+        const earlierMs = Math.max(startOfToday, Math.floor((currentNow.getTime() - 3_600_000) / 60_000) * 60_000);
+        whenMode = 'custom';
+        whenIso = new Date(earlierMs).toISOString();
+      }
+      else if (preset === 'yesterday') {
+        const [y, m, d] = calendarDay(currentNow).split('-').map(Number);
+        const prev = new Date(Date.UTC(y, m - 1, d - 1));
+        const prevDay = `${prev.getUTCFullYear()}-${pad(prev.getUTCMonth() + 1)}-${pad(prev.getUTCDate())}`;
+        whenMode = 'custom';
+        whenIso = zonedWallTime(prevDay, 12, 0, zone);
+      }
+      syncWhen();
+      fail('');
+      whenPopoverCtrl.close('select');
+    });
+
+    const onWhenInput = () => {
+      const value = whenInput.value;
+      if (!value) {
+        return;
+      }
+      const parsed = new Date(value);
+      if (!Number.isNaN(parsed.getTime())) {
+        whenMode = 'custom';
+        whenIso = parsed.toISOString();
+        const opts = { ...dayOptions(), now: now() };
+        chipText.textContent = formatWhenChip(whenIso, opts);
+        fail('');
+      }
+    };
+    whenInput.addEventListener('input', onWhenInput);
+    whenInput.addEventListener('change', onWhenInput);
+    whenInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+        event.preventDefault();
+        event.stopPropagation();
+        onWhenInput();
+        whenPopoverCtrl.close('select');
+      }
+    });
+
+    controls.append(whenChip, whenPopover);
+    whenPopoverCtrl = attachPopover(whenChip, whenPopover, { align: 'end' });
+    if (actionWrap) {
       const group = make(doc, 'span', 'entry-form__value-group');
-      group.append(controls, submitWrap);
-      row.append(labelNode, group);
+      group.append(controls, actionWrap);
+      row.append(label, group);
+    }
+    else {
+      row.append(label, controls);
     }
     return row;
   }
@@ -246,11 +472,23 @@ export function createEntryForm({
   commentLabel.htmlFor = commentId;
   const comment = make(doc, 'textarea', 'field__control log-comment');
   Object.assign(comment, { id: commentId, name: 'label', rows: 1, autocomplete: 'off' });
-  comment.addEventListener('input', () => growLogComment(comment));
-  commentWrap.append(commentLabel, comment);
+  const commentCounter = make(doc, 'span', 'field__hint entry-form__counter');
+  commentCounter.hidden = true;
+  const updateCommentCounter = () => {
+    const length = [...comment.value].length;
+    const max = labelMax();
+    commentCounter.hidden = length <= max * 0.8;
+    commentCounter.textContent = `${length} / ${max}`;
+  };
+  comment.addEventListener('input', () => {
+    growLogComment(comment);
+    updateCommentCounter();
+  });
+  commentWrap.append(commentLabel, comment, commentCounter);
 
+  const submitOnWhen = showWhen && !isEdit;
   let fields = null;
-  if (isFood) {
+  if (isFood && !isStatus) {
     foodPicker = createFoodPicker({
       document: doc,
       foods,
@@ -262,45 +500,48 @@ export function createEntryForm({
     });
   }
   else {
-    fields = make(doc, 'div', `entry-form__fields ${isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure'}`);
-    const valueRow = buildValueRow(submitWrap);
-    fields.append(valueRow, commentWrap);
-    if (isEdit) {
-      fields.append(submitWrap);
+    const fieldsClass = isStatus ? 'entry-form__fields--status' : isEdit ? 'entry-form__fields--edit' : 'entry-form__fields--measure';
+    fields = make(doc, 'div', `entry-form__fields ${fieldsClass}`);
+    if (isFood) {
+      foodPicker = createFoodPicker({
+        document: doc,
+        foods,
+        action: null,
+        onChange: () => {
+          fail('');
+          syncSubmit();
+        },
+      });
+      fields.append(foodPicker.element);
     }
-  }
-
-  if (showWhen || showCount || (showExtraTime && !isTime)) {
-    const extras = make(doc, 'div', 'entry-form__extras');
-    if (showWhen) {
-      const whenRow = make(doc, 'div', 'entry-form__value-row');
-      const whenId = uniqueId('when');
-      const whenLabel = make(doc, 'label', 'field__label entry-form__label', STRINGS.when);
-      whenLabel.htmlFor = whenId;
-      whenInput = make(doc, 'input', 'field__control');
-      Object.assign(whenInput, { id: whenId, name: 'when', type: 'datetime-local', autocomplete: 'off' });
-      const controls = make(doc, 'span', 'entry-form__controls');
-      controls.append(whenInput);
-      whenRow.append(whenLabel, controls);
-      extras.append(whenRow);
+    else {
+      if (showCount && isTimes) {
+        const checkRow = make(doc, 'div', 'entry-form__check');
+        const wrap = make(doc, 'label', 'checkbox entry-form__count');
+        countInput = make(doc, 'input', 'checkbox__control');
+        countInput.type = 'checkbox';
+        countInput.name = 'checked';
+        countInput.checked = disableCount ? false : entry ? Boolean(entry.checked) : true;
+        countInput.disabled = disableCount;
+        wrap.append(countInput, make(doc, 'span', '', countLabel));
+        checkRow.append(wrap);
+        fields.append(checkRow);
+      }
+      fields.append(buildValueRow(!isEdit && !submitOnWhen ? submitWrap : null));
     }
     if (showExtraTime && !isTime) {
       const extraTimeRow = make(doc, 'div', 'entry-form__value-row');
       extraTimeRow.append(make(doc, 'span', 'field__label entry-form__label', STRINGS.timeSpent), buildDurationControls());
-      extras.append(extraTimeRow);
+      fields.append(extraTimeRow);
     }
-    if (showCount && isTimes) {
-      const wrap = make(doc, 'label', 'checkbox entry-form__count');
-      countInput = make(doc, 'input', 'checkbox__control');
-      countInput.type = 'checkbox';
-      countInput.name = 'checked';
-      countInput.checked = entry ? Boolean(entry.checked) : true;
-      wrap.append(countInput, make(doc, 'span', '', countLabel));
-      extras.append(wrap);
+    fields.append(commentWrap);
+    if (showWhen) {
+      fields.append(buildWhenRow(submitOnWhen ? submitWrap : null));
     }
-    element.append(extras);
+    if (isEdit) {
+      fields.append(submitWrap);
+    }
   }
-
   const error = make(doc, 'p', 'quick-log__error field__error');
   error.dataset.part = 'error';
   error.setAttribute('role', 'status');
@@ -313,7 +554,7 @@ export function createEntryForm({
   const anyway = buttonOf(doc, 'anyway', STRINGS.anyway, 'primary');
   confirm.append(question, buttonOf(doc, 'change', STRINGS.change, 'secondary'), anyway);
 
-  element.append(foodPicker ? foodPicker.element : fields, error, confirm);
+  element.append(fields ?? foodPicker.element, error, confirm);
 
   // Prefill from an existing entry, or latest reading on Reading add.
   let selectReadingOnFocus = false;
@@ -331,6 +572,7 @@ export function createEntryForm({
     if (entry.label) {
       comment.value = entry.label;
       growLogComment(comment);
+      updateCommentCounter();
     }
   }
   else if (goal.measure === 'reading' && amountInput && latestReading !== null && latestReading !== undefined) {
@@ -339,8 +581,9 @@ export function createEntryForm({
   }
 
   if (readOnly) {
-    for (const input of [hoursInput, minutesInput, amountInput, comment, whenInput, countInput].filter(Boolean)) {
-      if (input.type === 'checkbox') {
+    foodPicker?.setDisabled(true);
+    for (const input of [hoursInput, minutesInput, amountInput, comment, whenInput, countInput, whenChip].filter(Boolean)) {
+      if (input.type === 'checkbox' || input.tagName === 'BUTTON') {
         input.disabled = true;
       }
       else {
@@ -360,17 +603,15 @@ export function createEntryForm({
     if (foodPicker) {
       return Boolean(foodPicker.read().entry);
     }
+    const hasTime = (hoursInput?.value.trim() ?? '') !== '' || (minutesInput?.value.trim() ?? '') !== '';
     if (isTimes) {
       if (!showCount) {
         return true;
       }
-      return Boolean(countInput?.checked)
-        || (hoursInput?.value.trim() ?? '') !== ''
-        || (minutesInput?.value.trim() ?? '') !== ''
-        || comment.value.trim() !== '';
+      return Boolean(countInput?.checked) || hasTime;
     }
     if (goal.measure === 'time') {
-      return (hoursInput?.value.trim() ?? '') !== '' || (minutesInput?.value.trim() ?? '') !== '';
+      return hasTime;
     }
     return (amountInput?.value.trim() ?? '') !== '';
   }
@@ -408,7 +649,12 @@ export function createEntryForm({
     endQuestion();
     syncSubmit();
     try {
-      await submit(nextEntry);
+      if (showWhen && whenMode === 'custom' && whenIso) {
+        await submit(nextEntry, { when: whenIso });
+      }
+      else {
+        await submit(nextEntry);
+      }
     }
     catch (problem) {
       pending = false;
@@ -446,11 +692,42 @@ export function createEntryForm({
         syncSubmit();
         return;
       }
-      if (foodRead.entry.label && [...foodRead.entry.label].length > labelMax()) {
+      const merged = { ...foodRead.entry };
+      let seconds = 0;
+      if (isStatus) {
+        const extra = parseEntry({
+          checked: false,
+          amount: '0',
+          hours: hoursInput ? hoursInput.value : '',
+          minutes: minutesInput ? minutesInput.value : '',
+          label: '',
+        }, labelMax());
+        if (extra.errors?.time) {
+          fail(extra.errors.time);
+          return;
+        }
+        if (extra.entry?.['time-spent-seconds']) {
+          merged['time-spent-seconds'] = extra.entry['time-spent-seconds'];
+          seconds = extra.seconds;
+        }
+        const combinedLabel = [foodRead.entry.label, comment.value.trim()].filter(Boolean).join('\n');
+        if (combinedLabel) {
+          merged.label = combinedLabel;
+        }
+      }
+      if (merged.label && [...merged.label].length > labelMax()) {
         fail(`Use at most ${labelMax()} characters.`);
         return;
       }
-      post(foodRead.entry);
+      if (seconds > CONFIRM_ABOVE_SECONDS) {
+        question.textContent = STRINGS.ask(seconds);
+        confirm.hidden = false;
+        submitWrap.hidden = true;
+        element.dataset.pending = JSON.stringify(merged);
+        anyway.focus();
+        return;
+      }
+      post(merged);
       return;
     }
     const checked = showCount && isTimes
@@ -507,8 +784,11 @@ export function createEntryForm({
       event.stopPropagation();
       onCancel();
     }
-    else if (event.key === 'Enter' && !event.isComposing) {
+    else if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
       const target = event.target;
+      if (whenPopover?.contains(target)) {
+        return;
+      }
       const isComment = target === comment;
       if ((isComment && !event.shiftKey) || (!isComment && target.matches?.('input:not([type="checkbox"])'))) {
         event.preventDefault();
@@ -533,5 +813,8 @@ export function createEntryForm({
     },
     submit: onSubmit,
     syncSubmit,
+    destroy() {
+      whenPopoverCtrl?.destroy();
+    },
   };
 }

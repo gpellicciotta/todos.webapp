@@ -1,13 +1,13 @@
 import { listFoods } from '../core/foods.js';
 import { readFoodCatalogue } from '../core/preferences.js';
-import { createFoodPicker, growLogComment } from './food-picker.js';
 /**
  * Task editor: every field of one task, saved on change, with no Save button.
  *
  * Four tabs under the header split the sections, with the vendored tabs.js; each open starts on Status (`TSK-18`).
  * Status: period navigation (`‹`, `›`, `Today`) on recurring tasks (`TSK-25`), the progress box with its meter and verdict,
- * the actions no log derives (Mark started, Check off, Mark not done, Log one, Reopen), the Log form,
- * and the period's live entries with Remove, Select bulk removal, and Undo (TSK-21, TSK-22, TSK-24).
+ * the actions no log derives (Mark started, Check off, Mark not done, Log one, Reopen),
+ * the period's live entries with Remove, Select bulk removal, and Undo, and the right-aligned Add entry button that opens
+ * the shared entry form box in place with When, optional Time spent, Comment, and the Times count checkbox (`TSK-21`, `TSK-22`, `TSK-24`, `TSK-26`).
  * Past periods read from the service while connected and from the local stores in local mode.
  * What is logged decides the status, so there are no status buttons; the rules of progress sit in core/progress.js.
  * Notes: the note thread (`NOT-1` to `NOT-6`), whose add field also searches it.
@@ -44,6 +44,7 @@ import { renderLinks } from '../ui/markdown.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
+import { createEntryForm, zonedWallTime } from './entry-form.js';
 import { entryItem, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
 import { createTaskHistory, readServerOccurrences } from './task-history.js';
 import { createNoteThread } from './notes.js';
@@ -64,7 +65,10 @@ const STRINGS = Object.freeze({
   toGo: (words) => `${words} to go.`, leftBefore: (words) => `${words} left before the limit.`, noReading: 'No reading yet.',
   reached: 'Target reached.', within: 'Stayed within the limit.', endedBelow: 'The window ended below the target.',
   endedAbove: 'The window ended above the limit.', cancelled: 'This task is cancelled.', carried: ' (carried)', max: 'max ',
-  log: 'Log', logForm: 'Log an entry', logLabel: 'Comment', logCheck: 'Check', logTime: 'Time spent', logAmount: 'Amount', logReading: 'Reading',
+  addEntry: 'Add entry', addEntryOn: (period) => `Add entry on ${period}`, closeAddEntry: 'Close Add entry', close: 'Close',
+  countsAsDone: 'Counts as done', countsAsOne: 'Counts as one',
+  futureWhen: 'Enter a time that is not in the future.', outsidePeriods: 'That time is outside the task\'s periods.',
+  beforeStart: 'Enter a time on or after the task starts.',
   entries: 'Entries', entriesEmpty: 'No entries yet.',
   prevPeriod: 'Previous period', nextPeriod: 'Next period', todayButton: 'Today',
   select: 'Select', done: 'Done', remove: 'Remove',
@@ -76,10 +80,7 @@ const STRINGS = Object.freeze({
   pastNoReading: 'Failed: no reading logged.', pastAbove: 'Failed: ended above the limit.',
   pastBelow: 'Failed: ended below the target.', pastCancelled: 'Cancelled.',
   pastMissed: 'Missed: ended below the target.', pastPartly: 'Partly done: ended below the target.',
-  undo: 'Undo', undoEntry: (what) => `Undo ${what}`, logNothing: 'Enter a value to log.',
-  logAmountInvalid: 'Enter an amount from 0 to 999,999,999,999.999, with at most 3 decimals.',
-  logTimeInvalid: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.',
-  longTime: (hours, minutes) => `Log ${hours} h ${minutes} min? That is more than 12 hours.`, change: 'Change', logAnyway: 'Log anyway',
+  undo: 'Undo', undoEntry: (what) => `Undo ${what}`,
   you: 'You', collaborator: 'Collaborator', 
   goal: 'Goal', check: 'Check', atLeast: 'At least', atMost: 'At most', measure: 'Measure', target: 'Target', unit: 'Unit',
   measures: [['checks', 'Checks'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Reading (latest)']],
@@ -525,39 +526,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const actions = el(doc, 'div', 'task-editor__actions');
   actions.append(markStarted, checkOff, markNotDone, logOne, reopen);
 
-  // The Log form shows every measure, with the goal's measure first.
-  const logForm = el(doc, 'form', 'task-editor__log');
-  logForm.dataset.part = 'log-form';
-  logForm.noValidate = true;
-  logForm.setAttribute('aria-label', STRINGS.logForm);
-  const logAmount = createEditorField(doc, { label: STRINGS.logAmount, name: 'log-amount', type: 'text' });
-  logAmount.control.inputMode = 'decimal';
-  logAmount.control.autocomplete = 'off';
-  const logHours = createEditorField(doc, { label: STRINGS.hours, name: 'log-hours', type: 'number', hideLabel: true });
-  const logMinutes = createEditorField(doc, { label: STRINGS.minutes, name: 'log-minutes', type: 'number', hideLabel: true });
-  for (const field of [logHours, logMinutes]) {
-    Object.assign(field.control, { min: '0', step: '1' });
-    field.control.inputMode = 'numeric';
-  }
-  logMinutes.control.max = '59';
-  const logLabel = createEditorField(doc, { label: STRINGS.logLabel, name: 'log-label', tag: 'textarea' });
-  logLabel.control.rows = 1;
-  logLabel.control.classList.add('log-comment');
-  logLabel.control.addEventListener('input', () => growLogComment(logLabel.control));
-  logLabel.control.autocomplete = 'off';
-  const logLabelCount = el(doc, 'span', 'field__hint');
-  logLabelCount.hidden = true;
-  logLabel.element.append(logLabelCount);
-  const updateLogLabelCount = () => {
-    const length = [...logLabel.control.value].length;
-    const max = store.labelMax?.() ?? 500;
-    logLabelCount.hidden = length <= max * 0.8;
-    logLabelCount.textContent = `${length} / ${max}`;
-  };
-  logLabel.control.addEventListener('input', updateLogLabelCount);
-  const logAmountPart = part('log-amount');
-  logAmountPart.append(logAmount.element);
-  const logTimePart = part('log-time');
   /** Build a labeled duration group from two independently named fields. */
   function durationGroup(label, hourField, minuteField, id) {
     const group = el(doc, 'div', 'field duration-field');
@@ -575,28 +543,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     group.append(heading, fields);
     return group;
   }
-  logTimePart.append(durationGroup(STRINGS.logTime, logHours, logMinutes, `log-duration-${n}`));
-  const logParts = { time: logTimePart, amount: logAmountPart };
-  const logFields = el(doc, 'div', 'task-editor__log-fields');
-  const logError = part('log-error', 'p');
-  logError.classList.add('field__error');
-  logError.setAttribute('role', 'status');
-  const logConfirm = part('log-confirm');
-  logConfirm.classList.add('task-editor__log-confirm');
-  logConfirm.setAttribute('role', 'alert');
-  const confirmText = el(doc, 'p', 'task-editor__log-question');
-  const confirmChange = actionButton('log-change', STRINGS.change);
-  const confirmAnyway = actionButton('log-anyway', STRINGS.logAnyway, 'primary');
-  logConfirm.append(confirmText, confirmChange, confirmAnyway);
-  logConfirm.hidden = true;
-  const logSubmit = el(doc, 'button', 'button button--primary', STRINGS.log);
-  logSubmit.type = 'submit';
-  logSubmit.dataset.action = 'log';
-  const checkLog = actionButton('check-log', 'Check & Log');
-  const logActions = el(doc, 'div', 'task-editor__log-actions');
-  logActions.append(checkLog, logSubmit);
-  const pickerSlot = el(doc, 'div', 'task-editor__food-slot');
-  logForm.append(pickerSlot, logFields, logLabel.element, logError, logConfirm, logActions);
 
   // Period navigation heads Status on recurring tasks: previous, the period title on one line, next, and Today when away.
   const periodNav = el(doc, 'div', 'period-nav');
@@ -632,24 +578,31 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   entriesEmpty.classList.add('editor-panel__details');
   entriesBlock.append(entriesEmpty, entriesList);
 
+  // Right-aligned Add entry button, opening the shared entry form box in place under Entries (`TSK-24`, `TSK-25`).
+  const addEntryBar = el(doc, 'div', 'add-entry');
+  addEntryBar.dataset.part = 'add-entry-bar';
+  const addEntryButton = el(doc, 'button', 'button button--secondary');
+  addEntryButton.type = 'button';
+  addEntryButton.dataset.action = 'open-add-entry';
+  const addEntryLabel = el(doc, 'span', '', STRINGS.addEntry);
+  addEntryButton.append(spriteIcon(doc, 'plus'), addEntryLabel);
+  addEntryBar.append(addEntryButton);
+  const addEntrySlot = el(doc, 'div', 'status-add-slot');
+
   const statusSection = section(panels.status, 'status');
   statusSection.append(periodNav, windowLine, uncancelHint, progressBox, statusFields);
   statusFields.append(actions);
-  rule(statusFields);
-  statusFields.append(el(doc, 'h3', 'editor-panel__section-title', STRINGS.log), logForm);
   rule(statusSection);
-  statusSection.append(entriesHead, entriesBlock);
+  statusSection.append(entriesHead, entriesBlock, addEntryBar, addEntrySlot);
 
   // What the last fill showed, so a click acts on the state the user saw.
   let shownOccurrence = null;
+  let shownIsCurrent = true;
   let closedSeries = false;
   let liveEntries = [];
+  let addEntryController = null;
   const pendingRemovals = new Map();
   let posting = Promise.resolve();
-  let logOwn = null;
-  let foodPicker = null;
-  let foodPickerTaskId = null;
-  let logClosed = false;
 
   /**
    * Run a store operation in order, after those of earlier clicks; a failure shows a toast.
@@ -792,6 +745,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
     const trigger = delta < 0 ? prevPeriod : nextPeriod;
     const hadFocus = doc.activeElement === trigger;
+    closeAddEntry(false);
     selecting = false;
     selectedIds.clear();
     if (delta < 0) {
@@ -857,6 +811,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       return;
     }
     const hadFocus = doc.activeElement === todayPeriod;
+    closeAddEntry(false);
     selecting = false;
     selectedIds.clear();
     viewedOccurrence = null;
@@ -917,6 +872,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   });
   selectEntries.addEventListener('click', () => {
     if (!readOnly && liveEntries.length) {
+      closeAddEntry(false);
       selecting = true;
       selectedIds.clear();
       showEntries(progressOf(shownOccurrence, task['lifecycle-rules']));
@@ -931,6 +887,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     updateSelectBar();
     (!selectEntries.hidden ? selectEntries : statusLine).focus();
   });
+  addEntryButton.addEventListener('click', () => openAddEntry());
   removeSelected.addEventListener('click', () => {
     const picked = liveEntries.filter((entry) => selectedIds.has(entry.id));
     if (picked.length) {
@@ -1606,6 +1563,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     selectEntries.hidden = !canSelect || selecting;
     removeSelected.hidden = !selecting;
     doneSelect.hidden = !selecting;
+    addEntryBar.hidden = readOnly || selecting || Boolean(addEntryController);
     const picked = [...selectedIds].filter((id) => liveEntries.some((entry) => entry.id === id)).length;
     removeSelected.textContent = STRINGS.removeSelected(picked);
     removeSelected.disabled = picked === 0;
@@ -1658,52 +1616,178 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
   }
 
-  /** Synchronize Status Log submit disabled state when food parts are active. */
-  function syncFoodLogSubmit() {
-    if (!foodPicker) {
-      logSubmit.disabled = logClosed;
+  /**
+   * Close an open Add entry box, destroy its popover controller, and optionally return focus to Add entry.
+   * @param {boolean} [refocus] whether to move focus back to the Add entry button
+   */
+  function closeAddEntry(refocus = false) {
+    if (!addEntryController) {
       return;
     }
-    const foodState = foodPicker.read();
-    const hasTime = logHours.control.value.trim() !== '' || logMinutes.control.value.trim() !== '';
-    logSubmit.disabled = logClosed || foodState.invalid || (!foodState.entry && !hasTime);
+    addEntryController.form.destroy();
+    addEntryController = null;
+    addEntrySlot.replaceChildren();
+    addEntryBar.hidden = readOnly || selecting;
+    if (refocus) {
+      (!addEntryBar.hidden && !addEntryButton.disabled ? addEntryButton : statusLine).focus();
+    }
   }
 
   /**
-   * Show the Log form for the goal of the shown occurrence, with its own field first.
-   * @param {ReturnType<typeof progressOf>} p the progress of the shown occurrence
-   * @param {{checks: boolean, closed: boolean}} gate whether checks are disabled and whether the occurrence is closed
+   * Compute the default `When` ISO timestamp for a past period: noon on its last day in the task timezone,
+   * clamped inside `[start-time, due-time)`. Current periods default to `null` ("Now").
+   * @param {object} occurrence the shown occurrence
+   * @param {boolean} isCurrent whether it is the current occurrence
+   * @returns {string|null} default ISO timestamp or null for Now
    */
-  function showLogForm(p, gate) {
+  function defaultWhenFor(occurrence, isCurrent) {
+    if (isCurrent) {
+      return null;
+    }
+    const opts = dayOptions();
+    const zone = isValidTimezone(opts.timeZone ?? '') ? opts.timeZone : undefined;
+    const lastDay = periodDays(occurrence, opts).last;
+    const noonMs = Date.parse(zonedWallTime(lastDay, 12, 0, zone));
+    const startMs = Date.parse(occurrence['start-time']);
+    const endMs = occurrence['due-time'] ? Date.parse(occurrence['due-time']) - 1000 : now().getTime();
+    return new Date(Math.max(startMs, Math.min(endMs, noonMs))).toISOString();
+  }
+
+  /**
+   * Post an entry from the Status Add entry box, resolving any chosen When date to its target occurrence.
+   * @param {object} entry validated log entry payload
+   * @param {{when?: string}} [meta] optional custom When metadata
+   */
+  async function submitAddEntry(entry, meta) {
+    const whenIso = meta?.when ?? null;
+    const rules = task['lifecycle-rules'];
+    const recurring = isRecurring(rules);
+    let opts = null;
+    let nextViewed = viewedOccurrence;
+    let switchPeriod = false;
+    if (whenIso) {
+      const whenMs = Date.parse(whenIso);
+      if (whenMs > now().getTime() + 60_000) {
+        throw Object.assign(new Error(STRINGS.futureWhen), { name: 'ValidationError' });
+      }
+      if (recurring) {
+        await loadPastData();
+        if (destroyed || !task) {
+          return;
+        }
+        const shownTask = displayTask(task, now());
+        const current = shownTask['current-occurrence'];
+        const matched = knownOccurrences(shownTask).find((occ) => {
+          const startMs = Date.parse(occ['start-time']);
+          const dueMs = occ['due-time'] ? Date.parse(occ['due-time']) : Infinity;
+          return whenMs >= startMs && whenMs < dueMs;
+        });
+        if (!matched) {
+          throw Object.assign(new Error(STRINGS.outsidePeriods), { name: 'ValidationError' });
+        }
+        opts = matched.occurrence === current.occurrence ? { time: whenIso } : { occurrence: matched.occurrence, time: whenIso };
+        if (matched.occurrence !== shownOccurrence?.occurrence) {
+          nextViewed = matched.occurrence === current.occurrence ? null : matched.occurrence;
+          switchPeriod = true;
+        }
+      }
+      else {
+        const startMs = Date.parse(shownOccurrence?.['start-time'] ?? '');
+        if (Number.isFinite(startMs) && whenMs < startMs) {
+          throw Object.assign(new Error(STRINGS.beforeStart), { name: 'ValidationError' });
+        }
+        opts = { time: whenIso };
+      }
+    }
+    else if (recurring && !shownIsCurrent) {
+      nextViewed = null;
+      switchPeriod = true;
+    }
+    const result = opts ? await store.logEntry(taskId, entry, opts) : await store.logEntry(taskId, entry);
+    if (destroyed || !task) {
+      return;
+    }
+    if (switchPeriod) {
+      viewedOccurrence = nextViewed;
+    }
+    closeAddEntry(true);
+    if (switchPeriod) {
+      fillStatus();
+      (!addEntryBar.hidden && !addEntryButton.disabled ? addEntryButton : statusLine).focus();
+    }
+    const eventId = result?.event?.id;
+    if (eventId) {
+      const p = progressOf(shownOccurrence, rules);
+      const words = entryWords(entry, p, locale) || entry.label || 'entry';
+      toaster.show(`Logged ${words}.`, {
+        undo: true,
+        onAction: () => run(() => store.undoLog(taskId, eventId)),
+      });
+    }
+  }
+
+  /**
+   * Open the Status Add entry box in place under Entries and focus its first key field.
+   */
+  function openAddEntry() {
+    if (!task || !shownOccurrence || readOnly || selecting || addEntryButton.disabled || addEntryController) {
+      return;
+    }
+    const rules = task['lifecycle-rules'];
+    const p = progressOf(shownOccurrence, rules);
+    const title = shownIsCurrent ? STRINGS.addEntry : STRINGS.addEntryOn(periodTitle.textContent);
+    const box = el(doc, 'form', 'quick-log status-add');
+    box.dataset.part = 'add-entry';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', title);
+    box.noValidate = true;
+    const head = el(doc, 'div', 'quick-log__head');
+    const headingNode = el(doc, 'p', 'quick-log__title', title);
+    const closeBtn = iconButton('close', STRINGS.closeAddEntry);
+    closeBtn.classList.add('quick-log__close');
+    closeBtn.dataset.action = 'close-add';
+    closeBtn.title = STRINGS.close;
+    closeBtn.addEventListener('click', () => closeAddEntry(true));
+    head.append(headingNode, closeBtn);
+
     const foods = readFoodCatalogue() && p.measure === 'amount' && p.unit?.trim().toLowerCase() === 'kcal'
-      ? listFoods().filter((entry) => !entry.errors && entry.food?.units?.length)
+      ? listFoods().filter((item) => !item.errors && item.food?.units?.length)
       : [];
-    if (foods.length && (!foodPicker || foodPickerTaskId !== taskId)) {
-      foodPicker = createFoodPicker({ document: doc, foods, onChange: syncFoodLogSubmit });
-      foodPickerTaskId = taskId;
-      pickerSlot.replaceChildren(foodPicker.element);
-    }
-    else if (!foods.length) {
-      foodPicker = null;
-      foodPickerTaskId = null;
-      pickerSlot.replaceChildren();
-    }
-    const own = p.measure === 'checks' ? 'check' : p.measure === 'time' ? 'time' : 'amount';
-    if (own !== logOwn) {
-      logOwn = own;
-      logFields.replaceChildren(...[...(own === 'check' ? [] : [own]), ...['amount', 'time'].filter((kind) => kind !== own)].map((kind) => logParts[kind]));
-    }
-    logParts.amount.hidden = Boolean(foodPicker);
-    const unitName = p.unit ? ` (${p.unit})` : '';
-    logAmount.element.querySelector('.field__label').textContent = `${p.measure === 'reading' ? STRINGS.logReading : STRINGS.logAmount}${own === 'amount' ? unitName : ''}`;
-    // A cancelled task still logs time and amounts; a closed occurrence takes no entry.
-    logClosed = gate.closed;
-    checkLog.disabled = gate.checks || gate.closed;
-    foodPicker?.setDisabled(gate.closed);
-    syncFoodLogSubmit();
-    for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
-      control.disabled = gate.closed;
-    }
+    const countLabel = p.direction !== 'at-most' && p.target <= 1 ? STRINGS.countsAsDone : STRINGS.countsAsOne;
+    const form = createEntryForm({
+      document: doc,
+      goal: { measure: p.measure, unit: p.unit, target: p.target, direction: p.direction },
+      mode: 'add',
+      foods,
+      latestReading: p.measure === 'reading' ? p.value : null,
+      labelMax: () => store.labelMax?.() ?? 500,
+      showWhen: true,
+      defaultWhen: defaultWhenFor(shownOccurrence, shownIsCurrent),
+      now,
+      dayOptions,
+      showCount: p.measure === 'checks',
+      countLabel,
+      disableCount: shownOccurrence.status === 'cancelled',
+      showExtraTime: p.measure !== 'checks' && p.measure !== 'time',
+      submit: submitAddEntry,
+      onFailed: fail,
+    });
+    box.append(head, form.element);
+    box.addEventListener('submit', (event) => {
+      event.preventDefault();
+      form.submit();
+    });
+    box.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeAddEntry(true);
+      }
+    });
+    addEntryController = { occurrence: shownOccurrence.occurrence, form, box };
+    addEntrySlot.replaceChildren(box);
+    addEntryBar.hidden = true;
+    form.focus();
   }
 
   /**
@@ -1763,6 +1847,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const closed = occurrence['close-time'] !== null;
     const focused = statusSection.contains(doc.activeElement) ? doc.activeElement : null;
     shownOccurrence = occurrence;
+    shownIsCurrent = isCurrent;
     closedSeries = recurring && isCurrent && closed;
     liveEntries = isCurrent && stale ? [] : entriesOf(occurrence.occurrence);
 
@@ -1804,14 +1889,13 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       paceMark.style.setProperty('--pace-share', `${windowShare(occurrence, now()) * 100}%`);
     }
 
-    // Status actions and the Log form show only on the current period for editors, and only while preconditions hold (`TSK-4`).
+    // Status actions show only on the current period for editors, and only while preconditions hold (`TSK-4`).
     const cancelled = status === 'cancelled';
     const countable = p.measure === 'checks';
     const checkGoal = countable && p.direction === 'at-least' && p.target <= 1;
     const done = status === 'completed';
     const canLog = !cancelled && status !== 'failed' && !closedSeries && !upcoming;
     statusFields.hidden = !isCurrent || readOnly;
-    logForm.hidden = !isCurrent || readOnly;
     checkOff.hidden = !checkGoal || done || !canLog;
     markNotDone.hidden = !checkGoal || !done || cancelled || closedSeries || upcoming;
     logOne.hidden = !countable || checkGoal || !canLog || (closed && p.direction === 'at-most');
@@ -1827,7 +1911,13 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     const finished = !currentCancelled && current['close-time'] !== null;
     cancelTask.disabled = readOnly || finished;
     cancelTask.title = finished ? STRINGS.cancelFinished : '';
-    showLogForm(p, { checks: cancelled, closed: closed && !cancelled });
+    addEntryLabel.textContent = isCurrent ? STRINGS.addEntry : STRINGS.addEntryOn(periodTitle.textContent);
+    const cannotAdd = upcoming || closedSeries || (isCurrent && !recurring && closed && !cancelled);
+    addEntryButton.disabled = cannotAdd;
+    if (addEntryController && (readOnly || selecting || cannotAdd || addEntryController.occurrence !== occurrence.occurrence)) {
+      closeAddEntry(false);
+    }
+    addEntryBar.hidden = readOnly || selecting || Boolean(addEntryController);
     showEntries(p);
     updateSelectBar();
     // Only a part of the controls counts as hidden; the Status tab itself may be hidden while a store change fills it.
@@ -1836,157 +1926,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       statusLine.focus();
     }
   }
-
-  /**
-   * Read the Log form into an entry, showing a field error for a value that breaks a rule.
-   * @returns {{entry: object, seconds: number}|null} the entry and its time, or null when the form is invalid
-   */
-  function readLogForm(withCheck = false) {
-    const entry = {};
-    const errors = [];
-    for (const field of [logAmount, logHours, logMinutes, logLabel]) {
-      field.setError(null);
-    }
-    logError.textContent = '';
-    if (withCheck) {
-      entry.checked = true;
-    }
-    let foodLabel = '';
-    if (foodPicker) {
-      const foodRead = foodPicker.read();
-      if (foodRead.error) {
-        errors.push([null, foodRead.error]);
-      }
-      else if (foodRead.entry) {
-        entry.amount = foodRead.entry.amount;
-        if (foodRead.entry.food) {
-          entry.food = foodRead.entry.food;
-        }
-        if (foodRead.entry.label) {
-          foodLabel = foodRead.entry.label;
-        }
-      }
-    }
-    else {
-      const amountText = logAmount.control.value.trim();
-      if (!logParts.amount.hidden && amountText !== '') {
-        const amount = Number(amountText);
-        if (!/^\d+(\.\d{1,3})?$/.test(amountText) || amount > 999_999_999_999.999) {
-          errors.push([logAmount, STRINGS.logAmountInvalid]);
-        }
-        else {
-          entry.amount = amount;
-        }
-      }
-    }
-    const hoursText = logHours.control.value.trim();
-    const minutesText = logMinutes.control.value.trim();
-    if (!logParts.time.hidden && (hoursText !== '' || minutesText !== '')) {
-      const hoursValue = hoursText === '' ? 0 : Number(hoursText);
-      const minutesValue = minutesText === '' ? 0 : Number(minutesText);
-      const seconds = hoursValue * 3600 + minutesValue * 60;
-      if (!Number.isInteger(hoursValue) || !Number.isInteger(minutesValue) || hoursValue < 0 || minutesValue < 0 || minutesValue > 59 || seconds < 60 || seconds > 2_147_483_647) {
-        errors.push([logHours, STRINGS.logTimeInvalid]);
-      }
-      else {
-        entry['time-spent-seconds'] = seconds;
-      }
-    }
-    const label = [foodLabel, logLabel.control.value.trim()].filter(Boolean).join('\n');
-    const max = store.labelMax?.() ?? 500;
-    if ([...label].length > max) {
-      errors.push([logLabel, `Use at most ${max} characters.`]);
-    }
-    else if (label) {
-      entry.label = label;
-    }
-    if (errors.length === 0 && !('checked' in entry || 'amount' in entry || 'time-spent-seconds' in entry)) {
-      const first = logOwn === 'time' ? logHours : (logOwn === 'amount' && !foodPicker) ? logAmount : null;
-      errors.push([first, STRINGS.logNothing]);
-    }
-    for (const [field, message] of errors) {
-      if (field) {
-        field.setError(message);
-      }
-      else {
-        logError.textContent = message;
-      }
-    }
-    return errors.length === 0 ? { entry, seconds: entry['time-spent-seconds'] ?? 0 } : null;
-  }
-
-  /**
-   * Store an entry of the Log form, then clear the form; a rejected entry stays in the form with its error.
-   * @param {object} entry the entry
-   */
-  function logEntry(entry) {
-    logConfirm.hidden = true;
-    logActions.hidden = false;
-    run(async () => {
-      try {
-        await store.logEntry(taskId, entry);
-      }
-      catch (error) {
-        if (error?.name === 'ValidationError') {
-          if (foodPicker && logOwn === 'amount') {
-            logError.textContent = error.message;
-          }
-          else {
-            (logOwn === 'time' ? logHours : logOwn === 'amount' ? logAmount : logLabel).setError(error.message);
-          }
-          return;
-        }
-        throw error;
-      }
-      for (const control of [logAmount.control, logHours.control, logMinutes.control, logLabel.control]) {
-        control.value = '';
-      }
-      foodPicker?.reset();
-      syncFoodLogSubmit();
-      updateLogLabelCount();
-    });
-  }
-
-  let askedEntry = null;
-  function submitLog(withCheck = false) {
-    if (logSubmit.disabled || (withCheck && checkLog.disabled) || !logConfirm.hidden) {
-      return;
-    }
-    const read = readLogForm(withCheck);
-    if (!read) {
-      return;
-    }
-    // A duration above 12 hours asks in place first, as ADR-0006 asks of clients.
-    if (read.seconds > 12 * 3600) {
-      askedEntry = read.entry;
-      confirmText.textContent = STRINGS.longTime(Math.floor(read.seconds / 3600), Math.floor((read.seconds % 3600) / 60));
-      logConfirm.hidden = false;
-      logActions.hidden = true;
-      confirmAnyway.focus();
-      return;
-    }
-    logEntry(read.entry);
-  }
-  logForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    submitLog();
-  });
-  logHours.control.addEventListener('input', syncFoodLogSubmit);
-  logMinutes.control.addEventListener('input', syncFoodLogSubmit);
-  checkLog.addEventListener('click', () => submitLog(true));
-  confirmChange.addEventListener('click', () => {
-    askedEntry = null;
-    logConfirm.hidden = true;
-    logActions.hidden = false;
-    logHours.control.focus();
-  });
-  confirmAnyway.addEventListener('click', () => {
-    if (askedEntry) {
-      const entry = askedEntry;
-      askedEntry = null;
-      logEntry(entry);
-    }
-  });
 
   /**
    * Tell whether a field keeps its value on a fill: while focused or showing an error.
@@ -2181,6 +2120,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {
       closing = true;
+      closeAddEntry(false);
       flushRemovals();
       doc.defaultView?.removeEventListener('pagehide', flushRemovals);
       // Closing, such as with Back, fires no change or focusout, so typed values save here, also a fixed invalid one.

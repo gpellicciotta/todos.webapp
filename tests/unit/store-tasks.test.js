@@ -859,4 +859,23 @@ describe('log entries', () => {
     const after = await store.updateTask(task.id, { status: 'ready' });
     expect(after['current-occurrence']).toMatchObject({ progress: 0, status: 'ready' });
   });
+
+  it('stores a valid custom timestamp on logEntry, clamps future and past-period bounds, and rejects invalid times', async () => {
+    const task = await store.createTask({
+      description: 'Water',
+      'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'goal-measure': 'amount', 'goal-target': 8, 'goal-unit': 'cups' },
+    });
+    // Advance into day 2 so day 1 is a stored past occurrence.
+    clock.now = Date.parse('2026-11-05T15:00:00.000Z');
+    await store.getTask(task.id);
+    const customCurrent = await store.logEntry(task.id, { amount: 2 }, { time: '2026-11-05T10:30:00.000Z' });
+    expect(customCurrent.event['creation-time']).toBe('2026-11-05T10:30:00.000Z');
+    const clampedFuture = await store.logEntry(task.id, { amount: 1 }, { time: '2026-11-06T00:00:00.000Z' });
+    expect(clampedFuture.event['creation-time']).toBe('2026-11-05T15:00:00.000Z');
+    const customPast = await store.logEntry(task.id, { amount: 3 }, { occurrence: 1, time: '2026-11-04T12:00:00.000Z' });
+    expect(customPast.event['creation-time']).toBe('2026-11-04T12:00:00.000Z');
+    const clampedPast = await store.logEntry(task.id, { amount: 1 }, { occurrence: 1, time: '2026-11-05T14:00:00.000Z' });
+    expect(clampedPast.event['creation-time']).toBe('2026-11-04T23:59:59.999Z');
+    await expect(store.logEntry(task.id, { amount: 1 }, { time: 'not-a-date' })).rejects.toMatchObject({ name: 'ValidationError', field: 'time' });
+  });
 });
