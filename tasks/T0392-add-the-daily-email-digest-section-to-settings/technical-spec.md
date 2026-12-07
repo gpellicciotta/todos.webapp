@@ -10,12 +10,23 @@
 
 ### Declared Files
 - src/js/core/preferences.js
+- src/js/core/backup-settings.js
 - src/js/views/settings.js
 - src/js/sync/settings.js
+- src/service-worker.js
 - tests/unit/preferences.test.js
+- tests/unit/backup-settings.test.js
+- tests/unit/settings-sync.test.js
+- tests/unit/settings.test.js
 - tests/e2e/daily-digest.spec.js
 - docs/specs/backup-format.md
+- docs/tutorial/getting-started.md
+- docs/tutorial/faq.md
 - CHANGELOG.md
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
+Size note: Crosses the typical line because backup validation, service worker version bump, unit tests, and Help tutorial/FAQ updates all ship with one cohesive Settings feature.
 
 ### Tests
 - Unit: a valid value reads back; a missing, malformed, or out-of-range `time` reads as off.

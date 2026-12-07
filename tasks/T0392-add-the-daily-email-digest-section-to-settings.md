@@ -1,6 +1,7 @@
 ---
 id: T0392
 owner: "@gemini"
+session: antigravity-20261207-dbda74
 needs: []
 branch: task/T0392-add-the-daily-email-digest-section-to-settings
 worktree: .plan/work/T0392-add-the-daily-email-digest-section-to-settings
@@ -21,14 +22,14 @@ Completion check: `npx vitest run` and `npx playwright test tests/e2e/daily-dige
 Size estimate: 7 files, 350 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read T0391's spec, preferences.js, sync/settings.js, settings.js, and the settings tests.
-- [ ] **[Implement]** Author failing unit tests for read, write, validation, defaults, and sync of the setting.
-- [ ] **[Implement]** Author a failing e2e test for the section: switch, time, connected-only, and persistence.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
-- [ ] **[Implement]** Add the setting to SYNCED_SETTINGS and preferences, and the section and time zone handling to Settings.
-- [ ] **[Verify]**    Run the unit suite, the affected e2e specs, lint, and the service-worker check.
-- [ ] **[Visual]**    Screenshot the section before and after at 390 and 1280 px in light and dark.
-- [ ] **[Doc]**       Update the Help tutorial and FAQ for the digest, the backup format notes, and CHANGELOG.md.
+- [x] **[Read]**      Read T0391's spec, preferences.js, sync/settings.js, settings.js, and the settings tests.
+- [x] **[Implement]** Author failing unit tests for read, write, validation, defaults, and sync of the setting.
+- [x] **[Implement]** Author a failing e2e test for the section: switch, time, connected-only, and persistence.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Implement]** Add the setting to SYNCED_SETTINGS and preferences, and the section and time zone handling to Settings.
+- [x] **[Verify]**    Run the unit suite, the affected e2e specs, lint, and the service-worker check.
+- [x] **[Visual]**    Screenshot the section before and after at 390 and 1280 px in light and dark.
+- [x] **[Doc]**       Update the Help tutorial and FAQ for the digest, the backup format notes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -40,4 +41,30 @@ Size estimate: 7 files, 350 lines
 
 - [2026-12-06] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-07] **[Read]**
+  Read T0391 specs, wireframe, preferences.js, backup-settings.js, sync/settings.js, settings.js, and unit/e2e settings tests.
+
+- [2026-12-07] **[Verify]**
+  Confirmed red-phase failures: 14 unit tests and 4 e2e tests failed as expected before implementation.
+
+- [2026-12-07] **[Implement]**
+  Added todos.daily-digest and timezone sync, backup validation, Daily email digest Settings section, and SW version bump.
+  - Added backup-settings.js, service-worker.js, and unit test files.
+  - Size note: crosses typical line with cohesive feature, tests, and docs.
+
+- [2026-12-07] **[Visual]**
+  Captured before and after Settings screenshots at 390 and 1280 px in light and dark.
+  - Before: [390 light](T0392-add-the-daily-email-digest-section-to-settings/before-settings-connected-390-light.png), [1280 dark](T0392-add-the-daily-email-digest-section-to-settings/before-settings-connected-1280-dark.png).
+  - After on: [390 light](T0392-add-the-daily-email-digest-section-to-settings/after-settings-digest-on-390-light.png), [1280 dark](T0392-add-the-daily-email-digest-section-to-settings/after-settings-digest-on-1280-dark.png).
+  - After off/local: [390 off](T0392-add-the-daily-email-digest-section-to-settings/after-settings-connected-off-390-light.png), [1280 local](T0392-add-the-daily-email-digest-section-to-settings/after-settings-local-1280-light.png).
+
+- [2026-12-07] **[Doc]**
+  Updated Help tutorial, FAQ, backup-format.md, and CHANGELOG.md for the daily email digest.
+
+- [2026-12-07] **[Verify]**
+  Verified 2506 unit tests, 68 e2e tests, ESLint, SW check, and markdown lint; proof in validation-proof.md.
+  - Files touched: 12.
+  - Lines touched: 606.
+  - Reopenings: 0.
 
