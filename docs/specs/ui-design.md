@@ -1290,8 +1290,10 @@ Wireframe: [Stats](../design/ui-wireframes.html#stats); one task: [Stats tab](#s
   History already lags behind sync and holds two lists; the numbers would sit far from the chart that explains them.
 - D. A strip of status icons per period instead of a chart.
   It reads like a habit tracker, but 30 cells cannot be 44 px targets; the overview keeps it as dots.
-- **[Feedback Needed]** Open: a Completion by weekday chart for daily tasks, which shows when a habit breaks; deferred.
-- **[Feedback Needed]** Open: export of stats, which `Out of Scope` in [requirements.md](../requirements.md) excludes as CSV; the JSON backup holds the data.
+- **[Decided]** Stats cover recurring tasks only; one-off tasks get none.
+  Until a task has two finished periods, its tab and overview row show "Not enough history yet."
+- **[Decided]** The JSON backup is the only export of the data behind stats; `Out of Scope` in [requirements.md](../requirements.md) excludes CSV.
+- **[Decided]** A Completion by weekday chart for daily tasks is not drawn yet.
 
 ### Foods
 Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](../design/ui-wireframes.html#quick-entry).
