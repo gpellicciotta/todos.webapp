@@ -5,9 +5,9 @@ session: antigravity-20261206-dac647
 needs: []
 branch: task/T0393-change-the-settings-hint-about-closed-app-reminders
 worktree: .plan/work/T0393-change-the-settings-hint-about-closed-app-reminders
-status: active
+status: completed
 started_at: "2026-12-07T10:53:16Z"
-ended_at: —
+ended_at: "2026-12-07T11:34:15Z"
 review: agent
 preview: none
 protocol: standard
@@ -15,13 +15,17 @@ size_status: approved
 size_estimate: 8 files, 70 lines
 usage:
   worker: {turns: 3, duration_s: 843.0, input: 387938, output: 39928, cache_read: 8996692}
-work_duration: 48239.7
+  review: {turns: 1, duration_s: 77.5, input: 12, output: 2178, cache_read: 265921, cache_write: 59910}
+work_duration: 271.6
 size_approved: 8 files, 70 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-07T08:35:45Z"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T11:32:51Z"
+reviewed_by: "@claude"
+review_session: claude-20261207-b4fadd
+completion-commit: 6a4686237f6e3730ee3e8367fb639933b2699400
 ---
 # T0393: Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour
 
@@ -39,7 +43,7 @@ Size estimate: 4 files, 10 lines
 - [x] **[Implement]** Change the pushOn hint in settings.js to say up to 1 hour.
 - [x] **[Verify]**    Run the unit suite and the reminders e2e spec.
 - [x] **[Doc]**       Fix the wording in ui-wireframes.html, the Help text if any, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -90,4 +94,11 @@ Size estimate: 4 files, 10 lines
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @claude: The closed-app reminder hint now says "up to 1 hour" in Settings, the wireframes, the FAQ, `ui-design.md`, `requirements.md` (REM-12), and.
+  - Findings: [review-findings-1.md](T0393-change-the-settings-hint-about-closed-app-reminders/review-findings-1.md).
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
