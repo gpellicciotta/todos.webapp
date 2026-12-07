@@ -1,11 +1,11 @@
 ---
 id: T0382
-owner: ~
-needs: [T0381, T0379]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0382-edit-an-entry-in-quick-entry-and-status
+worktree: .plan/work/T0382-edit-an-entry-in-quick-entry-and-status
+status: active
+started_at: "2026-12-07T09:05:18Z"
 ended_at: —
 review: agent
 preview: none
