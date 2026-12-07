@@ -4,15 +4,18 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-07T18:38:44Z"
-ended_at: —
+ended_at: "2026-12-07T18:56:55Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T18:54:11Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261207-098db0
+completion-commit: cc2b5e209600fe84fd3d16199c38249d644b99dd
 ---
 # T0398: Show multi-day entry times by recurrence: clock, weekday, day, or date, with an ISO fallback
 
@@ -32,7 +35,7 @@ Size note: one concern; call sites, tests, docs, and the time column width only 
 - [x] **[Implement]** Pass the style through task-editor, task-history, task-list, and quick-log.
 - [x] **[Verify]**    Run affected unit tests and the sharing and wireframes e2e specs.
 - [x] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
@@ -49,4 +52,11 @@ Size note: one concern; call sites, tests, docs, and the time column width only 
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0398-show-multi-day-entry-times-by-recurrence-clock/review-findings-1.md).
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 

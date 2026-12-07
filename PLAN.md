@@ -2,30 +2,10 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [x] T0397 Rename the Checks measure to Check count and Reading to Latest value in the app and its docs.
-- [x] T0396 Show food suggestions only once something is typed in Food, not when the empty field gets focus.
-- [x] T0395 Show who logged each entry in Status and quick entry on shared tasks, after the time as History does.
-- [x] T0390 Turn links in entry comments and task and list descriptions into clickable links.
-- [x] T0389 Render notes as Markdown and turn every link in a note into a clickable link.
-- [x] T0388 Send and read the optional food values on log entries in the store, sync, and backup, where the server supports them.
-- [x] T0374 Wireframe and specify the entry form, quick entry, and row clicks of the entry redesign.
-- [x] T0375 Wireframe and specify Status period navigation, Add entry, entry editing, Status actions, and History Edit entries.
-- [x] T0376 Let the store post log and undo-log events into any earlier occurrence, dropping the 24-hour grace rule.
-- [x] T0377 Make a click uncheck a done to-do, add Details to the log toast, and open quick entry by long-press.
-- [x] T0378 Rebuild quick entry on the shared entry form, with the period's entries, editing, and close after Log.
-- [x] T0379 Replace the food picker with one Food field, a plain kcal number, Quantity, and the kcal sum.
-- [x] T0380 Add period navigation to the Status tab, showing each period's progress and entries with Remove and Select.
-- [x] T0381 Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent.
-- [x] T0382 Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
-- [x] T0383 Replace the Status stepper and Check off previous period with Log one and Mark not done.
-- [x] T0384 Add an Edit entries button to each History occurrence that opens Status at that period.
-- [x] T0385 Document quick entry access and correcting past entries in the Help tutorial and FAQ.
-- [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
-- [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
-- [x] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
-- [x] T0392 Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
-- [x] T0393 Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
-- [x] T0394 Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
+- [ ] T0401 [needs: T0400] Round the pace of Check count goals down to whole checks when judging behind pace.
+- [ ] T0400 Show behind pace only once half of the window is gone, then judge it by the pace of the window.
+- [ ] T0399 Show the Finished today only checkbox right of a curly brace around Completed, Failed, and Cancelled in the Status filter.
+- [x] T0398 Show multi-day entry times by recurrence: clock, weekday, day, or date, with an ISO fallback.
 
 ## Backlog
 *(Currently no tasks)*
