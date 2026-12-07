@@ -5,12 +5,20 @@ session: antigravity-20261207-dbda74
 needs: []
 branch: task/T0392-add-the-daily-email-digest-section-to-settings
 worktree: .plan/work/T0392-add-the-daily-email-digest-section-to-settings
-status: active
+status: completed
 started_at: "2026-12-07T10:37:29Z"
-ended_at: —
+ended_at: "2026-12-07T11:29:40Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 916.2, input: 338337, output: 54091, cache_read: 10233101}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-07T10:52:57Z"
+work_duration: 929.5
+reviewed_by: "@gpellicciotta"
+completion-commit: 701ce17c50c998a3f05d3508f3f555451c513b4c
 ---
 # T0392: Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone
 
@@ -30,7 +38,7 @@ Size estimate: 7 files, 350 lines
 - [x] **[Verify]**    Run the unit suite, the affected e2e specs, lint, and the service-worker check.
 - [x] **[Visual]**    Screenshot the section before and after at 390 and 1280 px in light and dark.
 - [x] **[Doc]**       Update the Help tutorial and FAQ for the digest, the backup format notes, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -67,4 +75,13 @@ Size estimate: 7 files, 350 lines
   - Files touched: 12.
   - Lines touched: 606.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
