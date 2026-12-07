@@ -1,6 +1,7 @@
 ---
 id: T0397
 owner: "@gemini"
+session: antigravity-20261207-9c9f66
 needs: []
 branch: task/T0397-rename-the-checks-measure-to-check-count-and
 worktree: .plan/work/T0397-rename-the-checks-measure-to-check-count-and
@@ -38,14 +39,46 @@ Size estimate: 10 files, 150 lines
 - Follow the Layout and Alignment Rules; assert the Rules editor and Status at 390 and 1280 px with tests/e2e/geometry.js.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Rules editor, entry form, and progress strings, and list every user-facing hit.
-- [ ] **[Implement]** Change unit and e2e expectations to the new labels and confirm they fail.
-- [ ] **[Implement]** Rename the labels and texts in src.
-- [ ] **[Verify]**    Run unit and affected e2e suites, geometry checks at 390 and 1280 px, lint, and the SW check.
-- [ ] **[Doc]**       Update requirements.md, ui-design.md, the wireframes, the gallery, the FAQ, and CHANGELOG.md.
-- [ ] **[Visual]**    Screenshot the Rules editor and a Latest value task's Status before and after at 390 and 1280 px.
+- [x] **[Read]**      Read the Rules editor, entry form, and progress strings, and list every user-facing hit.
+- [x] **[Implement]** Change unit and e2e expectations to the new labels and confirm they fail.
+- [x] **[Implement]** Rename the labels and texts in src.
+- [x] **[Verify]**    Run unit and affected e2e suites, geometry checks at 390 and 1280 px, lint, and the SW check.
+- [x] **[Doc]**       Update requirements.md, ui-design.md, the wireframes, the gallery, the FAQ, and CHANGELOG.md.
+- [x] **[Visual]**    Screenshot the Rules editor and a Latest value task's Status before and after at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-07] **[Read]**
+  Audited src, docs, and tests for Checks, Reading, and Times task user-facing strings.
+  - 4 view files in src need label updates.
+  - Visual style gallery only uses Reading as a book list name.
+
+- [2026-12-07] **[Implement]**
+  Updated unit and e2e expectations, confirmed red-phase failures, then renamed measure labels in src views.
+  - task-editor, entry-form, quick-log, task-list, and SW updated.
+  - Size note: 18 files form one atomic user-facing rename across UI, tests, and docs.
+
+- [2026-12-07] **[Doc]**
+  Updated requirements, ui-design, visual-style-guide, ui-wireframes, implementor-faq, Help tutorial/FAQ, and CHANGELOG.
+
+- [2026-12-07] **[Visual]**
+  Captured before and after screenshots of Rules editor and Latest value Status at 390 and 1280 px.
+  - [Rules before 390](T0397-rename-the-checks-measure-to-check-count-and/rules-editor-before-390.png) and [after](T0397-rename-the-checks-measure-to-check-count-and/rules-editor-after-390.png).
+  - [Rules before 1280](T0397-rename-the-checks-measure-to-check-count-and/rules-editor-before-1280.png) and [after](T0397-rename-the-checks-measure-to-check-count-and/rules-editor-after-1280.png).
+  - [Status before 390](T0397-rename-the-checks-measure-to-check-count-and/status-latest-value-before-390.png) and [after](T0397-rename-the-checks-measure-to-check-count-and/status-latest-value-after-390.png).
+  - [Status before 1280](T0397-rename-the-checks-measure-to-check-count-and/status-latest-value-before-1280.png) and [after](T0397-rename-the-checks-measure-to-check-count-and/status-latest-value-after-1280.png).
+
+- [2026-12-07] **[Verify]**
+  Passed full unit suite (2495), task-editor e2e (53), quick-log/wireframes e2e, lint, and SW check.
+  - Geometry checks passed at 390 and 1280 px.
+  - Recorded verbatim outputs in validation-proof.md.
+
+- [2026-12-07] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 18.
+  - Lines touched: 273.
+  - Reopenings: 0.
+
