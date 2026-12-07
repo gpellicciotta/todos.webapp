@@ -5,12 +5,20 @@ session: antigravity-20261206-c11e72
 needs: []
 branch: task/T0391-wireframe-and-specify-the-daily-email-digest-section
 worktree: .plan/work/T0391-wireframe-and-specify-the-daily-email-digest-section
-status: active
+status: completed
 started_at: "2026-12-06T21:55:14Z"
-ended_at: —
+ended_at: "2026-12-07T08:43:38Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 580.7, input: 275150, output: 41800, cache_read: 9333497}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-06T22:05:03Z"
+work_duration: 590.9
+reviewed_by: "@gpellicciotta"
+completion-commit: 2d97e0812a957c2763de5dd315dd787162ddd2f7
 ---
 # T0391: Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses
 
@@ -29,7 +37,7 @@ Size estimate: 4 files, 120 lines
 - [x] **[Visual]**    Add the Daily email digest block to the settings wireframe in its off, on, and local states.
 - [x] **[Doc]**       Specify the section in ui-design.md and add a CHANGELOG.md entry.
 - [x] **[Visual]**    Screenshot the wireframe at 390 and 1280 px in light and dark and link the screenshots.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -70,4 +78,13 @@ Size estimate: 4 files, 120 lines
   - Files touched: 3.
   - Lines touched: 60.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gpellicciotta: Wireframes approved.
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
