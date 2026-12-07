@@ -19,13 +19,13 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0382 Edit an entry in quick entry and Status as a new log plus an undo, warning when a verdict changes.
 - [x] T0383 Replace the Status stepper and Check off previous period with Log one and Mark not done.
 - [x] T0384 Add an Edit entries button to each History occurrence that opens Status at that period.
-- [~] T0385 [owner: @gemini] Document quick entry access and correcting past entries in the Help tutorial and FAQ.
+- [x] T0385 Document quick entry access and correcting past entries in the Help tutorial and FAQ.
 - [x] T0386 Remove the unused per-unit description field from the food catalogue format, store, import, and export.
 - [x] T0387 List every task to migrate to a Times or Time spent goal, from the 2026-12-04 backup.
 - [x] T0391 Wireframe and specify the Daily email digest section of Settings: a switch, a local time, and the time zone it uses.
 - [ ] T0392 Add the Daily email digest section to Settings, stored in the synced todos.daily-digest setting with the device time zone.
 - [ ] T0393 [owner: @gemini] Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour.
-- [ ] T0394 [needs: T0385, T0392, T0393] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
+- [ ] T0394 [needs: T0392, T0393] Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it.
 
 ## Backlog
 *(Currently no tasks)*

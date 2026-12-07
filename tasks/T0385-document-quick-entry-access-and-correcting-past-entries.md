@@ -5,17 +5,22 @@ session: antigravity-20261207-46d7b7
 needs: []
 branch: task/T0385-document-quick-entry-access-and-correcting-past-entries
 worktree: .plan/work/T0385-document-quick-entry-access-and-correcting-past-entries
-status: active
+status: completed
 started_at: "2026-12-07T10:18:38Z"
-ended_at: —
+ended_at: "2026-12-07T10:37:08Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 832.7, input: 270570, output: 48774, cache_read: 9472996}
-review_status: pending
+  review: {turns: 1, duration_s: 261.4, input: 142653, output: 10863, cache_read: 1985174}
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T10:32:41Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261207-b7197c
+work_duration: 1109.7
+completion-commit: 3f59b2b79073444728c237f0a160cafab744a1cc
 ---
 # T0385: Document quick entry access and correcting past entries in the Help tutorial and FAQ
 
@@ -34,7 +39,7 @@ Size estimate: 6 files, 250 lines, plus regenerated screenshots
 - [x] **[Doc]**       Add the new shots to scripts/site-files.mjs and rerun scripts/capture-help-images.mjs.
 - [x] **[Visual]**    Inspect every regenerated screenshot in light and dark for current UI and placeholder data.
 - [x] **[Verify]**    Run the help docs test and markdown lint, and open Help to check the new sections.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -67,4 +72,11 @@ Size estimate: 6 files, 250 lines, plus regenerated screenshots
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0385-document-quick-entry-access-and-correcting-past-entries/review-findings-1.md).
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
