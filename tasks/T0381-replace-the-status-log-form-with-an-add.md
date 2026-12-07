@@ -5,16 +5,16 @@ session: antigravity-20261206-e9c35d
 needs: []
 branch: task/T0381-replace-the-status-log-form-with-an-add
 worktree: .plan/work/T0381-replace-the-status-log-form-with-an-add
-status: suspended
+status: active
 started_at: "2026-12-06T19:55:59Z"
 ended_at: —
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1519.1, input: 617583, output: 112515, cache_read: 31200647}
+  worker: {turns: 3, duration_s: 1883.7, input: 721491, output: 135658, cache_read: 34987421}
   review: {turns: 2, duration_s: 778.8, input: 417042, output: 29833, cache_read: 5690202, cache_write: 60309}
-work_duration: 2380.5
+work_duration: 2759.3
 review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-06T20:21:53Z"
@@ -27,7 +27,19 @@ review_session: antigravity-20261206-2df624
 Build Status's Add entry box that T0375 specified, on the entry form of T0378.
 It opens from a right-aligned Add entry button and is titled with the shown period.
 It holds the measure's parts, Time spent, Comment, When, and on Times tasks "Counts as done" or "Counts as one".
-Status allows an entry with only a comment on Amount and Reading tasks.
+Every entry carries a value, and Comment is always optional; there are no comment-only entries.
+The owner decided this on 2026-12-07, resolving Round 1 Defect 1 without store, backup, or server changes.
+
+## Rework Rules (Round 1 Defect 1)
+- Times: a checked entry counts; an unchecked entry needs a Time spent and does not count.
+- Time spent needs a time; Amount and Food need an amount; Reading needs a reading, where 0 is valid.
+- Log stays disabled until the entry has its value, in Status and in quick entry.
+- A free-form note belongs in the task's notes, not in an entry.
+- In docs/specs/ui-design.md, drop "Status allows an entry with only a comment on Amount and Reading tasks".
+- Reword "An unchecked entry can record time or a comment without counting" to require a time.
+- Reword "Off logs only time and comment without counting" the same way.
+- Replace the mocked comment-only unit test with tests that Log stays disabled for comment-only entries.
+- Add a test through the real store.logEntry for each entry kind the form enables.
 Completion check: `npx vitest run tests/unit/task-editor.test.js` and `npx playwright test tests/e2e/task-editor.spec.js` pass.
 Size estimate: 6 files, 380 lines
 
@@ -97,4 +109,8 @@ Size estimate: 6 files, 380 lines
   Suspended awaiting human decision on Round 1 Defect #1: Reading and unchecked-Times comment-only entries conflict with store, backup, and todos.server ADR-0006 requiring checked, time-spent-seconds, or amount.
   - Option A: allow label-only log events across local-store, store/tasks, backup, and todos.server.
   - Option B: scope comment-only to Amount (amount: 0) and disable Log on Reading/unchecked-Times.
+
+- [2026-12-07] **[Decided]**
+  Owner ruled out comment-only entries: every entry carries a check, time, amount, or reading, with an optional comment.
+  - Notes cover free-form remarks; see Rework Rules.
 
