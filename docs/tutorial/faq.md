@@ -106,6 +106,13 @@ A task with a date only reminds at 9:00 that day.
 While you are connected, reminders also arrive with ToDo's closed, up to 4 hours before the task is due; the notification names the due time.
 On an iPhone or iPad this needs ToDo's added to the Home Screen.
 
+## How does the daily email digest work?
+The daily email digest is off by default and requires a connected account.
+Turn on **Send a daily email digest** in [Settings, Daily email digest](https://todos.pellicciotta.com/#/settings?section=daily-digest).
+Pick a **Send around** time (default `07:30`) and check your **Time zone**.
+The service emails overdue tasks and tasks due today, tomorrow, and within 7 days, skipping empty days.
+Mail arrives within an hour after your chosen time, and both settings sync across connected devices.
+
 ## How do I share a list?
 Sharing needs a connection, so [connect](https://todos.pellicciotta.com/#/connect) first.
 Open the list from [Lists](https://todos.pellicciotta.com/#/lists), choose ![the actions button](img/icons/more-vertical.svg) and then **Share list**, and enter an email address and a role.

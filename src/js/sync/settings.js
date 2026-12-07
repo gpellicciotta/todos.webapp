@@ -25,8 +25,8 @@ const ETAG_KEY = 'settings.etag';
 const VIEW_LIST = 'todos.view.list.';
 /** The edit time sent for a value stored before edit times existed: older than any real edit, and inside the service's range. */
 export const OLDEST_EDIT_TIME = '2000-01-01T00:00:00.000Z';
-/** The service's name rule and its limit of names per request. */
-const NAME_RULE = /^todos\.[a-z0-9]+([.-][a-z0-9]+)*$/;
+/** The service's name rule (`timezone` or `todos.*`) and its limit of names per request. */
+const NAME_RULE = /^(timezone|todos\.[a-z0-9]+([.-][a-z0-9]+)*)$/;
 const MAX_NAMES = 500;
 
 /**

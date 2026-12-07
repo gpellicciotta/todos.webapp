@@ -107,6 +107,7 @@ This step is optional.
 In [Settings, Connection](https://todos.pellicciotta.com/#/connect), sign in to sync across devices and to share lists.
 Access is by invitation, so ask someone who uses ToDo's to invite you.
 Once connected, turn on [reminders](https://todos.pellicciotta.com/#/settings?section=reminders) to be told when tasks come due.
+You can also enable the [daily email digest](https://todos.pellicciotta.com/#/settings?section=daily-digest) for a daily email of overdue and upcoming tasks.
 
 ![The Connection section of Settings, which explains sync and offers to sign in](img/settings-connection.png)
 

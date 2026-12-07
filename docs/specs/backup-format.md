@@ -129,6 +129,7 @@ An import first validates the whole file; any failure changes nothing and names 
 - The text must be valid JSON holding one object with `format` set to `todos-backup`.
 - `format-version` must be 1, 2, 3, or 4; other values fail with code `unsupported-version`.
 - Optional `settings` must be an object containing only synced setting names and `todos.theme`, with valid values.
+  - `todos.daily-digest` holds `{ "enabled": boolean, "time": "HH:MM" }` in 24-hour time; `timezone` holds an IANA zone string.
 - `app-version` must be a non-empty string, and `export-time` a valid time.
 - `lists`, `tasks`, `memberships`, and `notes` must be arrays of objects.
   Formats 2 and 3 also need `lifecycle-rules` and `events` arrays, and read `occurrences` when present.

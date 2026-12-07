@@ -927,6 +927,124 @@ describe('Food catalogue setting', () => {
   });
 });
 
+describe('Daily email digest in Settings', () => {
+  function mountDigest({ state = 'connected', seed = {}, deviceZone = 'Europe/Brussels', storage: customStorage } = {}) {
+    const view = document.body.appendChild(document.createElement('div'));
+    const data = new Map(Object.entries(seed).map(([key, value]) => [key, JSON.stringify(value)]));
+    const storage = customStorage ?? {
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => data.set(key, String(value)),
+      removeItem: (key) => data.delete(key),
+    };
+    const listeners = new Set();
+    let current = state;
+    const session = {
+      state: () => current,
+      account: () => (current === 'local' ? null : { name: 'Jane Doe', email: 'jane@example.com', server: 'https://todos.example.com' }),
+      serverUrl: () => 'https://todos.example.com',
+      subscribe: (listener) => (listeners.add(listener), () => listeners.delete(listener)),
+    };
+    const toaster = { show: vi.fn() };
+    const screen = mountSettings(view, { session, toaster, getStorage: () => storage, deviceTimezone: () => deviceZone });
+    const section = view.querySelector('section[aria-labelledby="settings-daily-digest"]');
+    return {
+      view, section, data, toaster, screen,
+      setState(next) {
+        current = next;
+        listeners.forEach((listener) => listener(next));
+      },
+    };
+  }
+
+  it('shows a hint and Connect link in local mode without controls', () => {
+    const { section } = mountDigest({ state: 'local' });
+    expect(section.querySelector('[role="switch"]')).toBeNull();
+    expect(section.querySelector('input[type="time"]')).toBeNull();
+    expect(section.querySelector('a.sharing__connect')?.getAttribute('href')).toBe('#/connect');
+    expect(section.textContent).toContain('The service sends the mail, so it needs an account.');
+  });
+
+  it('starts off at 07:30 with disabled time and timezone, and stores device timezone when turned on', () => {
+    const { section, data } = mountDigest({ deviceZone: 'Europe/Brussels' });
+    const toggle = section.querySelector('[data-daily-digest="switch"]');
+    const time = section.querySelector('[data-daily-digest="time"]');
+    const zone = section.querySelector('[data-daily-digest="timezone"]');
+    expect(toggle.checked).toBe(false);
+    expect(time.value).toBe('07:30');
+    expect(time.disabled).toBe(true);
+    expect(zone.disabled).toBe(true);
+    expect(zone.value).toBe('Europe/Brussels');
+    expect(data.has('timezone')).toBe(false);
+
+    toggle.click();
+    expect(toggle.checked).toBe(true);
+    expect(time.disabled).toBe(false);
+    expect(zone.disabled).toBe(false);
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: true, time: '07:30' });
+    expect(JSON.parse(data.get('timezone'))).toBe('Europe/Brussels');
+  });
+
+  it('keeps an existing account timezone unchanged when turned on, and displays UTC when enabled without one', () => {
+    const existing = mountDigest({ seed: { timezone: 'America/New_York' }, deviceZone: 'Europe/Brussels' });
+    existing.section.querySelector('[data-daily-digest="switch"]').click();
+    expect(JSON.parse(existing.data.get('timezone'))).toBe('America/New_York');
+    expect(existing.section.querySelector('[data-daily-digest="timezone"]').value).toBe('America/New_York');
+
+    const fallback = mountDigest({ seed: { 'todos.daily-digest': { enabled: true, time: '08:00' } }, deviceZone: 'Europe/Brussels' });
+    expect(fallback.section.querySelector('[data-daily-digest="timezone"]').value).toBe('UTC');
+  });
+
+  it('saves valid time and timezone edits, rejects invalid values with a field error, and preserves them when turned off', () => {
+    const { section, data } = mountDigest({ seed: { 'todos.daily-digest': { enabled: true, time: '07:30' }, timezone: 'Europe/Brussels' } });
+    const toggle = section.querySelector('[data-daily-digest="switch"]');
+    const time = section.querySelector('[data-daily-digest="time"]');
+    const zone = section.querySelector('[data-daily-digest="timezone"]');
+
+    time.value = '09:15';
+    time.dispatchEvent(new Event('change'));
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: true, time: '09:15' });
+
+    zone.value = 'Mars/Olympus';
+    zone.dispatchEvent(new Event('change'));
+    expect(zone.getAttribute('aria-invalid')).toBe('true');
+    expect(JSON.parse(data.get('timezone'))).toBe('Europe/Brussels');
+
+    zone.value = 'Asia/Tokyo';
+    zone.dispatchEvent(new Event('change'));
+    expect(zone.getAttribute('aria-invalid')).toBeNull();
+    expect(JSON.parse(data.get('timezone'))).toBe('Asia/Tokyo');
+
+    toggle.click();
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: false, time: '09:15' });
+    expect(JSON.parse(data.get('timezone'))).toBe('Asia/Tokyo');
+    expect(time.disabled).toBe(true);
+    expect(zone.disabled).toBe(true);
+  });
+
+  it('follows remote downloads and session disconnect, and reports storage failures', () => {
+    const { section, data, setState, screen } = mountDigest();
+    data.set('todos.daily-digest', JSON.stringify({ enabled: true, time: '06:00' }));
+    data.set('timezone', JSON.stringify('UTC'));
+    announceSettings(['todos.daily-digest', 'timezone']);
+    expect(section.querySelector('[data-daily-digest="switch"]').checked).toBe(true);
+    expect(section.querySelector('[data-daily-digest="time"]').value).toBe('06:00');
+    expect(section.querySelector('[data-daily-digest="timezone"]').value).toBe('UTC');
+
+    setState('local');
+    expect(section.querySelector('a.sharing__connect')).not.toBeNull();
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: true, time: '06:00' });
+    screen.destroy();
+
+    const blocked = mountDigest({ storage: { getItem: () => null, setItem: () => {
+      throw new Error('blocked');
+    } } });
+    const toggle = blocked.section.querySelector('[data-daily-digest="switch"]');
+    toggle.click();
+    expect(toggle.checked).toBe(false);
+    expect(blocked.toaster.show).toHaveBeenCalled();
+  });
+});
+
 describe('sections that moved to Help', () => {
   /** @returns {HTMLElement} a freshly mounted Settings screen */
   function mountScreen() {
@@ -936,9 +1054,9 @@ describe('sections that moved to Help', () => {
     return view;
   }
 
-  it('keeps Appearance, Adding tasks, Reminders, Data, and Connection, with no Keyboard shortcuts or About section', () => {
+  it('keeps Appearance, Adding tasks, Reminders, Daily email digest, Data, and Connection, with no Keyboard shortcuts or About section', () => {
     const titles = [...mountScreen().querySelectorAll('section > h2')].map((heading) => heading.textContent);
-    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Sidebar', 'Reminders', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
+    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Sidebar', 'Reminders', 'Daily email digest', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
   });
 
   it('shows no shortcut list, version line, add field syntax, or source link', () => {

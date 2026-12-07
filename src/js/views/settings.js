@@ -17,9 +17,12 @@
  */
 
 import { backupFileName, exportBackup } from '../core/backup.js';
+import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import {
-  DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl, readEnterAdds, readFoodCatalogue, readHideEmptyLists, readReminderLead, readReminders, readServerUrl, readTheme,
-  touchesSetting, writeEnterAdds, writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
+  DAILY_DIGEST_TIME_RULE, DEFAULT_DAILY_DIGEST_TIME, DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl,
+  readAccountTimezone, readDailyDigest, readEnterAdds, readFoodCatalogue, readHideEmptyLists, readReminderLead,
+  readReminders, readServerUrl, readTheme, touchesSetting, writeAccountTimezone, writeDailyDigest, writeEnterAdds,
+  writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
 } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
@@ -57,6 +60,19 @@ const STRINGS = Object.freeze({
   pushUnavailable: 'The service cannot send reminders to a closed app right now. Reminders still work while ToDo\'s is open.',
   pushUnsupported: 'This browser cannot receive reminders while ToDo\'s is closed.',
   pushIos: 'On iPhone and iPad, reminders with ToDo\'s closed need ToDo\'s on the Home Screen: choose Share, then Add to Home Screen.',
+  dailyDigest: 'Daily email digest',
+  dailyDigestSwitch: 'Send a daily email digest',
+  dailyDigestHint: 'Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. Skips days with none.',
+  dailyDigestLocalHint: 'Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. The service sends the mail, so it needs an account.',
+  dailyDigestConnect: 'Connect to turn on the daily email digest.',
+  dailyDigestTime: 'Send around',
+  dailyDigestTimeHint: 'Arrives within an hour after this time.',
+  dailyDigestTimeError: 'Enter a time such as 07:30.',
+  dailyDigestTimezone: 'Time zone',
+  dailyDigestTimezoneHint: 'Sets your account time zone, used for the digest and date-only server reminders.',
+  dailyDigestTimezoneError: 'Enter a timezone such as Europe/Brussels.',
+  dailyDigestNotSaved: 'The daily email digest choice could not be saved on this device, so it stays as it was.',
+  dailyDigestTimezoneNotSaved: 'The time zone could not be saved on this device, so it stays as it was.',
   data: 'Data',
   exportBackup: 'Export backup',
   importBackup: 'Import backup',
@@ -122,7 +138,7 @@ const STRINGS = Object.freeze({
 });
 
 /** The sections that a link such as `#/settings?section=data` may name. */
-const SECTIONS = Object.freeze(['appearance', 'adding', 'sidebar', 'reminders', 'foods', 'data', 'connection']);
+const SECTIONS = Object.freeze(['appearance', 'adding', 'sidebar', 'reminders', 'daily-digest', 'foods', 'data', 'connection']);
 
 /**
  * Create a settings section with its heading.
@@ -408,6 +424,202 @@ function remindersSection(doc, getStorage, toaster, notification, now, push) {
   showPush(push?.status());
   element.append(label, hint, field, problem, pushLine);
   return { element, destroy: push?.subscribe(showPush) ?? (() => {}) };
+}
+
+/**
+ * Create the Daily email digest section: connected-only switch, Send around time, and account Time zone (`DIG-1` to `DIG-6`).
+ * Local mode shows a hint and a Connect link without controls or network calls (`LOC-3`).
+ * @param {Document} doc the document
+ * @param {object} options the preference storage, the session, the toaster, and the device timezone reader
+ * @returns {{element: HTMLElement, destroy: () => void}} the section and its listener cleanup
+ */
+function dailyDigestSection(doc, { getStorage, session, toaster, deviceTimezone = browserTimezone }) {
+  const element = section(doc, 'daily-digest', STRINGS.dailyDigest);
+  const body = make(doc, 'div', 'settings__body');
+  element.append(body);
+  let wasLocal = null;
+  let controls = null;
+
+  /**
+   * Show or clear an inline error on one of the digest fields.
+   * @param {HTMLInputElement} input the control
+   * @param {HTMLElement} hint the persistent hint element
+   * @param {HTMLElement} error the error element
+   * @param {boolean} show whether the error is visible
+   */
+  function setFieldError(input, hint, error, show) {
+    error.hidden = !show;
+    if (show) {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', `${hint.id} ${error.id}`);
+    }
+    else {
+      input.removeAttribute('aria-invalid');
+      input.setAttribute('aria-describedby', hint.id);
+    }
+  }
+
+  /** Sync the connected controls from storage. */
+  function syncFields() {
+    if (!controls) {
+      return;
+    }
+    const digest = readDailyDigest(getStorage);
+    const storedZone = readAccountTimezone(getStorage);
+    controls.toggle.checked = digest.enabled;
+    controls.time.value = digest.time;
+    controls.time.disabled = !digest.enabled;
+    controls.zone.disabled = !digest.enabled;
+    controls.zone.value = storedZone ?? (digest.enabled ? 'UTC' : deviceTimezone());
+    setFieldError(controls.time, controls.timeHint, controls.timeError, false);
+    setFieldError(controls.zone, controls.zoneHint, controls.zoneError, false);
+  }
+
+  /** Render local or connected controls when the mode changes. */
+  function render() {
+    const isLocal = session.state() === 'local';
+    if (isLocal === wasLocal) {
+      return;
+    }
+    wasLocal = isLocal;
+    if (isLocal) {
+      controls = null;
+      const hint = make(doc, 'p', 'settings__hint', STRINGS.dailyDigestLocalHint);
+      const link = make(doc, 'a', 'sharing__connect', STRINGS.dailyDigestConnect);
+      link.href = '#/connect';
+      body.replaceChildren(hint, link);
+      return;
+    }
+
+    const label = make(doc, 'label', 'switch');
+    const toggle = doc.createElement('input');
+    toggle.className = 'switch__control';
+    toggle.type = 'checkbox';
+    toggle.setAttribute('role', 'switch');
+    toggle.dataset.dailyDigest = 'switch';
+    const hint = make(doc, 'p', 'settings__hint', STRINGS.dailyDigestHint);
+    hint.id = 'settings-daily-digest-hint';
+    toggle.setAttribute('aria-describedby', hint.id);
+    label.append(toggle, doc.createTextNode(STRINGS.dailyDigestSwitch));
+
+    const timeField = make(doc, 'div', 'field');
+    const timeLabel = make(doc, 'label', 'field__label', STRINGS.dailyDigestTime);
+    timeLabel.htmlFor = 'settings-daily-digest-time';
+    const time = make(doc, 'input', 'field__control');
+    Object.assign(time, { id: timeLabel.htmlFor, name: 'daily-digest-time', type: 'time' });
+    time.dataset.dailyDigest = 'time';
+    const timeHint = make(doc, 'p', 'field__hint', STRINGS.dailyDigestTimeHint);
+    timeHint.id = 'settings-daily-digest-time-hint';
+    const timeError = make(doc, 'p', 'field__error');
+    timeError.id = 'settings-daily-digest-time-error';
+    timeError.hidden = true;
+    timeError.append(spriteIcon(doc, 'alert'), doc.createTextNode(STRINGS.dailyDigestTimeError));
+    timeField.append(timeLabel, time, timeHint, timeError);
+
+    const zoneField = make(doc, 'div', 'field');
+    const zoneLabel = make(doc, 'label', 'field__label', STRINGS.dailyDigestTimezone);
+    zoneLabel.htmlFor = 'settings-daily-digest-timezone';
+    const zone = make(doc, 'input', 'field__control');
+    Object.assign(zone, { id: zoneLabel.htmlFor, name: 'daily-digest-timezone', type: 'text', autocomplete: 'off', spellcheck: false });
+    zone.setAttribute('autocorrect', 'off');
+    zone.setAttribute('autocapitalize', 'none');
+    zone.dataset.dailyDigest = 'timezone';
+    const zones = doc.createElement('datalist');
+    zones.id = 'settings-daily-digest-zones';
+    zones.append(...(Intl.supportedValuesOf?.('timeZone') ?? []).map((name) => Object.assign(doc.createElement('option'), { value: name })));
+    zone.setAttribute('list', zones.id);
+    const zoneHint = make(doc, 'p', 'field__hint', STRINGS.dailyDigestTimezoneHint);
+    zoneHint.id = 'settings-daily-digest-timezone-hint';
+    const zoneError = make(doc, 'p', 'field__error');
+    zoneError.id = 'settings-daily-digest-timezone-error';
+    zoneError.hidden = true;
+    zoneError.append(spriteIcon(doc, 'alert'), doc.createTextNode(STRINGS.dailyDigestTimezoneError));
+    zoneField.append(zoneLabel, zone, zones, zoneHint, zoneError);
+
+    toggle.addEventListener('change', () => {
+      if (toggle.checked) {
+        const chosenTime = DAILY_DIGEST_TIME_RULE.test(time.value) ? time.value : DEFAULT_DAILY_DIGEST_TIME;
+        if (!writeDailyDigest({ enabled: true, time: chosenTime }, getStorage)) {
+          toggle.checked = false;
+          toaster?.show(STRINGS.dailyDigestNotSaved);
+          syncFields();
+          return;
+        }
+        if (readAccountTimezone(getStorage) === null) {
+          const detected = deviceTimezone();
+          const accountZone = isValidTimezone(detected) ? detected : 'UTC';
+          if (!writeAccountTimezone(accountZone, getStorage)) {
+            toaster?.show(STRINGS.dailyDigestTimezoneNotSaved);
+          }
+        }
+        syncFields();
+        return;
+      }
+      const savedTime = readDailyDigest(getStorage).time;
+      if (!writeDailyDigest({ enabled: false, time: savedTime }, getStorage)) {
+        toggle.checked = true;
+        toaster?.show(STRINGS.dailyDigestNotSaved);
+        syncFields();
+        return;
+      }
+      syncFields();
+    });
+
+    time.addEventListener('input', () => {
+      if (!timeError.hidden && DAILY_DIGEST_TIME_RULE.test(time.value)) {
+        setFieldError(time, timeHint, timeError, false);
+      }
+    });
+    time.addEventListener('change', () => {
+      if (!DAILY_DIGEST_TIME_RULE.test(time.value)) {
+        setFieldError(time, timeHint, timeError, true);
+        return;
+      }
+      setFieldError(time, timeHint, timeError, false);
+      if (!writeDailyDigest({ enabled: toggle.checked, time: time.value }, getStorage)) {
+        time.value = readDailyDigest(getStorage).time;
+        toaster?.show(STRINGS.dailyDigestNotSaved);
+      }
+    });
+
+    zone.addEventListener('input', () => {
+      if (!zoneError.hidden && isValidTimezone(zone.value.trim())) {
+        setFieldError(zone, zoneHint, zoneError, false);
+      }
+    });
+    zone.addEventListener('change', () => {
+      const value = zone.value.trim();
+      if (!isValidTimezone(value)) {
+        setFieldError(zone, zoneHint, zoneError, true);
+        return;
+      }
+      setFieldError(zone, zoneHint, zoneError, false);
+      zone.value = value;
+      if (!writeAccountTimezone(value, getStorage)) {
+        zone.value = readAccountTimezone(getStorage) ?? 'UTC';
+        toaster?.show(STRINGS.dailyDigestTimezoneNotSaved);
+      }
+    });
+
+    controls = { toggle, time, timeHint, timeError, zone, zoneHint, zoneError };
+    body.replaceChildren(label, hint, timeField, zoneField);
+    syncFields();
+  }
+
+  render();
+  const stopSession = session.subscribe(render);
+  const stopSettings = onSettingsChange((names) => {
+    if (controls && (touchesSetting(names, 'todos.daily-digest') || touchesSetting(names, 'timezone'))) {
+      syncFields();
+    }
+  });
+  return {
+    element,
+    destroy() {
+      stopSession?.();
+      stopSettings();
+    },
+  };
 }
 
 /**
@@ -992,7 +1204,8 @@ function connectionSection(doc, { getStorage, session, sync, toaster, assign, st
  */
 export function mountSettings(view, {
   getStorage, store, toaster, session = createSession({ getStorage }), sync, assign, api, url, push = null,
-  notification = globalThis.Notification ?? null, now = Date.now, navigate = (hash, { replace = false } = {}) => {
+  notification = globalThis.Notification ?? null, now = Date.now, deviceTimezone = browserTimezone,
+  navigate = (hash, { replace = false } = {}) => {
     const { location } = view.ownerDocument.defaultView;
     if (replace) {
       location.replace(hash);
@@ -1009,11 +1222,12 @@ export function mountSettings(view, {
   const adding = addingSection(doc, getStorage, toaster);
   const sidebar = sidebarSection(doc, getStorage, toaster);
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
+  const dailyDigest = dailyDigestSection(doc, { getStorage, session, toaster, deviceTimezone });
   const appearance = appearanceSection(doc, getStorage, toaster);
   const foods = foodsSection(doc, getStorage, toaster);
   const calendar = section(doc, 'calendar-feed', 'Calendar feed');
   const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
-  root.append(appearance.element, adding.element, sidebar.element, reminders.element, calendar, foods.element, data.element, connection.element);
+  root.append(appearance.element, adding.element, sidebar.element, reminders.element, dailyDigest.element, calendar, foods.element, data.element, connection.element);
   view.replaceChildren(root);
   return {
     /**
@@ -1042,6 +1256,7 @@ export function mountSettings(view, {
       adding.destroy();
       sidebar.destroy();
       reminders.destroy();
+      dailyDigest.destroy();
       calendarFeed.destroy();
       foods.destroy();
       connection.destroy();

@@ -55,3 +55,14 @@ it('rejects invalid foods and preserves legacy files without settings', () => {
     expect(parseBackup(old).settings).toBeUndefined();
   }
 });
+
+it('validates and imports daily email digest and account timezone settings', async () => {
+  expect(() => parseBackup(JSON.stringify({ ...fixture, settings: { 'todos.daily-digest': { enabled: true, time: '25:00' } } }))).toThrow('todos.daily-digest');
+  expect(() => parseBackup(JSON.stringify({ ...fixture, settings: { timezone: 'Mars/Olympus' } }))).toThrow('timezone');
+  const file = { ...fixture, settings: { 'todos.daily-digest': { enabled: true, time: '08:15' }, timezone: 'Europe/Brussels' } };
+  expect((await previewImport(store, file, 'merge', { choice: 'settings' })).settings).toBe(2);
+  await importBackup(store, file, 'merge', { choice: 'settings' });
+  expect(JSON.parse(localStorage.getItem('todos.daily-digest'))).toEqual({ enabled: true, time: '08:15' });
+  expect(JSON.parse(localStorage.getItem('timezone'))).toBe('Europe/Brussels');
+  expect(JSON.parse(localStorage.getItem('todos.settings.pending'))).toEqual(expect.arrayContaining(['todos.daily-digest', 'timezone']));
+});

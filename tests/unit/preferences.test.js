@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_SERVER_URL, parseServerUrl, readEnterAdds, readNavState, readPanelWidths, readPreference, readServerUrl, readTheme, writeEnterAdds, writeNavState,
-  writePanelWidths, writePreference, writeServerUrl, writeTheme,
+  DEFAULT_DAILY_DIGEST_TIME, DEFAULT_SERVER_URL, isSyncedSetting, parseServerUrl, readAccountTimezone, readDailyDigest,
+  readEditTimes, readEnterAdds, readNavState, readPanelWidths, readPendingSettings, readPreference, readServerUrl,
+  readTheme, writeAccountTimezone, writeDailyDigest, writeEnterAdds, writeNavState, writePanelWidths, writePreference,
+  writeServerUrl, writeTheme,
 } from '../../src/js/core/preferences.js';
 import { BUILD_DATE, VERSION } from '../../src/js/version.js';
 
@@ -197,6 +199,76 @@ describe('navigation state preference', () => {
     expect(writeNavState('wide', () => storage)).toBe(false);
     expect(readNavState(() => storage)).toBe('open');
     expect(writeNavState('rail', () => throwing)).toBe(false);
+  });
+});
+
+describe('daily email digest preference', () => {
+  it('defaults to off at 07:30 when storage is empty, throws, or holds invalid values', () => {
+    const storage = memoryStorage();
+    expect(DEFAULT_DAILY_DIGEST_TIME).toBe('07:30');
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: false, time: '07:30' });
+    expect(readDailyDigest(() => throwing)).toEqual({ enabled: false, time: '07:30' });
+    for (const bad of [
+      '{bad',
+      JSON.stringify('on'),
+      JSON.stringify({ enabled: 'yes', time: '07:30' }),
+      JSON.stringify({ enabled: true }),
+      JSON.stringify({ enabled: true, time: '25:00' }),
+      JSON.stringify({ enabled: true, time: '7:30' }),
+      JSON.stringify({ enabled: true, time: '12:60' }),
+      JSON.stringify({ enabled: true, time: '07:30:00' }),
+    ]) {
+      storage.setItem('todos.daily-digest', bad);
+      expect(readDailyDigest(() => storage), bad).toEqual({ enabled: false, time: '07:30' });
+    }
+  });
+
+  it('round-trips valid values, marks the setting pending for sync, and refuses invalid writes', () => {
+    const storage = memoryStorage();
+    expect(isSyncedSetting('todos.daily-digest')).toBe(true);
+    expect(writeDailyDigest({ enabled: true, time: '08:45' }, () => storage)).toBe(true);
+    expect(storage.data.get('todos.daily-digest')).toBe('{"enabled":true,"time":"08:45"}');
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: true, time: '08:45' });
+    expect(readPendingSettings(() => storage)).toContain('todos.daily-digest');
+    expect(readEditTimes(() => storage)['todos.daily-digest']).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+
+    expect(writeDailyDigest({ enabled: false, time: '00:00' }, () => storage)).toBe(true);
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: false, time: '00:00' });
+    expect(writeDailyDigest({ enabled: true, time: '23:59' }, () => storage)).toBe(true);
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: true, time: '23:59' });
+
+    for (const bad of [null, '07:30', { enabled: 'true', time: '07:30' }, { enabled: true, time: '24:00' }, { enabled: true, time: '' }]) {
+      expect(writeDailyDigest(bad, () => storage)).toBe(false);
+    }
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: true, time: '23:59' });
+    expect(writeDailyDigest({ enabled: true, time: '07:30' }, () => throwing)).toBe(false);
+  });
+});
+
+describe('account timezone preference', () => {
+  it('returns null when storage is empty, throws, or holds an invalid zone', () => {
+    const storage = memoryStorage();
+    expect(readAccountTimezone(() => storage)).toBeNull();
+    expect(readAccountTimezone(() => throwing)).toBeNull();
+    for (const bad of ['{bad', JSON.stringify(''), JSON.stringify('Mars/Olympus'), JSON.stringify(42)]) {
+      storage.setItem('timezone', bad);
+      expect(readAccountTimezone(() => storage), bad).toBeNull();
+    }
+  });
+
+  it('stores valid IANA zones under unprefixed timezone, marks pending, and refuses invalid names', () => {
+    const storage = memoryStorage();
+    expect(isSyncedSetting('timezone')).toBe(true);
+    expect(writeAccountTimezone('  Europe/Brussels  ', () => storage)).toBe(true);
+    expect(storage.data.get('timezone')).toBe('"Europe/Brussels"');
+    expect(readAccountTimezone(() => storage)).toBe('Europe/Brussels');
+    expect(readPendingSettings(() => storage)).toContain('timezone');
+    expect(readEditTimes(() => storage).timezone).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+
+    expect(writeAccountTimezone('Mars/Olympus', () => storage)).toBe(false);
+    expect(writeAccountTimezone('', () => storage)).toBe(false);
+    expect(readAccountTimezone(() => storage)).toBe('Europe/Brussels');
+    expect(writeAccountTimezone('UTC', () => throwing)).toBe(false);
   });
 });
 

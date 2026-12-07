@@ -1,5 +1,6 @@
 import { validateFood } from './foods.js';
-import { announceSettings, isSyncedSetting, readTheme, writePreference, writeTheme } from './preferences.js';
+import { isValidTimezone } from './periods.js';
+import { announceSettings, isSyncedSetting, isValidDailyDigest, readTheme, writeAccountTimezone, writePreference, writeTheme } from './preferences.js';
 import { LIST_SORTS } from './list-sort.js';
 import { sanitizeViewState } from '../views/view-controls.js';
 import { applyTheme } from '../ui/layout.js';
@@ -27,6 +28,12 @@ export function validBackupSetting(name, value) {
   }
   if (name === 'todos.enter-adds' || name === 'todos.food-catalogue' || name === 'todos.sidebar.hide-empty') {
     return typeof value === 'boolean';
+  }
+  if (name === 'todos.daily-digest') {
+    return isValidDailyDigest(value);
+  }
+  if (name === 'timezone') {
+    return typeof value === 'string' && isValidTimezone(value);
   }
   if (name === 'todos.lists.order') {
     return Array.isArray(value) && value.every((id) => typeof id === 'string' && id !== '');
@@ -109,7 +116,11 @@ export function changedSettings(settings, lists, getStorage = storage) {
 export function importSettings(entries, getStorage = storage) {
   const changed = [];
   for (const [name, value] of entries) {
-    const ok = name === 'todos.theme' ? writeTheme(value, getStorage) : writePreference(name.slice(6), value, getStorage);
+    const ok = name === 'todos.theme'
+      ? writeTheme(value, getStorage)
+      : name === 'timezone'
+        ? writeAccountTimezone(value, getStorage)
+        : writePreference(name.slice(6), value, getStorage);
     if (!ok) {
       throw new Error(`Could not store ${name}.`);
     }

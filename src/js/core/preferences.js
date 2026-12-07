@@ -8,13 +8,18 @@
  * Each write or removal of one records its edit time and marks it pending; every other key stays on this device.
  */
 
+import { isValidTimezone } from './periods.js';
+
 export const PREFIX = 'todos.';
 
 /**
  * The settings that follow the account while connected, as full keys; a trailing `*` matches any rest of the key.
  * A later setting joins the sync by joining this list.
  */
-export const SYNCED_SETTINGS = Object.freeze(['todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds', 'todos.sidebar.hide-empty', 'todos.food-catalogue', 'todos.food.*']);
+export const SYNCED_SETTINGS = Object.freeze([
+  'todos.view.tasks', 'todos.view.list.*', 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds',
+  'todos.sidebar.hide-empty', 'todos.food-catalogue', 'todos.food.*', 'todos.daily-digest', 'timezone',
+]);
 
 /** The map of a synced name to its ISO edit time, and the names not uploaded yet; both stay on this device. */
 export const EDIT_TIMES_KEY = 'settings.edit-times';
@@ -123,15 +128,15 @@ export function touchesSetting(names, name) {
 }
 
 /**
- * Read a preference.
- * @param {string} key the key without the prefix, such as `view.tasks`
+ * Read a JSON preference by its full storage key.
+ * @param {string} name the full storage key
  * @param {unknown} fallback the value for a missing, unreadable, or malformed entry
  * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
  * @returns {unknown} the stored value, or the fallback
  */
-export function readPreference(key, fallback, getStorage = () => globalThis.localStorage) {
+function readRaw(name, fallback, getStorage = () => globalThis.localStorage) {
   try {
-    const raw = getStorage()?.getItem(PREFIX + key);
+    const raw = getStorage()?.getItem(name);
     return raw === null || raw === undefined ? fallback : JSON.parse(raw);
   }
   catch {
@@ -140,14 +145,13 @@ export function readPreference(key, fallback, getStorage = () => globalThis.loca
 }
 
 /**
- * Store a preference.
- * @param {string} key the key without the prefix
+ * Store a JSON preference by its full storage key, recording an edit when synced.
+ * @param {string} name the full storage key
  * @param {unknown} value a JSON-serializable value
  * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
  * @returns {boolean} true when stored
  */
-export function writePreference(key, value, getStorage = () => globalThis.localStorage) {
-  const name = PREFIX + key;
+function writeRaw(name, value, getStorage = () => globalThis.localStorage) {
   const raw = JSON.stringify(value);
   let previous;
   try {
@@ -162,6 +166,28 @@ export function writePreference(key, value, getStorage = () => globalThis.localS
     recordEdit(name, getStorage);
   }
   return true;
+}
+
+/**
+ * Read a preference.
+ * @param {string} key the key without the prefix, such as `view.tasks`
+ * @param {unknown} fallback the value for a missing, unreadable, or malformed entry
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {unknown} the stored value, or the fallback
+ */
+export function readPreference(key, fallback, getStorage = () => globalThis.localStorage) {
+  return readRaw(PREFIX + key, fallback, getStorage);
+}
+
+/**
+ * Store a preference.
+ * @param {string} key the key without the prefix
+ * @param {unknown} value a JSON-serializable value
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored
+ */
+export function writePreference(key, value, getStorage = () => globalThis.localStorage) {
+  return writeRaw(PREFIX + key, value, getStorage);
 }
 
 /**
@@ -276,6 +302,69 @@ export function writeFoodCatalogue(value, getStorage) {
     announceSettings(['todos.food-catalogue']);
   }
   return saved;
+}
+
+/** Default 24-hour local time of the daily email digest (`DIG-3`). */
+export const DEFAULT_DAILY_DIGEST_TIME = '07:30';
+/** Exact 24-hour HH:MM rule accepted by the daily email digest contract. */
+export const DAILY_DIGEST_TIME_RULE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/**
+ * Tell whether a value has the valid `{ enabled, time }` daily digest shape.
+ * @param {unknown} value the value
+ * @returns {boolean} true when valid
+ */
+export function isValidDailyDigest(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && typeof value.enabled === 'boolean'
+    && typeof value.time === 'string' && DAILY_DIGEST_TIME_RULE.test(value.time)
+    && Object.keys(value).every((key) => key === 'enabled' || key === 'time');
+}
+
+/**
+ * Read the account-synced daily email digest setting; missing or malformed entries read as off (`DIG-1`, `DIG-3`).
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {{enabled: boolean, time: string}} the digest setting
+ */
+export function readDailyDigest(getStorage = () => globalThis.localStorage) {
+  const value = readPreference('daily-digest', null, getStorage);
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    && typeof value.enabled === 'boolean'
+    && typeof value.time === 'string' && DAILY_DIGEST_TIME_RULE.test(value.time)
+    ? { enabled: value.enabled, time: value.time }
+    : { enabled: false, time: DEFAULT_DAILY_DIGEST_TIME };
+}
+
+/**
+ * Store the account-synced daily email digest setting, refusing invalid values.
+ * @param {{enabled: boolean, time: string}} value the digest setting
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored
+ */
+export function writeDailyDigest(value, getStorage) {
+  return isValidDailyDigest(value)
+    && writePreference('daily-digest', { enabled: value.enabled, time: value.time }, getStorage);
+}
+
+/**
+ * Read the unprefixed account `timezone` setting (`DIG-5`, `DIG-6`), or null when unset or invalid.
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {string|null} the stored IANA timezone name, or null
+ */
+export function readAccountTimezone(getStorage = () => globalThis.localStorage) {
+  const value = readRaw('timezone', null, getStorage);
+  return typeof value === 'string' && isValidTimezone(value) ? value : null;
+}
+
+/**
+ * Store the unprefixed account `timezone` setting after trimming and validating the IANA name.
+ * @param {string} zone the IANA timezone name
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored
+ */
+export function writeAccountTimezone(zone, getStorage) {
+  const clean = typeof zone === 'string' ? zone.trim() : '';
+  return isValidTimezone(clean) && writeRaw('timezone', clean, getStorage);
 }
 
 /** Lead times of reminders in minutes before the due time; core/reminders.js holds the same list. */

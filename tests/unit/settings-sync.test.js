@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onListOrderChange } from '../../src/js/core/list-order.js';
 import {
-  isSyncedSetting, readEditTimes, readEnterAdds, readPendingSettings, removePreference, writeNavState, writePanelWidths,
-  writePreference, writeServerUrl, writeTheme,
+  isSyncedSetting, readAccountTimezone, readDailyDigest, readEditTimes, readEnterAdds, readPendingSettings,
+  removePreference, writeAccountTimezone, writeDailyDigest, writeNavState, writePanelWidths, writePreference,
+  writeServerUrl, writeTheme,
 } from '../../src/js/core/preferences.js';
 import { createApi } from '../../src/js/sync/api.js';
 import { createEngine } from '../../src/js/sync/engine.js';
@@ -126,11 +127,11 @@ afterEach(() => {
 });
 
 describe('the synced names', () => {
-  it('cover the view options, the Lists screen sort, the list order, and Make Enter add, and nothing else', () => {
-    for (const name of ['todos.view.tasks', `todos.view.list.${LIST}`, 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds']) {
+  it('cover the view options, the Lists screen sort, the list order, Make Enter add, daily digest, and account timezone', () => {
+    for (const name of ['todos.view.tasks', `todos.view.list.${LIST}`, 'todos.view.lists', 'todos.lists.order', 'todos.enter-adds', 'todos.daily-digest', 'timezone']) {
       expect(isSyncedSetting(name)).toBe(true);
     }
-    for (const name of ['todos.theme', 'todos.server-url', 'todos.view.panels', 'todos.view.nav', 'todos.view.list.', 'todos.session', 'todos.sync-log.seen', 'timezone']) {
+    for (const name of ['todos.theme', 'todos.server-url', 'todos.view.panels', 'todos.view.nav', 'todos.view.list.', 'todos.session', 'todos.sync-log.seen', 'other.setting']) {
       expect(isSyncedSetting(name)).toBe(false);
     }
   });
@@ -242,11 +243,12 @@ describe('the settings sync run', () => {
     expect(patches(service)).toHaveLength(1);
   });
 
-  it('uploads only names that start with todos., and never stores a downloaded timezone or another unsynced name', async () => {
+  it('uploads synced todos.* names and timezone, and never stores another unsynced name', async () => {
     const storage = memoryStorage({ 'todos.theme': 'dark', 'todos.server-url': 'https://todos.example.com', 'todos.view.panels': { sidebar: 16, editor: 25 } });
     writePreference('view.tasks', ORDERED, () => storage);
     writePreference('lists.order', ['a'], () => storage);
     const service = settingsService({
+      'other.setting': { value: 'ignored', 'edit-time': T3 },
       timezone: { value: 'Europe/Brussels', 'edit-time': T3 },
       'todos.theme': { value: 'light', 'edit-time': T3 },
     });
@@ -254,9 +256,26 @@ describe('the settings sync run', () => {
     await syncOf(storage, service).run();
     const names = patches(service).flatMap((call) => Object.keys(call.body.settings));
     expect(names.sort()).toEqual(['todos.lists.order', 'todos.view.tasks']);
-    expect(names.every((name) => name.startsWith('todos.'))).toBe(true);
-    expect([...storage.items.keys()].filter((key) => !key.startsWith('todos.'))).toEqual([]);
+    expect(storage.getItem('other.setting')).toBeNull();
+    expect(stored(storage, 'timezone')).toBe('Europe/Brussels');
     expect(stored(storage, 'todos.theme')).toBe('dark');
+  });
+
+  it('uploads todos.daily-digest and unprefixed timezone, and adopts newer server values by edit time', async () => {
+    const storage = memoryStorage();
+    const service = settingsService();
+    writeDailyDigest({ enabled: true, time: '07:30' }, () => storage);
+    writeAccountTimezone('Europe/Brussels', () => storage);
+    expect(await syncOf(storage, service).run()).toBe('uploaded');
+    expect(service.settings.get('todos.daily-digest')).toEqual({ value: { enabled: true, time: '07:30' }, 'edit-time': T1 });
+    expect(service.settings.get('timezone')).toEqual({ value: 'Europe/Brussels', 'edit-time': T1 });
+
+    service.settings.set('todos.daily-digest', { value: { enabled: true, time: '09:15' }, 'edit-time': T2 });
+    service.settings.set('timezone', { value: 'America/New_York', 'edit-time': T2 });
+    service.version += 1;
+    expect(await syncOf(storage, service).run()).toBe('downloaded');
+    expect(readDailyDigest(() => storage)).toEqual({ enabled: true, time: '09:15' });
+    expect(readAccountTimezone(() => storage)).toBe('America/New_York');
   });
 
   it('sends null for the view options of a list that is gone from the store', async () => {

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.0-pre
+- FrontEnd: Added the connected-only Daily email digest section in Settings, syncing `todos.daily-digest` and the account `timezone`.
 - Docs: Documented quick entry, past-entry corrections, and goal kinds in Help, refreshing every tutorial screenshot.
 - FrontEnd: Renamed the Checks and Reading goal measures to Check count and Latest value, with Value entry labels.
 - FrontEnd: Enabled inline entry editing in quick entry and Status with food refilling, live verdict warnings, and Undo.
