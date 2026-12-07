@@ -17,13 +17,7 @@ protocol: standard
 Document the entry redesign in Help, as the owner asked.
 Explain the click per measure and the three ways to open quick entry on a Times task: long-press, right-click, and the key.
 Explain the toast's Details, and correcting or adding entries of any earlier period from Status and History.
-Explain goal kinds as docs/implementor-faq.md now does: one number kept above a target or under a limit.
-That number grows by one per check (Check count), sums logged values (Time spent, Amount), or is measured directly (Latest value).
-Use everyday examples: a plain to-do, at most 4 cups of coffee a day, at most 1600 kcal a day, a weight of at most 80 kg.
-Replace stale text, such as "the log form" in getting-started.md section 4, with the Add entry box and current names.
-Rerun `node scripts/capture-help-images.mjs` so every tutorial screenshot shows the current app, in light and dark.
-Add shots to HELP_SHOTS in scripts/site-files.mjs for quick entry, Status Add entry, and the Configuration goal fields.
-The owner asked for this on 2026-12-07.
+Explain goal kinds, and refresh every tutorial screenshot; see technical-spec.md, as the owner asked on 2026-12-07.
 Completion check: `npx vitest run tests/unit/help-docs.test.js` and markdown lint of the changed files pass.
 Size estimate: 6 files, 250 lines, plus regenerated screenshots
 
