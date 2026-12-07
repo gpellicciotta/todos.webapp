@@ -5,8 +5,8 @@ session: antigravity-20261206-dac647
 needs: []
 branch: task/T0393-change-the-settings-hint-about-closed-app-reminders
 worktree: .plan/work/T0393-change-the-settings-hint-about-closed-app-reminders
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-07T10:53:16Z"
 ended_at: —
 review: agent
 preview: none
