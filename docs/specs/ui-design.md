@@ -429,7 +429,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - The current period's entries follow the form, headed like "This week · 1 of 3" or "This period" for multi-unit intervals.
   An empty period shows "No entries yet." under its heading.
   Each shows time, value, and comment, with Edit and Remove; Remove undoes the entry with an Undo toast.
-  On a shared task, each time line adds the author after the time, as in "Mon 16, 19:10 · Collaborator".
+  On a shared task, each time line adds the author after the time, as in "Mon, 19:10 · Collaborator".
   Unshared tasks show the time alone; the author stays on one line and ends in an ellipsis if long.
   Each entry value and each heading value keeps its unit unbroken on one line without touching the icons.
   Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
@@ -994,7 +994,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Each entry row shows time, value and optional comment, and Edit and Remove icon buttons, matching quick entry.
   - Bare `https://`, `http://`, `www.`, and `mailto:` addresses in entry comments render as clickable links (`TSK-21`, `NOT-7`).
     Long addresses wrap anywhere; comments stay plain text, and edit fields, toasts, tooltips, and search stay plain text.
-  - Times follow History rules, so longer periods add weekday and day, such as `"Mon 16, 19:10"`.
+  - Times follow History rules, so a weekly period shows `"Mon, 19:10"`.
   - On a shared task, the time line adds the author after the time: `You`, `Collaborator`, or `Former member`.
     Unshared tasks keep the time alone; the author never wraps and ends in an ellipsis when long.
   - **[Decided]** There is no `"Total"` line under entries: the progress box shows the period's total.
@@ -1109,8 +1109,12 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Entries show values, then the multiline comment with clickable plain-text links (`TSK-21`, `NOT-7`); undone entries never show.
   - Changes are rule edits, cancels, and reopens, such as "Goal: max 1,500 → max 1,600 kcal".
   - Notes render the same Markdown subset and clickable links as the Notes tab (`NOT-1`, `NOT-7`).
-  - Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
-  - Each time line shows the author after the time, such as "Mon 2, 08:05 · Sam Roe", or You in local mode.
+  - **[Decided]** A time shows only what its period leaves open, judged from the period itself so older occurrences stay right after a rule edit:
+    - A one-day period shows the clock, such as "19:10".
+    - A Monday-to-Sunday week adds the weekday, such as "Mon, 19:10".
+    - A calendar month shows the day alone, such as "16", and a calendar year the day and month, such as "16 Nov".
+    - Any other multi-day period, including one-off tasks and multi-unit intervals, shows "2026-11-16 19:10".
+  - Each time line shows the author after the time, such as "Mon, 08:05 · Sam Roe", or You in local mode.
   - The time's tooltip names the full date.
 - **[Decided]** The list shows 20 occurrences; Load more adds 20 and moves the focus to the first one added.
   Filter changes reset paging; Refresh keeps the number shown.

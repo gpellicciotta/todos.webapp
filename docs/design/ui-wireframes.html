@@ -858,21 +858,21 @@ function statusTab(o) {
       + '<li>Failed one-off: Reopen. Cancel stays in the Danger zone.</li>'
       + '<li>Check off previous period goes: ‹ and Add entry on that period replace it.</li>'
       + '<li>No goal, one-off (planned): Mark completed; once completed, Reopen.</li></ul></div>'
-      + RULE + entriesHead(false) + entryRows([['Tue 17, 08:15', '✓', 'Balcony and living room']])
+      + RULE + entriesHead(false) + entryRows([['2026-11-17 08:15', '✓', 'Balcony and living room']])
       + addButton('');
   }
   else if (st === 'time-only') {
     heading = 'Write the report';
     body = progressBox('0 / 1 · 2 h spent', 0, 'blue', 'Due Fri 20 Nov.')
       + `<div class="task-editor__actions">${button('Mark started', 'button--secondary')}${button('Check off', 'button--primary')}</div>`
-      + RULE + entriesHead(false) + entryRows([['Mon 16, 15:00', '2 h', 'Outline and sources']])
+      + RULE + entriesHead(false) + entryRows([['2026-11-16 15:00', '2 h', 'Outline and sources']])
       + addBox('Add entry', [countsPart('Counts as done', false), durationRow('Time spent', 2, 0), commentPart('Draft of chapter 2'), whenPart('Now', logButton())]);
   }
   else if (st === 'week') {
     heading = 'Sport';
     body = periodNav('9 – 15 Nov')
       + progressBox('3 h 30 min / 3 h 20 min', 100, 'green', 'Completed: reached on Sat 14 Nov.')
-      + RULE + entriesHead(false) + entryRows([['Sat 14, 09:00', '1 h 30 min', 'Run'], ['Thu 12, 18:30', '1 h 15 min', 'Swim'], ['Mon 9, 07:00', '45 min', 'Crosstrainer']])
+      + RULE + entriesHead(false) + entryRows([['Sat, 09:00', '1 h 30 min', 'Run'], ['Thu, 18:30', '1 h 15 min', 'Swim'], ['Mon, 07:00', '45 min', 'Crosstrainer']])
       + addBox('Add entry on 9 – 15 Nov', [durationRow('Time spent', '', ''), commentPart(), whenPart('Sun 15 Nov, 12:00', logButton(true))]);
   }
   else {
@@ -985,11 +985,12 @@ const fullDay = (day) => `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MON
 
 /**
  * Proposed: when an entry, change, or note happened; the tooltip names the full date and author, and screen readers hear the author.
- * A one-day period shows the clock, such as `12:30`; a longer one adds weekday and day, such as `Mon 16, 19:10`.
+ * A one-day period shows the clock, such as `12:30`; a week adds the weekday, such as `Mon, 19:10`.
+ * A month shows the day, such as `16`; a year the day and month, such as `16 Nov`; any other multi-day period `2026-11-16 19:10`.
  */
 function stampAt(back, clock, who, days) {
   const day = dayOf(back);
-  const text = days ? `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()}, ${clock}` : clock;
+  const text = days ? `${WEEKDAYS[day.getUTCDay()]}, ${clock}` : clock;
   return `<time title="${fullDay(day)}, ${clock} · ${esc(who)}">${text}</time>${hidden(`, by ${who}`)}`;
 }
 
@@ -1491,12 +1492,12 @@ function quickEntry(title, fieldsHtml, entriesHtml) {
 const logButton = (disabled = false) => button('Log', 'button--primary', disabled ? 'disabled' : '');
 const measureFields = (rowHtml, comment = '') => `<div class="qe-fields qe-fields--measure">${rowHtml}${commentPart(comment)}</div>`;
 
-const RUNS = [['Mon 16, 07:10', '✓ 1 h 10 min', '12 km']];
-const SPORT_ENTRIES = [['Tue 17, 07:15', '1 h 10 min', 'Run'], ['Mon 16, 19:10', '1 h 40 min', 'Swim']];
+const RUNS = [['Mon, 07:10', '✓ 1 h 10 min', '12 km']];
+const SPORT_ENTRIES = [['Tue, 07:15', '1 h 10 min', 'Run'], ['Mon, 19:10', '1 h 40 min', 'Swim']];
 const SHARED_SPORT_ENTRIES = [
-  ['Tue 17, 07:15', '1 h 10 min', 'Run', false, 'You'],
-  ['Mon 16, 19:10', '1 h 40 min', 'Swim', false, 'Collaborator'],
-  ['Mon 16, 07:30', '30 min', 'Warmup', false, 'Former member'],
+  ['Tue, 07:15', '1 h 10 min', 'Run', false, 'You'],
+  ['Mon, 19:10', '1 h 40 min', 'Swim', false, 'Collaborator'],
+  ['Mon, 07:30', '30 min', 'Warmup', false, 'Former member'],
 ];
 
 function quickEntryScreen(o) {
@@ -1505,12 +1506,12 @@ function quickEntryScreen(o) {
     time: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
     shared: ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', 0, 45, logButton()), 'Swimming'), entriesPart('This week · 3 h 20 min of 3 h 20 min', SHARED_SPORT_ENTRIES))],
     'time-empty': ['Sport', () => quickEntry('Log for Sport', measureFields(durationRow('Time spent', '', '', logButton(true))), entriesPart('This week · 2 h 50 min of 3 h 20 min', SPORT_ENTRIES))],
-    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', 'repetitions', 'amount', logButton())), entriesPart('This week · 90 of 150 repetitions', [['Tue 17, 07:30', '40 repetitions', 'Warm up before work'], ['Mon 16, 08:00', '50 repetitions']]))],
+    amount: ['Sit-ups', () => quickEntry('Log for Sit-ups', measureFields(valueRow('Amount', '30', 'repetitions', 'amount', logButton())), entriesPart('This week · 90 of 150 repetitions', [['Tue, 07:30', '40 repetitions', 'Warm up before work'], ['Mon, 08:00', '50 repetitions']]))],
     food: ['Calories', () => quickEntry('Log for Calories', foodQuick('chosen', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'food-search': ['Calories', () => quickEntry('Log for Calories', foodQuick('search', {}, logButton(true)), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'food-amount': ['Calories', () => quickEntry('Log for Calories', foodQuick('amount', {}, logButton()), entriesPart(FOOD_TITLE, TODAY_FOOD))],
     'edit-inline': ['Run', () => quickEntry('Log for Run', measureFields(durationRow('Time spent', '', '', logButton())), entriesPart('This week · 1 of 3', RUNS, { editing: 0, editForm: quickEdit([durationRow('Time spent', 1, 10), commentPart('9 km')], 'Date and Counts as one: in Status') }))],
-    reading: ['Weight', () => quickEntry('Log for Weight', measureFields(valueRow('Value', '76.5', 'kg', 'reading', logButton())), entriesPart('This week · latest 76.5 kg, max 78', [['Mon 16, 07:00', '76.5 kg']]))],
+    reading: ['Weight', () => quickEntry('Log for Weight', measureFields(valueRow('Value', '76.5', 'kg', 'reading', logButton())), entriesPart('This week · latest 76.5 kg, max 78', [['Mon, 07:00', '76.5 kg']]))],
   };
   const [task, form] = forms[o.state] ?? forms.times;
   const ordered = [PTASKS[0], PTASKS.find((entry) => entry.text === task), ...PTASKS.slice(1).filter((entry) => entry.text !== task)];
@@ -1544,8 +1545,8 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 .qe-entries { display: grid; gap: var(--space-1); padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--color-border); min-inline-size: 0; }
 .qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 /* Entry rows, shared by quick entry and Status: narrow stacks value and comment below time up to the icons; wide puts time beside them. */
-.entries { --entry-time: 7rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
-.entries:has(.entry__who) { --entry-time: 14rem; }
+.entries { --entry-time: 8.5rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries:has(.entry__who) { --entry-time: 15rem; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:last-child { border-block-end: 0; }
 .entry--select { grid-template-columns: auto minmax(0, 1fr); }

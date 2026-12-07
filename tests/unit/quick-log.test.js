@@ -143,7 +143,7 @@ describe('createQuickLog', () => {
       goal: { measure: 'time', unit: null },
       entries,
       periodTitle: 'This week · 2 h 50 min of 3 h 20 min',
-      oneDay: false,
+      timeStyle: 'weekday',
       dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
       onRemove,
       submit,
@@ -188,7 +188,7 @@ describe('createQuickLog', () => {
       goal: { measure: 'time', unit: null },
       entries,
       periodTitle: 'This week · 1 h 45 min of 3 h 20 min',
-      oneDay: false,
+      timeStyle: 'weekday',
       dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
       shared: false,
       userId: 3,
@@ -197,14 +197,14 @@ describe('createQuickLog', () => {
     });
     document.body.append(quick.element);
     const times = () => [...quick.element.querySelectorAll('.entries > .entry .entry__time')].map((node) => node.textContent);
-    expect(times()).toEqual(['Mon 16, 20:00', 'Mon 16, 19:10', 'Mon 16, 09:00']);
+    expect(times()).toEqual(['Mon, 20:00', 'Mon, 19:10', 'Mon, 09:00']);
     expect(quick.element.querySelector('.entry__who')).toBeNull();
 
     quick.update({ shared: true, userId: 3 });
     expect(times()).toEqual([
-      'Mon 16, 20:00 · Former member',
-      'Mon 16, 19:10 · Collaborator',
-      'Mon 16, 09:00 · You',
+      'Mon, 20:00 · Former member',
+      'Mon, 19:10 · Collaborator',
+      'Mon, 09:00 · You',
     ]);
     expect([...quick.element.querySelectorAll('.entry__who')].map((node) => node.textContent)).toEqual([
       ' · Former member',
@@ -212,7 +212,7 @@ describe('createQuickLog', () => {
       ' · You',
     ]);
 
-    quick.update({ oneDay: true });
+    quick.update({ timeStyle: 'clock' });
     expect(times()).toEqual([
       '20:00 · Former member',
       '19:10 · Collaborator',
@@ -633,7 +633,7 @@ describe('Times quick entry and Details toast', () => {
       return {
         ...base,
         'lifecycle-rules': { ...base['lifecycle-rules'], 'goal-measure': 'time', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' },
-        'current-occurrence': { ...base['current-occurrence'], 'goal-measure': 'time', 'time-spent-seconds': 4200, entries },
+        'current-occurrence': { ...base['current-occurrence'], 'goal-measure': 'time', 'time-spent-seconds': 4200, entries, 'start-time': '2026-11-16T00:00:00Z', 'due-time': '2026-11-23T00:00:00Z' },
       };
     };
     const entries = [
@@ -654,11 +654,11 @@ describe('Times quick entry and Details toast', () => {
 
     statusOf('shared-1').click();
     const sharedTimes = [...rowOf('shared-1').querySelectorAll('.quick-log .entry__time')].map((node) => node.textContent);
-    expect(sharedTimes).toEqual(['Mon 16, 19:10 · Collaborator', 'Mon 16, 09:00 · You']);
+    expect(sharedTimes).toEqual(['Mon, 19:10 · Collaborator', 'Mon, 09:00 · You']);
 
     statusOf('solo-1').click();
     const soloTimes = [...rowOf('solo-1').querySelectorAll('.quick-log .entry__time')].map((node) => node.textContent);
-    expect(soloTimes).toEqual(['Mon 16, 19:10', 'Mon 16, 09:00']);
+    expect(soloTimes).toEqual(['Mon, 19:10', 'Mon, 09:00']);
     expect(rowOf('solo-1').querySelector('.quick-log .entry__who')).toBeNull();
   });
 
@@ -751,7 +751,7 @@ describe('Times quick entry and Details toast', () => {
         { id: 'e-food-1', type: 'log', 'creation-time': '2026-11-17T12:30:00Z', amount: 640, label: 'Pasta salad · 1 × bowl' },
       ],
       periodTitle: 'Today · 640 of max 1,600 kcal',
-      oneDay: true,
+      timeStyle: 'clock',
       dayOptions: { timeZone: 'UTC', locale: 'en-GB' },
       onEditSave,
       submit: vi.fn(async () => undefined),

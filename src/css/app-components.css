@@ -700,8 +700,8 @@
 .qe-entries__title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .qe-entries__group { white-space: nowrap; }
 /* Entry rows shared by quick entry and Status (`TSK-24`): narrow stacks body below time; wide puts time beside it. */
-.entries { --entry-time: 7rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
-.entries:has(.entry__who) { --entry-time: 14rem; }
+.entries { --entry-time: 8.5rem; container: entries / inline-size; display: grid; margin: 0; padding: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; list-style: none; }
+.entries:has(.entry__who) { --entry-time: 15rem; }
 .entry { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; column-gap: var(--space-2); padding-block: var(--space-2); border-block-end: var(--border-width) solid var(--color-border); }
 .entry:has(> .entry__remove) { grid-template-columns: minmax(0, 1fr) auto; }
 .entry:has(> .entry__edit) { grid-template-columns: minmax(0, 1fr) auto auto; }

@@ -1672,7 +1672,7 @@ test.describe('Status Add entry box (TSK-24, TSK-25, TSK-26)', () => {
       await expect(panel.locator('[data-part="entries"] > li')).toHaveCount(2);
       await expect(panel.locator('[data-part="entries"]')).toContainText('1 h 15 min');
       await expect(panel.locator('[data-part="entries"]')).toContainText('Swim');
-      await expect(panel.locator('[data-part="entries"]')).toContainText('Thu 12, 18:30');
+      await expect(panel.locator('[data-part="entries"]')).toContainText('Thu, 18:30');
       await expect(panel.locator('[data-part="progress"]')).toContainText('2 h / 3 h 20 min');
 
       // Reload and confirm the entry persists in last week.

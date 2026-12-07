@@ -2260,7 +2260,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       const [first] = items();
       expect(first.classList.contains('entry')).toBe(true);
       expect([...first.children].map((child) => child.className)).toEqual(['entry__time', 'entry__body', 'icon-button entry__edit', 'icon-button entry__remove']);
-      expect(first.querySelector('.entry__time').textContent).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{2}:\d{2}$/);
+      expect(first.querySelector('.entry__time').textContent).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/);
       expect(first.querySelector('.entry__who')).toBeNull();
       expect(first.querySelector('time').title).not.toContain(' · ');
       expect(first.querySelector('.entry__value').textContent).toBe('300 kcal');
@@ -2316,7 +2316,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
         members: ['l-collab'],
         userId: 3,
       });
-      expect(items()[0].querySelector('.entry__time').textContent).toBe('Mon 16, 19:10 · Collaborator');
+      expect(items()[0].querySelector('.entry__time').textContent).toBe('Mon, 19:10 · Collaborator');
     });
 
     it('reopens a completed one-off when its completing entry is pending removal', async () => {
@@ -3102,7 +3102,7 @@ describe('task history of occurrences (TSK-17)', () => {
     await show({ occurrences: [week], events: [{ ...EVENTS[0], occurrence: 2, 'creation-time': at(26, 8) }], task });
     expect(item(2).querySelector('.task-history__fold-period').textContent).toBe('23 – 29 Nov 2026');
     expect(item(2).querySelector('.task-history__fold-period time').title).toBe('Mon 23 Nov 2026 – Sun 29 Nov 2026');
-    expect(records(2, 'entry')[0].querySelector('.record__time time').textContent).toBe('Thu 26, 08:00');
+    expect(records(2, 'entry')[0].querySelector('.record__time time').textContent).toBe('Thu, 08:00');
   });
 
   it('filters by date, by default from the first day of the fifth newest period through today in the task timezone', async () => {

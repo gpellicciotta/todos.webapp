@@ -6,7 +6,8 @@
  * An entry row places the time in its own column (followed by " · " and its author on shared tasks),
  * then the value with its clickable-link comment below, and trailing actions (or a leading checkbox in Select mode),
  * separated by row dividers.
- * Times inside a one-day period show the clock; longer periods add weekday and day, such as "Mon 16, 19:10".
+ * A time shows only what its period leaves open: the clock in a one-day period, "Mon, 19:10" in a week,
+ * "16" in a month, "16 Nov" in a year, and "2026-11-16 19:10" in any other multi-day period.
  * Period headings name current periods like "Today, Tue 17 Nov" or "This week, 16 – 22 Nov",
  * and past periods by date alone like "Mon 16 Nov" or "9 – 15 Nov".
  * See docs/specs/ui-design.md, Task Editor.
@@ -107,14 +108,38 @@ export function periodHeading(occurrence, rules, isCurrent, options = {}) {
  * Tell the first and last calendar day of an occurrence's period; an open period without due time runs until now.
  * @param {object} occurrence the occurrence, with `start-time`, and `due-time` or `close-time`
  * @param {{timeZone?: string, now?: Date}} options the day options
- * @returns {{first: string, last: string, oneDay: boolean}} the days
+ * @returns {{first: string, last: string, oneDay: boolean, style: string}} the days and the time style of the period's records
  */
 export function periodDays(occurrence, options) {
   const zone = zoneOf(options);
   const end = occurrence['due-time'] ?? occurrence['close-time'] ?? (options.now ?? new Date()).toISOString();
   const first = calendarDay(occurrence['start-time'], zone);
   const last = calendarDay(Math.max(Date.parse(occurrence['start-time']), Date.parse(end) - 1), zone);
-  return { first, last, oneDay: first === last };
+  return { first, last, oneDay: first === last, style: timeStyle(first, last) };
+}
+
+/**
+ * Pick how much of a time its period leaves open: a day takes the clock, a Monday-to-Sunday week the weekday,
+ * a calendar month the day, a calendar year the day and month, and any other period the full date.
+ * @param {string} first the first calendar day of the period, such as 2026-11-16
+ * @param {string} last the last calendar day of the period
+ * @returns {'clock'|'weekday'|'day'|'date'|'full'} the style
+ */
+function timeStyle(first, last) {
+  if (first === last) {
+    return 'clock';
+  }
+  const at = (day) => new Date(`${day}T12:00:00Z`);
+  const weekStart = at(first).getUTCDay() === 1;
+  if (weekStart && Math.round((at(last) - at(first)) / 86400000) === 6) {
+    return 'weekday';
+  }
+  const [year, month] = first.split('-').map(Number);
+  const monthEnd = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (first.endsWith('-01') && last === `${first.slice(0, 8)}${String(monthEnd).padStart(2, '0')}`) {
+    return 'day';
+  }
+  return first.endsWith('-01-01') && last === `${first.slice(0, 4)}-12-31` ? 'date' : 'full';
 }
 
 /**
@@ -132,35 +157,42 @@ export function recordAuthor(record, userId) {
 }
 
 /**
- * Create the time of a record: the clock in a one-day period, otherwise the weekday, day, and clock.
+ * Create the time of a record in the style of its period (see `periodDays`).
  * @param {Document} doc the document
  * @param {string|number|Date} value the instant
- * @param {boolean} oneDay whether the record's period is one day
+ * @param {'clock'|'weekday'|'day'|'date'|'full'} style the style: the clock, weekday and clock, day, day and month, or ISO date and clock
  * @param {{locale?: string, timeZone?: string, now?: Date}} options the day options
  * @returns {HTMLTimeElement} the time, with the full date as its tooltip
  */
-export function recordTime(doc, value, oneDay, options) {
+export function recordTime(doc, value, style, options) {
   const time = doc.createElement('time');
   time.dateTime = new Date(value).toISOString();
   time.title = editorDay(value, options).title;
   const fields = Object.fromEntries(new Intl.DateTimeFormat(options.locale ?? 'en-GB', {
-    timeZone: zoneOf(options), weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    timeZone: zoneOf(options), weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
   }).formatToParts(new Date(value)).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
   const clock = `${fields.hour}:${fields.minute}`;
-  time.textContent = oneDay ? clock : `${fields.weekday} ${fields.day}, ${clock}`;
+  const texts = {
+    clock,
+    weekday: `${fields.weekday}, ${clock}`,
+    day: fields.day,
+    date: `${fields.day} ${fields.month}`,
+    full: `${calendarDay(value, zoneOf(options))} ${clock}`,
+  };
+  time.textContent = texts[style] ?? clock;
   return time;
 }
 
 /**
  * Create one record: its time line with the author after the time, then its text and comment indented below.
  * @param {Document} doc the document
- * @param {{time: string, who: string, text: string, comment?: string, oneDay: boolean, options: object}} record the parts and day options
+ * @param {{time: string, who: string, text: string, comment?: string, style: string, options: object}} record the parts and day options
  * @returns {HTMLLIElement} the record, for a `.records` list
  */
-export function recordItem(doc, { time, who, text, comment = '', oneDay, options }) {
+export function recordItem(doc, { time, who, text, comment = '', style, options }) {
   const item = el(doc, 'li', 'record');
   const line = el(doc, 'span', 'record__time');
-  line.append(recordTime(doc, time, oneDay, options), el(doc, 'span', 'record__who', ` · ${who}`));
+  line.append(recordTime(doc, time, style, options), el(doc, 'span', 'record__who', ` · ${who}`));
   item.append(line, el(doc, 'span', 'record__text', text));
   if (comment) {
     const note = el(doc, 'span', 'record__comment');
@@ -174,11 +206,11 @@ export function recordItem(doc, { time, who, text, comment = '', oneDay, options
  * Create one entry row shared by Status and quick entry (`TSK-24`): time column, value and comment column,
  * and optional trailing actions (or a leading checkbox in Select mode).
  * @param {Document} doc the document
- * @param {{id?: string, time: string|number|Date, who?: string, text: string, comment?: string, oneDay: boolean,
+ * @param {{id?: string, time: string|number|Date, who?: string, text: string, comment?: string, style: string,
  *   options: object, select?: boolean, checked?: boolean, selectLabel?: string, actions?: HTMLElement[]}} entry the entry parts
  * @returns {HTMLLIElement} the `.entry` list item for an `.entries` list
  */
-export function entryItem(doc, { id, time, who = '', text, comment = '', oneDay, options, select = false, checked = false, selectLabel = '', actions = [] }) {
+export function entryItem(doc, { id, time, who = '', text, comment = '', style, options, select = false, checked = false, selectLabel = '', actions = [] }) {
   const item = el(doc, 'li', select ? 'entry entry--select' : 'entry');
   if (id !== undefined) {
     item.dataset.entry = id;
@@ -191,7 +223,7 @@ export function entryItem(doc, { id, time, who = '', text, comment = '', oneDay,
     item.append(pick);
   }
   const timeLine = el(doc, 'span', 'entry__time');
-  timeLine.append(recordTime(doc, time, oneDay, options));
+  timeLine.append(recordTime(doc, time, style, options));
   if (who) {
     const author = el(doc, 'span', 'entry__who', ` · ${who}`);
     author.title = who;

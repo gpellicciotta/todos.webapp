@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.2.1-pre
+- FrontEnd: Shortened multi-day entry times to what their period leaves open: weekday for weeks, day for months, date for years, ISO otherwise.
 
 ## v1.2.0 [released: 2026-12-07]
 - FrontEnd: Updated the Settings and Help closed-app reminder hints from up to 4 hours to up to 1 hour.

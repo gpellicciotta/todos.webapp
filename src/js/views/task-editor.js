@@ -1709,7 +1709,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       : null;
     // Shared `.entries` / `.entry` rows matching quick entry (`TSK-24`): time column, value/comment column, and Edit/Remove (or Select checkbox).
     const options = dayOptions();
-    const oneDay = shownOccurrence ? periodDays(shownOccurrence, options).oneDay : true;
+    const style = shownOccurrence ? periodDays(shownOccurrence, options).style : 'clock';
     const shared = lists.some((list) => members.includes(list.id) && isSharedList(list));
     for (const id of [...selectedIds]) {
       if (!liveEntries.some((entry) => entry.id === id)) {
@@ -1739,7 +1739,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
       return entryItem(doc, {
         id: entry.id, time: entry['creation-time'], who: shared ? recordAuthor(entry, userId) : '', text: words, comment: entry.label,
-        oneDay, options, select: selecting && !readOnly, checked: selectedIds.has(entry.id), selectLabel: STRINGS.selectEntry(words), actions,
+        style, options, select: selecting && !readOnly, checked: selectedIds.has(entry.id), selectLabel: STRINGS.selectEntry(words), actions,
       });
     }));
     entriesEmpty.hidden = liveEntries.length > 0;

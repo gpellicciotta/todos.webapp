@@ -155,9 +155,9 @@ for (const theme of ['light', 'dark']) {
           ]);
           if (state === 'shared') {
             await expect(entries.locator('.entry__time')).toHaveText([
-              'Tue 17, 07:15 · You',
-              'Mon 16, 19:10 · Collaborator',
-              'Mon 16, 07:30 · Former member',
+              'Tue, 07:15 · You',
+              'Mon, 19:10 · Collaborator',
+              'Mon, 07:30 · Former member',
             ]);
           }
         }

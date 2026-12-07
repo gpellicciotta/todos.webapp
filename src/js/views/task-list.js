@@ -929,7 +929,7 @@ export function createTaskList({
     return {
       entries: occurrence.entries ?? [],
       periodTitle: formatPeriodHeadingParts(occurrence, rules, ctx.locale),
-      oneDay: periodDays(occurrence, dayOptions).oneDay,
+      timeStyle: periodDays(occurrence, dayOptions).style,
       dayOptions,
       shared: isShared(task, ctx),
       userId: ctx.userId ?? null,
@@ -973,7 +973,7 @@ export function createTaskList({
       latestReading: state.latestReading,
       entries: state.entries,
       periodTitle: state.periodTitle,
-      oneDay: state.oneDay,
+      timeStyle: state.timeStyle,
       dayOptions: state.dayOptions,
       shared: state.shared,
       userId: state.userId,

@@ -456,9 +456,9 @@ for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280,
       const quick = sharedRow.locator('.quick-log');
       const qeList = quick.locator('.entries');
       await expect(qeList.locator('> li .entry__time')).toHaveText([
-        'Mon 16, 19:10 · Collaborator',
-        'Mon 16, 09:00 · You',
-        'Mon 16, 07:30 · Former member',
+        'Mon, 19:10 · Collaborator',
+        'Mon, 09:00 · You',
+        'Mon, 07:30 · Former member',
       ]);
       await checkEntryRow(qeList, quick.locator('.qe-entries'), `quick-entry ${label}`, true);
       await page.keyboard.press('Escape');
@@ -466,7 +466,7 @@ for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280,
       // Quick entry on unshared task keeps time alone.
       await soloRow.locator('.status-button').click();
       const soloQuick = soloRow.locator('.quick-log');
-      await expect(soloQuick.locator('.entries > li .entry__time')).toHaveText(['Mon 16, 09:00']);
+      await expect(soloQuick.locator('.entries > li .entry__time')).toHaveText(['Mon, 09:00']);
       await expect(soloQuick.locator('.entry__who')).toHaveCount(0);
       await page.keyboard.press('Escape');
     }
@@ -476,9 +476,9 @@ for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280,
     const panel = page.locator('[data-editor-slot] .editor-panel');
     const statusList = panel.locator('[data-part="entries"]');
     await expect(statusList.locator('> li .entry__time')).toHaveText([
-      'Mon 16, 19:10 · Collaborator',
-      'Mon 16, 09:00 · You',
-      'Mon 16, 07:30 · Former member',
+      'Mon, 19:10 · Collaborator',
+      'Mon, 09:00 · You',
+      'Mon, 07:30 · Former member',
     ]);
     await statusList.scrollIntoViewIfNeeded();
     await expectLeftAligned(panel.locator('[data-part="progress-box"]'), statusList.locator('> li .entry__time').first(), { label: `Status ${label}: time aligns with progress box` });
@@ -486,8 +486,58 @@ for (const [label, width, panelRem] of [['390 px', 390, null], ['1280 px', 1280,
 
     // 3. Status tab on unshared task keeps time alone.
     await page.goto('/#/tasks/t-solo');
-    await expect(statusList.locator('> li .entry__time')).toHaveText(['Mon 16, 09:00']);
+    await expect(statusList.locator('> li .entry__time')).toHaveText(['Mon, 09:00']);
     await expect(statusList.locator('.entry__who')).toHaveCount(0);
     expect(problems).toEqual([]);
+  });
+}
+
+for (const [label, width] of [['390 px', 390], ['1280 px', 1280]]) {
+  test(`a two-week period shows full-date entry times unclipped in quick entry and Status at ${label}`, async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-17T12:00:00Z') });
+    await page.setViewportSize({ width, height: 900 });
+    const entries = [
+      { id: 'e-collab', 'task-id': 't-shared', type: 'log', occurrence: 1, 'creation-time': '2026-11-16T19:10:00Z', 'time-spent-seconds': 6000, label: 'Evening swim', 'owner-id': 9, revision: 12 },
+      { id: 'e-you', 'task-id': 't-shared', type: 'log', occurrence: 1, 'creation-time': '2026-11-10T09:00:00Z', 'time-spent-seconds': 4200, label: 'Morning run', 'owner-id': 3, revision: 11 },
+    ];
+    const rules = {
+      'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 36000, 'goal-unit': null,
+      'due-time': null, 'overdue-handling': 'keep', 'recurrence-unit': 'week', 'recurrence-interval': 2,
+      'recurrence-end-date': null, 'recurrence-end-count': null, timezone: 'UTC',
+    };
+    const occurrence = {
+      occurrence: 1, 'start-time': '2026-11-09T00:00:00Z', 'due-time': '2026-11-23T00:00:00Z', 'goal-direction': 'at-least', 'goal-measure': 'time',
+      'goal-target': 36000, progress: 10200, 'time-spent-seconds': 10200, status: 'in-progress', 'close-time': null, entries,
+    };
+    await connect(page, {
+      lists: [list(FAMILY, 'Family', { owner: JANE, role: 'owner', sharing: RULES })],
+      tasks: [task('t-shared', 'Fortnightly sport', { 'lifecycle-rules': rules, 'current-occurrence': occurrence })],
+      memberships: [member(FAMILY, 't-shared')],
+      eventsByTask: { 't-shared': entries },
+      occurrencesByTask: { 't-shared': [occurrence] },
+    }, RULES);
+
+    expect((await page.goto('/#/tasks')).status()).toBe(200);
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const row = page.locator('.task-row', { hasText: 'Fortnightly sport' });
+    const expected = ['2026-11-16 19:10 · Collaborator', '2026-11-10 09:00 · You'];
+    const unclipped = async (times, tag) => {
+      const metrics = await times.evaluateAll((nodes) => nodes.map((node) => ({ scroll: node.scrollWidth, client: node.clientWidth })));
+      for (const { scroll, client } of metrics) {
+        expect(scroll, `${tag}: full-date time is not clipped`).toBeLessThanOrEqual(client);
+      }
+    };
+
+    await row.locator('.status-button').click();
+    const quickTimes = row.locator('.quick-log .entries > li .entry__time');
+    await expect(quickTimes).toHaveText(expected);
+    await unclipped(quickTimes, `quick entry ${label}`);
+    await page.keyboard.press('Escape');
+
+    await row.locator('.task-row__open').click();
+    const statusTimes = page.locator('[data-editor-slot] .editor-panel [data-part="entries"] > li .entry__time');
+    await expect(statusTimes).toHaveText(expected);
+    await unclipped(statusTimes, `Status ${label}`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 }

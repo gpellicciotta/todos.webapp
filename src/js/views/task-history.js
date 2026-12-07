@@ -472,8 +472,8 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   /** One record of an occurrence: its time line with the author after the time, then its contents indented below. */
-  function record(kind, id, time, who, text, comment, oneDay) {
-    const item = recordItem(doc, { time, who, text: kind === 'note' ? '' : text, comment, oneDay, options: { ...dayOptions(), timeZone: zone() } });
+  function record(kind, id, time, who, text, comment, style) {
+    const item = recordItem(doc, { time, who, text: kind === 'note' ? '' : text, comment, style, options: { ...dayOptions(), timeZone: zone() } });
     if (kind === 'note') {
       const bodyNode = el(doc, 'div', 'record__text note-markdown');
       bodyNode.append(...renderNoteMarkdown(text, doc));
@@ -507,7 +507,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   const plural = (number, one, many) => `${number.toLocaleString(locale)} ${number === 1 ? one : many}`;
 
   function occurrenceItem(item, undone) {
-    const { oneDay } = periodDays(item);
+    const { style } = periodDays(item);
     const own = source.events.items.filter((event) => event.occurrence === item.occurrence);
     const changes = own.filter((event) => CHANGE_TYPES.includes(event.type));
     const entries = own.filter((event) => event.type === 'log' && !undone.has(event.id));
@@ -555,9 +555,9 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
       edit.addEventListener('click', () => onEditEntries(item, own));
     }
     const groups = [
-      [STRINGS.changes, changes.map((event) => record('change', event.id, event['creation-time'], author(event), changeLines(event).join('\n'), '', oneDay)), STRINGS.changes],
-      [STRINGS.entries, entries.map((event) => record('entry', event.id, event['creation-time'], author(event), entryWords(event, goal, locale), event.label, oneDay)), STRINGS.entries],
-      [STRINGS.notes, notes.map((note) => record('note', note.id, note['creation-time'], author(note), note.text, '', oneDay)), `${STRINGS.notesOf}${item.occurrence}`],
+      [STRINGS.changes, changes.map((event) => record('change', event.id, event['creation-time'], author(event), changeLines(event).join('\n'), '', style)), STRINGS.changes],
+      [STRINGS.entries, entries.map((event) => record('entry', event.id, event['creation-time'], author(event), entryWords(event, goal, locale), event.label, style)), STRINGS.entries],
+      [STRINGS.notes, notes.map((note) => record('note', note.id, note['creation-time'], author(note), note.text, '', style)), `${STRINGS.notesOf}${item.occurrence}`],
     ].filter(([, list]) => list.length > 0);
     if (groups.length) {
       parts.append(...groups.map(([title, list, label], index) => group(title, list, label, index === 0 ? edit : null)));

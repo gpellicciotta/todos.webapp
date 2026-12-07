@@ -180,7 +180,7 @@ function sortNewestFirst(list) {
  * @param {number|null} [options.latestReading] latest reading value to prefill for Reading goals
  * @param {object[]|null} [options.entries] live entries of the current period
  * @param {string} [options.periodTitle] heading of the current period entries block
- * @param {boolean} [options.oneDay] whether the current period spans one calendar day
+ * @param {string} [options.timeStyle] how entry times read for the current period: clock, weekday, day, date, or full (see `periodDays`)
  * @param {object} [options.dayOptions] options passed to `recordTime`
  * @param {boolean} [options.shared] whether the task belongs to any shared list (shows entry authors)
  * @param {string|number|null} [options.userId] signed-in user id for `recordAuthor`
@@ -201,7 +201,7 @@ export function createQuickLog({
   latestReading = null,
   entries = null,
   periodTitle = '',
-  oneDay = true,
+  timeStyle = 'clock',
   dayOptions = {},
   shared = false,
   userId = null,
@@ -251,7 +251,7 @@ export function createQuickLog({
 
   let currentEntries = Array.isArray(entries) ? sortNewestFirst(entries) : [];
   let currentTitle = periodTitle;
-  let currentOneDay = oneDay;
+  let currentTimeStyle = timeStyle;
   let currentDayOptions = dayOptions;
   let currentShared = Boolean(shared);
   let currentUserId = userId;
@@ -384,7 +384,7 @@ export function createQuickLog({
         who: currentShared ? recordAuthor(item, currentUserId) : '',
         text: formatEntryValue(item, goal, currentDayOptions.locale),
         comment: item.label,
-        oneDay: currentOneDay,
+        style: currentTimeStyle,
         options: currentDayOptions,
         actions: [editBtn, removeBtn],
       });
@@ -462,15 +462,15 @@ export function createQuickLog({
     focus() {
       topForm.focus();
     },
-    update({ entries: nextEntries, periodTitle: nextTitle, oneDay: nextOneDay, dayOptions: nextDayOptions, shared: nextShared, userId: nextUserId } = {}) {
+    update({ entries: nextEntries, periodTitle: nextTitle, timeStyle: nextTimeStyle, dayOptions: nextDayOptions, shared: nextShared, userId: nextUserId } = {}) {
       if (Array.isArray(nextEntries)) {
         currentEntries = sortNewestFirst(nextEntries);
       }
       if (typeof nextTitle === 'string' || Array.isArray(nextTitle)) {
         currentTitle = nextTitle;
       }
-      if (typeof nextOneDay === 'boolean') {
-        currentOneDay = nextOneDay;
+      if (typeof nextTimeStyle === 'string') {
+        currentTimeStyle = nextTimeStyle;
       }
       if (nextDayOptions) {
         currentDayOptions = nextDayOptions;
