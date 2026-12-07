@@ -4,9 +4,9 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-07T12:05:57Z"
-ended_at: —
+ended_at: "2026-12-07T12:45:26Z"
 review: agent
 preview: human
 protocol: standard
@@ -18,9 +18,12 @@ size_status: approved
 size_approved: unestimated
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-07T12:05:34Z"
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T12:43:09Z"
+reviewed_by: "@claude"
+review_session: claude-20261207-fde3de
+completion-commit: 0393839f4549c4035bb356eeb7da321839398a5e
 ---
 # T0394: Release todos.webapp v1.2.0 with devops.py and confirm the Pages deployment serves it
 
@@ -44,7 +47,7 @@ The owner asked for this task; the push, tag, and GitHub release are the deploym
 - [x] **[Implement]** Run `python scripts/devops.py release 1.2.0 --yes`; record the commits, tag, and pushes.
 - [x] **[Verify]**    Follow the Pages workflow run until it deploys; record its URL and result.
 - [x] **[Verify]**    Open the site, reload once, and check that Settings, About shows v1.2.1-pre.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -87,4 +90,15 @@ The owner asked for this task; the push, tag, and GitHub release are the deploym
 
 - [2026-12-07] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @claude: TL;DR: v1.2.0 is released and live; every goal and step is met, and I found no blocking defects.
+  - Findings: [review-findings-1.md](T0394-release-todos-webapp-v1-2-0-with-devops-py-and/review-findings-1.md).
+
+- [2026-12-07] **[Suspended]**
+  Completion refused after approval: task file validation failed (1 issue). Fix the cause, then run 'plan tasks stop T0394 --status completed'.
+  - line 1: TF018 Completed task is missing companion validation-proof file 'validation-proof.md' ('Walkthrough & Validation') with...
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
