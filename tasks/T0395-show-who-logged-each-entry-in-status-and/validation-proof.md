@@ -118,3 +118,45 @@ Running 13 tests using 4 workers
 
   13 passed (15.6s)
 ```
+
+### Post-Merge Verification (After Merging main)
+Command: `node scripts/check-sw-version.mjs --update; if ($LASTEXITCODE -eq 0) { npm run check:sw }; if ($LASTEXITCODE -eq 0) { npm run lint }`
+Exit code: `0`
+
+```text
+OK: wrote 179 hashes for VERSION 2026-12-07.1 to C:\Dev-Projects\todos.webapp\.plan\work\T0395-show-who-logged-each-entry-in-status-and\scripts\sw-precache-hashes.json
+
+> todos-webapp@1.2.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 179 precached files match VERSION 2026-12-07.1.
+
+> todos-webapp@1.2.0-pre lint
+> eslint .
+```
+
+Command: `npm test`
+Exit code: `0`
+
+```text
+> todos-webapp@1.2.0-pre test
+> vitest run
+
+ Test Files  88 passed (88)
+      Tests  2487 passed (2487)
+   Start at  09:44:59
+   Duration  37.52s (tests 45%, environment 43%, import 8%, transform 2%, worker 2%, setup 1%)
+```
+
+Command: `$env:NO_PROXY = '127.0.0.1,localhost'; $env:no_proxy = '127.0.0.1,localhost'; $env:E2E_PORT = '8795'; npx.cmd playwright test tests/e2e/sharing.spec.js`
+Exit code: `0`
+
+```text
+Running 13 tests using 4 workers
+[... 10 lines omitted ...]
+  ok 13 [chromium] › tests\e2e\sharing.spec.js:324:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 1280 px wide panel (3.4s)
+  ok 11 [chromium] › tests\e2e\sharing.spec.js:324:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 390 px (4.6s)
+  ok 12 [chromium] › tests\e2e\sharing.spec.js:324:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 1280 px (4.7s)
+
+  13 passed (21.7s)
+```
