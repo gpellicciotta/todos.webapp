@@ -19,20 +19,30 @@ Details: [quick-log.js](../src/js/views/quick-log.js), [task-editor.js](../src/j
 ## Goals
 
 ### What kinds of task goals are there, and where are they defined?
-A goal is Check, or at least or at most a target of one measure.
-- Checks counts entries, such as a journal written 5 times a week.
-- Time spent sums the time logged, such as 3 hours of practice.
-- Amount sums logged amounts with a unit, such as at most 1600 kcal a day.
-- Reading takes the latest logged value, such as a weight of at most 80 kg.
-- Reading means a measurement, not reading books; a reading carries over until a new one arrives.
+Every goal keeps one number at or above a target, or at or below a limit.
+The goal type picks the comparison: Check (a single check), At least, or At most.
+The measure picks how entries feed that number, in one of three ways.
+- **Plus one per entry:** the Check count measure.
+  - A plain to-do needs a single check, so its first check marks it done.
+  - "Stretch 3 times a day" needs at least 3 checks.
+  - "At most 4 cups of coffee a day" allows 4 checks; each check is one cup.
+- **A sum of logged increments:** the Time spent and Amount (sum) measures.
+  - Time spent adds durations, such as at least 3 hours in the gym a week.
+  - Amount adds numbers with a unit and up to 3 decimals, such as at most 1600 kcal a day.
+  - Amount also fits money, such as at most 200 EUR of traffic fines a year.
+- **A direct measurement:** the Latest value measure.
+  - Each entry replaces the number, such as a weight of at most 80 kg.
+  - The latest value carries into later periods until a new one is logged.
+- Until the rename ships, the Rules editor labels Check count as Checks and Latest value as Reading (latest).
+- Stored rules keep the `goal-measure` values `checks`, `time`, `amount`, and `reading`.
 
 Details: [requirements.md](requirements.md) TSK-15, the Rules editor in [ui-design.md](specs/ui-design.md),
 and the server's ADR-0006 Goal section and business logic spec, which own the model.
 
 ### Why can't an entry hold only a comment?
 Every entry carries a value, and its comment is optional.
-- A Checks entry carries a check; an unchecked one must carry a time spent.
-- Time spent, Amount, and Reading entries carry their time, amount, or reading.
+- A Check count entry carries a check; an unchecked one must carry a time spent.
+- Time spent, Amount, and Latest value entries carry their time, amount, or value.
 - The store, backups, and the server all reject a log event without a check, time, or amount.
 - Free-form remarks belong in the task's notes; the owner decided this on 2026-12-07.
 
