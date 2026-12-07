@@ -12,12 +12,11 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1767.6, input: 512786, output: 103528, cache_read: 29880004}
+  worker: {turns: 2, duration_s: 2253.2, input: 581022, output: 124329, cache_read: 39334074}
   review: {turns: 1, duration_s: 513.4, input: 222014, output: 29272, cache_read: 6114454}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-07T09:34:56Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-07T09:52:04Z"
 review_session: antigravity-20261207-43cc01
 work_duration: 2296.4
 ---
@@ -96,4 +95,7 @@ Size estimate: 8 files, 400 lines
   - Files touched: 13.
   - Lines touched: 1520.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 2 requested (mode: agent).
 
