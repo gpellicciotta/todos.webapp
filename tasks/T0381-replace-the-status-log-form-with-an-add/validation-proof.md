@@ -125,3 +125,43 @@ Running 45 tests using 4 workers
 
   45 passed (49.8s)
 ```
+
+
+### Round 1 Defect 1 Rework Verification (No Comment-Only Entries)
+Red-phase command: `npx.cmd vitest run tests/unit/task-editor.test.js -t "keeps Log disabled for comment-only|persists every entry kind"` (exit code: 1)
+```text
+ ❯ tests/unit/task-editor.test.js (159 tests | 2 failed | 157 skipped) 222ms
+   ❯ mountTaskEditor status tab (TSK-21, TSK-22) (52)
+     ❯ Add entry box (13)
+       × keeps Log disabled for comment-only entries across every measure and enables it once the measure value is given 195ms
+       × persists every entry kind the Add entry form enables through the real store.logEntry 25ms
+AssertionError: expected false to be true // Object.is equality
+ ❯ tests/unit/task-editor.test.js:1891:70
+```
+
+Green-phase command: `node scripts/check-sw-version.mjs && npm.cmd run lint && npm.cmd test` (exit code: 0)
+```text
+OK: 179 precached files match VERSION 2026-12-07.1.
+
+> todos-webapp@1.2.0-pre lint
+> eslint .
+
+> todos-webapp@1.2.0-pre test
+> vitest run
+
+ Test Files  88 passed (88)
+      Tests  2483 passed (2483)
+   Duration  27.75s
+```
+
+Green-phase command: `$env:NO_PROXY='127.0.0.1,localhost'; npx.cmd playwright test tests/e2e/task-editor.spec.js tests/e2e/quick-log-food.spec.js` (exit code: 0)
+```text
+Running 54 tests using 4 workers
+[... 48 lines omitted ...]
+  ok 49 [chromium] › tests\e2e\task-editor.spec.js:1506:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 390 px (5.3s)
+  ok 50 [chromium] › tests\e2e\task-editor.spec.js:1506:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 1280 px (6.8s)
+  ok 53 [chromium] › tests\e2e\task-editor.spec.js:1630:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (3.2s)
+  ok 54 [chromium] › tests\e2e\task-editor.spec.js:1718:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px (1.8s)
+
+  54 passed (1.1m)
+```

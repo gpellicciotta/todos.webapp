@@ -115,3 +115,12 @@ Size estimate: 6 files, 380 lines
   Owner ruled out comment-only entries: every entry carries a check, time, amount, or reading, with an optional comment.
   - Notes cover free-form remarks; see Rework Rules.
 
+- [2026-12-07] **[Verify]**
+  Resolved Round 1 Defect 1 (commit e5911fec): disallowed comment-only entries in entry-form.js and task-editor.js, updated ui-design.md and requirements.md TSK-21, and added real-store entry tests.
+  - Unit: 88 files, 2483 passed; E2E: 54 passed; lint and sw check (2026-12-07.1) passed.
+  - Undeclared: docs/requirements.md (per Rework Rules); real-store test covers all enabled entry kinds.
+  - Size note: Round 1 rework tests and spec updates added 263 lines.
+  - Files touched: 11.
+  - Lines touched: 1579.
+  - Reopenings: 0.
+
