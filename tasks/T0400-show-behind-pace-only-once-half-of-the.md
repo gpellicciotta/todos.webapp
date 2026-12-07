@@ -11,6 +11,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 145.5, input: 81462, output: 8818, cache_read: 1371680}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T20:11:06Z"
 ---
 # T0400: Show behind pace only once half of the window is gone, then judge it by the pace of the window
 
@@ -51,4 +56,7 @@ Size estimate: 6 files, 80 lines
 
 - [2026-12-07] **[Doc]**
   Updated ui-design.md, requirements.md, and CHANGELOG.md.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
