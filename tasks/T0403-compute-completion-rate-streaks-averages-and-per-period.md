@@ -1,6 +1,7 @@
 ---
 id: T0403
 owner: "@gemini"
+session: antigravity-20261207-d98fd4
 needs: []
 branch: task/T0403-compute-completion-rate-streaks-averages-and-per-period
 worktree: .plan/work/T0403-compute-completion-rate-streaks-averages-and-per-period
@@ -22,15 +23,37 @@ Completion check: `npx vitest run tests/unit/stats.test.js`
 Size estimate: 2 files, 40 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Stats Tab section of ui-design.md, STAT-1 to STAT-6, and task-history.js.
-- [ ] **[Implement]** Author failing unit tests for rate, streaks, ranges, missed and cancelled periods, the open period, and fewer than two periods.
-- [ ] **[Verify]**    Run the new tests and confirm they fail because stats.js does not exist.
-- [ ] **[Implement]** Implement stats.js as pure functions over finished occurrences.
-- [ ] **[Implement]** Add stats.js to PRECACHE in service-worker.js and refresh the precache hashes as precache.test.js requires.
-- [ ] **[Verify]**    Run the stats tests and the full unit suite.
-- [ ] **[Doc]**       Add the CHANGELOG.md entry.
+- [x] **[Read]**      Read the Stats Tab section of ui-design.md, STAT-1 to STAT-6, and task-history.js.
+- [x] **[Implement]** Author failing unit tests for rate, streaks, ranges, missed and cancelled periods, the open period, and fewer than two periods.
+- [x] **[Verify]**    Run the new tests and confirm they fail because stats.js does not exist.
+- [x] **[Implement]** Implement stats.js as pure functions over finished occurrences.
+- [x] **[Implement]** Add stats.js to PRECACHE in service-worker.js and refresh the precache hashes as precache.test.js requires.
+- [x] **[Verify]**    Run the stats tests and the full unit suite.
+- [x] **[Doc]**       Add the CHANGELOG.md entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-07] **[Verify]**
+  Added stats.js with statsOf, 28 unit tests, precache and modulepreload entries, and the changelog bullet; the full unit suite passes, proof in validation-proof.md.
+
+- [2026-12-07] **[Read]**
+  Read the Stats Tab spec, STAT-1 to STAT-6, task-history.js, and progress.js.
+
+- [2026-12-07] **[Implement]**
+  Wrote failing tests, then stats.js, its precache and modulepreload entries, and refreshed the precache hashes.
+
+- [2026-12-07] **[Doc]**
+  Added the CHANGELOG.md bullet under v1.2.1-pre.
+
+- [2026-12-07] **[Implement]**
+  Implemented statsOf as pure functions over classified occurrences.
+
+- [2026-12-07] **[Implement]**
+  Added stats.js to PRECACHE, bumped VERSION to 2026-12-07.14, and refreshed the hashes.
+
+- [2026-12-07] **[Verify]**
+  Confirmed stats.test.js failed with a missing stats.js module before implementing.
+
