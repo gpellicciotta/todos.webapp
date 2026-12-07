@@ -1,0 +1,221 @@
+import { describe, expect, it } from 'vitest';
+import { statsOf } from '../../src/js/core/stats.js';
+
+const DAY = 86_400_000;
+const START = Date.parse('2026-01-01T00:00:00Z');
+const NOW = new Date(START + 100 * DAY + 3600_000);
+
+/** Build a daily occurrence number n, closed unless `open`, with a status and progress. */
+function occurrence(n, status, progress, extra = {}) {
+  const start = START + (n - 1) * DAY;
+  return {
+    occurrence: n,
+    status,
+    progress,
+    'goal-target': 3,
+    'goal-direction': 'at-least',
+    'goal-measure': 'checks',
+    'start-time': new Date(start).toISOString(),
+    'due-time': new Date(start + DAY).toISOString(),
+    'close-time': new Date(start + DAY).toISOString(),
+    ...extra,
+  };
+}
+
+/** Build a series from a string: C completed, F failed, M missed, X cancelled, O open. */
+function series(pattern) {
+  return [...pattern].map((letter, index) => {
+    const n = index + 1;
+    switch (letter) {
+      case 'C': return occurrence(n, 'completed', 3);
+      case 'F': return occurrence(n, 'failed', 1);
+      case 'M': return occurrence(n, 'ready', 0);
+      case 'X': return occurrence(n, 'cancelled', 0);
+      default: return occurrence(n, 'in-progress', 1, { 'close-time': null, 'due-time': new Date(NOW.getTime() + DAY).toISOString() });
+    }
+  });
+}
+
+const stats = (pattern, options = {}) => statsOf(series(pattern), { now: NOW, ...options });
+
+describe('statsOf outcomes', () => {
+  it('counts completed and failed periods and reports a missed period as failed', () => {
+    const result = stats('CFMC');
+    expect(result.periods.map((p) => p.outcome)).toEqual(['completed', 'failed', 'failed', 'completed']);
+    expect(result.finished).toBe(4);
+    expect(result.completed).toBe(2);
+    expect(result.rate).toBe(0.5);
+  });
+
+  it('skips cancelled periods', () => {
+    const result = stats('CXCF');
+    expect(result.periods.map((p) => p.occurrence)).toEqual([1, 3, 4]);
+    expect(result.finished).toBe(3);
+    expect(result.rate).toBeCloseTo(2 / 3);
+  });
+
+  it('reports the open period without counting it', () => {
+    const result = stats('CCO');
+    expect(result.open?.occurrence).toBe(3);
+    expect(result.periods.map((p) => p.outcome)).toEqual(['completed', 'completed', 'open']);
+    expect(result.finished).toBe(2);
+    expect(result.rate).toBe(1);
+  });
+
+  it('keeps an overdue period that was not closed open', () => {
+    const late = occurrence(2, 'ready', 0, { 'close-time': null });
+    const result = statsOf([occurrence(1, 'completed', 3), late], { now: NOW });
+    expect(result.finished).toBe(1);
+    expect(result.open?.occurrence).toBe(2);
+  });
+
+  it('treats a completed period whose end has not come as open', () => {
+    const early = occurrence(3, 'completed', 3, { 'close-time': new Date(NOW.getTime() - 1000).toISOString(), 'due-time': new Date(NOW.getTime() + DAY).toISOString() });
+    const result = statsOf([occurrence(1, 'completed', 3), occurrence(2, 'failed', 0), early], { now: NOW });
+    expect(result.finished).toBe(2);
+    expect(result.open?.occurrence).toBe(3);
+    expect(result.periods.at(-1).outcome).toBe('open');
+  });
+
+  it('has no rate without a finished period', () => {
+    const result = stats('O');
+    expect(result.finished).toBe(0);
+    expect(result.rate).toBeNull();
+    expect(result.enough).toBe(false);
+  });
+
+  it('needs two finished periods for enough history', () => {
+    expect(stats('CO').enough).toBe(false);
+    expect(stats('CCO').enough).toBe(true);
+  });
+
+  it('sorts unordered input by occurrence number', () => {
+    const result = statsOf(series('CF').reverse(), { now: NOW });
+    expect(result.periods.map((p) => p.occurrence)).toEqual([1, 2]);
+  });
+});
+
+describe('statsOf streaks', () => {
+  it('measures the current and best streak', () => {
+    const result = stats('CCCFCC');
+    expect(result.streak).toEqual({ current: 2, best: 3 });
+  });
+
+  it('ends the current streak at a failed or missed period', () => {
+    expect(stats('CCM').streak).toEqual({ current: 0, best: 2 });
+  });
+
+  it('does not let a cancelled period break a streak', () => {
+    expect(stats('CCXC').streak).toEqual({ current: 3, best: 3 });
+  });
+
+  it('adds a completed open period to the streak', () => {
+    const open = occurrence(3, 'completed', 3, { 'close-time': null, 'due-time': new Date(NOW.getTime() + DAY).toISOString() });
+    const result = statsOf([occurrence(1, 'completed', 3), occurrence(2, 'completed', 3), open], { now: NOW });
+    expect(result.streak).toEqual({ current: 3, best: 3 });
+    expect(result.finished).toBe(2);
+  });
+
+  it('lets an open period short of its goal neither add nor break the streak', () => {
+    expect(stats('CCO').streak).toEqual({ current: 2, best: 2 });
+  });
+
+  it('spans every finished period, not only the range', () => {
+    const result = stats('C'.repeat(20), { range: 12 });
+    expect(result.finished).toBe(12);
+    expect(result.streak).toEqual({ current: 20, best: 20 });
+  });
+});
+
+describe('statsOf ranges', () => {
+  it('defaults to the last 12 finished periods', () => {
+    const result = stats('F'.repeat(5) + 'C'.repeat(12));
+    expect(result.range).toBe(12);
+    expect(result.finished).toBe(12);
+    expect(result.rate).toBe(1);
+    expect(result.periods).toHaveLength(12);
+  });
+
+  it('accepts 30 and all', () => {
+    const pattern = 'F'.repeat(10) + 'C'.repeat(40);
+    expect(stats(pattern, { range: 30 }).finished).toBe(30);
+    expect(stats(pattern, { range: 'all' }).finished).toBe(50);
+    expect(stats(pattern, { range: 'all' }).rate).toBeCloseTo(0.8);
+  });
+
+  it('draws at most the latest 90 periods of all', () => {
+    const result = stats('C'.repeat(99), { range: 'all' });
+    expect(result.finished).toBe(99);
+    expect(result.periods).toHaveLength(90);
+    expect(result.truncated).toBe(true);
+  });
+
+  it('keeps the open period in a ranged series', () => {
+    const result = stats('C'.repeat(14) + 'O', { range: 12 });
+    expect(result.periods).toHaveLength(13);
+    expect(result.periods.at(-1).outcome).toBe('open');
+  });
+
+  it('rejects an unknown range', () => {
+    expect(() => stats('C', { range: 7 })).toThrow(RangeError);
+  });
+});
+
+describe('statsOf averages', () => {
+  it('averages progress over the finished periods in range', () => {
+    const items = [occurrence(1, 'completed', 3), occurrence(2, 'failed', 1), occurrence(3, 'completed', 5)];
+    const result = statsOf(items, { now: NOW });
+    expect(result.average).toBeCloseTo(3);
+    expect(result.goal).toMatchObject({ target: 3, direction: 'at-least', measure: 'checks' });
+  });
+
+  it('leaves the open period out of the average', () => {
+    const items = [occurrence(1, 'completed', 4), ...series('CO').slice(1).map((item) => ({ ...item, occurrence: 2, progress: 100 }))];
+    expect(statsOf(items, { now: NOW }).average).toBe(4);
+  });
+
+  it('has no average without a finished period', () => {
+    expect(stats('O').average).toBeNull();
+  });
+
+  it('reports the latest value for a latest value goal', () => {
+    const reading = (n, status, progress) => occurrence(n, status, progress, { 'goal-measure': 'reading' });
+    const result = statsOf([reading(1, 'completed', 70), reading(2, 'failed', 75), reading(3, 'completed', 72)], { now: NOW });
+    expect(result.latest).toBe(72);
+  });
+
+  it('ignores missing progress of a latest value goal when averaging', () => {
+    const reading = (n, progress) => occurrence(n, 'failed', progress, { 'goal-measure': 'reading' });
+    const result = statsOf([reading(1, 70), reading(2, null), reading(3, 74)], { now: NOW });
+    expect(result.average).toBe(72);
+  });
+});
+
+describe('statsOf entries', () => {
+  const log = (id, n) => ({ id, type: 'log', occurrence: n, checked: true });
+
+  it('counts live entries in range, the open period included, and their mean per period', () => {
+    const events = [log('a', 1), log('b', 1), log('c', 2), log('d', 3), { id: 'u', type: 'undo-log', occurrence: 1, 'target-event-id': 'a' }, { id: 'x', type: 'complete', occurrence: 2 }];
+    const result = stats('CCO', { events });
+    expect(result.entries.count).toBe(3);
+    expect(result.entries.perPeriod).toBe(1);
+  });
+
+  it('leaves out entries of periods outside the range', () => {
+    const events = [log('a', 1), log('b', 20)];
+    const result = stats('C'.repeat(20), { events, range: 12 });
+    expect(result.entries.count).toBe(1);
+  });
+
+  it('counts none without events', () => {
+    expect(stats('CC').entries).toEqual({ count: 0, perPeriod: 0 });
+  });
+});
+
+describe('statsOf empty input', () => {
+  it('returns empty stats', () => {
+    const result = statsOf([], { now: NOW });
+    expect(result).toMatchObject({ finished: 0, rate: null, average: null, enough: false, open: null, streak: { current: 0, best: 0 } });
+    expect(result.periods).toEqual([]);
+  });
+});

@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-07.11",
+  "version": "2026-12-07.14",
   "files": {
-    "index.html": "b8885c5c646f2e8aecd55ebc7dae1840ec5c1e2f5c34a64654d3b8c381557a16",
+    "index.html": "065f8bf0b341d9b239a41867aadd5651325793e3c6bc3f1757e51c64fc1bfbff",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "e0468a04204586da3f643a64ad867a170d39317045419b2797d3b3092c02e0a0",
@@ -33,9 +33,10 @@
     "js/core/periods.js": "3d6084ca0c3fe2deb8ee6ce85833434db92d98741cca304d587a30bfdd22a6b0",
     "js/core/overdue.js": "3e54094a6bd825939f63b02aea254bd00da1b738eed814f22f75d8ecb21494f9",
     "js/core/permissions.js": "4fc3031d3f9e5087019360c035c093affab254915ea68e82adc6ec2862856018",
-    "js/core/progress.js": "3327f916e61bedde52151a246a3616b7b05c3d094cb78580eab423568f590054",
+    "js/core/progress.js": "ac812291490fe3eedff8564c31d3d898edacf85a4bafaec7e3e479e7d266c208",
     "js/core/preferences.js": "5fbd7276cc7e8ac3ede04b4717ea9fe6015765bd66525d9fee29e5a8a3de2ee4",
     "js/core/query.js": "6309fbd2b284b61bd3060812866c6211dda20da195a630ba3b1fd90068ccaffc",
+    "js/core/stats.js": "24ca7cf129190cc6845dddf925e93050431a6245178b44a697b1aab25519e207",
     "js/core/quick-add.js": "7bda8728c3800b99bf90176cec0d14d4ad3d01b9a8a7d1b537c51218feeefcfe",
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",
     "js/lib/fractional-index.js": "e39a5ed6180057968b422dd56afff61094024e7c70e1854accb5b381efb64cbe",
