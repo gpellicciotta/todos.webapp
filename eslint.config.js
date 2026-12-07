@@ -6,7 +6,7 @@ export default [
   {
     // The vendored design system follows its own package's lint rules; its check.mjs guards the bytes.
     // `.tmp/` is the git-ignored scratch folder, for contract env files and local review scripts.
-    ignores: ['node_modules/', 'test-results/', 'playwright-report/', '.plan/', 'work/', 'src/vendor/', '.venv/', '.tmp/'],
+    ignores: ['node_modules/', 'test-results/', 'playwright-report/', '.plan/', 'work/', 'src/vendor/', '.venv/', '.tmp/', 'cache/', 'node-compile-cache/', 'playwright-transform-cache/'],
   },
   js.configs.recommended,
   {
