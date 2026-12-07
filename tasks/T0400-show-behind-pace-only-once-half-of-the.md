@@ -5,14 +5,14 @@ session: antigravity-20261207-dfb7fe
 needs: []
 branch: task/T0400-show-behind-pace-only-once-half-of-the
 worktree: .plan/work/T0400-show-behind-pace-only-once-half-of-the
-status: active
+status: completed
 started_at: "2026-12-07T20:08:29Z"
-ended_at: —
+ended_at: "2026-12-07T22:33:50Z"
 review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 181.4, input: 95791, output: 9695, cache_read: 1594886}
+  worker: {turns: 3, duration_s: 229.3, input: 181575, output: 11539, cache_read: 2382130}
   review: {turns: 1, duration_s: 64.8, input: 48437, output: 2659, cache_read: 564207}
 review_status: approved
 review_round: 1
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-07T20:11:06Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261207-91fbde
 work_duration: 326.0
+completion-commit: bd14b3bd577ec35d7cca82b7708123b364d4daa4
 ---
 # T0400: Show behind pace only once half of the window is gone, then judge it by the pace of the window
 
@@ -70,4 +71,7 @@ Size estimate: 6 files, 80 lines
 
 - [2026-12-07] **[Suspended]**
   Circuit breaker tripped after 3 consecutive completion refusals.
+
+- [2026-12-07] **[Complete]**
+  Task completed successfully.
 
