@@ -1,6 +1,7 @@
 ---
 id: T0404
 owner: "@gemini"
+session: antigravity-20261207-1a3c24
 needs: []
 branch: task/T0404-add-the-stats-icon-chart-tokens-and-stat
 worktree: .plan/work/T0404-add-the-stats-icon-chart-tokens-and-stat
@@ -22,16 +23,41 @@ Completion check: `npx playwright test tests/e2e/gallery-app.spec.js tests/e2e/g
 Size estimate: 7 files, 320 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read STATS_CSS and the Stats sections of ui-design.md, and the dataviz rules in visual-style-guide.md.
-- [ ] **[Implement]** Author failing gallery tests: specimens exist, no overflow at 390 and 1280 px, and geometry.js alignment holds.
-- [ ] **[Verify]**    Run the new gallery tests and confirm they fail because the specimens are missing.
-- [ ] **[Implement]** Add the stats icon, chart tokens, and the components to tokens.css, app-components.css, and icons.svg.
-- [ ] **[Implement]** Add the gallery specimens and the visual-style-guide.md entries, with the rejected alternatives.
-- [ ] **[Visual]**    Screenshot the gallery in light and dark at 390 and 1280 px; check contrast and the hatch cue.
-- [ ] **[Verify]**    Run the gallery tests, the raw-color search, and the full unit suite.
-- [ ] **[Doc]**       Add the CHANGELOG.md entry and the service-worker precache and hash updates.
+- [x] **[Read]**      Read STATS_CSS and the Stats sections of ui-design.md, and the dataviz rules in visual-style-guide.md.
+- [x] **[Implement]** Author failing gallery tests: specimens exist, no overflow at 390 and 1280 px, and geometry.js alignment holds.
+- [x] **[Verify]**    Run the new gallery tests and confirm they fail because the specimens are missing.
+- [x] **[Implement]** Add the stats icon, chart tokens, and the components to tokens.css, app-components.css, and icons.svg.
+- [x] **[Implement]** Add the gallery specimens and the visual-style-guide.md entries, with the rejected alternatives.
+- [x] **[Visual]**    Screenshot the gallery in light and dark at 390 and 1280 px; check contrast and the hatch cue.
+- [x] **[Verify]**    Run the gallery tests, the raw-color search, and the full unit suite.
+- [x] **[Doc]**       Add the CHANGELOG.md entry and the service-worker precache and hash updates.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-07] **[Verify]**
+  Ran the new Stats gallery tests with NO_PROXY=127.0.0.1,localhost, since the sandbox proxy blocked the Playwright probe; 9 failed as expected because the specimens are missing.
+
+- [2026-12-07] **[Verify]**
+  Gallery tests 41 passed, unit suite 2517 passed, eslint clean, no raw colors; see validation-proof.md.
+
+- [2026-12-07] **[Doc]**
+  Added CHANGELOG bullet, bumped the service worker VERSION to 2026-12-07.12, refreshed the precache hashes, and synced the wireframe icons.
+
+- [2026-12-07] **[Read]**
+  Read STATS_CSS, the Stats Tab section of ui-design.md, and the style guide; it has no dataviz section, so the guide gets a Stats entry.
+
+- [2026-12-07] **[Implement]**
+  Added failing gallery tests for specimens, overflow, geometry.js alignment, outcome fills, and tokens at 390 and 1280 px.
+
+- [2026-12-07] **[Implement]**
+  Added the stats icon, four chart tokens, and the Stats CSS in app-components.css, taken from STATS_CSS with semantic tokens only.
+
+- [2026-12-07] **[Implement]**
+  Added the Stats gallery section and nav link, and the style guide entries with rejected alternatives.
+
+- [2026-12-07] **[Visual]**
+  Screenshotted the Stats section in light and dark at 390 and 1280 px; hatch, solid, and outline cues are distinct.
+
