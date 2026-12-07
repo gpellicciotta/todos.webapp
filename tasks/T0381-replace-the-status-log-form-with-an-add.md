@@ -12,13 +12,12 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 1883.7, input: 721491, output: 135658, cache_read: 34987421}
+  worker: {turns: 4, duration_s: 2236.4, input: 938064, output: 154690, cache_read: 38700614}
   review: {turns: 2, duration_s: 778.8, input: 417042, output: 29833, cache_read: 5690202, cache_write: 60309}
 work_duration: 2759.3
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-06T20:21:53Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-07T08:52:42Z"
 review_session: antigravity-20261206-2df624
 ---
 # T0381: Replace the Status Log form with an Add entry box holding When, the Times check box, and Time spent
@@ -123,4 +122,7 @@ Size estimate: 6 files, 380 lines
   - Files touched: 11.
   - Lines touched: 1579.
   - Reopenings: 0.
+
+- [2026-12-07] **[Review]**
+  Round 2 requested (mode: agent).
 
