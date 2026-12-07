@@ -14,11 +14,14 @@ protocol: standard
 size_status: approved
 size_estimate: 8 files, 70 lines
 usage:
-  worker: {turns: 2, duration_s: 660.1, input: 350093, output: 33733, cache_read: 6478010}
+  worker: {turns: 3, duration_s: 843.0, input: 387938, output: 39928, cache_read: 8996692}
 work_duration: 48239.7
 size_approved: 8 files, 70 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-07T08:35:45Z"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-07T11:32:51Z"
 ---
 # T0393: Change the Settings hint about closed-app reminders from up to 4 hours to up to 1 hour
 
@@ -84,4 +87,7 @@ Size estimate: 4 files, 10 lines
   Rebased onto main (701ce17c), bumped service worker to 2026-12-07.6, and re-verified all checks.
   - Vitest: 2506 passed; reminders e2e: 4 passed; daily-digest e2e: 4 passed.
   - ESLint and check:sw passed; 8 files, 70 lines unchanged.
+
+- [2026-12-07] **[Review]**
+  Round 1 requested (mode: agent).
 
