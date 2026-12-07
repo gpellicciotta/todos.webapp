@@ -12,14 +12,14 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 145.5, input: 81462, output: 8818, cache_read: 1371680}
+  worker: {turns: 2, duration_s: 181.4, input: 95791, output: 9695, cache_read: 1594886}
   review: {turns: 1, duration_s: 64.8, input: 48437, output: 2659, cache_read: 564207}
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T20:11:06Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261207-91fbde
-work_duration: 250.0
+work_duration: 326.0
 ---
 # T0400: Show behind pace only once half of the window is gone, then judge it by the pace of the window
 
@@ -67,4 +67,7 @@ Size estimate: 6 files, 80 lines
 - [2026-12-07] **[Review]**
   Round 1 approved by @gemini: Adds PACE_GRACE = 0.5 to progress.js; trackOf returns on-track while less than half of the window is gone.
   - Findings: [review-findings-1.md](T0400-show-behind-pace-only-once-half-of-the/review-findings-1.md).
+
+- [2026-12-07] **[Suspended]**
+  Circuit breaker tripped after 3 consecutive completion refusals.
 
