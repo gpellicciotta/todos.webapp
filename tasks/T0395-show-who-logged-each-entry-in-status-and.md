@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1211.8, input: 478329, output: 82144, cache_read: 27089093}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-06T21:15:36Z"
+work_duration: 1222.7
+reviewed_by: "@gpellicciotta"
 ---
 # T0395: Show who logged each entry in Status and quick entry on shared tasks, after the time as History does
 
@@ -35,7 +42,7 @@ The owner decided this on 2026-12-06, after T0380 dropped the author from Status
 - [x] **[Verify]**    Run unit and affected e2e suites, geometry checks at 390 and 1280 px, lint, and the SW check.
 - [x] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md.
 - [x] **[Visual]**    Screenshot Status and quick entry on a shared task, before and after, at 390 and 1280 px.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-06] **[Doc]**
@@ -65,4 +72,10 @@ The owner decided this on 2026-12-06, after T0380 dropped the author from Status
   - Files touched: 13.
   - Lines touched: 450.
   - Reopenings: 0.
+
+- [2026-12-06] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-07] **[Review]**
+  Round 1 approved by @gpellicciotta.
 

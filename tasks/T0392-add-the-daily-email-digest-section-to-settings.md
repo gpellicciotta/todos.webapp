@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
@@ -37,3 +37,7 @@ Size estimate: 7 files, 350 lines
 
 - [2026-12-06] **[Doc]**
   Filed from the daily email digest plan in todos.server (T0335 to T0341), at the owner's request on 2026-12-06. It needs the server's setting contract; test against a server that has T0338.
+
+- [2026-12-06] **[Review]**
+  Review raised from agent to human.
+
