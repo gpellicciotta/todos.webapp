@@ -1,0 +1,36 @@
+---
+id: T0400
+owner: "@gemini"
+needs: []
+branch: task/T0400-show-behind-pace-only-once-half-of-the
+worktree: .plan/work/T0400-show-behind-pace-only-once-half-of-the
+status: active
+started_at: "2026-12-07T20:08:29Z"
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0400: Show behind pace only once half of the window is gone, then judge it by the pace of the window
+
+## Goals
+Today an "at least" goal is behind pace as soon as its progress share trails the share of the window gone, so a task with nothing done is flagged seconds after its start.
+Add a grace period: behind pace needs at least half of the window gone; from then on the existing pace comparison applies.
+So 1 of 3 checks is not behind pace on day 2 of a week, but is from the middle of day 4.
+Keep `PACE_GRACE = 0.5` as one named constant in progress.js, so the task row, status line, history, and editor message agree.
+Update `TSK-22`, ui-design.md, and the unit tests; the pace marker on the meter stays.
+Completion check: `npx vitest run tests/unit/progress.test.js tests/unit/task-list.test.js tests/unit/task-editor.test.js`
+Size estimate: 6 files, 80 lines
+
+## Task Execution Steps
+- [ ] **[Read]**      Read trackOf in progress.js, the On track rules in ui-design.md, and TSK-22.
+- [ ] **[Implement]** Author failing unit tests for the grace period at 0%, 49%, and 50% of the window.
+- [ ] **[Verify]**    Run the new tests and confirm they fail because behind pace shows from the start.
+- [ ] **[Implement]** Add PACE_GRACE to progress.js and require it in trackOf before behind pace.
+- [ ] **[Verify]**    Run the progress, task list, and task editor unit tests; move affected fixtures past half.
+- [ ] **[Doc]**       Update TSK-22, ui-design.md, and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-07] **[Doc]**
+  Companion task file scaffolded at task creation.
