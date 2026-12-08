@@ -47,13 +47,14 @@ import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
 import { createEntryForm, zonedWallTime } from './entry-form.js';
 import { entryItem, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
-import { createTaskHistory, readServerOccurrences } from './task-history.js';
+import { createTaskHistory, readServerEvents, readServerOccurrences } from './task-history.js';
+import { createTaskStats } from './task-stats.js';
 import { createNoteThread } from './notes.js';
 import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
 
 /** Editor strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  sections: 'Task sections', status: 'Status', notes: 'Notes', configuration: 'Configuration', history: 'History',
+  sections: 'Task sections', status: 'Status', notes: 'Notes', configuration: 'Configuration', history: 'History', stats: 'Stats',
   description: 'Description',
   count: (done, target) => `${done} of ${target}`,
   uncancelHint: 'Uncancel in Configuration.',
@@ -227,26 +228,6 @@ function targetFits(measure, value) {
 }
 
 /**
- * Read the events of a task from the server route, which holds them all while connected.
- * @param {{send: Function}} api the API client
- * @param {string} taskId the task identifier
- * @returns {Promise<object[]|null>} the events, or null when the server cannot answer
- */
-async function readServerEvents(api, taskId) {
-  try {
-    const response = await api.send('GET', `/api/tasks/${taskId}/events`);
-    if (!response.ok) {
-      return null;
-    }
-    return Array.isArray(response.body) ? response.body : Array.isArray(response.body?.elements) ? response.body.elements : null;
-  }
-  catch {
-    // No connection or no token: the local events answer instead.
-    return null;
-  }
-}
-
-/**
  * Mount the task editor of a task route into an editor panel.
  * @param {{body: HTMLElement, document: Document, setTitle: Function, setHeading: Function, close: Function}} panel the panel
  * @param {{params: {taskId: string}, query?: string}} route the editor route; `tab=configuration` opens on Configuration
@@ -356,7 +337,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const tabs = {};
   const panels = {};
   // A task just added opens on Configuration, to set it up; any other opening starts on Status.
-  const startTab = new URLSearchParams(route.query ?? '').get('tab') === 'configuration' ? 'configuration' : 'status';
+  // A Stats route selects Stats until the task shows whether it repeats; a one-off task opens Status instead.
+  const startTab = ['configuration', 'stats'].includes(new URLSearchParams(route.query ?? '').get('tab')) ? new URLSearchParams(route.query ?? '').get('tab') : 'status';
   let tabChosen = false;
   for (const type of ['click', 'focusin']) {
     tabList.addEventListener(type, (event) => {
@@ -365,7 +347,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     });
   }
-  for (const name of ['status', 'notes', 'configuration', 'history']) {
+  for (const name of ['status', 'notes', 'configuration', 'history', 'stats']) {
     const tab = el(doc, 'button', 'tabs__tab', STRINGS[name]);
     tab.type = 'button';
     tab.id = `task-editor-${n}-tab-${name}`;
@@ -380,6 +362,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     tabPanel.setAttribute('role', 'tabpanel');
     tabPanel.setAttribute('aria-labelledby', tab.id);
     tabPanel.hidden = name !== startTab;
+    // Only a recurring task has Stats; the tab appears once the task shows that it repeats.
+    tab.hidden = tab.disabled = name === 'stats' && startTab !== 'stats';
     tabList.append(tab);
     tabsRoot.append(tabPanel);
     tabs[name] = tab;
@@ -395,7 +379,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let closing = false;
   /**
    * Select a tab, as a click on it does.
-   * @param {'status'|'notes'|'configuration'|'history'} name the tab
+   * @param {'status'|'notes'|'configuration'|'history'|'stats'} name the tab
    */
   const showTab = (name) => tabs[name].click();
   /**
@@ -1398,6 +1382,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   historySection.dataset.section = 'history';
   historySection.append(history.element);
   panels.history.append(historySection);
+  // Stats edits nothing either; it reads the occurrences and events of a recurring task when its tab first shows.
+  const stats = createTaskStats({ document: doc, store, taskId, api, session, locale, dayOptions, task: () => task, onOpenPeriod: openPeriod });
+  panels.stats.append(stats.element);
 
   // The Danger zone sits outside the fieldset, last on Configuration; only an owner sees it.
   const dangerRule = rule(panels.configuration);
@@ -1439,8 +1426,32 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       history.load();
     }
   };
+  let statsShown = false;
+  /** Load the stats once their tab first shows; later changes of entries or rules load them again. */
+  const loadShownStats = () => {
+    if (!statsShown && !panels.stats.hidden) {
+      statsShown = true;
+      stats.load();
+    }
+  };
+  /**
+   * Show the Stats tab while the task repeats and hide it otherwise; a hidden tab never stays selected.
+   * @param {boolean} recurring whether the task repeats
+   */
+  const showStats = (recurring) => {
+    tabs.stats.hidden = tabs.stats.disabled = !recurring;
+    if (!recurring && !panels.stats.hidden) {
+      const chosen = tabChosen;
+      showTab('status');
+      tabChosen = chosen;
+    }
+    else if (recurring) {
+      loadShownStats();
+    }
+  };
   for (const type of ['click', 'keydown', 'focusin']) {
     tabsRoot.addEventListener(type, loadShownHistory);
+    tabsRoot.addEventListener(type, loadShownStats);
   }
 
   /**
@@ -2434,8 +2445,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       members = ids;
       fill(notes, occurrences);
       history.showNotes(notes);
+      showStats(isRecurring(task['lifecycle-rules']));
+      stats.refresh();
       if (first && !tabChosen && !addFieldKeepsFocus(doc)) {
-        (task['deletion-time'] ? restore : tabs[startTab]).focus();
+        (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab]).focus();
       }
     }).catch((error) => console.error('Task editor failed to render:', error));
     return pending;

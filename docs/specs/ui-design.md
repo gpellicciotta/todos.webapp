@@ -1181,15 +1181,18 @@ Wireframe: [Stats](../design/ui-wireframes.html#task-editor-stats).
   - Date marks name the first day under every 4th column, or every 7th for days, and never crowd one another.
   - A key under the chart names Completed, Failed, In progress, and the target or limit with its value.
 - **[Decided]** A column's tooltip shows on hover and focus, and on tap for touch; it gives the value against the goal, the period, and the outcome with its icon.
+  - The tooltip stays inside the panel and the screen: a column near either end shifts it sideways.
   - The plot is one tab stop; Left, Right, Home, and End move between columns, and Escape hides the tooltip.
   - Enter opens Status at that period and moves focus to its period title (`TSK-25`).
   - Columns can be narrower than 44 px, so the table view is the touch path to a period.
-- **[Decided]** The table view lists the same values, newest first: Period, the measure, and Outcome with its icon and words.
+- **[Decided]** The table view lists the same values, newest first: the unit (Day, Week), the measure (Checks, Time, Amount, or Value), and Outcome with its icon and words.
   - Each period is a link that opens Status at it; rows are 44 px tall.
   - The choice lasts for the session; a screen reader hears a summary and the arrow-key hint on the chart.
-- Fewer than two finished periods show "Not enough history yet." and when the next period ends, such as "This week ends on Sun 22 Nov."
+- Fewer than two finished periods show "Not enough history yet." and when the next period ends, such as "Stats appear after two weeks have ended. This week ends on Sun 22 Nov."
+  A daily task reads "Today ends on Mon 2 Nov."; the range, tiles, and chart stay hidden.
 - Stats loads when its tab first shows and recomputes when entries or rules change; it has no Refresh.
-  It reads occurrences as History does: the service page by page while connected, the local stores otherwise (`STAT-6`).
+  It reads the occurrences and events from the service routes while connected, and from the local stores otherwise (`STAT-6`).
+  [task-stats.js](../../src/js/views/task-stats.js) builds it.
   While it loads the tiles show a dash and the chart keeps its frame.
 - It holds no controls that change data, so viewers and deleted tasks see it unchanged.
 - Planned (not drawn as live): a Latest value goal draws its period-end values as a line with markers, against the same target line.

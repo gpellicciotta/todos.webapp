@@ -118,6 +118,26 @@ export async function readServerOccurrences(api, taskId) {
 }
 
 /**
+ * Read the events of a task from the server route, which holds them all while connected.
+ * @param {{send: Function}} api the API client
+ * @param {string} taskId the task identifier
+ * @returns {Promise<object[]|null>} the events, or null when the server cannot answer
+ */
+export async function readServerEvents(api, taskId) {
+  try {
+    const response = await api.send('GET', `/api/tasks/${taskId}/events`);
+    if (!response.ok) {
+      return null;
+    }
+    return Array.isArray(response.body) ? response.body : Array.isArray(response.body?.elements) ? response.body.elements : null;
+  }
+  catch {
+    // No connection or no token: the local events answer instead.
+    return null;
+  }
+}
+
+/**
  * Read the records of a history route, newest first, one page at a time as the history asks for more.
  * @param {{send: Function}} api the API client
  * @param {string} path the route

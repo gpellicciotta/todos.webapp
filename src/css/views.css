@@ -280,10 +280,15 @@
   }
 }
 
-/* Four tabs, each as wide as its name, fit the 390 px panel without scrolling the tab strip (`TSK-18`). */
+/* Five tabs, each as wide as its name and set in --text-sm, fit the 390 px panel without scrolling the tab strip (`TSK-18`, `STAT-1`). */
 .task-editor__tabs .tabs__tab {
   padding-inline: var(--space-2);
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+.task-editor__tabs .tabs__tab[hidden] {
+  display: none;
 }
 
 .task-editor__tabs .tabs__list {

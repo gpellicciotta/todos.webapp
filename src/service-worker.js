@@ -20,7 +20,7 @@
  * of the vendored design system, it requires exactly the files that css/style.css and the app modules load.
  */
 
-const VERSION = '2026-12-08.7';
+const VERSION = '2026-12-08.8';
 const CACHE = `todos-shell-${VERSION}`;
 const PREFIX = 'todos-shell-';
 const HTML_ENTRIES = ['./', 'index.html'];
@@ -124,6 +124,7 @@ const PRECACHE = [
   'js/views/task-editor.js',
   'js/views/records.js',
   'js/views/task-history.js',
+  'js/views/task-stats.js',
   'js/views/task-list.js',
   'js/views/view-controls.js',
   'vendor/design/css/base.css',

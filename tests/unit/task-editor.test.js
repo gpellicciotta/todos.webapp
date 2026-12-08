@@ -954,7 +954,8 @@ describe('mountTaskEditor', () => {
 
   describe('tabs', () => {
     /** @returns {HTMLElement[]} the tabs, in order */
-    const tabs = () => [...document.querySelectorAll('.task-editor__tabs [role="tablist"] > [role="tab"]')];
+    // Stats belongs to recurring tasks; a one-off task keeps its tab hidden, so four tabs show (STAT-1).
+    const tabs = () => [...document.querySelectorAll('.task-editor__tabs [role="tablist"] > [role="tab"]')].filter((item) => !item.hidden);
     /**
      * Find a tab by its name.
      * @param {string} name the tab name

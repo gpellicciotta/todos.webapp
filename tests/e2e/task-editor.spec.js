@@ -2243,3 +2243,346 @@ test.describe('Goal measure labels and Latest value geometry', () => {
     });
   }
 });
+
+// The Stats tab of a recurring task: a range, four tiles, and progress by period as a chart or a table (STAT-1 to STAT-4).
+test.describe('Stats tab of a daily kcal task', () => {
+  test.use({ timezoneId: 'UTC' });
+
+  // Day 1 is Sunday 1 November 2026; day 14 is today and still open. Days 2 and 6 went over the limit.
+  const AMOUNTS = [900, 1700, 1500, 1550, 1400, 1650, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 400];
+
+  /**
+   * Store a daily 1,600 kcal limit with one entry a day, and open the editor of the task.
+   * @param {import('@playwright/test').Page} page the page
+   * @param {number[]} amounts the entry of each day
+   * @returns {Promise<import('@playwright/test').Locator>} the editor panel
+   */
+  async function openStats(page, amounts) {
+    await page.clock.install({ time: new Date('2026-11-01T07:00:00Z') });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const id = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: 'Calories' });
+      await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal',
+        'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+      store.close();
+      return task.id;
+    });
+    for (const [index, amount] of amounts.entries()) {
+      if (index > 0) {
+        await page.clock.fastForward(24 * 3_600_000);
+      }
+      await page.evaluate(async ([taskId, value]) => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        await store.logEntry(taskId, { amount: value });
+        store.close();
+      }, [id, amount]);
+    }
+    await page.goto(`/#/tasks/${id}`);
+    await page.reload();
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByLabel('Description')).toHaveValue('Calories');
+    return panel;
+  }
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`shows the range, tiles, chart, tooltip, and table of a daily limit at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      const panel = await openStats(page, AMOUNTS);
+      const tablist = panel.getByRole('tablist', { name: 'Task sections' });
+      await expect(tablist.getByRole('tab')).toHaveText(['Status', 'Notes', 'Configuration', 'History', 'Stats']);
+      // Five tabs fit the strip at --text-sm, with no scrolling.
+      expect(await tablist.evaluate((list) => list.scrollWidth - list.clientWidth), 'tab strip overflow').toBeLessThanOrEqual(0);
+      const [tabSize, smallSize] = await tablist.getByRole('tab', { name: 'Stats' }).evaluate((tab) => {
+        const probe = document.createElement('span');
+        probe.style.fontSize = 'var(--text-sm)';
+        document.body.append(probe);
+        const small = getComputedStyle(probe).fontSize;
+        probe.remove();
+        return [getComputedStyle(tab).fontSize, small];
+      });
+      expect(tabSize, 'tab font size is --text-sm').toBe(smallSize);
+
+      await showTab(panel, 'Stats');
+      const stats = panel.locator('[data-tab="stats"]');
+      // The range defaults to 12 days and names the unit.
+      const range = stats.getByRole('group', { name: 'Range' });
+      await expect(range.getByRole('radio')).toHaveCount(3);
+      await expect(range.locator('label')).toHaveText(['12 days', '30 days', 'All']);
+      await expect(range.getByRole('radio', { name: '12 days' })).toBeChecked();
+      // Four tiles, each with a label, a value, and a note.
+      const tiles = stats.locator('.stat-tile');
+      await expect(tiles).toHaveCount(4);
+      await expect(tiles.nth(0)).toHaveText('Completion rate83%10 of 12 days');
+      await expect(tiles.nth(1)).toHaveText('Current streak7 daysBest: 7 days');
+      await expect(tiles.nth(2)).toHaveText('Average a day1,525 kcalLimit 1,600 kcal');
+      await expect(tiles.nth(3)).toHaveText('Entries131.0 a day');
+      await shoot(page, panel, `stats-daily-${viewport.width}`);
+      await expect(stats.locator('.stats__note')).toHaveText('Rates and averages count finished days. Today is still open.');
+      await expectTopAligned(tiles.nth(0), tiles.nth(1), { label: `Stats ${viewport.width}px: first two tiles` });
+      await expectTopAligned(tiles.nth(2), tiles.nth(3), { label: `Stats ${viewport.width}px: last two tiles` });
+      await expectStackedBelow(tiles.nth(0), tiles.nth(2), { label: `Stats ${viewport.width}px: tile rows` });
+      await expectLeftAligned(tiles.nth(0), tiles.nth(2), { label: `Stats ${viewport.width}px: first tile column` });
+      await expectLeftAligned(tiles.nth(1), tiles.nth(3), { label: `Stats ${viewport.width}px: second tile column` });
+      await expectRightAligned(tiles.nth(1), tiles.nth(3), { label: `Stats ${viewport.width}px: second tile column right edge` });
+      await expectStackedBelow(tiles.nth(2), stats.locator('.stats__note'), { label: `Stats ${viewport.width}px: note under tiles` });
+      // Proximity: the chart title sits closer to its Chart or Table choice than that choice does to the chart.
+      const chartHead = stats.locator('.stats__head');
+      await expectCloserThan(chartHead.locator('.editor-panel__section-title'), chartHead.locator('.segmented'), stats.locator('.stats-chart'),
+        { label: `Stats ${viewport.width}px: chart title, choice, and chart` });
+
+      // The chart: 12 finished days and the open day, with a target line and a key.
+      await expect(stats.locator('.editor-panel__section-title', { hasText: 'Progress by day' })).toBeVisible();
+      const bars = stats.locator('.stats-bar');
+      await expect(bars).toHaveCount(13);
+      await expect(bars.nth(0)).toHaveAttribute('data-status', 'failed');
+      await expect(bars.nth(1)).toHaveAttribute('data-status', 'completed');
+      await expect(bars.nth(12)).toHaveAttribute('data-status', 'in-progress');
+      await expect(stats.locator('.stats-chart__line--target')).toHaveCount(1);
+      await expect(stats.locator('.stats-legend__item')).toHaveText(['Completed', 'Failed', 'In progress', 'Limit 1,600 kcal']);
+      await expect(stats.locator('[role="tooltip"]')).toHaveCount(0);
+      await bars.nth(0).hover();
+      const tip = stats.locator('[role="tooltip"]');
+      await expect(tip).toBeVisible();
+      await expect(tip).toContainText('1,700 kcal of max 1,600 kcal');
+      await expect(tip).toContainText('Mon 2 Nov');
+      await expect(tip).toContainText('Failed');
+      await expect(tip.locator('svg')).toHaveCount(1);
+      // Escape hides it; arrow keys move between the columns of the one tab stop.
+      const plot = stats.locator('.stats-chart__plot');
+      await plot.focus();
+      await page.keyboard.press('Escape');
+      await expect(tip).toHaveCount(0);
+      await page.keyboard.press('End');
+      await expect(tip).toContainText('400 kcal of max 1,600 kcal');
+      await expect(tip).toContainText('In progress');
+      await page.keyboard.press('ArrowLeft');
+      await expect(tip).toContainText('Fri 13 Nov');
+      await page.keyboard.press('Home');
+      await expect(tip).toContainText('Mon 2 Nov');
+      expect(await stats.locator('.stats-chart').evaluate((chart) => chart.scrollWidth - chart.clientWidth)).toBeLessThanOrEqual(0);
+      // The target tick sits on its line; the date marks sit under the plot, and the key under the axis and the marks.
+      const chart = stats.locator('.stats-chart');
+      await expectCenterAligned(chart.locator('.stats-chart__tick').nth(1), chart.locator('.stats-chart__line--target'), { tolerance: 1.5, label: `Stats ${viewport.width}px: target tick and line` });
+      await expectCenterAligned(chart.locator('.stats-chart__tick').first(), chart.locator('.stats-chart__line').first(), { tolerance: 1.5, label: `Stats ${viewport.width}px: zero tick and baseline` });
+      await expectRightAligned(chart.locator('.stats-chart__tick').nth(1), chart.locator('.stats-chart__y'), { label: `Stats ${viewport.width}px: ticks end at the axis edge` });
+      await expectStackedBelow(chart.locator('.stats-chart__plot'), chart.locator('.stats-chart__marks'), { label: `Stats ${viewport.width}px: marks under the plot` });
+      await expectLeftAligned(chart.locator('.stats-chart__marks'), chart.locator('.stats-chart__plot'), { label: `Stats ${viewport.width}px: marks and plot` });
+      await expectStackedBelow(chart.locator('.stats-chart__marks'), chart.locator('.stats-legend'), { label: `Stats ${viewport.width}px: key under the marks` });
+      await expectLeftAligned(chart.locator('.stats-legend'), chart.locator('.stats-chart__y'), { label: `Stats ${viewport.width}px: key and axis` });
+      await expectLeftAligned(chart.locator('.stats-legend__items'), chart.locator('.stats-chart__y'), { label: `Stats ${viewport.width}px: key items and axis` });
+      await expectCenterAligned(chart.locator('.stats-legend__item').first().locator('.stats-key'), chart.locator('.stats-legend__item').first(), { tolerance: 1.5, label: `Stats ${viewport.width}px: key swatch and word` });
+
+      // Choosing All redraws the tiles and the chart over every finished day.
+      await range.getByText('All', { exact: true }).click();
+      await expect(tiles.nth(0)).toHaveText('Completion rate85%11 of 13 days');
+      await expect(bars).toHaveCount(14);
+      await expect(range.getByRole('radio', { name: 'All' })).toBeChecked();
+
+      // The table lists the same values, newest first; a period opens Status at it.
+      const view = stats.getByRole('group', { name: 'View' });
+      await view.getByText('Table', { exact: true }).click();
+      await expect(stats.locator('.stats-bar')).toHaveCount(0);
+      const rows = stats.locator('.stats-table tbody tr');
+      await expect(rows).toHaveCount(14);
+      await expect(stats.locator('.stats-table thead th')).toHaveText(['Day', 'Amount', 'Outcome']);
+      await expect(rows.nth(0)).toContainText('Sat 14 Nov');
+      await expect(rows.nth(0)).toContainText('400 kcal');
+      await expect(rows.nth(0)).toContainText('In progress');
+      await expect(rows.nth(12)).toContainText('Mon 2 Nov');
+      await expect(rows.nth(12)).toContainText('1,700 kcal');
+      await expect(rows.nth(12)).toContainText('Failed');
+      expect((await rows.nth(1).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await stats.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+      // The choices last for the session: leaving the tab and returning keeps them.
+      await showTab(panel, 'Notes');
+      await showTab(panel, 'Stats');
+      await expect(stats.locator('.stats-table')).toBeVisible();
+      await expect(range.getByRole('radio', { name: 'All' })).toBeChecked();
+      await rows.nth(12).getByRole('link').click();
+      await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+      await expect(panel.locator('[data-part="period-title"]')).toBeFocused();
+      await expect(panel.locator('[data-part="period-title"]')).toContainText('2 Nov');
+      expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`keeps the tooltip of the first, middle, and last column inside the panel and the screen at ${viewport.width} px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      const panel = await openStats(page, AMOUNTS);
+      await showTab(panel, 'Stats');
+      const stats = panel.locator('[data-tab="stats"]');
+      const bars = stats.locator('.stats-bar');
+      const tip = stats.locator('[role="tooltip"]');
+      await expect(bars).toHaveCount(13);
+      const inside = async (label) => {
+        await expect(tip).toBeVisible();
+        const [box, area] = await Promise.all([tip.boundingBox(), stats.boundingBox()]);
+        expect(box.x, `${label}: tooltip left edge in the panel`).toBeGreaterThanOrEqual(area.x - 0.5);
+        expect(box.x + box.width, `${label}: tooltip right edge in the panel`).toBeLessThanOrEqual(area.x + area.width + 0.5);
+        expect(box.x, `${label}: tooltip left edge on the screen`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${label}: tooltip right edge on the screen`).toBeLessThanOrEqual(viewport.width);
+        // The whole text shows: no line is cut by the tooltip's edge.
+        expect(await tip.evaluate((element) => element.scrollWidth - element.clientWidth), `${label}: tooltip text not cut`).toBeLessThanOrEqual(0);
+        const column = await tip.evaluate((element) => element.parentElement.getBoundingClientRect().toJSON());
+        expect(box.y + box.height, `${label}: tooltip above its column`).toBeLessThanOrEqual(column.y + column.height);
+      };
+      for (const index of [0, 6, 12]) {
+        await bars.nth(index).hover();
+        await inside(`hover column ${index + 1}`);
+        await page.mouse.move(0, 0);
+        await expect(tip).toHaveCount(0);
+      }
+      const plot = stats.locator('.stats-chart__plot');
+      await plot.focus();
+      for (const key of ['Home', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'End']) {
+        await page.keyboard.press(key);
+        await inside(`focus after ${key}`);
+      }
+      await page.keyboard.press('Escape');
+      await expect(tip).toHaveCount(0);
+    });
+  }
+
+  test('keeps the tooltip of the last column inside the screen on tap', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, timezoneId: 'UTC' });
+    const page = await context.newPage();
+    const panel = await openStats(page, AMOUNTS);
+    await showTab(panel, 'Stats');
+    const stats = panel.locator('[data-tab="stats"]');
+    await stats.locator('.stats-bar').nth(12).tap();
+    const tip = stats.locator('[role="tooltip"]');
+    await expect(tip).toBeVisible();
+    const box = await tip.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await context.close();
+  });
+
+  test('opens Status at a period with Enter on a chart column', async ({ page }) => {
+    const panel = await openStats(page, AMOUNTS);
+    await showTab(panel, 'Stats');
+    const plot = panel.locator('[data-tab="stats"] .stats-chart__plot');
+    await plot.focus();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+    await expect(panel.locator('[data-part="period-title"]')).toBeFocused();
+    await expect(panel.locator('[data-part="period-title"]')).toContainText('2 Nov');
+  });
+
+  /**
+   * Save screenshots of the Stats tab in both themes when AFTER_SCREENSHOTS names a directory.
+   * @param {import('@playwright/test').Page} page the page
+   * @param {import('@playwright/test').Locator} panel the editor panel
+   * @param {string} name the file name stem
+   */
+  async function shoot(page, panel, name) {
+    if (!process.env.AFTER_SCREENSHOTS) {
+      return;
+    }
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      // The tab strip is sticky, so scroll the body to the top, or to the chart, to show the part whole.
+      await panel.locator('.editor-panel__body').evaluate((body, chart) => {
+        body.scrollTop = chart ? body.scrollTop + body.querySelector('.stats__head').getBoundingClientRect().top - body.getBoundingClientRect().top - body.querySelector('.tabs__list').offsetHeight - 8 : 0;
+      }, name.includes('tooltip') || name.includes('table'));
+      await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/${name}-${theme}.png` });
+    }
+  }
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    test(`shows a weekly time goal with weeks, durations, and no streak at ${viewport.width} px`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      // Week 1 is Monday 7 September 2026; the 12 finished weeks log 3 h 20 min or more in nine of them, and week 13 is open.
+      await page.clock.install({ time: new Date('2026-09-07T07:00:00Z') });
+      await page.goto('/#/tasks');
+      await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+      const id = await page.evaluate(async () => {
+        const { openStore } = await import('/js/store/db.js');
+        const store = await openStore({ broadcast: true });
+        const task = await store.createTask({ description: 'Sport' });
+        await store.updateRules(task.id, { 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12000,
+          'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
+        store.close();
+        return task.id;
+      });
+      const minutes = [200, 215, 205, 230, 200, 150, 205, 210, 185, 225, 245, 170, 60];
+      for (const [index, value] of minutes.entries()) {
+        if (index > 0) {
+          await page.clock.fastForward(7 * 24 * 3_600_000);
+        }
+        await page.evaluate(async ([taskId, seconds]) => {
+          const { openStore } = await import('/js/store/db.js');
+          const store = await openStore({ broadcast: true });
+          await store.logEntry(taskId, { 'time-spent-seconds': seconds });
+          store.close();
+        }, [id, value * 60]);
+      }
+      await page.goto(`/#/tasks/${id}`);
+      await page.reload();
+      const panel = page.locator('[data-editor-slot] .editor-panel');
+      await expect(panel.getByLabel('Description')).toHaveValue('Sport');
+      await showTab(panel, 'Stats');
+      const stats = panel.locator('[data-tab="stats"]');
+      await expect(stats.getByRole('group', { name: 'Range' }).locator('label')).toHaveText(['12 weeks', '30 weeks', 'All']);
+      const tiles = stats.locator('.stat-tile');
+      await expect(tiles).toHaveCount(4);
+      await expect(tiles.nth(0)).toHaveText('Completion rate75%9 of 12 weeks');
+      await expect(tiles.nth(1)).toHaveText('Current streak0 weeksBest: 5 weeks');
+      await expect(tiles.nth(2)).toHaveText('Average a week3 h 23 minTarget 3 h 20 min');
+      await expect(tiles.nth(3)).toHaveText('Entries131.0 a week');
+      await expect(stats.locator('.stats__note')).toHaveText('Rates and averages count finished weeks. This week is still open.');
+      await expect(stats.locator('.stats-bar')).toHaveCount(13);
+      await expect(stats.locator('.stats-legend__item').last()).toHaveText('Target 3 h 20 min');
+      await shoot(page, panel, `stats-weekly-${viewport.width}`);
+      await stats.locator('.stats-bar').nth(5).hover();
+      const tip = stats.locator('[role="tooltip"]');
+      await expect(tip).toContainText('2 h 30 min of 3 h 20 min');
+      await expect(tip).toContainText('Week 6 · 12 – 18 Oct');
+      await expect(tip).toContainText('Failed');
+      await shoot(page, panel, `stats-tooltip-${viewport.width}`);
+      await stats.getByRole('group', { name: 'View' }).getByText('Table', { exact: true }).click();
+      await expect(stats.locator('.stats-table thead th')).toHaveText(['Week', 'Time', 'Outcome']);
+      await expect(stats.locator('.stats-table tbody tr')).toHaveCount(13);
+      await shoot(page, panel, `stats-table-${viewport.width}`);
+      expect(await panel.locator('.editor-panel__body').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test('shows the empty state until two periods have ended', async ({ page }) => {
+    const panel = await openStats(page, [900, 1000]);
+    await showTab(panel, 'Stats');
+    const stats = panel.locator('[data-tab="stats"]');
+    await expect(stats.locator('.empty-state__title')).toHaveText('Not enough history yet.');
+    await expect(stats.locator('.empty-state__text')).toHaveText('Stats appear after two days have ended. Today ends on Mon 2 Nov.');
+    await expect(stats.locator('.stat-tile')).toHaveCount(0);
+    await shoot(page, panel, 'stats-new-1280');
+  });
+
+  test('keeps four tabs on a one-off task and opens Status for a Stats route', async ({ page }) => {
+    const id = await seed(page);
+    await page.goto(`/#/tasks/${id}?tab=stats`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
+    await expect(panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab')).toHaveText(['Status', 'Notes', 'Configuration', 'History']);
+    await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+    // Setting a Recurrence adds the Stats tab; Never removes it again.
+    await showTab(panel, 'Configuration');
+    await pick(panel, 'Day');
+    await expect(panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab')).toHaveText(['Status', 'Notes', 'Configuration', 'History', 'Stats']);
+    await pick(panel, 'Never');
+    await expect(panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab')).toHaveText(['Status', 'Notes', 'Configuration', 'History']);
+  });
+});
