@@ -1169,7 +1169,7 @@ Wireframe: [Stats](../design/ui-wireframes.html#task-editor-stats).
 - A muted note under the tiles reads "Rates and averages count finished weeks. This week is still open."
 - **[Decided]** Progress by period is a column chart, oldest on the left, under a title and a Chart or Table choice (`STAT-3`).
   - A value axis marks 0, the target or limit, and the top; a solid line crosses at the target and the key names it.
-  - Completed is solid green, Failed is hatched with a red outline, and the open period is a light blue fill with an outline.
+  - Completed is solid green, Failed is solid red, and the open period is striped blue, matching the filled, filled, and half-filled status icons.
     Shape and fill differ beyond color; the open period stays blue even above a limit, since its verdict comes at the period end.
   - Columns take at most 24 px with a 2 px gap, grow from one baseline, and round only their tops.
   - Date marks name the first day under every 4th column, or every 7th for days, and never crowd one another.

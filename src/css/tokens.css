@@ -19,6 +19,11 @@
   --width-text-min: 12rem;
   --width-help-shot: 24.375rem;
   --size-meter: 0.5rem;
+  /* Stats: the plot height and axis column of the bar chart, and the rate and streak columns of an overview row. */
+  --size-chart-plot: 10rem;
+  --width-chart-axis: 5rem;
+  --width-stats-rate: 4rem;
+  --width-stats-streak: 8rem;
 
   /*
    * Progress colors of ADR-0006: red marks Failed only; over-limit and behind-pace marks use the look's orange danger color.

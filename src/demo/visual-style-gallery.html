@@ -64,6 +64,7 @@
             <li><a href="#note-thread">Note thread</a></li>
             <li><a href="#empty-state">Empty state</a></li>
             <li><a href="#help-content">Help content</a></li>
+            <li><a href="#stats">Stats</a></li>
           </ul>
           <p class="gallery-nav__label" id="nav-patterns">Patterns</p>
           <ul aria-labelledby="nav-patterns">
@@ -1266,6 +1267,115 @@
             <img class="help__shot-image help__shot-image--dark" src="../img/todos-icon-128.png" alt="The dark screenshot specimen">
           </figure>
         </div>
+      </section>
+
+      <section class="gallery-section" id="stats" aria-labelledby="stats-title" data-gallery-group="app">
+        <h2 id="stats-title">Stats</h2>
+        <p>The building blocks of the Stats of a recurring task and of the Stats overview: the app icon, four stat tiles, a column chart, its table view, and overview rows.</p>
+        <p>Color never carries an outcome alone: Completed is a solid fill, Failed is a solid red fill, and the open period is striped, as the half-filled in-progress icon suggests.</p>
+        <h3>Icon and tokens</h3>
+        <dl class="specimens">
+          <div class="specimen"><dt><code>stats</code>, the three-bar app icon at <code>--icon-md</code></dt><dd><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#stats"/></svg></dd></div>
+          <div class="specimen"><dt><code>--size-chart-plot</code> <span data-token="--size-chart-plot"></span>, the plot height of the chart</dt><dd><span class="size-box" style="block-size: var(--size-chart-plot);"></span></dd></div>
+          <div class="specimen"><dt><code>--width-chart-axis</code> <span data-token="--width-chart-axis"></span>, the value axis column</dt><dd><span class="width-bar" style="inline-size: var(--width-chart-axis);"></span></dd></div>
+          <div class="specimen"><dt><code>--width-stats-rate</code> <span data-token="--width-stats-rate"></span> and <code>--width-stats-streak</code> <span data-token="--width-stats-streak"></span>, the wide row columns</dt><dd><span class="width-bar" style="inline-size: var(--width-stats-rate);"></span> <span class="width-bar" style="inline-size: var(--width-stats-streak);"></span></dd></div>
+        </dl>
+        <h3>Stat tiles</h3>
+        <ul class="stat-tiles" aria-label="Summary">
+          <li class="stat-tile"><span class="stat-tile__label">Completion rate</span><strong class="stat-tile__value">82%</strong><span class="stat-tile__note">9 of 11 weeks</span></li>
+          <li class="stat-tile"><span class="stat-tile__label">Current streak</span><strong class="stat-tile__value">3 weeks</strong><span class="stat-tile__note">Best: 5 weeks</span></li>
+          <li class="stat-tile"><span class="stat-tile__label">Average a week</span><strong class="stat-tile__value">2.6 checks</strong><span class="stat-tile__note">Target 3 checks</span></li>
+          <li class="stat-tile"><span class="stat-tile__label">Entries</span><strong class="stat-tile__value">21</strong><span class="stat-tile__note">2.6 a week</span></li>
+        </ul>
+        <p class="stats__note">Rates and averages count finished weeks. This week is still open.</p>
+        <h3>Chart and table</h3>
+        <div class="stats">
+          <div class="stats__head">
+            <h4 class="editor-panel__section-title">Progress by week</h4>
+            <fieldset class="segmented">
+              <legend class="visually-hidden">View</legend>
+              <div class="segmented__options">
+                <label class="segmented__option"><input type="radio" name="stats-view" value="chart" checked> Chart</label>
+                <label class="segmented__option"><input type="radio" name="stats-view" value="table"> Table</label>
+              </div>
+            </fieldset>
+          </div>
+          <figure class="stats-chart" style="--n: 8;">
+            <div class="stats-chart__y" aria-hidden="true">
+              <span class="stats-chart__tick" style="--share: 0%;">0</span>
+              <span class="stats-chart__tick" style="--share: 75%;">3 checks</span>
+              <span class="stats-chart__tick" style="--share: 100%;">4</span>
+            </div>
+            <div class="stats-chart__plot" role="group" tabindex="0" aria-label="Checks per week, 8 weeks: 5 completed, 2 failed, 1 open. Use the left and right arrow keys to move between periods; the table view lists the same values.">
+              <span class="stats-chart__line" style="--share: 0%;" aria-hidden="true"></span>
+              <span class="stats-chart__line stats-chart__line--target" style="--share: 75%;" aria-hidden="true"></span>
+              <span class="stats-chart__line" style="--share: 100%;" aria-hidden="true"></span>
+              <ol class="stats-chart__bars">
+                <li class="stats-bar" data-status="completed" style="--share: 75%;" aria-label="5 – 11 Oct: 3 checks, Completed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="completed" style="--share: 75%;" aria-label="12 – 18 Oct: 3 checks, Completed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="failed" style="--share: 25%;" aria-label="19 – 25 Oct: 1 check, Failed"><span class="stats-bar__fill"></span>
+                  <span class="stats-tip" role="tooltip"><span><strong class="stats-tip__value">1 check</strong> of 3 checks</span><span class="stats-tip__line">Week 43 · 19 – 25 Oct</span><span class="stats-tip__line"><span class="stats-outcome" data-status="failed"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg>Failed</span></span></span>
+                </li>
+                <li class="stats-bar" data-status="completed" style="--share: 75%;" aria-label="26 Oct – 1 Nov: 3 checks, Completed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="completed" style="--share: 100%;" aria-label="2 – 8 Nov: 4 checks, Completed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="failed" style="--share: 50%;" aria-label="9 – 15 Nov: 2 checks, Failed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="completed" style="--share: 75%;" aria-label="16 – 22 Nov: 3 checks, Completed"><span class="stats-bar__fill"></span></li>
+                <li class="stats-bar" data-status="in-progress" style="--share: 50%;" aria-label="23 – 29 Nov: 2 checks, Still open"><span class="stats-bar__fill"></span></li>
+              </ol>
+            </div>
+            <ol class="stats-chart__marks" aria-hidden="true">
+              <li class="stats-chart__mark" style="grid-column: 1 / 5;">5 Oct</li>
+              <li class="stats-chart__mark" style="grid-column: 5 / -1;">2 Nov</li>
+            </ol>
+            <figcaption class="stats-legend">
+              <ul class="stats-legend__items" aria-label="Key">
+                <li class="stats-legend__item"><span class="stats-key" data-status="completed" aria-hidden="true"></span>Completed</li>
+                <li class="stats-legend__item"><span class="stats-key" data-status="failed" aria-hidden="true"></span>Failed</li>
+                <li class="stats-legend__item"><span class="stats-key" data-status="in-progress" aria-hidden="true"></span>In progress</li>
+                <li class="stats-legend__item"><span class="stats-key stats-key--line" aria-hidden="true"></span>Target 3 checks</li>
+              </ul>
+            </figcaption>
+          </figure>
+          <table class="stats-table">
+            <caption class="visually-hidden">Checks per week, newest first; the target is 3 checks</caption>
+            <thead><tr><th scope="col">Week</th><th scope="col">Checks</th><th scope="col">Outcome</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a class="stats-table__period" href="#stats">23 – 29 Nov</a></th><td>2 checks</td><td><span class="stats-outcome" data-status="in-progress"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg>In progress</span></td></tr>
+              <tr><th scope="row"><a class="stats-table__period" href="#stats">16 – 22 Nov</a></th><td>3 checks</td><td><span class="stats-outcome" data-status="completed"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg>Completed</span></td></tr>
+              <tr><th scope="row"><a class="stats-table__period" href="#stats">9 – 15 Nov</a></th><td>2 checks</td><td><span class="stats-outcome" data-status="failed"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg>Failed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Overview rows</h3>
+        <p>Pay rent shows focus-visible and Daily stretching shows hover.</p>
+        <ul class="stats-legend__items" aria-label="Key">
+          <li class="stats-legend__item"><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg>Completed</li>
+          <li class="stats-legend__item"><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg>Failed</li>
+          <li class="stats-legend__item"><svg class="icon stats-dot" data-status="in-progress" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg>In progress</li>
+        </ul>
+        <ul class="stats-rows" aria-label="Recurring tasks">
+          <li class="stats-row"><a class="stats-row__open" href="#stats">
+            <span class="stats-row__name">Go to the gym</span>
+            <span class="stats-row__rate">64%<span class="visually-hidden"> completed</span></span>
+            <span class="stats-row__meta"><span class="task-row__repeat"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#repeat"/></svg>Weekly</span> · at least 3 checks</span>
+            <span class="stats-row__streak">1-week streak</span>
+            <span class="stats-dots" role="img" aria-label="Last 12 weeks: 7 completed, 4 failed, 1 open"><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="in-progress" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg></span>
+          </a></li>
+          <li class="stats-row"><a class="stats-row__open is-focus" href="#stats">
+            <span class="stats-row__name">Pay rent</span>
+            <span class="stats-row__rate">100%<span class="visually-hidden"> completed</span></span>
+            <span class="stats-row__meta"><span class="task-row__repeat"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#repeat"/></svg>Monthly</span> · check off</span>
+            <span class="stats-row__streak">11-month streak</span>
+            <span class="stats-dots" role="img" aria-label="Last 12 months: 11 completed, 0 failed, 1 open"><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="in-progress" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg></span>
+          </a></li>
+          <li class="stats-row"><a class="stats-row__open is-hover" href="#stats">
+            <span class="stats-row__name">Daily stretching</span>
+            <span class="stats-row__rate">92%<span class="visually-hidden"> completed</span></span>
+            <span class="stats-row__meta"><span class="task-row__repeat"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#repeat"/></svg>Daily</span> · at least 10 min · Ended 8 Nov</span>
+            <span class="stats-row__streak">No streak</span>
+            <span class="stats-dots" role="img" aria-label="Last 12 days: 11 completed, 1 failed"><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg></span>
+          </a></li>
+        </ul>
       </section>
 
       <section class="gallery-section" id="task-list" aria-labelledby="task-list-title" data-gallery-group="patterns">

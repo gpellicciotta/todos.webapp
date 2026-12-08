@@ -226,6 +226,11 @@ a { color: var(--wf-accent) }
   <symbol id="app-lists" viewBox="0 0 24 24">
     <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>
   </symbol>
+  <symbol id="app-stats" viewBox="0 0 24 24">
+    <rect x="4" y="13" width="4" height="7" rx="1"/>
+    <rect x="10" y="4" width="4" height="16" rx="1"/>
+    <rect x="16" y="9" width="4" height="11" rx="1"/>
+  </symbol>
   <symbol id="app-icon-nav-menu" viewBox="0 0 24 24">
     <path d="M4 6h16M4 12h16M4 18h16"/>
   </symbol>
@@ -1202,7 +1207,7 @@ const outcome = (status) => `<span class="stats-outcome" data-status="${status}"
 
 /**
  * Proposed: columns of progress, oldest to newest, with the target or limit as a line.
- * Completed is solid, Failed is hatched and outlined, and the open period is a light fill with an outline, so color is never alone.
+ * Completed is solid, Failed is solid red, and the open period is striped; period dots are the status icons.
  * A hovered or focused column shows its tooltip; `tip` draws it open on one column.
  */
 function statsChart(model, tip = -1) {
@@ -1288,7 +1293,7 @@ function statsRow(task) {
   const streak = closed.length - 1 - closed.lastIndexOf('f');
   const failed = closed.length - completed;
   const open = task.outcomes.includes('o') ? ', 1 open' : '';
-  const dots = [...task.outcomes].map((mark) => `<span class="stats-dot" data-status="${OUTCOME_OF[mark]}"></span>`).join('');
+  const dots = [...task.outcomes].map((mark) => icon(`status-${OUTCOME_OF[mark]}`, 'stats-dot').replace('<svg ', `<svg data-status="${OUTCOME_OF[mark]}" `)).join('');
   return `<li class="stats-row"><a class="stats-row__open" href="#/tasks/task" data-wf-go="task-editor-stats">`
     + `<span class="stats-row__name">${task.text}</span>`
     + `<span class="stats-row__rate">${Math.round((completed / closed.length) * 100)}%${hidden(' completed')}</span>`
@@ -1306,7 +1311,7 @@ function statsView(o) {
   const rate = (task) => { const closed = [...task.outcomes].filter((mark) => mark !== 'o'); return closed.filter((mark) => mark === 'c').length / closed.length; };
   const active = STATS_TASKS.filter((task) => !task.ended).sort((a, b) => rate(a) - rate(b) || a.text.localeCompare(b.text));
   const rows = [...active, ...STATS_TASKS.filter((task) => task.ended)];
-  const legend = `<ul class="stats-legend__items" aria-label="Key">${['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item"><span class="stats-dot" data-status="${status}" aria-hidden="true"></span>${OUTCOME_NAMES[status]}</li>`).join('')}</ul>`;
+  const legend = `<ul class="stats-legend__items" aria-label="Key">${['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item">${icon(`status-${status}`, 'stats-dot').replace('<svg ', `<svg data-status="${status}" `)}${OUTCOME_NAMES[status]}</li>`).join('')}</ul>`;
   return shell({
     ...o, title: 'Stats', dataView: 'stats',
     view: `<div class="stats-view"><div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, weakest first · the share completed over each one's last 12 periods</p></div>${legend}`
@@ -1845,14 +1850,11 @@ const STATS_CSS = `/*
 .stat-tile { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background-color: var(--color-surface-sunken); }
 .stat-tile__label, .stat-tile__note { color: var(--color-text-muted); font-size: var(--text-sm); }
 .stat-tile__value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
-/* Outcome marks: Completed is solid, Failed hatched and outlined, in progress a light fill with an outline, so shape and fill differ beyond color. */
+/* Outcome marks follow the status icons: Completed and Failed are solid, like their filled icons, and in progress is striped, like its half-filled icon. */
 .stats-bar[data-status='completed'] .stats-bar__fill, .stats-key[data-status='completed'] { background-color: var(--color-status-completed); }
-.stats-bar[data-status='failed'] .stats-bar__fill, .stats-key[data-status='failed'] {
-  background: repeating-linear-gradient(135deg, var(--color-status-failed) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2));
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-status-failed);
-}
+.stats-bar[data-status='failed'] .stats-bar__fill, .stats-key[data-status='failed'] { background-color: var(--color-status-failed); }
 .stats-bar[data-status='in-progress'] .stats-bar__fill, .stats-key[data-status='in-progress'] {
-  background-color: color-mix(in srgb, var(--color-status-in-progress) 30%, transparent);
+  background: repeating-linear-gradient(135deg, var(--color-status-in-progress) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2));
   box-shadow: inset 0 0 0 var(--border-width) var(--color-status-in-progress);
 }
 .stats-outcome { display: inline-flex; gap: var(--space-1); align-items: center; }
@@ -1898,10 +1900,10 @@ const STATS_CSS = `/*
 .stats-row__meta .task-row__repeat { display: inline-flex; gap: var(--space-1); align-items: center; }
 .stats-row__streak { grid-column: 2; grid-row: 2; justify-self: end; color: var(--color-text-muted); font-size: var(--text-sm); }
 .stats-dots { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
-.stats-dot { display: inline-block; box-sizing: border-box; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-round); }
-.stats-dot[data-status='completed'] { background-color: var(--color-status-completed); }
-.stats-dot[data-status='failed'] { box-shadow: inset 0 0 0 var(--border-width-strong) var(--color-status-failed); }
-.stats-dot[data-status='in-progress'] { background-color: color-mix(in srgb, var(--color-status-in-progress) 30%, transparent); box-shadow: inset 0 0 0 var(--border-width) var(--color-status-in-progress); }
+.stats-dot { flex: none; }
+.stats-dot[data-status='completed'] { color: var(--color-status-completed); }
+.stats-dot[data-status='failed'] { color: var(--color-status-failed); }
+.stats-dot[data-status='in-progress'] { color: var(--color-status-in-progress); }
 @container stats-rows (min-width: 40rem) {
   .stats-row__open { grid-template-columns: minmax(0, 1fr) auto var(--width-stats-rate) var(--width-stats-streak); align-items: center; }
   .stats-dots { grid-column: 2; grid-row: 1 / span 2; margin-block-start: 0; }

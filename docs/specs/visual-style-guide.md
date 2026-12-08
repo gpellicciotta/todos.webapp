@@ -175,6 +175,8 @@ Signal values and their lowest contrast ratios, checked by [tokens.test.js](../.
 - `--width-chip-max`: the widest list chip in a task row; longer list names truncate.
 - `--width-field-label` and `--width-field-label-min`: the label column of the task editor, in wide and narrow panels.
 - `--width-help-shot`: a screenshot in the help, the width of the phone it was taken on.
+- Stats: `--size-chart-plot` sets the plot height of the bar chart, and `--width-chart-axis` its value axis column.
+  `--width-stats-rate` and `--width-stats-streak` size the rate and streak columns of a wide overview row.
 - Text minimums: `--width-text-min` before a banner's action wraps, and for the task editor's right-hand column.
   The package sets the lowest textarea.
 
@@ -378,6 +380,25 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   A `.note-thread__empty` status line in muted `--text-sm` says "No notes match." for an empty result.
 - [Empty state](../../src/demo/visual-style-gallery.html#empty-state): a short sentence, an optional icon, and at most two actions.
   Use it for a first launch, a filter without results, and an empty recycle bin.
+- [Stats](../../src/demo/visual-style-gallery.html#stats): the parts of the task Stats tab and of the Stats overview; they use semantic tokens only.
+  - `.stat-tiles` holds `.stat-tile` items: a muted `.stat-tile__label`, one `.stat-tile__value` in `--text-xl`, and a muted `.stat-tile__note`.
+    Tiles fill the row from 9rem wide, on `--color-surface-sunken`, so two sit across in the editor panel.
+  - `.stats-chart` is a figure of one column per period, oldest on the left, with a value axis, hairline lines, and date marks.
+    A solid `.stats-chart__line--target` in the text color marks the target or limit; the other lines are hairlines.
+    Columns (`.stats-bar`) take at most `--space-6`, grow from one baseline, and round only their tops.
+  - Outcome marks differ in shape and fill, never in color alone: Completed is solid `--color-status-completed`.
+    Failed is solid `--color-status-failed`; the open period is a 135° stripe with an outline in `--color-status-in-progress`, echoing its half-filled icon.
+    `.stats-key` repeats the three fills and the target line in the `.stats-legend`.
+  - `.stats-tip` is the column tooltip: the value against the goal, the period, and the outcome with its icon.
+    It sits above its column on `--layer-popover` with `--elevation-1`.
+  - The Chart or Table choice is the package `.segmented` control in `.stats__head`; `.stats-table` lists the same values newest first, in 44 px rows.
+  - `.stats-row` is one overview row, a link with the task name, completion rate, repeat and goal, streak, and `.stats-dots` of the recent periods.
+    Narrow, it takes two lines and a dot strip; from a 40rem container it takes one line with the dots, rate, and streak in fixed columns.
+    `.stats-dot` is the status icon itself (`status-completed`, `status-failed`, or `status-in-progress`) at `--icon-md`, colored as in a task row.
+  - **[Decided]** The bars follow the status icons: Completed and Failed are solid, as their filled icons are, and the open period is striped, as its half-filled icon is.
+    Rejected: a hatched Failed bar and an outlined open bar, which matched no status icon.
+    Rejected: a stacked bar by outcome, which hides the period value that the target line compares.
+    Rejected: a chart library, whose canvas output brings no semantic tokens, theming, or table twin, and adds weight to the offline precache.
 
 ---
 
@@ -440,6 +461,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   `status-failed` is a filled circle with a cross, and `status-upcoming` a dashed ring; `status-cancelled` stays a filled circle with a dash.
 - Sync icons: `sync-local`, `sync-synced`, `sync-syncing`, `sync-offline`, `sync-sign-in`, and `sync-error`.
 - Food catalogue icons: `food` and `link`, a chain link at `--icon-sm` at the top right of a food row with an info link.
+- Stats icon: `stats`, three outlined bars of different heights, for the Stats view and its empty state.
 
 ---
 

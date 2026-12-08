@@ -1370,3 +1370,80 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
     display: none;
   }
 }
+
+/*
+ * Stats components (T0404): stat tiles, outcome bars, the chart, its tooltip and key, the table view, and overview rows.
+ * Sizes come from --size-chart-plot, --width-chart-axis, --width-stats-rate, and --width-stats-streak in tokens.css; colors are semantic tokens only.
+ * Completed and Failed are solid fills, as their status icons are; in progress is striped, as its half-filled icon suggests. Period dots are the status icons themselves.
+ */
+.stats { display: grid; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+.stats-view { display: grid; gap: var(--space-3); align-content: start; max-inline-size: var(--width-main); padding-block-end: var(--space-4); }
+.stats__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-block-end: var(--space-3); }
+.stats__head > .editor-panel__section-title { margin: 0; }
+.stats__head > .segmented { flex: 0 1 16rem; margin-inline-start: auto; }
+.stats__note { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+/* Stat tiles: a label, one large value, and a note; two across in the editor panel, more where there is room. */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.stat-tile { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background-color: var(--color-surface-sunken); }
+.stat-tile__label, .stat-tile__note { color: var(--color-text-muted); font-size: var(--text-sm); }
+.stat-tile__value { font-size: var(--text-xl); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+/* Outcome marks follow the status icons: Completed and Failed are solid, like their filled icons, and in progress is striped, like its half-filled icon. */
+.stats-bar[data-status='completed'] .stats-bar__fill, .stats-key[data-status='completed'] { background-color: var(--color-status-completed); }
+.stats-bar[data-status='failed'] .stats-bar__fill, .stats-key[data-status='failed'] { background-color: var(--color-status-failed); }
+.stats-bar[data-status='in-progress'] .stats-bar__fill, .stats-key[data-status='in-progress'] {
+  background: repeating-linear-gradient(135deg, var(--color-status-in-progress) 0 var(--border-width-strong), transparent var(--border-width-strong) var(--space-2));
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-status-in-progress);
+}
+.stats-outcome { display: inline-flex; gap: var(--space-1); align-items: center; }
+.stats-outcome[data-status='completed'] > .icon { color: var(--color-status-completed); }
+.stats-outcome[data-status='failed'] > .icon { color: var(--color-status-failed); }
+.stats-outcome[data-status='in-progress'] > .icon { color: var(--color-status-in-progress); }
+/* The chart: a value axis, hairline lines at 0, the target, and the top, then one column per period. */
+.stats-chart { display: grid; grid-template-columns: var(--width-chart-axis) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding-block-start: var(--space-2); }
+.stats-chart__y { position: relative; block-size: var(--size-chart-plot); }
+.stats-chart__tick { position: absolute; inset-inline-end: 0; inset-block-end: var(--share); transform: translateY(50%); color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.stats-chart__plot { position: relative; block-size: var(--size-chart-plot); }
+.stats-chart__line { position: absolute; inset-inline: 0; inset-block-end: var(--share); border-block-start: var(--border-width) solid var(--color-border); }
+.stats-chart__line--target { border-block-start-color: var(--color-text); }
+.stats-chart__bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.stats-bar { position: relative; display: flex; align-items: flex-end; padding-inline: var(--border-width); }
+.stats-bar__fill { display: block; inline-size: 100%; max-inline-size: var(--space-6); margin-inline: auto; block-size: var(--share); min-block-size: var(--border-width-strong); border-radius: var(--radius-chip) var(--radius-chip) 0 0; }
+.stats-chart__marks { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: var(--space-1) 0 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-xs); list-style: none; }
+.stats-chart__mark { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-tip { position: absolute; inset-block-end: calc(var(--share) + var(--space-2)); inset-inline-start: 50%; z-index: var(--layer-popover); display: grid; gap: var(--space-1); inline-size: max-content; max-inline-size: 14rem; padding: var(--space-2) var(--space-3); transform: translateX(-50%); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); background-color: var(--color-surface); box-shadow: var(--elevation-1); font-size: var(--text-sm); }
+.stats-tip__value { font-weight: var(--weight-semibold); }
+.stats-tip__line { color: var(--color-text-muted); }
+.stats-legend { grid-column: 1 / -1; margin-block-start: var(--space-3); }
+.stats-legend__items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-sm); list-style: none; }
+.stats-legend__item { display: inline-flex; gap: var(--space-2); align-items: center; }
+.stats-key { display: inline-block; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-chip); }
+.stats-key--line { inline-size: var(--space-4); block-size: var(--border-width); border-radius: 0; background-color: var(--color-text); }
+/* The table view: the same values, newest first, each period opening Status at it. */
+.stats-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.stats-table :is(th, td) { padding: 0 var(--space-2) 0 0; border-block-end: var(--border-width) solid var(--color-border); text-align: start; vertical-align: middle; }
+.stats-table tbody :is(th, td) { block-size: var(--target-min); }
+.stats-table thead th { padding-block: var(--space-1); color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.stats-table tbody th { font-weight: var(--weight-regular); }
+.stats-table__period { display: inline-flex; align-items: center; min-block-size: var(--target-min); }
+/* The overview: one row per recurring task; two lines and a dot strip narrow, one line wide. */
+.stats-rows { container: stats-rows / inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
+.stats-row { border-block-end: var(--border-width) solid var(--color-border); }
+.stats-row:last-child { border-block-end: 0; }
+.stats-row__open { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-3) var(--space-2); border-radius: var(--radius-control); color: inherit; text-decoration: none; }
+.stats-row__open:is(:hover, .is-hover) { background-color: var(--color-surface-hover); }
+.stats-row__name { grid-column: 1; grid-row: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+.stats-row__rate { grid-column: 2; grid-row: 1; justify-self: end; font-weight: var(--weight-semibold); }
+.stats-row__meta { grid-column: 1; grid-row: 2; min-inline-size: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
+.stats-row__meta .task-row__repeat { display: inline-flex; gap: var(--space-1); align-items: center; }
+.stats-row__streak { grid-column: 2; grid-row: 2; justify-self: end; color: var(--color-text-muted); font-size: var(--text-sm); }
+.stats-dots { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); }
+.stats-dot { flex: none; }
+.stats-dot[data-status='completed'] { color: var(--color-status-completed); }
+.stats-dot[data-status='failed'] { color: var(--color-status-failed); }
+.stats-dot[data-status='in-progress'] { color: var(--color-status-in-progress); }
+@container stats-rows (min-width: 40rem) {
+  .stats-row__open { grid-template-columns: minmax(0, 1fr) auto var(--width-stats-rate) var(--width-stats-streak); align-items: center; }
+  .stats-dots { grid-column: 2; grid-row: 1 / span 2; margin-block-start: 0; }
+  .stats-row__rate { grid-column: 3; grid-row: 1 / span 2; }
+  .stats-row__streak { grid-column: 4; grid-row: 1 / span 2; }
+}

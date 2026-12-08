@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
+import { assertTopAligned, expectCenterAligned, expectCloserThan, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 const GALLERY = '/demo/visual-style-gallery.html';
 const SPRITE = '/img/icons.svg';
@@ -443,3 +444,175 @@ for (const theme of THEMES) {
     expect(hovered).toBe(color);
   });
 }
+
+// Stats components (T0404): the stats icon, chart tokens, stat tiles, outcome bars, and overview rows.
+const STATS_VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 1280, height: 900 },
+];
+
+for (const viewport of STATS_VIEWPORTS) {
+  for (const theme of THEMES) {
+    test(`the Stats section has every specimen and does not overflow at ${viewport.width} px in the ${theme.name} theme`, async ({ page }) => {
+      const problems = watch(page);
+      await openGallery(page, viewport, theme);
+
+      const section = page.locator('#stats');
+      await expect(section.getByRole('heading', { level: 2, name: 'Stats', exact: true })).toBeVisible();
+      for (const selector of [
+        'use[href$="#stats"]',
+        '.stat-tiles .stat-tile .stat-tile__label',
+        '.stat-tile .stat-tile__value',
+        '.stat-tile .stat-tile__note',
+        '.stats-bar[data-status="completed"] .stats-bar__fill',
+        '.stats-bar[data-status="failed"] .stats-bar__fill',
+        '.stats-bar[data-status="in-progress"] .stats-bar__fill',
+        '.stats-chart__line--target',
+        '.stats-tip[role="tooltip"]',
+        '.stats-legend__item .stats-key[data-status="completed"]',
+        '.stats-legend__item .stats-key[data-status="failed"]',
+        '.stats-legend__item .stats-key[data-status="in-progress"]',
+        '.stats-legend__item .stats-key--line',
+        '.stats__head .segmented .segmented__option',
+        '.stats-table tbody tr',
+        '.stats-row .stats-row__name',
+        '.stats-row .stats-row__rate',
+        '.stats-row .stats-row__meta',
+        '.stats-row .stats-row__streak',
+        '.stats-row .stats-dots .stats-dot[data-status="completed"]',
+        '.stats-row .stats-dots .stats-dot[data-status="failed"]',
+        '.stats-row .stats-dots .stats-dot[data-status="in-progress"]',
+      ]) {
+        await expect(section.locator(selector).first(), selector).toBeVisible();
+      }
+
+      const overflowing = await section.evaluateAll((sections) => sections
+        .filter((element) => element.scrollWidth > element.clientWidth)
+        .map((element) => element.id));
+      expect(overflowing).toEqual([]);
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(scrollWidth).toBeLessThanOrEqual(viewport.width);
+      expect(problems).toEqual([]);
+    });
+  }
+
+  test(`stat tiles, chart parts, and overview rows align and group at ${viewport.width} px`, async ({ page }) => {
+    await openGallery(page, viewport, THEMES[0]);
+    const section = page.locator('#stats');
+
+    const tiles = section.locator('.stat-tiles').first().locator('.stat-tile');
+    expect(await tiles.count()).toBe(4);
+    const boxes = await tiles.evaluateAll((elements) => elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
+    const firstRow = boxes.filter((box) => Math.abs(box.y - boxes[0].y) <= 2);
+    expect(firstRow.length).toBeGreaterThanOrEqual(2);
+    for (const box of firstRow) {
+      assertTopAligned(boxes[0], box, { label: 'tiles in a row' });
+      expect(Math.abs(box.height - boxes[0].height), 'tiles of a row share a height').toBeLessThanOrEqual(1);
+    }
+    const first = tiles.first();
+    // The lines of a tile sit closer to one another than to the tile's edge, so each tile reads as one group.
+    const lines = await first.evaluate((tile) => {
+      const top = tile.getBoundingClientRect();
+      const [label, value, note] = ['label', 'value', 'note'].map((part) => tile.querySelector(`.stat-tile__${part}`).getBoundingClientRect());
+      return { edge: label.top - top.top, inner: value.top - label.bottom, innerNote: note.top - value.bottom };
+    });
+    expect(lines.inner, 'label to value').toBeLessThan(lines.edge);
+    expect(lines.innerNote, 'value to note').toBeLessThan(lines.edge);
+    await expectStackedBelow(first.locator('.stat-tile__label'), first.locator('.stat-tile__value'));
+    await expectStackedBelow(first.locator('.stat-tile__value'), first.locator('.stat-tile__note'));
+
+    // The chart: the axis column ends where the plot starts, and the legend sits under the marks.
+    const chart = section.locator('.stats-chart').first();
+    await expectTopAligned(chart.locator('.stats-chart__y'), chart.locator('.stats-chart__plot'), { label: 'axis and plot' });
+    await expectStackedBelow(chart.locator('.stats-chart__plot'), chart.locator('.stats-chart__marks'));
+    await expectStackedBelow(chart.locator('.stats-chart__marks'), chart.locator('.stats-legend'), { minGap: 8 });
+    const bars = await chart.locator('.stats-bar__fill').evaluateAll((elements) => elements.map((element) => {
+      const { bottom } = element.getBoundingClientRect();
+      return bottom;
+    }));
+    expect(Math.max(...bars) - Math.min(...bars), 'columns share one baseline').toBeLessThanOrEqual(1);
+
+    // The overview: name and rate share a top edge, meta and streak share a top edge, and the dots sit under or beside the lines.
+    const rows = section.locator('.stats-row');
+    expect(await rows.count()).toBeGreaterThanOrEqual(3);
+    const row = rows.first();
+    await expectCenterAligned(row.locator('.stats-row__name'), row.locator('.stats-row__rate'), { tolerance: 24, label: 'name and rate' });
+    const wide = await row.evaluate((element) => element.getBoundingClientRect().width >= 640);
+    if (wide) {
+      await expectCenterAligned(row.locator('.stats-dots'), row.locator('.stats-row__rate'), { tolerance: 2, label: 'dots and rate' });
+      await expectCenterAligned(row.locator('.stats-row__rate'), row.locator('.stats-row__streak'), { tolerance: 2, label: 'rate and streak' });
+    }
+    else {
+      await expectTopAligned(row.locator('.stats-row__name'), row.locator('.stats-row__rate'), { tolerance: 4, label: 'name and rate' });
+      await expectTopAligned(row.locator('.stats-row__meta'), row.locator('.stats-row__streak'), { tolerance: 4, label: 'meta and streak' });
+      await expectStackedBelow(row.locator('.stats-row__meta'), row.locator('.stats-dots'));
+      await expectCloserThan(row.locator('.stats-row__name'), row.locator('.stats-row__meta'), rows.nth(1).locator('.stats-row__name'), { label: 'row lines and next row' });
+    }
+    const dots = await row.locator('.stats-dot').evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+    expect(dots.length).toBeGreaterThanOrEqual(3);
+    expect(new Set(dots.map(Math.round)).size, 'dots share a size').toBe(1);
+    const icons = await row.locator('.stats-dot').evaluateAll((elements) => elements.map((element) => ({
+      status: element.dataset.status,
+      href: element.querySelector('use')?.getAttribute('href') ?? '',
+      width: element.getBoundingClientRect().width,
+    })));
+    for (const { status, href, width } of icons) {
+      expect(href, 'a dot draws the status icon').toMatch(new RegExp(`#status-${status}$`));
+      expect(Math.round(width), 'a dot is as large as a status icon').toBe(20);
+    }
+  });
+}
+
+test('outcome bars follow the status icons: Completed and Failed solid, in progress striped', async ({ page }) => {
+  await openGallery(page, STATS_VIEWPORTS[1], THEMES[0]);
+  const read = (status) => page.locator(`#stats .stats-bar[data-status="${status}"] .stats-bar__fill`).first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { image: style.backgroundImage, color: style.backgroundColor, shadow: style.boxShadow };
+  });
+  const completed = await read('completed');
+  const failed = await read('failed');
+  const open = await read('in-progress');
+
+  expect(completed.image).toBe('none');
+  expect(completed.color).toBe(await tokenColor(page, '--color-status-completed'));
+  expect(failed.image).toBe('none');
+  expect(failed.color).toBe(await tokenColor(page, '--color-status-failed'));
+  expect(open.image).toContain('repeating-linear-gradient');
+  expect(open.image).toContain(await tokenColor(page, '--color-status-in-progress'));
+  expect(open.shadow).toContain(await tokenColor(page, '--color-status-in-progress'));
+  expect(open.color).not.toBe(completed.color);
+});
+
+test('chart tokens and the stats icon exist, and the legend keys match the bars', async ({ page, request }) => {
+  await openGallery(page, STATS_VIEWPORTS[1], THEMES[0]);
+  const tokens = await page.evaluate(() => ['--size-chart-plot', '--width-chart-axis', '--width-stats-rate', '--width-stats-streak']
+    .map((name) => [name, getComputedStyle(document.documentElement).getPropertyValue(name).trim()]));
+  for (const [name, value] of tokens) {
+    expect(value, name).toMatch(/^\d+(\.\d+)?rem$/);
+  }
+
+  const sprite = await (await request.get(SPRITE)).text();
+  expect(sprite).toMatch(/<symbol[^>]*\bid="stats"/);
+
+  const striped = page.locator('#stats .stats-key[data-status="in-progress"]').first();
+  expect(await striped.evaluate((element) => getComputedStyle(element).backgroundImage)).toContain('repeating-linear-gradient');
+  const solid = page.locator('#stats .stats-key[data-status="failed"]').first();
+  expect(await solid.evaluate((element) => getComputedStyle(element).backgroundImage)).toBe('none');
+  const line = page.locator('#stats .stats-key--line').first();
+  expect(await line.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(await tokenColor(page, '--color-text'));
+});
+
+test('the target line of the chart draws in the text color, and the other lines are hairlines', async ({ page }) => {
+  await openGallery(page, STATS_VIEWPORTS[1], THEMES[1]);
+  const colors = await page.locator('#stats .stats-chart').first().locator('.stats-chart__line').evaluateAll((lines) => lines.map((line) => ({
+    target: line.classList.contains('stats-chart__line--target'),
+    color: getComputedStyle(line).borderBlockStartColor,
+  })));
+  expect(colors.length).toBe(3);
+  expect(colors.filter((line) => line.target).length).toBe(1);
+  expect(colors.find((line) => line.target).color).toBe(await tokenColor(page, '--color-text'));
+  expect(colors.find((line) => !line.target).color).toBe(await tokenColor(page, '--color-border'));
+});
