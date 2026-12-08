@@ -367,6 +367,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SHR-6: Sharing actions need a network connection and are disabled while offline.
 - SHR-7: Edits to shared lists made offline queue and sync like other changes.
 - SHR-8: A user who loses access to a shared list no longer sees it after the next sync.
+- SHR-9: The owner sees each person with access in one compact row, edits their role with Save, and stops sharing after confirming.
 
 ### Calendar feeds
 - CAL-1: Connected users manage private calendar links for all tasks and each accessible saved list.

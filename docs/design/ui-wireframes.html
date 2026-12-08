@@ -1326,20 +1326,41 @@ function calendarFeed(connected) {
     : '<div class="calendar-feed"><a class="sharing__connect" href="#/connect">Connect to create a calendar link.</a></div>';
 }
 
-/** Sharing starts with Invite someone on a card, then People with access: the owner, then each person with a role drop-down and Stop sharing. */
+/**
+ * Proposed: Sharing starts with Invite someone on a card, then People with access, one compact row each:
+ * email, role as plain text, then a pencil and an x. The pencil turns the role into a select and itself into Save, and the x into Cancel.
+ * Otherwise the x asks "Stop sharing" or "Keep" in the row.
+ */
 function listEditor(o) {
   const connected = o.state !== 'local';
-  const shared = o.state === 'shared';
+  const shared = ['shared', 'editing', 'confirming', 'long-email'].includes(o.state);
   const hints = { Viewer: 'Can view the list and its tasks', 'Task editor': 'Can add, edit, and reorder tasks', Editor: 'Can also rename and describe the list' };
   const roleSelect = (email, role) => `<select class="field__control sharing__role-select" aria-label="Role of ${email}" title="${hints[role]}">`
     + Object.keys(hints).map((name) => `<option${name === role ? ' selected' : ''}>${name}</option>`).join('') + '</select>';
-  const person = (email, role) => `<li class="sharing__person"><span class="sharing__email">${email}</span>${roleSelect(email, role)}${button('Stop sharing', 'button--secondary', `aria-label="Stop sharing with ${email}"`)}</li>`;
-  const pending = (email, role, day) => `<li class="sharing__person"><span class="sharing__email">${email}</span><span class="sharing__role">Invited as ${role} · ${day}</span>${button('Cancel invitation', 'button--secondary', `aria-label="Cancel the invitation of ${email}"`)}</li>`;
-  const owner = '<li class="sharing__person"><span class="sharing__email">Jane Doe (you)</span><span class="sharing__role">Owner</span></li>';
+  const person = (email, role, mode = '') => {
+    const actions = mode === 'editing'
+      ? iconButton('check', `Save the role of ${email}`) + iconButton('close', `Cancel the change of ${email}`)
+      : iconButton('edit', `Edit role of ${email}`) + iconButton('close', `Stop sharing with ${email}`);
+    const confirm = mode === 'confirming'
+      ? `<div class="inline-confirm sharing__confirm" role="group" aria-label="Stop sharing with ${email}"><p class="inline-confirm__text">Stop sharing this list?</p>`
+        + `<div class="inline-confirm__actions">${button('Keep', 'button--secondary')}${button('Stop sharing', 'button--danger')}</div></div>`
+      : '';
+    const tip = mode === 'tooltip' ? `<span class="tooltip tooltip--label sharing__tip" role="tooltip">Stop sharing with ${email}</span>` : '';
+    return `<li class="sharing__person"><span class="sharing__email">${email}</span><div class="sharing__group${mode === 'confirming' ? ' sharing__group--bare' : ''}">`
+      + `${mode === 'editing' ? roleSelect(email, role) : `<span class="sharing__role">${role}</span>`}${mode === 'confirming' ? '' : actions}</div>${confirm}${tip}</li>`;
+  };
+  const pending = (email, role, day) => `<li class="sharing__person"><span class="sharing__email">${email}</span><div class="sharing__group"><span class="sharing__role">Invited as ${role} · ${day}</span>${iconButton('close', `Cancel the invitation of ${email}`)}</div></li>`;
+  const owner = '<li class="sharing__person sharing__person--owner"><span class="sharing__email">Jane Doe (you)</span><div class="sharing__group"><span class="sharing__role">Owner</span></div></li>';
+  const others = {
+    shared: person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer'),
+    editing: person('sam@example.com', 'Task editor', 'editing') + person('ann@example.com', 'Viewer'),
+    confirming: person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer', 'confirming'),
+    'long-email': person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') + person('alexandra.montgomery-fitzgerald@example.org', 'Editor', 'tooltip'),
+  }[o.state] ?? '';
   const invite = `<div class="sharing__part sharing__part--invite"><h4 class="sharing__part-title">Invite someone</h4><div class="sharing__invite">${field('Email address', '', { type: 'email' })}`
     + `${field('Role', 'Task editor: Can add, edit, and reorder tasks', { control: Object.entries(hints).map(([name, hint]) => `${name}: ${hint}`) })}${button('Invite')}</div>`
-    + `${shared ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com; access starts when they accept.</p>' : ''}</div>`;
-  const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${shared ? person('sam@example.com', 'Task editor') + person('ann@example.com', 'Viewer') : ''}</ul>`
+    + `${o.state === 'shared' ? '<p class="sharing__status" role="status">Invitation sent to carol@example.com; access starts when they accept.</p>' : ''}</div>`;
+  const access = `<div class="sharing__part"><h4 class="sharing__part-title">People with access</h4><ul class="sharing__people">${owner}${others}</ul>`
     + `${shared ? '' : '<p class="sharing__status">Not shared with anyone yet.</p>'}</div>`;
   const invitations = `<div class="sharing__part"><h4 class="sharing__part-title">Pending invitations</h4>${shared ? `<ul class="sharing__people">${pending('carol@example.com', 'Viewer', 'Today')}</ul>` : '<p class="sharing__status">No pending invitations.</p>'}</div>`;
   const sharing = connected
@@ -1729,6 +1750,22 @@ function quickEdit(parts, more = '', verdict = '', { status = false } = {}) {
 
 const TODAY_FOOD = [['12:30', '640 kcal', 'Pasta salad · 1 × bowl'], ['10:15', '60 kcal', 'Coffee · 1 × large cup'], ['08:00', '580 kcal', 'Bread · 4 × slice']];
 
+const SHARING_CSS = `/*
+ * People with access (proposed, SHR-9), loaded after the app stylesheet on the list editor.
+ * One compact row: email, role as plain text, then a pencil and an x. Role and actions wrap under a long email as one right-aligned group.
+ */
+.sharing__people { --person-pad: calc((var(--target-min) - 1em * var(--leading-normal)) / 2); }
+.sharing__person { display: flex; position: relative; flex-wrap: wrap; align-items: start; justify-content: space-between; column-gap: var(--space-3); padding-block: var(--space-1); }
+.sharing__email { flex: 1 1 auto; min-inline-size: 0; padding-block: var(--person-pad); overflow-wrap: anywhere; }
+.sharing__group { display: flex; flex: none; align-items: start; justify-content: flex-end; max-inline-size: 100%; margin-inline-start: auto; }
+.sharing__group > .icon-button:last-child { margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
+.sharing__group > .sharing__role { min-inline-size: 6rem; padding-block: calc((var(--target-min) - 1em * var(--leading-normal)) / 2); padding-inline-end: var(--space-2); }
+.sharing__group > .sharing__role-select.field__control { align-self: center; min-inline-size: 8rem; margin-inline-end: var(--space-1); }
+.sharing__person--owner .sharing__group, .sharing__group--bare { padding-inline-end: calc(2 * var(--target-min) + var(--icon-md) / 2 - var(--target-min) / 2); }
+.sharing__confirm { flex: 1 0 100%; margin-block: var(--space-1); }
+.sharing__tip { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 1; }
+`;
+
 const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in each preview. */
 :root { --wf-note-ink: light-dark(#6d28d9, #c4b5fd); }
 /* Wireframe annotation: what a row's click does; not part of the design. */
@@ -2016,7 +2053,7 @@ const SCREENS = [
   },
   { id: 'row-clicks', caption: 'The status button acts by measure. Check count logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
-  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared')], render: listEditor },
+  { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
   { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. A row opens that task on its Stats tab.', states: [state('rows', 'Recurring tasks'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
@@ -2117,6 +2154,12 @@ async function draw(frame, screen, stateId) {
   ids = 0;
   paint(doc);
   doc.getElementById('wf-entry-styles')?.remove();
+  if (screen.id === 'list-editor') {
+    const styles = doc.createElement('style');
+    styles.id = 'wf-entry-styles';
+    styles.textContent = SHARING_CSS;
+    doc.head.append(styles);
+  }
   if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'].includes(screen.id)) {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';

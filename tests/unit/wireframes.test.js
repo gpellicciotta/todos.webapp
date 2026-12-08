@@ -126,6 +126,24 @@ describe('the UI wireframe page', () => {
     }
   });
 
+  it('specifies the compact People with access row, its edit and stop-sharing states, and requirement SHR-9', () => {
+    const html = page();
+    const start = html.indexOf("id: 'list-editor'");
+    const block = html.slice(start, html.indexOf('render: listEditor', start));
+    for (const state of ['shared', 'editing', 'confirming', 'long-email']) {
+      expect(block, `list-editor state ${state}`).toContain(`state('${state}',`);
+    }
+    const row = html.slice(html.indexOf('function listEditor('), html.indexOf('function viewOptions('));
+    for (const label of ['Edit role of', 'Stop sharing with', 'Cancel the change of', 'Save the role of', 'Cancel the invitation of']) {
+      expect(row, label).toContain(label);
+    }
+    expect(row).toContain('inline-confirm');
+    expect(row).not.toContain("button('Stop sharing', 'button--secondary'");
+    expect(row).not.toContain("button('Cancel invitation'");
+    expect(text('docs/requirements.md')).toMatch(/^- SHR-9: .*role.*Save/m);
+    expect(text('docs/specs/ui-design.md')).toContain('SHR-9');
+  });
+
   it('lists every screen once, with an anchor that specifications can link to', () => {
     const ids = [...page().matchAll(/<li id="([a-z0-9-]+)"><a href="#\1">/g)].map((match) => match[1]);
     expect(ids).toEqual(SCREENS);

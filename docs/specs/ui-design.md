@@ -1244,17 +1244,38 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - It shows the owner and every person with access (`SHR-1`, `SHR-2`).
 - For the owner, Invite someone comes first on a sunken card, followed by People with access.
 - The invite card has an email field, a role select defaulting to Task editor, an Invite button, and its status line.
-- People with access lists the owner first, then each person with a role select and Stop sharing button.
+- People with access lists the owner first, then each person as one compact row (`SHR-9`):
+  email, role as plain muted text, then a pencil and an x, as in the owner row, which shows "Owner" and no actions.
+  The role column keeps one left edge and the x glyph, not its hit box, sits on the list's right edge.
+  - The pencil (`edit` icon, "Edit role of {{email}}") turns the role into a select and itself into Save (`check` icon, "Save the role of {{email}}").
+    The x then becomes Cancel ("Cancel the change of {{email}}"), restores the role, and brings the pencil back.
+    Focus moves to the select, and returns to the pencil after Save or Cancel.
+  - Escape cancels the role edit first; while one is open it never closes the editor.
+    Save with the role unchanged behaves as Cancel.
+  - Otherwise the x ("Stop sharing with {{email}}") opens an in-row `.inline-confirm`, "Stop sharing this list?", with Keep and a danger Stop sharing button.
+    It replaces the pencil and x, keeps the email and role, and sits under them at the full row width.
+    Escape and Keep close it, and focus returns to the x.
+  - Icon buttons are 44 px targets with a label tooltip; a tooltip never breaks inside a word, and a long address ends in an ellipsis (…).
+  - Role and actions stay on the email's line when they fit.
+    Otherwise they wrap under it as one right-aligned group; the email wraps anywhere and never truncates.
+  - A role edit survives a sync redraw. It is keyed by email, since a role change creates a new rule id.
+  Wireframe states: Shared, Editing a role, Stop sharing question, and Long address ([List editor](../design/ui-wireframes.html#list-editor)).
 - When only the owner has access, it says "Not shared with anyone yet."
 - Each role option of the invite row has a one-line explanation, such as "Can add, edit, and reorder tasks".
-  The role selects of the people show the role name only, with the explanation as a tooltip, to fit narrow panels.
+  The role of a person shows the name only, with the explanation as a tooltip of the select, to fit narrow panels.
 - **[Decided]** Invite sends a sharing request (`POST /api/sharing-requests`), which also reaches an address without an account.
   The person gets access once they accept, so the status line says "Invitation sent to {{email}}." and the people list does not change.
-  Pending invitations appear below People with access, with their role, sending day, and Cancel invitation.
+  Pending invitations appear below People with access in the same row shape: email, "Invited as {{role}} · {{day}}", and an x ("Cancel the invitation of {{email}}").
+  The x cancels at once, without a confirmation.
   An empty list says "No pending invitations."; accepted and expired requests leave the list on the next read.
   Servers with schema older than 0.23 hide this section and receive no pending-invitation list requests.
-- **[Decided]** The service has no call that changes a role, so a role change removes the rule and adds it back with the new role.
+- **[Decided]** The service has no call that changes a role, so Save removes the rule and adds it back with the new role.
   If the new role is refused, the old role is added back and the status line gives the reason.
+- **[Decided]** The explicit Save is a deliberate exception to "no Save buttons": a role change deletes and re-adds a rule, so it needs a confirming step.
+- **[Feedback Needed]** Open points of the design, drawn with the default below until the review changes them:
+  - A pending invitation's x cancels at once (default), or asks first.
+  - Stop sharing asks only (default), or asks and then shows an Undo toast.
+  - Save reuses the `check` icon (default), or gets its own `save` icon.
 - Other users see the owner and their own role, read-only, with no controls (`SHR-3`).
 - Offline, every control is disabled and a banner says sharing needs a connection (`SHR-6`).
 - In local mode, the section only says "Connect to share this list" and links to the Connection section of Settings.

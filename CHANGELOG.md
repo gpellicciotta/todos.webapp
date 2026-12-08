@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Added the stats icon, the chart size tokens, and the stat tile, outcome bar chart, table, and overview row components to the design system and its gallery; outcome bars and period dots follow the status icons: solid Completed and Failed, striped in progress.
 - FrontEnd: Drew a curly brace around Completed, Failed, and Cancelled in the Status filter, with the Finished today only checkbox level with its tip.
 - Docs: Wireframed the Status choices of the view options, and the gallery Status popover samples, with the brace and checkbox.
+- Docs: Wireframed and specified the compact People with access row of the list Sharing section, with a pencil to edit the role, an x to stop sharing, and requirement `SHR-9`.
 
 ## v1.2.0 [released: 2026-12-07]
 - FrontEnd: Updated the Settings and Help closed-app reminder hints from up to 4 hours to up to 1 hour.

@@ -714,7 +714,7 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'];
+          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats', 'list-editor'];
           expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
@@ -723,7 +723,7 @@ for (const screen of SCREENS) {
           expect(preview.unopened, `${tag} closed menus`).toBe(0);
           expect(preview.text, tag).toBeGreaterThan(10);
           const proposed = proposalScreens.includes(screen)
-            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?)$/
+            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?|sharing__(?:group|confirm|tip)(?:--.+)?|sharing__person--owner)$/
             : /$a/;
           expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
@@ -990,6 +990,99 @@ test('Stats tiles, chart, table, and rows align at a phone and a desktop width',
     }
     const height = await first.locator('.stats-row__open').evaluate((node) => node.getBoundingClientRect().height);
     expect(height, `${title} a row is a 44 px target`).toBeGreaterThanOrEqual(44);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const theme of ['light', 'dark']) {
+    for (const state of ['shared', 'editing', 'confirming', 'long-email']) {
+      await show(page, 'list-editor', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const tag = `list-editor/${state}/${theme} ${title}`;
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        const people = frame.locator('.sharing__people').first();
+        const rows = people.locator('.sharing__person');
+        await expect(rows.first().locator('.sharing__email'), `${tag} owner first`).toContainText('(you)');
+        await expect(rows.first().locator('button'), `${tag} owner has no actions`).toHaveCount(0);
+        for (const [index, role] of ['Owner', 'Task editor', 'Viewer'].entries()) {
+          const text = await rows.nth(index).locator('.sharing__role, .sharing__role-select').first().evaluate((node) => (node.tagName === 'SELECT' ? node.selectedOptions[0].textContent : node.textContent));
+          if (!(state === 'editing' && index === 1)) {
+            expect(text, `${tag} row ${index + 1} role`).toBe(role);
+          }
+        }
+        for (let index = 1; index < 3; index += 1) {
+          const row = rows.nth(index);
+          const iconCount = await row.locator('.sharing__group .icon-button').count();
+          const [email, group] = [row.locator('.sharing__email'), row.locator('.sharing__group')];
+          const [emailBox, groupBox] = await Promise.all([email.boundingBox(), group.boundingBox()]);
+          if (groupBox.y >= emailBox.y + emailBox.height - 1) {
+            await expectStackedBelow(email, group, { label: `${tag} row ${index + 1}: wrapped group under the email` });
+            await expectRightAligned(people, group, { label: `${tag} row ${index + 1}: group right-aligned` });
+            // Rows read as separate items: an email sits closer to its role and actions than to the next row.
+            if (index === 1) {
+              await expectCloserThan(email, group, rows.nth(2).locator('.sharing__email'), { label: `${tag} row, then the next row` });
+            }
+          }
+          else {
+            await expectTopAligned(email, group, { label: `${tag} row ${index + 1}: email and group` });
+            expect(emailBox.height, `${tag} row ${index + 1}: one line is one 44 px row`).toBeLessThan(60);
+          }
+          expect(iconCount, `${tag} row ${index + 1}: two icon buttons, or the question`).toBe(state === 'confirming' && index === 2 ? 0 : 2);
+          for (const button of await row.locator('.sharing__group .icon-button').all()) {
+            const target = await button.evaluate((node) => node.getBoundingClientRect().height);
+            expect(target, `${tag} row ${index + 1}: icon buttons are 44 px targets`).toBeGreaterThanOrEqual(43.5);
+          }
+        }
+        // The glyph of the last icon button, not its hit box, reaches the list's right edge.
+        const glyph = rows.nth(1).locator('.sharing__group .icon-button').last().locator('svg');
+        await expectRightAligned(people, glyph, { label: `${tag} last glyph at the right edge`, tolerance: 2 });
+        const small = await rows.nth(1).locator('.sharing__group .icon-button').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
+        if (state === 'editing') {
+          expect(small, `${tag} labels`).toEqual([expect.stringMatching(/^Save the role of /), expect.stringMatching(/^Cancel the change of /)]);
+          await expect(rows.nth(1).locator('.sharing__role-select'), `${tag} role select`).toBeVisible();
+        }
+        else {
+          expect(small, `${tag} labels`).toEqual([expect.stringMatching(/^Edit role of /), expect.stringMatching(/^Stop sharing with /)]);
+        }
+        if (state === 'confirming') {
+          const question = rows.nth(2).locator('.inline-confirm');
+          await expect(question, `${tag} question`).toContainText('Stop sharing this list?');
+          await expect(question.locator('button'), `${tag} question buttons`).toHaveText(['Keep', 'Stop sharing']);
+          await expect(rows.nth(2).locator('.sharing__group .icon-button'), `${tag} the question replaces the icons`).toHaveCount(0);
+          await expectStackedBelow(rows.nth(2).locator('.sharing__email'), question, { label: `${tag} question under its row` });
+          await expectRightAligned(people, question, { label: `${tag} question spans the row` });
+        }
+        const overflow = await frame.locator('html').evaluate((node) => node.scrollWidth - node.clientWidth);
+        expect(overflow, `${tag} no sideways scrolling`).toBeLessThanOrEqual(0);
+      }
+    }
+  }
+  // The pending invitation uses the same row shape, with one action.
+  await show(page, 'list-editor', 'shared', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const pending = frame.locator('.sharing__people').nth(1).locator('.sharing__person');
+    await expect(pending, `${title} one pending invitation`).toHaveCount(1);
+    await expect(pending.locator('.sharing__group .icon-button'), `${title} one action`).toHaveAttribute('aria-label', 'Cancel the invitation of carol@example.com');
+    await expect(pending.locator('.sharing__role'), `${title} pending role`).toHaveText('Invited as Viewer · Today');
+  }
+  // A long address wraps inside its row and never truncates; its label tooltip keeps words whole and ends in an ellipsis.
+  await show(page, 'list-editor', 'long-email', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const long = frame.locator('.sharing__person', { hasText: 'montgomery' });
+    const [email, group] = [long.locator('.sharing__email'), long.locator('.sharing__group')];
+    await expectStackedBelow(email, group, { label: `${title} long address, then its group` });
+    const wrap = await email.evaluate((node) => ({ overflow: node.scrollWidth - node.clientWidth, wrap: getComputedStyle(node).overflowWrap }));
+    expect(wrap.overflow, `${title} the address is not clipped`).toBeLessThanOrEqual(0);
+    expect(wrap.wrap, `${title} the address may wrap anywhere`).toBe('anywhere');
+    const tip = frame.locator('.tooltip--label');
+    await expect(tip, `${title} the tooltip is drawn`).toHaveCount(1);
+    const style = await tip.evaluate((node) => ({ ...(({ textOverflow, whiteSpace, overflowWrap }) => ({ textOverflow, whiteSpace, overflowWrap }))(getComputedStyle(node)), clipped: node.scrollWidth > node.clientWidth }));
+    expect(style, `${title} tooltip never breaks inside a word`).toMatchObject({ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflowWrap: 'normal', clipped: true });
   }
   expect(problems).toEqual([]);
 });
