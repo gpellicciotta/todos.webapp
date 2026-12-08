@@ -11,6 +11,9 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1806.8, input: 2, output: 3}
+work_duration: 1848.8
 ---
 # T0405: Add the Stats tab with tiles, chart, and table to the recurring task editor
 
