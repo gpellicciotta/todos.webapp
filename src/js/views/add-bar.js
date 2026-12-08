@@ -12,15 +12,15 @@
  * The field holds at most 500 characters; a counter appears from 450.
  * The field carries `data-shortcut="add search"`, so the `n` and `/` shortcuts both focus it.
  * Bracket tags typed in the field set the new task (`TSK-14`): `[list name]`, `[due: when]`, and `[repeat: rule]`.
+ * Typing `[` suggests the addable lists and the keywords `due:`, `repeat:`, and `list:`; after a keyword it suggests values.
  * A preview line under the field names what they set and warns about each tag that stays text, and the search keeps
  * the raw text. After an add, one toast names the tags left as text.
  */
 
 import { readEnterAdds } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
-import { describeLeftAsText, describeQuickAdd, describeWarnings, listQueryAt, parseQuickAdd, tagKey } from '../core/quick-add.js';
+import { describeLeftAsText, describeQuickAdd, describeWarnings, listQueryAt, parseQuickAdd, suggestTags } from '../core/quick-add.js';
 import { browserTimezone } from '../core/periods.js';
-import { can, listRole } from '../core/permissions.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { spriteIcon } from './task-list.js';
 import { describeFilters } from './view-controls.js';
@@ -106,29 +106,47 @@ export function createAddBar({
     input.removeAttribute('aria-activedescendant');
   }
 
-  function choose(list) {
+  /**
+   * Apply a suggestion: replace the tag before the caret with its text, and keep the focus in the field.
+   * A list or a value that needs no more text closes the tag and moves past it; a keyword, or a value that needs a date,
+   * leaves the tag open and the caret in it, and a keyword keeps the options open for its values.
+   * @param {{text: string, open: boolean}} option the suggestion from `suggestTags`
+   */
+  function choose(option) {
     const caret = input.selectionStart;
     const group = listQueryAt(input.value, caret);
     if (!group) {
       return;
     }
-    let tail = input.value.slice(caret);
+    let close = -1;
     for (let index = caret; index < input.value.length; index += 1) {
       if (input.value[index] === '[') {
         break;
       }
       if (input.value[index] === ']' && input.value[index - 1] !== '\\') {
-        tail = input.value.slice(index + 1);
+        close = index;
         break;
       }
     }
-    const completion = `[${list.name.replace(/\]/g, '\\]')}]`;
-    const space = tail.startsWith(' ') ? '' : ' ';
-    input.value = input.value.slice(0, group.start) + completion + space + tail;
-    const position = group.start + completion.length + 1;
+    let tail = close >= 0 ? input.value.slice(close + 1) : input.value.slice(caret);
+    let position = group.start + option.text.length;
+    if (option.open) {
+      tail = close >= 0 ? input.value.slice(close) : input.value.slice(caret);
+    }
+    else {
+      const space = tail.startsWith(' ') ? '' : ' ';
+      tail = space + tail;
+      position += 1;
+    }
+    input.value = input.value.slice(0, group.start) + option.text + tail;
     input.focus();
     input.setSelectionRange(position, position);
-    closeOptions();
+    if (option.open) {
+      showOptions();
+    }
+    else {
+      closeOptions();
+    }
     updateCounter();
     updateLabels();
     clearTimeout(timer);
@@ -136,29 +154,32 @@ export function createAddBar({
   }
 
   function showOptions() {
-    const group = !readOnly && doc.activeElement === input && listQueryAt(input.value, input.selectionStart);
-    if (!group) {
+    const found = !readOnly && doc.activeElement === input && suggestTags(input.value, input.selectionStart, { now: now(), lists });
+    if (!found || found.options.length === 0) {
       closeOptions();
       return;
     }
-    const key = tagKey(group.query);
-    const matches = lists.filter((list) => can(listRole(list), 'add-to-list') && tagKey(list.name ?? '').includes(key));
-    matches.sort ( (a, b) => Number(tagKey(b.name).startsWith(key)) - Number(tagKey(a.name).startsWith(key)) );
+    // A list update from the store re-runs this with the same suggestions; keep the user's choice then.
+    const same = !options.hidden && options.children.length === found.options.length
+      && found.options.every((suggestion, index) => options.children[index].textContent === suggestion.label);
+    if (same) {
+      return;
+    }
     options.replaceChildren();
-    matches.slice(0, 8).forEach((list, index) => {
+    found.options.forEach((suggestion, index) => {
       const option = doc.createElement('div');
       option.className = 'add-bar__option';
       option.id = `${id}-option-${index}`;
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', 'false');
-      option.textContent = list.name;
+      option.textContent = suggestion.label;
       option.addEventListener('pointerdown', (event) => event.preventDefault());
-      option.addEventListener('click', () => choose(list));
+      option.addEventListener('click', () => choose(suggestion));
       options.append(option);
     });
     active = -1;
-    options.hidden = !options.children.length;
-    input.setAttribute('aria-expanded', String(!options.hidden));
+    options.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
     input.removeAttribute('aria-activedescendant');
   }
 
@@ -281,6 +302,8 @@ export function createAddBar({
       active = event.key === 'ArrowDown' ? (active + 1) % options.children.length : (active <= 0 ? options.children.length - 1 : active - 1);
       [...options.children].forEach((option, index) => option.setAttribute('aria-selected', String(index === active)));
       input.setAttribute('aria-activedescendant', options.children[active].id);
+      // Eight repeat values outgrow the list on a compact screen, so the active one scrolls into view.
+      options.children[active].scrollIntoView?.({ block: 'nearest' });
       return;
     }
     if (!options.hidden && active >= 0 && (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey && !event.altKey))) {

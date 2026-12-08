@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseQuickAdd, suggestTags } from '../../src/js/core/quick-add.js';
 import { createAddBar, createAddHint, newTaskInput } from '../../src/js/views/add-bar.js';
 
 describe('createAddBar', () => {
@@ -107,7 +108,8 @@ describe('createAddBar', () => {
     bar.setLists([{ name: 'Design' }, { name: 'Dev & AI' }, { name: 'Home' }, { name: 'Shared', role: 'viewer' }]);
     input.focus();
     type('[');
-    expect(bar.element.querySelectorAll('[role="option"]')).toHaveLength(3);
+    // The three addable lists, then the keywords due:, repeat:, and list:.
+    expect(bar.element.querySelectorAll('[role="option"]')).toHaveLength(6);
     type('\\[de');
     expect(input.getAttribute('aria-expanded')).toBe('false');
     type('[de');
@@ -505,6 +507,164 @@ describe('createAddBar', () => {
     it('shows text set from outside in the preview', () => {
       bar.setText('Call [due: 6 pm]');
       expect(preview().textContent).toBe('Due today 18:00');
+    });
+  });
+
+  describe('tag suggestions (TSK-14)', () => {
+    // Monday, November 16, 2026, at 10:00 local time.
+    const NOW = new Date(2026, 10, 16, 10, 0);
+    const labels = () => [...bar.element.querySelectorAll('[role="option"]')].map((item) => item.textContent);
+    const pick = (label) => [...bar.element.querySelectorAll('[role="option"]')].find((item) => item.textContent === label).click();
+    const listbox = () => bar.element.querySelector('[role="listbox"]');
+
+    beforeEach(() => {
+      document.body.innerHTML = '';
+      bar = createAddBar({ document, onAdd, onSearch, now: () => NOW });
+      bar.setLists([{ id: 'home', name: 'Home' }, { id: 'work', name: 'Work' }, { id: 'shared', name: 'Shared', role: 'viewer' }]);
+      document.body.append(bar.element);
+      input = bar.input;
+      input.focus();
+    });
+
+    it('lists the addable lists first, then the keywords, filtered by the typed text', () => {
+      type('[');
+      expect(labels()).toEqual(['Home', 'Work', 'due:', 'repeat:', 'list:']);
+      type('[d');
+      expect(labels()).toEqual(['due:']);
+      type('[R');
+      expect(labels()).toEqual(['Work', 'repeat:']);
+      type('[rep');
+      expect(labels()).toEqual(['repeat:']);
+      type('[ho');
+      expect(labels()).toEqual(['Home']);
+      type('[x');
+      expect(listbox().hidden).toBe(true);
+    });
+
+    it('writes a keyword after the bracket, keeps the caret there, and keeps the options open', () => {
+      type('Pay [du');
+      pick('due:');
+      expect(input.value).toBe('Pay [due: ');
+      expect(input.selectionStart).toBe(10);
+      expect(document.activeElement).toBe(input);
+      expect(labels()).toEqual(['today', 'tomorrow', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
+      type('[');
+      pick('repeat:');
+      expect(input.value).toBe('[repeat: ');
+      expect(labels()).toEqual(['daily', 'weekly', 'monthly', 'yearly', 'every 2 weeks', 'every 2 weeks from', 'every month until', 'every year']);
+      expect(onAdd).not.toHaveBeenCalled();
+    });
+
+    it('keeps the active suggestion when a list update leaves the suggestions as they are', () => {
+      type('Pay [d');
+      press('ArrowDown');
+      bar.setLists([{ id: 'home', name: 'Home' }, { id: 'work', name: 'Work' }]);
+      press('Enter');
+      expect(input.value).toBe('Pay [due: ');
+      expect(onAdd).not.toHaveBeenCalled();
+    });
+
+    it('replaces the rest of a closed tag and keeps its closing bracket when a keyword is chosen', () => {
+      type('Pay [du] now');
+      input.setSelectionRange(7, 7);
+      input.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      pick('due:');
+      expect(input.value).toBe('Pay [due: ] now');
+      expect(input.selectionStart).toBe(10);
+      expect(labels()).toContain('tomorrow');
+    });
+
+    it('filters due and repeat values by the typed text, with or without a space after the colon', () => {
+      type('[due: to');
+      expect(labels()).toEqual(['today', 'tomorrow']);
+      type('[DUE:fr');
+      expect(labels()).toEqual(['friday']);
+      type('[due: tomorrow 9am');
+      expect(listbox().hidden).toBe(true);
+      type('[repeat: every ');
+      expect(labels()).toEqual(['every 2 weeks', 'every 2 weeks from', 'every month until', 'every year']);
+      type('[repeat: every 2');
+      expect(labels()).toEqual(['every 2 weeks', 'every 2 weeks from']);
+      type('[repeat: weekly ');
+      expect(listbox().hidden).toBe(true);
+    });
+
+    it('writes a chosen value with its closing bracket and moves on, like a chosen list', () => {
+      type('Pay [due: fr');
+      press('ArrowDown');
+      press('Enter');
+      expect(input.value).toBe('Pay [due: friday] ');
+      expect(input.selectionStart).toBe(18);
+      expect(listbox().hidden).toBe(true);
+      expect(onAdd).not.toHaveBeenCalled();
+      type('Water [repeat: ev');
+      pick('every 2 weeks');
+      expect(input.value).toBe('Water [repeat: every 2 weeks] ');
+    });
+
+    it('leaves a repeat rule that needs a date open for the date', () => {
+      type('Water [repeat: every 2 weeks f');
+      pick('every 2 weeks from');
+      expect(input.value).toBe('Water [repeat: every 2 weeks from ');
+      expect(input.selectionStart).toBe(input.value.length);
+      expect(listbox().hidden).toBe(true);
+      type(`${input.value}2027-01-04]`);
+      expect(parseQuickAdd(input.value, { now: NOW }).recurrence).toMatchObject({ unit: 'week', interval: 2, startDate: '2027-01-04' });
+      type('[repeat: every month u');
+      pick('every month until');
+      expect(input.value).toBe('[repeat: every month until ');
+    });
+
+    it('writes only text the parser reads back', () => {
+      for (const [keyword, opens] of [['due: ', false], ['repeat: ', true]]) {
+        type(`Task [${keyword}`);
+        for (const label of labels()) {
+          type(`Task [${keyword}`);
+          pick(label);
+          const text = /(from|until) $/.test(input.value) ? `${input.value}2027-01-04]` : input.value;
+          const parsed = parseQuickAdd(text, { now: NOW });
+          expect(parsed.warnings, `${keyword}${label}`).toEqual([]);
+          expect(parsed.description, `${keyword}${label}`).toBe('Task');
+          expect(Boolean(opens ? parsed.recurrence : parsed.due), `${keyword}${label}`).toBe(true);
+        }
+      }
+    });
+
+    it('chooses a list under the list keyword, and keeps the keyword suggestion for a list', () => {
+      type('[l');
+      expect(labels()).toEqual(['list:']);
+      pick('list:');
+      expect(input.value).toBe('[list: ');
+      expect(labels()).toEqual(['Home', 'Work']);
+      type('[list: wo');
+      press('ArrowDown');
+      press('Tab');
+      expect(input.value).toBe('[Work] ');
+      expect(parseQuickAdd(`Task ${input.value}`, { now: NOW, lists: [{ id: 'work', name: 'Work' }] }).lists).toHaveLength(1);
+    });
+
+    it('opens nothing for an escaped bracket, a viewer, or after Escape, and Escape then clears as before', () => {
+      type('\\[due: ');
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+      type('Pay [due: ');
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      press('Escape');
+      expect(input.value).toBe('Pay [due: ');
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+      press('Escape');
+      expect(input.value).toBe('');
+      bar.setViewer(true);
+      type('[due: ');
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('names the suggestions with the same words as the parser', () => {
+      expect(suggestTags('[due: ', 6, { now: NOW }).options.map((option) => option.text)).toEqual(
+        ['[due: today]', '[due: tomorrow]', '[due: wednesday]', '[due: thursday]', '[due: friday]', '[due: saturday]', '[due: sunday]']);
+      expect(suggestTags('[', 1, { now: NOW }).options.map((option) => option.kind)).toEqual(['keyword', 'keyword', 'keyword']);
+      expect(suggestTags('Pay [due', 5, { now: NOW }).start).toBe(4);
+      expect(suggestTags('Pay \\[due', 9, { now: NOW })).toBeNull();
+      expect(suggestTags('Pay', 3, { now: NOW })).toBeNull();
     });
   });
 

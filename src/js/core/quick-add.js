@@ -15,6 +15,7 @@
  * Only the first readable `[due:]` and the first readable `[repeat:]` count, and a `[due:]` next to a `[repeat:]` is
  * not read, since a recurring task has no due time. A tag the parser cannot read stays in the description with its
  * brackets and adds a warning. A backslash before a bracket keeps it as text, such as `\[Home]`.
+ * `suggestTags` offers the keywords and values to complete a tag while the user types it.
  * When nothing would be left of the description, the whole text is the description and sets nothing.
  */
 
@@ -208,6 +209,103 @@ export function tagAt(text, caret) {
   }
   const split = splitKeyword(group.query);
   return { ...group, keyword: split?.keyword ?? null, value: split ? split.value : group.query };
+}
+
+/** The order in which suggestions list the keywords. */
+const KEYWORD_ORDER = Object.freeze(['due', 'repeat', 'list']);
+const MAX_LIST_SUGGESTIONS = 8;
+/** The repeat rules offered with an interval, which suggest `every 2 weeks`. */
+const SUGGESTED_INTERVAL = 2;
+/** The days after today that the due suggestions name by weekday, starting two days ahead, since today and tomorrow have words. */
+const SUGGESTED_WEEKDAYS = Object.freeze([2, 3, 4, 5, 6]);
+
+/**
+ * Find the unit name that the word table spells in the singular or the plural.
+ * The table lists the singular before the plural of each unit.
+ * @param {string} unit the canonical unit, such as `week`
+ * @param {boolean} plural whether to return the plural
+ * @returns {string} the word, such as `weeks`
+ */
+function unitWord(unit, plural) {
+  const spellings = Object.keys(WORDS.units).filter((word) => WORDS.units[word] === unit);
+  return plural ? spellings.at(-1) : spellings[0];
+}
+
+/**
+ * List the due values to suggest: today, tomorrow, then the weekdays of the next days.
+ * @param {Date} now the current time
+ * @returns {{text: string, open: boolean}[]} the values; none of them needs more text
+ */
+function dueValues(now) {
+  const days = SUGGESTED_WEEKDAYS.map((ahead) => WORDS.weekdays[(now.getDay() + ahead) % 7]);
+  return [WORDS.today[0], WORDS.tomorrow[0], ...days].map((text) => ({ text, open: false }));
+}
+
+/**
+ * List the repeat values to suggest: each rule word, then common forms with an interval and with a date clause.
+ * @returns {{text: string, open: boolean}[]} the values; those that end in `from` or `until` stay open for a date
+ */
+function repeatValues() {
+  const every = WORDS.every[0];
+  const weeks = `${every} ${SUGGESTED_INTERVAL} ${unitWord('week', true)}`;
+  return [
+    ...Object.keys(WORDS.rules).map((text) => ({ text, open: false })),
+    { text: weeks, open: false },
+    { text: `${weeks} ${WORDS.from[0]}`, open: true },
+    { text: `${every} ${unitWord('month', false)} ${WORDS.until[0]}`, open: true },
+    { text: `${every} ${unitWord('year', false)}`, open: false },
+  ];
+}
+
+/**
+ * Suggest completions for the unclosed tag before the caret (`TSK-14`).
+ * - After `[`: the addable lists matching the typed text, then the keywords `due:`, `repeat:`, and `list:` that start with it.
+ * - After `[due:` or `[repeat:`: the values that start with the typed value.
+ * - After `[list:`: the addable lists matching the typed value.
+ * A keyword and a value that needs a date, such as `every 2 weeks from`, leave their tag open; the rest close it.
+ * The words come from the same table as the parser, so a language added there is suggested too.
+ * @param {string} text the typed text
+ * @param {number} caret the caret position
+ * @param {object} [options] suggestion options
+ * @param {Date} [options.now] the current time, for weekday names
+ * @param {object[]} [options.lists] the live lists; only those the user may add tasks to are offered (`SHR-4`)
+ * @returns {{start: number, options: {kind: 'list'|'keyword'|'value', label: string, text: string, open: boolean}[]}|null}
+ *   the offset of the bracket and the options in display order, each with the text that replaces the tag, or null when the
+ *   caret is in no unclosed tag; the options are empty when nothing matches
+ */
+export function suggestTags(text, caret, { now = new Date(), lists = [] } = {}) {
+  const tag = tagAt(text, caret);
+  if (!tag) {
+    return null;
+  }
+  const options = [];
+  if (tag.keyword === null || tag.keyword === 'list') {
+    const key = tagKey(tag.value);
+    const matches = lists.filter((list) => can(listRole(list), 'add-to-list') && tagKey(list.name ?? '').includes(key));
+    matches.sort((a, b) => Number(tagKey(b.name).startsWith(key)) - Number(tagKey(a.name).startsWith(key)));
+    for (const list of matches.slice(0, MAX_LIST_SUGGESTIONS)) {
+      options.push({ kind: 'list', label: list.name, text: `[${list.name.replace(/\]/g, '\\]')}]`, open: false });
+    }
+  }
+  if (tag.keyword === null) {
+    const key = tagKey(tag.value);
+    for (const name of KEYWORD_ORDER) {
+      const word = `${WORDS.keywords[name][0]}:`;
+      if (word.startsWith(key)) {
+        options.push({ kind: 'keyword', label: word, text: `[${word} `, open: true });
+      }
+    }
+  }
+  else if (tag.keyword !== 'list') {
+    const word = WORDS.keywords[tag.keyword][0];
+    const typed = tag.value.toLowerCase();
+    for (const { text: value, open } of tag.keyword === 'due' ? dueValues(now) : repeatValues()) {
+      if (value.startsWith(typed)) {
+        options.push({ kind: 'value', label: value, text: open ? `[${word}: ${value} ` : `[${word}: ${value}]`, open });
+      }
+    }
+  }
+  return { start: tag.start, options };
 }
 
 /**

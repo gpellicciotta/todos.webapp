@@ -530,6 +530,14 @@ Home                                                              3
   Arrow keys move the selection, and Enter or Tab chooses it.
   Escape closes suggestions without clearing the field; focus leaving the field also closes them.
   With suggestions closed, Enter and Escape retain their usual field behavior.
+- **[Decided]** The same suggestions help with the other tags (`TSK-14`):
+  - After `[`, the addable lists come first, then the keywords `due:`, `repeat:`, and `list:`, filtered by the typed text.
+  - Choosing a keyword writes `due: ` or `repeat: ` after the bracket, keeps the caret there, and keeps the suggestions open.
+  - After `[due: `, the suggestions are today, tomorrow, and the weekdays of the next days after tomorrow.
+  - After `[repeat: `, they are daily, weekly, monthly, yearly, every 2 weeks, every 2 weeks from, every month until, and every year.
+  - Choosing a value writes it with the closing bracket, like a list.
+    **[Decided]** A rule that ends in `from` or `until` needs a date, so it leaves the bracket open with the caret after it.
+  - The suggested words come from the table of words that the parser reads, so a later language adds both at once.
 - **[Decided]** Enter adds by default, like the Add button, so a grocery list needs no extra step per task.
   Enter in a field without a description, or for a viewer, applies the search instead.
   **[Decided]** The Make Enter add switch in Settings turns this off for users who only want Enter to search.

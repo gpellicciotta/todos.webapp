@@ -11,7 +11,9 @@ Press `n` or `/` to jump to the field.
 ## 2. Set a list, due time, and repeat with bracket tags
 Type the details in square brackets after the task, such as `Buy brushes [due: tomorrow 18:00] [Home]`.
 Only a bracket starts a tag; a word outside brackets, such as tomorrow, stays in the description.
-Type `[` to pick a list, `due:`, or `repeat:`.
+Type `[` to pick a list, `due:`, or `repeat:`; after `due:` or `repeat:`, pick a value such as `tomorrow` or `every 2 weeks`.
+Use the arrow keys and `Enter` or `Tab` to pick, and `Escape` to close the suggestions.
+A rule that needs a date, such as `every 2 weeks from`, leaves the bracket open for you to type it.
 A preview line shows what ToDo's will set before you add the task.
 
 ![The search and add field with a typed task, and the preview of its due time and list](img/add-task.png)

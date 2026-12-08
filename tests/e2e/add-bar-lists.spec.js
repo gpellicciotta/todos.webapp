@@ -123,7 +123,8 @@ for (const width of [390, 1280]) {
     await input.fill('Call [due: soon]');
     await expect(preview).toHaveText('Can’t read “[due: soon]”');
     await submit.click();
-    await expect(page.getByText('Left as text: “[due: soon]”')).toBeVisible();
+    // The polite live region repeats the toast text, so the locator names the toast itself.
+    await expect(page.locator('.toast__text', { hasText: 'Left as text: “[due: soon]”' })).toBeVisible();
     await expect(input).toBeFocused();
 
     const stored = await page.evaluate(async () => {
@@ -143,6 +144,91 @@ for (const width of [390, 1280]) {
       };
     });
     expect(stored).toMatchObject({ unit: 'week', interval: 2, timezone: stored.zone, due: null, payDue: true, callExists: true });
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`suggests the due and repeat keywords and values at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        errors.push(message.text());
+      }
+    });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      await store.createList({ name: 'Home' });
+      store.close();
+    });
+    const input = page.getByRole('combobox', { name: 'Search or add a task' });
+    const list = page.getByRole('listbox');
+    const preview = page.locator('.add-bar__preview');
+    const submit = page.locator('.add-bar button[type="submit"]');
+
+    // The new list reaches the add bar after the store broadcast; later list updates would reset the active option.
+    await input.fill('[');
+    await expect(list.getByRole('option', { name: 'Home' })).toBeVisible();
+    await input.fill('Water plants [');
+    await expect(list.getByRole('option')).toHaveText(['Home', 'due:', 'repeat:', 'list:']);
+    await expectLeftAligned(input, list);
+    await expectStackedBelow(list, input);
+    await input.fill('Water plants [re');
+    await expect(list.getByRole('option')).toHaveText(['repeat:']);
+    await input.press('ArrowDown');
+    await input.press('Enter');
+    await expect(input).toHaveValue('Water plants [repeat: ');
+    await expect(input).toBeFocused();
+    await expect(list.getByRole('option')).toHaveText(
+      ['daily', 'weekly', 'monthly', 'yearly', 'every 2 weeks', 'every 2 weeks from', 'every month until', 'every year']);
+    await input.pressSequentially('every 2');
+    await expect(list.getByRole('option')).toHaveText(['every 2 weeks', 'every 2 weeks from']);
+    await input.press('ArrowDown');
+    await input.press('Tab');
+    await expect(input).toHaveValue('Water plants [repeat: every 2 weeks] ');
+    await expect(list).toBeHidden();
+    await expect(preview).toHaveText('Repeats every 2 weeks');
+    await submit.click();
+    await expect(input).toHaveValue('');
+
+    await input.fill('Pay [d');
+    await input.press('ArrowDown');
+    await input.press('Enter');
+    await expect(input).toHaveValue('Pay [due: ');
+    const today = list.getByRole('option', { name: 'tomorrow' });
+    await expect(today).toBeVisible();
+    if (width === 390) {
+      await today.tap();
+    }
+    else {
+      await today.click();
+    }
+    await expect(input).toHaveValue('Pay [due: tomorrow] ');
+    await expect(preview).toHaveText('Due tomorrow');
+    await input.fill('Call \\[due: ');
+    await expect(list).toBeHidden();
+    await input.fill('Pay [due: tomorrow] ');
+    await submit.click();
+    await expect(input).toHaveValue('');
+
+    const stored = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore();
+      const tasks = await store.listTasks();
+      const water = tasks.find((task) => task.description === 'Water plants');
+      const pay = tasks.find((task) => task.description === 'Pay');
+      store.close();
+      const rules = water['lifecycle-rules'];
+      return { unit: rules['recurrence-unit'], interval: rules['recurrence-interval'], payDue: Boolean(pay['lifecycle-rules']['due-time']) };
+    });
+    expect(stored).toEqual({ unit: 'week', interval: 2, payDue: true });
     expect(errors).toEqual([]);
     await context.close();
   });
