@@ -2,8 +2,9 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [~] T0414 [owner: @claude] [protocol: adhoc] Show each group of the grouped task views as a card with a clear gap between cards, in style guide and gallery too.
 - [ ] T0413 Design a Calendar day grouping of the task and list views as wireframes, spec text, and requirement.
-- [~] T0412 [owner: @claude] Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists.
+- [!] T0412 [reason: awaiting human review] [owner: @claude] Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists.
 - [x] T0411 Design the compact People with access row of the list Sharing section as wireframes, spec text, and requirement.
 - [ ] T0410 [needs: T0409] Open a date and time picker after typing a due tag in the add field.
 - [ ] T0409 [needs: T0408] Suggest the due and repeat keywords and repeat rules while typing a bracket in the add field.
