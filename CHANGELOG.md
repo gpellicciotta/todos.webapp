@@ -16,6 +16,10 @@ All notable changes to this project are documented here.
 - Docs: Wireframed the Status choices of the view options, and the gallery Status popover samples, with the brace and checkbox.
 - FrontEnd: Replaced the bare date and time words of quick add with bracket tags `[list: name]`, `[due: when]`, and `[repeat: rule]`, so words like `friday` stay in the description; unreadable, repeated, and conflicting tags stay text and return warnings (`TSK-14`, `TSK-16`).
 - Docs: Wireframed and specified the compact People with access row of the list Sharing section, with a pencil to edit the role, an x to stop sharing, and requirement `SHR-9`.
+- FrontEnd: Added multi-select to the recycle bin, with a checkbox per row, Select all, shift-click ranges, and Restore {n} and Delete {n} permanently for the selection (`BIN-10`).
+- FrontEnd: Showed each deleted task's status and the lists it was in on its recycle bin row, marking lists that are in the bin too (`BIN-11`).
+- FrontEnd: Moved Empty recycle bin from the recycle bin toolbar into the new Recycle bin actions menu in the top bar (`BIN-7`), and lined Select all up with the row checkboxes.
+- Docs: Specified and wireframed the recycle bin selection, bulk bar, actions menu, and task details line, and refreshed its tutorial screenshots.
 - FrontEnd: Showed each group of the grouped task views as a card with a `--group-gap` gap between cards, and added the card to the style guide, the gallery, and the wireframes.
 - Docs: Designed the Calendar day option of Group by as wireframes, spec text, and requirement `VO-17`: one card per day in date order, Overdue first, No due date last, with Sort by ordering the tasks inside each day; a proposal for review.
 

@@ -18,9 +18,10 @@ function entry(deleted, fields = {}) {
 /**
  * Create a store stand-in whose bin holds the given entries.
  * @param {object[]} entries the bin entries
+ * @param {{lists?: object[], memberships?: object[]}} [more] the live lists and the memberships
  * @returns {object} the store
  */
-function fakeStore(entries) {
+function fakeStore(entries, { lists = [], memberships = [] } = {}) {
   let bin = [...entries];
   const listeners = new Set();
   const drop = (id) => {
@@ -29,6 +30,8 @@ function fakeStore(entries) {
   };
   return {
     listBin: async () => bin,
+    listLists: async () => lists,
+    listMemberships: async () => memberships,
     restoreTask: vi.fn(async (id) => drop(id)),
     restoreList: vi.fn(async (id) => drop(id)),
     purgeForever: vi.fn(async (type, id) => drop(id)),
@@ -279,7 +282,7 @@ describe('mountRecycleBin', () => {
       type('garden');
       await vi.waitFor(() => expect(names()).toEqual(['Garden']));
       field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-      expect(document.activeElement).toBe(document.querySelector('.bin-row [data-role="restore"]'));
+      expect(document.activeElement).toBe(document.querySelector('.bin-row [data-role="select"]'));
       field().focus();
       field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       expect(field().value).toBe('');
@@ -306,21 +309,46 @@ describe('mountRecycleBin', () => {
       expect(document.activeElement).toBe(document.querySelector('.bin-row [data-role="restore"]'));
     });
 
-    it('swaps Empty recycle bin for the match actions while filtered', async () => {
+    it('fills the toolbar with the match actions while filtered, and leaves it empty otherwise', async () => {
       await mountFresh(sample());
+      expect(document.querySelector('.bin__toolbar').hidden).toBe(true);
       radio('Lists').click();
-      expect(document.querySelector('[data-role="empty-bin"]')).toBeNull();
+      expect(document.querySelector('.bin__toolbar [data-role="empty-bin"]')).toBeNull();
       expect(document.querySelector('[data-role="restore-matches"]').textContent).toBe('Restore 2');
     });
   });
 
   describe('Empty recycle bin', () => {
-    const empty = () => document.querySelector('[data-role="empty-bin"]');
+    const empty = () => document.querySelector('.menu [data-role="empty-bin"]');
+    const more = () => document.querySelector('.view-header__more');
     const question = () => document.querySelector('.bin__confirm');
 
-    it('hides the button while the bin is empty', async () => {
+    it('keeps Empty recycle bin in the Recycle bin actions menu, and hides the button while the bin is empty', async () => {
       await mount([]);
-      expect(empty().hidden).toBe(true);
+      expect(more().hidden).toBe(true);
+      screen.destroy();
+      await mount([entry(new Date())]);
+      expect(more().hidden).toBe(false);
+      expect(more().getAttribute('aria-label')).toBe('Recycle bin actions');
+      expect(document.querySelector('.menu').getAttribute('aria-label')).toBe('Recycle bin actions');
+      expect(empty().getAttribute('role')).toBe('menuitem');
+      expect(empty().textContent).toBe('Empty recycle bin');
+      expect(document.querySelector('.bin__toolbar').hidden).toBe(true);
+    });
+
+    it('puts the button in the top bar slot while the bin has entries, and takes it out when the screen goes', async () => {
+      document.body.innerHTML = '<div class="slot" hidden></div><div data-view="bin"></div>';
+      const slot = document.querySelector('.slot');
+      screen = mountRecycleBin(document.querySelector('[data-view]'), {
+        store: fakeStore([entry(new Date())]), toaster: { show: vi.fn() }, navigate: vi.fn(), now: () => new Date(), actionsSlot: slot,
+        filter: { text: '', type: 'all' }, selection: new Set(),
+      });
+      await screen.idle();
+      expect(slot.hidden).toBe(false);
+      expect(slot.contains(more())).toBe(true);
+      screen.destroy();
+      expect(slot.childElementCount).toBe(0);
+      expect(slot.hidden).toBe(true);
     });
 
     it('asks with the count before emptying, and Keep leaves the bin as it was', async () => {
@@ -328,18 +356,30 @@ describe('mountRecycleBin', () => {
         entry(new Date(), { id: 't1' }), entry(new Date(), { id: 't2' }),
         entry(new Date(), { type: 'list', id: 'l1', name: 'Garden', description: undefined }),
       ]);
-      expect(empty().hidden).toBe(false);
       empty().click();
       expect(question().textContent).toContain('Permanently delete 1 list and 2 tasks? This cannot be undone.');
       expect(question().getAttribute('role')).toBe('group');
       expect(document.activeElement.textContent).toBe('Keep');
       document.activeElement.click();
       expect(question()).toBeNull();
-      expect(document.activeElement).toBe(empty());
+      expect(document.activeElement).toBe(more());
       empty().click();
       question().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       expect(question()).toBeNull();
+      expect(document.activeElement).toBe(more());
       expect(store.emptyBin).not.toHaveBeenCalled();
+    });
+
+    it('asks about the whole bin from the menu even while rows are selected, and Keep keeps the selection', async () => {
+      await mount([entry(new Date(), { id: 't1' }), entry(new Date(), { id: 't2' })]);
+      document.querySelector('.bin-row .selection__control').click();
+      expect(document.querySelector('[data-role="restore-selected"]').textContent).toBe('Restore 1');
+      empty().click();
+      expect(question().textContent).toContain('Permanently delete 2 tasks? This cannot be undone.');
+      expect(question().getAttribute('aria-label')).toBe('Empty recycle bin');
+      document.activeElement.click();
+      expect(document.querySelector('[data-role="restore-selected"]').textContent).toBe('Restore 1');
+      expect(document.activeElement).toBe(more());
     });
 
     it('empties the bin after Delete all, shows the empty text, and toasts', async () => {
@@ -351,7 +391,7 @@ describe('mountRecycleBin', () => {
       expect(toaster.show).toHaveBeenCalledWith('Recycle bin emptied.');
       expect(document.activeElement).toBe(document.querySelector('.empty-state__title'));
       expect(document.querySelector('.empty-state').hidden).toBe(false);
-      expect(empty().hidden).toBe(true);
+      expect(more().hidden).toBe(true);
       expect(question()).toBeNull();
     });
 
@@ -384,7 +424,7 @@ describe('mountRecycleBin', () => {
   });
 
   describe('Restore all and Delete all for the matches (BIN-9)', () => {
-    const empty = () => document.querySelector('[data-role="empty-bin"]');
+    const empty = () => document.querySelector('.bin__toolbar [data-role="empty-bin"]');
     const restoreAll = () => document.querySelector('[data-role="restore-matches"]');
     const deleteAll = () => document.querySelector('[data-role="delete-matches"]');
     const question = () => document.querySelector('.bin__confirm');
@@ -415,9 +455,9 @@ describe('mountRecycleBin', () => {
       return { store, toaster, navigate };
     }
 
-    it('shows Empty recycle bin unfiltered, and the two actions with the match count while filtered', async () => {
+    it('shows no toolbar unfiltered, and the two actions with the match count while filtered', async () => {
       await mountFresh(sample());
-      expect(empty().hidden).toBe(false);
+      expect(document.querySelector('.bin__toolbar').hidden).toBe(true);
       expect(restoreAll()).toBeNull();
       radio('Tasks').click();
       expect(empty()).toBeNull();
@@ -429,7 +469,7 @@ describe('mountRecycleBin', () => {
       expect(deleteAll().textContent).toBe('Delete 1 permanently');
     });
 
-    it('shows neither action nor Empty recycle bin when nothing matches', async () => {
+    it('shows neither action when nothing matches', async () => {
       await mountFresh(sample());
       field().value = 'zebra';
       field().dispatchEvent(new Event('input', { bubbles: true }));
@@ -550,5 +590,240 @@ describe('mountRecycleBin', () => {
       release([]);
       await vi.waitFor(() => expect(store.purgeEntries).toHaveBeenCalledTimes(2));
     });
+  });
+});
+
+describe('selection and bulk actions (BIN-10)', () => {
+  let screen;
+  const time = () => new Date();
+  const sample = () => [
+    entry(time(), { id: 't1', description: 'Buy new curtains' }),
+    entry(time(), { id: 't2', description: 'Café table' }),
+    entry(time(), { id: 't3', description: 'Paint the fence' }),
+    entry(time(), { type: 'list', id: 'l1', name: 'Garden', description: undefined }),
+  ];
+  const rows = () => [...document.querySelectorAll('.bin-row')];
+  const box = (index) => rows()[index].querySelector('.selection__control');
+  const names = () => rows().map((row) => row.querySelector('.bin-row__name').textContent);
+  const allBox = () => document.querySelector('.bin__select-all .selection__control');
+  const selected = () => document.querySelector('.bin__selected').textContent;
+  const bulk = (role) => document.querySelector(`.bin__toolbar [data-role="${role}"]`);
+  const tick = (index, init = {}) => box(index).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+
+  /**
+   * Mount on a bin with its own filter and selection state.
+   * @param {object[]} entries the bin entries
+   * @returns {Promise<{store: object, toaster: {show: Function}}>} the parts
+   */
+  async function mountFresh(entries) {
+    document.body.innerHTML = '<div data-view="bin"></div>';
+    const store = fakeStore(entries);
+    const toaster = { show: vi.fn() };
+    screen = mountRecycleBin(document.querySelector('[data-view]'), {
+      store, toaster, navigate: vi.fn(), now: () => new Date(), filter: { text: '', type: 'all' }, selection: new Set(),
+    });
+    await screen.idle();
+    return { store, toaster };
+  }
+
+  afterEach(() => {
+    screen?.destroy();
+  });
+
+  it('gives every row a checkbox named after it, and shows no bulk bar without a selection', async () => {
+    await mountFresh(sample());
+    expect(rows()).toHaveLength(4);
+    expect(rows()[0].querySelector('.bin-row__select .visually-hidden').textContent).toBe('Select Buy new curtains');
+    expect(box(0).checked).toBe(false);
+    expect(selected()).toBe('');
+    expect(document.querySelector('.bin__toolbar').hidden).toBe(true);
+    expect(bulk('restore-selected')).toBeNull();
+  });
+
+  it('fills the toolbar with the bulk bar and counts the selection politely', async () => {
+    await mountFresh(sample());
+    tick(0);
+    tick(2);
+    expect(selected()).toBe('2 selected');
+    expect(document.querySelector('.bin__selected').getAttribute('aria-live')).toBe('polite');
+    expect(document.querySelector('.bin__toolbar').hidden).toBe(false);
+    expect(bulk('restore-selected').textContent).toBe('Restore 2');
+    expect(bulk('delete-selected').textContent).toBe('Delete 2 permanently');
+    expect(rows()[0].querySelector('[data-role="restore"]')).toBeNull();
+    expect(rows()[1].querySelector('[data-role="restore"]')).not.toBeNull();
+  });
+
+  it('selects a range with shift-click from the last clicked row', async () => {
+    await mountFresh(sample());
+    tick(0);
+    tick(2, { shiftKey: true });
+    expect([0, 1, 2, 3].map((index) => box(index).checked)).toEqual([true, true, true, false]);
+    expect(selected()).toBe('3 selected');
+  });
+
+  it('selects a range with shift-click on the whole target around the box, not only on the box', async () => {
+    await mountFresh(sample());
+    tick(0);
+    rows()[2].querySelector('.bin-row__select').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }));
+    expect([0, 1, 2, 3].map((index) => box(index).checked)).toEqual([true, true, true, false]);
+    expect(selected()).toBe('3 selected');
+    rows()[3].querySelector('.bin-row__select').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(selected()).toBe('4 selected');
+  });
+
+  it('keeps the browser from selecting page text on a shift-press on the target', async () => {
+    await mountFresh(sample());
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true, shiftKey: true });
+    rows()[1].querySelector('.bin-row__select').dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(true);
+  });
+
+  it('selects all shown rows with a tri-state checkbox', async () => {
+    await mountFresh(sample());
+    tick(1);
+    expect(allBox().indeterminate).toBe(true);
+    allBox().click();
+    expect(rows().every((row, index) => box(index).checked)).toBe(true);
+    expect(allBox().checked).toBe(true);
+    expect(allBox().indeterminate).toBe(false);
+    allBox().click();
+    expect(rows().some((row, index) => box(index).checked)).toBe(false);
+    expect(selected()).toBe('');
+  });
+
+  it('limits the selection to the rows the filter shows', async () => {
+    await mountFresh(sample());
+    allBox().click();
+    expect(selected()).toBe('4 selected');
+    document.querySelectorAll('.bin__type input')[1].click();
+    expect(names()).toEqual(['Garden']);
+    expect(selected()).toBe('1 selected');
+    expect(bulk('delete-selected').textContent).toBe('Delete 1 permanently');
+    document.querySelectorAll('.bin__type input')[0].click();
+    expect(names()).toHaveLength(4);
+    expect(selected()).toBe('1 selected');
+  });
+
+  it('restores the selection with one store call, toasts the counts, and focuses the find field', async () => {
+    const { store, toaster } = await mountFresh(sample());
+    tick(0);
+    tick(3);
+    bulk('restore-selected').click();
+    await vi.waitFor(() => expect(store.restoreEntries).toHaveBeenCalledWith([{ type: 'task', id: 't1' }, { type: 'list', id: 'l1' }]));
+    await vi.waitFor(() => expect(names()).toEqual(['Café table', 'Paint the fence']));
+    expect(toaster.show).toHaveBeenCalledWith('Restored 1 list and 1 task.');
+    expect(selected()).toBe('');
+    expect(document.querySelector('.bin__toolbar').hidden).toBe(true);
+    expect(document.activeElement).toBe(document.querySelector('[data-role="find"]'));
+  });
+
+  it('reports a selected entry that could no longer be restored, and drops only the restored ones', async () => {
+    const { store, toaster } = await mountFresh(sample());
+    store.restoreEntries.mockResolvedValueOnce({ restored: [{ type: 'task', id: 't1' }], skipped: [{ type: 'task', id: 't2' }] });
+    tick(0);
+    tick(1);
+    bulk('restore-selected').click();
+    await vi.waitFor(() => expect(toaster.show).toHaveBeenCalledWith('Restored 1 task. 1 could no longer be restored.'));
+    expect(selected()).toBe('');
+  });
+
+  it('asks before deleting the selection, and Keep or Escape closes the question with focus on the bulk bar', async () => {
+    const { store } = await mountFresh(sample());
+    tick(0);
+    tick(1);
+    tick(3);
+    bulk('delete-selected').click();
+    const question = document.querySelector('.bin__confirm');
+    expect(question.textContent).toContain('Permanently delete 1 list and 2 tasks? This cannot be undone.');
+    expect(store.purgeEntries).not.toHaveBeenCalled();
+    question.querySelector('[data-role="keep-all"]').click();
+    expect(document.querySelector('.bin__confirm')).toBeNull();
+    expect(selected()).toBe('3 selected');
+    expect(document.activeElement).toBe(bulk('delete-selected'));
+    bulk('delete-selected').click();
+    document.querySelector('.bin__confirm').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('.bin__confirm')).toBeNull();
+  });
+
+  it('deletes the selection permanently after the question, toasts the counts, and clears the selection', async () => {
+    const { store, toaster } = await mountFresh(sample());
+    tick(1);
+    tick(3);
+    bulk('delete-selected').click();
+    document.querySelector('[data-role="confirm-all"]').click();
+    await vi.waitFor(() => expect(store.purgeEntries).toHaveBeenCalledWith([{ type: 'task', id: 't2' }, { type: 'list', id: 'l1' }]));
+    await vi.waitFor(() => expect(names()).toEqual(['Buy new curtains', 'Paint the fence']));
+    expect(toaster.show).toHaveBeenCalledWith('Deleted 1 list and 1 task permanently.');
+    expect(selected()).toBe('');
+    expect(document.activeElement).toBe(document.querySelector('[data-role="find"]'));
+  });
+
+  it('drops selected entries that leave the bin', async () => {
+    const { store } = await mountFresh(sample());
+    tick(0);
+    tick(1);
+    await store.purgeForever('task', 't1');
+    await vi.waitFor(() => expect(selected()).toBe('1 selected'));
+    expect(bulk('restore-selected').textContent).toBe('Restore 1');
+  });
+});
+
+describe('status and lists of deleted tasks (BIN-11)', () => {
+  let screen;
+
+  afterEach(() => {
+    screen?.destroy();
+  });
+
+  const task = (id, description, status) => entry(new Date(), { id, description, status });
+  const member = (taskId, listId) => ({ 'task-id': taskId, 'list-id': listId });
+  const lists = ['Home', 'Errands', 'Work', 'Garden', 'A list name that is far too long to fit on one line of the narrow row'].map((name, index) => ({ id: `L${index}`, name }));
+
+  /**
+   * Mount on a bin and read the details line of every row.
+   * @param {object[]} entries the bin entries
+   * @param {object[]} memberships the memberships
+   * @returns {Promise<string[]>} the details lines, empty for a row without one
+   */
+  async function details(entries, memberships) {
+    document.body.innerHTML = '<div data-view="bin"></div>';
+    screen = mountRecycleBin(document.querySelector('[data-view]'), {
+      store: fakeStore(entries, { lists, memberships }), toaster: { show: vi.fn() }, navigate: vi.fn(), now: () => new Date(),
+      filter: { text: '', type: 'all' }, selection: new Set(),
+    });
+    await screen.idle();
+    return [...document.querySelectorAll('.bin-row')].map((row) => row.querySelector('.bin-row__details')?.textContent ?? '');
+  }
+
+  it('shows the status and the lists of a task', async () => {
+    expect(await details([task('t1', 'A', 'in-progress')], [member('t1', 'L0'), member('t1', 'L1')])).toEqual(['In progress · In: Errands, Home']);
+  });
+
+  it('says "In no list" for a task without memberships', async () => {
+    expect(await details([task('t1', 'A', 'completed')], [member('t2', 'L0')])).toEqual(['Completed · In no list']);
+  });
+
+  it('shows up to three lists, then how many more', async () => {
+    const result = await details([task('t1', 'A', 'ready')], ['L0', 'L1', 'L2', 'L3'].map((id) => member('t1', id)));
+    expect(result).toEqual(['To do · In: Errands, Garden, Home, +1 more']);
+  });
+
+  it('puts a bin icon with a tooltip on lists that are themselves in the recycle bin', async () => {
+    const binned = entry(new Date(), { type: 'list', id: 'LB', name: 'Old plans', description: undefined });
+    const result = await details([task('t1', 'A', 'failed'), binned], [member('t1', 'L0'), member('t1', 'LB')]);
+    expect(result[0]).toBe('Failed · In: Home, Old plans');
+    const mark = document.querySelector('.bin-row__binned');
+    expect(mark.title).toBe('In the recycle bin');
+    expect(mark.closest('.bin-row__list').textContent).toContain('Old plans');
+    expect(result[1]).toBe('');
+  });
+
+  it('gives each list name its full text as the tooltip, for names the row truncates', async () => {
+    await details([task('t1', 'A', 'ready')], [member('t1', 'L4')]);
+    expect(document.querySelector('.bin-row__list').title).toBe(lists[4].name);
+  });
+
+  it('leaves list rows without a details line', async () => {
+    expect(await details([entry(new Date(), { type: 'list', id: 'L0', name: 'Home', description: undefined })], [])).toEqual(['']);
   });
 });

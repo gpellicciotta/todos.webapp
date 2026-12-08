@@ -209,6 +209,29 @@ describe('the UI wireframe page', () => {
     expect(text('docs/index.md')).toContain('(design/ui-wireframes.html)');
   });
 
+  it('draws the recycle bin selection, its bulk bar, and each task status and lists', () => {
+    const html = page();
+    const start = html.indexOf('function recycleBin(o) {');
+    const block = html.slice(start, html.indexOf('function settings(o) {'));
+    for (const state of ['selected', 'selected-confirm']) {
+      expect(html).toContain(`state('${state}',`);
+    }
+    expect(block).toContain('Select all');
+    expect(block).toContain('bin-row__select');
+    expect(block).toContain('1 selected');
+    expect(block).toContain('Restore 1');
+    expect(block).toContain('Delete 1 permanently');
+    expect(block).toContain('To do · In: Home,');
+    expect(block).toContain('Completed · In no list');
+    expect(block).toContain('In the recycle bin');
+    expect(block).toContain("label: 'Recycle bin actions'");
+    expect(block).toContain("['Empty recycle bin', 'recycle-bin/confirm'");
+    expect(block).not.toContain("button('Empty recycle bin'");
+    expect(html).toContain("state('menu', 'Actions menu')");
+    expect(text('docs/specs/ui-design.md')).toContain('BIN-11');
+    expect(text('docs/requirements.md')).toContain('BIN-10:');
+  });
+
   it('replaces the drawn images, which no longer exist or get linked', () => {
     expect(existsSync(new URL('scripts/draw-wireframes.py', root))).toBe(false);
     const images = fileURLToPath(new URL('docs/img/ui/', root));

@@ -293,7 +293,7 @@ export function deleteAllData(ctx) {
 
 /**
  * Return the recycle bin entries, most recently deleted first.
- * Lists carry their `name`, tasks their `description`.
+ * Lists carry their `name`, tasks their `description` and the `status` of their current occurrence (`BIN-11`).
  * @param {{db: IDBDatabase}} ctx store context
  * @returns {Promise<object[]>} entries with `type`, `id`, `name` or `description`, `deletion-time`, and `purge-time`
  */
@@ -302,16 +302,17 @@ export async function listBin(ctx) {
     request(tx.objectStore(STORES.lists).getAll()),
     request(tx.objectStore(STORES.tasks).getAll()),
   ]));
-  const entry = (type, record, label) => ({
+  const entry = (type, record, label, more = {}) => ({
     type,
     id: record.id,
     [label]: record[label],
+    ...more,
     'deletion-time': record['deletion-time'],
     'purge-time': purgeTime(record['deletion-time']),
   });
   return [
     ...lists.filter((list) => list['deletion-time']).map((list) => entry('list', list, 'name')),
-    ...tasks.filter((task) => task['deletion-time']).map((task) => entry('task', task, 'description')),
+    ...tasks.filter((task) => task['deletion-time']).map((task) => entry('task', task, 'description', { status: task['current-occurrence']?.status })),
   ].sort((a, b) => b['deletion-time'].localeCompare(a['deletion-time']));
 }
 

@@ -978,6 +978,25 @@
   font-size: var(--text-sm);
 }
 
+.bin__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Select all shares the row checkboxes' left edge: their 44 px target starts one space unit inside the list. */
+.bin__select-all {
+  flex: none;
+  padding-inline: calc(var(--space-1) + (var(--target-min) - var(--icon-md)) / 2);
+}
+
+.bin__selected {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
 .bin__list {
   container: bin-list / inline-size;
   margin: 0;
@@ -994,6 +1013,20 @@
   padding: var(--space-2) var(--space-1);
   border-block-end: var(--border-width) solid var(--color-border);
   background-color: var(--color-surface);
+}
+
+.bin-row--selected {
+  background-color: var(--color-surface-hover);
+}
+
+.bin-row__select {
+  user-select: none;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--target-min);
+  block-size: var(--target-min);
+  cursor: pointer;
 }
 
 .bin-row__type {
@@ -1022,6 +1055,42 @@
   font-size: var(--text-sm);
 }
 
+/* The status and lists of a task: one line that ends in an ellipsis, each list name shortened by itself. */
+.bin-row__details {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.bin-row__list {
+  display: inline-block;
+  max-inline-size: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.bin-row__list-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bin-row__binned {
+  display: inline-flex;
+  margin-inline-end: var(--space-1);
+  vertical-align: text-bottom;
+}
+
+.bin-row__binned .icon {
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+}
+
 .bin-row__actions {
   display: flex;
   flex: none;
@@ -1037,6 +1106,21 @@
 }
 
 @container bin-list (width < 36rem) {
+  /* The type icon narrows, so the checkbox target keeps its size and the actions keep their line. */
+  .bin-row {
+    column-gap: var(--space-2);
+  }
+
+  .bin-row__type {
+    inline-size: var(--icon-md);
+  }
+
+  /* A phone width leaves the details room for two lines, so list names are not all cut away. */
+  .bin-row__details {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
   .bin-row__purge {
     padding-inline: 0;
   }

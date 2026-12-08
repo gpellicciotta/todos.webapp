@@ -162,12 +162,14 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - The action bar holds the add block of the task views; it joins the page only while a view puts content in it.
 - The overlay layer holds the toast region.
 - The top bar holds the nav toggle from 64rem, the route title, and the account button.
-  On All tasks and a list, it also holds the view actions button, a vertical three-dot icon button before the account button.
+  On All tasks, a list, the Food catalogue, and the Recycle bin, it also holds the view actions button, a vertical three-dot icon button before the account button.
   The inbox bell and the sync indicator precede it.
 - The wide layout shows the title above the main column, with the user button at its right end.
 - **[Decided]** The menu of the current view sits in the top bar at every width, as in the Google Cloud console.
   The button is named "All tasks actions" or "{{list}} actions" and opens the same menu as before.
-  Lists, Recycle bin, Settings, and Sync log have no actions, so the button is hidden.
+  Lists, Settings, and Sync log have no actions, so the button is hidden.
+  **[Decided]** The Recycle bin has the menu "Recycle bin actions", which holds Empty recycle bin; see [Recycle Bin](#recycle-bin).
+  Rejected: a toolbar button, which put the one destructive action of the whole bin beside Restore and Delete of a selection and invited a mis-tap.
   Phones show it in the same place, where it is easy to find; a view header with nothing else to show takes no row.
 - The sync indicator sits beside the user button, before the inbox bell; see Sync Indicator below.
 - **[Decided]** Mouse hover and keyboard focus name each icon button and the floating button in a label tooltip.
@@ -1337,16 +1339,17 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
 - Each row has Restore and Delete permanently (`BIN-2`, `BIN-4`).
 - Delete permanently asks in the row first, with Delete and Keep buttons.
   If the delete fails, a toast says so and the question stays open with focus in it.
-- Empty recycle bin sits above the rows and is hidden while the bin is empty (`BIN-7`).
-  It asks in place first: "Permanently delete 1 list and 2 tasks? This cannot be undone." with Keep and Delete all.
-  Escape or Keep closes the question; while connected, emptying and Delete permanently apply to the account on every device, and wait in the queue while offline. A toast says "Recycle bin emptied." or that emptying failed, and the question stays open.
-- A find field and an All, Lists, Tasks choice sit under Empty recycle bin while the bin has entries (`BIN-8`).
+- **[Decided]** Empty recycle bin is the only item of the view actions menu "Recycle bin actions" in the top bar (`BIN-7`).
+  The button and its slot are hidden while the bin is empty.
+  Choosing the item asks in place, in the toolbar: "Permanently delete 1 list and 2 tasks? This cannot be undone." with Keep and Delete all; it counts the whole bin, whatever the filter or selection.
+  Focus goes to Keep when the question opens. Escape or Keep closes it and returns focus to the menu button; while connected, emptying and Delete permanently apply to the account on every device, and wait in the queue while offline. A toast says "Recycle bin emptied." or that emptying failed, and the question stays open.
+- A find field and an All, Lists, Tasks choice sit under the toolbar while the bin has entries (`BIN-8`).
   The field takes 100 characters, with the placeholder "Find in the recycle bin"; `/` focuses it.
   Text matches list names and task descriptions anywhere, ignoring case and accents, in bin order with no ranking.
   Rows filter once typing pauses for 150 ms; the type choice applies at once; both last for the session.
 - An info line reads "37 entries", or "4 of 37 entries" when filtered, and announces the count politely.
-  A quiet Reset link clears text and type. Empty recycle bin shows only while the filter is clear.
-- While the filter narrows the bin, Restore {{n}} and Delete {{n}} permanently replace Empty recycle bin; with no match, neither shows (`BIN-9`).
+  A quiet Reset link clears text and type.
+- While the filter narrows the bin, the toolbar shows Restore {{n}} and Delete {{n}} permanently; with no match, it is empty and hidden (`BIN-9`).
   Restore acts at once and toasts the counts, such as "Restored 1 list and 2 tasks.", adding "1 could no longer be restored." for an expired entry.
   Delete asks in place first: "Permanently delete 1 list and 2 tasks that match? This cannot be undone." with Keep and Delete all.
   Escape, Keep, or a filter change closes the question. The filter stays after either action, and focus moves to the find field.
@@ -1356,6 +1359,26 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
 - Restoring shows a toast linking to the restored item (`BIN-3`).
 - An empty bin says that deleted items stay here for 30 days; otherwise that note sits above the rows.
 - Compact rows show only the days left and an icon-only Delete permanently; the question takes its own line.
+- **[Decided]** Each row starts with a checkbox named "Select {{name}}" (`BIN-10`); a "Select all" checkbox above the rows covers the rows the filter shows, as a native tri-state.
+  Select all has the same 44 px target and left edge as the row checkboxes, so every box sits on one vertical line.
+  Shift-click selects a range from the last clicked row; Space toggles the focused checkbox.
+  Rejected: checkboxes behind a Select button, which would add a step to a view whose rows already hold two buttons.
+- **[Decided]** The selection is limited to the visible rows: a filter change drops the selected rows it hides.
+  Rejected: keeping hidden rows selected, because a bulk action would then touch rows the user cannot see.
+- While at least one row is selected, the bulk bar shows "{{n}} selected", Restore {{n}}, and Delete {{n}} permanently in place of the filter buttons; with no selection, those return, and with no filter the toolbar is hidden (`BIN-9`, `BIN-10`).
+  The count is announced politely.
+  Restore acts at once and toasts the counts, adding "1 could no longer be restored." for an expired entry.
+  Delete asks in place first: "Permanently delete 1 list and 2 tasks? This cannot be undone." with Keep and Delete all; Escape or Keep closes the question and focus returns to the bulk bar.
+  After either action the acted rows leave the selection, the filter stays, and focus moves to the find field.
+- A selected row hides its own Restore and Delete permanently, so a row never offers an action that differs from the bulk bar.
+  The selection lasts for the session and drops entries that leave the bin.
+- **[Decided]** Task rows show a details line under the name: the status of the current occurrence as plain text, then "In: Home, Errands", or "In no list" (`BIN-11`).
+  Rejected: the status chip of the task list, which would add color to a view that otherwise stays quiet.
+  Up to 3 list names show in alphabetical order, then "+{{n}} more"; a long name ends in an ellipsis with its full name as the tooltip.
+  A list that is itself in the bin shows with a small bin icon and the tooltip "In the recycle bin"; restoring the task does not restore it.
+  List rows keep their current lines.
+- At 390 px, the checkbox and the details line fit without wrapping the actions; the details line wraps to two lines and then ends in an ellipsis.
+  Shift works on the whole 44 px target around the box, and a Shift press there selects no page text.
 
 ### Stats
 Wireframe: [Stats](../design/ui-wireframes.html#stats); one task: [Stats tab](#stats-tab).

@@ -183,7 +183,7 @@ async function capture(browser, base, theme) {
     await shoot(name, { top: section.y - 8, bottom: section.y + section.height + 8 });
   }
 
-  await open('#/bin', 540);
+  await open('#/bin', 640);
   await shoot('recycle-bin');
   await context.close();
   problems.push(...HELP_SHOTS.filter((name) => !taken.has(name)).map((name) => `${theme}: no screenshot ${name}`));

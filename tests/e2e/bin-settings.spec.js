@@ -141,9 +141,9 @@ test('Restore and Delete act on every entry that matches the filter', async ({ p
     store.close();
   });
   await expect(page.locator('.bin-row')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: 'Empty recycle bin' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Recycle bin actions' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Restore \d+$/ })).toHaveCount(0);
   await page.getByRole('group', { name: 'Show' }).getByText('Tasks').click();
-  await expect(page.getByRole('button', { name: 'Empty recycle bin' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Delete 2 permanently' })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('filtered-toolbar.png') });
   await page.getByRole('button', { name: 'Restore 2' }).click();
@@ -164,10 +164,11 @@ test('Empty recycle bin asks with the count, then empties the bin for good, also
   const problems = watch(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '#/bin');
-  await expect(page.getByRole('button', { name: 'Empty recycle bin' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Recycle bin actions' })).toBeHidden();
   await seed(page, { deleteList: true });
   await expect(page.locator('.bin-row')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Empty recycle bin' }).click();
+  await page.getByRole('button', { name: 'Recycle bin actions' }).click();
+  await page.getByRole('menuitem', { name: 'Empty recycle bin' }).click();
   const confirm = page.getByRole('group', { name: 'Empty recycle bin' });
   await expect(confirm).toContainText('Permanently delete 1 list and 1 task? This cannot be undone.');
   await expect(confirm.getByRole('button', { name: 'Keep' })).toBeFocused();

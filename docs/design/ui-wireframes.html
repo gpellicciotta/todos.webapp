@@ -1493,18 +1493,34 @@ function foods(o) {
 }
 
 function recycleBin(o) {
-  const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', view: `<div class="bin">${view}</div>` });
+  const actions = { label: 'Recycle bin actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'recycle-bin/menu', entries: [['Empty recycle bin', 'recycle-bin/confirm', '', true]] };
+  const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', actions: o.state === 'empty' ? undefined : actions, view: `<div class="bin">${view}</div>` });
   if (o.state === 'empty') {
     return page(`<div class="empty-state">${icon('bin', 'empty-state__icon')}<p class="empty-state__title">The recycle bin is empty.</p><p class="empty-state__text">Deleted items stay here for 30 days.</p></div>`);
   }
   const confirming = o.state === 'confirm';
-  const row = (type, name, age) => `<li class="bin-row"><span class="bin-row__type">${icon(type === 'List' ? 'lists' : 'tasks')}${hidden(type)}</span><div class="bin-row__text"><span class="bin-row__name">${name}</span><span class="bin-row__meta"><span class="bin-row__deleted">${age} ·</span> ${age === 'Deleted today' ? 30 : 27} days left</span></div>`
-    + `<div class="bin-row__actions">${button('Restore', 'button--secondary')}${button(`${icon('close')}<span class="bin-row__purge-label">Delete permanently</span>`, 'button--secondary button--danger bin-row__purge')}</div></li>`;
-  const toolbar = confirming
-    ? `<div class="inline-confirm bin__confirm" role="group" aria-label="Empty recycle bin"><p class="inline-confirm__text">Permanently delete 1 list and 1 task? This cannot be undone.</p><div class="inline-confirm__actions">${button('Keep', 'button--secondary', 'data-wf-go="recycle-bin"')}${button('Delete all', 'button--danger')}</div></div>`
-    : button('Empty recycle bin', 'button--secondary button--danger', 'data-wf-go="recycle-bin/confirm"');
-  return page(`<div class="bin__toolbar">${toolbar}</div><div class="bin__find"><input class="field__control bin__field" type="text" placeholder="Find in the recycle bin" aria-label="Find in the recycle bin">${segmented('Show', ['All', 'Lists', 'Tasks'], 'All', 'bin__type')}<p class="bin__info"><span class="bin__info-text">2 entries</span></p></div>`
-    + `<p class="bin__note">Deleted items stay here for 30 days.</p><ul class="bin__list" aria-label="Deleted lists and tasks">${row('Task', 'Sort old receipts', 'Deleted today')}${row('List', 'Moving house', 'Deleted 3 days ago')}</ul>`);
+  const selecting = o.state === 'selected' || o.state === 'selected-confirm';
+  const asking = o.state === 'selected-confirm';
+  const binGlyph = `<span class="bin-row__binned" title="In the recycle bin" role="img" aria-label="In the recycle bin">${icon('bin')}</span>`;
+  const row = (type, name, age, details, checked) => `<li class="bin-row${checked ? ' bin-row--selected' : ''}"><label class="bin-row__select"><input class="selection__control" type="checkbox"${checked ? ' checked' : ''}>${hidden(`Select ${name}`)}</label>`
+    + `<span class="bin-row__type">${icon(type === 'List' ? 'lists' : 'tasks')}${hidden(type)}</span><div class="bin-row__text"><span class="bin-row__name">${name}</span>${details ? `<span class="bin-row__details">${details}</span>` : ''}<span class="bin-row__meta"><span class="bin-row__deleted">${age} ·</span> ${age === 'Deleted today' ? 30 : 27} days left</span></div>`
+    + (checked ? '' : `<div class="bin-row__actions">${button('Restore', 'button--secondary')}${button(`${icon('close')}<span class="bin-row__purge-label">Delete permanently</span>`, 'button--secondary button--danger bin-row__purge')}</div>`) + '</li>';
+  const confirmBox = (label, text, keepGo) => `<div class="inline-confirm bin__confirm" role="group" aria-label="${label}"><p class="inline-confirm__text">${text}</p><div class="inline-confirm__actions">${button('Keep', 'button--secondary', `data-wf-go="${keepGo}"`)}${button('Delete all', 'button--danger')}</div></div>`;
+  let toolbar = '';
+  if (confirming) {
+    toolbar = confirmBox('Empty recycle bin', 'Permanently delete 1 list and 2 tasks? This cannot be undone.', 'recycle-bin');
+  }
+  else if (asking) {
+    toolbar = confirmBox('Delete the selection permanently', 'Permanently delete 1 task? This cannot be undone.', 'recycle-bin/selected');
+  }
+  else if (selecting) {
+    toolbar = `${button('Restore 1', 'button--secondary')}${button('Delete 1 permanently', 'button--secondary button--danger', 'data-wf-go="recycle-bin/selected-confirm"')}`;
+  }
+  const bulk = `<div class="bin__bulk"><label class="selection__row bin__select-all"><input class="selection__control" type="checkbox"${selecting ? ' aria-checked="mixed"' : ''}> Select all</label>`
+    + `<p class="selection__count bin__selected" role="status" aria-live="polite">${selecting ? '1 selected' : ''}</p></div>`;
+  return page(`${toolbar ? `<div class="bin__toolbar">${toolbar}</div>` : ''}<div class="bin__find"><input class="field__control bin__field" type="text" placeholder="Find in the recycle bin" aria-label="Find in the recycle bin">${segmented('Show', ['All', 'Lists', 'Tasks'], 'All', 'bin__type')}<p class="bin__info"><span class="bin__info-text">3 entries</span></p></div>`
+    + `<p class="bin__note">Deleted items stay here for 30 days.</p>${bulk}<ul class="bin__list" aria-label="Deleted lists and tasks">`
+    + `${row('Task', 'Sort old receipts', 'Deleted today', `To do · In: Home, ${binGlyph}Moving house`, selecting)}${row('Task', 'Book the dentist', 'Deleted yesterday', 'Completed · In no list', false)}${row('List', 'Moving house', 'Deleted 3 days ago', '', false)}</ul>`);
 }
 
 function settings(o) {
@@ -2126,7 +2142,7 @@ const SCREENS = [
   { id: 'row-clicks', caption: 'The status button acts by measure. Check count logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
-  { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days, with Restore and permanent deletion.', states: [state('entries', 'Entries'), state('confirm', 'Emptying'), state('empty', 'Empty')], render: recycleBin },
+  { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty')], render: recycleBin },
   { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. A row opens that task on its Stats tab.', states: [state('rows', 'Recurring tasks'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },

@@ -4,20 +4,25 @@
  * Each row offers Restore and Delete permanently (`BIN-2`, `BIN-4`).
  * Delete permanently asks in the row first, with Keep and Delete; Escape or Keep closes the question.
  * Restoring brings back every membership (`BIN-3`) and shows a toast whose Open action goes to the item.
- * Empty recycle bin sits above the rows while the bin has entries (`BIN-7`): it asks in place first, with the count,
- * and Keep or Escape closes the question.
+ * Empty recycle bin is the item of the Recycle bin actions menu in the top bar (`BIN-7`), which shows while the bin has entries:
+ * it asks in place first, with the count; focus goes to Keep, and Keep or Escape closes the question and returns focus to the menu button.
  * A find field and an All, Lists, Tasks choice filter the rows (`BIN-8`); an info line counts the matches and offers Reset.
- * While the filter narrows the bin, Restore {n} and Delete {n} permanently replace Empty recycle bin (`BIN-9`):
+ * While the filter narrows the bin, Restore {n} and Delete {n} permanently fill the toolbar (`BIN-9`):
  * restoring acts at once, deleting asks in place first, and each runs as one store call.
+ * A checkbox on each row and Select all choose rows for the bulk bar (`BIN-10`): Restore {n} and Delete {n} permanently
+ * then count the selection instead, with the same behavior; shift-click on a row's checkbox target selects a range, and the selection keeps to the shown rows.
+ * A task row also shows its status and the lists it was in (`BIN-11`).
  * The text applies after typing pauses (`TEC-16`), the type at once, and both last for the session.
  * Days count calendar days in the device timezone (`TEC-14`); the screen renders again after every store change.
  */
 
 import { FIND_MAX_LENGTH, foldText } from '../core/list-find.js';
+import { attachMenu } from '../../vendor/design/js/menu.js';
 import { RETENTION_DAYS } from '../store/bin.js';
 import { formatRoute } from '../ui/router.js';
-import { spriteIcon } from './task-list.js';
+import { spriteIcon, STATUS_LABELS } from './task-list.js';
 import { make } from '../ui/dom.js';
+import { attachViewActions } from '../ui/view-actions.js';
 
 const DAY_MS = 86_400_000;
 const REDRAW_MS = 60_000;
@@ -26,6 +31,10 @@ const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 
 /** The filter of the session: it outlives the screen, so leaving and returning keeps it. */
 const sessionFilter = { text: '', type: 'all' };
+/** The selected entry keys of the session, kept like the filter. */
+const sessionSelection = new Set();
+/** The most list names a task row names before "+n more". */
+const LISTS_SHOWN = 3;
 
 /**
  * Describe a count with its noun, or nothing for zero.
@@ -66,6 +75,19 @@ const STRINGS = Object.freeze({
   noMatch: (text) => `Nothing in the recycle bin matches "${text}".`,
   noType: Object.freeze({ list: 'No deleted lists.', task: 'No deleted tasks.' }),
   emptyBin: 'Empty recycle bin',
+  actions: 'Recycle bin actions',
+  selectAll: 'Select all',
+  selectRow: (name) => `Select ${name}`,
+  selected: (n) => `${n} selected`,
+  restoreSelected: (n) => `Restore ${n}`,
+  deleteSelected: (n) => `Delete ${n} permanently`,
+  selectionGroup: 'Delete the selection permanently',
+  restoreSelectedFailed: 'The selected entries could not be restored.',
+  deleteSelectedFailed: 'The selected entries could not be deleted.',
+  inLists: 'In: ',
+  noList: 'In no list',
+  more: (n) => `+${n} more`,
+  inBin: 'In the recycle bin',
   emptyQuestion: (lists, tasks) => `Permanently delete ${summarize(lists, tasks)}? This cannot be undone.`,
   confirmAll: 'Delete all',
   emptied: 'Recycle bin emptied.',
@@ -145,17 +167,22 @@ function button(doc, className, text, role) {
  * @param {object} options.store the store facade
  * @param {{show: Function}} options.toaster the toaster
  * @param {(hash: string) => void} [options.navigate] opens a route, setting the location hash by default
+ * @param {HTMLElement|null} [options.actionsSlot] the top bar slot of the view actions button, which holds Empty recycle bin
  * @param {() => Date} [options.now] the clock
  * @param {{text: string, type: string}} [options.filter] the filter state, the session's by default
+ * @param {Set<string>} [options.selection] the keys of the selected entries, the session's by default
  * @returns {{update: () => void, idle: () => Promise<void>, destroy: () => void}} the screen
  */
 export function mountRecycleBin(view, {
-  store, toaster, navigate = (hash) => {
+  store, toaster, actionsSlot = null, navigate = (hash) => {
     view.ownerDocument.defaultView.location.hash = hash;
-  }, now = () => new Date(), filter = sessionFilter,
+  }, now = () => new Date(), filter = sessionFilter, selection = sessionSelection,
 }) {
   const doc = view.ownerDocument;
   let entries = [];
+  let listsOfTask = new Map();
+  let anchor = null;
+  let askingMode = null;
   let shown = [];
   let findTimer = null;
   let asking = null;
@@ -165,6 +192,22 @@ export function mountRecycleBin(view, {
   let shownDay = null;
 
   const root = make(doc, 'div', 'bin');
+  const header = make(doc, 'div', 'view-header');
+  const more = make(doc, 'button', 'icon-button view-header__more');
+  more.type = 'button';
+  const menu = make(doc, 'div', 'menu');
+  menu.id = 'recycle-bin-actions';
+  menu.hidden = true;
+  const emptyItem = make(doc, 'button', 'menu__item', STRINGS.emptyBin);
+  emptyItem.type = 'button';
+  emptyItem.setAttribute('role', 'menuitem');
+  emptyItem.dataset.role = 'empty-bin';
+  menu.append(emptyItem);
+  header.append(more, menu);
+  const menuBehavior = attachMenu(more, menu, { align: 'end', onSelect: () => askAll(true, 'all') });
+  const actions = attachViewActions(actionsSlot, {
+    header, more, menu, headerLabel: STRINGS.actions, slotLabel: () => STRINGS.actions, close: () => menuBehavior.close(),
+  });
   const note = make(doc, 'p', 'bin__note', STRINGS.note);
   const list = make(doc, 'ul', 'bin__list');
   list.setAttribute('aria-label', STRINGS.label);
@@ -204,7 +247,17 @@ export function mountRecycleBin(view, {
   info.append(infoText, resetButton);
   find.append(input, choice, info);
   const noMatch = make(doc, 'p', 'bin__nomatch');
-  root.append(toolbar, find, note, list, noMatch, empty);
+  const bulk = make(doc, 'div', 'bin__bulk');
+  const selectAllRow = make(doc, 'label', 'selection__row bin__select-all');
+  const selectAll = doc.createElement('input');
+  Object.assign(selectAll, { type: 'checkbox', className: 'selection__control' });
+  selectAll.dataset.role = 'select-all';
+  selectAllRow.append(selectAll, doc.createTextNode(STRINGS.selectAll));
+  const selectedCount = make(doc, 'p', 'selection__count bin__selected');
+  selectedCount.setAttribute('role', 'status');
+  selectedCount.setAttribute('aria-live', 'polite');
+  bulk.append(selectAllRow, selectedCount);
+  root.append(header, toolbar, find, note, bulk, list, noMatch, empty);
   view.replaceChildren(root);
 
   /**
@@ -286,15 +339,32 @@ export function mountRecycleBin(view, {
     (find.hidden ? emptyTitle : input).focus();
   }
 
-  /** Restore every entry that matches the filter at once, and report the result in a toast. */
+  /** Return the selected entries, in row order; the selection keeps to the shown rows. */
+  const selectedEntries = () => shown.filter((entry) => selection.has(keyOf(entry)));
+
+  /**
+   * Tell what the toolbar acts on: the selection, the filter matches, or nothing.
+   * @returns {'selected'|'matches'|'all'} the mode; `all` leaves the toolbar empty, as Empty recycle bin is a view action
+   */
+  function modeOf() {
+    if (selection.size > 0) {
+      return 'selected';
+    }
+    return isFiltered() ? 'matches' : 'all';
+  }
+
+  /** Restore the selected entries, or every entry that matches the filter, at once and report the result in a toast. */
   async function restoreMatches() {
     if (emptying) {
       return;
     }
     emptying = true;
+    const selecting = modeOf() === 'selected';
+    const targets = selecting ? selectedEntries() : shown;
     try {
-      const { restored, skipped } = await store.restoreEntries(shown.map(({ type, id }) => ({ type, id })));
-      const single = restored.length === 1 && skipped.length === 0 ? shown.find((entry) => keyOf(entry) === `${restored[0].type}:${restored[0].id}`) : null;
+      const { restored, skipped } = await store.restoreEntries(targets.map(({ type, id }) => ({ type, id })));
+      targets.forEach((entry) => selection.delete(keyOf(entry)));
+      const single = restored.length === 1 && skipped.length === 0 ? targets.find((entry) => keyOf(entry) === `${restored[0].type}:${restored[0].id}`) : null;
       if (single) {
         const hash = single.type === 'list' ? formatRoute('list', { listId: single.id }) : formatRoute('task', { taskId: single.id });
         toaster.show(STRINGS.restored(nameOf(single)), { actionLabel: STRINGS.open, onAction: () => navigate(hash) });
@@ -308,23 +378,26 @@ export function mountRecycleBin(view, {
     }
     catch (error) {
       console.error('Recycle bin action failed:', error);
-      toaster.show(STRINGS.restoreMatchesFailed);
+      toaster.show(selecting ? STRINGS.restoreSelectedFailed : STRINGS.restoreMatchesFailed);
     }
     finally {
       emptying = false;
     }
   }
 
-  /** Delete the bin, or the matches of the filter, after the question; the question stays open when it fails. */
+  /** Delete the selection, the matches of the filter, or the bin after the question; the question stays open when it fails. */
   async function confirmAll() {
     if (emptying) {
       return;
     }
     emptying = true;
-    const matches = isFiltered();
+    const mode = askingMode ?? modeOf();
+    const matches = mode !== 'all';
     try {
       if (matches) {
-        const purged = await store.purgeEntries(shown.map(({ type, id }) => ({ type, id })));
+        const targets = mode === 'selected' ? selectedEntries() : shown;
+        const purged = await store.purgeEntries(targets.map(({ type, id }) => ({ type, id })));
+        targets.forEach((entry) => selection.delete(keyOf(entry)));
         askingAll = false;
         toaster.show(STRINGS.deletedMany(...tally(purged)));
         await refresh();
@@ -338,23 +411,32 @@ export function mountRecycleBin(view, {
     }
     catch (error) {
       console.error('Recycle bin action failed:', error);
-      toaster.show(matches ? STRINGS.deleteMatchesFailed : STRINGS.emptyFailed);
+      toaster.show(!matches ? STRINGS.emptyFailed : mode === 'selected' ? STRINGS.deleteSelectedFailed : STRINGS.deleteMatchesFailed);
     }
     finally {
       emptying = false;
     }
   }
   /**
-   * Open or close the question of Empty recycle bin, and move focus to the control that now matters.
+   * Open or close the question of a bulk delete or of Empty recycle bin, and move focus to the control that now matters:
+   * Keep when it opens; the menu button, or the Delete button of the selection or matches, when it closes.
    * @param {boolean} open true to ask, false to close
+   * @param {'selected'|'matches'|'all'} [mode] what the question is about, the toolbar's by default; `all` is the whole bin
    */
-  function askAll(open) {
+  function askAll(open, mode = modeOf()) {
+    const closing = askingMode;
     askingAll = open;
+    askingMode = open ? mode : null;
     renderToolbar();
-    toolbar.querySelector(open ? '[data-role="keep-all"]' : '[data-role="empty-bin"], [data-role="delete-matches"]')?.focus();
+    if (open) {
+      toolbar.querySelector('[data-role="keep-all"]')?.focus();
+    }
+    else {
+      (closing === 'all' ? more : toolbar.querySelector('[data-role="delete-matches"], [data-role="delete-selected"]'))?.focus();
+    }
   }
 
-  /** Render the toolbar: Empty recycle bin, or Restore and Delete for the matches, or the question; nothing without entries. */
+  /** Render the toolbar: Restore and Delete for the selection or the matches, or the question; nothing otherwise. */
   function renderToolbar() {
     const focusedRole = toolbar.contains(doc.activeElement) ? doc.activeElement.dataset.role : null;
     try {
@@ -369,33 +451,25 @@ export function mountRecycleBin(view, {
 
   /** Draw the toolbar content for the current state. */
   function drawToolbar() {
-    const filtered = isFiltered();
-    const targets = filtered ? shown : entries;
-    if (targets.length === 0) {
+    const mode = modeOf();
+    const asked = askingAll ? askingMode : null;
+    const targets = (asked ?? mode) === 'selected' ? selectedEntries() : (asked ?? mode) === 'matches' ? shown : entries;
+    // A question about the selection or the matches ends with its target; the one about the whole bin ends when the bin empties.
+    if (askingAll && (targets.length === 0 || (asked !== 'all' && asked !== mode))) {
       askingAll = false;
-    }
-    if (!askingAll && filtered) {
-      const restoreButton = button(doc, 'button button--secondary', STRINGS.restoreMatches(shown.length), 'restore-matches');
-      const deleteButton = button(doc, 'button button--secondary button--danger', STRINGS.deleteMatches(shown.length), 'delete-matches');
-      restoreButton.addEventListener('click', restoreMatches);
-      deleteButton.addEventListener('click', () => askAll(true));
-      toolbar.replaceChildren(...(shown.length === 0 ? [] : [restoreButton, deleteButton]));
-      toolbar.hidden = shown.length === 0;
-      return;
+      askingMode = null;
     }
     if (!askingAll) {
-      const emptyButton = button(doc, 'button button--secondary button--danger', STRINGS.emptyBin, 'empty-bin');
-      emptyButton.hidden = entries.length === 0;
-      emptyButton.addEventListener('click', () => askAll(true));
-      toolbar.replaceChildren(emptyButton);
-      toolbar.hidden = entries.length === 0;
+      const buttons = mode === 'all' ? [] : bulkButtons(mode, mode === 'selected' ? selectedEntries().length : shown.length);
+      toolbar.replaceChildren(...buttons);
+      toolbar.hidden = buttons.length === 0;
       return;
     }
     const [lists, tasks] = tally(targets);
     const group = make(doc, 'div', 'inline-confirm bin__confirm');
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', filtered ? STRINGS.matchGroup : STRINGS.emptyBin);
-    const actions = make(doc, 'div', 'inline-confirm__actions');
+    group.setAttribute('aria-label', asked === 'selected' ? STRINGS.selectionGroup : asked === 'matches' ? STRINGS.matchGroup : STRINGS.emptyBin);
+    const buttonsGroup = make(doc, 'div', 'inline-confirm__actions');
     const keep = button(doc, 'button button--secondary', STRINGS.keep, 'keep-all');
     const confirm = button(doc, 'button button--danger', STRINGS.confirmAll, 'confirm-all');
     keep.addEventListener('click', () => askAll(false));
@@ -407,13 +481,33 @@ export function mountRecycleBin(view, {
         askAll(false);
       }
     });
-    actions.append(keep, confirm);
-    const text = make(doc, 'p', 'inline-confirm__text', (filtered ? STRINGS.matchQuestion : STRINGS.emptyQuestion)(lists, tasks));
+    buttonsGroup.append(keep, confirm);
+    const text = make(doc, 'p', 'inline-confirm__text', (asked === 'matches' ? STRINGS.matchQuestion : STRINGS.emptyQuestion)(lists, tasks));
     text.id = 'bin-empty-question';
     group.setAttribute('aria-describedby', text.id);
-    group.append(text, actions);
+    group.append(text, buttonsGroup);
     toolbar.hidden = false;
     toolbar.replaceChildren(group);
+  }
+
+  /**
+   * Create Restore {n} and Delete {n} permanently for the selection or the filter matches (`BIN-9`, `BIN-10`).
+   * @param {'selected'|'matches'} mode what they act on
+   * @param {number} total how many entries that is
+   * @returns {HTMLButtonElement[]} the two buttons, or none without entries
+   */
+  function bulkButtons(mode, total) {
+    if (total === 0) {
+      return [];
+    }
+    const selecting = mode === 'selected';
+    const restoreButton = button(doc, 'button button--secondary', (selecting ? STRINGS.restoreSelected : STRINGS.restoreMatches)(total),
+      selecting ? 'restore-selected' : 'restore-matches');
+    const deleteButton = button(doc, 'button button--secondary button--danger', (selecting ? STRINGS.deleteSelected : STRINGS.deleteMatches)(total),
+      selecting ? 'delete-selected' : 'delete-matches');
+    restoreButton.addEventListener('click', restoreMatches);
+    deleteButton.addEventListener('click', () => askAll(true));
+    return [restoreButton, deleteButton];
   }
 
   /**
@@ -443,6 +537,10 @@ export function mountRecycleBin(view, {
       group.append(make(doc, 'p', 'inline-confirm__text', STRINGS.question), actions);
       return group;
     }
+    if (selection.has(keyOf(entry))) {
+      // The bulk bar acts on a selected row, so the row offers nothing that could differ from it.
+      return null;
+    }
     const actions = make(doc, 'div', 'bin-row__actions');
     const restoreButton = button(doc, 'button button--secondary', STRINGS.restore, 'restore');
     restoreButton.setAttribute('aria-label', `${STRINGS.restore} ${name}`);
@@ -468,6 +566,99 @@ export function mountRecycleBin(view, {
   }
 
   /**
+   * Select or deselect a row from its checkbox; with Shift, every row between it and the last clicked row follows it.
+   * @param {object} entry the bin entry of the row
+   * @param {MouseEvent} event the click on its checkbox
+   * @param {boolean} ranged true when Shift was held, on the box or on the label around it
+   */
+  function select(entry, event, ranged) {
+    const on = event.target.checked;
+    const from = ranged && anchor ? shown.findIndex((candidate) => keyOf(candidate) === anchor) : -1;
+    const to = shown.indexOf(entry);
+    const range = from < 0 ? [entry] : shown.slice(Math.min(from, to), Math.max(from, to) + 1);
+    for (const member of range) {
+      selection[on ? 'add' : 'delete'](keyOf(member));
+    }
+    anchor = keyOf(entry);
+    askingAll = false;
+    if (asking === keyOf(entry)) {
+      asking = null;
+    }
+    render();
+  }
+
+  /**
+   * Create the details line of a task row: its status, then the lists it was in, up to three by name (`BIN-11`).
+   * @param {object} entry the bin entry of a task
+   * @returns {HTMLElement} the line
+   */
+  function detailsOf(entry) {
+    const line = make(doc, 'span', 'bin-row__details');
+    const status = STATUS_LABELS[entry.status];
+    const names = listsOfTask.get(entry.id) ?? [];
+    line.append(doc.createTextNode(`${status ? `${status} · ` : ''}${names.length === 0 ? STRINGS.noList : STRINGS.inLists}`));
+    names.slice(0, LISTS_SHOWN).forEach((item, index) => {
+      const name = make(doc, 'span', 'bin-row__list');
+      name.title = item.name;
+      if (item.binned) {
+        const mark = make(doc, 'span', 'bin-row__binned');
+        mark.title = STRINGS.inBin;
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', STRINGS.inBin);
+        mark.append(spriteIcon(doc, 'bin'));
+        name.append(mark);
+      }
+      name.append(make(doc, 'span', 'bin-row__list-name', item.name));
+      line.append(...(index > 0 ? [doc.createTextNode(', ')] : []), name);
+    });
+    if (names.length > LISTS_SHOWN) {
+      line.append(doc.createTextNode(`, ${STRINGS.more(names.length - LISTS_SHOWN)}`));
+    }
+    return line;
+  }
+
+  /**
+   * Group the memberships by task into the lists each task was in, by name; lists in the bin carry a mark.
+   * @param {object[]} lists the lists outside the bin
+   * @param {object[]} memberships the memberships
+   * @returns {Map<string, {name: string, binned: boolean}[]>} the lists of each task
+   */
+  function groupLists(lists, memberships) {
+    const known = new Map(lists.map((item) => [item.id, { name: item.name, binned: false }]));
+    for (const item of entries.filter((candidate) => candidate.type === 'list')) {
+      known.set(item.id, { name: item.name, binned: true });
+    }
+    const grouped = new Map();
+    for (const member of memberships) {
+      const item = known.get(member['list-id']);
+      if (item) {
+        grouped.set(member['task-id'], [...grouped.get(member['task-id']) ?? [], item]);
+      }
+    }
+    for (const items of grouped.values()) {
+      items.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    }
+    return grouped;
+  }
+
+  /** Render Select all, its tri-state, and the count of selected rows. */
+  function renderSelection() {
+    const picked = selectedEntries().length;
+    bulk.hidden = shown.length === 0;
+    selectAll.checked = picked > 0 && picked === shown.length;
+    selectAll.indeterminate = picked > 0 && picked < shown.length;
+    selectedCount.textContent = picked > 0 ? STRINGS.selected(picked) : '';
+  }
+
+  selectAll.addEventListener('click', () => {
+    const everyone = shown.every((entry) => selection.has(keyOf(entry)));
+    shown.forEach((entry) => selection[everyone ? 'delete' : 'add'](keyOf(entry)));
+    anchor = null;
+    askingAll = false;
+    render();
+  });
+
+  /**
    * Create the row of a bin entry.
    * @param {object} entry the bin entry
    * @param {Date} time the current time
@@ -485,7 +676,39 @@ export function mountRecycleBin(view, {
     const meta = make(doc, 'span', 'bin-row__meta');
     meta.append(make(doc, 'span', 'bin-row__deleted', `${deleted} · `), left);
     text.append(make(doc, 'span', 'bin-row__name', nameOf(entry)), meta);
-    row.append(type, text, actionsOf(entry));
+    const picked = selection.has(keyOf(entry));
+    row.classList.toggle('bin-row--selected', picked);
+    const pick = make(doc, 'label', 'bin-row__select');
+    const box = doc.createElement('input');
+    Object.assign(box, { type: 'checkbox', className: 'selection__control', checked: picked });
+    box.dataset.role = 'select';
+    // A click on the label around the box reaches the box as a click without modifier keys, so the label keeps Shift for it.
+    let shifted = false;
+    pick.addEventListener('click', (event) => {
+      if (event.target !== box) {
+        shifted = event.shiftKey;
+      }
+    }, true);
+    // A press with Shift would extend the page's text selection over the rows.
+    pick.addEventListener('mousedown', (event) => {
+      if (event.shiftKey) {
+        event.preventDefault();
+      }
+    });
+    box.addEventListener('click', (event) => {
+      const ranged = event.shiftKey || shifted;
+      shifted = false;
+      select(entry, event, ranged);
+    });
+    pick.append(box, make(doc, 'span', 'visually-hidden', STRINGS.selectRow(nameOf(entry))));
+    if (entry.type === 'task') {
+      text.insertBefore(detailsOf(entry), meta);
+    }
+    row.append(pick, type, text);
+    const actions = actionsOf(entry);
+    if (actions) {
+      row.append(actions);
+    }
     return row;
   }
 
@@ -528,7 +751,7 @@ export function mountRecycleBin(view, {
       applyFilter();
     }
     else if (event.key === 'ArrowDown') {
-      const first = list.querySelector('[data-role="restore"]');
+      const first = list.querySelector('[data-role="select"]');
       if (first) {
         event.preventDefault();
         first.focus();
@@ -555,12 +778,22 @@ export function mountRecycleBin(view, {
     const needle = foldText(filter.text.trim());
     shown = entries.filter((entry) => (filter.type === 'all' || entry.type === filter.type)
       && (needle === '' || foldText(nameOf(entry) ?? '').includes(needle)));
+    // The selection keeps to the shown rows, so a bulk action never touches a row the user cannot see.
+    for (const key of [...selection]) {
+      if (!shown.some((entry) => keyOf(entry) === key)) {
+        selection.delete(key);
+      }
+    }
     list.replaceChildren(...shown.map((entry) => rowOf(entry, time)));
+    renderSelection();
     renderToolbar();
     renderFind(needle);
     list.hidden = shown.length === 0;
     note.hidden = entries.length === 0;
     empty.hidden = entries.length > 0;
+    // The view actions hold Empty recycle bin, so they leave while the bin has no entries.
+    actions.setVisible(entries.length > 0);
+    more.hidden = entries.length === 0;
     if (memo) {
       const index = shown.findIndex((entry) => keyOf(entry) === memo.key);
       focusRow(index < 0 ? memo.index : index, index < 0 ? 'restore' : memo.role);
@@ -574,7 +807,9 @@ export function mountRecycleBin(view, {
   function refresh() {
     pending ??= Promise.resolve().then(async () => {
       pending = null;
-      entries = await store.listBin();
+      const [bin, lists, memberships] = await Promise.all([store.listBin(), store.listLists(), store.listMemberships()]);
+      entries = bin;
+      listsOfTask = groupLists(lists, memberships);
       render();
     }).catch((error) => {
       // A newer version in another tab closes the connection; the shell's Reload banner already says so.
@@ -607,6 +842,8 @@ export function mountRecycleBin(view, {
       unsubscribe();
       clearInterval(timer);
       clearTimeout(findTimer);
+      menuBehavior.destroy();
+      actions.destroy();
     },
   };
 }

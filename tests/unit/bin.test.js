@@ -182,7 +182,7 @@ describe('listBin', () => {
     await store.deleteTask(task.id);
     expect(await store.listBin()).toEqual([
       {
-        type: 'task', id: task.id, description: 'Fix door',
+        type: 'task', id: task.id, description: 'Fix door', status: 'ready',
         'deletion-time': '2026-11-04T09:00:02.000Z', 'purge-time': '2026-12-04T09:00:02.000Z',
       },
       {

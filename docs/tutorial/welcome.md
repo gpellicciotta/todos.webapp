@@ -64,6 +64,8 @@ Connecting needs an account, and access is by invitation. You can disconnect at 
 ## Recycle bin
 Deleted lists and tasks go to the ![](img/icons/bin.svg) [recycle bin](https://todos.pellicciotta.com/#/bin) and stay there for 30 days.
 Restore them from the bin until then. After 30 days, ToDo's deletes them for good.
+Each deleted task shows its status and the lists it was in.
+Tick the checkboxes to select several entries, then restore them, or delete them for good, in one step.
 The user button in the top bar opens the bin too.
 
-![The recycle bin, with a deleted task and its Restore button](img/recycle-bin.png)
+![The recycle bin, with a deleted task, its status and lists, a checkbox, and its Restore button](img/recycle-bin.png)
