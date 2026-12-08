@@ -8,7 +8,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0408 [needs: T0407] Apply the bracket tags of quick add in the add bar: create recurring tasks, preview and warn, update help.
 - [~] T0407 [owner: @claude] Replace the bare date and time words of quick add with bracket tags for lists, due times, and recurrence.
 - [!] T0406 [reason: awaiting human review] [owner: @claude] Add the Stats overview view and its user menu item.
-- [ ] T0405 Add the Stats tab with tiles, chart, and table to the recurring task editor.
+- [~] T0405 [owner: @claude] Add the Stats tab with tiles, chart, and table to the recurring task editor.
 - [x] T0404 Add the stats icon, chart tokens, and stat tile, bar chart, and row components to the design system.
 - [x] T0403 Compute completion rate, streaks, averages, and per-period outcomes of recurring tasks from their occurrences.
 - [x] T0402 [owner: @claude-code] [protocol: adhoc] Show monthly entry times as weekday and day, such as Wed 16.
