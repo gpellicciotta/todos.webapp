@@ -81,3 +81,69 @@ for (const width of [390, 1280]) {
     await context.close();
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`adds recurring and due tasks from bracket tags at ${width}px`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 });
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        errors.push(message.text());
+      }
+    });
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      await store.createList({ name: 'Home' });
+      store.close();
+    });
+    const input = page.getByRole('combobox', { name: 'Search or add a task' });
+    const preview = page.locator('.add-bar__preview');
+    const submit = page.locator('.add-bar button[type="submit"]');
+
+    await input.fill('Water plants [repeat: every 2 weeks] [Home]');
+    await expect(preview).toHaveText('Repeats every 2 weeks · List: Home');
+    await expectLeftAligned(input, preview, { tolerance: 14 });
+    await expectStackedBelow(input, preview);
+    await expect(input).toHaveAttribute('aria-describedby', new RegExp(await preview.getAttribute('id')));
+    await submit.click();
+    await expect(input).toHaveValue('');
+    await expect(page.locator('.task-row, [data-task-id]').filter({ hasText: 'Water plants' }).first()).toBeVisible();
+    await expect(page.locator('.task-row, [data-task-id]').filter({ hasText: 'Water plants' }).first()).toContainText(/Every 2 weeks/i);
+
+    await input.fill('Pay [due: tomorrow 9am]');
+    await expect(preview).toHaveText('Due tomorrow 09:00');
+    await submit.click();
+    await expect(input).toHaveValue('');
+
+    await input.fill('Call [due: soon]');
+    await expect(preview).toHaveText('Can’t read “[due: soon]”');
+    await submit.click();
+    await expect(page.getByText('Left as text: “[due: soon]”')).toBeVisible();
+    await expect(input).toBeFocused();
+
+    const stored = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore();
+      const tasks = await store.listTasks();
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const water = tasks.find((task) => task.description === 'Water plants');
+      const pay = tasks.find((task) => task.description === 'Pay');
+      const call = tasks.find((task) => task.description === 'Call [due: soon]');
+      store.close();
+      const rules = water['lifecycle-rules'];
+      return {
+        zone,
+        unit: rules['recurrence-unit'], interval: rules['recurrence-interval'], timezone: rules.timezone, due: rules['due-time'],
+        payDue: Boolean(pay['lifecycle-rules']['due-time']), callExists: Boolean(call),
+      };
+    });
+    expect(stored).toMatchObject({ unit: 'week', interval: 2, timezone: stored.zone, due: null, payDue: true, callExists: true });
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}

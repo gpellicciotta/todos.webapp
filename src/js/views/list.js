@@ -20,7 +20,7 @@ import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { DEFAULT_HASH, formatRoute } from '../ui/router.js';
 import { renderLinks } from '../ui/markdown.js';
-import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, notifyIfHidden } from './add-bar.js';
+import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, newTaskInput, notifyIfHidden } from './add-bar.js';
 import { can, listRole, ROLE_LABELS } from '../core/permissions.js';
 import { createListMenu, fillListMenu, runListAction } from './list-actions.js';
 import { becameStale, displayTasks } from '../core/occurrences.js';
@@ -119,7 +119,7 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
   header.append(description, owner, more, menu);
 
   const info = createInfoLine({ document: doc, onReset: () => model.reset() });
-  const addBar = createAddBar({ document: doc, onAdd: add, onSearch: setText, now, getStorage });
+  const addBar = createAddBar({ document: doc, onAdd: add, toaster, onSearch: setText, now, getStorage });
   const addHint = createAddHint({ document: doc, describe: (text) => addBar.descriptionOf(text) });
   const moves = { enabled: () => can(listRole(data?.list), 'reorder-task') && model.get().order.field === 'manual' && (model.get().group ?? 'none') === 'none' };
   const taskList = createTaskList({
@@ -149,14 +149,14 @@ export function mountList(view, { store, toaster, navigate, viewModels, getStora
   /**
    * Store a new task at the end of this list (`LV-5`), and of each tagged list; name and highlight it, and open its editor on a wide screen.
    * @param {string} text the trimmed description
-   * @param {{due?: string|null, listIds?: string[]}} [extra] the typed due time and the tagged lists (`TSK-14`)
+   * @param {{due?: string|null, listIds?: string[], recurrence?: object|null}} [extra] the typed due time, the tagged lists, and the typed recurrence (`TSK-14`)
    * @returns {Promise<void>} resolves once stored; rejects when the task could not be stored
    */
-  async function add(text, { due = null, listIds = [] } = {}) {
+  async function add(text, { due = null, listIds = [], recurrence = null } = {}) {
     const joined = [listId, ...listIds.filter((id) => id !== listId)];
     let task;
     try {
-      task = await store.createTask({ description: text, ...(due ? { 'due-time': due } : {}) }, { lists: joined });
+      task = await store.createTask(newTaskInput(text, { due, recurrence }), { lists: joined });
     }
     catch (error) {
       console.error('Adding the task failed:', error);

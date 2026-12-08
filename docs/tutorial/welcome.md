@@ -10,6 +10,7 @@ Read on for the main ideas. The [Getting Started Tutorial](https://todos.pellicc
 ## Tasks
 A task has a description, optional notes, and an optional due time.
 Add one in the search and add field of [All tasks](https://todos.pellicciotta.com/#/tasks), with `Enter` or the ![Add](img/icons/plus.svg) button.
+Bracket tags set its list, due time, and repeat as you type, such as `[Home]`, `[due: friday 9am]`, and `[repeat: weekly]`.
 Open a task to change it. Its tabs hold the **Status**, **Notes**, **Configuration**, and **History**.
 
 ![The task editor, with the description above its tabs, the progress of the task, and its entries](img/task-editor.png)

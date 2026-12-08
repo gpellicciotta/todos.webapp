@@ -11,13 +11,15 @@
  * A viewer, who cannot add tasks, sees "Search tasks" and no Add button (`VO-14`).
  * The field holds at most 500 characters; a counter appears from 450.
  * The field carries `data-shortcut="add search"`, so the `n` and `/` shortcuts both focus it.
- * A due date, a time, and `[list name]` typed in the field set the new task (`TSK-14`); a preview line under the
- * field names what they set, and the search keeps the raw text.
+ * Bracket tags typed in the field set the new task (`TSK-14`): `[list name]`, `[due: when]`, and `[repeat: rule]`.
+ * A preview line under the field names what they set and warns about each tag that stays text, and the search keeps
+ * the raw text. After an add, one toast names the tags left as text.
  */
 
 import { readEnterAdds } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
-import { describeQuickAdd, listQueryAt, parseQuickAdd, tagKey } from '../core/quick-add.js';
+import { describeLeftAsText, describeQuickAdd, describeWarnings, listQueryAt, parseQuickAdd, tagKey } from '../core/quick-add.js';
+import { browserTimezone } from '../core/periods.js';
 import { can, listRole } from '../core/permissions.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { spriteIcon } from './task-list.js';
@@ -48,9 +50,10 @@ const STRINGS = Object.freeze({
  * Create an add bar.
  * @param {object} options add bar options
  * @param {Document} [options.document] the document
- * @param {(description: string, extra: {due: string|null, listIds: string[]}) => Promise<void>} options.onAdd stores
- *   a task with the trimmed description, the typed due time, and the tagged lists, and reports its own failures;
- *   the field clears once it resolves and keeps its text when it rejects
+ * @param {(description: string, extra: {due: string|null, listIds: string[], recurrence: object|null}) => Promise<void>} options.onAdd
+ *   stores a task with the trimmed description, the typed due time, the tagged lists, and the typed recurrence, and
+ *   reports its own failures; the field clears once it resolves and keeps its text when it rejects
+ * @param {{show: Function}} [options.toaster] shows the toast that names the tags left as text
  * @param {(text: string) => void} [options.onSearch] receives the search text once typing pauses, on Enter, and when
  *   the field clears
  * @param {string} [options.text] the starting text
@@ -61,7 +64,7 @@ const STRINGS = Object.freeze({
  *   setViewer: Function, setLists: Function, descriptionOf: Function, destroy: Function}} the add bar
  */
 export function createAddBar({
-  document: doc = globalThis.document, onAdd, onSearch = () => {}, text = '', viewer = false, now = () => new Date(),
+  document: doc = globalThis.document, onAdd, onSearch = () => {}, text = '', viewer = false, now = () => new Date(), toaster = null,
   getStorage = () => globalThis.localStorage,
 }) {
   const id = `add-bar-${(instances += 1)}`;
@@ -183,8 +186,14 @@ export function createAddBar({
     button.hidden = readOnly;
     const parsed = parse(input.value);
     buttonText.textContent = parsed.description && known.has(normalizeDescription(parsed.description)) ? STRINGS.addAnyway : STRINGS.add;
-    preview.textContent = readOnly ? '' : describeQuickAdd(parsed, now());
-    preview.hidden = preview.textContent === '';
+    const lines = readOnly ? [] : [describeQuickAdd(parsed, now()), ...describeWarnings(parsed)].filter(Boolean);
+    preview.replaceChildren(...lines.map((line) => {
+      const row = doc.createElement('span');
+      row.className = 'add-bar__line';
+      row.textContent = line;
+      return row;
+    }));
+    preview.hidden = lines.length === 0;
   }
 
   /**
@@ -219,14 +228,19 @@ export function createAddBar({
 
   /** Create the task from the parsed text, once at a time; the Add button and its shortcuts share this path. */
   async function add() {
-    const { description, due, lists: tagged } = parse(input.value);
+    const parsed = parse(input.value);
+    const { description, due, lists: tagged, recurrence } = parsed;
     if (!description || busy || readOnly) {
       return;
     }
     busy = true;
     try {
-      await onAdd(description, { due, listIds: tagged.map((list) => list.id) });
+      await onAdd(description, { due, listIds: tagged.map((list) => list.id), recurrence });
       clear();
+      const left = describeLeftAsText(parsed);
+      if (left) {
+        toaster?.show(left);
+      }
     }
     catch {
       // onAdd reports the failure; the text stays for another try.
@@ -363,6 +377,31 @@ export function createAddBar({
       if (timer !== null) {
         emit();
       }
+    },
+  };
+}
+
+/**
+ * Build the task that an add creates: the description, then the due time or, for a recurring task, its rules.
+ * A recurring task has no due time (`TSK-16`); a start date becomes the local midnight of that date, in the browser's timezone.
+ * @param {string} description the trimmed description
+ * @param {{due?: string|null, recurrence?: object|null}} [extra] the typed due time and recurrence
+ * @returns {object} the input of `store.createTask`
+ */
+export function newTaskInput(description, { due = null, recurrence = null } = {}) {
+  if (!recurrence) {
+    return { description, ...(due ? { 'due-time': due } : {}) };
+  }
+  const start = recurrence.startDate?.split('-').map(Number);
+  return {
+    description,
+    'lifecycle-rules': {
+      'recurrence-unit': recurrence.unit,
+      'recurrence-interval': recurrence.interval,
+      ...(recurrence.endDate ? { 'recurrence-end-date': recurrence.endDate } : {}),
+      ...(recurrence.endCount ? { 'recurrence-end-count': recurrence.endCount } : {}),
+      timezone: browserTimezone(),
+      ...(start ? { 'start-time': new Date(start[0], start[1] - 1, start[2]).toISOString() } : {}),
     },
   };
 }

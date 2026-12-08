@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { iconFile } from '../../scripts/help-icons.mjs';
 import { HELP_FILES } from '../../scripts/site-files.mjs';
+import { parseQuickAdd } from '../../src/js/core/quick-add.js';
 import { parseRoute } from '../../src/js/ui/router.js';
 
 // The help docs of docs/tutorial point at app screens, icons, and screenshots; these tests keep every pointer true.
@@ -67,5 +68,45 @@ describe('the pointers of the help docs', () => {
         }
       });
     }
+  });
+
+  describe('the bracket tags of the add field (TSK-14)', () => {
+    const EXAMPLES = [
+      '[Home]', '[list: due: tax]', '[due: tomorrow 18:00]', '[due: 2026-12-24]', '[repeat: weekly]',
+      '[repeat: every 2 weeks from 2027-01-04 until 2027-06-30]', '[repeat: monthly for 12 times]',
+    ];
+    const lists = [{ id: 'home', name: 'Home', role: 'owner' }, { id: 'tax', name: 'due: tax', role: 'owner' }];
+
+    it('are described with every example in the getting started guide and the FAQ', () => {
+      for (const name of ['getting-started.md', 'faq.md']) {
+        for (const example of [...EXAMPLES, '\\[']) {
+          expect(read(name), `${name}: ${example}`).toContain(example);
+        }
+        expect(read(name), name).toMatch(/23:59/);
+        expect(read(name), name).toMatch(/preview/i);
+        expect(read(name), name).toMatch(/can.t read/i);
+        expect(read(name), name).toMatch(/no due time/i);
+      }
+      expect(read('welcome.md')).toMatch(/\[repeat:/);
+    });
+
+    it('parse without a warning, each leaving only the description', () => {
+      const now = new Date(2026, 11, 8, 10, 0);
+      for (const example of EXAMPLES) {
+        const parsed = parseQuickAdd(`Task ${example}`, { now, lists });
+        expect(parsed.warnings, example).toEqual([]);
+        expect(parsed.description, example).toBe('Task');
+      }
+      expect(parseQuickAdd('Task \\[Home]', { now, lists })).toMatchObject({ description: 'Task [Home]', lists: [], warnings: [] });
+    });
+
+    it('never show a bare date or time word as syntax in an example', () => {
+      for (const name of DOCS) {
+        for (const code of (read(name).match(/`[^`]*`/g) ?? []).filter((span) => span.includes('['))) {
+          const outside = code.replace(/\[[^\]]*\]/g, '');
+          expect(outside, `${name}: ${code}`).not.toMatch(/\b(tomorrow|today|friday)\b|\d\d:\d\d/i);
+        }
+      }
+    });
   });
 });

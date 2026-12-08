@@ -1374,6 +1374,10 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   font-size: var(--text-xs);
 }
 
+.add-bar__line {
+  display: block;
+}
+
 .add-bar > .button {
   flex: none;
   white-space: nowrap;

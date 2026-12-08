@@ -8,17 +8,25 @@ Open [All tasks](https://todos.pellicciotta.com/#/tasks). Click the field that r
 Press `Enter`, or click the ![Add](img/icons/plus.svg) button, to add it.
 Press `n` or `/` to jump to the field.
 
-## 2. Set a due date, time, and list by typing
-Type the details with the task, such as `Buy brushes tomorrow 18:00 [Home]`.
-Type `[` to pick a list from its name.
+## 2. Set a list, due time, and repeat with bracket tags
+Type the details in square brackets after the task, such as `Buy brushes [due: tomorrow 18:00] [Home]`.
+Only a bracket starts a tag; a word outside brackets, such as tomorrow, stays in the description.
+Type `[` to pick a list, `due:`, or `repeat:`.
 A preview line shows what ToDo's will set before you add the task.
 
 ![The search and add field with a typed task, and the preview of its due time and list](img/add-task.png)
 
-- Dates: `today`, `tomorrow`, a full weekday such as `friday`, or `2026-12-24`.
-- Times: `18:00`, `6 pm`, or `6:30 am`.
 - Lists: `[Home]` adds the task to Home; names may hold spaces, such as `[Dev & AI]`.
-- A backslash keeps text literal, such as `\tomorrow` or `\[Home]`.
+  Write `[list: due: tax]` for a list whose name starts with `due:` or `repeat:`.
+- Due time: `[due: tomorrow 18:00]`, or `[due: 2026-12-24]` for a date alone.
+  Dates are `today`, `tomorrow`, a full weekday such as `friday`, or `yyyy-mm-dd`; times are `18:00`, `6 pm`, or `6:30 am`.
+  A date alone means 23:59 that day.
+- Repeat: `[repeat: weekly]`, also `daily`, `monthly`, or `yearly`.
+  Add an interval and dates with `[repeat: every 2 weeks from 2027-01-04 until 2027-06-30]`, or a count with `[repeat: monthly for 12 times]`.
+  A repeating task has no due time, so a `[due: …]` next to a `[repeat: …]` is not read.
+- A backslash keeps a bracket as text, such as `\[Home]`.
+- The preview warns about a tag it can't read, such as "Can't read “[due: soon]”".
+  Add still adds the task, keeps that tag in the description, and shows a toast naming each tag it left as text.
 
 ## 3. Create a list and open it
 Open [Lists](https://todos.pellicciotta.com/#/lists). Click the field that reads "Search or add a list", and type a name such as Home.

@@ -60,6 +60,15 @@ const STRINGS = Object.freeze({
   today: 'today',
   tomorrow: 'tomorrow',
   due: (when) => `Due ${when}`,
+  repeats: (rule) => `Repeats ${rule}`,
+  repeatEvery: (interval, unit) => (interval === 1 ? `every ${unit}` : `every ${interval} ${unit}s`),
+  repeatNames: Object.freeze({ day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' }),
+  from: (date) => `from ${date}`,
+  until: (date) => `until ${date}`,
+  count: (count) => `for ${count} ${count === 1 ? 'time' : 'times'}`,
+  unreadable: (tag) => `Can’t read “${tag}”`,
+  noDueTime: ': a repeating task has no due time',
+  leftAsText: (tags) => `Left as text: ${tags.map((tag) => `“${tag}”`).join(', ')}`,
   lists: (names) => `${names.length === 1 ? 'List' : 'Lists'}: ${names.join(', ')}`,
   separator: ' · ',
 });
@@ -399,8 +408,26 @@ export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
 }
 
 /**
+ * Describe a recurrence, such as `every 2 weeks from Jan 4, 2027`, in US English.
+ * @param {{unit: string, interval: number, startDate: string|null, endDate: string|null, endCount: number|null}} rule the recurrence
+ * @returns {string} the words after `Repeats`
+ */
+function describeRecurrence({ unit, interval, startDate, endDate, endCount }) {
+  const day = (iso) => {
+    const date = readIsoDate(iso);
+    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
+  };
+  return [
+    interval === 1 ? STRINGS.repeatNames[unit] : STRINGS.repeatEvery(interval, unit),
+    startDate && STRINGS.from(day(startDate)),
+    endDate && STRINGS.until(day(endDate)),
+    endCount && STRINGS.count(endCount),
+  ].filter(Boolean).join(' ');
+}
+
+/**
  * Describe what an add will set, such as `Due tomorrow 18:00 · List: Home`, in US English (`TEC-12`).
- * @param {{due: string|null, dateOnly: boolean, lists: object[]}} parsed a result of `parseQuickAdd`
+ * @param {{due: string|null, dateOnly: boolean, lists: object[], recurrence?: object|null}} parsed a result of `parseQuickAdd`
  * @param {Date} [now] the current time
  * @returns {string} the preview, empty when the add sets nothing
  */
@@ -425,8 +452,29 @@ export function describeQuickAdd(parsed, now = new Date()) {
     const pad = (value) => String(value).padStart(2, '0');
     parts.push(STRINGS.due(parsed.dateOnly ? when : `${when} ${pad(due.getHours())}:${pad(due.getMinutes())}`));
   }
+  if (parsed.recurrence) {
+    parts.push(STRINGS.repeats(describeRecurrence(parsed.recurrence)));
+  }
   if (parsed.lists.length > 0) {
     parts.push(STRINGS.lists(parsed.lists.map((list) => list.name)));
   }
   return parts.join(STRINGS.separator);
+}
+
+/**
+ * Describe each tag that stays text, such as `Can’t read “[due: soon]”`, one line per warning.
+ * @param {{warnings: {tag: string, reason: string}[]}} parsed a result of `parseQuickAdd`
+ * @returns {string[]} the warning lines
+ */
+export function describeWarnings(parsed) {
+  return parsed.warnings.map(({ tag, reason }) => STRINGS.unreadable(tag) + (reason === 'repeat-has-no-due' ? STRINGS.noDueTime : ''));
+}
+
+/**
+ * Name the tags that an add leaves as text, such as `Left as text: “[due: soon]”`.
+ * @param {{warnings: {tag: string}[]}} parsed a result of `parseQuickAdd`
+ * @returns {string} the warning toast text, empty when nothing is left as text
+ */
+export function describeLeftAsText(parsed) {
+  return parsed.warnings.length > 0 ? STRINGS.leftAsText(parsed.warnings.map(({ tag }) => tag)) : '';
 }

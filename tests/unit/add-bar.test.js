@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createAddBar, createAddHint } from '../../src/js/views/add-bar.js';
+import { createAddBar, createAddHint, newTaskInput } from '../../src/js/views/add-bar.js';
 
 describe('createAddBar', () => {
   let onAdd;
@@ -30,7 +30,7 @@ describe('createAddBar', () => {
     input.value = '  Buy paint  ';
     bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(input.value).toBe(''));
-    expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [] });
+    expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [], recurrence: null });
     expect(document.activeElement).toBe(input);
   });
 
@@ -278,7 +278,7 @@ describe('createAddBar', () => {
       expect(event.defaultPrevented).toBe(true);
       await vi.waitFor(() => expect(input.value).toBe(''));
       expect(onAdd).toHaveBeenCalledTimes(1);
-      expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [] });
+      expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [], recurrence: null });
       expect(onSearch).toHaveBeenLastCalledWith('');
       expect(document.activeElement).toBe(input);
     });
@@ -322,7 +322,7 @@ describe('createAddBar', () => {
         expect(event.defaultPrevented).toBe(true);
         await vi.waitFor(() => expect(input.value).toBe(''));
         expect(onAdd).toHaveBeenCalledTimes(1);
-        expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [] });
+        expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [], recurrence: null });
         expect(onSearch).toHaveBeenLastCalledWith('');
         expect(document.activeElement).toBe(input);
       });
@@ -384,7 +384,7 @@ describe('createAddBar', () => {
       bar.setKnown(new Set(['buy paint']));
       type('Buy paint');
       bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      await vi.waitFor(() => expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [] }));
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: null, listIds: [], recurrence: null }));
     });
   });
 
@@ -430,7 +430,7 @@ describe('createAddBar', () => {
       expect(onSearch).toHaveBeenLastCalledWith('Buy paint [due: tomorrow 18:00] [Home]');
       bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       await vi.waitFor(() => expect(input.value).toBe(''));
-      expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: new Date(2026, 10, 17, 18, 0).toISOString(), listIds: ['home'] });
+      expect(onAdd).toHaveBeenCalledWith('Buy paint', { due: new Date(2026, 10, 17, 18, 0).toISOString(), listIds: ['home'], recurrence: null });
       expect(preview().hidden).toBe(true);
     });
 
@@ -438,6 +438,68 @@ describe('createAddBar', () => {
       bar.setKnown(new Set(['buy paint']));
       type('Buy paint [due: tomorrow] [Home]');
       expect(bar.element.querySelector('button[type="submit"]').textContent.trim()).toBe('Add anyway');
+    });
+
+    it('previews a repeat, with its end, beside the lists', () => {
+      type('Water [repeat: every 2 weeks]');
+      expect(preview().textContent).toBe('Repeats every 2 weeks');
+      type('Water [repeat: weekly until 2027-03-01]');
+      expect(preview().textContent).toBe('Repeats weekly until Mar 1, 2027');
+      type('Water [repeat: monthly for 12 times] [Home]');
+      expect(preview().textContent).toBe('Repeats monthly for 12 times · List: Home');
+      type('Water [repeat: every 2 weeks from 2027-01-04 until 2027-06-30]');
+      expect(preview().textContent).toBe('Repeats every 2 weeks from Jan 4, 2027 until Jun 30, 2027');
+    });
+
+    it('warns under the preview for each tag it leaves as text, and names the conflict of a due time with a repeat', () => {
+      type('Pay [due: soon] [Home]');
+      const lines = [...preview().querySelectorAll('.add-bar__line')].map((line) => line.textContent);
+      expect(lines).toEqual(['List: Home', 'Can’t read “[due: soon]”']);
+      expect(preview().hidden).toBe(false);
+      type('Pay [due: soon]');
+      expect(preview().textContent).toBe('Can’t read “[due: soon]”');
+      type('Pay [repeat: weekly] [due: tomorrow]');
+      expect([...preview().querySelectorAll('.add-bar__line')].map((line) => line.textContent))
+        .toEqual(['Repeats weekly', 'Can’t read “[due: tomorrow]”: a repeating task has no due time']);
+    });
+
+    it('adds the recurrence with the tagged lists, and no due time', async () => {
+      type('Water plants [repeat: every 2 weeks from 2027-01-04] [Home]');
+      bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(input.value).toBe(''));
+      expect(onAdd).toHaveBeenCalledWith('Water plants', {
+        due: null, listIds: ['home'],
+        recurrence: { unit: 'week', interval: 2, startDate: '2027-01-04', endDate: null, endCount: null },
+      });
+    });
+
+    it('shows one warning toast naming each tag left as text, and still adds the task', async () => {
+      const toaster = { show: vi.fn() };
+      bar = createAddBar({ document, onAdd, onSearch, toaster, now: () => NOW });
+      bar.setLists([HOME]);
+      input = bar.input;
+      type('Pay [due: soon] [repeat: sometimes] [Home]');
+      bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(input.value).toBe(''));
+      expect(onAdd).toHaveBeenCalledWith('Pay [due: soon] [repeat: sometimes]', { due: null, listIds: ['home'], recurrence: null });
+      expect(toaster.show).toHaveBeenCalledTimes(1);
+      expect(toaster.show).toHaveBeenCalledWith('Left as text: “[due: soon]”, “[repeat: sometimes]”');
+    });
+
+    it('shows no toast without a warning, and none when the add fails', async () => {
+      const toaster = { show: vi.fn() };
+      onAdd.mockRejectedValueOnce(new Error('no'));
+      bar = createAddBar({ document, onAdd, onSearch, toaster, now: () => NOW });
+      input = bar.input;
+      type('Pay [due: soon]');
+      bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalled());
+      await Promise.resolve();
+      expect(toaster.show).not.toHaveBeenCalled();
+      type('Pay [due: tomorrow]');
+      bar.element.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(input.value).toBe(''));
+      expect(toaster.show).not.toHaveBeenCalled();
     });
 
     it('shows text set from outside in the preview', () => {
@@ -473,5 +535,28 @@ describe('createAddHint', () => {
     const hint = createAddHint({ document, describe: (text) => text.replace(' tomorrow', '') });
     expect(hint.update({ text: 'Buy paint tomorrow', shown: 2, viewer: false })).toBe(false);
     expect(hint.element.textContent).toBe('Add creates a new task “Buy paint”.');
+  });
+});
+
+describe('newTaskInput', () => {
+  it('sets only the description for a plain add', () => {
+    expect(newTaskInput('Pay', { due: null, recurrence: null })).toEqual({ description: 'Pay' });
+  });
+
+  it('sets the due time', () => {
+    expect(newTaskInput('Pay', { due: '2026-11-17', recurrence: null })).toEqual({ description: 'Pay', 'due-time': '2026-11-17' });
+  });
+
+  it('sets the recurrence rules in the browser timezone, from the local midnight of the start date, with no due time', () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(newTaskInput('Water', { due: null, recurrence: { unit: 'week', interval: 2, startDate: '2027-01-04', endDate: '2027-06-30', endCount: null } })).toEqual({
+      description: 'Water',
+      'lifecycle-rules': {
+        'recurrence-unit': 'week', 'recurrence-interval': 2, 'recurrence-end-date': '2027-06-30',
+        timezone: zone, 'start-time': new Date(2027, 0, 4).toISOString(),
+      },
+    });
+    expect(newTaskInput('Water', { due: null, recurrence: { unit: 'day', interval: 1, startDate: null, endDate: null, endCount: 3 } }))
+      .toEqual({ description: 'Water', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, 'recurrence-end-count': 3, timezone: zone } });
   });
 });

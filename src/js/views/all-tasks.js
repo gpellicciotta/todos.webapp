@@ -25,7 +25,7 @@ import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { formatRoute } from '../ui/router.js';
-import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, notifyIfHidden } from './add-bar.js';
+import { addedMessage, createAddBar, createAddHint, editorOpensAfterAdd, NEW_TASK_QUERY, newTaskInput, notifyIfHidden } from './add-bar.js';
 import { createTaskList, make, spriteIcon } from './task-list.js';
 import { createInfoLine, createViewModel, describeFilters } from './view-controls.js';
 
@@ -155,7 +155,7 @@ export function mountAllTasks(view, {
     header, more, menu, headerLabel: STRINGS.actions, slotLabel: () => STRINGS.slotActions, close: () => menuBehavior.close(),
   });
   const info = createInfoLine({ document: doc, onReset: () => model.reset() });
-  const addBar = createAddBar({ document: doc, onAdd: add, onSearch: setText, text: model.get().filter.text ?? '', now, getStorage });
+  const addBar = createAddBar({ document: doc, onAdd: add, toaster, onSearch: setText, text: model.get().filter.text ?? '', now, getStorage });
   const addHint = createAddHint({ document: doc, describe: (text) => addBar.descriptionOf(text) });
   const addBlock = make(doc, 'div', 'add-block');
   addBlock.append(addBar.element);
@@ -177,14 +177,14 @@ export function mountAllTasks(view, {
    * Store a new task in the tagged lists only, whatever the Lists filter selects; name and highlight it, and open its editor on a wide screen.
    * When the Lists filter hides the task, the toast offers Show.
    * @param {string} description the trimmed description
-   * @param {{due?: string|null, listIds?: string[]}} [extra] the typed due time and the tagged lists (`TSK-14`)
+   * @param {{due?: string|null, listIds?: string[], recurrence?: object|null}} [extra] the typed due time, the tagged lists, and the typed recurrence (`TSK-14`)
    * @returns {Promise<void>} resolves once stored; rejects when the task could not be stored
    */
-  async function add(description, { due = null, listIds = [] } = {}) {
+  async function add(description, { due = null, listIds = [], recurrence = null } = {}) {
     const first = data?.tasks.length === 0;
     let task;
     try {
-      task = await store.createTask({ description, ...(due ? { 'due-time': due } : {}) }, { lists: listIds });
+      task = await store.createTask(newTaskInput(description, { due, recurrence }), { lists: listIds });
     }
     catch (error) {
       console.error('Adding the task failed:', error);

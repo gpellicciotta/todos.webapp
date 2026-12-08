@@ -15,6 +15,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Drew a curly brace around Completed, Failed, and Cancelled in the Status filter, with the Finished today only checkbox level with its tip.
 - Docs: Wireframed the Status choices of the view options, and the gallery Status popover samples, with the brace and checkbox.
 - FrontEnd: Replaced the bare date and time words of quick add with bracket tags `[list: name]`, `[due: when]`, and `[repeat: rule]`, so words like `friday` stay in the description; unreadable, repeated, and conflicting tags stay text and return warnings (`TSK-14`, `TSK-16`).
+- FrontEnd: Applied the bracket tags in the add bar: `[repeat: rule]` creates a recurring task in the browser timezone with no due time, the preview names the repeat and warns about each tag left as text, and Add shows one toast naming those tags; the help describes the syntax with examples (`TSK-14`, `TSK-16`).
 - Docs: Wireframed and specified the compact People with access row of the list Sharing section, with a pencil to edit the role, an x to stop sharing, and requirement `SHR-9`.
 - FrontEnd: Added multi-select to the recycle bin, with a checkbox per row, Select all, shift-click ranges, and Restore {n} and Delete {n} permanently for the selection (`BIN-10`).
 - FrontEnd: Showed each deleted task's status and the lists it was in on its recycle bin row, marking lists that are in the bin too (`BIN-11`).

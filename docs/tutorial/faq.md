@@ -23,15 +23,21 @@ Import it on another device, in merge mode to combine it with existing data, or 
 The app shows counts of what will change before it applies an import.
 
 ## What can I type in the add field?
-Type the task in [All tasks](https://todos.pellicciotta.com/#/tasks) or in a list, then add any of these:
-- Dates: `today`, `tomorrow`, a full weekday name such as `friday`, or `2026-12-24`.
-- Times: `18:00`, `6 pm`, `6pm`, or `6:30 am`.
+Type the task in [All tasks](https://todos.pellicciotta.com/#/tasks) or in a list, then add bracket tags after it:
 - Lists: `[Home]` adds the task to Home; names may hold spaces, such as `[Dev & AI]`.
-- A backslash keeps text literal, such as `\tomorrow` or `\[Home]`.
+  Write `[list: due: tax]` for a list whose name starts with `due:` or `repeat:`.
+- Due time: `[due: tomorrow 18:00]` or `[due: 2026-12-24]`. Dates are `today`, `tomorrow`, a full weekday such as `friday`, or `yyyy-mm-dd`.
+  Times are `18:00`, `6 pm`, `6pm`, or `6:30 am`. A date alone means 23:59 that day.
+- Repeat: `[repeat: weekly]`, also `daily`, `monthly`, or `yearly`.
+  Add an interval and dates, such as `[repeat: every 2 weeks from 2027-01-04 until 2027-06-30]`, or a count, such as `[repeat: monthly for 12 times]`.
+  A repeating task has no due time, so a `[due: …]` next to a `[repeat: …]` is not read.
+- A backslash keeps a bracket as text, such as `\[Home]`.
 
-For example, `Buy brushes tomorrow 18:00 [Home]`.
-Type `[` to pick a list from its name.
-A date alone means 23:59 that day. A preview line shows what Add will set.
+For example, `Buy brushes [due: tomorrow 18:00] [Home]`.
+Only a bracket starts a tag; a word outside brackets stays in the description.
+Type `[` to pick a list, `due:`, or `repeat:`.
+A preview line shows what Add will set, and warns "Can't read “[due: soon]”" for a tag it can't read.
+Add still adds the task, keeps that tag as text, and shows a toast that names it.
 
 ## How do I search, filter, group, or sort tasks?
 Type in the search and add field to filter by description or notes.

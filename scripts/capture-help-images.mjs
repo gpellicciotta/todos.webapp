@@ -116,7 +116,7 @@ async function capture(browser, base, theme) {
   await shoot('all-tasks');
 
   const add = page.getByLabel('Search or add a task');
-  await add.fill('Buy brushes tomorrow 18:00 [Home]');
+  await add.fill('Buy brushes [due: tomorrow 18:00] [Home]');
   await page.waitForTimeout(500);
   const bar = await box('.app__action-bar');
   await shoot('add-task', { top: Math.max(0, bar.y - 12), bottom: bar.y + bar.height });
