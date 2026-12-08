@@ -5,19 +5,20 @@ session: claude-20261208-434d1a
 needs: []
 branch: task/T0406-add-the-stats-overview-view-and-its-user
 worktree: .plan/work/T0406-add-the-stats-overview-view-and-its-user
-status: active
+status: completed
 started_at: "2026-12-08T08:27:55Z"
-ended_at: —
+ended_at: "2026-12-08T11:23:10Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1365.4, input: 178, output: 62438, cache_read: 15378481, cache_write: 218661}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-08T08:50:53Z"
-work_duration: 1380.0
+  worker: {turns: 2, duration_s: 1814.2, input: 214, output: 79249, cache_read: 19783536, cache_write: 469945}
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-08T10:22:50Z"
+work_duration: 1814.2
 reviewed_by: "@gpellicciotta"
+completion-commit: 4b34334a62cb1ef4d1ab663c850d5e877885b58b
 ---
 # T0406: Add the Stats overview view and its user menu item
 
@@ -39,7 +40,7 @@ Size estimate: 6 files, 150 lines
 - [x] **[Visual]**    Screenshot rows and empty states in both themes at 390 and 1280 px; compare with the wireframe.
 - [x] **[Verify]**    Run the e2e suite for the shell and menu, and the unit suite.
 - [x] **[Doc]**       Add the CHANGELOG.md entry and update the wireframe notes if the build diverges.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
@@ -87,4 +88,13 @@ Size estimate: 6 files, 150 lines
   - Files touched: 17.
   - Lines touched: 232.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
