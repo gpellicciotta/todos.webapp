@@ -5,12 +5,20 @@ session: claude-20261208-ad93ed
 needs: []
 branch: task/T0408-apply-the-bracket-tags-of-quick-add-in
 worktree: .plan/work/T0408-apply-the-bracket-tags-of-quick-add-in
-status: active
+status: completed
 started_at: "2026-12-08T17:13:13Z"
-ended_at: —
+ended_at: "2026-12-08T20:02:01Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 596.0, input: 118, output: 29576, cache_read: 6191738, cache_write: 122649}
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-08T17:23:25Z"
+work_duration: 615.1
+reviewed_by: "@gpellicciotta"
+completion-commit: 287e8859cd319428462328417e574de387664486
 ---
 # T0408: Apply the bracket tags of quick add in the add bar: create recurring tasks, preview and warn, update help
 
@@ -26,7 +34,7 @@ Size note: the help prose must match the shipped syntax, so it merges with the a
 - [x] **[Implement]** Pass the recurrence to the stores and show preview and warnings.
 - [x] **[Verify]**    Run unit tests and the Playwright spec at 390 and 1280 px.
 - [x] **[Doc]**       Update the help docs, screenshot request, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -51,4 +59,16 @@ Size note: the help prose must match the shipped syntax, so it merges with the a
   - Lines touched: 386.
   - Reopenings: 0.
   - Size note: undeclared quick-add.js, CSS, scripts, SW files.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-08] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
