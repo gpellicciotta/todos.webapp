@@ -12,8 +12,12 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1839.0, input: 10, output: 1382, cache_read: 847329, cache_write: 7531}
-work_duration: 1929.0
+  worker: {turns: 3, duration_s: 2442.9, input: 54, output: 10360, cache_read: 5621015, cache_write: 27081}
+work_duration: 2643.6
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-08T09:35:19Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0405: Add the Stats tab with tiles, chart, and table to the recurring task editor
 
@@ -45,40 +49,13 @@ Size estimate: 5 files, 120 lines
   New Stats tab tests fail because the Stats tab is missing; four tabs found.
 
 - [2026-12-08] **[Implement]**
-  Added task-stats.js and wired the Stats tab into task-editor.js for recurring tasks only; tab strip set to --text-sm.
+  Added task-stats.js and wired the Stats tab into task-editor.js for recurring tasks only; tab strip set to --text-sm; precache updated.
 
 - [2026-12-08] **[Decided]**
   Empty state follows the wireframe text; daily tasks read Today ends on Mon 2 Nov. Table head names the unit and measure.
 
-- [2026-12-08] **[Verify]**
-  Task editor e2e 60 passed, vitest 2549 passed, lint clean; one unexplained 60-failed rerun passed twice; see validation-proof.md.
-
 - [2026-12-08] **[Doc]**
-  Added the CHANGELOG entry and updated Stats Tab text in ui-design.md; wireframe unchanged.
-
-- [2026-12-08] **[Verify]**
-  Size note: measured 8 files, 375 lines against an estimate of 5 files, 120 lines; the e2e tests added 268 lines. Below the typical line.
-
-- [2026-12-08] **[Verify]**
-  Recorded task outcomes.
-  - Files touched: 8.
-  - Lines touched: 375.
-  - Reopenings: 0.
-
-- [2026-12-08] **[Implement]**
-  Added task-stats.js and the Stats tab; one-off tasks hide it; tab strip now uses --text-sm; precache updated.
-
-- [2026-12-08] **[Verify]**
-  Eslint, vitest, check:sw, and e2e specs pass; see validation-proof.md.
-
-- [2026-12-08] **[Decided]**
-  Size note: 9 files, 386 lines versus 5 files, 120 lines; tests, service worker, and docs were not estimated.
-
-- [2026-12-08] **[Doc]**
-  Added the CHANGELOG entry and updated Stats Tab text in ui-design.md; wireframe unchanged.
-  - Files touched: 11.
-  - Lines touched: 400.
-  - Reopenings: 0.
+  Added the CHANGELOG entry and updated the Stats Tab text in ui-design.md; wireframe unchanged.
 
 - [2026-12-08] **[Visual]**
   Compared Stats states with the wireframe in both themes at 390 and 1280 px.
@@ -88,3 +65,28 @@ Size estimate: 5 files, 120 lines
   - After tooltip: [stats-tooltip-390-light](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-tooltip-390-light.png) [stats-tooltip-390-dark](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-tooltip-390-dark.png) [stats-tooltip-1280-light](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-tooltip-1280-light.png) [stats-tooltip-1280-dark](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-tooltip-1280-dark.png)
   - After table: [stats-table-390-light](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-table-390-light.png) [stats-table-390-dark](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-table-390-dark.png) [stats-table-1280-light](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-table-1280-light.png) [stats-table-1280-dark](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-table-1280-dark.png)
   - After new: [stats-new-1280-light](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-new-1280-light.png) [stats-new-1280-dark](T0405-add-the-stats-tab-with-tiles-chart-and/after-stats-new-1280-dark.png)
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @gpellicciotta: Review by Claude at the owner's request.
+  - Findings: [review-findings-1.md](T0405-add-the-stats-tab-with-tiles-chart-and/review-findings-1.md).
+
+- [2026-12-08] **[Verify]**
+  Rework round 1: tooltip containment tests failed first (left edge 4 px and right edge 467 px at 390 px).
+
+- [2026-12-08] **[Implement]**
+  Shifted the chart tooltip sideways inside the panel and screen; added geometry assertions and first, middle, last column checks.
+
+- [2026-12-08] **[Verify]**
+  Eslint, vitest, check:sw, and the task editor, service worker, and PWA e2e specs pass; see validation-proof.md.
+
+- [2026-12-08] **[Decided]**
+  Size note: 8 files and 451 lines against 5 files and 120 lines; tests, service worker, and docs were not estimated.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 8.
+  - Lines touched: 451.
+  - Reopenings: 0.
