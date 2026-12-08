@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1949.1, input: 216, output: 72647, cache_read: 15607003, cache_write: 372058}
+  worker: {turns: 3, duration_s: 2995.8, input: 378, output: 128259, cache_read: 37424896, cache_write: 670288}
 review_status: rejected
 review_round: 2
 review_requested_at: "2026-12-08T15:57:20Z"
-work_duration: 1949.1
+work_duration: 26891.1
 reviewed_by: "@gpellicciotta"
 ---
 # T0412: Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists
@@ -124,4 +124,12 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
 - [2026-12-08] **[Verify]**
   plan tasks validate --completion reports one TF017 issue I could not attribute; all linked screenshots exist and plain validate passes.
   - Not caused by mtimes, link text, or log entries.
+
+- [2026-12-08] **[Verify]**
+  Completion validation found 1 errors; pending fix turn 1 of 2.
+  - TF017.
+
+- [2026-12-08] **[Verify]**
+  Fixed TF017: validation-proof.md named a tutorial image file that is not in the companion folder; reworded it.
+  - validate --completion now passes.
 

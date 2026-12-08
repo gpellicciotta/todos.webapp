@@ -159,4 +159,4 @@ Command: `npx playwright test` over `bin-selection`, `bin-settings`, `wireframes
 ### Screenshots
 - [390 px, actions menu or selection](rework2-390-menu.png), [390 px selected](rework2-390-selected.png)
 - [1280 px menu open](rework2-1280-menu.png), [1280 px selected](rework2-1280-selected.png)
-- The tutorial images `docs/tutorial/img/recycle-bin.png` and `recycle-bin-dark.png` show the top bar button and the aligned Select all.
+- The light and dark recycle bin images of the tutorial show the top bar button and the aligned Select all.
