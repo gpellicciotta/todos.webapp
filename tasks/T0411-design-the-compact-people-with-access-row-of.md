@@ -5,12 +5,20 @@ session: claude-20261208-3ed783
 needs: []
 branch: task/T0411-design-the-compact-people-with-access-row-of
 worktree: .plan/work/T0411-design-the-compact-people-with-access-row-of
-status: active
+status: completed
 started_at: "2026-12-08T08:05:22Z"
-ended_at: —
+ended_at: "2026-12-08T08:51:14Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 981.6, input: 136, output: 47000, cache_read: 7112665, cache_write: 131523}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-08T08:21:57Z"
+work_duration: 996.2
+reviewed_by: "@gpellicciotta"
+completion-commit: a1d931106466ffdbdfc6259bb9985a396ced1cf1
 ---
 # T0411: Design the compact People with access row of the list Sharing section as wireframes, spec text, and requirement
 
@@ -37,7 +45,7 @@ Size estimate: 5 files, 220 lines
 - [x] **[Visual]**    Screenshot every state in light and dark at 390 and 1280 px; check alignment and tooltips.
 - [x] **[Doc]**       Add SHR-9 to requirements.md, rewrite the Sharing Section of ui-design.md, and add a CHANGELOG.md entry.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests and confirm they pass.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -66,4 +74,13 @@ Size estimate: 5 files, 220 lines
 
 - [2026-12-08] **[Verify]**
   Wireframe unit (15 passed), wireframe e2e (52 passed), full vitest (2549 passed), and eslint pass; proof is in validation-proof.md.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
