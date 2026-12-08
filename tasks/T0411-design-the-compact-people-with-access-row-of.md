@@ -1,6 +1,7 @@
 ---
 id: T0411
 owner: "@claude"
+session: claude-20261208-3ed783
 needs: []
 branch: task/T0411-design-the-compact-people-with-access-row-of
 worktree: .plan/work/T0411-design-the-compact-people-with-access-row-of
@@ -21,14 +22,21 @@ Follow the proposal and open points in technical-spec.md.
 Completion check: `npx vitest run tests/unit/wireframes.test.js; npx playwright test tests/e2e/wireframes.spec.js`
 Size estimate: 5 files, 220 lines
 
+### Screenshots
+- Before: [390](T0411-design-the-compact-people-with-access-row-of/before-shared-390.png), [1280](T0411-design-the-compact-people-with-access-row-of/before-shared-1280.png).
+- After: [390](T0411-design-the-compact-people-with-access-row-of/after-shared-390.png), [1280](T0411-design-the-compact-people-with-access-row-of/after-shared-1280.png).
+- After, editing a role: [390](T0411-design-the-compact-people-with-access-row-of/after-editing-390.png), [1280](T0411-design-the-compact-people-with-access-row-of/after-editing-1280.png).
+- After, Stop sharing question: [390](T0411-design-the-compact-people-with-access-row-of/after-confirming-390.png), [1280](T0411-design-the-compact-people-with-access-row-of/after-confirming-1280.png).
+- After, long address: [390](T0411-design-the-compact-people-with-access-row-of/after-long-email-390.png), [1280](T0411-design-the-compact-people-with-access-row-of/after-long-email-1280.png).
+
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md, the Sharing Section of ui-design.md, sharing.js, and the Layout and Alignment Rules.
-- [ ] **[Implement]** Author failing wireframe tests for the Sharing states, row geometry at 390 and 1280 px, and SHR-9.
-- [ ] **[Verify]**    Run the new tests and confirm they fail because the states and requirement are missing.
-- [ ] **[Implement]** Draw the Sharing states in the listEditor function of ui-wireframes.html, with proposal-only CSS.
-- [ ] **[Visual]**    Screenshot every state in light and dark at 390 and 1280 px; check alignment and tooltips.
-- [ ] **[Doc]**       Add SHR-9 to requirements.md, rewrite the Sharing Section of ui-design.md, and add a CHANGELOG.md entry.
-- [ ] **[Verify]**    Run the wireframe unit and e2e tests and confirm they pass.
+- [x] **[Read]**      Read technical-spec.md, the Sharing Section of ui-design.md, sharing.js, and the Layout and Alignment Rules.
+- [x] **[Implement]** Author failing wireframe tests for the Sharing states, row geometry at 390 and 1280 px, and SHR-9.
+- [x] **[Verify]**    Run the new tests and confirm they fail because the states and requirement are missing.
+- [x] **[Implement]** Draw the Sharing states in the listEditor function of ui-wireframes.html, with proposal-only CSS.
+- [x] **[Visual]**    Screenshot every state in light and dark at 390 and 1280 px; check alignment and tooltips.
+- [x] **[Doc]**       Add SHR-9 to requirements.md, rewrite the Sharing Section of ui-design.md, and add a CHANGELOG.md entry.
+- [x] **[Verify]**    Run the wireframe unit and e2e tests and confirm they pass.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -37,4 +45,25 @@ Size estimate: 5 files, 220 lines
 
 - [2026-12-08] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-08] **[Verify]**
+  Failing tests written first. Unit test fails on missing editing state; e2e SHR-9 spec fails on missing .sharing__group. Commands: npx vitest run tests/unit/wireframes.test.js; npx playwright test tests/e2e/wireframes.spec.js -g 'People with access'.
+
+- [2026-12-08] **[Visual]**
+  Screenshotted shared, editing, confirming, and long-email in light and dark at 390 and 1280 px (kept in test-results/shots, untracked). Checked email/role/actions alignment, glyph at the right edge, 44 px targets, and the ellipsis tooltip.
+
+- [2026-12-08] **[Read]**
+  Read technical-spec.md, the Sharing Section of ui-design.md, listEditor in ui-wireframes.html, the existing sharing CSS, and the Layout and Alignment Rules.
+
+- [2026-12-08] **[Implement]**
+  Wrote the unit test (states, labels, SHR-9) and the e2e row-geometry spec for 390 and 1280 px, light and dark, before the wireframe change.
+
+- [2026-12-08] **[Implement]**
+  Drew Shared, Editing a role, Stop sharing question, and Long address in listEditor, with proposal-only SHARING_CSS loaded on the list editor.
+
+- [2026-12-08] **[Doc]**
+  Added SHR-9, rewrote the Sharing Section of ui-design.md with open points marked Feedback Needed, and added a CHANGELOG entry.
+
+- [2026-12-08] **[Verify]**
+  Wireframe unit (15 passed), wireframe e2e (52 passed), full vitest (2549 passed), and eslint pass; proof is in validation-proof.md.
 
