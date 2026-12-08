@@ -626,7 +626,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
     Cancelled recurring tasks remain governed by Status; Show ended does not affect them.
     The view stores Show ended only while checked; Reset clears it, and the info line shows "Show ended" while checked.
     The choice persists with view options, appears in the info line, and counts as a change for Reset.
-  - Group by: a select with None, List, Due date, and Status (`VO-9`).
+  - Group by: a select with None, List, Due date, Calendar day, and Status (`VO-9`, `VO-17`).
     **[Decided]** All tasks grouped by List shows "Hide lists without open tasks", off by default (`VO-16`).
     It omits groups without ready or in-progress tasks before filtering, including No list.
     The option persists with the view, appears in the info line, and Reset clears it.
@@ -646,14 +646,14 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
   The entry shared by every list view of earlier versions is no longer read.
 
 #### Differences between the views
-| Option      | All tasks                    | List view                                             |
-| :---------- | :--------------------------- | :---------------------------------------------------- |
-| More menu   | Edit view options            | Edit list, Edit view options, Share list, Delete list |
-| Lists       | filter row                   | not offered                                           |
-| Group by    | None, List, Due date, Status | None, Due date, Status (`LV-11`)                      |
-| Sort by     | five; Manual order by List   | adds Manual order, the default (`LV-6`)               |
-| Defaults    | all, created newest first    | all, manual order                                     |
-| Persistence | one entry for All tasks      | one entry per list (`TV-12`)                          |
+| Option      | All tasks                                  | List view                                             |
+| :---------- | :----------------------------------------- | :---------------------------------------------------- |
+| More menu   | Edit view options                          | Edit list, Edit view options, Share list, Delete list |
+| Lists       | filter row                                 | not offered                                           |
+| Group by    | None, List, Due date, Calendar day, Status | None, Due date, Calendar day, Status (`LV-11`)        |
+| Sort by     | five; Manual order by List                 | adds Manual order, the default (`LV-6`)               |
+| Defaults    | all, created newest first                  | all, manual order                                     |
+| Persistence | one entry for All tasks                    | one entry per list (`TV-12`)                          |
 
 #### Finished today only
 - **[Decided]** A checkbox right of a curly brace around Completed, Failed, and Cancelled (`TV-14`).
@@ -687,6 +687,7 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
 - Group order (`VO-12`):
   - List: as arranged in the sidebar, then No list.
   - Due date: Overdue, Earlier, Today, Tomorrow, This week, Later, No due date.
+  - Calendar day: Overdue, Earlier, one group per day in date order, No due date (see [Calendar day grouping](#calendar-day-grouping)).
     Earlier holds finished tasks due before today, since a finished task is never overdue.
     This week runs to the end of the week that starts on Monday.
     A recurring task goes by the last day of its period, so a daily task is in Today.
@@ -694,6 +695,51 @@ Wireframe: [View options](../design/ui-wireframes.html#view-options).
 - Search, filters, and sort apply inside each group; empty groups are left out.
 - While a list view is grouped, drag handles and move entries are hidden, as for any sort (`LV-8`).
   Each group keeps the sort of the view, so the manual order still applies inside it.
+
+#### Calendar day grouping
+Wireframes: [All tasks, Calendar day](../design/ui-wireframes.html#all-tasks/calendar-day) and [View options](../design/ui-wireframes.html#view-options/calendar-day).
+Proposal for review (`VO-17`); every point can change in review. It has no build task yet.
+
+- Group by gains Calendar day after Due date, in All tasks and every list view (`VO-9`, `LV-11`).
+  The subtle line reads "Grouped by Calendar day".
+  The choice persists per view and follows the account while connected (`TV-12`, `SYN-13`).
+- Groups: Overdue, Earlier, then one card per day that holds a task, in date order, then No due date last.
+  A day without tasks gets no group, as for every grouping.
+  Overdue holds every open task due before today; finished tasks due before today stay in Earlier, as in the Due date grouping.
+  Day groups start at today.
+  One header per past day would bury Today under a stale pile.
+- A day header is the 32 px group header of the [Grouping](#grouping) section, in a card with a gap above it.
+  It reads "Today", "Tomorrow", or the weekday and date, such as "Fri 20 Nov".
+  A day outside the current year adds the year, as in "Mon 4 Jan 2027".
+  The count and the collapse of the header follow the other groups (`VO-10`, `VO-15`).
+- Today carries a quiet marker, a small dot in the primary color before its name; the word stays the label.
+- Rows show the due time alone, since the header names the day, such as "09:00".
+  Overdue and Earlier keep the full due text, such as "Yesterday 16:00".
+- Sort by stays available and orders the tasks inside each day, as for every grouping; the date fixes the order of the days.
+  Entering the grouping from the default sort switches Sort by to Due time ascending, which suits a day.
+  Leaving the grouping returns to the default sort, and a sort the user chose stays.
+  Tasks without a due time come last in their day.
+- A recurring task goes by the last day of its period, as in Due date: a weekly task shows on its Sunday, a daily task under Today.
+- A task shows once, since a due time is one day, even when it is in several lists.
+- Days follow the device timezone and move with the minute tick at midnight, as Due date does.
+- With no task that has a due date, only No due date shows, and the info line counts the tasks as for any grouping.
+- Wireframe states: the grouping with every kind of group, Tomorrow collapsed, the owner's variant of past days as their own groups, and no due dates.
+  The variant has no Overdue and Earlier groups.
+  Every past day gets its own group, such as "Fri 13 Nov" or "Yesterday", with due times in the overdue color.
+
+**[Feedback Needed]** Points for the reviewer; the wireframes use the first choice of each:
+- Sort by: stays enabled inside each day, is disabled, or is disabled and replaced by a fixed due time order.
+- Past days: one Overdue group, or one group per past day, as the owner proposed.
+- Entering the grouping switches the sort to Due time ascending, or leaves the sort alone.
+- Far future: every day with a task gets a group, or days past 14 days fold into one Later group.
+- Empty days for the next 7 days as a planning aid: off, or a checkbox in the view options.
+- Today header emphasis: a quiet marker, or the look of any other day.
+
+Alternatives:
+- **A.** A Calendar day option of Group by (proposed): reuses view options, filters, collapse, persistence, and the subtle line.
+- B. An Agenda or Upcoming destination in the navigation: more discoverable, but it costs a bar item and duplicates the view controls.
+- C. A saved preset "Upcoming" that sets filters and grouping together: needs a presets feature that does not exist.
+- D. A month grid like a calendar app: heavier, and the calendar feed already serves calendar apps.
 
 #### Design alternatives
 - **A.** Search and add in one field, view options in the side panel (chosen).

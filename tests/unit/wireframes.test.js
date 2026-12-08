@@ -144,6 +144,35 @@ describe('the UI wireframe page', () => {
     expect(text('docs/specs/ui-design.md')).toContain('SHR-9');
   });
 
+  it('specifies the Calendar day grouping in All tasks and the view options, and requirement VO-17', () => {
+    const html = page();
+    const tasks = html.slice(html.indexOf("id: 'all-tasks'"), html.indexOf("id: 'user-menu'"));
+    for (const id of ['calendar-day', 'calendar-collapsed', 'calendar-past', 'calendar-empty']) {
+      expect(tasks, `all-tasks state ${id}`).toContain(`state('${id}',`);
+    }
+    const options = html.slice(html.indexOf("id: 'view-options'"), html.indexOf("id: 'lists'"));
+    expect(options).toContain("state('calendar-day',");
+    const view = html.slice(html.indexOf('function viewOptions('), html.indexOf('/* ---------- Pages'));
+    expect(view).toContain("'Due date', 'Calendar day', 'Status'");
+    expect(html).toContain('Grouped by Calendar day ·');
+    const days = html.slice(html.indexOf('function calendarGroups('), html.indexOf('function viewOptions('));
+    for (const name of ['Overdue', 'Earlier', 'Today', 'Tomorrow', 'Fri 20 Nov', 'Mon 4 Jan 2027', 'No due date', 'Yesterday']) {
+      expect(days, name).toContain(name);
+    }
+    expect(html).toContain('data-today');
+    expect(html).toContain('const CALENDAR_CSS');
+    const requirements = text('docs/requirements.md');
+    const vo17 = requirements.match(/^- VO-17: (?:.*\n(?= ))*.*$/m)?.[0] ?? '';
+    expect(vo17).toMatch(/Calendar day/);
+    expect(vo17).toMatch(/one group per day/);
+    expect(vo17).toMatch(/No due date/);
+    expect(vo17).toMatch(/Sort by/);
+    expect(requirements).toMatch(/^- VO-9: .*calendar day/m);
+    expect(requirements).toMatch(/^- LV-11: .*calendar day/m);
+    expect(text('docs/specs/ui-design.md')).toContain('VO-17');
+    expect(text('docs/specs/ui-design.md')).toContain('Calendar day');
+  });
+
   it('lists every screen once, with an anchor that specifications can link to', () => {
     const ids = [...page().matchAll(/<li id="([a-z0-9-]+)"><a href="#\1">/g)].map((match) => match[1]);
     expect(ids).toEqual(SCREENS);

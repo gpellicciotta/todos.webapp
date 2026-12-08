@@ -715,7 +715,7 @@ for (const screen of SCREENS) {
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
           const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats', 'list-editor'];
-          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) ? ['<style>'] : [])]);
+          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) || state.startsWith('calendar') ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
           expect(preview.overflow, `${tag} sideways scrolling`).toBeLessThanOrEqual(0);
@@ -1083,6 +1083,106 @@ test('People with access rows are one compact row, aligned and in proximity, at 
     await expect(tip, `${title} the tooltip is drawn`).toHaveCount(1);
     const style = await tip.evaluate((node) => ({ ...(({ textOverflow, whiteSpace, overflowWrap }) => ({ textOverflow, whiteSpace, overflowWrap }))(getComputedStyle(node)), clipped: node.scrollWidth > node.clientWidth }));
     expect(style, `${title} tooltip never breaks inside a word`).toMatchObject({ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflowWrap: 'normal', clipped: true });
+  }
+  expect(problems).toEqual([]);
+});
+
+const CALENDAR_DAYS = ['Overdue', 'Earlier', 'Today', 'Tomorrow', 'Fri 20 Nov', 'Sun 22 Nov', 'Mon 4 Jan 2027', 'No due date'];
+const CALENDAR_STATES = {
+  'calendar-day': CALENDAR_DAYS,
+  'calendar-collapsed': CALENDAR_DAYS,
+  'calendar-past': ['Fri 13 Nov', 'Yesterday', 'Today', 'Tomorrow', 'Fri 20 Nov', 'Sun 22 Nov', 'Mon 4 Jan 2027', 'No due date'],
+  'calendar-empty': ['No due date'],
+};
+
+/** The group header of a day, by its name. */
+const dayHeader = (frame, name) => frame.locator('.group-header', { has: frame.locator('.group-header__name', { hasText: new RegExp(`^${name}$`) }) });
+
+test('the Calendar day grouping draws one card per day in date order, aligned and in proximity, at a phone and a desktop width (VO-17)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const theme of ['light', 'dark']) {
+    for (const [state, names] of Object.entries(CALENDAR_STATES)) {
+      await show(page, 'all-tasks', state, theme);
+      for (const title of ['Phone preview', 'Desktop preview']) {
+        const tag = `all-tasks/${state}/${theme} ${title}`;
+        const frame = page.frameLocator(`iframe[title="${title}"]`);
+        const headers = frame.locator('.task-list .group-header');
+        await expect(headers.locator('.group-header__name'), `${tag} group order`).toHaveText(names);
+        const rows = await frame.locator('.task-list .task-row').count();
+        const collapsed = await frame.locator('.group-header__toggle[aria-expanded="false"]').count();
+        expect(collapsed, `${tag} collapsed groups`).toBe(state === 'calendar-collapsed' ? 1 : 0);
+        expect(rows, `${tag} rows`).toBe({ 'calendar-day': 11, 'calendar-collapsed': 10, 'calendar-past': 12, 'calendar-empty': 3 }[state]);
+        // Today carries the quiet marker, and no other header does.
+        await expect(frame.locator('.group-header[data-today] .group-header__name'), `${tag} Today marker`).toHaveText(names.includes('Today') ? ['Today'] : []);
+        for (const header of await headers.all()) {
+          const name = (await header.locator('.group-header__name').textContent()).trim();
+          const label = `${tag} ${name}`;
+          await expectTopAligned(header.locator('.group-header__name'), header.locator('.group-header__count'), { label: `${label}: name and count` });
+          // The preview may be scaled, so measure in the frame's own pixels: the text sits 12 px clear of the card edges, inside the 1 px border.
+          const edges = await header.evaluate((node) => {
+            const box = (selector) => node.querySelector(selector).getBoundingClientRect();
+            const [heading, chevron, count] = ['.group-header__heading', '.group-header__icon', '.group-header__count'].map(box);
+            return { left: chevron.left - heading.left, right: heading.right - count.right, height: heading.height };
+          });
+          expect(edges.left, `${label}: chevron 12 px from the left edge`).toBeGreaterThanOrEqual(12);
+          expect(edges.left, `${label}: chevron 12 px from the left edge`).toBeLessThanOrEqual(14);
+          expect(edges.right, `${label}: count 12 px from the right edge`).toBeGreaterThanOrEqual(12);
+          expect(edges.right, `${label}: count 12 px from the right edge`).toBeLessThanOrEqual(14);
+          expect(Math.abs(edges.height - 32), `${label}: 32 px header`).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test('the Calendar day groups show due times, put tasks without a time last, and keep a gap between cards (VO-17)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  await show(page, 'all-tasks', 'calendar-day', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const times = (name) => dayHeader(frame, name).evaluate((node) => {
+      const out = [];
+      for (let next = node.nextElementSibling; next?.classList.contains('task-row'); next = next.nextElementSibling) {
+        out.push(next.querySelector('.task-row__due')?.textContent.trim() ?? '');
+      }
+      return out;
+    });
+    expect(await times('Today'), `${title} Today: due times ascending, then none`).toEqual(['09:00', '18:00', '']);
+    expect(await times('Tomorrow'), `${title} Tomorrow`).toEqual(['16:00']);
+    expect(await times('Overdue'), `${title} Overdue keeps the day`).toEqual(['Yesterday 16:00']);
+    expect(await times('Mon 4 Jan 2027'), `${title} next year`).toEqual(['12:00']);
+    // A card of one row reads as one item: its row sits closer to its header than the next header does.
+    const tomorrow = dayHeader(frame, 'Tomorrow').locator('.group-header__heading');
+    const next = dayHeader(frame, 'Fri 20 Nov').locator('.group-header__heading');
+    const row = frame.locator('.task-row', { hasText: 'Prepare slides' });
+    await expectStackedBelow(tomorrow, row, { label: `${title} row under its header` });
+    await expectCloserThan(tomorrow, row, next, { label: `${title} header, its row, then the next header` });
+    await expectLeftAligned(tomorrow, next, { label: `${title} cards share the left edge` });
+  }
+  expect(problems).toEqual([]);
+});
+
+test('the view options offer Calendar day after Due date, keep Sort by on, and name the grouping on the info line (VO-9, VO-17)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const [state, expected] of [['calendar-day', ['None', 'List', 'Due date', 'Calendar day', 'Status']], ['list', ['None', 'Due date', 'Calendar day', 'Status']]]) {
+    await show(page, 'view-options', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const group = frame.getByLabel('Group by');
+      await expect(group.locator('option'), `${tag} choices`).toHaveText(expected);
+      if (state === 'calendar-day') {
+        await expect(group, `${tag} value`).toHaveValue('Calendar day');
+        await expect(frame.getByLabel('Sort by'), `${tag} Sort by stays on`).toBeEnabled();
+        await expect(frame.getByLabel('Sort by'), `${tag} Sort by value`).toHaveValue('Due time');
+        expect(await frame.locator('.info-line__text').textContent(), `${tag} info line`).toBe('11 tasks · Grouped by Calendar day · Sorted by Due time, earliest');
+        await expect(frame.locator('.task-list .group-header__name').nth(2), `${tag} Today group behind the panel`).toHaveText('Today');
+      }
+    }
   }
   expect(problems).toEqual([]);
 });

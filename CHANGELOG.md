@@ -16,6 +16,7 @@ All notable changes to this project are documented here.
 - Docs: Wireframed the Status choices of the view options, and the gallery Status popover samples, with the brace and checkbox.
 - Docs: Wireframed and specified the compact People with access row of the list Sharing section, with a pencil to edit the role, an x to stop sharing, and requirement `SHR-9`.
 - FrontEnd: Showed each group of the grouped task views as a card with a `--group-gap` gap between cards, and added the card to the style guide, the gallery, and the wireframes.
+- Docs: Designed the Calendar day option of Group by as wireframes, spec text, and requirement `VO-17`: one card per day in date order, Overdue first, No due date last, with Sort by ordering the tasks inside each day; a proposal for review.
 
 ## v1.2.0 [released: 2026-12-07]
 - FrontEnd: Updated the Settings and Help closed-app reminder hints from up to 4 hours to up to 1 hour.

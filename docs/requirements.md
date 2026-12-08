@@ -221,7 +221,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - LV-8: Choosing manual order restores it; manual reordering is unavailable while another sort or a grouping is active.
 - LV-9: Users create, edit, change status of, and delete tasks directly in the list view.
 - LV-10: The list view filters by status, showing tasks of every status by default.
-- LV-11: The list view uses the view controls and offers every filter except list, and grouping by due date or status.
+- LV-11: The list view uses the view controls and offers every filter except list, and grouping by due date, calendar day, or status.
 
 ### Task View
 - TV-1: The task view shows all non-deleted tasks across all lists, including tasks in no list.
@@ -260,15 +260,18 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   The current list remains visible, find includes hidden lists, and the Lists screen always shows every list.
   A muted sidebar line reports the hidden count when nonzero.
 - VO-8: Reset, in the panel or on the subtle line of wide layouts, restores every option to its default.
-- VO-9: Users group the view by list, due date, or status, or not at all; the task view offers all three.
+- VO-9: Users group the view by list, due date, calendar day, or status, or not at all; the task view offers all four.
 - VO-10: A group shows its name and its task count; search, filters, and sort apply inside each group.
   While search or filters hide tasks of a group, the count reads shown of total, such as "6 of 10".
 - VO-11: A task in several lists appears in each of its list groups; tasks in no list form the last group.
-- VO-12: Groups appear in a fixed order: lists as arranged, due dates from overdue to none, statuses as listed.
+- VO-12: Groups appear in a fixed order: lists as arranged, due dates from overdue to none, calendar days by date, statuses as listed.
   Empty groups are left out, and group headers take no part in selection.
 - VO-13: Every control works by keyboard, and a polite announcement states the task count after each change.
 - VO-14: A user who cannot add tasks to the view sees the field as search only, without an Add button.
 - VO-15: Users collapse and expand each group from its header, by pointer or keyboard, while the view is open.
+- VO-17: Grouped by Calendar day, the view forms one group per day that holds a task, in date order, with No due date last.
+  Overdue open tasks come first as one group, and Sort by stays available to order the tasks inside each day.
+  Each day group names the day, such as Today, Tomorrow, or Fri 20 Nov, and its rows show the due time.
 
 ### Recycle Bin
 - BIN-1: The recycle bin lists deleted lists and tasks with their deletion time and days left.

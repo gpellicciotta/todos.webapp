@@ -613,10 +613,15 @@ function taskRow(task, { quickLog = '', quickLogTask = 'Sport', selected = '' } 
 
 const groupHeader = (name, size, marks = '') => `<li class="group-header"${marks}><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true">${icon('chevron-down', 'icon--sm group-header__icon')}<span class="group-header__name">${name}</span><span class="group-header__count">${size}</span></button></h3></li>`;
 
-/** A group card: its header and rows, with the marks the task list sets; `first` leaves out the gap above the card. */
-function groupCard(name, rows, first) {
+/**
+ * A group card: its header and rows, with the marks the task list sets; `first` leaves out the gap above the card.
+ * A collapsed card shows its header alone, with the count of the rows it hides; `today` marks the header of Today (proposed, VO-17).
+ */
+function groupCard(name, rows, first, { collapsed = false, today = false } = {}) {
   const closed = (row, at) => row.replace('<li class="task-row"', `<li class="task-row" data-card="true"${at === rows.length - 1 ? ' data-card-end="true"' : ''}`);
-  return groupHeader(name, rows.length, `${first ? '' : ' data-gap="true"'}${rows.length ? '' : ' data-solo="true"'}`) + rows.map(closed).join('');
+  const marks = `${first ? '' : ' data-gap="true"'}${rows.length && !collapsed ? '' : ' data-solo="true"'}${today ? ' data-today="true"' : ''}`;
+  const header = groupHeader(name, rows.length, marks);
+  return collapsed ? header.replace('aria-expanded="true"', 'aria-expanded="false"') : header + rows.map(closed).join('');
 }
 
 /** The task rows, with the upcoming tasks under their own header. */
@@ -1382,8 +1387,55 @@ function listEditor(o) {
   return homeList({ ...o, state: '' }, { connected, panel: editorPanel('List', body, { close: 'list' }) });
 }
 
+/* ---------- Calendar day grouping (proposed, VO-17) ---------- */
+
+const [PLUMBER, GRANT, PAINT, SLIDES, SPORT, CALORIES, FENCE, MOWER] = ['Call the plumber', 'Submit the grant report', 'Buy paint', 'Prepare slides', 'Sport', 'Calories', 'Paint the garden fence', 'Buy a new lawn mower']
+  .map((start) => TASKS.find((task) => task.text.startsWith(start)));
+/** A task of the Calendar day examples, with its due time alone, since the group names the day. */
+const atTime = (task, due, more = {}) => ({ ...task, due, ...more });
+const NOVEL = { text: 'Read the novel from the library' };
+
+/**
+ * The groups of the Calendar day state `kind`: one card per day in date order, then No due date.
+ * Today is Tue 17 Nov. Tasks sort by Due time ascending inside a day, so tasks without a due time come last.
+ */
+function calendarGroups(kind) {
+  const overdue = (task, due) => atTime(task, due, { track: 'overdue' });
+  const today = [
+    atTime({ text: 'Send the invoice to the client', lists: ['Work'] }, '09:00'), atTime(PAINT, '18:00'), CALORIES,
+  ];
+  const later = [
+    ['Tomorrow', [atTime(SLIDES, '16:00')]],
+    ['Fri 20 Nov', [atTime({ text: 'Renew the car insurance', lists: ['Home'] }, '10:00')]],
+    ['Sun 22 Nov', [SPORT]],
+    ['Mon 4 Jan 2027', [atTime({ text: 'File the tax return', lists: ['Work'] }, '12:00')]],
+  ];
+  if (kind === 'calendar-empty') {
+    return [['No due date', [FENCE, MOWER, NOVEL]]];
+  }
+  const past = kind === 'calendar-past'
+    ? [['Fri 13 Nov', [overdue({ text: 'Renew the library card', lists: ['Home'] }, '10:00')]], ['Yesterday', [overdue(PLUMBER, '16:00'), atTime(GRANT, '17:00')]]]
+    : [['Overdue', [PLUMBER]], ['Earlier', [GRANT]]];
+  return [...past, ['Today', today], ...later, ['No due date', [FENCE, MOWER]]];
+}
+
+/** The task list of a Calendar day state: every group a card, Today marked, and Tomorrow folded in the collapsed state. */
+function calendarList(kind) {
+  const groups = calendarGroups(kind);
+  const cards = groups.map(([name, tasks], at) => groupCard(name, tasks.map((task) => taskRow(task)), at === 0, { today: name === 'Today', collapsed: kind === 'calendar-collapsed' && name === 'Tomorrow' }));
+  const count = groups.reduce((sum, [, tasks]) => sum + tasks.length, 0);
+  return { rows: `<ul class="task-list" aria-label="All tasks">${cards.join('')}</ul>`, info: `${count} tasks · Grouped by Calendar day · Sorted by Due time, earliest` };
+}
+
+/** All tasks grouped by Calendar day. */
+function calendarDay(o) {
+  const { rows, info } = calendarList(o.state);
+  return allTasks(o, { view: taskView(rows), action: addBar({ info, reset: true }) });
+}
+
 function viewOptions(o) {
   const grouped = ['grouped', 'hidden'].includes(o.state);
+  const calendar = o.state === 'calendar-day';
   const ended = o.state === 'ended';
   const hideLists = o.state === 'hidden';
   const listView = ['list', 'list-status'].includes(o.state);
@@ -1397,7 +1449,7 @@ function viewOptions(o) {
   const body = `<div class="view-options"><div class="view-options__content"><div class="view-options__top">${button('Reset', 'button--secondary view-options__reset')}</div>`
     + `<h3 class="view-options__heading">Filter</h3><div class="view-options__rows">${listView ? '' : row('Lists', 'All')}${row('Status', 'All')}${row('Due', 'Any')}${row('Created', 'Any')}</div>`
     + `<label class="choice"><input type="checkbox" checked>Show upcoming</label><label class="choice"><input type="checkbox"${ended ? ' checked' : ''}>Show ended</label>`
-    + select('Group by', listView ? ['None', 'Due date', 'Status'] : ['None', 'List', 'Due date', 'Status'], grouped ? 'List' : 'None', 'view-options__group')
+    + select('Group by', listView ? ['None', 'Due date', 'Calendar day', 'Status'] : ['None', 'List', 'Due date', 'Calendar day', 'Status'], calendar ? 'Calendar day' : grouped ? 'List' : 'None', 'view-options__group')
     + (grouped ? `<label class="choice"><input type="checkbox"${hideLists ? ' checked' : ''}>Hide lists without open tasks</label>` : '')
     + select('Sort by', ['Due time', 'Created', 'Description', 'Manual order'], grouped ? 'Created' : 'Due time', 'view-options__sort')
     + segmented('Direction', ['Ascending', 'Descending'], grouped ? 'Descending' : 'Ascending', 'view-options__direction')
@@ -1407,8 +1459,9 @@ function viewOptions(o) {
     return groupCard(name, tasks.map((task) => taskRow({ ...task, lists: undefined })), at === 0);
   }).join('');
   const examples = ended ? [...TASKS, { text: 'Finished weekly review', status: 'completed', repeat: 'Weekly' }] : TASKS;
-  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupCard('Archive', [taskRow({ text: 'File old papers', status: 'completed' })], false)}</ul>` : taskList('All tasks', examples);
-  const info = grouped ? { info: `${hideLists ? '9' : '10'} tasks · Grouped by List${hideLists ? ' · Hide lists without open tasks' : ''} · Sorted by Created, newest`, reset: true } : ended ? { info: '10 tasks · Show ended', reset: true } : {};
+  const days = calendarList('calendar-day');
+  const rows = calendar ? days.rows : grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupCard('Archive', [taskRow({ text: 'File old papers', status: 'completed' })], false)}</ul>` : taskList('All tasks', examples);
+  const info = calendar ? { info: days.info, reset: true } : grouped ? { info: `${hideLists ? '9' : '10'} tasks · Grouped by List${hideLists ? ' · Hide lists without open tasks' : ''} · Sorted by Created, newest`, reset: true } : ended ? { info: '10 tasks · Show ended', reset: true } : {};
   if (listView) {
     return homeList(o, { panel: editorPanel('View options', body, { close: 'list' }) });
   }
@@ -1772,6 +1825,13 @@ const SHARING_CSS = `/*
 .sharing__tip { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 1; }
 `;
 
+const CALENDAR_CSS = `/*
+ * Calendar day grouping (proposed, VO-17), loaded after the app stylesheet in the Calendar day states.
+ * The header of Today carries a quiet marker: a small dot in the primary color before its name.
+ */
+.group-header[data-today] .group-header__name::before { content: ''; display: inline-block; inline-size: 0.5rem; block-size: 0.5rem; margin-inline-end: var(--space-2); border-radius: 50%; background-color: var(--color-primary); vertical-align: 0.0625em; }
+`;
+
 const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in each preview. */
 :root { --wf-note-ink: light-dark(#6d28d9, #c4b5fd); }
 /* Wireframe annotation: what a row's click does; not part of the design. */
@@ -1971,9 +2031,15 @@ const SCREENS = [
     }),
   },
   {
-    id: 'all-tasks', caption: 'Rows show status, count badge or goal meter, and meta line; a tap ticks or logs, and a row opens the editor.',
-    states: [state('rows', 'Tasks'), state('search', 'Searching'), state('suggestions', 'List suggestions'), state('ticked', 'After a tick')],
+    id: 'all-tasks', caption: 'Rows show status, count badge or goal meter, and meta line; a tap ticks or logs, and a row opens the editor. Grouped by Calendar day, each day is a card in date order.',
+    states: [
+      state('rows', 'Tasks'), state('search', 'Searching'), state('suggestions', 'List suggestions'), state('ticked', 'After a tick'),
+      state('calendar-day', 'Calendar day'), state('calendar-collapsed', 'Calendar day, Tomorrow collapsed'), state('calendar-past', 'Calendar day, past days'), state('calendar-empty', 'Calendar day, no due dates'),
+    ],
     render: (o) => {
+      if (o.state?.startsWith('calendar')) {
+        return calendarDay(o);
+      }
       if (o.state === 'suggestions') {
         return allTasks(o, { action: addBar({ value: 'Fix bug [de', suggestions: true }) });
       }
@@ -2004,7 +2070,7 @@ const SCREENS = [
   },
   {
     id: 'view-options', caption: 'Opens where the editors open; changes apply at once, and the info line reports them.',
-    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view'), state('status', 'Status choices'), state('list-status', 'List view status choices')], render: viewOptions,
+    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('calendar-day', 'Grouped by Calendar day'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view'), state('status', 'Status choices'), state('list-status', 'List view status choices')], render: viewOptions,
   },
   {
     id: 'lists', caption: 'Every list with its counts and sharing state; the bar searches or adds a list.',
@@ -2164,6 +2230,12 @@ async function draw(frame, screen, stateId) {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';
     styles.textContent = SHARING_CSS;
+    doc.head.append(styles);
+  }
+  if (stateId?.startsWith('calendar')) {
+    const styles = doc.createElement('style');
+    styles.id = 'wf-entry-styles';
+    styles.textContent = CALENDAR_CSS;
     doc.head.append(styles);
   }
   if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'].includes(screen.id)) {
