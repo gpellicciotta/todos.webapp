@@ -563,17 +563,34 @@ Home                                                              3
 - **[Decided]** The typed text lasts for the session only, so a reload never hides tasks behind forgotten text.
   A field with text is visible, so the filter is never hidden.
 - A viewer of a shared list sees "Search tasks" and no Add button (`VO-14`).
-- **[Decided]** Typed syntax sets the new task (`TSK-14`), such as `Buy paint tomorrow 18:00 [Home]`.
-  - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
-    Short names such as `sun` stay text, so words like "sun cream" never set a date.
-  - Times: `hh:mm` in 24-hour form, or `6 pm`, `6pm`, and `6:30 am`.
-    A time alone means today, or tomorrow once it passed; a weekday rolls a week once its time passed.
-  - A date alone keeps the 23:59 rule (`TSK-6`). The first date and the first time count; later ones stay text.
+- **[Decided]** Bracket tags set the new task (`TSK-14`), such as `Water plants [due: tomorrow 9am] [Home]`.
+  Only a bracket starts syntax; a word outside brackets, such as `tomorrow`, always stays in the description.
+  This replaces the earlier bare date and time words, which also changed descriptions such as "Call on friday".
   - `[name]` names a list, ignoring case, accents, and repeated or surrounding spaces (`LST-10`).
-    Punctuation must match. Only addable lists match (`SHR-4`); unknown brackets remain in the description.
-  - A backslash keeps a token as text, such as `\tomorrow` or `\[Home]`.
-  - Recognized tokens leave the description; text with nothing else left adds as typed and sets nothing.
-  - A muted preview line under the field names what Add sets, such as "Due tomorrow 18:00 · List: Home".
+    Punctuation must match. Only addable lists match (`SHR-4`).
+  - `[due: when]` sets the due time. The `when` holds a date, a time, or both, in either order.
+    - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
+      Short names such as `sun` are no date.
+    - Times: `hh:mm` in 24-hour form, or `6 pm`, `6pm`, and `6:30 am`.
+      A time alone means today, or tomorrow once it passed; a weekday rolls a week once its time passed.
+    - A date alone keeps the 23:59 rule (`TSK-6`).
+  - `[repeat: rule]` makes the task recur (`TSK-16`). The rule is one of these, in the browser's timezone:
+    - `daily`, `weekly`, `monthly`, or `yearly`.
+    - `every unit` or `every N units`, with `day`, `week`, `month`, or `year` and an interval from 1 to 99.
+    - Either form may end with `until yyyy-mm-dd` or `for N times`.
+    - Cron expressions are not read: a recurrence is a whole period of the unit, never a time of day or a weekday.
+  - A recurring task has no due time, since its periods end it (`TSK-16`).
+    A `[due: …]` next to a `[repeat: …]` is therefore not read, and the preview names the conflict.
+  - A tag the parser cannot read stays in the description, with a warning in the preview, such as "Can't read “[due: soon]”".
+    The keywords `due` and `repeat` are English for now; a later task adds a table of words per language.
+    The keyword wins, so a list whose name starts with `due:` or `repeat:` cannot be tagged by typing; rename it.
+  - A backslash before a bracket keeps it as text and starts no syntax, such as `\[Home]`.
+  - Recognized tags leave the description; text with nothing else left adds as typed and sets nothing.
+  - Typing `[` is the one entry point to every tag:
+    - The suggestions list the addable lists first, then the keywords `due:` and `repeat:`, filtered as the user types.
+    - After `[due: ` a date and time picker opens; after `[repeat: ` the common rules are suggested.
+    - Choosing a suggestion or a picker value writes the tag text, so the typed syntax and the pickers stay one language.
+  - A muted preview line under the field names what Add sets, such as "Due tomorrow 09:00 · List: Home" or "Repeats every 2 weeks".
     The field names the line in `aria-describedby`; Add anyway and the add hint use the parsed description.
   - Search keeps the raw typed text. In a list view, the task keeps that list, and tags add more lists.
 

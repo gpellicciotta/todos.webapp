@@ -102,8 +102,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - TSK-12: Every task records its creation time and last update time, which every change of it or its parts moves.
 - TSK-13: A task added from the add field opens in the editor on a wide screen; the field keeps the focus.
   A compact screen opens no editor, so tasks can be added in a row.
-- TSK-14: A due date, a time, and list tags typed in the add field set the new task's due time and lists.
+- TSK-14: Bracket tags typed in the add field set the new task's lists, due time, and recurrence:
+  `[list-name]`, `[due: when]`, and `[repeat: rule]`. Words outside brackets always stay in the description.
   A preview line under the field names what the add will set; the parser works offline, in US English.
+  Typing `[` offers the tags, and each tag opens a suggestion list or picker for its value.
 - TSK-15: Users set a task's goal: Check, At least, or At most a target of a measure.
   The measure counts checks, sums time spent or amounts, or takes the latest value.
   Check count and time targets are whole numbers from 1 to 999,999,999,999.
