@@ -581,9 +581,15 @@
             <div class="choice-group">
               <label class="choice"><input type="checkbox" checked> To do</label>
               <label class="choice"><input type="checkbox" checked> In progress</label>
-              <label class="choice"><input type="checkbox"> Completed</label>
-              <label class="choice"><input type="checkbox"> Cancelled</label>
-              <label class="choice"><input type="checkbox"> Finished today only</label>
+              <div class="choice-brace">
+                <div class="choice-brace__items">
+                  <label class="choice"><input type="checkbox"> Completed</label>
+                  <label class="choice"><input type="checkbox"> Failed</label>
+                  <label class="choice"><input type="checkbox"> Cancelled</label>
+                </div>
+                <svg class="choice-brace__mark" viewBox="0 0 12 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 1Q6 1 6 8V18Q6 24 11 24Q6 24 6 30V40Q6 47 1 47"/></svg>
+                <label class="choice"><input type="checkbox"> Finished today only</label>
+              </div>
             </div>
             <div class="popover__actions">
               <button class="button button--quiet is-focus" type="button">Clear</button>
@@ -599,9 +605,15 @@
             <div class="choice-group">
               <label class="choice"><input type="checkbox" value="To do"> To do</label>
               <label class="choice"><input type="checkbox" value="In progress"> In progress</label>
-              <label class="choice"><input type="checkbox" value="Completed"> Completed</label>
-              <label class="choice"><input type="checkbox" value="Cancelled"> Cancelled</label>
-              <label class="choice"><input type="checkbox" data-toggle="finishedToday"> Finished today only</label>
+              <div class="choice-brace">
+                <div class="choice-brace__items">
+                  <label class="choice"><input type="checkbox" value="Completed"> Completed</label>
+                  <label class="choice"><input type="checkbox" value="Failed"> Failed</label>
+                  <label class="choice"><input type="checkbox" value="Cancelled"> Cancelled</label>
+                </div>
+                <svg class="choice-brace__mark" viewBox="0 0 12 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 1Q6 1 6 8V18Q6 24 11 24Q6 24 6 30V40Q6 47 1 47"/></svg>
+                <label class="choice"><input type="checkbox" data-toggle="finishedToday"> Finished today only</label>
+              </div>
             </div>
             <div class="popover__actions">
               <button class="button button--quiet" type="button" data-popover-clear>Clear</button>

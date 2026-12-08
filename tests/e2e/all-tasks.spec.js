@@ -1195,6 +1195,60 @@ test('Finished today only shows open tasks and the tasks finished today, survive
 });
 
 for (const width of [390, 1280]) {
+  test(`a curly brace ties Completed, Failed, and Cancelled to Finished today only, level with its tip, in every view at ${width} px (TV-14)`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await openApp(page);
+    await seed(page);
+    const homeId = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const home = (await store.listLists()).find((list) => list.name === 'Home');
+      store.close();
+      return home.id;
+    });
+    for (const hash of ['#/tasks', `#/lists/${homeId}`]) {
+      await page.goto(`/${hash}`);
+      await expect(page.locator('.task-row').first()).toBeVisible();
+      await page.getByRole('button', { name: /actions$/ }).click();
+      await page.getByRole('menuitem', { name: 'Edit view options' }).click();
+      const options = page.locator('[data-editor-slot] .view-options');
+      await expect(options).toBeVisible();
+      const region = await openRow(options, 'Status');
+      const group = region.locator('.choice-brace');
+      const items = group.locator('.choice-brace__items');
+      const mark = group.locator('.choice-brace__mark');
+      const finished = group.getByLabel('Finished today only');
+      await expect(items.locator('.choice')).toHaveText(['Completed', 'Failed', 'Cancelled'].map((name) => new RegExp(`^\\s*${name}$`)));
+      const [itemsBox, markBox, checkBox, completedBox, cancelledBox, regionBox, toDoBox] = await Promise.all([
+        items.boundingBox(), mark.boundingBox(), finished.boundingBox(),
+        items.locator('.choice').first().boundingBox(), items.locator('.choice').last().boundingBox(), region.boundingBox(),
+        region.locator('.choice').first().boundingBox(),
+      ]);
+      const tag = `${hash} at ${width}px`;
+      // The brace spans the three statuses, and its tip sits level with the middle of the checkbox.
+      assertTopAligned(markBox, completedBox, { label: `${tag}: brace top at Completed` });
+      expect(Math.abs((markBox.y + markBox.height) - (cancelledBox.y + cancelledBox.height)), `${tag}: brace bottom at Cancelled`).toBeLessThanOrEqual(2);
+      expect(Math.abs((checkBox.y + checkBox.height / 2) - (markBox.y + markBox.height / 2)), `${tag}: checkbox middle level with the brace tip`).toBeLessThanOrEqual(1);
+      // Proximity: the brace hugs the statuses, and the checkbox follows the brace, to its right.
+      expect(markBox.x - (itemsBox.x + itemsBox.width), `${tag}: brace right of the statuses`).toBeGreaterThanOrEqual(0);
+      expect(markBox.x - (itemsBox.x + itemsBox.width), `${tag}: brace close to the statuses`).toBeLessThanOrEqual(12);
+      expect(checkBox.x - (markBox.x + markBox.width), `${tag}: checkbox right of the brace`).toBeGreaterThanOrEqual(0);
+      expect(checkBox.x - (markBox.x + markBox.width), `${tag}: checkbox close to the brace`).toBeLessThanOrEqual(24);
+      // To do and In progress stay above the group, aligned with the other choices.
+      expect(Math.abs(toDoBox.x - completedBox.x), `${tag}: choices share the left edge`).toBeLessThanOrEqual(2);
+      expect(checkBox.x + checkBox.width, `${tag}: checkbox inside the panel`).toBeLessThanOrEqual(regionBox.x + regionBox.width);
+      await expect(group.locator('.choice').last()).toContainText('Finished today only');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${tag}: no horizontal scroll`).toBeLessThanOrEqual(0);
+      // The checkbox keeps its behavior.
+      await finished.check();
+      await expect(options.getByRole('button', { name: /^Status/ })).toContainText('finished today');
+      await finished.uncheck();
+      await expect(options.getByRole('button', { name: /^Status/ })).not.toContainText('finished today');
+    }
+    expect(problems).toEqual([]);
+  });
+
   test(`task row description links open without opening the editor and keep row layout and shortcuts at ${width} px (TSK-19, NOT-7)`, async ({ page, context }) => {
     const problems = watch(page);
     await page.setViewportSize({ width, height: 844 });

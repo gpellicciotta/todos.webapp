@@ -77,6 +77,38 @@
 }
 
 /*
+ * Choice brace: a curly brace ties a stack of choices to one choice at its right (Finished today only).
+ * The brace stretches over the stack, and its tip sits at the middle, level with the centered choice.
+ */
+.choice-brace {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  align-items: center;
+}
+
+.choice-brace__items {
+  display: grid;
+}
+
+.choice-brace__mark {
+  align-self: stretch;
+  inline-size: var(--space-3);
+  margin-inline-start: var(--space-1);
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  overflow: visible;
+}
+
+.choice-brace__mark path {
+  vector-effect: non-scaling-stroke;
+}
+
+/*
  * Filter chip: a button that opens a filter popover, so it carries aria-expanded and never aria-pressed.
  * Active chips set data-active="true" and show their value, such as "Status: open".
  */

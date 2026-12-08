@@ -1,11 +1,11 @@
 {
-  "version": "2026-12-08.3",
+  "version": "2026-12-08.4",
   "files": {
     "index.html": "065f8bf0b341d9b239a41867aadd5651325793e3c6bc3f1757e51c64fc1bfbff",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "9e0e497e4f20418be862941e7fdc6503df7f956b38dd574b2717a75633f12709",
-    "css/app-components.css": "f04d723f711e2d97ac55d31f0bad6771f6d4f2c72ab07d54aeb2af896d5b913e",
+    "css/app-components.css": "a9b7dbbe29cd0f2b46f32607e7220c02733948fd4d18195cb8ff150800c54e1a",
     "css/app-chrome.css": "a4670f791c218318c2290ee60ed582f3286b36aaedbd0482043a8060fa161c78",
     "css/views.css": "e2aef4e6c135867e51d0f272e33258d500a8566e84b3168288981de8530fecc9",
     "img/icons.svg": "d8c95726cba325e339e3b45fcef369e14a94f6619ad99d42a65e7feb0d86bcee",
@@ -98,7 +98,7 @@
     "js/views/records.js": "5a9ff4c98a6cd8a066c1d2df5349915927f3f6364d690e5fa2c80bc92a73ae99",
     "js/views/task-history.js": "2b5bd3ba2696bceeb5fca7902bf98a3f5f527c21a8b8affc9679821d26408e6f",
     "js/views/task-list.js": "0e7fc5ad0d706e153aa947e102a7d24a749dec2c9553e6638fd20c4eea2b0e41",
-    "js/views/view-controls.js": "79197fa2bad33af3088d88b9a90e7e48a66806d76f388943d1e1ed11e0427150",
+    "js/views/view-controls.js": "2e742bd6fbe6dfb5a57430bacd759fa72c3e7254e79dc8fbd00f5fd04f4d8714",
     "vendor/design/css/base.css": "46b65af8acf470f4e01723f93a0150ce111c3877592518b0fa120e20656f63a5",
     "vendor/design/css/components/account-menu.css": "96db76ceb23a45cbd29f2ef63180ca1a913214813d32af6f5fe168989f473dfc",
     "vendor/design/css/components/avatar.css": "65f06c81623ffeaacfde86b19d77e9f478b44ddccbdee3e4355e9a3fc5c65cf6",

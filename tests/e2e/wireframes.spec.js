@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { assertCenterAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertCenterAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -647,6 +647,33 @@ test('utility views provide an aligned close control', async ({ page }) => {
     const state = await page.evaluate((id) => window.wireframes.screens.find((entry) => entry.id === id).states[0].id, screen);
     await show(page, screen, state, 'light');
     await expect(page.frameLocator('iframe[title="Phone preview"]').locator('.utility-close')).toHaveCount(0);
+  }
+  expect(problems).toEqual([]);
+});
+
+test('the view options wireframe draws a curly brace from Completed, Failed, and Cancelled to Finished today only (TV-14)', async ({ page }) => {
+  const problems = await open(page);
+  for (const state of ['status', 'list-status']) {
+    await show(page, 'view-options', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const group = frame.locator('.choice-brace');
+      const items = group.locator('.choice-brace__items');
+      const mark = group.locator('.choice-brace__mark');
+      const finished = group.getByLabel('Finished today only');
+      await expect(items.locator('.choice'), tag).toHaveText(['Completed', 'Failed', 'Cancelled'].map((name) => new RegExp(`^\\s*${name}$`)));
+      await expect(frame.getByLabel('To do', { exact: true }), tag).toBeVisible();
+      await expect(frame.getByLabel('In progress', { exact: true }), tag).toBeVisible();
+      await expect(finished, tag).not.toBeChecked();
+      const [markBox, checkBox, completedBox, cancelledBox] = await Promise.all([
+        mark.boundingBox(), finished.boundingBox(), items.locator('.choice').first().boundingBox(), items.locator('.choice').last().boundingBox(),
+      ]);
+      assertTopAligned(markBox, completedBox, { label: `${tag}: brace top at Completed` });
+      expect(Math.abs((markBox.y + markBox.height) - (cancelledBox.y + cancelledBox.height)), `${tag}: brace bottom at Cancelled`).toBeLessThanOrEqual(2);
+      expect(Math.abs((checkBox.y + checkBox.height / 2) - (markBox.y + markBox.height / 2)), `${tag}: checkbox middle level with the brace tip`).toBeLessThanOrEqual(1);
+      expect(checkBox.x, `${tag}: checkbox right of the brace`).toBeGreaterThanOrEqual(markBox.x + markBox.width);
+    }
   }
   expect(problems).toEqual([]);
 });

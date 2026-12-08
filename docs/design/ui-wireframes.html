@@ -1359,8 +1359,13 @@ function viewOptions(o) {
   const grouped = ['grouped', 'hidden'].includes(o.state);
   const ended = o.state === 'ended';
   const hideLists = o.state === 'hidden';
-  const listView = o.state === 'list';
-  const row = (label, value) => `<button class="view-options__row" type="button" aria-expanded="false"><span class="view-options__label">${label}</span><span class="view-options__value">${value}</span>${icon('chevron-down')}</button>`;
+  const listView = ['list', 'list-status'].includes(o.state);
+  const statusOpen = ['status', 'list-status'].includes(o.state);
+  const choice = (text) => `<label class="choice"><input type="checkbox" checked>${text}</label>`;
+  const braceMark = '<svg class="choice-brace__mark" viewBox="0 0 12 48" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M1 1Q6 1 6 8V18Q6 24 11 24Q6 24 6 30V40Q6 47 1 47"/></svg>';
+  const statusRegion = '<div class="choice-group view-options__region" role="group" aria-label="Status">' + choice('To do') + choice('In progress')
+    + `<div class="choice-brace"><div class="choice-brace__items">${choice('Completed')}${choice('Failed')}${choice('Cancelled')}</div>${braceMark}<label class="choice"><input type="checkbox">Finished today only</label></div></div>`;
+  const row = (label, value) => `<button class="view-options__row" type="button" aria-expanded="${label === 'Status' && statusOpen}"><span class="view-options__label">${label}</span><span class="view-options__value">${value}</span>${icon('chevron-down')}</button>${label === 'Status' && statusOpen ? statusRegion : ''}`;
   const select = (label, options, value, classes) => `<h3 class="view-options__heading">${label}</h3><select class="field__control ${classes}" aria-label="${label}">${options.map((option) => `<option${option === value ? ' selected' : ''}>${option}</option>`).join('')}</select>`;
   const body = `<div class="view-options"><div class="view-options__content"><div class="view-options__top">${button('Reset', 'button--secondary view-options__reset')}</div>`
     + `<h3 class="view-options__heading">Filter</h3><div class="view-options__rows">${listView ? '' : row('Lists', 'All')}${row('Status', 'All')}${row('Due', 'Any')}${row('Created', 'Any')}</div>`
@@ -1956,7 +1961,7 @@ const SCREENS = [
   },
   {
     id: 'view-options', caption: 'Opens where the editors open; changes apply at once, and the info line reports them.',
-    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view')], render: viewOptions,
+    states: [state('default', 'Defaults'), state('grouped', 'Grouped by list'), state('ended', 'Show ended'), state('hidden', 'Lists hidden'), state('list', 'List view'), state('status', 'Status choices'), state('list-status', 'List view status choices')], render: viewOptions,
   },
   {
     id: 'lists', caption: 'Every list with its counts and sharing state; the bar searches or adds a list.',

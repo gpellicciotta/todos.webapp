@@ -106,6 +106,23 @@ test.describe('menu behavior', () => {
 });
 
 test.describe('popover behavior', () => {
+  test('the Status popover samples tie Completed, Failed, and Cancelled to Finished today only with a brace (TV-14)', async ({ page }) => {
+    await page.goto(GALLERY);
+    await page.locator('#popover-demo-trigger').click();
+    for (const popover of [page.locator('.popover[aria-labelledby="popover-status-title"]'), page.locator('#popover-demo')]) {
+      const group = popover.locator('.choice-brace');
+      await expect(group.locator('.choice-brace__items .choice')).toHaveText(['Completed', 'Failed', 'Cancelled'].map((name) => new RegExp(`^\\s*${name}$`)));
+      const [mark, check, first, last] = await Promise.all([
+        group.locator('.choice-brace__mark').boundingBox(), group.getByRole('checkbox', { name: 'Finished today only' }).boundingBox(),
+        group.locator('.choice-brace__items .choice').first().boundingBox(), group.locator('.choice-brace__items .choice').last().boundingBox(),
+      ]);
+      expect(Math.abs(mark.y - first.y)).toBeLessThanOrEqual(2);
+      expect(Math.abs((mark.y + mark.height) - (last.y + last.height))).toBeLessThanOrEqual(2);
+      expect(Math.abs((check.y + check.height / 2) - (mark.y + mark.height / 2))).toBeLessThanOrEqual(1);
+      expect(check.x).toBeGreaterThanOrEqual(mark.x + mark.width);
+    }
+  });
+
   test('keyboard alone opens the filter popover, sets a filter, and closes it', async ({ page }) => {
     const problems = watch(page);
     await page.goto(GALLERY);
@@ -137,7 +154,7 @@ test.describe('popover behavior', () => {
     await expect(popover).toBeHidden();
 
     await page.keyboard.press('Enter');
-    for (let presses = 0; presses < 4; presses++) {
+    for (let presses = 0; presses < 5; presses++) {
       await page.keyboard.press('Tab');
     }
     await expect(popover.getByRole('checkbox', { name: 'Finished today only' })).toBeFocused();

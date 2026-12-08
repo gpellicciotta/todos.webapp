@@ -654,6 +654,32 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     expect(panel.body.querySelector('[data-row="statuses"] .view-options__value').textContent).toBe('3 statuses');
   });
 
+  it('ties Completed, Failed, and Cancelled to Finished today only with a curly brace, in both views (TV-14)', async () => {
+    for (const kind of ['tasks', 'list']) {
+      controller?.destroy();
+      document.body.innerHTML = '';
+      models.list.select('l-home');
+      await mount(kind);
+      const region = panel.body.querySelector('[data-region="statuses"]');
+      const group = region.querySelector('.choice-brace');
+      expect(group, kind).not.toBeNull();
+      const items = group.querySelector('.choice-brace__items');
+      const within = (parent) => [...parent.querySelectorAll('input[data-filter="statuses"]')].map((input) => input.value);
+      expect(within(items), kind).toEqual(['completed', 'failed', 'cancelled']);
+      expect(within(region), kind).toEqual(['ready', 'in-progress', 'completed', 'failed', 'cancelled']);
+      expect(region.querySelector('input[value="ready"]').closest('.choice-brace'), kind).toBeNull();
+      expect(region.querySelector('input[value="in-progress"]').closest('.choice-brace'), kind).toBeNull();
+      const brace = group.querySelector('.choice-brace__mark');
+      expect(brace.getAttribute('aria-hidden'), kind).toBe('true');
+      const finished = group.querySelector('input[data-toggle="finishedToday"]');
+      expect(finished.closest('.choice').parentElement, kind).toBe(group);
+      // The brace sits between the three statuses and the checkbox.
+      const order = [...group.children];
+      expect(order.indexOf(items) < order.indexOf(brace) && order.indexOf(brace) < order.indexOf(finished.closest('.choice')), kind).toBe(true);
+      expect(region.querySelector('input[data-toggle="showUpcoming"]').closest('.choice-brace'), kind).toBeNull();
+    }
+  });
+
   it('shows a stored Finished today only choice, offers it in a list view, and Reset clears it (TV-14, VO-8)', async () => {
     models.list.select('l-home');
     models.list.set({ ...models.list.get(), filter: { statuses: [], finishedToday: true } });

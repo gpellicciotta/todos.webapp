@@ -565,6 +565,26 @@ export function createViewModel(view, getStorage) {
 }
 
 /**
+ * Create the curly brace that ties the finished statuses to Finished today only (`TV-14`).
+ * Its tip sits at the middle of its height, so a checkbox centered beside it sits level with the tip.
+ * @param {Document} doc the document
+ * @returns {SVGElement} the decorative brace
+ */
+function braceMark(doc) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = doc.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'choice-brace__mark');
+  svg.setAttribute('viewBox', '0 0 12 48');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = doc.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M1 1Q6 1 6 8V18Q6 24 11 24Q6 24 6 30V40Q6 47 1 47');
+  svg.append(path);
+  return svg;
+}
+
+/**
  * Create a button.
  * @param {Document} doc the document
  * @param {string} className the class
@@ -699,7 +719,15 @@ export function mountViewOptions(panel, route, context) {
       const showEnded = choice(key, 'true', STRINGS.showEnded);
       delete showEnded.firstElementChild.dataset.filter;
       showEnded.firstElementChild.dataset.toggle = 'showEnded';
-      return [...STATUSES.map((status) => choice(key, status, STATUS_LABELS[status])), finishedToday, showUpcoming, showEnded];
+      // A curly brace ties Completed, Failed, and Cancelled to the checkbox at its right; its tip sits level with the checkbox middle.
+      const group = make(doc, 'div', 'choice-brace');
+      const items = make(doc, 'div', 'choice-brace__items');
+      items.append(...STATUSES.filter((status) => !OPEN_STATUSES.includes(status)).map((status) => choice(key, status, STATUS_LABELS[status])));
+      group.append(items, braceMark(doc), finishedToday);
+      return [
+        ...OPEN_STATUSES.map((status) => choice(key, status, STATUS_LABELS[status])),
+        group, showUpcoming, showEnded,
+      ];
     }
     if (key === 'due') {
       return [...DUE_OPTIONS.map((option) => choice(key, option, DUE_LABELS[option])), rangeFields(key)];
