@@ -5,20 +5,21 @@ session: claude-20261208-c180ec
 needs: []
 branch: task/T0399-show-the-finished-today-only-checkbox-right-of
 worktree: .plan/work/T0399-show-the-finished-today-only-checkbox-right-of
-status: active
+status: completed
 started_at: "2026-12-07T20:14:25Z"
-ended_at: —
+ended_at: "2026-12-08T08:05:03Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 387.9, input: 324461, output: 30147, cache_read: 6706661}
+  worker: {turns: 3, duration_s: 493.2, input: 324497, output: 34296, cache_read: 7470595, cache_write: 30909}
 work_duration: 397.2
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-08T07:25:03Z"
 reviewed_by: "@gpellicciotta"
 contributors: "@gemini"
+completion-commit: 804f93a64affaa795838e54e3c4dc3e09d782026
 ---
 # T0399: Show the Finished today only checkbox right of a curly brace around Completed, Failed, and Cancelled in the Status filter
 
@@ -78,4 +79,7 @@ Size estimate: 7 files, 160 lines
   Merged main into the task branch, resolved changelog and service worker conflicts, bumped VERSION to 2026-12-08.4, regenerated hashes.
   - Vitest: 90 files, 2548 tests passed; check:sw OK.
   - Playwright not rerun: proxy blocks webServer here.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
