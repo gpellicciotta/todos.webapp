@@ -1,10 +1,10 @@
 /**
  * User menu: the vendored account menu at the end of the top bar, kept current with the session.
  *
- * The menu holds the account, Recycle bin, Settings, and Help; Foods lives in the navigation when its setting is on.
+ * The menu holds the account, Stats, Recycle bin, Settings, and Help; Foods lives in the navigation when its setting is on.
  * Local mode shows the person icon named Local User. A connected account shows its initials and its name.
- * The button's hover text and accessible name are the user name. The menu shows the name, then four items,
- * each with its icon: the connection state, which opens Connect, then Recycle bin, Settings, and Help.
+ * The button's hover text and accessible name are the user name. The menu shows the name, then five items,
+ * each with its icon: the connection state, which opens Connect, then Stats, Recycle bin, Settings, and Help.
  * The items carry `data-nav`, so the shell marks the current route.
  * An expired session says Sign in needed; the Sign in button sits in the session banner (see views/sync-indicator.js).
  * The menu re-reads the session when it changes and each time it opens.
@@ -22,14 +22,20 @@ export const USER_STRINGS = Object.freeze({
   localOnly: 'Local only',
   connected: 'Connected',
   signInNeeded: 'Sign in needed',
+  stats: 'Stats',
   bin: 'Recycle bin',
   foods: 'Foods',
   settings: 'Settings',
   help: 'Help',
 });
 
+/** The sprite of the app's own icons, for items whose glyph the look sprite lacks. */
+const APP_ICONS = 'img/icons.svg';
+const SVG = 'http://www.w3.org/2000/svg';
+
 /** Menu items after the status item: the route, the navigation key the shell marks, the icon, and the label. */
 const LINKS = [
+  { hash: '#/stats', nav: 'stats', app: 'stats', label: USER_STRINGS.stats },
   { hash: '#/bin', nav: 'bin', icon: 'bin', label: USER_STRINGS.bin },
   { hash: '#/settings', nav: 'settings', icon: 'settings', label: USER_STRINGS.settings },
   { hash: '#/help', nav: 'help', icon: 'help', label: USER_STRINGS.help },
@@ -48,6 +54,23 @@ function item(doc, hash, nav) {
   link.href = hash;
   link.dataset.nav = nav;
   return link;
+}
+
+/**
+ * Create an icon from the app's own sprite, with the look of the icons of the look sprite.
+ * @param {Document} doc the document
+ * @param {string} id the symbol id in the app sprite
+ * @returns {SVGSVGElement} the decorative icon
+ */
+function appIcon(doc, id) {
+  const svg = doc.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const use = doc.createElementNS(SVG, 'use');
+  use.setAttribute('href', `${APP_ICONS}#${id}`);
+  svg.append(use);
+  return svg;
 }
 
 /**
@@ -93,9 +116,9 @@ export function attachUserMenu(slot, { session }) {
   name.dataset.accountMenuName = '';
   name.setAttribute('aria-hidden', 'true');
   const status = item(doc, '#/connect', 'connect');
-  const links = LINKS.map(({ hash, nav, icon, label }) => {
+  const links = LINKS.map(({ hash, nav, icon, app, label }) => {
     const link = item(doc, hash, nav);
-    link.append(createIcon(doc, icon), doc.createTextNode(label));
+    link.append(app ? appIcon(doc, app) : createIcon(doc, icon), doc.createTextNode(label));
     return link;
   });
   panel.append(name, status, ...links);

@@ -393,6 +393,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
     It sits above its column on `--layer-popover` with `--elevation-1`.
   - The Chart or Table choice is the package `.segmented` control in `.stats__head`; `.stats-table` lists the same values newest first, in 44 px rows.
   - `.stats-row` is one overview row, a link with the task name, completion rate, repeat and goal, streak, and `.stats-dots` of the recent periods.
+    The repeat group and the `.stats-row__goal` text are items of one flex row with `align-items: flex-start`, so their first lines align; a baseline alignment would use the icon's bottom edge.
     Narrow, it takes two lines and a dot strip; from a 40rem container it takes one line with the dots, rate, and streak in fixed columns.
     `.stats-dot` is the status icon itself (`status-completed`, `status-failed`, or `status-in-progress`) at `--icon-md`, colored as in a task row.
   - **[Decided]** The bars follow the status icons: Completed and Failed are solid, as their filled icons are, and the open period is striped, as its half-filled icon is.

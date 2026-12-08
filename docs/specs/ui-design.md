@@ -11,7 +11,7 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 - Same app in both modes: connected mode adds controls but never moves or renames existing ones.
 - Forgiving: deletions go to the recycle bin, and a toast offers Undo.
 - Honest sync: the sync indicator always tells whether data is only local, pending, or synced.
-- Quiet chrome: the account, Recycle bin, Settings, and Help sit behind the user button, since they are needed only now and then.
+- Quiet chrome: the account, Stats, Recycle bin, Settings, and Help sit behind the user button, since they are needed only now and then.
 - Keyboard and touch parity: every drag keeps a keyboard alternative, with no visible button required.
   Every hover or shortcut action stays reachable by a visible control.
 
@@ -74,7 +74,7 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 - They persist per device in `todos.view.panels` as `{sidebar, editor}` in rem, saved when a drag or key step ends (`SYN-13` keeps them local).
 
 ### Navigation Rules
-- Destinations: All tasks, Lists, each single list, Recycle bin, Settings, and Help.
+- Destinations: All tasks, Lists, each single list, Stats, Recycle bin, Settings, and Help.
 - The compact bottom bar holds Tasks and Lists; the wide sidebar holds the same plus every list.
 - The sidebar lists each list with its open task count.
 - **[Decided]** The Sidebar setting can hide lists without ready or in-progress tasks (`LST-16`).
@@ -1323,7 +1323,11 @@ Wireframe: [Stats](../design/ui-wireframes.html#stats); one task: [Stats tab](#s
   - Line 2: the repeat icon, the interval, and the goal, such as "Daily · at most 1,600 kcal", then the streak, such as "2-day streak" or "No streak".
     An ended series adds "Ended 8 Nov" after the goal.
   - The strip holds one dot per period of the last 12, oldest first; a task with fewer shows fewer.
-- The rate and streak follow the [Stats tab](#stats-tab) rules over those 12 periods, which is the tab's default range.
+- The rate and streak follow the [Stats tab](#stats-tab) rules; the strip's 12 periods include the open one, and the rate counts the finished dots.
+  The streak spans every finished period, not only the strip.
+- **[Decided]** Rows without two finished periods follow the rated rows and precede ended series; their rate shows a dash and their streak slot reads "Not enough history yet."
+- While connected, each row reads its occurrences from the service route, as [History](#history-tab) does; local mode and a failed read use the local stores (`STAT-6`).
+  [stats.js](../../src/js/views/stats.js) builds the view; `overviewOf` and `sortOverview` in [stats.js](../../src/js/core/stats.js) compute the rows.
 - A row opens that task on its Stats tab, through `#/tasks/{{task-id}}?tab=stats`; closing the editor shows All tasks.
 - From 40rem of list width, a row becomes one line: name and meta, then the dots, the rate, and the streak, centered on one line.
 - Rows are at least 44 px tall and the whole row is one link; the dots carry a summary for screen readers, such as "Last 12 days: 7 completed, 4 failed, 1 open".

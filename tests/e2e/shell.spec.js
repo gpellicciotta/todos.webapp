@@ -512,7 +512,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const [name, viewport] of [['compact', COMPACT], ['wide', WIDE]]) {
-  test(`the ${name} user button names Local User and opens Recycle bin and Settings`, async ({ page }) => {
+  test(`the ${name} user button names Local User and opens Stats, Recycle bin, and Settings`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize(viewport);
     await page.goto('/');
@@ -541,6 +541,8 @@ for (const [name, viewport] of [['compact', COMPACT], ['wide', WIDE]]) {
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(panel.getByRole('menuitem', { name: 'Local only' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(panel.getByRole('menuitem', { name: 'Stats' })).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(panel.getByRole('menuitem', { name: 'Recycle bin' })).toBeFocused();
     await expect(panel.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
@@ -606,7 +608,7 @@ test('a connected account shows its initials and name, and Connected in the pane
   await button.click();
   await expect(page.locator('.account-menu__panel')).toContainText('Jane Doe');
   await expect(page.locator('.account-menu__panel')).toContainText('Connected');
-  await expect(page.locator('.account-menu__panel').getByRole('menuitem')).toHaveText(['Connected', 'Recycle bin', 'Settings', 'Help']);
+  await expect(page.locator('.account-menu__panel').getByRole('menuitem')).toHaveText(['Connected', 'Stats', 'Recycle bin', 'Settings', 'Help']);
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#/inbox');
@@ -633,7 +635,7 @@ test('an expired session shows a banner with Sign in that opens Settings at the 
   await expect(page.getByRole('heading', { name: 'Connection' })).toBeFocused();
   await page.getByRole('button', { name: 'Jane Doe' }).click();
   await expect(page.locator('.account-menu__panel')).toContainText('Sign in needed');
-  await expect(page.locator('.account-menu__panel').getByRole('menuitem')).toHaveText(['Sign in needed', 'Recycle bin', 'Settings', 'Help']);
+  await expect(page.locator('.account-menu__panel').getByRole('menuitem')).toHaveText(['Sign in needed', 'Stats', 'Recycle bin', 'Settings', 'Help']);
   expect(problems).toEqual([]);
 });
 

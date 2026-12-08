@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statsOf } from '../../src/js/core/stats.js';
+import { goalWords, overviewOf, sortOverview, statsOf } from '../../src/js/core/stats.js';
 
 const DAY = 86_400_000;
 const START = Date.parse('2026-01-01T00:00:00Z');
@@ -217,5 +217,58 @@ describe('statsOf empty input', () => {
     const result = statsOf([], { now: NOW });
     expect(result).toMatchObject({ finished: 0, rate: null, average: null, enough: false, open: null, streak: { current: 0, best: 0 } });
     expect(result.periods).toEqual([]);
+  });
+});
+
+const TASK = { id: 't1', description: 'Calories', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1 }, 'current-occurrence': { 'close-time': null } };
+
+describe('overviewOf', () => {
+  it('counts the finished periods of the strip and keeps the open one as a dot', () => {
+    const row = overviewOf(TASK, series('CFCCCFCFFCCO'), { now: NOW });
+    expect(row.dots).toHaveLength(12);
+    expect(row.dots.at(-1)).toBe('in-progress');
+    expect(row.counts).toEqual({ completed: 7, failed: 4, open: 1 });
+    expect(row.rate).toBeCloseTo(7 / 11);
+    expect(row.streak).toBe(2);
+    expect(row.label).toBe('Daily');
+    expect(row.endedAt).toBeNull();
+  });
+
+  it('keeps only the last 12 periods, with a streak across all of them', () => {
+    const row = overviewOf(TASK, series(`F${'C'.repeat(20)}O`), { now: NOW });
+    expect(row.dots).toHaveLength(12);
+    expect(row.rate).toBe(1);
+    expect(row.streak).toBe(20);
+  });
+
+  it('shows fewer dots for a young task, and no rate before two finished periods', () => {
+    const row = overviewOf(TASK, series('CO'), { now: NOW });
+    expect(row.dots).toEqual(['completed', 'in-progress']);
+    expect(row.enough).toBe(false);
+    expect(row.rate).toBeNull();
+  });
+
+  it('reports the close time of an ended series', () => {
+    const ended = { ...TASK, 'current-occurrence': { 'close-time': '2026-11-08T00:00:00.000Z' } };
+    expect(overviewOf(ended, series('CCF'), { now: NOW }).endedAt).toBe('2026-11-08T00:00:00.000Z');
+  });
+});
+
+describe('sortOverview', () => {
+  it('puts the weakest rate first, then rows without history, then ended series, with ties by name', () => {
+    const row = (name, rate, endedAt = null) => ({ name, rate, endedAt });
+    const sorted = sortOverview([row('Z ended', 0.1, 'x'), row('B young', null), row('Pay', 1), row('Beta', 0.5), row('Alpha', 0.5), row('A young', null)]);
+    expect(sorted.map((item) => item.name)).toEqual(['Alpha', 'Beta', 'Pay', 'A young', 'B young', 'Z ended']);
+  });
+});
+
+describe('goalWords', () => {
+  it('names each measure', () => {
+    expect(goalWords({ direction: 'at-least', measure: 'checks', target: 1, unit: null })).toBe('check off');
+    expect(goalWords({ direction: 'at-least', measure: 'checks', target: 8, unit: null })).toBe('at least 8 checks');
+    expect(goalWords({ direction: 'at-most', measure: 'checks', target: 1, unit: null })).toBe('at most 1 check');
+    expect(goalWords({ direction: 'at-least', measure: 'time', target: 12_000, unit: null })).toBe('at least 3 h 20 min');
+    expect(goalWords({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, 'en-US')).toBe('at most 1,600 kcal');
+    expect(goalWords({ direction: 'at-least', measure: 'reading', target: 70, unit: 'kg' })).toBe('latest value at least 70 kg');
   });
 });

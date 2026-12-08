@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## v1.2.1-pre
 - FrontEnd: Added the stats module that computes completion rate, streaks, averages, entries, and per-period outcomes of recurring tasks (`STAT-1` to `STAT-6`).
+- FrontEnd: Added the Stats overview at `#/stats`, opened from a Stats item in the user menu, listing recurring tasks weakest first with rate, streak, and a strip of 12 period dots (`STAT-5`, `STAT-6`).
 - FrontEnd: Showed behind pace only once half of the window is gone, then judged it by the pace of the window (`TSK-22`).
 - FrontEnd: Rounded the pace of Check count goals down to whole checks when judging behind pace (`TSK-22`).
 - FrontEnd: Shortened multi-day entry times to what their period leaves open: weekday for weeks, weekday and day for months, date for years, ISO otherwise.

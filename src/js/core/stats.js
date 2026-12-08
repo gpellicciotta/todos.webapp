@@ -10,7 +10,8 @@
  * See docs/specs/ui-design.md, Stats Tab and Stats.
  */
 
-import { progressOf } from './progress.js';
+import { recurrenceLabel } from './occurrences.js';
+import { formatMeasure, progressOf } from './progress.js';
 
 /** The ranges a user can choose: the last 12 or 30 finished periods, or all of them. */
 export const RANGES = Object.freeze([12, 30, 'all']);
@@ -157,4 +158,67 @@ export function statsOf(occurrences, { now = new Date(), range = DEFAULT_RANGE, 
     entries: { count, perPeriod: shown.length ? count / shown.length : 0 },
     enough: every.length >= MIN_FINISHED,
   };
+}
+
+/** The periods of an overview row: the last 12, the open one included, so a strip holds at most 12 dots. */
+export const OVERVIEW_PERIODS = 12;
+
+/**
+ * Describe a goal in words, such as `at most 1,600 kcal`, `at least 3 h 20 min`, or `check off`.
+ * @param {{direction: string, measure: string, target: number, unit: string|null}} goal the goal of a period
+ * @param {string} [locale] the locale of the numbers, the user's by default
+ * @returns {string} the words
+ */
+export function goalWords({ direction, measure, target, unit }, locale = undefined) {
+  const side = direction === 'at-most' ? 'at most' : 'at least';
+  if (measure === 'checks') {
+    return target === 1 && direction !== 'at-most' ? 'check off' : `${side} ${target} ${target === 1 ? 'check' : 'checks'}`;
+  }
+  const value = formatMeasure(measure, target, unit, locale);
+  return measure === 'reading' ? `latest value ${side} ${value}` : `${side} ${value}`;
+}
+
+/**
+ * Compute the overview row of a recurring task: its rate, streak, and strip of the last 12 periods (`STAT-5`).
+ * The rate counts the finished periods of the strip, as the dots show them; the streak spans every finished period.
+ * A task needs two finished periods before its rate means anything (`enough`).
+ * @param {object} task the task, with its rules and current occurrence
+ * @param {object[]} occurrences the occurrences of the task, in any order
+ * @param {{now?: Date}} [options] the moment, the present by default
+ * @returns {{id: string, name: string, rate: number|null, enough: boolean, streak: number, label: string, unit: string, interval: number,
+ *   dots: string[], counts: {completed: number, failed: number, open: number}, goal: string|null, endedAt: string|null}} the row;
+ *   `dots` lists `completed`, `failed`, and `in-progress`, oldest first; `endedAt` holds the close time of an ended series
+ */
+export function overviewOf(task, occurrences, { now = new Date() } = {}) {
+  const rules = task['lifecycle-rules'];
+  const stats = statsOf(occurrences, { now, range: 'all' });
+  const strip = stats.periods.slice(-OVERVIEW_PERIODS);
+  const finished = strip.filter((period) => period.outcome !== 'open');
+  const completed = finished.filter((period) => period.outcome === 'completed').length;
+  const open = strip.length - finished.length;
+  const current = task['current-occurrence'];
+  return {
+    id: task.id,
+    name: task.description,
+    rate: stats.enough && finished.length ? completed / finished.length : null,
+    enough: stats.enough,
+    streak: stats.streak.current,
+    label: recurrenceLabel(rules),
+    unit: rules['recurrence-unit'],
+    interval: rules['recurrence-interval'] ?? 1,
+    dots: strip.map((period) => (period.outcome === 'open' ? 'in-progress' : period.outcome)),
+    counts: { completed, failed: finished.length - completed, open },
+    goal: stats.goal ? goalWords(stats.goal) : null,
+    endedAt: current['close-time'] ?? null,
+  };
+}
+
+/**
+ * Sort overview rows: the weakest rate first, then rows without enough history, then ended series; ties go by name.
+ * @param {object[]} rows the rows of `overviewOf`
+ * @returns {object[]} the rows in order, as a new array
+ */
+export function sortOverview(rows) {
+  const group = (row) => (row.endedAt ? 2 : (row.rate === null ? 1 : 0));
+  return [...rows].sort((a, b) => group(a) - group(b) || (group(a) === 0 ? a.rate - b.rate : 0) || a.name.localeCompare(b.name));
 }

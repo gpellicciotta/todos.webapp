@@ -21,6 +21,7 @@ const ROUTES = [
   [`#/foods/${LIST}`, 'food', { foodId: LIST }, 'foods', 'food'],
   ['#/settings', 'settings', {}, 'settings', null],
   ['#/help', 'help', {}, 'help', null],
+  ['#/stats', 'stats', {}, 'stats', null],
   ['#/settings/sync-log', 'sync-log', {}, 'sync-log', null],
   ['#/inbox', 'inbox', {}, 'inbox', null],
   ['#/connect', 'connect', {}, 'settings', null],

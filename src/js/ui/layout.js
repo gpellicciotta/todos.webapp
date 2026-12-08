@@ -91,7 +91,7 @@ export const STRINGS = Object.freeze({
   }),
   titles: Object.freeze({
     tasks: 'All tasks', lists: 'Lists', list: 'List', bin: 'Recycle bin',
-    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log', inbox: 'Inbox',
+    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log', inbox: 'Inbox', stats: 'Stats',
   }),
 });
 
@@ -102,7 +102,7 @@ const DESTINATIONS = [
 ];
 
 /** Navigation destination of each view; Recycle bin, Foods, Settings, and Help sit in the user menu. */
-const NAV_OF_VIEW = { tasks: 'tasks', lists: 'lists', list: 'lists', bin: 'bin', foods: 'foods', settings: 'settings', help: 'help', 'sync-log': 'settings' };
+const NAV_OF_VIEW = { tasks: 'tasks', lists: 'lists', list: 'lists', bin: 'bin', foods: 'foods', settings: 'settings', help: 'help', 'sync-log': 'settings', stats: 'stats' };
 
 /**
  * Read the device's theme preference; storage that is missing or blocked means the system theme.
@@ -624,7 +624,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
         view = doc.createElement('div');
         view.className = 'app__view';
         view.dataset.view = next.view;
-        const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' };
+        const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
         if (closeNames[next.view]) {
           const header = doc.createElement('div');
           header.className = 'utility-close';
