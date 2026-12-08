@@ -1083,6 +1083,51 @@ test('Group by shows headers with counts for each option, and the choice survive
   expect(problems).toEqual([]);
 });
 
+for (const width of [390, 1280]) {
+  test(`shows each group as a card with a gap between cards at ${width} px (VO-10)`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await openApp(page);
+    await seed(page);
+    await showOpenOnly(page);
+    await groupBy(await openOptions(page), 'List');
+    await expect(page.locator('.group-header')).toHaveCount(3);
+    const cards = await page.locator('.task-list > li').evaluateAll((items) => {
+      const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--group-gap')) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const result = [];
+      for (const item of items) {
+        const isHeader = item.classList.contains('group-header');
+        const box = (isHeader ? item.querySelector('.group-header__heading') : item).getBoundingClientRect();
+        if (isHeader) {
+          result.push({ gap, top: box.top, left: box.left, right: box.right, bottom: box.bottom, radius: getComputedStyle(item.querySelector('.group-header__heading')).borderStartStartRadius, rows: [] });
+        }
+        else {
+          result.at(-1).rows.push({ top: box.top, left: box.left, right: box.right, bottom: box.bottom, radius: getComputedStyle(item).borderEndStartRadius, side: getComputedStyle(item).borderInlineStartWidth });
+        }
+      }
+      return result;
+    });
+    expect(cards).toHaveLength(3);
+    cards.forEach((card, at) => {
+      expect(card.radius).not.toBe('0px');
+      for (const row of card.rows) {
+        expect(Math.abs(row.left - card.left)).toBeLessThan(1);
+        expect(Math.abs(row.right - card.right)).toBeLessThan(1);
+        expect(row.side).toBe('1px');
+      }
+      expect(card.rows.at(-1).radius).not.toBe('0px');
+      expect(card.rows[0].top).toBeGreaterThanOrEqual(card.bottom - 1);
+      if (at > 0) {
+        const previous = cards[at - 1];
+        const gapBetween = card.top - previous.rows.at(-1).bottom;
+        expect(gapBetween).toBeGreaterThanOrEqual(card.gap - 0.5);
+        expect(gapBetween).toBeLessThanOrEqual(card.gap + 1.5);
+      }
+    });
+    expect(problems).toEqual([]);
+  });
+}
+
 test('search and sort apply inside each group, and a task of two lists shows in both (VO-10, VO-11)', async ({ page }) => {
   await openApp(page);
   await seed(page);

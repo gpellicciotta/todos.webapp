@@ -1063,6 +1063,24 @@ describe('createTaskList', () => {
       expect(header.querySelector('h3 > button.group-header__toggle')).not.toBeNull();
     });
 
+    it('marks each group as a card: a gap above every card after the first, and the last row closing its card', () => {
+      const groups = [
+        { key: 'ready', label: 'To do', tasks: [paint, door] },
+        { key: 'in-progress', label: 'In progress', tasks: [plumber] },
+        { key: 'later', label: 'Later', tasks: [door] },
+      ];
+      /** Read the card marks of each item, top to bottom. */
+      const marks = () => [...document.querySelectorAll('.task-list > li')].map((item) => Object.keys(item.dataset)
+        .filter((name) => ['gap', 'solo', 'card', 'cardEnd'].includes(name)).sort().join(','));
+      list.render([], ctx, { groups });
+      expect(marks()).toEqual(['', 'card', 'card,cardEnd', 'gap', 'card,cardEnd', 'gap', 'card,cardEnd']);
+      document.querySelector('.group-header__toggle').click();
+      expect(marks()).toEqual(['solo', 'gap', 'card,cardEnd', 'gap', 'card,cardEnd']);
+      document.querySelector('.group-header__toggle').click();
+      list.render([], ctx, { groups: [groups[1]] });
+      expect(marks()).toEqual(['', 'card,cardEnd']);
+    });
+
     it('collapses and expands a group from its header, hiding only its rows', () => {
       const groups = [
         { key: 'ready', label: 'To do', tasks: [paint, door] },

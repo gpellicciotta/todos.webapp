@@ -23,6 +23,7 @@
  * and the clock tick redraws only meta lines whose due text changed (`TEC-16`).
  * A grouped list shows a header row before each group, with the group name and count (`VO-10`).
  * The count reads "6 of 10" while the view's filters hide tasks of the group, else the plain total.
+ * A group is a card: the header and rows carry `data-gap`, `data-solo`, `data-card`, and `data-card-end` marks.
  * Headers are 32 px rows of the virtual list that take no selection or drag. Their one control, a button with
  * `aria-expanded`, collapses the group: its rows leave the list until it expands again.
  * A collapsed group stays collapsed by group key across renders and filter changes, for the life of the task list.
@@ -1212,6 +1213,35 @@ export function createTaskList({
       entry.row.style.marginBlockStart = gap > 0 ? `${gap}px` : '';
       entry.gap = gap;
     }
+    frame(entry, index);
+  }
+
+  /**
+   * Mark where a rendered item sits in the card of its group: a header after another item takes the gap above the card,
+   * a header with no rows after it is a card of its own, and the last row of a group closes the card.
+   * @param {object} entry the row entry
+   * @param {number} index the item's index in the order
+   */
+  function frame(entry, index) {
+    const item = items[index];
+    const next = items[index + 1];
+    const ends = !next || Boolean(next.group);
+    const marks = item.group
+      ? { gap: index > 0, solo: ends }
+      : { card: Boolean(item.card), cardEnd: Boolean(item.card) && ends };
+    const key = JSON.stringify(marks);
+    if (entry.frame === key) {
+      return;
+    }
+    entry.frame = key;
+    for (const [name, on] of Object.entries(marks)) {
+      if (on) {
+        entry.row.dataset[name] = 'true';
+      }
+      else {
+        delete entry.row.dataset[name];
+      }
+    }
   }
 
   /**
@@ -1679,7 +1709,7 @@ export function createTaskList({
       const addGroup = (group) => {
         items.push({ key: `#${group.key}`, group });
         for (const task of collapsed.has(group.key) ? [] : group.tasks) {
-          items.push({ key: `${group.key}\u0000${task.id}`, task });
+          items.push({ key: `${group.key}\u0000${task.id}`, task, card: true });
         }
       };
       if (groups) {

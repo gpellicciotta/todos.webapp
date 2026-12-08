@@ -327,7 +327,13 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 
   Render the drag handle only in manual order. It is positioned outside the row, so rows keep no room for it.
   It shows on the hovered, focused, or dragged row; devices without hover and compact lists hide it.
-- Group header: a `.group-header` row of a grouped `.task-list`, fixed at `--group-header-height` in the sunken surface.
+- Group card: a group header and its rows form one card, with a `--border-width` border and the `--radius-card` corners,
+  and a gap of `--group-gap` above each card after the first.
+  The task list sets `data-gap` on a header that follows another item and `data-solo` on a header with no rows after it;
+  rows of a group carry `data-card`, and the last one `data-card-end`.
+  The gap is padding of the header item, so the virtual list measures it; never use a margin.
+  A collapsed group is a card of its header alone; the gallery's Task list section shows three cards.
+- Group header: a `.group-header` row of a grouped `.task-list`, the card's top, fixed at `--group-header-height` in the sunken surface.
   Its `h3` holds one `.group-header__toggle` button that spans the row, with `--space-3` of inline padding.
   The button holds a small chevron, the semibold name, and the count at the end in tabular figures.
   The count reads "6 of 10" while filters hide tasks of the group, else the plain total.

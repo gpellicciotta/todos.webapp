@@ -88,26 +88,37 @@
 }
 
 /*
+ * Group card: a group header and its rows form one card with a border and the card radius, and a gap above it (`VO-10`).
+ * The task list marks the parts: `data-gap` on a header that follows another item, `data-solo` on a header with no rows,
+ * `data-card` on a row of a group, and `data-card-end` on the last of them.
+ * The gap is padding of the header item, so the list's virtual heights measure it with the header.
+ */
+.group-header[data-gap] {
+  padding-block-start: var(--group-gap);
+}
+
+/*
  * Group header: a 32 px row whose toggle button spans it, with a chevron, the group name, and the count (`VO-10`).
  * The toggle carries the inline padding, so the whole row collapses or expands the group.
- * The list virtualizes by height, so the header keeps a fixed block size.
+ * The list virtualizes by height, so the heading keeps a fixed block size.
+ * The heading is the top of the card, in the sunken surface.
  */
-.group-header {
+.group-header__heading {
   display: flex;
   block-size: var(--group-header-height);
-  border-block-end: var(--border-width) solid var(--color-border);
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   background-color: var(--color-surface-sunken);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  font-weight: inherit;
 }
 
-.group-header__heading {
-  display: flex;
-  flex: 1;
-  min-inline-size: 0;
-  margin: 0;
-  font-size: inherit;
-  font-weight: inherit;
+.group-header[data-solo] .group-header__heading {
+  border-radius: var(--radius-card);
 }
 
 .group-header__toggle {

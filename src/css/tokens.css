@@ -10,9 +10,10 @@
 :root {
   --width-food-quantity: 6rem;
   --color-surface-group: color-mix(in srgb, var(--color-surface-sunken), var(--color-text) 5%);
-  /* Size: task rows, group headers, the widest list chip and field label, the minimum width of text before a wrap, and the goal meter. */
+  /* Size: task rows, group headers, the gap between group cards, the widest list chip and field label, the minimum width of text before a wrap, and the goal meter. */
   --row-height: 3rem;
   --group-header-height: 2rem;
+  --group-gap: var(--space-4);
   --width-chip-max: 8rem;
   --width-field-label: 8rem;
   --width-field-label-min: 6rem;

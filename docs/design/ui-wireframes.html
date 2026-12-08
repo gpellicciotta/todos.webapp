@@ -611,14 +611,20 @@ function taskRow(task, { quickLog = '', quickLogTask = 'Sport', selected = '' } 
     + `${quickLog && task.text === quickLogTask ? quickLog : ''}</li>`;
 }
 
-const groupHeader = (name, size) => `<li class="group-header"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true">${icon('chevron-down', 'icon--sm group-header__icon')}<span class="group-header__name">${name}</span><span class="group-header__count">${size}</span></button></h3></li>`;
+const groupHeader = (name, size, marks = '') => `<li class="group-header"${marks}><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true">${icon('chevron-down', 'icon--sm group-header__icon')}<span class="group-header__name">${name}</span><span class="group-header__count">${size}</span></button></h3></li>`;
+
+/** A group card: its header and rows, with the marks the task list sets; `first` leaves out the gap above the card. */
+function groupCard(name, rows, first) {
+  const closed = (row, at) => row.replace('<li class="task-row"', `<li class="task-row" data-card="true"${at === rows.length - 1 ? ' data-card-end="true"' : ''}`);
+  return groupHeader(name, rows.length, `${first ? '' : ' data-gap="true"'}${rows.length ? '' : ' data-solo="true"'}`) + rows.map(closed).join('');
+}
 
 /** The task rows, with the upcoming tasks under their own header. */
 function taskList(label, tasks, options) {
   const now = tasks.filter((task) => task.status !== 'upcoming');
   const later = tasks.filter((task) => task.status === 'upcoming');
   return `<ul class="task-list" aria-label="${label}">${now.map((task) => taskRow(task, options)).join('')}`
-    + `${later.length ? groupHeader('Upcoming', later.length) + later.map((task) => taskRow(task, options)).join('') : ''}</ul>`;
+    + `${later.length ? groupCard('Upcoming', later.map((task) => taskRow(task, options)), now.length === 0) : ''}</ul>`;
 }
 
 const taskView = (rows, head = '', classes = '') => `<div class="task-view${classes}"><div class="view-header">${head}</div><div class="task-list-frame">${rows}</div></div>`;
@@ -1396,12 +1402,12 @@ function viewOptions(o) {
     + select('Sort by', ['Due time', 'Created', 'Description', 'Manual order'], grouped ? 'Created' : 'Due time', 'view-options__sort')
     + segmented('Direction', ['Ascending', 'Descending'], grouped ? 'Descending' : 'Ascending', 'view-options__direction')
     + `</div>${button('Show 9 tasks', 'view-options__done', 'data-wf-go="all-tasks"')}</div>`;
-  const groups = ['Home', 'Travel', 'Work'].map((name) => {
+  const groups = ['Home', 'Travel', 'Work'].map((name, at) => {
     const tasks = TASKS.filter((task) => task.lists?.includes(name));
-    return groupHeader(name, tasks.length) + tasks.map((task) => taskRow({ ...task, lists: undefined })).join('');
+    return groupCard(name, tasks.map((task) => taskRow({ ...task, lists: undefined })), at === 0);
   }).join('');
   const examples = ended ? [...TASKS, { text: 'Finished weekly review', status: 'completed', repeat: 'Weekly' }] : TASKS;
-  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupHeader('Archive', 1) + taskRow({ text: 'File old papers', status: 'completed' })}</ul>` : taskList('All tasks', examples);
+  const rows = grouped ? `<ul class="task-list" aria-label="All tasks">${groups}${hideLists ? '' : groupCard('Archive', [taskRow({ text: 'File old papers', status: 'completed' })], false)}</ul>` : taskList('All tasks', examples);
   const info = grouped ? { info: `${hideLists ? '9' : '10'} tasks · Grouped by List${hideLists ? ' · Hide lists without open tasks' : ''} · Sorted by Created, newest`, reset: true } : ended ? { info: '10 tasks · Show ended', reset: true } : {};
   if (listView) {
     return homeList(o, { panel: editorPanel('View options', body, { close: 'list' }) });

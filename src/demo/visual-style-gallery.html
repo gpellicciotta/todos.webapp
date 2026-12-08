@@ -1516,6 +1516,44 @@
             </ul>
           </div>
         </div>
+        <p>A grouped list shows each group as a card: its header and rows share one border and the card radius, and a gap of <code>--group-gap</code> separates the cards.
+          A collapsed group is a card of its header alone.</p>
+        <div class="pattern-frame">
+          <div class="task-view">
+            <ul class="task-list" aria-label="Tasks grouped by due date">
+              <li class="group-header"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true" aria-label="Overdue, 2 tasks"><svg class="icon icon--sm group-header__icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#chevron-down"/></svg><span class="group-header__name">Overdue</span><span class="group-header__count">2</span></button></h3></li>
+              <li class="task-row" data-status="in-progress" data-card="true">
+                <button class="icon-button status-button" data-status="in-progress" type="button" aria-label="Mark Call the plumber about the leak completed"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-in-progress"/></svg></button>
+                <a class="task-row__open" href="#task-list">
+                  <span class="task-row__description">Call the plumber about the leak</span>
+                  <span class="task-row__meta">
+                    <span class="task-row__due"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#clock"/></svg>Yesterday 16:00</span><span class="task-row__lists"><span class="task-row__list">Home</span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="task-row" data-status="ready" data-card="true" data-card-end="true">
+                <button class="icon-button status-button" data-status="ready" type="button" aria-label="Mark Renew passport completed"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-ready"/></svg></button>
+                <a class="task-row__open" href="#task-list">
+                  <span class="task-row__description">Renew passport</span>
+                  <span class="task-row__meta">
+                    <span class="task-row__due"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#clock"/></svg>Mon 09:00</span><span class="task-row__lists"><span class="task-row__list">Travel</span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="group-header" data-gap="true"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="true" aria-label="Today, 1 tasks"><svg class="icon icon--sm group-header__icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#chevron-down"/></svg><span class="group-header__name">Today</span><span class="group-header__count">1</span></button></h3></li>
+              <li class="task-row" data-status="ready" data-card="true" data-card-end="true">
+                <button class="icon-button status-button" data-status="ready" type="button" aria-label="Mark Buy paint for the hallway completed"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-ready"/></svg></button>
+                <a class="task-row__open" href="#task-list">
+                  <span class="task-row__description">Buy paint for the hallway</span>
+                  <span class="task-row__meta">
+                    <span class="task-row__due"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#clock"/></svg>Today 18:00</span><span class="task-row__lists"><span class="task-row__list">Errands</span></span>
+                  </span>
+                </a>
+              </li>
+              <li class="group-header" data-gap="true" data-solo="true"><h3 class="group-header__heading"><button class="group-header__toggle" type="button" aria-expanded="false" aria-label="Later, 3 tasks"><svg class="icon icon--sm group-header__icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#chevron-down"/></svg><span class="group-header__name">Later</span><span class="group-header__count">3</span></button></h3></li>
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section class="gallery-section" id="task-editor" aria-labelledby="task-editor-title" data-gallery-group="patterns">

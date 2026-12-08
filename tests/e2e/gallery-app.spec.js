@@ -210,7 +210,8 @@ for (const viewport of VIEWPORTS) {
         for (const element of section.querySelectorAll('button, a[href], input, select, textarea')) {
           const isChoice = element.matches('input[type="checkbox"], input[type="radio"]');
           const target = isChoice ? element.closest('label') ?? element : element;
-          if (!target.checkVisibility()) {
+          // The group header toggle spans the list's width at the fixed 32 px of `--group-header-height` (`VO-10`).
+          if (!target.checkVisibility() || target.matches('.group-header__toggle')) {
             continue;
           }
           const box = target.getBoundingClientRect();

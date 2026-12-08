@@ -262,6 +262,20 @@
   transition-timing-function: var(--ease-standard);
 }
 
+/* A row of a group card shares the card's side borders; the last row closes it with the card radius (`VO-10`). */
+.task-row[data-card] {
+  border-inline: var(--border-width) solid var(--color-border);
+}
+
+.task-row[data-card-end] {
+  border-end-start-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+}
+
+.task-row[data-card-end]::after {
+  border-end-start-radius: var(--radius-card);
+}
+
 .task-row:hover,
 .task-row.is-hover {
   --row-ground: var(--color-surface-hover);
