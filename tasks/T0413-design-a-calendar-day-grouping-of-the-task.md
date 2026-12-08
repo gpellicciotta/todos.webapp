@@ -5,12 +5,20 @@ session: claude-20261208-c6a6ac
 needs: []
 branch: task/T0413-design-a-calendar-day-grouping-of-the-task
 worktree: .plan/work/T0413-design-a-calendar-day-grouping-of-the-task
-status: active
+status: completed
 started_at: "2026-12-08T16:07:54Z"
-ended_at: —
+ended_at: "2026-12-08T17:07:37Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 534.8, input: 114, output: 47295, cache_read: 6540519, cache_write: 140121}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-08T16:17:01Z"
+work_duration: 548.6
+reviewed_by: "@gpellicciotta"
+completion-commit: b50d4e78b83377e26ab0e81f321459327b59cc87
 ---
 # T0413: Design a Calendar day grouping of the task and list views as wireframes, spec text, and requirement
 
@@ -30,7 +38,7 @@ Size estimate: 5 files, 260 lines
 - [x] **[Visual]**    Screenshot every state in light and dark at 390 and 1280 px; check alignment and tooltips.
 - [x] **[Doc]**       Add the requirement, update Grouping and View Options in ui-design.md, and add a CHANGELOG.md entry.
 - [x] **[Verify]**    Run the wireframe unit and e2e tests and confirm they pass.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -72,4 +80,13 @@ Size estimate: 5 files, 260 lines
   - Files touched: 5.
   - Lines touched: 294.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
