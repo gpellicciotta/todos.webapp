@@ -61,3 +61,54 @@ Light and dark, 390 and 1280 px, without and with a selection:
 - [390 dark plain](bin-390-dark-plain.png), [390 dark selected](bin-390-dark-selected.png)
 - [1280 light plain](bin-1280-light-plain.png), [1280 light selected](bin-1280-light-selected.png)
 - [1280 dark plain](bin-1280-dark-plain.png), [1280 dark selected](bin-1280-dark-selected.png)
+
+## Rework round 1
+Main (VERSION `2026-12-08.8`) was merged into the task branch first. Then `src/service-worker.js` went to `2026-12-08.9` and the hashes were refreshed.
+Shift-click now works on the whole 44 px target: the label keeps Shift for the box, and a Shift press on the target no longer selects page text.
+The details line wraps to two lines at phone width before its ellipsis, and the stray blank line after `### Stats` is gone.
+
+### Failing run before the fix
+Command: `npx vitest run tests/unit/recycle-bin.test.js` (exit 1)
+
+```
+ FAIL  tests/unit/recycle-bin.test.js > selection and bulk actions (BIN-10) > selects a range with shift-click on the whole target around the box, not only on the box
+AssertionError: expected [ true, false, true, false ] to deeply equal [ true, true, true, false ]
+ FAIL  tests/unit/recycle-bin.test.js > selection and bulk actions (BIN-10) > keeps the browser from selecting page text on a shift-press on the target
+AssertionError: expected false to be true // Object.is equality
+ Tests  2 failed | 47 passed (49)
+```
+
+Command: `npx playwright test tests/e2e/bin-selection.spec.js -g "target around the box"` (exit 1)
+
+```
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "4 selected"
+    Received: "1 selected"
+  2 failed
+```
+
+### Service worker check (exit 0)
+Command: `node scripts/check-sw-version.mjs --update`, then `node scripts/check-sw-version.mjs`
+
+```
+OK: wrote 182 hashes for VERSION 2026-12-08.9 to scripts/sw-precache-hashes.json
+OK: 182 precached files match VERSION 2026-12-08.9.
+```
+
+### After the fix
+Command: `npx vitest run` (exit 0)
+
+```
+ Test Files  90 passed (90)
+      Tests  2575 passed (2575)
+```
+
+Command: `npx eslint .` (exit 0, no output)
+
+Command: `npx playwright test tests/e2e/bin-selection.spec.js tests/e2e/bin-settings.spec.js tests/e2e/wireframes.spec.js tests/e2e/help.spec.js tests/e2e/service-worker.spec.js` (exit 0; `E2E_PORT=8761`)
+
+```
+  88 passed (1.9m)
+```
+
+Not changed: at 390 px the details column stays narrow, so long list names still end in an ellipsis after two lines.

@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1454.5, input: 178, output: 61534, cache_read: 12078714, cache_write: 173337}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-08T10:52:40Z"
+work_duration: 1472.9
+reviewed_by: "@gpellicciotta"
 ---
 # T0412: Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists
 
@@ -80,4 +87,16 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
 
 - [2026-12-08] **[Visual]**
   Linked the before and after screenshots under Screenshots in the Goals.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @gpellicciotta: Review by Claude at the owner's request.
+  - Findings: [review-findings-1.md](T0412-add-multi-select-with-bulk-restore-and-delete/review-findings-1.md).
+
+- [2026-12-08] **[Implement]**
+  Rework: bumped service worker VERSION, made Shift-click work on the whole target, wrapped details to two lines.
+  - Merged main first; check:sw passes.
+  - Vitest 2575 and eslint pass.
 
