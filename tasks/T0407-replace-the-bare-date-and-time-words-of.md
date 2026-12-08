@@ -5,20 +5,22 @@ session: claude-20261208-880863
 needs: []
 branch: task/T0407-replace-the-bare-date-and-time-words-of
 worktree: .plan/work/T0407-replace-the-bare-date-and-time-words-of
-status: active
+status: completed
 started_at: "2026-12-08T08:22:14Z"
-ended_at: —
+ended_at: "2026-12-08T17:12:53Z"
 review: agent
 preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 414.3, input: 72, output: 36356, cache_read: 2569854, cache_write: 168341}
-  review: {turns: 1, duration_s: 121.1, input: 14, output: 4319, cache_read: 269998, cache_write: 34930}
-work_duration: 31683.0
-review_status: pending
+  review: {turns: 2, duration_s: 152.9, input: 28, output: 6597, cache_read: 515771, cache_write: 59211}
+work_duration: 31836.5
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-08T17:10:23Z"
-review_session: claude-20261208-3f3a9c
+review_session: claude-20261208-25c824
+reviewed_by: "@claude"
+completion-commit: 6a054446cf27ea39fee1d4c1dd1ef336518fb456
 ---
 # T0407: Replace the bare date and time words of quick add with bracket tags for lists, due times, and recurrence
 
@@ -34,7 +36,7 @@ Size estimate: 2 files, 350 lines
 - [x] **[Implement]** Rewrite parseQuickAdd with bracket tags, the word table, and tagAt.
 - [x] **[Verify]**    Run the quick-add unit tests and confirm all pass.
 - [x] **[Doc]**       Update the module header and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -67,4 +69,11 @@ Size estimate: 2 files, 350 lines
 
 - [2026-12-08] **[Implement]**
   Review round 1: guarded the repeat rule and unit lookups with an own-property helper; the new test failed before and passes after. Other table lookups use arrays or isWord and were already safe.
+
+- [2026-12-08] **[Review]**
+  Round 2 approved by @claude: The round 1 defect is fixed.
+  - Findings: [review-findings-2.md](T0407-replace-the-bare-date-and-time-words-of/review-findings-2.md).
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
