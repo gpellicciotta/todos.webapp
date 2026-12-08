@@ -1,11 +1,11 @@
 ---
 id: T0411
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0411-design-the-compact-people-with-access-row-of
+worktree: .plan/work/T0411-design-the-compact-people-with-access-row-of
+status: active
+started_at: "2026-12-08T08:05:22Z"
 ended_at: —
 review: human
 preview: none
