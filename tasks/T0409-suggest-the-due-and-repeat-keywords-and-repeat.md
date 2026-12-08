@@ -5,12 +5,20 @@ session: claude-20261208-5fd06a
 needs: []
 branch: task/T0409-suggest-the-due-and-repeat-keywords-and-repeat
 worktree: .plan/work/T0409-suggest-the-due-and-repeat-keywords-and-repeat
-status: active
+status: completed
 started_at: "2026-12-08T20:02:05Z"
-ended_at: —
+ended_at: "2026-12-08T20:54:48Z"
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1304.7, input: 114, output: 42854, cache_read: 6485495, cache_write: 132683}
+review_status: approved
+review_round: 1
+review_requested_at: "2026-12-08T20:24:08Z"
+work_duration: 1325.8
+reviewed_by: "@gpellicciotta"
+completion-commit: 1513ecc251b69c82bc2e8d782b00ea94c3b0612e
 ---
 # T0409: Suggest the due and repeat keywords and repeat rules while typing a bracket in the add field
 
@@ -27,7 +35,7 @@ After: [390 px](T0409-suggest-the-due-and-repeat-keywords-and-repeat/after-keywo
 - [x] **[Implement]** Add keyword and value suggestions to the add bar option list.
 - [x] **[Verify]**    Run unit tests and the Playwright spec at 390 and 1280 px.
 - [x] **[Doc]**       Update the help docs and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -55,4 +63,13 @@ After: [390 px](T0409-suggest-the-due-and-repeat-keywords-and-repeat/after-keywo
   - Files touched: 8.
   - Lines touched: 428.
   - Reopenings: 0.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 approved by @gpellicciotta.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
