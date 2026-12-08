@@ -79,3 +79,68 @@ Screenshots, in this folder, at 390 and 1280 px in both themes:
 - Wireframe for comparison: [wireframe 1280](wireframe-stats-1280.png), [wireframe 390](wireframe-stats-390.png)
 
 The running rows match the wireframe, including the wrapped meta line at 1280 px. There is no before image, since Stats is a new view.
+
+## Rework after review round 1
+
+Findings fixed: the meta line baseline, the strip label plural, and the missing icon-edge and proximity assertions. The three non-blocking gaps (misplaced comment, size note, unpruned `recorded`, wrapping streak slot) are fixed as well.
+
+### Red phase
+
+The new baseline assertion failed on the old markup, with `.stats-row__meta` holding an inline-flex repeat group and a bare text node.
+
+Command: `npx playwright test tests/e2e/stats.spec.js --reporter=line`
+Exit code: 1
+
+```text
+  1) [chromium] › tests\e2e\stats.spec.js:281:5 › rows keep their geometry at 390 px in the light theme
+    Error: Expected meta baselines within 0.5px, got 239px vs 241.5px (delta 2.5px).
+  3) [chromium] › tests\e2e\stats.spec.js:281:5 › rows keep their geometry at 1280 px in the light theme
+    Error: Expected meta baselines within 0.5px, got 221px vs 223.5px (delta 2.5px).
+```
+
+The one-period label test failed with the old pluralization, restored after the check:
+
+Command: `npx playwright test tests/e2e/stats.spec.js -g "strip label" --reporter=line`
+Exit code: 1
+
+```text
+    Expected: "Last 1 day: 0 completed, 1 open"
+    Received: "Last 1 days: 0 completed, 1 open"
+  1 failed
+```
+
+### Green phase
+
+Command: `npx playwright test tests/e2e/stats.spec.js --reporter=line`
+Exit code: 0
+
+```text
+  9 passed (10.6s)
+```
+
+Command: `npx playwright test tests/e2e/stats.spec.js tests/e2e/shell.spec.js tests/e2e/wireframes.spec.js tests/e2e/gallery.spec.js tests/e2e/gallery-app.spec.js --reporter=line`
+Exit code: 0
+
+```text
+  138 passed (2.7m)
+```
+
+Command: `npx vitest run`
+Exit code: 0
+
+```text
+ Test Files  90 passed (90)
+      Tests  2556 passed (2556)
+```
+
+Command: `npx eslint .`
+Exit code: 0 (no output)
+
+Command: `node scripts/check-sw-version.mjs`
+Exit code: 0
+
+```text
+OK: 181 precached files match VERSION 2026-12-08.7.
+```
+
+The `after-stats-rows-*` screenshots were taken again from the fixed build; the meta line now sits on one baseline and "Not enough history yet." wraps inside its 8rem slot.

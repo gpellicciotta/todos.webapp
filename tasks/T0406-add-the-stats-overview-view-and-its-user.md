@@ -11,6 +11,13 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1365.4, input: 178, output: 62438, cache_read: 15378481, cache_write: 218661}
+review_status: rejected
+review_round: 1
+review_requested_at: "2026-12-08T08:50:53Z"
+work_duration: 1380.0
+reviewed_by: "@gpellicciotta"
 ---
 # T0406: Add the Stats overview view and its user menu item
 
@@ -61,4 +68,23 @@ Size estimate: 6 files, 150 lines
 
 - [2026-12-08] **[Implement]**
   Added stats.js view, #/stats route, Stats menu item, precache entry; after: [after](T0406-add-the-stats-overview-view-and-its-user/after-stats-rows-390-light.png).
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @gpellicciotta: Review by Claude at the owner's request.
+  - Findings: [review-findings-1.md](T0406-add-the-stats-overview-view-and-its-user/review-findings-1.md).
+
+- [2026-12-08] **[Implement]**
+  Review round 1 rework: one-row meta flex, singular strip label, icon-edge and proximity assertions, one-period test; non-blocking gaps fixed.
+
+- [2026-12-08] **[Verify]**
+  Size note: plan measures 17 files and 232 lines after rework; the earlier 13 and 202 undercounted. Fixes stay in one view.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 17.
+  - Lines touched: 232.
+  - Reopenings: 0.
 
