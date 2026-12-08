@@ -1,7 +1,7 @@
 ---
 id: T0404
-owner: "@gemini"
-session: antigravity-20261207-1a3c24
+owner: "@claude"
+session: claude-20261208-294652
 needs: []
 branch: task/T0404-add-the-stats-icon-chart-tokens-and-stat
 worktree: .plan/work/T0404-add-the-stats-icon-chart-tokens-and-stat
@@ -12,12 +12,13 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 633.7, input: 244519, output: 44534, cache_read: 11977860}
+  worker: {turns: 2, duration_s: 637.3, input: 244519, output: 44534, cache_read: 11977860}
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-07T22:32:33Z"
-work_duration: 645.9
+work_duration: 31858.9
 reviewed_by: "@gpellicciotta"
+contributors: "@gemini"
 ---
 # T0404: Add the stats icon, chart tokens, and stat tile, bar chart, and row components to the design system
 
