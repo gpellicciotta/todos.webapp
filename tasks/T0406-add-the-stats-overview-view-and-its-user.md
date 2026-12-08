@@ -1,6 +1,7 @@
 ---
 id: T0406
 owner: "@claude"
+session: claude-20261208-434d1a
 needs: []
 branch: task/T0406-add-the-stats-overview-view-and-its-user
 worktree: .plan/work/T0406-add-the-stats-overview-view-and-its-user
@@ -23,16 +24,41 @@ Completion check: `npx playwright test tests/e2e/stats.spec.js`
 Size estimate: 6 files, 150 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Stats screen section of ui-design.md, router.js, user-menu.js, and the Settings view.
-- [ ] **[Implement]** Author failing e2e tests for the menu item, ordering, row link, empty state, and geometry at 390 and 1280 px.
-- [ ] **[Verify]**    Run the new tests and confirm they fail because the route is missing.
-- [ ] **[Implement]** Add the stats.js view, the #/stats route, and the user menu item.
-- [ ] **[Implement]** Add the new file to the service-worker precache and refresh the hashes.
-- [ ] **[Visual]**    Screenshot rows and empty states in both themes at 390 and 1280 px; compare with the wireframe.
-- [ ] **[Verify]**    Run the e2e suite for the shell and menu, and the unit suite.
-- [ ] **[Doc]**       Add the CHANGELOG.md entry and update the wireframe notes if the build diverges.
+- [x] **[Read]**      Read the Stats screen section of ui-design.md, router.js, user-menu.js, and the Settings view.
+- [x] **[Implement]** Author failing e2e tests for the menu item, ordering, row link, empty state, and geometry at 390 and 1280 px.
+- [x] **[Verify]**    Run the new tests and confirm they fail because the route is missing.
+- [x] **[Implement]** Add the stats.js view, the #/stats route, and the user menu item.
+- [x] **[Implement]** Add the new file to the service-worker precache and refresh the hashes.
+- [x] **[Visual]**    Screenshot rows and empty states in both themes at 390 and 1280 px; compare with the wireframe.
+- [x] **[Verify]**    Run the e2e suite for the shell and menu, and the unit suite.
+- [x] **[Doc]**       Add the CHANGELOG.md entry and update the wireframe notes if the build diverges.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-07] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Decided]**
+  Rows without two finished periods sort after rated rows; strip holds 12 periods including the open one; connected mode reads service occurrences.
+
+- [2026-12-08] **[Visual]**
+  Screenshots and wireframe comparison stored in the companion folder; geometry asserted at 390 and 1280 px.
+
+- [2026-12-08] **[Doc]**
+  Row links use ?tab=stats; the Stats tab itself arrives with T0405, so the editor opens on its default tab until then.
+
+- [2026-12-08] **[Verify]**
+  Size note: 13 modified files and 202 lines cross the 8-file line; menu, router, and precache edits forced test and index updates that cannot merge apart.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 13.
+  - Lines touched: 202.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Read]**
+  Read the Stats spec, router, user menu, layout, and recycle bin view; before state: [before](T0406-add-the-stats-overview-view-and-its-user/before-stats-route-390.png).
+
+- [2026-12-08] **[Implement]**
+  Added stats.js view, #/stats route, Stats menu item, precache entry; after: [after](T0406-add-the-stats-overview-view-and-its-user/after-stats-rows-390-light.png).
+
