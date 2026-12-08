@@ -5,19 +5,20 @@ session: claude-20261208-bdb2f6
 needs: []
 branch: task/T0412-add-multi-select-with-bulk-restore-and-delete
 worktree: .plan/work/T0412-add-multi-select-with-bulk-restore-and-delete
-status: active
+status: completed
 started_at: "2026-12-08T10:28:09Z"
-ended_at: —
+ended_at: "2026-12-08T19:23:49Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 3, duration_s: 2995.8, input: 378, output: 128259, cache_read: 37424896, cache_write: 670288}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-08T15:57:20Z"
-work_duration: 26891.1
+  worker: {turns: 4, duration_s: 3024.1, input: 390, output: 129515, cache_read: 39029704, cache_write: 677744}
+review_status: approved
+review_round: 3
+review_requested_at: "2026-12-08T17:57:11Z"
+work_duration: 26943.8
 reviewed_by: "@gpellicciotta"
+completion-commit: ec862d3579cad71d05a810cf28350f54eab500fd
 ---
 # T0412: Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists
 
@@ -43,7 +44,7 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
 - [x] **[Verify]**    Run the recycle bin unit and e2e tests, the full vitest suite, and eslint; confirm they pass.
 - [x] **[Visual]**    Screenshot the bin with and without a selection, light and dark, at 390 and 1280 px.
 - [x] **[Doc]**       Update the tutorial screenshot if the bin changed, and add a CHANGELOG.md entry.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -132,4 +133,13 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
 - [2026-12-08] **[Verify]**
   Fixed TF017: validation-proof.md named a tutorial image file that is not in the companion folder; reworded it.
   - validate --completion now passes.
+
+- [2026-12-08] **[Review]**
+  Round 3 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 3 approved by @gpellicciotta: It would still be better to have the 'Restore #' and 'Delete # permanently' buttons shown on the same line as the 'Select all' checkbox, to make the visual connection clearer.
+
+- [2026-12-08] **[Complete]**
+  Task completed successfully.
 
