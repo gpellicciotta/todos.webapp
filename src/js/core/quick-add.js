@@ -1,14 +1,20 @@
 /**
- * Quick add: read a due date, a due time, and list names typed in the add field, such as
- * `Buy paint tomorrow 18:00 [Home]` (`TSK-14`).
+ * Quick add: read lists, a due time, and a recurrence from bracket tags typed in the add field, such as
+ * `Water plants [due: tomorrow 9am] [Home]` (`TSK-14`, `TSK-16`).
  *
  * The parser is a pure function of the text, the current time, and the lists, and works offline in US English.
- * Tokens are whole words, in any position:
- * - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
- * - Times: `hh:mm` in 24-hour form, or `h pm` and `h:mm am`, with or without the space.
- * - Lists: `[name]` names an addable list, ignoring case, accents, and repeated or surrounding spaces.
- * The first date and the first time count; later ones stay in the description, as do unknown brackets.
- * A backslash before a token keeps it as text and leaves the description, such as `\tomorrow`.
+ * Only a bracket starts syntax; a word outside brackets, such as `tomorrow`, always stays in the description.
+ * - `[name]` and `[list: name]` name an addable list, ignoring case, accents, and repeated or surrounding spaces.
+ * - `[due: when]` sets the due time from a date, a time, or both in either order. Dates are `today`, `tomorrow`,
+ *   a full weekday name for the next such day, or `yyyy-mm-dd`. Times are `hh:mm` in 24-hour form, or `h pm` and
+ *   `h:mm am`, with or without the space.
+ * - `[repeat: rule]` sets the recurrence: `daily`, `weekly`, `monthly`, `yearly`, or `every [N] unit[s]`, then in any
+ *   order `from` or `starting yyyy-mm-dd`, `until yyyy-mm-dd`, and `for N times`.
+ * Keywords ignore case and spaces around the colon, and come from one table of words per language, of which only
+ * English ships. The keyword wins: `[due: tax]` is never a list, while `[list: due: tax]` names the list `due: tax`.
+ * Only the first readable `[due:]` and the first readable `[repeat:]` count, and a `[due:]` next to a `[repeat:]` is
+ * not read, since a recurring task has no due time. A tag the parser cannot read stays in the description with its
+ * brackets and adds a warning. A backslash before a bracket keeps it as text, such as `\[Home]`.
  * When nothing would be left of the description, the whole text is the description and sets nothing.
  */
 
@@ -16,12 +22,38 @@ import { foldText } from './list-find.js';
 import { can, listRole } from './permissions.js';
 
 const DAY_MS = 86_400_000;
-const WEEKDAYS = Object.freeze(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']);
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK = /^([01]?\d|2[0-3]):([0-5]\d)$/;
 const MERIDIEM = /^(\d{1,2})(?::([0-5]\d))?(am|pm)$/i;
 const HOUR = /^\d{1,2}(?::[0-5]\d)?$/;
 const AM_PM = /^(am|pm)$/i;
+const WHOLE_NUMBER = /^\d+$/;
+const KEYWORD_HEAD = /^\s*([^\s:]+)\s*:\s*/;
+const TAG_GROUP = /(\\)?\[((?:\\\]|[^\]])*)\]/g;
+const MARK = /\uE000(\d+)\uE001/g;
+const MIN_INTERVAL = 1;
+const MAX_INTERVAL = 99;
+
+/**
+ * The words quick add reads, per language; a later task adds languages beside `en`.
+ * Weekday names start at Sunday, matching `Date.getDay()`.
+ */
+const WORD_TABLES = Object.freeze({
+  en: Object.freeze({
+    keywords: Object.freeze({ list: ['list'], due: ['due'], repeat: ['repeat'] }),
+    today: ['today'],
+    tomorrow: ['tomorrow'],
+    weekdays: Object.freeze(['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']),
+    rules: Object.freeze({ daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }),
+    units: Object.freeze({ day: 'day', days: 'day', week: 'week', weeks: 'week', month: 'month', months: 'month', year: 'year', years: 'year' }),
+    every: ['every'],
+    from: ['from', 'starting'],
+    until: ['until'],
+    for: ['for'],
+    times: ['times', 'time'],
+  }),
+});
+const WORDS = WORD_TABLES.en;
 
 /** Preview strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
@@ -33,6 +65,41 @@ const STRINGS = Object.freeze({
 });
 
 /**
+ * Tell whether a lowercase word is in a list of words.
+ * @param {string[]} words the words of one table entry
+ * @param {string} word the lowercase word
+ * @returns {boolean} true when it is one of them
+ */
+function isWord(words, word) {
+  return words.includes(word);
+}
+
+/**
+ * Look a word up in a table of words, ignoring inherited names such as `constructor`.
+ * @param {object} table the table
+ * @param {string|undefined} word the lowercase word
+ * @returns {string|undefined} the table value, or undefined when the table has no such word of its own
+ */
+function ownValue(table, word) {
+  return word !== undefined && Object.hasOwn(table, word) ? table[word] : undefined;
+}
+
+/**
+ * Read a valid `yyyy-mm-dd` calendar date.
+ * @param {string} token the token
+ * @returns {Date|null} the date at local midnight, or null
+ */
+function readIsoDate(token) {
+  const iso = ISO_DATE.exec(token);
+  if (!iso) {
+    return null;
+  }
+  const [year, month, day] = iso.slice(1).map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+/**
  * Read a date token as a local date.
  * @param {string} token the token
  * @param {Date} now the current time
@@ -40,24 +107,17 @@ const STRINGS = Object.freeze({
  */
 function readDate(token, now) {
   const lower = token.toLowerCase();
-  const offset = lower === 'today' ? 0 : lower === 'tomorrow' ? 1 : null;
+  const offset = isWord(WORDS.today, lower) ? 0 : isWord(WORDS.tomorrow, lower) ? 1 : null;
   if (offset !== null) {
     return { date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset), weekday: false };
   }
-  const weekday = WEEKDAYS.indexOf(lower);
+  const weekday = WORDS.weekdays.indexOf(lower);
   if (weekday >= 0) {
     const ahead = (weekday - now.getDay() + 7) % 7;
     return { date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead), weekday: true };
   }
-  const iso = ISO_DATE.exec(token);
-  if (iso) {
-    const [year, month, day] = iso.slice(1).map(Number);
-    const date = new Date(year, month - 1, day);
-    if (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day) {
-      return { date, weekday: false };
-    }
-  }
-  return null;
+  const date = readIsoDate(token);
+  return date ? { date, weekday: false } : null;
 }
 
 /**
@@ -79,12 +139,13 @@ function readTime(token, next) {
 }
 
 /**
- * Tell whether a word would be read as a token, so a backslash before it keeps it as text.
- * @param {string} word the word after the backslash
- * @returns {boolean} true for a date, time, `am`, or `pm` form
+ * Format a local date as `yyyy-mm-dd`.
+ * @param {Date} date the date
+ * @returns {string} the date
  */
-function isTokenLike(word) {
-  return readDate(word, new Date()) !== null || CLOCK.test(word) || MERIDIEM.test(word) || AM_PM.test(word);
+function isoDay(date) {
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /**
@@ -94,6 +155,18 @@ function isTokenLike(word) {
  */
 export function tagKey(name) {
   return foldText(name.trim()).replace(/\s+/g, ' ');
+}
+
+/**
+ * Split a tag body into its keyword and value.
+ * @param {string} body the text between the brackets, unescaped
+ * @returns {{keyword: string, value: string}|null} the canonical keyword and the text after the colon, or null for a plain name
+ */
+function splitKeyword(body) {
+  const head = KEYWORD_HEAD.exec(body);
+  const word = head?.[1].toLowerCase();
+  const keyword = word && Object.keys(WORDS.keywords).find((name) => isWord(WORDS.keywords[name], word));
+  return keyword ? { keyword, value: body.slice(head[0].length) } : null;
 }
 
 /** Find the unclosed list query before the caret. */
@@ -113,86 +186,46 @@ export function listQueryAt(text, caret) {
 }
 
 /**
- * Format a local date as `yyyy-mm-dd`.
- * @param {Date} date the date
- * @returns {string} the date
+ * Find the unclosed tag before the caret, with its keyword.
+ * @param {string} text the typed text
+ * @param {number} caret the caret position
+ * @returns {{start: number, query: string, keyword: string|null, value: string}|null} the offset of the bracket, the text
+ *   after it, the canonical keyword (`list`, `due`, or `repeat`) or null for a plain name, and the text after the colon
  */
-function isoDay(date) {
-  const pad = (value) => String(value).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+export function tagAt(text, caret) {
+  const group = listQueryAt(text, caret);
+  if (!group) {
+    return null;
+  }
+  const split = splitKeyword(group.query);
+  return { ...group, keyword: split?.keyword ?? null, value: split ? split.value : group.query };
 }
 
 /**
- * Parse the text of the add field.
- * @param {string} text the typed text
- * @param {object} [options] parse options
- * @param {Date} [options.now] the current time
- * @param {object[]} [options.lists] the live lists; only those the user may add tasks to match (`SHR-4`)
- * @returns {{description: string, due: string|null, dateOnly: boolean, lists: object[]}} the trimmed description
- *   without the tokens; the due time as `yyyy-mm-dd` for a date alone (`TSK-6`), or as an ISO date-time; whether
- *   it is a date alone; and the tagged lists, each once, in typed order
+ * Read the value of a `[due: ...]` tag.
+ * @param {string} value the text after the colon
+ * @param {Date} now the current time
+ * @returns {{due: string, dateOnly: boolean}|null} the due time, or null when unreadable
  */
-export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
-  const trimmed = text.trim();
-  const literal = { description: trimmed, due: null, dateOnly: false, lists: [] };
-  const addable = new Map();
-  for (const list of lists) {
-    const key = tagKey(list.name ?? '');
-    if (key && !addable.has(key) && can(listRole(list), 'add-to-list')) {
-      addable.set(key, list);
-    }
-  }
-  const tagged = [];
-  const protectedGroups = [];
-  let changed = false;
-  const withoutLists = trimmed.replace(/(\\)?\[((?:\\\]|[^\]])*)\]/g, (group, escaped, name) => {
-    const list = escaped ? undefined : addable.get(tagKey(name.replace(/\\\]/g, ']')));
-    if (list) {
-      if (!tagged.includes(list)) {
-        tagged.push(list);
-      }
-      changed = true;
-      return ' ';
-    }
-    if (escaped) {
-      changed = true;
-    }
-    const placeholder = `\uE000${protectedGroups.length}\uE001`;
-    protectedGroups.push(escaped ? group.slice(1) : group);
-    return placeholder;
-  });
-  const words = withoutLists.trim() === '' ? [] : withoutLists.trim().split(/\s+/);
-  const kept = [];
+function readDue(value, now) {
+  const words = value.trim() === '' ? [] : value.trim().split(/\s+/);
   let date = null;
   let time = null;
   for (let index = 0; index < words.length; index += 1) {
-    const word = words[index];
-    if (word.startsWith('\\') && isTokenLike(word.slice(1))) {
-      kept.push(word.slice(1));
-      changed = true;
-      continue;
-    }
-    const day = date === null ? readDate(word, now) : null;
+    const day = date === null ? readDate(words[index], now) : null;
     if (day) {
       date = day;
-      changed = true;
       continue;
     }
-    const clock = time === null ? readTime(word, words[index + 1]) : null;
-    if (clock) {
-      time = clock;
-      index += clock.used - 1;
-      changed = true;
-      continue;
+    const clock = time === null ? readTime(words[index], words[index + 1]) : null;
+    if (!clock) {
+      return null;
     }
-    kept.push(word);
+    time = clock;
+    index += clock.used - 1;
   }
-  if (kept.length === 0) {
-    return literal;
-  }
-  const description = (changed ? kept.join(' ') : withoutLists).replace(/\uE000(\d+)\uE001/g, (_, index) => protectedGroups[Number(index)]);
   if (!date && !time) {
-    return { description, due: null, dateOnly: false, lists: tagged };
+    return null;
   }
   const start = date?.date ?? new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const at = (base) => new Date(base.getFullYear(), base.getMonth(), base.getDate(), time?.hours ?? 23, time?.minutes ?? 59);
@@ -201,9 +234,168 @@ export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
   if ((!date || date.weekday) && due <= now) {
     due = at(new Date(start.getFullYear(), start.getMonth(), start.getDate() + (date ? 7 : 1)));
   }
-  return time
-    ? { description, due: due.toISOString(), dateOnly: false, lists: tagged }
-    : { description, due: isoDay(due), dateOnly: true, lists: tagged };
+  return time ? { due: due.toISOString(), dateOnly: false } : { due: isoDay(due), dateOnly: true };
+}
+
+/**
+ * Read the value of a `[repeat: ...]` tag.
+ * @param {string} value the text after the colon
+ * @returns {{unit: string, interval: number, startDate: string|null, endDate: string|null, endCount: number|null}|null}
+ *   the recurrence, or null when unreadable
+ */
+function readRecurrence(value) {
+  const words = value.trim() === '' ? [] : value.trim().toLowerCase().split(/\s+/);
+  const first = words[0];
+  let unit = ownValue(WORDS.rules, first);
+  let interval = 1;
+  let index = 1;
+  if (!unit && isWord(WORDS.every, first)) {
+    if (WHOLE_NUMBER.test(words[1] ?? '')) {
+      interval = Number(words[1]);
+      index = 2;
+    }
+    unit = ownValue(WORDS.units, words[index]);
+    index += 1;
+  }
+  if (!unit || interval < MIN_INTERVAL || interval > MAX_INTERVAL) {
+    return null;
+  }
+  let start = null;
+  let end = null;
+  let endCount = null;
+  while (index < words.length) {
+    const word = words[index];
+    const next = words[index + 1] ?? '';
+    if (isWord(WORDS.from, word) && start === null) {
+      start = readIsoDate(next);
+      index += 2;
+      if (!start) {
+        return null;
+      }
+    }
+    else if (isWord(WORDS.until, word) && end === null) {
+      end = readIsoDate(next);
+      index += 2;
+      if (!end) {
+        return null;
+      }
+    }
+    else if (isWord(WORDS.for, word) && endCount === null && WHOLE_NUMBER.test(next) && Number(next) >= 1
+      && isWord(WORDS.times, words[index + 2] ?? '')) {
+      endCount = Number(next);
+      index += 3;
+    }
+    else {
+      return null;
+    }
+  }
+  if (start && end && start > end) {
+    return null;
+  }
+  return { unit, interval, startDate: start && isoDay(start), endDate: end && isoDay(end), endCount };
+}
+
+/**
+ * Parse the text of the add field.
+ * @param {string} text the typed text
+ * @param {object} [options] parse options
+ * @param {Date} [options.now] the current time
+ * @param {object[]} [options.lists] the live lists; only those the user may add tasks to match (`SHR-4`)
+ * @returns {{description: string, due: string|null, dateOnly: boolean, lists: object[], recurrence: object|null,
+ *   warnings: {tag: string, reason: string}[]}} the trimmed description without the recognized tags; the due time as
+ *   `yyyy-mm-dd` for a date alone (`TSK-6`), or as an ISO date-time; whether it is a date alone; the tagged lists, each
+ *   once, in typed order; the recurrence as `{unit, interval, startDate, endDate, endCount}` with dates as
+ *   `yyyy-mm-dd`, in the timezone of the caller; and one warning per tag that stays text because it is unreadable
+ *   (`unreadable`) or conflicts with a recurrence (`repeat-has-no-due`)
+ */
+export function parseQuickAdd(text, { now = new Date(), lists = [] } = {}) {
+  const trimmed = text.trim();
+  const literal = { description: trimmed, due: null, dateOnly: false, lists: [], recurrence: null, warnings: [] };
+  const addable = new Map();
+  for (const list of lists) {
+    const key = tagKey(list.name ?? '');
+    if (key && !addable.has(key) && can(listRole(list), 'add-to-list')) {
+      addable.set(key, list);
+    }
+  }
+  // First pass: classify every bracket group; each leaves a mark in the text until the groups are decided.
+  const groups = [];
+  let changed = false;
+  const marked = trimmed.replace(TAG_GROUP, (group, escaped, inner) => {
+    const mark = `\uE000${groups.length}\uE001`;
+    if (escaped) {
+      changed = true;
+      groups.push({ text: group.slice(1), removed: false });
+      return mark;
+    }
+    const body = inner.replace(/\\\]/g, ']');
+    const split = splitKeyword(body);
+    const entry = { text: group, removed: false, warning: null };
+    if (!split) {
+      entry.list = addable.get(tagKey(body));
+    }
+    else if (split.keyword === 'list') {
+      entry.list = addable.get(tagKey(split.value));
+      entry.warning = entry.list ? null : 'unreadable';
+    }
+    else if (split.keyword === 'due') {
+      entry.due = readDue(split.value, now);
+      entry.warning = entry.due ? null : 'unreadable';
+    }
+    else {
+      entry.recurrence = readRecurrence(split.value);
+      entry.warning = entry.recurrence ? null : 'unreadable';
+    }
+    groups.push(entry);
+    return mark;
+  });
+  // Second pass: the first readable repeat and due count; later ones, and a due next to a repeat, stay text.
+  const tagged = [];
+  let due = null;
+  let recurrence = null;
+  for (const entry of groups.filter((group) => group.recurrence)) {
+    if (recurrence) {
+      entry.warning = 'unreadable';
+    }
+    else {
+      recurrence = entry.recurrence;
+    }
+  }
+  for (const entry of groups.filter((group) => group.due)) {
+    if (recurrence) {
+      entry.warning = 'repeat-has-no-due';
+    }
+    else if (due) {
+      entry.warning = 'unreadable';
+    }
+    else {
+      due = entry.due;
+    }
+  }
+  for (const entry of groups) {
+    entry.removed = !entry.warning && Boolean(entry.list || entry.due || entry.recurrence);
+    if (entry.removed) {
+      changed = true;
+      if (entry.list && !tagged.includes(entry.list)) {
+        tagged.push(entry.list);
+      }
+    }
+  }
+  const words = marked.replace(MARK, (all, index) => (groups[Number(index)].removed ? ' ' : all)).trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return literal;
+  }
+  const joined = changed ? words.join(' ') : marked;
+  const description = joined.replace(MARK, (all, index) => groups[Number(index)].text);
+  const warnings = groups.filter((entry) => entry.warning).map((entry) => ({ tag: entry.text, reason: entry.warning }));
+  return {
+    description,
+    due: due?.due ?? null,
+    dateOnly: due?.dateOnly ?? false,
+    lists: tagged,
+    recurrence,
+    warnings,
+  };
 }
 
 /**

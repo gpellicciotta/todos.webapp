@@ -290,7 +290,7 @@ describe('mountList', () => {
     const view = await mount();
     const work = await store.createList({ name: 'Work' });
     const field = view.querySelector('[data-shortcut~="add"]');
-    field.value = 'Paint the door 2099-12-24 [Work] [Home]';
+    field.value = 'Paint the door [due: 2099-12-24] [Work] [Home]';
     // The preview names Work once the screen has read the new list.
     await vi.waitFor(() => {
       field.dispatchEvent(new Event('input', { bubbles: true }));

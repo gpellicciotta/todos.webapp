@@ -14,6 +14,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Added the stats icon, the chart size tokens, and the stat tile, outcome bar chart, table, and overview row components to the design system and its gallery; outcome bars and period dots follow the status icons: solid Completed and Failed, striped in progress.
 - FrontEnd: Drew a curly brace around Completed, Failed, and Cancelled in the Status filter, with the Finished today only checkbox level with its tip.
 - Docs: Wireframed the Status choices of the view options, and the gallery Status popover samples, with the brace and checkbox.
+- FrontEnd: Replaced the bare date and time words of quick add with bracket tags `[list: name]`, `[due: when]`, and `[repeat: rule]`, so words like `friday` stay in the description; unreadable, repeated, and conflicting tags stay text and return warnings (`TSK-14`, `TSK-16`).
 - Docs: Wireframed and specified the compact People with access row of the list Sharing section, with a pencil to edit the role, an x to stop sharing, and requirement `SHR-9`.
 - FrontEnd: Showed each group of the grouped task views as a card with a `--group-gap` gap between cards, and added the card to the style guide, the gallery, and the wireframes.
 - Docs: Designed the Calendar day option of Group by as wireframes, spec text, and requirement `VO-17`: one card per day in date order, Overdue first, No due date last, with Sort by ordering the tasks inside each day; a proposal for review.

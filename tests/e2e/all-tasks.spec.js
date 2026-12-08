@@ -797,7 +797,7 @@ test('a due day, a time, and a list tag typed in the add field set the new task,
   const field = page.getByLabel('Search or add a task');
   const preview = page.locator('.add-bar__preview');
   await expect(preview).toBeHidden();
-  await field.fill('Fix bug tomorrow 18:00 [Dev & AI]');
+  await field.fill('Fix bug [due: tomorrow 18:00] [Dev & AI]');
   await expect(preview).toHaveText('Due tomorrow 18:00 · List: Dev & AI');
   await expect(field).toHaveAccessibleDescription(/Due tomorrow 18:00 · List: Dev & AI/);
   await page.getByRole('button', { name: 'Add', exact: true }).click();
