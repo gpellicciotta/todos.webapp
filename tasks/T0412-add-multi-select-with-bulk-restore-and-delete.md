@@ -1,6 +1,7 @@
 ---
 id: T0412
 owner: "@claude"
+session: claude-20261208-bdb2f6
 needs: []
 branch: task/T0412-add-multi-select-with-bulk-restore-and-delete
 worktree: .plan/work/T0412-add-multi-select-with-bulk-restore-and-delete
@@ -22,15 +23,19 @@ Completion check: `npx vitest run tests/unit/recycle-bin.test.js; npx playwright
 Size estimate: 8 files, 380 lines
 Size note: the spec, wireframe, and code ship together because the wireframe states drive the e2e geometry checks.
 
+### Screenshots
+- Before: [390](T0412-add-multi-select-with-bulk-restore-and-delete/before-bin-390.png).
+- After: [390](T0412-add-multi-select-with-bulk-restore-and-delete/after-bin-390.png), [1280](T0412-add-multi-select-with-bulk-restore-and-delete/after-bin-1280.png).
+
 ## Task Execution Steps
-- [ ] **[Read]**      Read technical-spec.md, the Recycle Bin section of ui-design.md, recycle-bin.js, bin.js, and the layout rules.
-- [ ] **[Doc]**       Add requirements BIN-10 and BIN-11, rewrite the Recycle Bin section of ui-design.md, and draw the wireframes.
-- [ ] **[Implement]** Author failing unit and e2e tests for selection, bulk actions, status, and lists at 390 and 1280 px.
-- [ ] **[Verify]**    Run the new tests and confirm they fail because selection, status, and lists are missing.
-- [ ] **[Implement]** Build selection, the bulk bar, and the status and list line in recycle-bin.js with its CSS.
-- [ ] **[Verify]**    Run the recycle bin unit and e2e tests, the full vitest suite, and eslint; confirm they pass.
-- [ ] **[Visual]**    Screenshot the bin with and without a selection, light and dark, at 390 and 1280 px.
-- [ ] **[Doc]**       Update the tutorial screenshot if the bin changed, and add a CHANGELOG.md entry.
+- [x] **[Read]**      Read technical-spec.md, the Recycle Bin section of ui-design.md, recycle-bin.js, bin.js, and the layout rules.
+- [x] **[Doc]**       Add requirements BIN-10 and BIN-11, rewrite the Recycle Bin section of ui-design.md, and draw the wireframes.
+- [x] **[Implement]** Author failing unit and e2e tests for selection, bulk actions, status, and lists at 390 and 1280 px.
+- [x] **[Verify]**    Run the new tests and confirm they fail because selection, status, and lists are missing.
+- [x] **[Implement]** Build selection, the bulk bar, and the status and list line in recycle-bin.js with its CSS.
+- [x] **[Verify]**    Run the recycle bin unit and e2e tests, the full vitest suite, and eslint; confirm they pass.
+- [x] **[Visual]**    Screenshot the bin with and without a selection, light and dark, at 390 and 1280 px.
+- [x] **[Doc]**       Update the tutorial screenshot if the bin changed, and add a CHANGELOG.md entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -39,4 +44,40 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
 
 - [2026-12-08] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-08] **[Implement]**
+  Built selection, bulk bar, and details line; listBin now returns task status.
+  - bin.js and bin.test.js were undeclared files.
+  - capture script height raised to 640.
+
+- [2026-12-08] **[Verify]**
+  New tests failed first, then passed; full vitest and eslint pass.
+  - query perf test flaky under load, passes alone.
+  - e2e run on port 8761; 8754 was busy.
+
+- [2026-12-08] **[Decided]**
+  Open points kept at proposal defaults, except lists sort alphabetically and Down focuses the first checkbox.
+
+- [2026-12-08] **[Implement]**
+  Size note: crossed the typical line; spec, wireframe, tests, and view ship together so the states drive the geometry checks.
+  - Undeclared: bin.js, bin.test.js, welcome.md, capture script.
+
+- [2026-12-08] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 11.
+  - Lines touched: 608.
+  - Reopenings: 0.
+
+- [2026-12-08] **[Read]**
+  Read the spec, recycle-bin.js, bin.js, store facade, and vendored selection styles.
+
+- [2026-12-08] **[Doc]**
+  Added BIN-10 and BIN-11, rewrote the Recycle Bin section, and drew selection states in the wireframe.
+
+- [2026-12-08] **[Visual]**
+  Screenshotted the bin with and without a selection, light and dark, at 390 and 1280 px.
+  - All eight light, dark, plain, selected shots are in validation-proof.md.
+
+- [2026-12-08] **[Visual]**
+  Linked the before and after screenshots under Screenshots in the Goals.
 
