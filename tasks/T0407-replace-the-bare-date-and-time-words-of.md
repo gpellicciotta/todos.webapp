@@ -8,9 +8,15 @@ worktree: .plan/work/T0407-replace-the-bare-date-and-time-words-of
 status: active
 started_at: "2026-12-08T08:22:14Z"
 ended_at: —
-review: different-agent
+review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 312.9, input: 56, output: 33022, cache_read: 1924896, cache_write: 78296}
+work_duration: 324.9
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-08T17:07:47Z"
 ---
 # T0407: Replace the bare date and time words of quick add with bracket tags for lists, due times, and recurrence
 
@@ -43,4 +49,10 @@ Size estimate: 2 files, 350 lines
 
 - [2026-12-08] **[Verify]**
   Quick-add 50/50, full unit suite 2572/2572, eslint clean; proof in validation-proof.md.
+
+- [2026-12-08] **[Review]**
+  Review lowered from different-agent to agent by @gpellicciotta: codex and antigravity out of quota until 12-10 and 12-12.
+
+- [2026-12-08] **[Review]**
+  Round 1 requested (mode: agent).
 
