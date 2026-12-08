@@ -1,6 +1,7 @@
 ---
 id: T0407
 owner: "@claude"
+session: claude-20261208-880863
 needs: []
 branch: task/T0407-replace-the-bare-date-and-time-words-of
 worktree: .plan/work/T0407-replace-the-bare-date-and-time-words-of
@@ -20,11 +21,11 @@ Spec: [technical-spec.md](T0407-replace-the-bare-date-and-time-words-of/technica
 Size estimate: 2 files, 350 lines
 
 ## Task Execution Steps
-- [ ] **[Implement]** Author failing unit tests for tags, bare words, repeat rules, warnings, and escapes.
-- [ ] **[Verify]**    Run the quick-add unit tests and confirm the new ones fail.
-- [ ] **[Implement]** Rewrite parseQuickAdd with bracket tags, the word table, and tagAt.
-- [ ] **[Verify]**    Run the quick-add unit tests and confirm all pass.
-- [ ] **[Doc]**       Update the module header and CHANGELOG.md.
+- [x] **[Implement]** Author failing unit tests for tags, bare words, repeat rules, warnings, and escapes.
+- [x] **[Verify]**    Run the quick-add unit tests and confirm the new ones fail.
+- [x] **[Implement]** Rewrite parseQuickAdd with bracket tags, the word table, and tagAt.
+- [x] **[Verify]**    Run the quick-add unit tests and confirm all pass.
+- [x] **[Doc]**       Update the module header and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -33,4 +34,13 @@ Size estimate: 2 files, 350 lines
 
 - [2026-12-08] **[Review]**
   Review raised from agent to different-agent.
+
+- [2026-12-08] **[Verify]**
+  npx vitest run tests/unit/quick-add.test.js: 47 failed, 3 passed against the old parser, as expected for the new bracket-tag tests.
+
+- [2026-12-08] **[Implement]**
+  Rewrote parseQuickAdd with bracket tags, a word table, recurrence, warnings, and tagAt; decided the first readable due and repeat count, later ones warn as unreadable. Updated add-bar, list, and e2e test inputs to the [due: ...] form.
+
+- [2026-12-08] **[Verify]**
+  Quick-add 50/50, full unit suite 2572/2572, eslint clean; proof in validation-proof.md.
 
