@@ -566,8 +566,9 @@ Home                                                              3
 - **[Decided]** Bracket tags set the new task (`TSK-14`), such as `Water plants [due: tomorrow 9am] [Home]`.
   Only a bracket starts syntax; a word outside brackets, such as `tomorrow`, always stays in the description.
   This replaces the earlier bare date and time words, which also changed descriptions such as "Call on friday".
-  - `[name]` names a list, ignoring case, accents, and repeated or surrounding spaces (`LST-10`).
+  - `[name]` and `[list: name]` name a list, ignoring case, accents, and repeated or surrounding spaces (`LST-10`).
     Punctuation must match. Only addable lists match (`SHR-4`).
+    The `list:` form also names a list that starts with `due:` or `repeat:`, such as `[list: due: tax]`.
   - `[due: when]` sets the due time. The `when` holds a date, a time, or both, in either order.
     - Dates: `today`, `tomorrow`, a full weekday name for the next such day, or `yyyy-mm-dd`.
       Short names such as `sun` are no date.
@@ -577,13 +578,18 @@ Home                                                              3
   - `[repeat: rule]` makes the task recur (`TSK-16`). The rule is one of these, in the browser's timezone:
     - `daily`, `weekly`, `monthly`, or `yearly`.
     - `every unit` or `every N units`, with `day`, `week`, `month`, or `year` and an interval from 1 to 99.
-    - Either form may end with `until yyyy-mm-dd` or `for N times`.
+    - Either form may end with clauses, in any order: `from yyyy-mm-dd` or `starting yyyy-mm-dd` sets the first day,
+      `until yyyy-mm-dd` the last day, and `for N times` the number of periods.
+      The first day must lie before the last day.
+    - Examples: `[repeat: daily]`, `[repeat: every 2 weeks from 2027-01-04 until 2027-06-30]`, `[repeat: monthly for 12 times]`.
     - Cron expressions are not read: a recurrence is a whole period of the unit, never a time of day or a weekday.
   - A recurring task has no due time, since its periods end it (`TSK-16`).
-    A `[due: …]` next to a `[repeat: …]` is therefore not read, and the preview names the conflict.
-  - A tag the parser cannot read stays in the description, with a warning in the preview, such as "Can't read “[due: soon]”".
-    The keywords `due` and `repeat` are English for now; a later task adds a table of words per language.
-    The keyword wins, so a list whose name starts with `due:` or `repeat:` cannot be tagged by typing; rename it.
+    A `[due: …]` next to a `[repeat: …]` is therefore not read; the preview names the conflict.
+  - A tag the parser cannot read, and a `[due: …]` that conflicts with a `[repeat: …]`, stays in the description.
+    The preview warns while typing, such as "Can't read “[due: soon]”", and Add shows a warning toast naming each such tag.
+    The task is added anyway, so the user can fix the description in the editor.
+    The keywords `due`, `repeat`, and `list` are English for now; a later task adds a table of words per language.
+    The keyword wins, so `[due: tax]` is never a list; the `[list: …]` form names such a list.
   - A backslash before a bracket keeps it as text and starts no syntax, such as `\[Home]`.
   - Recognized tags leave the description; text with nothing else left adds as typed and sets nothing.
   - Typing `[` is the one entry point to every tag:
