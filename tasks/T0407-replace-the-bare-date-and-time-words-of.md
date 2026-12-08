@@ -13,10 +13,12 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 312.9, input: 56, output: 33022, cache_read: 1924896, cache_write: 78296}
-work_duration: 324.9
+  review: {turns: 1, duration_s: 121.1, input: 14, output: 4319, cache_read: 269998, cache_write: 34930}
+work_duration: 31683.0
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-08T17:07:47Z"
+review_round: 2
+review_requested_at: "2026-12-08T17:10:23Z"
+review_session: claude-20261208-3f3a9c
 ---
 # T0407: Replace the bare date and time words of quick add with bracket tags for lists, due times, and recurrence
 
@@ -55,4 +57,14 @@ Size estimate: 2 files, 350 lines
 
 - [2026-12-08] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-08] **[Review]**
+  Round 1 rejected by @claude: The rewrite of `parseQuickAdd` meets nearly every goal and spec point.
+  - Findings: [review-findings-1.md](T0407-replace-the-bare-date-and-time-words-of/review-findings-1.md).
+
+- [2026-12-08] **[Review]**
+  Round 2 requested (mode: agent).
+
+- [2026-12-08] **[Implement]**
+  Review round 1: guarded the repeat rule and unit lookups with an own-property helper; the new test failed before and passes after. Other table lookups use arrays or isWord and were already safe.
 
