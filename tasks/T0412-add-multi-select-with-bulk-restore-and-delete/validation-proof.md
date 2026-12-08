@@ -112,3 +112,51 @@ Command: `npx playwright test tests/e2e/bin-selection.spec.js tests/e2e/bin-sett
 ```
 
 Not changed: at 390 px the details column stays narrow, so long list names still end in an ellipsis after two lines.
+
+## Rework round 2
+Main was merged first (conflicts in `CHANGELOG.md` and the hashes file, both resolved). Main already had VERSION `2026-12-08.9`, so `src/service-worker.js` went to `2026-12-08.10`.
+Changes: Select all has the 44 px target and left edge of the row checkboxes; Empty recycle bin moved from the toolbar to the "Recycle bin actions" menu in the top bar (`attachViewActions` and `attachMenu`, as `foods.js` does).
+The toolbar now holds only Restore {n} and Delete {n} permanently, and is hidden otherwise. Spec (top bar text, the no-actions decision, Recycle Bin section), wireframe (menu button, "Actions menu" state, toolbar without the button), and tests were updated.
+The menu code and its unit tests were written before the old tests were rewritten: eight existing tests failed against the new code (they clicked Empty recycle bin in the toolbar) until they were moved to the menu.
+
+### Select all alignment test fails without the fix
+Command: `npx playwright test tests/e2e/bin-selection.spec.js -g "aligns the Select all"` with the padding rule of `.bin__select-all` removed (exit 1)
+
+```
+    Error: Expected Select all and row checkboxes within 1px, got 24px vs 32px (delta 8px).
+    Error: Expected Select all and row checkboxes within 1px, got 296px vs 304px (delta 8px).
+  2 failed
+```
+
+### Service worker check (exit 0)
+Command: `node scripts/check-sw-version.mjs --update`, then `node scripts/check-sw-version.mjs`
+
+```
+OK: wrote 182 hashes for VERSION 2026-12-08.10 to scripts/sw-precache-hashes.json
+OK: 182 precached files match VERSION 2026-12-08.10.
+```
+
+### After the rework
+Command: `npx vitest run` (exit 0)
+
+```
+ Test Files  90 passed (90)
+      Tests  2604 passed (2604)
+```
+
+Command: `npx eslint .` (exit 0, no output)
+
+Command: `npx playwright test tests/e2e/bin-selection.spec.js --repeat-each 6` (exit 0; `E2E_PORT=8761`)
+
+```
+  72 passed (1.1m)
+```
+
+Command: `npx playwright test` over `bin-selection`, `bin-settings`, `wireframes`, `help`, `service-worker`, `foods`, and `shell` (153 passed, 2 failed under load)
+- `bin-selection` Select all alignment at 390 px: a test race (rows not yet drawn when measured); fixed by waiting for the rows, then 72 of 72 passed.
+- `service-worker.spec.js` offline `/admin` test: passes on rerun (16 passed with `bin-selection`).
+
+### Screenshots
+- [390 px, actions menu or selection](rework2-390-menu.png), [390 px selected](rework2-390-selected.png)
+- [1280 px menu open](rework2-1280-menu.png), [1280 px selected](rework2-1280-selected.png)
+- The tutorial images `docs/tutorial/img/recycle-bin.png` and `recycle-bin-dark.png` show the top bar button and the aligned Select all.

@@ -12,11 +12,11 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1454.5, input: 178, output: 61534, cache_read: 12078714, cache_write: 173337}
+  worker: {turns: 2, duration_s: 1949.1, input: 216, output: 72647, cache_read: 15607003, cache_write: 372058}
 review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-08T10:52:40Z"
-work_duration: 1472.9
+review_round: 2
+review_requested_at: "2026-12-08T15:57:20Z"
+work_duration: 1949.1
 reviewed_by: "@gpellicciotta"
 ---
 # T0412: Add multi-select with bulk restore and delete to the recycle bin, and show each task's status and lists
@@ -99,4 +99,29 @@ Size note: the spec, wireframe, and code ship together because the wireframe sta
   Rework: bumped service worker VERSION, made Shift-click work on the whole target, wrapped details to two lines.
   - Merged main first; check:sw passes.
   - Vitest 2575 and eslint pass.
+
+- [2026-12-08] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-08] **[Review]**
+  Round 2 rejected by @gpellicciotta: Review by Claude at the owner's request.
+  - Findings: [review-findings-2.md](T0412-add-multi-select-with-bulk-restore-and-delete/review-findings-2.md).
+
+- [2026-12-08] **[Implement]**
+  Rework 2: aligned Select all, moved Empty recycle bin into the Recycle bin actions menu, bumped VERSION to .10.
+  - Merged main first; check:sw passes.
+  - Vitest 2604 and eslint pass.
+
+- [2026-12-08] **[Implement]**
+  Size note: now about 14 files and 1000 lines; the menu replaces the toolbar button the same spec, wireframe, and tests cover.
+
+- [2026-12-08] **[Visual]**
+  Refreshed the after screenshots for the actions menu and aligned Select all at 390 and 1280 px.
+
+- [2026-12-08] **[Visual]**
+  Before: [before](T0412-add-multi-select-with-bulk-restore-and-delete/before-bin-390.png); after: [after](T0412-add-multi-select-with-bulk-restore-and-delete/after-bin-390.png), [1280](T0412-add-multi-select-with-bulk-restore-and-delete/after-bin-1280.png).
+
+- [2026-12-08] **[Verify]**
+  plan tasks validate --completion reports one TF017 issue I could not attribute; all linked screenshots exist and plain validate passes.
+  - Not caused by mtimes, link text, or log entries.
 
