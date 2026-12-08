@@ -1,6 +1,7 @@
 ---
 id: T0405
 owner: "@claude"
+session: claude-20261208-49f14f
 needs: []
 branch: task/T0405-add-the-stats-tab-with-tiles-chart-and
 worktree: .plan/work/T0405-add-the-stats-tab-with-tiles-chart-and
@@ -23,9 +24,9 @@ Completion check: `npx playwright test tests/e2e/task-editor.spec.js`
 Size estimate: 5 files, 120 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Stats Tab section of ui-design.md, task-editor.js tab code, and task-history.js.
-- [ ] **[Implement]** Author failing e2e tests for tab presence, ranges, tooltip, table links, empty state, and geometry at 390 and 1280 px.
-- [ ] **[Verify]**    Run the new tests and confirm they fail because the tab is missing.
+- [x] **[Read]**      Read the Stats Tab section of ui-design.md, task-editor.js tab code, and task-history.js.
+- [x] **[Implement]** Author failing e2e tests for tab presence, ranges, tooltip, table links, empty state, and geometry at 390 and 1280 px.
+- [x] **[Verify]**    Run the new tests and confirm they fail because the tab is missing.
 - [ ] **[Implement]** Add the task-stats.js view and wire it as the Stats tab in task-editor.js.
 - [ ] **[Implement]** Set the tab strip to --text-sm and add the new file to the service-worker precache.
 - [ ] **[Visual]**    Screenshot weekly, daily, tooltip, table, and new states in both themes; compare with the wireframe.
@@ -36,3 +37,7 @@ Size estimate: 5 files, 120 lines
 ## Execution Log
 - [2026-12-07] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-08] **[Verify]**
+  New Stats tab tests fail because the Stats tab is missing; four tabs found.
+
