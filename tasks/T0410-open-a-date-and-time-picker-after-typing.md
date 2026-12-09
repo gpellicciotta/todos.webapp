@@ -5,19 +5,20 @@ session: claude-20261208-3a7f35
 needs: []
 branch: task/T0410-open-a-date-and-time-picker-after-typing
 worktree: .plan/work/T0410-open-a-date-and-time-picker-after-typing
-status: active
+status: completed
 started_at: "2026-12-08T20:55:08Z"
-ended_at: —
+ended_at: "2026-12-09T08:42:22Z"
 review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 684.9, input: 108, output: 30457, cache_read: 5156933, cache_write: 112319}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-08T21:07:10Z"
-work_duration: 725.0
+  worker: {turns: 2, duration_s: 1546.9, input: 190, output: 78965, cache_read: 12408820, cache_write: 305431}
+review_status: approved
+review_round: 2
+review_requested_at: "2026-12-09T07:52:01Z"
+work_duration: 1546.9
 reviewed_by: "@gpellicciotta"
+completion-commit: 503d4e0de7cee0b22556aa315887f72908c65039
 ---
 # T0410: Open a date and time picker after typing a due tag in the add field
 
@@ -33,7 +34,7 @@ Screenshots: before ([390 px](T0410-open-a-date-and-time-picker-after-typing/bef
 - [x] **[Implement]** Build the due picker popup and wire it to the due tag.
 - [x] **[Visual]**    Capture screenshots and assert geometry at 390 and 1280 px.
 - [x] **[Doc]**       Add the wireframe, update the help docs and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-08] **[Doc]**
@@ -79,4 +80,13 @@ Screenshots: before ([390 px](T0410-open-a-date-and-time-picker-after-typing/bef
 
 - [2026-12-09] **[Verify]**
   Size note: 496 lines, over the 400 line line, after review added repeat dates, filled tags, and tests; one picker concern.
+
+- [2026-12-09] **[Review]**
+  Round 2 requested (mode: human).
+
+- [2026-12-09] **[Review]**
+  Round 2 approved by @gpellicciotta.
+
+- [2026-12-09] **[Complete]**
+  Task completed successfully.
 
