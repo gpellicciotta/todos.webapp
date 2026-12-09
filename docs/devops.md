@@ -32,13 +32,16 @@ Day-to-day commands:
 
 ```bash
 npm run serve        # serve src/ at http://127.0.0.1:8080/
-npm test             # unit tests with Vitest, from tests/unit/
+npm test             # unit tests with Vitest, from tests/unit/, always in the UTC timezone
 npm run test:contract # opt-in: the sync client against a real todos server; see Contract Tests
 npm run lint         # ESLint, including Stroustrup brace style
 npm run test:e2e     # Playwright end-to-end tests, from tests/e2e/
 npm run test:perf    # Playwright performance spec with 5000 tasks, alone
 npx playwright install firefox && npx playwright test --config playwright.browsers.config.js  # real notifications in Chrome and Firefox
 ```
+
+[vitest.config.js](../vitest.config.js) sets `TZ=UTC` for the unit tests, since CI runs in UTC.
+A test that needs another zone names it, such as `timezone: 'Europe/Brussels'`; the end-to-end tests keep the browser timezone.
 
 [devops.py](../scripts/devops.py) wraps the same checks, and adds the release.
 It is a support-python `DevopsCli` over a `NodeProject` subclass, so help, logging, and exit codes are the shared ones:
