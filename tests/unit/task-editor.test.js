@@ -2251,7 +2251,8 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
       logged('e4', { amount: 999, label: 'Earlier period' }, '2026-11-20T10:00:00.000Z', 0),
       { id: 'u1', 'task-id': 't1', type: 'undo-log', occurrence: 1, 'creation-time': '2026-11-26T11:00:00.000Z', 'target-event-id': 'e3' },
     ];
-    const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] });
+    // The week of the task starts at midnight UTC, so a fixed timezone keeps the entry times independent of the host timezone.
+    const cake = () => goalTask({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, { status: 'in-progress', progress: 620, entries: ['e1', 'e2'] }, { timezone: 'Europe/Brussels' });
     const items = () => [...document.querySelectorAll('[data-section="status"] [data-part="entries"] > li')];
 
     it('draws each entry as the shared quick-entry row: time column, value and comment body, and edit and remove buttons', async () => {
