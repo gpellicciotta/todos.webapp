@@ -1,6 +1,6 @@
 ## Technical Specifications
 
-Design: [Search and Add](../../../docs/specs/ui-design.md#search-and-add). Needs T0408; uses `tagAt` of T0407.
+Design: [Search and Add](../../../../docs/specs/ui-design.md#search-and-add). Needs T0408; uses `tagAt` of T0407.
 
 - Typing `[` lists addable lists first, then the keywords `due:`, `repeat:`, and `list:`, filtered by the typed text, in the existing option list.
 - Choosing a keyword writes `due: ` or `repeat: ` after the bracket, keeps the caret there, and keeps the list open.

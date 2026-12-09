@@ -1,6 +1,6 @@
 ## Technical Specifications
 
-Design: [Search and Add](../../../docs/specs/ui-design.md#search-and-add), requirement `TSK-14`. Needs T0407.
+Design: [Search and Add](../../../../docs/specs/ui-design.md#search-and-add), requirement `TSK-14`. Needs T0407.
 
 - `add-bar.js` passes `recurrence` with the tagged lists to `onAdd`; All tasks and list views create the task with
   `lifecycle-rules` of `recurrence-unit`, `recurrence-interval`, optional `recurrence-end-date`, `recurrence-end-count`, and the browser timezone.
@@ -9,8 +9,8 @@ Design: [Search and Add](../../../docs/specs/ui-design.md#search-and-add), requi
 - The preview line shows "Repeats every 2 weeks" and "Repeats weekly until Mar 1, 2027", and one warning line per parser warning,
   such as "Can't read “[due: soon]”", in the muted style of the preview; the field's `aria-describedby` names it.
 - On Add, a warning toast names each tag left as text, such as "Left as text: “[due: soon]”", and the task is still added.
-- Help describes the syntax with examples. Update [getting-started.md](../../../docs/tutorial/getting-started.md) section 2
-  and the FAQ entry "What can I type in the add field?", and mention repeat in [welcome.md](../../../docs/tutorial/welcome.md).
+- Help describes the syntax with examples. Update [getting-started.md](../../../../docs/tutorial/getting-started.md) section 2
+  and the FAQ entry "What can I type in the add field?", and mention repeat in [welcome.md](../../../../docs/tutorial/welcome.md).
   Cover `[Home]`, `[list: due: tax]`, `[due: tomorrow 18:00]`, `[due: 2026-12-24]`, `[repeat: weekly]`,
   `[repeat: every 2 weeks from 2027-01-04 until 2027-06-30]`, `[repeat: monthly for 12 times]`, the escape `\[`, the 23:59 rule,
   the preview line, the warnings, and that a repeating task has no due time.
