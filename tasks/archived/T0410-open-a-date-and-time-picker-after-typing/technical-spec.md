@@ -1,6 +1,6 @@
 ## Technical Specifications
 
-Design: [Search and Add](../../../docs/specs/ui-design.md#search-and-add). Needs T0409.
+Design: [Search and Add](../../../../docs/specs/ui-design.md#search-and-add). Needs T0409.
 
 - Whenever the caret is inside a `[due: ...]` tag, empty, partly typed, or complete, the add field opens a small popup with a date input and a time input, placed by the existing option list rules (above the field).
 - The inputs show the date and time that the typed value holds; an input the value lacks stays empty.
