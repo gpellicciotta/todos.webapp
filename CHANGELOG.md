@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.2.1-pre
+## v1.3.0 [released: 2026-12-09]
 - FrontEnd: Opened a date and time picker in a `[due: …]` tag of the add field, and a date picker after `from`, `starting`, or `until` of a `[repeat: …]` tag; they offer the typed values, Set writes the choice into the tag, and Escape closes without writing (`TSK-14`).
 - FrontEnd: Added the stats module that computes completion rate, streaks, averages, entries, and per-period outcomes of recurring tasks (`STAT-1` to `STAT-6`).
 - FrontEnd: Added the Stats tab to the editor of recurring tasks, with a range, four tiles, the outcome chart with its target line and tooltip, a Chart or Table choice, and an empty state; every editor tab strip now uses the small text size (`STAT-1` to `STAT-4`).
