@@ -5,4 +5,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 *(Currently no tasks)*
 
 ## Backlog
-*(Currently no tasks)*
+- [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
