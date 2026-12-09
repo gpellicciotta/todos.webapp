@@ -325,7 +325,8 @@ test('Empty recycle bin while connected purges at the service, so a fresh snapsh
   await expect(page.locator('.bin-row', { hasText: 'Buy paint' })).toBeVisible();
   await expect(indicator(page)).toHaveAttribute('data-state', 'synced');
   trashed = { ...task, revision: 5 };
-  await page.getByRole('button', { name: 'Empty recycle bin' }).click();
+  await page.getByRole('button', { name: 'Recycle bin actions' }).click();
+  await page.getByRole('menuitem', { name: 'Empty recycle bin' }).click();
   await page.getByRole('group', { name: 'Empty recycle bin' }).getByRole('button', { name: 'Delete all' }).click();
   await expect(page.locator('.bin-row')).toHaveCount(0);
   await expect.poll(() => calls.some((call) => call === 'DELETE /api/recycle-bin')).toBe(true);
