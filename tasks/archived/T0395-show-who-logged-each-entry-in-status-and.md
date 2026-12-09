@@ -16,7 +16,7 @@ usage:
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-06T21:15:36Z"
-work_duration: 1222.7
+work_duration: 1367.2
 reviewed_by: "@gpellicciotta"
 completion-commit: 4a7144622af075c913f984f9b7fb3da191d667d8
 ---

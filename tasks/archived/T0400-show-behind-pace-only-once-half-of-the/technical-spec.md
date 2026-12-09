@@ -1,5 +1,5 @@
 ## Technical Specifications
-Rule in `trackOf` ([progress.js](../../../src/js/core/progress.js)), for an open "at least" goal that is not overdue:
+Rule in `trackOf` ([progress.js](../../../../src/js/core/progress.js)), for an open "at least" goal that is not overdue:
 - Unchanged: a Check goal with a target of 1 or less is on track; a goal without a window end is on track.
 - New: `gone = windowShare(occurrence, now)`; behind pace only when `gone >= PACE_GRACE` and `share < gone`.
 - Callers need no change: the row meta line, the orange in-progress icon, the status line, History, and the editor message all read `trackOf`.

@@ -1,6 +1,6 @@
 ## Technical Specifications
 
-Design: [Search and Add](../../../docs/specs/ui-design.md#search-and-add), requirement `TSK-14`.
+Design: [Search and Add](../../../../docs/specs/ui-design.md#search-and-add), requirement `TSK-14`.
 
 ### API of `parseQuickAdd(text, {now, lists})`
 - Returns `{description, due, dateOnly, lists, recurrence, warnings}`.

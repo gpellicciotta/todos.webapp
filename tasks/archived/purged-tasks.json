@@ -66,5 +66,13 @@
   "T0352": {
     "description": "Find the add field by its combobox role in the browser tests broken by list name suggestions.",
     "purged_at": "2026-12-02"
+  },
+  "T0414": {
+    "description": "Show each group of the grouped task views as a card with a clear gap between cards, in style guide and gallery too.",
+    "purged_at": "2026-12-08"
+  },
+  "T0402": {
+    "description": "Show monthly entry times as weekday and day, such as Wed 16.",
+    "purged_at": "2026-12-08"
   }
 }

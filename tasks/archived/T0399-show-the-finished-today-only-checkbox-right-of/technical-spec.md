@@ -1,5 +1,5 @@
 ## Technical Specifications
-Source of the design: [ui-design.md](../../../docs/specs/ui-design.md) "View Options" and "Finished today only" (`TV-14`), added by T0300.
+Source of the design: [ui-design.md](../../../../docs/specs/ui-design.md) "View Options" and "Finished today only" (`TV-14`), added by T0300.
 Lost when `b952b9a0` replaced the SVG wireframes with ui-wireframes.html, which never drew the Status choices.
 The app and gallery never implemented it; T0217 added the checkbox as a plain fifth choice.
 

@@ -1,5 +1,5 @@
 ## Technical Specifications
-Follows T0400, which adds the grace period of `PACE_GRACE = 0.5` to `trackOf` in [progress.js](../../../src/js/core/progress.js).
+Follows T0400, which adds the grace period of `PACE_GRACE = 0.5` to `trackOf` in [progress.js](../../../../src/js/core/progress.js).
 
 Rule, for an open "at least" goal with `measure: 'checks'` and a target above 1:
 - `asked = floor(target * gone + 0.000001)`, the whole checks the window asks for now; the epsilon absorbs float error.
