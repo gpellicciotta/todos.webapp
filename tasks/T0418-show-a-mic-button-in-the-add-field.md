@@ -1,0 +1,36 @@
+---
+id: T0418
+owner: ~
+needs: [T0417]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: human
+preview: none
+protocol: standard
+---
+# T0418: Show a mic button in the add field when voice input is on and available
+
+## Goals
+Show a microphone button in the add field while voice input is on and available.
+Speech fills the field, so it searches the view and previews the new task.
+Voice never adds a task by itself.
+
+## Task Execution Steps
+- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Add the microphone button, recognition handling, and errors to the add bar.
+- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px.
+- [ ] **[Doc]**       Update requirements, gallery, style guide, Help, and CHANGELOG.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Review]**
+  Review raised from agent to human.
+

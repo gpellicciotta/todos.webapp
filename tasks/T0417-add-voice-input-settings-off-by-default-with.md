@@ -1,0 +1,36 @@
+---
+id: T0417
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: human
+preview: none
+protocol: standard
+---
+# T0417: Add voice input settings, off by default, with a language choice and availability detection
+
+## Goals
+Let users turn voice input on and pick its language in Settings.
+Report whether this device can use voice input now, and why not.
+This task adds no microphone button.
+
+## Task Execution Steps
+- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Add the device preferences and the availability module.
+- [ ] **[Implement]** Add the Voice input section to Settings.
+- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [ ] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Review]**
+  Review raised from agent to human.
+

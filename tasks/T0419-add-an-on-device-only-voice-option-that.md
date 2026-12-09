@@ -1,0 +1,35 @@
+---
+id: T0419
+owner: ~
+needs: [T0418]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: human
+preview: none
+protocol: standard
+---
+# T0419: Add an on-device only voice option that downloads the language pack
+
+## Goals
+Let users require speech recognition on the device, so audio never leaves it.
+Offer the language pack download where the browser supports it.
+
+## Task Execution Steps
+- [ ] **[Read]**      Check current MDN support for processLocally, available(), and install().
+- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Add the option, the download button, and on-device availability.
+- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [ ] **[Doc]**       Update requirements, Help, and CHANGELOG.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Review]**
+  Review raised from agent to human.
+

@@ -1,0 +1,36 @@
+---
+id: T0420
+owner: ~
+needs: [T0418]
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: human
+protocol: standard
+---
+# T0420: Turn spoken English phrases into quick-add tags during voice input
+
+## Goals
+Turn spoken English phrases into quick-add bracket tags, so voice can set lists, due times, and repeats.
+Other languages keep plain dictation.
+The owner confirms the phrase rules in the technical spec before work starts.
+
+## Task Execution Steps
+- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
+- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Add the pure converter and apply it to final voice results.
+- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [ ] **[Doc]**       Update requirements, Help, and CHANGELOG.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-09] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-09] **[Preview]**
+  Preview raised from none to human.
+
