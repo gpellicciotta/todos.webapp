@@ -534,6 +534,19 @@ Home                                                              3
   - After `[`, the addable lists come first, then the keywords `due:`, `repeat:`, and `list:`, filtered by the typed text.
   - Choosing a keyword writes `due: ` or `repeat: ` after the bracket, keeps the caret there, and keeps the suggestions open.
   - After `[due: `, the suggestions are today, tomorrow, and the weekdays of the next days after tomorrow.
+  - **[Decided]** A due picker opens whenever the caret is inside a `[due: …]` tag, whether its value is empty, partly typed, or complete.
+    It sits in the popup of the suggestions, above them and above the field, since a bottom action bar leaves no room below.
+    It holds a Date input, a Time input, and a Set button, and is as wide as they need, left-aligned with the field and never wider than it.
+    The inputs show the date and the time that the typed value holds, such as `2027-01-04` and `09:00` for `tomorrow 9am`; one the value lacks stays empty.
+    The wireframe state is Due picker.
+  - Set, or Enter in either input, replaces the whole tag with `[due: yyyy-mm-dd hh:mm]`, moves the caret past it, and returns the focus to the field.
+    A date alone writes a date, and a time alone writes a time; empty inputs write nothing and leave the picker open.
+  - **[Decided]** A date picker with a Date input and no time opens when the caret is in the date after `from`, `starting`, or `until` of a `[repeat: …]` tag.
+    The date may be empty, partly typed, or complete; a rule suggestion that ends in `from ` or `until ` opens it at once.
+    Set writes `yyyy-mm-dd` in place of that date, keeps the rest of the tag, and closes an open tag; the wireframe state is Repeat date picker.
+  - Escape in the picker or in the field closes it without writing and keeps the typed text; moving the caret or typing opens it again.
+    Leaving the add bar closes it too; the typed tag stays the single source of the due time and the repeat dates.
+  - Tab moves from the field into the picker, so the keyboard reaches it; the focus stays in the field when the picker opens.
   - After `[repeat: `, they are daily, weekly, monthly, yearly, every 2 weeks, every 2 weeks from, every month until, and every year.
   - Choosing a value writes it with the closing bracket, like a list.
     **[Decided]** A rule that ends in `from` or `until` needs a date, so it leaves the bracket open with the caret after it.

@@ -55,6 +55,8 @@ const WORD_TABLES = Object.freeze({
   }),
 });
 const WORDS = WORD_TABLES.en;
+/** The word that a `[due: …]` tag starts with, for the text that the due picker writes. */
+export const DUE_KEYWORD = WORDS.keywords.due[0];
 
 /** Preview strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
@@ -342,6 +344,143 @@ function readDue(value, now) {
     due = at(new Date(start.getFullYear(), start.getMonth(), start.getDate() + (date ? 7 : 1)));
   }
   return time ? { due: due.toISOString(), dateOnly: false } : { due: isoDay(due), dateOnly: true };
+}
+
+/**
+ * Find the extent of the tag that holds the caret, closed or not.
+ * @param {string} text the typed text
+ * @param {number} caret the caret position
+ * @returns {{start: number, close: number, end: number, bodyEnd: number}|null} the offset of the bracket, of the closing
+ *   bracket or -1 while the tag is open, the offset after the tag (the caret while it is open), and the end of its text
+ */
+export function tagExtent(text, caret) {
+  const group = listQueryAt(text, caret);
+  if (!group) {
+    return null;
+  }
+  let close = -1;
+  for (let index = caret; index < text.length; index += 1) {
+    if (text[index] === '[') {
+      break;
+    }
+    if (text[index] === ']' && text[index - 1] !== '\\') {
+      close = index;
+      break;
+    }
+  }
+  return { start: group.start, close, end: close >= 0 ? close + 1 : caret, bodyEnd: close >= 0 ? close : caret };
+}
+
+/**
+ * Read the date and the time that a due value holds so far, for the inputs of the due picker.
+ * Unlike `readDue`, it reads what it can from a value that is partly typed; a weekday is the next one still to come.
+ * @param {string} value the text after the colon
+ * @param {Date} now the current time
+ * @returns {{date: string, time: string}} the date as `yyyy-mm-dd` and the time as `hh:mm`, each empty when missing
+ */
+function dueParts(value, now) {
+  const words = value.trim() === '' ? [] : value.trim().split(/\s+/);
+  let date = null;
+  let time = null;
+  for (let index = 0; index < words.length; index += 1) {
+    const day = date === null ? readDate(words[index], now) : null;
+    if (day) {
+      date = day;
+      continue;
+    }
+    const clock = time === null ? readTime(words[index], words[index + 1]) : null;
+    if (clock) {
+      time = clock;
+      index += clock.used - 1;
+    }
+  }
+  let day = date?.date ?? null;
+  if (day && date.weekday && new Date(day.getFullYear(), day.getMonth(), day.getDate(), time?.hours ?? 23, time?.minutes ?? 59) <= now) {
+    day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 7);
+  }
+  const pad = (number) => String(number).padStart(2, '0');
+  return { date: day ? isoDay(day) : '', time: time ? `${pad(time.hours)}:${pad(time.minutes)}` : '' };
+}
+
+/**
+ * Find the picker that the caret calls for (`TSK-14`): a date and time for a `[due: ...]` tag, and a date for the date
+ * after `from`, `starting`, or `until` in a `[repeat: ...]` tag. The tag may be empty, partly typed, or complete.
+ * @param {string} text the typed text
+ * @param {number} caret the caret position
+ * @param {object} [options] picker options
+ * @param {Date} [options.now] the current time, for weekday names
+ * @returns {{kind: 'due'|'date', date: string, time: string}|null} the kind and the values the typed text holds so far, as
+ *   `yyyy-mm-dd` and `hh:mm` or empty, with the place `writePick` replaces; null when the caret calls for no picker
+ */
+export function pickerAt(text, caret, { now = new Date() } = {}) {
+  const tag = tagAt(text, caret);
+  const extent = tagExtent(text, caret);
+  if (!tag || !extent || (tag.keyword !== 'due' && tag.keyword !== 'repeat')) {
+    return null;
+  }
+  const raw = text.slice(extent.start + 1, extent.bodyEnd);
+  const head = KEYWORD_HEAD.exec(raw);
+  if (!head) {
+    return null;
+  }
+  const place = { start: extent.start, end: extent.end, closed: extent.close >= 0 };
+  const value = raw.slice(head[0].length);
+  if (tag.keyword === 'due') {
+    return { kind: 'due', ...dueParts(value, now), ...place };
+  }
+  const valueStart = extent.start + 1 + head[0].length;
+  const tokens = [...value.matchAll(/\S+/g)].map((match) => ({
+    word: match[0].toLowerCase(), from: valueStart + match.index, to: valueStart + match.index + match[0].length,
+  }));
+  const isClause = (word) => isWord(WORDS.from, word) || isWord(WORDS.until, word);
+  for (let index = 0; index < tokens.length; index += 1) {
+    if (!isClause(tokens[index].word)) {
+      continue;
+    }
+    const next = tokens[index + 1];
+    const day = next && !isClause(next.word) ? next : null;
+    const limit = day ? day.to : next ? next.from : extent.bodyEnd;
+    if (caret > tokens[index].to && caret <= limit) {
+      const iso = day ? readIsoDate(day.word) : null;
+      return {
+        kind: 'date', date: iso ? isoDay(iso) : '', time: '', ...place,
+        keywordEnd: tokens[index].to, slotEnd: day ? day.to : next ? next.from : extent.bodyEnd,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Write the value chosen in a picker into the text, in place of the tag or of the date it was opened for.
+ * A due tag is replaced whole; a date replaces the date of its `from`, `starting`, or `until` clause and keeps the rest of the
+ * tag, closing it when it was open. A space follows the tag, and the caret goes after it, like a chosen suggestion.
+ * @param {string} text the typed text the picker was found in
+ * @param {object} found the result of `pickerAt` for that text
+ * @param {{date?: string, time?: string}} chosen the date as `yyyy-mm-dd` and the time as `hh:mm`
+ * @returns {{value: string, caret: number}|null} the new text and caret, or null when the chosen value holds nothing valid
+ */
+export function writePick(text, found, { date = '', time = '' } = {}) {
+  const validDate = readIsoDate(date) ? date : '';
+  const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time) ? time : '';
+  let tag;
+  if (found.kind === 'due') {
+    const parts = [validDate, validTime].filter(Boolean);
+    if (parts.length === 0) {
+      return null;
+    }
+    tag = `[${DUE_KEYWORD}: ${parts.join(' ')}]`;
+  }
+  else {
+    if (!validDate) {
+      return null;
+    }
+    const rest = found.closed ? text.slice(found.slotEnd, found.end) : ']';
+    tag = `${text.slice(found.start, found.keywordEnd)} ${validDate}${/^[\s\]]/.test(rest) ? '' : ' '}${rest}`;
+  }
+  const tail = text.slice(found.end);
+  const space = tail.startsWith(' ') ? '' : ' ';
+  return { value: text.slice(0, found.start) + tag + space + tail, caret: found.start + tag.length + 1 };
 }
 
 /**

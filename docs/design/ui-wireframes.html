@@ -634,10 +634,18 @@ function taskList(label, tasks, options) {
 
 const taskView = (rows, head = '', classes = '') => `<div class="task-view${classes}"><div class="view-header">${head}</div><div class="task-list-frame">${rows}</div></div>`;
 
-function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false } = {}) {
+function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false, picker = false } = {}) {
   const id = nextId();
+  const dueField = (label, type, hint) => `<label class="due-picker__field"><span class="due-picker__label">${label}</span><input class="field__control due-picker__control" type="${type}" aria-label="${label} (${hint})"></label>`;
+  const pickerBox = (label, fields) => `<div class="due-picker" role="group" aria-label="${label}">${fields}<button class="button due-picker__set" type="button">Set</button></div>`;
+  const duePicker = pickerBox('Due date and time', dueField('Date', 'date', 'yyyy-mm-dd') + dueField('Time', 'time', 'hh:mm'));
+  const datePicker = pickerBox('Repeat date', dueField('Date', 'date', 'yyyy-mm-dd'));
+  const pickerOptions = (words) => words.map((word) => `<div class="add-bar__option" role="option">${word}</div>`).join('');
+  const popup = picker === 'date' ? `<div class="add-bar__popup">${datePicker}<div class="add-bar__options" role="listbox">${pickerOptions(['every month until'])}</div></div>`
+    : picker ? `<div class="add-bar__popup">${duePicker}<div class="add-bar__options" role="listbox">${pickerOptions(['today', 'tomorrow', 'thursday', 'friday'])}</div></div>`
+    : suggestions ? '<div class="add-bar__popup"><div class="add-bar__options" role="listbox"><div class="add-bar__option" role="option">Design</div><div class="add-bar__option" role="option">Dev &amp; AI</div></div></div>' : '';
   return '<div class="add-block"><form class="add-bar">'
-    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}">${suggestions ? '<div class="add-bar__options" role="listbox"><div class="add-bar__option" role="option">Design</div><div class="add-bar__option" role="option">Dev &amp; AI</div></div>' : ''}</div>`
+    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}">${popup}</div>`
     + `<button class="button" type="button">${icon('plus')}<span class="add-bar__label">Add</span></button>`
     + `${preview ? `<p class="add-bar__preview">${esc(preview)}</p>` : ''}</form>`
     + `${info ? `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>` : ''}</div>`;
@@ -2049,7 +2057,7 @@ const SCREENS = [
   {
     id: 'all-tasks', caption: 'Rows show status, count badge or goal meter, and meta line; a tap ticks or logs, and a row opens the editor. Grouped by Calendar day, each day is a card in date order.',
     states: [
-      state('rows', 'Tasks'), state('search', 'Searching'), state('suggestions', 'List suggestions'), state('ticked', 'After a tick'),
+      state('rows', 'Tasks'), state('search', 'Searching'), state('suggestions', 'List suggestions'), state('due-picker', 'Due picker'), state('date-picker', 'Repeat date picker'), state('ticked', 'After a tick'),
       state('calendar-day', 'Calendar day'), state('calendar-collapsed', 'Calendar day, Tomorrow collapsed'), state('calendar-past', 'Calendar day, past days'), state('calendar-empty', 'Calendar day, no due dates'),
     ],
     render: (o) => {
@@ -2058,6 +2066,12 @@ const SCREENS = [
       }
       if (o.state === 'suggestions') {
         return allTasks(o, { action: addBar({ value: 'Fix bug [de', suggestions: true }) });
+      }
+      if (o.state === 'due-picker') {
+        return allTasks(o, { action: addBar({ value: 'Pay the rent [due: ', picker: true }) });
+      }
+      if (o.state === 'date-picker') {
+        return allTasks(o, { action: addBar({ value: 'Water plants [repeat: every month until ', picker: 'date' }) });
       }
       if (o.state === 'search') {
         const found = TASKS.filter((task) => task.text.toLowerCase().includes('paint'));

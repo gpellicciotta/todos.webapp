@@ -233,3 +233,193 @@ for (const width of [390, 1280]) {
     await context.close();
   });
 }
+
+/** Open the quick add field at a width, with the page errors collected. */
+async function openAddField(browser, width) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      errors.push(message.text());
+    }
+  });
+  await page.goto('/#/tasks');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  return { context, page, errors, input: page.getByRole('combobox', { name: 'Search or add a task' }) };
+}
+
+/**
+ * Assert that the picker is left-aligned with the field, inside the viewport and the field, and no wider than its inputs
+ * and Set button need: on one row its right edge follows Set, and it is far narrower than the field on a wide screen.
+ */
+async function expectPickerFits(page, input, picker, width) {
+  const [fieldBox, box, setBox] = await Promise.all([
+    input.boundingBox(), picker.boundingBox(), picker.getByRole('button', { name: 'Set' }).boundingBox(),
+  ]);
+  await expectLeftAligned(input, picker);
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(box.width).toBeLessThanOrEqual(fieldBox.width + 1);
+  if (width >= 1280) {
+    expect(box.width).toBeLessThan(fieldBox.width * 0.6);
+    expect(box.x + box.width - (setBox.x + setBox.width)).toBeLessThanOrEqual(20);
+  }
+}
+
+for (const width of [390, 1280]) {
+  test(`opens a date and time picker in a due tag and writes the tag at ${width}px`, async ({ browser }) => {
+    const { context, page, errors, input } = await openAddField(browser, width);
+    const picker = page.getByRole('group', { name: 'Due date and time' });
+    const list = page.getByRole('listbox');
+    const submit = page.locator('.add-bar button[type="submit"]');
+
+    // The keyword suggestion writes `[due: `, which opens the picker above the suggestions, both above the field.
+    await input.fill('Pay [d');
+    await input.press('ArrowDown');
+    await input.press('Enter');
+    await expect(input).toHaveValue('Pay [due: ');
+    await expect(picker).toBeVisible();
+    await expect(input).toBeFocused();
+    await expectPickerFits(page, input, picker, width);
+    await expectStackedBelow(picker, list);
+    await expectStackedBelow(list, input);
+
+    // Escape in the picker writes nothing and returns to the field.
+    await input.press('Tab');
+    await expect(picker.getByLabel('Date')).toBeFocused();
+    await picker.getByLabel('Date').press('Escape');
+    await expect(picker).toBeHidden();
+    await expect(input).toHaveValue('Pay [due: ');
+    await expect(input).toBeFocused();
+
+    await input.fill('Pay [due: ');
+    await expect(picker).toBeVisible();
+    await input.press('Tab');
+    await picker.getByLabel('Date').fill('2027-03-04');
+    await picker.getByLabel('Time').fill('14:30');
+    await picker.getByLabel('Time').press('Enter');
+    await expect(input).toHaveValue('Pay [due: 2027-03-04 14:30] ');
+    await expect(picker).toBeHidden();
+    await expect(input).toBeFocused();
+    await expect(page.locator('.add-bar__preview')).toContainText('14:30');
+    await submit.click();
+    await expect(input).toHaveValue('');
+
+    const stored = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore();
+      const tasks = await store.listTasks();
+      const pay = tasks.find((task) => task.description === 'Pay');
+      store.close();
+      return new Date(pay['lifecycle-rules']['due-time']).getTime();
+    });
+    expect(stored).toBe(await page.evaluate(() => new Date(2027, 2, 4, 14, 30).getTime()));
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test(`offers the picker for a partly typed and a complete due tag at ${width}px`, async ({ browser }) => {
+    const { context, page, errors, input } = await openAddField(browser, width);
+    const picker = page.getByRole('group', { name: 'Due date and time' });
+
+    await input.fill('Pay [due: 2027-01-04 9');
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel('Date')).toHaveValue('2027-01-04');
+    await expect(picker.getByLabel('Time')).toHaveValue('');
+    await expectPickerFits(page, input, picker, width);
+
+    // A complete tag opens it again when the caret enters the tag; Set replaces the whole tag text.
+    await input.fill('Pay [due: 2027-01-04 9am] later');
+    await expect(picker).toBeHidden();
+    await input.press('Home');
+    for (let step = 0; step < 'Pay [due: 2027-01-04 9am] later'.indexOf(']') - 1; step += 1) {
+      await input.press('ArrowRight');
+    }
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel('Date')).toHaveValue('2027-01-04');
+    await expect(picker.getByLabel('Time')).toHaveValue('09:00');
+    await input.press('Tab');
+    await picker.getByLabel('Time').fill('17:45');
+    await picker.getByRole('button', { name: 'Set' }).click();
+    await expect(input).toHaveValue('Pay [due: 2027-01-04 17:45] later');
+    await expect(picker).toBeHidden();
+    await expect(input).toBeFocused();
+
+    // Escape in the field closes the picker and keeps the text.
+    await input.press('ArrowLeft');
+    await input.press('ArrowLeft');
+    await expect(picker).toBeVisible();
+    await input.press('Escape');
+    await expect(picker).toBeHidden();
+    await expect(input).toHaveValue('Pay [due: 2027-01-04 17:45] later');
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test(`opens a date picker for the date of a repeat rule at ${width}px`, async ({ browser }) => {
+    const { context, page, errors, input } = await openAddField(browser, width);
+    const picker = page.getByRole('group', { name: 'Repeat date' });
+    const list = page.getByRole('listbox');
+    const submit = page.locator('.add-bar button[type="submit"]');
+
+    // A suggested rule that ends in `until ` opens the date picker at once, with no time input.
+    await input.fill('Water [repeat: every month u');
+    await expect(list.getByRole('option')).toHaveText(['every month until']);
+    await input.press('ArrowDown');
+    await input.press('Enter');
+    await expect(input).toHaveValue('Water [repeat: every month until ');
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel('Time')).toBeHidden();
+    await expect(input).toBeFocused();
+    await expectPickerFits(page, input, picker, width);
+    await input.press('Tab');
+    await picker.getByLabel('Date').fill('2027-06-01');
+    await picker.getByLabel('Date').press('Enter');
+    await expect(input).toHaveValue('Water [repeat: every month until 2027-06-01] ');
+    await expect(picker).toBeHidden();
+    await expect(input).toBeFocused();
+    await expect(page.locator('.add-bar__preview')).toHaveText('Repeats monthly until Jun 1, 2027');
+
+    // The same for `from`, typed by hand, and for a filled date inside a closed tag, which keeps the rest of the tag.
+    await input.fill('Water [repeat: weekly from ');
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel('Date')).toHaveValue('');
+    await input.fill('Water [repeat: weekly from 2027-01-04 until 2027-06-01] ');
+    await expect(picker).toBeHidden();
+    await input.press('Home');
+    for (let step = 0; step < 'Water [repeat: weekly from 2027-01-04'.length; step += 1) {
+      await input.press('ArrowRight');
+    }
+    await expect(picker).toBeVisible();
+    await expect(picker.getByLabel('Date')).toHaveValue('2027-01-04');
+    await expectPickerFits(page, input, picker, width);
+    await input.press('Tab');
+    await picker.getByLabel('Date').fill('2027-02-01');
+    await picker.getByRole('button', { name: 'Set' }).click();
+    await expect(input).toHaveValue('Water [repeat: weekly from 2027-02-01 until 2027-06-01] ');
+    await submit.click();
+    await expect(input).toHaveValue('');
+    const stored = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore();
+      const water = (await store.listTasks()).find((task) => task.description === 'Water');
+      store.close();
+      const rules = water['lifecycle-rules'];
+      return { start: new Date(rules['start-time']).getTime(), end: rules['recurrence-end-date'] };
+    });
+    expect(stored).toEqual({ start: await page.evaluate(() => new Date(2027, 1, 1).getTime()), end: '2027-06-01' });
+
+    // Escape writes nothing.
+    await input.fill('Water [repeat: weekly until ');
+    await expect(picker).toBeVisible();
+    await input.press('Tab');
+    await picker.getByLabel('Date').fill('2027-09-09');
+    await picker.getByLabel('Date').press('Escape');
+    await expect(picker).toBeHidden();
+    await expect(input).toHaveValue('Water [repeat: weekly until ');
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}

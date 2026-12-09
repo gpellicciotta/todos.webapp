@@ -792,7 +792,17 @@
 /* Combobox suggestion listboxes shared by food parts and the task add bar. */
 .quick-log [name='amount'], .task-editor__log [name='log-amount'] { text-align: end; font-variant-numeric: tabular-nums; }
 .food-picker__options, .add-bar__options { position: absolute; z-index: 2; inset-block-start: 100%; inset-inline: 0; max-block-size: 16rem; overflow-y: auto; background: var(--color-surface); border: var(--border-width) solid var(--color-border); }
-.add-bar__options { inset-block-start: auto; inset-block-end: 100%; }
+.add-bar__popup { position: absolute; z-index: 2; inset-block-end: 100%; inset-inline: 0; display: flex; flex-direction: column; }
+.add-bar__popup { pointer-events: none; }
+.add-bar__popup > * { pointer-events: auto; }
+.add-bar__popup > .add-bar__options { position: static; }
+.due-picker { box-sizing: border-box; align-self: flex-start; inline-size: fit-content; max-inline-size: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--color-surface); border: var(--border-width) solid var(--color-border); }
+.due-picker[hidden] { display: none; }
+.due-picker__field { display: grid; flex: 0 1 auto; gap: var(--space-1); min-inline-size: 0; }
+.due-picker__field[hidden] { display: none; }
+.due-picker__label { color: var(--color-text-muted); font-size: var(--text-xs); }
+.due-picker__control { inline-size: auto; min-inline-size: 0; box-sizing: border-box; }
+.due-picker__set { flex: none; white-space: nowrap; }
 .food-picker__options[hidden], .add-bar__options[hidden] { display: none; }
 .food-picker__option, .add-bar__option { box-sizing: border-box; display: grid; align-items: center; min-block-size: var(--target-min); padding: var(--space-2); cursor: pointer; }
 .food-picker__option { grid-template-columns: 1fr auto; gap: var(--space-2); }

@@ -13,15 +13,21 @@
  * The field carries `data-shortcut="add search"`, so the `n` and `/` shortcuts both focus it.
  * Bracket tags typed in the field set the new task (`TSK-14`): `[list name]`, `[due: when]`, and `[repeat: rule]`.
  * Typing `[` suggests the addable lists and the keywords `due:`, `repeat:`, and `list:`; after a keyword it suggests values.
+ * In a `[due: …]` tag the caret opens a due picker with a date and a time input, and in the date after `from`, `starting`, or
+ * `until` of a `[repeat: …]` tag a picker with a date input; they open beside the suggestions, offer the typed values, and
+ * choosing writes the date and time into the tag.
  * A preview line under the field names what they set and warns about each tag that stays text, and the search keeps
  * the raw text. After an add, one toast names the tags left as text.
  */
 
 import { readEnterAdds } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
-import { describeLeftAsText, describeQuickAdd, describeWarnings, listQueryAt, parseQuickAdd, suggestTags } from '../core/quick-add.js';
+import {
+  describeLeftAsText, describeQuickAdd, describeWarnings, parseQuickAdd, pickerAt, suggestTags, tagExtent, writePick,
+} from '../core/quick-add.js';
 import { browserTimezone } from '../core/periods.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
+import { createDuePicker } from './due-picker.js';
 import { spriteIcon } from './task-list.js';
 import { describeFilters } from './view-controls.js';
 
@@ -76,7 +82,7 @@ export function createAddBar({
       <input class="field__control" id="${id}" type="text" maxlength="${DESCRIPTION_MAX}"
         autocomplete="off" enterkeyhint="done" data-shortcut="add search" aria-describedby="${id}-counter ${id}-preview"
         role="combobox" aria-autocomplete="list" aria-controls="${id}-options" aria-expanded="false">
-      <div class="add-bar__options" id="${id}-options" role="listbox" hidden></div>
+      <div class="add-bar__popup"><div class="add-bar__options" id="${id}-options" role="listbox" hidden></div></div>
       <p class="field__counter add-bar__counter" id="${id}-counter" hidden></p>
     </div>
     <button class="button" type="submit"></button>
@@ -98,6 +104,26 @@ export function createAddBar({
   let lists = [];
   const options = element.querySelector('.add-bar__options');
   let active = -1;
+  // What the open picker was found for, in the text it was found in.
+  let found = null;
+  // Whether Escape closed the suggestions and the picker, until the user types or moves the caret.
+  let dismissed = false;
+  const picker = createDuePicker({
+    document: doc,
+    onChoose(chosen) {
+      const written = found && writePick(input.value, found, chosen);
+      if (!written) {
+        return;
+      }
+      apply(written.value, written.caret, false);
+    },
+    onCancel() {
+      picker.close();
+      dismissed = true;
+      input.focus();
+    },
+  });
+  options.before(picker.element);
 
   function closeOptions() {
     options.hidden = true;
@@ -114,22 +140,13 @@ export function createAddBar({
    */
   function choose(option) {
     const caret = input.selectionStart;
-    const group = listQueryAt(input.value, caret);
-    if (!group) {
+    const extent = tagExtent(input.value, caret);
+    if (!extent) {
       return;
     }
-    let close = -1;
-    for (let index = caret; index < input.value.length; index += 1) {
-      if (input.value[index] === '[') {
-        break;
-      }
-      if (input.value[index] === ']' && input.value[index - 1] !== '\\') {
-        close = index;
-        break;
-      }
-    }
+    const { start, close } = extent;
     let tail = close >= 0 ? input.value.slice(close + 1) : input.value.slice(caret);
-    let position = group.start + option.text.length;
+    let position = start + option.text.length;
     if (option.open) {
       tail = close >= 0 ? input.value.slice(close) : input.value.slice(caret);
     }
@@ -138,14 +155,26 @@ export function createAddBar({
       tail = space + tail;
       position += 1;
     }
-    input.value = input.value.slice(0, group.start) + option.text + tail;
+    apply(input.value.slice(0, start) + option.text + tail, position, option.open);
+  }
+
+  /**
+   * Put new text in the field with the caret, keep the focus there, and report the change like typing does.
+   * @param {string} value the text
+   * @param {number} position the caret position
+   * @param {boolean} more whether the tag stays open, so its suggestions or picker show again
+   */
+  function apply(value, position, more) {
+    input.value = value;
     input.focus();
     input.setSelectionRange(position, position);
-    if (option.open) {
+    dismissed = false;
+    if (more) {
       showOptions();
     }
     else {
       closeOptions();
+      picker.close();
     }
     updateCounter();
     updateLabels();
@@ -153,20 +182,40 @@ export function createAddBar({
     timer = setTimeout(emit, SEARCH_DELAY_MS);
   }
 
+  /** Open the picker the caret calls for, with the values the typed tag holds; close it anywhere else. */
+  function syncPicker() {
+    found = !readOnly && doc.activeElement === input ? pickerAt(input.value, input.selectionStart, { now: now() }) : null;
+    if (found) {
+      picker.open(found);
+    }
+    else {
+      picker.close();
+    }
+  }
+
+  /** Show the suggestions and the picker again after the user typed or moved the caret, ending an Escape. */
+  function reopen() {
+    dismissed = false;
+    showOptions();
+  }
+
   function showOptions() {
-    const found = !readOnly && doc.activeElement === input && suggestTags(input.value, input.selectionStart, { now: now(), lists });
-    if (!found || found.options.length === 0) {
+    if (readOnly || doc.activeElement === input) {
+      syncPicker();
+    }
+    const suggested = !readOnly && doc.activeElement === input && suggestTags(input.value, input.selectionStart, { now: now(), lists });
+    if (!suggested || suggested.options.length === 0) {
       closeOptions();
       return;
     }
     // A list update from the store re-runs this with the same suggestions; keep the user's choice then.
-    const same = !options.hidden && options.children.length === found.options.length
-      && found.options.every((suggestion, index) => options.children[index].textContent === suggestion.label);
+    const same = !options.hidden && options.children.length === suggested.options.length
+      && suggested.options.every((suggestion, index) => options.children[index].textContent === suggestion.label);
     if (same) {
       return;
     }
     options.replaceChildren();
-    found.options.forEach((suggestion, index) => {
+    suggested.options.forEach((suggestion, index) => {
       const option = doc.createElement('div');
       option.className = 'add-bar__option';
       option.id = `${id}-option-${index}`;
@@ -241,6 +290,7 @@ export function createAddBar({
   /** Empty the field after an add or Escape, and remove the filter at once. */
   function clear() {
     closeOptions();
+    picker.close();
     input.value = '';
     updateCounter();
     updateLabels();
@@ -280,19 +330,25 @@ export function createAddBar({
   input.addEventListener('input', () => {
     updateCounter();
     updateLabels();
-    showOptions();
+    reopen();
     clearTimeout(timer);
     timer = setTimeout(emit, SEARCH_DELAY_MS);
   });
   // Settings may change the choice while this view stays mounted, so focus reads it again.
   input.addEventListener('focus', updateShortcuts);
-  input.addEventListener('click', showOptions);
+  input.addEventListener('click', reopen);
   input.addEventListener('keyup', (event) => {
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      showOptions();
+      reopen();
     }
   });
   input.addEventListener('blur', () => closeOptions());
+  // The picker stays open while the focus moves inside the add bar, and closes when it leaves.
+  element.addEventListener('focusout', (event) => {
+    if (!event.relatedTarget || !element.contains(event.relatedTarget)) {
+      picker.close();
+    }
+  });
   input.addEventListener('keydown', (event) => {
     if (event.isComposing) {
       return;
@@ -311,10 +367,12 @@ export function createAddBar({
       options.children[active].click();
       return;
     }
-    if (!options.hidden && event.key === 'Escape') {
+    if ((!options.hidden || picker.isOpen()) && event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
       closeOptions();
+      picker.close();
+      dismissed = true;
       return;
     }
     // Shift+Enter and Alt+Enter add, like the Add button; Enter does too while Make Enter add is on.
@@ -372,6 +430,7 @@ export function createAddBar({
     setViewer(next) {
       readOnly = next;
       closeOptions();
+      picker.close();
       updateLabels();
       updateShortcuts();
     },
@@ -383,7 +442,10 @@ export function createAddBar({
     setLists(next) {
       lists = next;
       updateLabels();
-      showOptions();
+      // A store update must not bring back what Escape closed.
+      if (!dismissed) {
+        showOptions();
+      }
     },
 
     /**
