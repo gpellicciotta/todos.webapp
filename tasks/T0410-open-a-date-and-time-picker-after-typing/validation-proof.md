@@ -49,3 +49,36 @@ Command: `npx playwright test tests/e2e/add-bar-lists.spec.js tests/e2e/wirefram
 ```
 
 The new spec opens the picker by keyboard, asserts left alignment and stacking of the picker, suggestions, and field at both widths, covers Escape, chooses a date and time with Enter, adds, and compares the stored due time.
+
+## Rework after review round 1
+
+The picker is now as wide as its inputs and Set need, opens in an empty, partly typed, or complete `[due: …]` tag with the typed values, and opens as a date picker after `from`, `starting`, or `until` in a `[repeat: …]` tag.
+Screenshots: [due picker, 390 px](due-picker-390.png), [due picker, 1280 px](due-picker-1280.png), [repeat date picker, 390 px](date-picker-390.png), [repeat date picker, 1280 px](date-picker-1280.png).
+
+Command: `npx vitest run` (PowerShell), exit code 0.
+
+```
+ Test Files  91 passed (91)
+      Tests  2652 passed (2652)
+```
+
+Command: `npx eslint .` (PowerShell), exit code 0, no output.
+
+Command: `node scripts/check-sw-version.mjs`, exit code 0.
+
+```
+OK: 183 precached files match VERSION 2026-12-09.2.
+```
+
+Command: `npx playwright test tests/e2e/add-bar-lists.spec.js tests/e2e/wireframes.spec.js` (PowerShell), exit code 0.
+
+```
+  [... 66 passing test lines omitted ...]
+  67 passed (2.2m)
+```
+
+Command: `npx playwright test tests/e2e/add-bar-lists.spec.js --repeat-each=3` (PowerShell), exit code 0, after fixing a race where a store update reopened the picker after Escape.
+
+```
+  36 passed (50.0s)
+```
