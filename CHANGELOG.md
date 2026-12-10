@@ -4,7 +4,8 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.3.1-pre
+## v1.4.0-pre
+- FrontEnd: Accepted 60 or more minutes in a time entry or target without hours, and converted them into hours and minutes.
 - DevEx: Ran the unit tests in the UTC timezone, so a local run, the release checks, and CI give the same result.
 
 ## v1.3.0 [released: 2026-12-09]

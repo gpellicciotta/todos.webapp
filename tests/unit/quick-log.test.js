@@ -25,9 +25,15 @@ describe('parseEntry', () => {
     expect(parseEntry({ ...EMPTY, checked: true, amount: '3' }).entry).toEqual({ checked: true, amount: 3 });
   });
 
-  it('refuses a time below a minute, minutes above 59, fractions, and a label above 500 characters', () => {
+  it('counts minutes above 59 as hours only while hours is blank', () => {
+    expect(parseEntry({ ...EMPTY, minutes: '60' }).entry).toEqual({ 'time-spent-seconds': 3600 });
+    expect(parseEntry({ ...EMPTY, hours: ' ', minutes: '135' }).entry).toEqual({ 'time-spent-seconds': 8100 });
+    expect(parseEntry({ ...EMPTY, hours: '0', minutes: '75' }).errors.time).toBeTruthy();
+    expect(parseEntry({ ...EMPTY, hours: '1', minutes: '60' }).errors.time).toBeTruthy();
+  });
+
+  it('refuses a time below a minute, fractions, and a label above 500 characters', () => {
     expect(parseEntry({ ...EMPTY, minutes: '0' }).errors.time).toBeTruthy();
-    expect(parseEntry({ ...EMPTY, minutes: '75' }).errors.time).toBeTruthy();
     expect(parseEntry({ ...EMPTY, minutes: '1.5' }).errors.time).toBeTruthy();
     expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(500) }).entry.label).toHaveLength(500);
     expect(parseEntry({ ...EMPTY, minutes: '5', label: 'x'.repeat(501) }).errors.label).toBeTruthy();
@@ -57,6 +63,27 @@ describe('createQuickLog', () => {
 
   const field = (quick, name) => quick.element.querySelector(`[name="${name}"]`);
   const click = (quick, action) => quick.element.querySelector(`[data-action="${action}"]`).click();
+
+  /** Type a value into a field and commit it, as leaving the field does. */
+  const commit = (quick, name, value) => {
+    field(quick, name).value = value;
+    field(quick, name).dispatchEvent(new Event('input', { bubbles: true }));
+    field(quick, name).dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  it('moves each 60 committed minutes into a blank hours field', () => {
+    const quick = open();
+    commit(quick, 'minutes', '135');
+    expect([field(quick, 'hours').value, field(quick, 'minutes').value]).toEqual(['2', '15']);
+    expect(field(quick, 'minutes').hasAttribute('max')).toBe(false);
+  });
+
+  it('keeps committed minutes above 59 beside filled hours', () => {
+    const quick = open();
+    commit(quick, 'hours', '1');
+    commit(quick, 'minutes', '90');
+    expect([field(quick, 'hours').value, field(quick, 'minutes').value]).toEqual(['1', '90']);
+  });
 
   beforeEach(() => {
     document.body.innerHTML = '';
@@ -335,6 +362,7 @@ describe('createQuickLog', () => {
 
   it('shows an error and posts nothing for an invalid entry', () => {
     const quick = open();
+    field(quick, 'hours').value = '1';
     field(quick, 'minutes').value = '75';
     field(quick, 'minutes').dispatchEvent(new Event('input', { bubbles: true }));
     click(quick, 'log');

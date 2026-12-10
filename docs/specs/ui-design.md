@@ -447,6 +447,8 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - **[Decided]** Quick entry has no Count it, When, or Recent chips.
 - Time uses whole minutes; amounts have at most three decimals.
   Comments hold up to 500 characters, or 100 with an older server, and preserve line breaks.
+- **[Decided]** With Hours blank, 60 or more minutes are valid and move into Hours, 60 at a time.
+  The fields change on leaving Minutes; beside a filled Hours, Minutes go up to 59.
 - A duration above 12 hours asks in place first, with Change and Log anyway.
   Log anyway takes focus; Change returns focus to hours.
 
@@ -1164,6 +1166,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Measure: Check count, Time spent, Amount (sum), or Latest value.
   - Target: a whole number for Check count, hours and minutes for Time spent, and up to 3 decimals for Amount and Latest value.
     Check count and Time spent allow 1 to 999,999,999,999; Amount and Latest value allow 0 to 999,999,999,999.999.
+    Time spent moves 60 or more minutes into Hours as entries do; the 0 the editor fills into Hours counts as blank.
   - Unit: a label of at most 20 characters, such as kcal or kg, for Amount and Latest value only.
   - A muted line says what succeeds, such as "Each week succeeds at 3 h 20 min or more."
   - At most needs a due time or a recurrence, or Goal shows "At most needs a due time or a recurrence."

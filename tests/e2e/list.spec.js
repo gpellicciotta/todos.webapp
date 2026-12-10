@@ -562,7 +562,7 @@ test('the quick log fills only Log and Log anyway, and keeps its question button
     const geometry = await quick.evaluate((form) => {
       const box = (selector) => form.querySelector(selector).getBoundingClientRect();
       return { valueRow: box('.entry-form__value-row'), heading: box('.entry-form__value-row > .entry-form__label'), hours: box('[name="hours"]'),
-        comment: box('[name="label"]'), commentLabel: box('.entry-form__comment > .entry-form__label'), minutes: box('.duration-field__unit:last-child') };
+        comment: box('[name="label"]'), commentLabel: box('.entry-form__comment > .entry-form__label'), minutes: box('[name="minutes"] + .duration-field__unit') };
     });
     if (viewport.width === 390) {
       expect(geometry.comment.top).toBeGreaterThanOrEqual(geometry.valueRow.bottom);
