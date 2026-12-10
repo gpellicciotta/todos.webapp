@@ -76,3 +76,6 @@ The editor's Stats tab stays until T0422 removes it.
 - [2026-12-10] **[Review]**
   Round 1 requested (mode: human).
 
+- [2026-12-10] **[Verify]**
+  Merged main with T0429, bumped the service worker version, and passed unit tests, lint, and Stats, editor, and wireframe browser tests.
+
