@@ -4,9 +4,9 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-10T08:08:21Z"
-ended_at: —
+ended_at: "2026-12-10T23:03:17Z"
 review: human
 preview: none
 protocol: standard
@@ -14,6 +14,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-10T09:05:48Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 9c1b2c681b9558f3e896e6cbdae0ecd8da0de351
 ---
 # T0427: Started food entries on Quantity and gave every inline entry edit a close button
 
@@ -79,4 +80,7 @@ Keep Food editable, and make replacing a chosen food take one click and typing.
 
 - [2026-12-10] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
