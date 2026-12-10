@@ -2,22 +2,22 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [~] T0427 [owner: @claude-code] Started food entries on Quantity and gave every inline entry edit a close button.
-- [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
-- [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
-
-## Backlog
-- [ ] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [ ] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [ ] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
+- [ ] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
-- [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
-- [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
-- [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
-- [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
 - [ ] T0421 Let the Stats view search recurring tasks and show the selected task's stats.
 - [ ] T0422 [needs: T0421] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
 - [ ] T0423 [needs: T0421] Sort the recurring tasks of the Stats view by any of its columns.
 - [ ] T0429 Keep the time target fields on one row when their error message shows.
 - [ ] T0430 Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content.
 - [ ] T0431 [needs: T0430] Show views only once their first data is ready, without premature empty states.
+- [!] T0427 [reason: awaiting human review] [owner: @claude-code] Started food entries on Quantity and gave every inline entry edit a close button.
+- [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
+- [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
+
+## Backlog
+- [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
+- [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
+- [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
+- [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
