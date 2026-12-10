@@ -25,7 +25,7 @@ Help keeps its specified per-card loading states.
 - [x] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [x] **[Verify]**    Run the new tests and record that they fail.
 - [x] **[Implement]** Reveal each view only once ready, with a delayed loading indicator and bounded server reads.
-- [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
+- [x] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
