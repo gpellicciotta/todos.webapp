@@ -1,11 +1,11 @@
 ---
 id: T0431
-owner: ~
-needs: [T0430]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0431-show-views-only-once-their-first-data-is
+worktree: .plan/work/T0431-show-views-only-once-their-first-data-is
+status: active
+started_at: "2026-12-10T23:25:56Z"
 ended_at: —
 review: human
 preview: none

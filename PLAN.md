@@ -11,7 +11,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0423 [needs: T0421] Sort the recurring tasks of the Stats view by any of its columns.
 - [x] T0429 Keep the time target fields on one row when their error message shows.
 - [x] T0430 Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content.
-- [ ] T0431 Show views only once their first data is ready, without premature empty states.
+- [~] T0431 [owner: @claude] Show views only once their first data is ready, without premature empty states.
 - [x] T0427 Started food entries on Quantity and gave every inline entry edit a close button.
 - [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
