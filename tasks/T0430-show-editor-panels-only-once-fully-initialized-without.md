@@ -1,0 +1,33 @@
+---
+id: T0430
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0430: Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content
+
+## Goals
+Opening the task editor shows "This task is in the recycle bin." and no entries for one or two seconds.
+Show every editor panel only once it is fully initialized: task, list, food, and view options.
+
+Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle bin banner visible and hides it only in `fill()`.
+`fill()` waits in `refresh()` for the server events of the task, and [editor-panel.js](../../src/js/views/editor-panel.js) shows the panel at once.
+
+## Task Execution Steps
+- [ ] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
+- [ ] **[Verify]**    Run the new tests and record that they fail.
+- [ ] **[Implement]** Reveal each editor panel only once ready, and bound its server reads.
+- [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
+- [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-10] **[Doc]**
+  Companion task file scaffolded at task creation.
