@@ -1,0 +1,27 @@
+---
+id: T0429
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0429: Keep the time target fields on one row when their error message shows
+
+## Goals
+Keep the time target fields on one row when their error message shows.
+
+## Task Execution Steps
+- [ ] **[Implement]** Implement required changes for T0429.
+- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-10] **[Doc]**
+  Companion task file scaffolded at task creation.
