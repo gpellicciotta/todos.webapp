@@ -43,3 +43,9 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 - [2026-12-10] **[Decided]**
   Editors report ready and reveal; pending panels mount outside the slot. A tab cannot be chosen before reveal, so that behavior and its tests were replaced.
 
+- [2026-12-10] **[Implement]**
+  Touched undeclared files beyond the specification.
+  - task-stats.js: bounds the reads of an initial Stats tab.
+  - all-tasks.spec.js and list.spec.js: queries scoped to the slot.
+  - service-worker.js and sw-precache-hashes.json: precache version bump.
+
