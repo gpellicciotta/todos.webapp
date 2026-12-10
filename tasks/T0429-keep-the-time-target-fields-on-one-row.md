@@ -44,3 +44,6 @@ Keep the time target fields on one row when their error message shows.
 - [2026-12-10] **[Verify]**
   Confirmed the new test failed on the old source: Minutes sat 48 px below Hours.
 
+- [2026-12-10] **[Doc]**
+  Added the CHANGELOG entry and the duration error rule to the visual style guide.
+
