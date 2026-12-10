@@ -41,3 +41,6 @@ Keep the time target fields on one row when their error message shows.
 - [2026-12-10] **[Implement]**
   Added a browser test at 390 and 1280 px for the target row with an error.
 
+- [2026-12-10] **[Verify]**
+  Confirmed the new test failed on the old source: Minutes sat 48 px below Hours.
+
