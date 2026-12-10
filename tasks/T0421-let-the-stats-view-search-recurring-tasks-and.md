@@ -5,7 +5,7 @@ session: claude-20261210-af5c65
 needs: []
 branch: task/T0421-let-the-stats-view-search-recurring-tasks-and
 worktree: .plan/work/T0421-let-the-stats-view-search-recurring-tasks-and
-status: active
+status: suspended
 started_at: "2026-12-10T20:17:49Z"
 ended_at: —
 review: human
@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2257.4, input: 42, output: 11320, cache_read: 5252057, cache_write: 39755}
 work_duration: 1854.2
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T20:56:25Z"
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
 
@@ -69,4 +72,7 @@ The editor's Stats tab stays until T0422 removes it.
 
 - [2026-12-10] **[Read]**
   Read the Stats and Stats Tab sections of ui-design.md, stats.js, task-stats.js, the router, and the editor's period handling.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: human).
 
