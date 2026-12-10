@@ -6,7 +6,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
-- [ ] T0421 Let the Stats view search recurring tasks and show the selected task's stats.
+- [~] T0421 [owner: @claude] Let the Stats view search recurring tasks and show the selected task's stats.
 - [ ] T0422 [needs: T0421] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
 - [ ] T0423 [needs: T0421] Sort the recurring tasks of the Stats view by any of its columns.
 - [ ] T0429 Keep the time target fields on one row when their error message shows.
