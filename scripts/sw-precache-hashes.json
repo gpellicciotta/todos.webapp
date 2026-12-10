@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-10.4",
+  "version": "2026-12-10.5",
   "files": {
     "index.html": "9f8cc20cf9ec1437ea96d6de233214624928da2c376522217852a94c590a3933",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "4c06641eb84efd9d1d2608041cd6826474a6150edc55fd02ae96d24dc5a25dfb",
     "css/app-components.css": "63fefcae5c0a13ba976d742f987ed691dcfc1a01478937877a5b640d65dba7e3",
     "css/app-chrome.css": "a4670f791c218318c2290ee60ed582f3286b36aaedbd0482043a8060fa161c78",
-    "css/views.css": "bd56725ab2401b9d3f82a6011f83378ca8e5172c69aab63019489f6c85950e46",
+    "css/views.css": "35f3b1b7c7ce5a2f78a853505c90e5b393bcadaec7b4bec248a82c38184fcdca",
     "img/icons.svg": "d8c95726cba325e339e3b45fcef369e14a94f6619ad99d42a65e7feb0d86bcee",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -96,7 +96,7 @@
     "js/views/stats.js": "8660ae004fe231f383b302322b2021abfbe86944577c1de1dc2cdb579f881429",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "21014495ee8a44416cb995dc2dcd88a8148b5d3df81e40aba4912ded577ed1ae",
-    "js/views/task-editor.js": "35ae8eb51f13b64369a777741a58b077bc2a21059ed9e58e50681475f571a52b",
+    "js/views/task-editor.js": "714ecb901ca71144e8704c57fd73b9ccd74ff585e72eb4994bbf6a2e78ca5fd6",
     "js/views/records.js": "5a9ff4c98a6cd8a066c1d2df5349915927f3f6364d690e5fa2c80bc92a73ae99",
     "js/views/task-history.js": "621a81f6c3ba34ed05d9bbdcb17a5164761e15b065b8c6a36f85e726348e8db0",
     "js/views/task-stats.js": "f25b2110894bee7f5b2dcd564f78e199028c46c1b99a2e58066c1c33bbab7729",

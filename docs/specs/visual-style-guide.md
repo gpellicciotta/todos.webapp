@@ -488,6 +488,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Apply `margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2)` on trailing borderless icon buttons, or expand hit targets via `::after`.
 - Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
+- Show a `.duration-field` error once under its whole row, never inside the hours or minutes part.
 - Stack narrow form fields with labels on the inline start and controls aligned on a shared right-hand column.
 - Use `editor-columns` for the shared label column in task, list, and food editors.
 - Compact food units share one grid row for handle, unit, kcal, and remove controls at every width.

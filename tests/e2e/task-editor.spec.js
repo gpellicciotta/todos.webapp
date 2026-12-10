@@ -788,6 +788,64 @@ test('a time target takes 60 or more minutes without hours and shows them as hou
   expect(problems).toEqual([]);
 });
 
+for (const width of [390, 1280]) {
+  test(`keeps the time target fields on one row while their error shows at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    await pick(panel, 'At least');
+    await panel.getByLabel('Measure', { exact: true }).selectOption('time');
+    const group = panel.locator('[data-part="goal-time"]');
+    const parts = group.locator('.duration-field__parts');
+    const hours = group.getByLabel('Hours', { exact: true });
+    const minutes = group.getByLabel('Minutes', { exact: true });
+    const units = group.locator('.duration-field__unit');
+    const error = group.locator('.field__error:visible');
+    // 75 minutes beside hours fail on Minutes alone; hours below 0 can fail on both fields, which show one line.
+    for (const [name, h, m] of [['minutes', '1', '75'], ['hours', '-1', '30']]) {
+      await hours.fill(h);
+      await minutes.fill(m);
+      await minutes.press('Tab');
+      await expect(minutes).toHaveAttribute('aria-invalid', 'true');
+      await expect(minutes).toHaveAccessibleDescription(/Enter whole hours and minutes/);
+      if (name === 'hours') {
+        // Leaving Hours again checks it too, so both fields now hold the error.
+        await hours.focus();
+        await hours.blur();
+        await expect(hours).toHaveAttribute('aria-invalid', 'true');
+        await expect(hours).toHaveAccessibleDescription(/Enter whole hours and minutes/);
+      }
+      if (process.env.AFTER_SCREENSHOTS) {
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
+          await group.scrollIntoViewIfNeeded();
+          await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/after-${name}-${width}-${theme}.png` });
+        }
+      }
+      for (const item of [units.first(), minutes, units.last()]) {
+        await expectCenterAligned(hours, item);
+      }
+      await expectTopAligned(group.locator('.field__label').first(), hours);
+      await expect(error).toHaveCount(1);
+      await expect(error).toContainText('Enter whole hours and minutes');
+      await expectStackedBelow(parts, error);
+      await expectLeftAligned(parts, error);
+      await expectRightAligned(parts, units.last());
+      await expectCloserThan(parts, error, panel.locator('[data-part="goal-line"]'));
+    }
+    await hours.fill('1');
+    await minutes.fill('15');
+    await minutes.press('Tab');
+    await expect(error).toHaveCount(0);
+    await expect(panel.locator('[data-part="goal-line"]')).toContainText('1 h 15 min');
+    expect(problems).toEqual([]);
+  });
+}
+
 test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle rules in local mode', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);

@@ -527,7 +527,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       suffix.setAttribute('aria-hidden', 'true');
       fields.append(field.element, suffix);
     }
-    group.append(heading, fields);
+    // A long error would widen its own part and wrap it, so both error lines go under the whole row.
+    group.append(heading, fields, ...[hourField, minuteField].map((field) => field.element.querySelector('.field__error')));
     return group;
   }
 
