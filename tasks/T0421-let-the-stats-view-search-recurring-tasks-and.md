@@ -40,3 +40,15 @@ The editor's Stats tab stays until T0422 removes it.
 - [2026-12-09] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-10] **[Visual]**
+  Compared screenshots in both themes at 390 and 1280 px; the before one-task screen is the editor's Stats tab.
+  - Overview before: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/before-overview-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/before-overview-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/before-overview-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/before-overview-1280-dark.png)
+  - Overview after: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-overview-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-overview-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-overview-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-overview-1280-dark.png)
+  - One task before: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/before-one-task-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/before-one-task-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/before-one-task-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/before-one-task-1280-dark.png)
+  - One task after: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-one-task-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-one-task-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-one-task-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-one-task-1280-dark.png)
+  - Search after: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-search-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-search-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-search-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-search-1280-dark.png)
+  - No match after: [390-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-no-match-390-light.png), [390-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-no-match-390-dark.png), [1280-light](T0421-let-the-stats-view-search-recurring-tasks-and/after-no-match-1280-light.png), [1280-dark](T0421-let-the-stats-view-search-recurring-tasks-and/after-no-match-1280-dark.png)
+
+- [2026-12-10] **[Decided]**
+  Search ignores accents like other find fields; periods open through a period query; each task screen keeps its scroll.
+
