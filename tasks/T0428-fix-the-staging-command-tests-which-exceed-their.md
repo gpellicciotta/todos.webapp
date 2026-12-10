@@ -30,3 +30,6 @@ Fix the staging command tests, which exceed their 30 second timeout under load.
 - [2026-12-10] **[Implement]**
   Reproduced the timeouts with six concurrent suites; parallelized stage-site copies, built the test fixture only for stageSite tests, set 60 s file timeouts.
 
+- [2026-12-10] **[Verify]**
+  Under the same load all 11 staging tests pass in every run, slowest under 8 s; full suite 2681 passed; proof in validation-proof.md.
+
