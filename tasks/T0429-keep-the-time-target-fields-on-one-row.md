@@ -18,6 +18,8 @@ protocol: standard
 Keep the time target fields on one row when their error message shows.
 
 ## Task Execution Steps
+- [x] **[Implement]** Author a browser test for the time target row with an error.
+- [ ] **[Verify]**    Confirm the new test fails before the fix.
 - [ ] **[Implement]** Implement required changes for T0429.
 - [ ] **[Verify]**    Verify implementation with automated test suites.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
