@@ -1,0 +1,45 @@
+---
+id: T0424
+owner: "@claude-code"
+needs: []
+branch: —
+worktree: —
+status: active
+started_at: "2026-12-10T07:47:53Z"
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T08:05:39Z"
+---
+# T0424: Sync every locally editable field to the service, so no edit silently reverts
+
+## Goals
+Every field a user can edit reaches the service, so no edit silently reverts.
+The fix covers each cause of this class, not only the goal measure of one task.
+A test fails when a new rule field is added without sync.
+
+## Task Execution Steps
+- [x] **[Read]**      Audit every locally editable field against the queue, push, adopt, import, and merge paths.
+- [x] **[Implement]** Author unit, upgrade, and contract tests that round-trip every editable field.
+- [x] **[Verify]**    Run the new tests and record that they fail.
+- [x] **[Implement]** Sync all rule fields, send `fail` for `cancel`, move occurrence 1, and resync stores.
+- [x] **[Verify]**    Run the unit suite, the contract suite, lint, and the service worker check.
+- [x] **[Doc]**       Update the local store spec, implementor FAQ, and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-10] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Implement]**
+  Synced every rule field, translated cancel to fail, moved occurrence 1 on start edits, and resynced stores at version 9.
+
+- [2026-12-10] **[Verify]**
+  Unit suite, lint, and service worker check passed; one invitation contract test fails on main too.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: agent).
+
