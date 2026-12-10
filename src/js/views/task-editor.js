@@ -31,7 +31,9 @@ import { readFoodCatalogue } from '../core/preferences.js';
  * Store changes, also from other tabs, fill the fields again, except a focused or invalid one;
  * a focused field left unchanged then shows the newest value. The due date and time save once focus leaves them,
  * since a date field changes on each typed digit, such as year 0202 on the way to 2026.
- * Once loaded, the editor focuses the selected tab, except while the add field holds the focus on a wide screen:
+ * The panel shows once the task, its lists, notes, and entries are filled; server reads get `SERVER_WAIT` to answer,
+ * after which local data shows and a late reply updates it in place.
+ * Once shown, the editor focuses the selected tab, except while the add field holds the focus on a wide screen:
  * there the panel sits beside the rows, so the user keeps typing the next task (`TSK-13`).
  */
 
@@ -41,6 +43,7 @@ import { can, canTrashTask, isSharedList, listRole, taskRole } from '../core/per
 import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow, progressOf, trackOf, windowShare } from '../core/progress.js';
 
 import { DESCRIPTION_MAX } from '../store/tasks.js';
+import { within } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
@@ -238,7 +241,8 @@ function targetFits(measure, value) {
  * @param {{send: Function}} [context.api] the API client, which the history reads the server routes with while connected
  * @param {{state: () => string}} [context.session] the session; without one, the app is in local mode
  * @param {() => Date} [context.now] the clock, for the display rule of the status
- * @returns {{idle: () => Promise<void>, returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
+ * @returns {{ready: Promise<boolean|void>, reveal: (options: {focus: boolean}) => void, idle: () => Promise<boolean|void>,
+ *   returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
  */
 export function mountTaskEditor(panel, route, { store, toaster, locale, api = null, session = null, now = () => new Date(), pendingProgress = null }) {
   const doc = panel.document;
@@ -255,6 +259,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let localOccurrences = [];
   let remoteOccurrences = null;
   let remoteEvents = null;
+  // A server reply that arrived after its wait ran out, for the next read of the events to use.
+  let lateEvents = null;
+  let statsRead = null;
   let remoteLoaded = false;
   let localEventIds = new Set();
   let localEventsLoaded = false;
@@ -314,6 +321,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
 
   const banner = el(doc, 'div', 'banner');
   banner.setAttribute('role', 'status');
+  banner.hidden = true;
   banner.append(spriteIcon(doc, 'bin', 'icon banner__icon'), el(doc, 'p', 'banner__text', STRINGS.inBin));
   const restore = el(doc, 'button', 'button button--secondary', STRINGS.restore);
   restore.type = 'button';
@@ -339,14 +347,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   // A task just added opens on Configuration, to set it up; any other opening starts on Status.
   // A Stats route selects Stats until the task shows whether it repeats; a one-off task opens Status instead.
   const startTab = ['configuration', 'stats'].includes(new URLSearchParams(route.query ?? '').get('tab')) ? new URLSearchParams(route.query ?? '').get('tab') : 'status';
-  let tabChosen = false;
-  for (const type of ['click', 'focusin']) {
-    tabList.addEventListener(type, (event) => {
-      if (event.target.closest('[role="tab"]')) {
-        tabChosen = true;
-      }
-    });
-  }
   for (const name of ['status', 'notes', 'configuration', 'history', 'stats']) {
     const tab = el(doc, 'button', 'tabs__tab', STRINGS[name]);
     tab.type = 'button';
@@ -1450,9 +1450,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const showStats = (recurring) => {
     tabs.stats.hidden = tabs.stats.disabled = !recurring;
     if (!recurring && !panels.stats.hidden) {
-      const chosen = tabChosen;
       showTab('status');
-      tabChosen = chosen;
     }
     else if (recurring) {
       loadShownStats();
@@ -2397,11 +2395,29 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Read the task and fill the fields, once per burst of store changes.
-   * @param {boolean} [first] whether this is the first read, which sets the focus
-   * @returns {Promise<void>} resolves once filled
+   * Read the events of the task from the server, waiting at most `SERVER_WAIT`.
+   * @returns {Promise<object[]|null>} the events; the last known ones while the server has not answered
    */
-  function refresh(first = false) {
+  async function readRemoteEvents() {
+    if (lateEvents) {
+      const events = lateEvents;
+      lateEvents = null;
+      return events;
+    }
+    const events = await within(readServerEvents(api, taskId), (reply) => {
+      if (reply && !destroyed) {
+        lateEvents = reply;
+        refresh();
+      }
+    });
+    return events === undefined ? remoteEvents : events;
+  }
+
+  /**
+   * Read the task and fill the fields, once per burst of store changes.
+   * @returns {Promise<boolean|void>} resolves once filled, to `false` for an unknown task
+   */
+  function refresh() {
     pending ??= Promise.resolve().then(async () => {
       pending = null;
       const next = await store.getTask(taskId);
@@ -2411,7 +2427,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       if (!next) {
         toaster.show(STRINGS.notFound);
         panel.close();
-        return;
+        return false;
       }
       // Only an open period 1, a period with entries, or a navigated past period needs events; moving back loads them lazily.
       const connected = Boolean(api) && session?.state?.() === 'connected';
@@ -2420,7 +2436,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       const needsRemoteEvents = connected && needsEvents;
       const readEvents = async () => {
         const [remoteEv, localEv] = await Promise.all([
-          needsRemoteEvents ? readServerEvents(api, taskId) : Promise.resolve(remoteEvents),
+          needsRemoteEvents ? readRemoteEvents() : Promise.resolve(remoteEvents),
           needsEvents && store.eventsOfTask ? store.eventsOfTask(taskId) : Promise.resolve([]),
         ]);
         return { remoteEv, localEv };
@@ -2456,19 +2472,26 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       fill(notes, occurrences);
       history.showNotes(notes);
       showStats(isRecurring(task['lifecycle-rules']));
-      stats.refresh();
-      if (first && !tabChosen && !addFieldKeepsFocus(doc)) {
-        (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab]).focus();
-      }
+      statsRead = stats.refresh();
     }).catch((error) => console.error('Task editor failed to render:', error));
     return pending;
   }
 
   const unsubscribe = store.subscribe(() => refresh());
-  const first = refresh(true);
+  // A task that opens on Stats shows once the stats are filled too.
+  const ready = refresh().then(async (shows) => {
+    await statsRead;
+    return shows;
+  });
 
   return {
-    idle: () => first,
+    ready,
+    reveal({ focus }) {
+      if (focus && task && !addFieldKeepsFocus(doc)) {
+        (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab]).focus();
+      }
+    },
+    idle: () => ready,
     returnFocus: () => [...doc.querySelectorAll('.task-row')].find((row) => row.dataset.taskId === taskId)
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {

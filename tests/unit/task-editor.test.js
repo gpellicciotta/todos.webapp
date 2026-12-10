@@ -156,6 +156,207 @@ describe('createEditorPanel', () => {
   });
 });
 
+describe('createEditorPanel reveal', () => {
+  let panel;
+  let slot;
+  let opener;
+  let editors;
+  const route = (taskId) => ({ name: taskId ? 'task' : 'tasks', view: 'tasks', editor: taskId ? 'task' : null, params: taskId ? { taskId } : {} });
+  const shownPanels = () => [...slot.querySelectorAll('.editor-panel')];
+  const indicator = () => document.querySelector('.editor-wait .spinner');
+  /** @returns {Promise<void>} resolves once the settled promises ran their callbacks */
+  const settle = () => new Promise((resolve) => queueMicrotask(() => queueMicrotask(resolve)));
+
+  beforeEach(() => {
+    resetBody('<main tabindex="-1"><a href="#/tasks/t1">Buy paint</a><input name="other"></main><div data-editor-slot hidden></div>');
+    slot = document.querySelector('[data-editor-slot]');
+    opener = document.querySelector('a');
+    editors = {};
+    panel = createEditorPanel({
+      slot, close: vi.fn(), fallbackFocus: () => document.querySelector('main'),
+      editors: { task: (view, { params }) => {
+        let release;
+        const ready = new Promise((resolve) => {
+          release = resolve;
+        });
+        const button = Object.assign(document.createElement('button'), { id: `first-${params.taskId}` });
+        view.body.append(button);
+        editors[params.taskId] = { release, view, destroy: vi.fn() };
+        return { ready, reveal: ({ focus }) => focus && button.focus(), destroy: editors[params.taskId].destroy };
+      } },
+    });
+    opener.focus();
+  });
+
+  afterEach(() => {
+    panel.destroy();
+    vi.useRealTimers();
+  });
+
+  it('shows the panel only once ready, and then focuses it', async () => {
+    panel.update(route('t1'));
+    expect(slot.hidden).toBe(true);
+    expect(shownPanels()).toEqual([]);
+    expect(document.activeElement).toBe(opener);
+    editors.t1.release();
+    await settle();
+    expect(slot.hidden).toBe(false);
+    expect(shownPanels()).toHaveLength(1);
+    expect(document.activeElement.id).toBe('first-t1');
+  });
+
+  it('keeps the previous panel inert until the next is ready, and never shows a superseded one', async () => {
+    panel.update(route('t1'));
+    editors.t1.release();
+    await settle();
+    panel.update(route('t2'));
+    const [previous] = shownPanels();
+    expect(shownPanels()).toHaveLength(1);
+    expect(previous.inert).toBe(true);
+    expect(editors.t1.destroy).not.toHaveBeenCalled();
+    panel.update(route('t3'));
+    expect(editors.t2.destroy).toHaveBeenCalledTimes(1);
+    editors.t2.release();
+    await settle();
+    expect(shownPanels()).toEqual([previous]);
+    editors.t3.release();
+    await settle();
+    expect(editors.t1.destroy).toHaveBeenCalledTimes(1);
+    expect(shownPanels()).toHaveLength(1);
+    expect(shownPanels()[0].querySelector('button#first-t3')).not.toBeNull();
+    expect(document.activeElement.id).toBe('first-t3');
+  });
+
+  it('returns to the shown editor when its route comes back before the next is ready', async () => {
+    panel.update(route('t1'));
+    editors.t1.release();
+    await settle();
+    panel.update(route('t2'));
+    panel.update(route('t1'));
+    expect(editors.t2.destroy).toHaveBeenCalledTimes(1);
+    expect(editors.t1.destroy).not.toHaveBeenCalled();
+    expect(shownPanels()[0].inert).toBe(false);
+  });
+
+  it('discards the pending editor on close, and keeps the focus on the opener', async () => {
+    panel.update(route('t1'));
+    panel.update(route(null));
+    expect(editors.t1.destroy).toHaveBeenCalledTimes(1);
+    editors.t1.release();
+    await settle();
+    expect(slot.hidden).toBe(true);
+    expect(document.querySelector('.editor-panel')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves the focus that the user moved while waiting', async () => {
+    panel.update(route('t1'));
+    const other = document.querySelector('input[name="other"]');
+    other.focus();
+    editors.t1.release();
+    await settle();
+    expect(slot.hidden).toBe(false);
+    expect(document.activeElement).toBe(other);
+  });
+
+  it('stays closed for an editor with nothing to show', async () => {
+    panel.update(route('t1'));
+    editors.t1.release(false);
+    await settle();
+    expect(slot.hidden).toBe(true);
+  });
+
+  it('shows the loading indicator after 300 ms, until the panel shows', async () => {
+    vi.useFakeTimers();
+    panel.update(route('t1'));
+    vi.advanceTimersByTime(299);
+    expect(indicator()).toBeNull();
+    vi.advanceTimersByTime(1);
+    expect(indicator().getAttribute('aria-hidden')).toBe('true');
+    const status = indicator().closest('[role="status"]');
+    expect(status.querySelector('.visually-hidden').textContent).toBe('Loading…');
+    expect(document.activeElement).toBe(opener);
+    editors.t1.release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(indicator()).toBeNull();
+  });
+
+  it('never shows the indicator for a fast panel, and drops it with a discarded one', async () => {
+    vi.useFakeTimers();
+    panel.update(route('t1'));
+    editors.t1.release();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(indicator()).toBeNull();
+    panel.update(route('t2'));
+    vi.advanceTimersByTime(300);
+    expect(indicator()).not.toBeNull();
+    panel.update(route(null));
+    expect(indicator()).toBeNull();
+  });
+});
+
+describe('mountTaskEditor reveal', () => {
+  let panel;
+  let editor;
+  let store;
+
+  /**
+   * Open the task editor of the fake store in a panel.
+   * @param {object} [context] more editor context, such as a connected session
+   */
+  function open(context = {}) {
+    panel = createEditorPanel({
+      slot: document.querySelector('[data-editor-slot]'), close: vi.fn(),
+      editors: { task: (view, route) => {
+        editor = mountTaskEditor(view, route, { store, toaster: { show: vi.fn() }, ...context });
+        return editor;
+      } },
+    });
+    panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
+  }
+
+  beforeEach(() => {
+    resetBody('<div data-editor-slot hidden></div>');
+    store = fakeStore();
+  });
+
+  afterEach(() => {
+    panel.destroy();
+    vi.useRealTimers();
+  });
+
+  it('never shows the recycle bin banner of a live task, not even before it loaded', async () => {
+    open();
+    const banner = () => [...document.querySelectorAll('.banner')].find((element) => element.textContent.includes('recycle bin'));
+    expect(banner().hidden).toBe(true);
+    expect(document.querySelector('[data-editor-slot]').hidden).toBe(true);
+    await editor.idle();
+    expect(banner().hidden).toBe(true);
+    expect(document.querySelector('[data-editor-slot]').hidden).toBe(false);
+  });
+
+  it('shows local data after 5 seconds of an unanswered server read, and applies a late reply in place', async () => {
+    vi.useFakeTimers();
+    let reply;
+    const api = { send: vi.fn(() => new Promise((resolve) => {
+      reply = resolve;
+    })) };
+    open({ api, session: { state: () => 'connected' } });
+    const slot = document.querySelector('[data-editor-slot]');
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(slot.hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(slot.hidden).toBe(false);
+    expect(slot.querySelector('textarea[name="description"]').value).toBe('Buy paint');
+    expect(slot.querySelectorAll('[data-part="entries"] li')).toHaveLength(0);
+    const entry = { id: 'e1', 'task-id': 't1', occurrence: 1, 'creation-time': '2026-11-05T09:00:00.000Z', type: 'log', checked: true };
+    reply({ status: 200, ok: true, headers: { get: () => null }, body: [entry] });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(slot.querySelectorAll('[data-part="entries"] li')).toHaveLength(1);
+    expect(api.send).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('mountTaskEditor', () => {
   let store;
   let editor;
@@ -204,29 +405,6 @@ describe('mountTaskEditor', () => {
     expect(document.activeElement).toBe(document.querySelector('[role="tab"][aria-selected="true"]'));
     expect(document.activeElement.textContent).toBe('Status');
     expect([...document.querySelectorAll('button')].some((button) => /save/i.test(button.textContent))).toBe(false);
-  });
-
-  it('keeps a tab chosen before the first read finishes', async () => {
-    panel.destroy();
-    let release;
-    store.getTask.mockImplementation(() => new Promise((resolve) => {
-      release = () => resolve({ ...TASK });
-    }));
-    panel = createEditorPanel({
-      slot: document.querySelector('[data-editor-slot]'), close,
-      editors: { task: (view, route) => {
-        editor = mountTaskEditor(view, route, { store, toaster });
-        return editor;
-      } },
-    });
-    panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
-    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
-    const history = [...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === 'History');
-    history.focus();
-    release();
-    await editor.idle();
-    expect(history.getAttribute('aria-selected')).toBe('true');
-    expect(document.activeElement).toBe(history);
   });
 
   it('builds its fields from the vendored field.js skeleton, with the error icon from the look sprite', () => {

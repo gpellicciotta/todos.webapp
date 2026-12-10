@@ -5,6 +5,8 @@
  * Wide layouts show the panel at the right of the rows; compact layouts show it over the main column.
  * Escape closes the panel, also from a text field, after that field's change saves (`TSK-1`).
  * Closing returns focus to the control that opened the panel, or to the editor's own return target.
+ * A panel appears only once its editor is ready, so it never shows placeholder or late content; the previous panel
+ * stays, inert, until then. A loading indicator floats in once that takes longer than `INDICATOR_DELAY`.
  * Editor fields come from the vendored field.js, whose errors also reach a polite live region.
  */
 
@@ -13,8 +15,12 @@ import { spriteIcon } from './task-list.js';
 
 /** Panel strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
+  loading: 'Loading…',
   close: { task: 'Close the task editor', list: 'Close the list editor', food: 'Close the food editor', 'view-options': 'Close the view options' },
 });
+
+/** A panel that is ready within this many milliseconds shows no loading indicator. */
+const INDICATOR_DELAY = 300;
 
 let instances = 0;
 
@@ -42,7 +48,9 @@ export function createEditorField(doc, options) {
  * @param {object} options panel options
  * @param {HTMLElement} options.slot the `[data-editor-slot]` element
  * @param {Object<string, Function>} options.editors mount functions by editor name, such as `task`;
- *   each gets the panel, the route, and the context, and returns `{destroy, returnFocus?}`
+ *   each gets the panel, the route, and the context, and returns `{destroy, returnFocus?, ready?, reveal?}`.
+ *   An editor with a `ready` promise stays out of the slot until it resolves, and for good when it resolves to `false`.
+ *   `reveal({focus})` runs once the panel shows, so initial focus, scrolling, and sizing belong there.
  * @param {() => void} options.close leaves the editor route, which then calls `update` again
  * @param {object} [options.context] passed to every mount function, such as the store and the toaster
  * @param {() => HTMLElement|null} [options.fallbackFocus] gets focus on close when no return target is left
@@ -50,21 +58,76 @@ export function createEditorField(doc, options) {
  */
 export function createEditorPanel({ slot, editors, close, context = {}, fallbackFocus = () => null }) {
   const doc = slot.ownerDocument;
+  /** The shown editor, and the one that is not ready yet. */
   let open = null;
+  let pending = null;
+  let timer = null;
+  // Editors mount here until they are ready, so the slot holds only what shows.
+  const stage = doc.createElement('div');
+  stage.hidden = true;
+  const wait = doc.createElement('div');
+  wait.className = 'editor-wait';
+  wait.setAttribute('role', 'status');
+  slot.after(stage, wait);
+
+  /** Hide the loading indicator, or keep it from showing. */
+  function stopWaiting() {
+    clearTimeout(timer);
+    wait.replaceChildren();
+  }
+
+  /** Float the loading indicator: over the previous panel, or else over the main column. */
+  function showWaiting() {
+    wait.classList.toggle('editor-wait--panel', Boolean(open));
+    const spinner = doc.createElement('span');
+    spinner.className = 'spinner';
+    spinner.setAttribute('aria-hidden', 'true');
+    const text = doc.createElement('span');
+    text.className = 'visually-hidden';
+    text.textContent = STRINGS.loading;
+    wait.replaceChildren(spinner, text);
+  }
+
+  /** Drop the editor that is not ready yet. */
+  function discard() {
+    if (!pending) {
+      return;
+    }
+    const { controller, element } = pending;
+    pending = null;
+    stopWaiting();
+    controller.destroy();
+    element.remove();
+  }
+
+  /** Put the ready editor in the place of the shown one. */
+  function reveal() {
+    const next = pending;
+    pending = null;
+    stopWaiting();
+    // Focus that the user moved elsewhere while waiting stays there.
+    const focus = doc.activeElement === doc.body || doc.activeElement === next.focused;
+    open?.controller.destroy();
+    open = next;
+    slot.replaceChildren(next.element);
+    slot.hidden = false;
+    next.controller.reveal?.({ focus });
+  }
 
   /**
-   * Close the open editor and empty the slot.
+   * Close the shown and the pending editor, and empty the slot.
    * @param {boolean} refocus whether focus returns to the opener
    */
   function unmount(refocus) {
-    if (!open) {
+    const last = open ?? pending;
+    if (!last) {
       return;
     }
-    const { controller, opener } = open;
-    open = null;
     const hadFocus = slot.contains(doc.activeElement) || doc.activeElement === doc.body;
-    const target = controller.returnFocus?.() ?? (opener?.isConnected ? opener : null) ?? fallbackFocus();
-    controller.destroy();
+    const target = last.controller.returnFocus?.() ?? (last.opener?.isConnected ? last.opener : null) ?? fallbackFocus();
+    discard();
+    open?.controller.destroy();
+    open = null;
     slot.replaceChildren();
     slot.hidden = true;
     if (refocus && hadFocus) {
@@ -92,7 +155,13 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
     button.type = 'button';
     button.setAttribute('aria-label', STRINGS.close[name] ?? STRINGS.close.task);
     button.append(spriteIcon(doc, 'close'));
-    button.addEventListener('click', () => close());
+    // An editor that a newer one replaced, or is about to, no longer closes the route.
+    const leave = () => {
+      if (element === (pending ?? open)?.element) {
+        close();
+      }
+    };
+    button.addEventListener('click', leave);
     header.append(title, button);
     const body = doc.createElement('div');
     body.className = 'editor-panel__body';
@@ -102,7 +171,7 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
         event.preventDefault();
         // Blurring a text field fires its change event, which saves it before the panel closes.
         doc.activeElement?.blur?.();
-        close();
+        leave();
       }
     });
     return {
@@ -124,7 +193,7 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
           header.classList.add(headerClass);
         }
       },
-      close: () => close(),
+      close: leave,
     };
   }
 
@@ -136,23 +205,66 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
     update(route) {
       const mount = route.editor ? editors[route.editor] : null;
       const key = mount ? `${route.name}:${JSON.stringify(route.params)}` : null;
-      if (open?.key === key) {
+      if ((pending ?? open)?.key === key) {
         return;
       }
-      const opener = slot.contains(doc.activeElement) ? open?.opener : doc.activeElement;
-      unmount(!key);
       if (!mount) {
+        unmount(true);
         return;
+      }
+      const active = doc.activeElement;
+      const opener = slot.contains(active) || active === doc.body ? (pending ?? open)?.opener ?? active : active;
+      discard();
+      if (open?.key === key) {
+        open.element.inert = false;
+        return;
+      }
+      if (open) {
+        // Leaving a text field saves it, before the shown editor stops taking input.
+        if (slot.contains(doc.activeElement)) {
+          doc.activeElement.blur();
+        }
+        open.element.inert = true;
       }
       const panel = buildPanel(route.editor);
-      slot.replaceChildren(panel.element);
-      slot.hidden = false;
-      open = { key, opener, controller: mount(panel, route, context) };
+      stage.append(panel.element);
+      const entry = { key, opener, element: panel.element, focused: doc.activeElement, controller: null };
+      pending = entry;
+      try {
+        entry.controller = mount(panel, route, context);
+      }
+      catch (error) {
+        pending = null;
+        panel.element.remove();
+        throw error;
+      }
+      const { ready } = entry.controller;
+      if (!ready) {
+        reveal();
+        return;
+      }
+      timer = setTimeout(showWaiting, INDICATOR_DELAY);
+      const settle = (shows) => {
+        if (pending !== entry) {
+          return;
+        }
+        if (shows === false) {
+          stopWaiting();
+          return;
+        }
+        reveal();
+      };
+      ready.then(settle, (error) => {
+        console.error('Editor failed to load:', error);
+        settle();
+      });
     },
 
     /** Close the open editor without moving focus. */
     destroy() {
       unmount(false);
+      stage.remove();
+      wait.remove();
     },
   };
 }

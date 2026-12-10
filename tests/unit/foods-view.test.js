@@ -16,6 +16,8 @@ describe('foods screen', () => {
     document.body.append(body);
     const food = createFood({ name: 'Pear', units: [] });
     const editor = mountFoodEditor({ body, document, setTitle: vi.fn() }, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    expect(document.activeElement).toBe(document.body);
+    editor.reveal({ focus: true });
     expect(document.activeElement).toBe(body.querySelectorAll('.editor-columns input')[1]);
     editor.destroy();
     body.remove();

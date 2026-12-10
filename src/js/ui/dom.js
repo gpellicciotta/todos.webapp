@@ -41,3 +41,33 @@ export function make(doc, tag, className, text) {
   }
   return element;
 }
+
+/** How long a panel waits for a server read before it shows local data; `api.send` has no timeout of its own. */
+export const SERVER_WAIT = 5000;
+
+/**
+ * Wait for a server read at most `SERVER_WAIT` milliseconds.
+ * @param {Promise<unknown>} read the read
+ * @param {(value: unknown) => void} [onLate] gets the value of a read that settled after the wait
+ * @returns {Promise<unknown>} the value, or `undefined` once the wait ran out
+ */
+export function within(read, onLate) {
+  return new Promise((resolve, reject) => {
+    let late = false;
+    const timer = setTimeout(() => {
+      late = true;
+      resolve(undefined);
+    }, SERVER_WAIT);
+    read.then((value) => {
+      if (late) {
+        onLate?.(value);
+        return;
+      }
+      clearTimeout(timer);
+      resolve(value);
+    }, (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+  });
+}

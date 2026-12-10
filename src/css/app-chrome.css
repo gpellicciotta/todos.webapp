@@ -642,6 +642,48 @@
   color: var(--color-text);
 }
 
+/*
+ * Editor wait: the loading spinner of a panel that is not ready yet. It floats over the area being loaded,
+ * taking no room and no pointer events: over the main column, or over the previous panel while switching editors.
+ */
+.editor-wait {
+  grid-area: main;
+  align-self: start;
+  justify-self: center;
+  z-index: var(--layer-float);
+  display: flex;
+  margin-block-start: var(--space-3);
+  border-radius: var(--radius-round);
+  pointer-events: none;
+}
+
+.editor-wait:not(:empty) {
+  padding: var(--space-2);
+  background-color: var(--color-surface);
+  box-shadow: var(--elevation-2);
+}
+
+/* The compact panel covers the window, so the spinner sits above it, in the top row. */
+.editor-wait--panel {
+  grid-area: top;
+  z-index: calc(var(--layer-float) + 1);
+  margin-block-start: max(var(--space-2), env(safe-area-inset-top));
+}
+
+@media (min-width: 64rem) {
+  .editor-wait {
+    justify-self: end;
+    margin-inline-end: var(--space-3);
+  }
+
+  .editor-wait--panel {
+    grid-area: panel;
+    justify-self: center;
+    margin-inline: 0;
+    margin-block-start: var(--space-3);
+  }
+}
+
 .editor-panel__header {
   display: flex;
   align-items: center;

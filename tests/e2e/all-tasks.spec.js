@@ -247,7 +247,7 @@ test('Enter or Add adds a task, opens it beside the add bar, keeps the focus the
   await add.fill('Call the plumber');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.locator('.task-row')).toHaveCount(2);
-  await expect(page.getByLabel('Description')).toHaveValue('Call the plumber');
+  await expect(page.locator('[data-editor-slot]').getByLabel('Description')).toHaveValue('Call the plumber');
   await expect(add).toBeFocused();
   expect(await page.evaluate(() => window.persistCalls)).toBe(1);
   await page.reload();
@@ -829,7 +829,8 @@ for (const shortcut of ['Shift+Enter', 'Alt+Enter']) {
     await openApp(page);
     await seed(page);
     const field = page.getByLabel('Search or add a task');
-    const description = page.getByLabel('Description');
+    // The slot holds only the shown editor; the next one gets ready outside it.
+    const description = page.locator('[data-editor-slot]').getByLabel('Description');
     await field.fill('Paint the fence');
     await field.press(shortcut);
     await expect(field).toHaveValue('');

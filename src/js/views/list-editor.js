@@ -5,6 +5,7 @@
  * nothing (`LST-3`). On `#/lists/new`, Create or Enter in the name field creates the list; closing discards
  * the draft. Details show the creation time and, when connected, the owner. The Sharing section is in sharing.js.
  * A role below editor sees the fields read-only under a banner naming the owner, and only the owner may delete (`SHR-4`).
+ * The panel shows once the list, its Sharing section, and its calendar feed are filled; server reads get `SERVER_WAIT`.
  * Delete list sits last, in a Danger zone under its note. It asks first, stating that the tasks stay, then opens All
  * tasks with Undo (`LST-6`, `LST-7`).
  */
@@ -17,6 +18,7 @@ import { createEditorField } from './editor-panel.js';
 import { mountSharing } from './sharing.js';
 import { mountCalendarFeed } from './calendar-feed.js';
 import { make as el, spriteIcon } from './task-list.js';
+import { within } from '../ui/dom.js';
 
 /** Editor strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
@@ -103,7 +105,8 @@ export async function confirmListDelete({ parent, opener, list, store, toaster, 
  * @param {object} [context.session] the session, local when left out
  * @param {{send: Function}} [context.api] the API client of the Sharing section
  * @param {object} [context.sync] the sync engine, which tells when the connection is lost
- * @returns {{idle: () => Promise<void>, returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
+ * @returns {{ready: Promise<void>, reveal: (options: {focus: boolean}) => void, idle: () => Promise<void>,
+ *   returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
  */
 export function mountListEditor(panel, route, { store, toaster, navigate, locale, session = LOCAL_SESSION, api, sync }) {
   const doc = panel.document;
@@ -384,22 +387,25 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
 
   const unsubscribe = store.subscribe(() => refresh());
   count();
-  const first = refresh().then(() => {
-    if (destroyed) {
-      return;
-    }
-    // Share list opens the editor at its Sharing section, so the name field does not take the scroll back.
-    if (route.name === 'list-share' && list) {
-      sharingSection.scrollIntoView?.({ block: 'start' });
-      sharingSection.querySelector('input[name="email"], a')?.focus({ preventScroll: true });
-    }
-    else {
-      name.control.focus();
-    }
+  const ready = refresh().then(async () => {
+    await within(Promise.all([sharing?.idle(), calendarFeed?.idle()]));
   });
 
   return {
-    idle: () => first.then(() => chain),
+    ready,
+    reveal({ focus }) {
+      // Share list opens the editor at its Sharing section, so the name field does not take the scroll back.
+      if (route.name === 'list-share' && list) {
+        sharingSection.scrollIntoView?.({ block: 'start' });
+        if (focus) {
+          sharingSection.querySelector('input[name="email"], a')?.focus({ preventScroll: true });
+        }
+      }
+      else if (focus) {
+        name.control.focus();
+      }
+    },
+    idle: () => ready.then(() => chain),
     returnFocus: () => (route.params.listId ? doc.querySelector('.list-view__more') : null),
     destroy() {
       // Closing, such as with Back, fires no change event, so typed values save here, also a fixed invalid one.

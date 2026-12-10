@@ -142,11 +142,11 @@ test.describe('List screen', () => {
       await field.press(shortcut);
       await expect(field).toHaveValue('');
       await expect(page).toHaveURL(new RegExp('#/lists/[0-9a-f-]+/tasks/[0-9a-f-]+\\?tab=configuration$'));
-      await expect(page.getByLabel('Description')).toHaveValue('Paint the door');
+      await expect(page.locator('[data-editor-slot]').getByLabel('Description')).toHaveValue('Paint the door');
       await expect(field).toBeFocused();
       await page.keyboard.type('Paint the gate');
       await page.keyboard.press(shortcut);
-      await expect(page.getByLabel('Description')).toHaveValue('Paint the gate');
+      await expect(page.locator('[data-editor-slot]').getByLabel('Description')).toHaveValue('Paint the gate');
       await expect(field).toBeFocused();
       await expect(page.locator('.list-view .task-row')).toHaveCount(5);
       expect((await rows(page)).slice(-2)).toEqual(['Paint the door', 'Paint the gate']);

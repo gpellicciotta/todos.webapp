@@ -15,7 +15,7 @@ import { onSettingsChange, PREFIX, readPreference, removePreference, touchesSett
 import { DEFAULT_FILTER, DEFAULT_ORDER, DUE_OPTIONS, GROUPINGS, NO_LIST, SORT_FIELDS } from '../core/query.js';
 import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { spriteIcon, STATUS_LABELS } from './task-list.js';
-import { make } from '../ui/dom.js';
+import { make, within } from '../ui/dom.js';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MANUAL = 'manual';
@@ -640,7 +640,7 @@ export function createInfoLine({ document: doc = globalThis.document, onReset })
  * @param {object} context what the editors share
  * @param {{listLists: Function, subscribe: Function}} context.store the store facade
  * @param {{tasks: object, list: object}} context.viewModels the view models
- * @returns {{destroy: () => void}} the controller
+ * @returns {{ready: Promise<unknown>, destroy: () => void}} the controller; ready once the lists and counts are filled in
  */
 export function mountViewOptions(panel, route, context) {
   const doc = panel.document;
@@ -1033,14 +1033,18 @@ export function mountViewOptions(panel, route, context) {
     fillLists();
   }
 
+  const readLists = () => loadLists().catch((error) => console.error('Reading the lists failed:', error));
+  // The Show button names a count, which the screen reports with its first render.
+  const filled = [model.counts() ? null : new Promise((resolve) => stops.push(model.subscribeCounts(resolve)))];
   if (kind === 'tasks') {
-    stops.push(context.store.subscribe(() => loadLists().catch((error) => console.error('Reading the lists failed:', error))));
-    loadLists().catch((error) => console.error('Reading the lists failed:', error));
+    stops.push(context.store.subscribe(readLists));
+    filled.push(readLists());
   }
   fillLists();
   sync();
 
   return {
+    ready: within(Promise.all(filled)),
     destroy() {
       destroyed = true;
       stops.forEach((stop) => stop());

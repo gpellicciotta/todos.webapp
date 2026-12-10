@@ -5,6 +5,7 @@ import {
   createInfoLine, createViewModel, defaultViewState, describeFilters, describeInfoLine,
   isDefaultViewState, loadViewState, mountViewOptions, saveViewState,
 } from '../../src/js/views/view-controls.js';
+import { resetBody } from './dom-reset.js';
 
 /**
  * Create an in-memory Storage stand-in.
@@ -813,6 +814,34 @@ describe('mountViewOptions (VO-5, VO-6, VO-13)', () => {
     listener();
     await vi.waitFor(() => expect(panel.body.querySelectorAll('[data-region="lists"] input')).toHaveLength(4));
     expect(panel.body.querySelector('[data-region="lists"] input[value="l-work"]').checked).toBe(true);
+  });
+});
+
+describe('View options readiness', () => {
+  it('is ready only once the Lists choices and the counts are there', async () => {
+    resetBody('<aside><div></div></aside>');
+    const element = document.querySelector('aside');
+    const body = element.firstElementChild;
+    const models = { tasks: createViewModel('tasks'), list: createViewModel('list') };
+    let release;
+    const listLists = () => new Promise((resolve) => {
+      release = resolve;
+    });
+    const controller = mountViewOptions({ element, body, document, setTitle: vi.fn(), close: vi.fn() }, { view: 'tasks', params: {} },
+      { store: { listLists, subscribe: () => () => {} }, viewModels: models });
+    let ready = false;
+    controller.ready.then(() => {
+      ready = true;
+    });
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'));
+    models.tasks.setCounts({ shown: 2, total: 3 });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(ready).toBe(false);
+    release([{ id: 'l1', name: 'Home' }]);
+    await controller.ready;
+    expect(body.querySelectorAll('[data-region="lists"] input')).toHaveLength(2);
+    expect(body.querySelector('.view-options__done').textContent).toBe('Show 2 tasks');
+    controller.destroy();
   });
 });
 

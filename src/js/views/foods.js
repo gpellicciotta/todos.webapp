@@ -262,7 +262,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   if (id && !entry) {
     toaster.show('That food was not found.');
     queueMicrotask(() => navigate(formatRoute('foods'), { replace: true }));
-    return { destroy() {} };
+    return { ready: Promise.resolve(false), destroy() {} };
   }
   let food = entry?.food ?? { name: '', 'info-url': null, units: [] };
   let units = (Array.isArray(food.units) ? food.units : []).map((unit) => ({ ...unit, saved: { ...unit } }));
@@ -586,8 +586,11 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   actions.append(removeFood);
   danger.append(actions);
   body.replaceChildren(root);
-  (name.value ? (url.value ? name : url) : name).focus();
-  return { destroy() {
+  return { reveal({ focus }) {
+    if (focus) {
+      (name.value ? (url.value ? name : url) : name).focus();
+    }
+  }, destroy() {
     destroyed = true;
     cancelProbe();
     reorder.destroy();

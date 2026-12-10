@@ -298,7 +298,7 @@ async function setTarget(panel, count) {
   return target;
 }
 
-test('keeps History selected and focused when the first task read finishes', async ({ page }) => {
+test('shows no partial editor while the first task read waits, and leaves the focus that the user moved', async ({ page }) => {
   const problems = watch(page);
   await page.route('**/js/views/task-editor.js', async (route) => {
     const response = await route.fetch();
@@ -314,13 +314,14 @@ test('keeps History selected and focused when the first task read finishes', asy
   await seed(page);
   await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
-  const history = panel.getByRole('tab', { name: 'History' });
-  await history.click();
-  await expect(history).toBeFocused();
+  await expect(page.locator('.editor-wait .spinner')).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  const add = page.getByLabel('Search or add a task');
+  await add.focus();
   await page.evaluate(() => window.releaseFirstTaskRead());
   await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
-  await expect(history).toHaveAttribute('aria-selected', 'true');
-  await expect(history).toBeFocused();
+  await expect(panel.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+  await expect(add).toBeFocused();
   expect(problems).toEqual([]);
 });
 
@@ -2666,3 +2667,126 @@ test.describe('Stats tab of a daily kcal task', () => {
     await expect(panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab')).toHaveText(['Status', 'Notes', 'Configuration', 'History']);
   });
 });
+
+/**
+ * Connect the page to a mocked service whose task event reads wait until the test releases them.
+ * @param {import('@playwright/test').Page} page the page
+ * @returns {Promise<{answer: () => Promise<void>}>} the service: `answer` replies to the next held read, with one logged entry
+ */
+async function connectSlowly(page) {
+  const server = `http://127.0.0.1:${process.env.E2E_PORT ?? 8754}`;
+  const held = [];
+  await page.addInitScript((origin) => {
+    localStorage.setItem('todos.server-url', JSON.stringify(origin));
+    localStorage.setItem('todos.session', JSON.stringify({ token: 'session', expiry: '2099-01-01T00:00:00Z', name: 'Jane', email: 'jane@example.com', server: origin }));
+  }, server);
+  await page.route(`${server}/api/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    const json = (body) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    const events = /^\/api\/tasks\/([^/]+)\/events$/.exec(pathname);
+    if (events && route.request().method() === 'GET') {
+      held.push(() => json([{ id: `entry-${events[1]}`, 'task-id': events[1], occurrence: 1, 'creation-time': new Date().toISOString(), type: 'log', checked: true }]));
+      return undefined;
+    }
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': '0.24.0' });
+    }
+    if (pathname === '/api/changes') {
+      return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
+    }
+    return json(pathname === '/api/notifications' ? [] : {});
+  });
+  return {
+    async answer() {
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await held.shift()();
+    },
+  };
+}
+
+for (const width of [390, 1280]) {
+  test(`shows the task editor only once complete, with a loading indicator meanwhile, at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    const service = await connectSlowly(page);
+    const id = await seed(page);
+    // Record what the panel holds at the moment its slot first shows.
+    await page.evaluate(() => {
+      const slot = document.querySelector('[data-editor-slot]');
+      new MutationObserver(() => {
+        if (!slot.hidden) {
+          window.firstShown ??= {
+            description: slot.querySelector('textarea[name="description"]')?.value,
+            entries: slot.querySelectorAll('[data-part="entries"] li').length,
+            binBanner: [...slot.querySelectorAll('.banner')].some((banner) => !banner.hidden && banner.textContent.includes('recycle bin')),
+          };
+        }
+      }).observe(slot, { attributes: true, attributeFilter: ['hidden'] });
+    });
+
+    await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
+    const slot = page.locator('[data-editor-slot]');
+    const indicator = page.locator('.editor-wait');
+    await expect(indicator.locator('.spinner')).toBeVisible();
+    await expect(indicator).toHaveText('Loading…');
+    await expect(slot).toBeHidden();
+    await expect(page.locator('.editor-panel')).toBeHidden();
+    const main = await page.locator('.app__main').boundingBox();
+    const box = await indicator.boundingBox();
+    expect(box.y - main.y).toBeGreaterThanOrEqual(0);
+    expect(box.y - main.y).toBeLessThanOrEqual(16);
+    if (width < 1024) {
+      expect(Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(1);
+    }
+    else {
+      expect(main.x + main.width - (box.x + box.width)).toBeGreaterThanOrEqual(0);
+      expect(main.x + main.width - (box.x + box.width)).toBeLessThanOrEqual(16);
+    }
+    await shoot(page, `loading-${width}`);
+
+    await service.answer();
+    await expect(slot.locator('.editor-panel')).toBeVisible();
+    await expect(indicator).toBeEmpty();
+    expect(await page.evaluate(() => window.firstShown)).toEqual({ description: 'Buy paint', entries: 1, binBanner: false });
+    await expect(slot.getByRole('tab', { name: 'Status' })).toBeFocused();
+
+    // Switching editors keeps the previous panel, inert, with the indicator over it.
+    await page.evaluate((previous) => {
+      location.hash = location.hash.replace(previous, [...document.querySelectorAll('.task-row')].map((row) => row.dataset.taskId).find((other) => other !== previous));
+    }, id);
+    await expect(indicator.locator('.spinner')).toBeVisible();
+    await expect(slot.locator('.editor-panel')).toHaveCount(1);
+    await expect(slot.locator('.editor-panel')).toHaveJSProperty('inert', true);
+    await expect(slot.locator('textarea[name="description"]')).toHaveValue('Buy paint');
+    const panel = await slot.boundingBox();
+    const over = await indicator.boundingBox();
+    expect(over.y - panel.y).toBeGreaterThanOrEqual(0);
+    expect(over.y - panel.y).toBeLessThanOrEqual(16);
+    expect(Math.abs(over.x + over.width / 2 - (panel.x + panel.width / 2))).toBeLessThanOrEqual(1);
+    expect(await indicator.evaluate((element) => {
+      const { x, y, width: wide, height } = element.getBoundingClientRect();
+      element.style.pointerEvents = 'auto';
+      const top = element.contains(document.elementFromPoint(x + wide / 2, y + height / 2));
+      element.style.pointerEvents = '';
+      return top;
+    })).toBe(true);
+    await shoot(page, `switching-${width}`);
+
+    await service.answer();
+    await expect(slot.locator('textarea[name="description"]')).toHaveValue('Book flights');
+    await expect(slot.locator('.editor-panel')).toHaveJSProperty('inert', false);
+    await expect(indicator).toBeEmpty();
+    expect(problems).toEqual([]);
+  });
+}
+
+/**
+ * Save a screenshot when `AFTER_SCREENSHOTS` names a directory.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {string} name the screenshot name
+ */
+async function shoot(page, name) {
+  if (process.env.AFTER_SCREENSHOTS) {
+    await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/after-${name}.png` });
+  }
+}

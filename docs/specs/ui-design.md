@@ -194,9 +194,18 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - Moving to another view moves focus to the main column, which the route title labels.
 - Views: `tasks`, `lists`, `list`, `bin`, `settings`, and `sync-log`.
 - The `[data-editor-slot]` element names the open editor in `data-editor`: `task`, `list`, or empty.
-  [editor-panel.js](../../src/js/views/editor-panel.js) mounts the editor of the route and unhides the slot.
+  [editor-panel.js](../../src/js/views/editor-panel.js) mounts the editor of the route and unhides the slot once it is ready.
   The slot is the shell's side panel: a full-window sheet in compact layouts, the right column in wide ones.
   An editor not built yet leaves the slot hidden.
+- A panel appears only once filled from local data and server reads, so it never shows placeholder or late content.
+  - This covers the task, list, food, and view options panels, with the list's Sharing and Calendar feed sections.
+  - A panel not ready after 300 ms shows a spinner with a hidden "Loading…" status.
+  - The spinner floats without moving the layout or taking focus, at the top of the area being loaded.
+  - It sits at the right of the main column when wide, and at its top center when compact.
+  - While switching editors it sits over the previous panel, which stays inert until the next one is ready.
+  - Server reads wait at most 5 seconds; then local data shows, and a late reply updates it in place.
+  - A navigation or Close before then discards the pending editor.
+  - Initial focus and scrolling follow the reveal; focus that the user moved while waiting stays there.
 - Editor routes keep their view, so opening an editor keeps the view's scroll and state.
 - Scroll positions and a memory object are kept per view, for the session; it keeps the search text.
 - Filters, grouping, and sort persist in `localStorage`, such as `todos.view.tasks`, or `todos.view.list.{{list-id}}` for a list (`TV-12`).

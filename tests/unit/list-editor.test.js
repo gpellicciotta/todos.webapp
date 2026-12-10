@@ -59,6 +59,7 @@ describe('mountListEditor', () => {
   async function mount(route, extra = {}) {
     editor = mountListEditor(panel, route, { store, toaster, navigate, ...extra });
     await editor.idle();
+    editor.reveal({ focus: true });
     return { name: panel.body.querySelector('input[name="name"]'), description: panel.body.querySelector('textarea[name="description"]') };
   }
 
@@ -307,6 +308,70 @@ describe('mountListEditor', () => {
   });
 });
 
+describe('mountListEditor readiness', () => {
+  const connected = { state: () => 'connected', account: () => ({ name: 'Jane Doe', email: 'jane@example.com' }), subscribe: () => () => {} };
+  const reply = (body) => ({ status: 200, ok: true, headers: { get: () => null }, body });
+  let store;
+  let editor;
+
+  beforeEach(async () => {
+    document.body.innerHTML = '';
+    ({ store } = await freshStore());
+  });
+
+  afterEach(() => {
+    editor.destroy();
+    vi.useRealTimers();
+    store.close();
+  });
+
+  /**
+   * Open the editor of a stored list and follow whether it is ready.
+   * @param {{send: Function}} api the API client
+   * @returns {Promise<{panel: object, ready: () => boolean}>} the panel and the state
+   */
+  async function open(api) {
+    const list = await store.createList({ name: 'Home' });
+    const panel = fakePanel();
+    let ready = false;
+    editor = mountListEditor(panel, { name: 'list-edit', params: { listId: list.id } }, {
+      store, toaster: { show: vi.fn() }, navigate: vi.fn(), session: connected, api,
+    });
+    editor.ready.then(() => {
+      ready = true;
+    });
+    return { panel, ready: () => ready };
+  }
+
+  it('is ready only once Sharing and Calendar feed answered, and focuses on reveal', async () => {
+    const waiting = [];
+    const { panel, ready } = await open({ send: vi.fn(() => new Promise((resolve) => {
+      waiting.push(resolve);
+    })) });
+    await vi.waitFor(() => expect(waiting.length).toBeGreaterThanOrEqual(2));
+    expect(ready()).toBe(false);
+    expect(document.activeElement).not.toBe(panel.body.querySelector('input[name="name"]'));
+    await vi.waitFor(() => {
+      waiting.splice(0).forEach((resolve) => resolve(reply([])));
+      expect(ready()).toBe(true);
+    });
+    expect(panel.body.querySelector('[data-section="calendar-feed"]').textContent).toContain('Create calendar link');
+    editor.reveal({ focus: true });
+    expect(document.activeElement).toBe(panel.body.querySelector('input[name="name"]'));
+  });
+
+  it('is ready after 5 seconds of unanswered server reads', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const send = vi.fn(() => new Promise(() => {}));
+    const { ready } = await open({ send });
+    await vi.waitFor(() => expect(send).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(ready()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ready()).toBe(true);
+  });
+});
+
 describe('mountListEditor by role (SHR-3, SHR-4)', () => {
   let store;
   let panel;
@@ -328,6 +393,7 @@ describe('mountListEditor by role (SHR-3, SHR-4)', () => {
       store, toaster: { show: vi.fn() }, navigate: vi.fn(), session: connected, api,
     });
     await editor.idle();
+    editor.reveal({ focus: true });
     return list;
   }
 

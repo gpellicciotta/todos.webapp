@@ -14,6 +14,7 @@
 import { DEFAULT_RANGE, statsOf } from '../core/stats.js';
 import { durationWords, formatMeasure } from '../core/progress.js';
 import { make as el, spriteIcon } from './task-list.js';
+import { within } from '../ui/dom.js';
 import { periodDays, periodHeading } from './records.js';
 import { readServerEvents, readServerOccurrences } from './task-history.js';
 
@@ -90,6 +91,7 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
   let data = null;
   let started = false;
   let ticket = 0;
+  let latest = Promise.resolve();
   /** The index of the column whose tooltip shows, or -1. */
   let shownTip = -1;
   /** The column that arrow keys move from while the plot has focus. */
@@ -488,13 +490,19 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
   }
 
   /**
-   * Read the occurrences and events of the task, from the service while connected, otherwise from the local stores.
+   * Read the occurrences and events of the task from the service, while connected.
+   * @returns {Promise<[object[]|null, object[]|null]>} the replies, null for what the local stores have to give
+   */
+  const readServer = () => (connected()
+    ? Promise.all([readServerOccurrences(api, taskId), readServerEvents(api, taskId)])
+    : Promise.resolve([null, null]));
+
+  /**
+   * Complete the server replies with the local stores.
+   * @param {[object[]|null, object[]|null]} replies the occurrences and events of the service
    * @returns {Promise<{occurrences: object[], events: object[], byNumber: Map<number, object>}>} the data
    */
-  async function read() {
-    const [remoteOccurrences, remoteEvents] = connected()
-      ? await Promise.all([readServerOccurrences(api, taskId), readServerEvents(api, taskId)])
-      : [null, null];
+  async function read([remoteOccurrences, remoteEvents]) {
     const [localOccurrences, localEvents] = await Promise.all([
       remoteOccurrences ? Promise.resolve([]) : store.occurrencesOfTask(taskId),
       remoteEvents || !store.eventsOfTask ? Promise.resolve([]) : store.eventsOfTask(taskId),
@@ -507,25 +515,53 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
     return { occurrences: [...byNumber.values()], events: remoteEvents ?? localEvents, byNumber };
   }
 
-  /** Read the data and draw; a read that a newer one overtakes is dropped. */
-  async function load() {
-    started = true;
-    const mine = ++ticket;
-    if (!data) {
-      draw();
-    }
+  /**
+   * Read the data and draw; a read that a newer one overtakes is dropped.
+   * The first read waits at most `SERVER_WAIT` for the service, then shows local data until the reply arrives.
+   * @param {number} mine the ticket of this read
+   * @returns {Promise<void>} resolves once this read, or a newer one, has drawn
+   */
+  async function readAndDraw(mine) {
     try {
-      const next = await read();
+      let replies;
+      if (data) {
+        replies = await readServer();
+      }
+      else {
+        replies = await within(readServer(), async (late) => {
+          const next = await read(late);
+          if (mine === ticket) {
+            data = next;
+            draw();
+          }
+        });
+      }
+      const next = await read(replies ?? [null, null]);
       if (mine !== ticket) {
-        return;
+        return latest;
       }
       data = next;
     }
     catch (error) {
       console.error('Stats failed to load:', error);
-      return;
+      return undefined;
     }
     draw();
+    return undefined;
+  }
+
+  /**
+   * Show the loading frame before the first data, then read and draw.
+   * @returns {Promise<void>} resolves once drawn
+   */
+  function load() {
+    started = true;
+    const mine = ++ticket;
+    if (!data) {
+      draw();
+    }
+    latest = readAndDraw(mine);
+    return latest;
   }
 
   return {
