@@ -26,3 +26,7 @@ Fix the staging command tests, which exceed their 30 second timeout under load.
 ## Execution Log
 - [2026-12-10] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Implement]**
+  Reproduced the timeouts with six concurrent suites; parallelized stage-site copies, built the test fixture only for stageSite tests, set 60 s file timeouts.
+
