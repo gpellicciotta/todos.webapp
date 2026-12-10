@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 315.7, input: 60, output: 18141, cache_read: 1824355, cache_write: 78376}
 ---
 # T0425: Fix the failing owner invitation contract test, which reads an empty sharing requests reply
 
