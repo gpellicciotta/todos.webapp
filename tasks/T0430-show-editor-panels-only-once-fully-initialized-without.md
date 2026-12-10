@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1572.3, input: 98, output: 76868, cache_read: 10794489, cache_write: 290129}
 ---
 # T0430: Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content
 
