@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-10T18:16:09Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-d6fa45
-work_duration: 1322.9
+work_duration: 1495.9
 completion-commit: f1e3475d8d70c0dc6403ebc58914aa3f354cb420
 ---
 # T0428: Fix the staging command tests, which exceed their 30 second timeout under load
