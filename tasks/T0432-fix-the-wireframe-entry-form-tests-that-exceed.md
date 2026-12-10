@@ -33,3 +33,6 @@ Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [2026-12-10] **[Verify]**
   Reproduced the missing margin: three entry form tests exceeded a 6 second timeout before the change.
 
+- [2026-12-10] **[Implement]**
+  Split them into one test per state and theme, and per phone width. Assertions are unchanged.
+
