@@ -49,3 +49,9 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
   - all-tasks.spec.js and list.spec.js: queries scoped to the slot.
   - service-worker.js and sw-precache-hashes.json: precache version bump.
 
+- [2026-12-10] **[Verify]**
+  Unit tests, lint, changed browser specs, and precache check pass; evidence in [validation-proof.md](T0430-show-editor-panels-only-once-fully-initialized-without/validation-proof.md).
+  - Before: [390](T0430-show-editor-panels-only-once-fully-initialized-without/before-loading-390.png), [1280](T0430-show-editor-panels-only-once-fully-initialized-without/before-loading-1280.png).
+  - After: [390](T0430-show-editor-panels-only-once-fully-initialized-without/after-loading-390.png), [1280](T0430-show-editor-panels-only-once-fully-initialized-without/after-loading-1280.png).
+  - Switching: [390](T0430-show-editor-panels-only-once-fully-initialized-without/after-switching-390.png), [1280](T0430-show-editor-panels-only-once-fully-initialized-without/after-switching-1280.png).
+
