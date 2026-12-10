@@ -19,7 +19,7 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
 
 ## Task Execution Steps
 - [x] **[Implement]** Implement required changes for T0425.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [x] **[Verify]**    Verify implementation with automated test suites.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
