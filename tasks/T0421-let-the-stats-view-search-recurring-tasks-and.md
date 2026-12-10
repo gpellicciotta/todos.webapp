@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1816.8, input: 10, output: 1746, cache_read: 980821, cache_write: 11347}
-work_duration: 1832.3
+work_duration: 1854.2
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
 
