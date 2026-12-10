@@ -50,3 +50,7 @@ Help keeps its specified per-card loading states.
   - dom.js, editor-panel.js, router.js, settings.js, sync-log.js, app-chrome.css, service-worker.js.
   - router, settings, and sync log view unit tests.
 
+- [2026-12-11] **[Implement]**
+  Size note: 22 counted files and 755 lines, above the 18-file large line; human size approval needed.
+  - Tests and one-line wiring account for most undeclared files.
+
