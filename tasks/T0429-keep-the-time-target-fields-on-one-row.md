@@ -1,6 +1,7 @@
 ---
 id: T0429
 owner: "@claude"
+session: claude-20261210-f61442
 needs: []
 branch: task/T0429-keep-the-time-target-fields-on-one-row
 worktree: .plan/work/T0429-keep-the-time-target-fields-on-one-row
