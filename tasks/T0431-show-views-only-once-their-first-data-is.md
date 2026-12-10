@@ -5,7 +5,7 @@ session: claude-20261211-a2bf83
 needs: []
 branch: task/T0431-show-views-only-once-their-first-data-is
 worktree: .plan/work/T0431-show-views-only-once-their-first-data-is
-status: active
+status: suspended
 started_at: "2026-12-10T23:25:56Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1145.5, input: 82, output: 63113, cache_read: 8009788, cache_write: 250126}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T23:45:12Z"
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
@@ -61,4 +64,7 @@ Help keeps its specified per-card loading states.
   - Files touched: 22.
   - Lines touched: 755.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: human).
 
