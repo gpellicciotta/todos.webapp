@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 315.7, input: 60, output: 18141, cache_read: 1824355, cache_write: 78376}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T19:43:50Z"
 ---
 # T0425: Fix the failing owner invitation contract test, which reads an empty sharing requests reply
 
@@ -40,4 +43,7 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
   - Files touched: 4.
   - Lines touched: 102.
   - Reopenings: 0.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: agent).
 
