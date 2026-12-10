@@ -61,3 +61,9 @@ The editor's Stats tab stays until T0422 removes it.
 - [2026-12-10] **[Verify]**
   Vitest 2684 passed, lint and service worker check clean, 279 affected browser tests passed.
 
+- [2026-12-10] **[Verify]**
+  Recorded task outcomes. Size note: search, selection, and the one-task screen are one path.
+  - Files touched: 13.
+  - Lines touched: 473.
+  - Reopenings: 0.
+
