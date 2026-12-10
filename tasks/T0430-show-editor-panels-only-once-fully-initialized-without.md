@@ -55,3 +55,9 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
   - After: [390](T0430-show-editor-panels-only-once-fully-initialized-without/after-loading-390.png), [1280](T0430-show-editor-panels-only-once-fully-initialized-without/after-loading-1280.png).
   - Switching: [390](T0430-show-editor-panels-only-once-fully-initialized-without/after-switching-390.png), [1280](T0430-show-editor-panels-only-once-fully-initialized-without/after-switching-1280.png).
 
+- [2026-12-10] **[Verify]**
+  Size note: 17 counted files and 885 lines exceed the estimate; one panel contract spans all editors and their tests.
+  - Files touched: 17.
+  - Lines touched: 885.
+  - Reopenings: 0.
+
