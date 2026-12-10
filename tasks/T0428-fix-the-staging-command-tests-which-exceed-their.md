@@ -1,6 +1,7 @@
 ---
 id: T0428
 owner: "@claude"
+session: claude-20261210-3ffa47
 needs: []
 branch: task/T0428-fix-the-staging-command-tests-which-exceed-their
 worktree: .plan/work/T0428-fix-the-staging-command-tests-which-exceed-their
