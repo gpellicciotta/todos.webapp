@@ -26,3 +26,7 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
 ## Execution Log
 - [2026-12-10] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Implement]**
+  Cause: the server jar predated the sharing requests route. Refused stale jars in the contract helper and asserted the reply status.
+
