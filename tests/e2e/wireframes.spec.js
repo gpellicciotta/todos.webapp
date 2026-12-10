@@ -70,11 +70,12 @@ async function assertValueRowAlignment(form, narrow, tag) {
   }
 }
 
+// One test per state and theme, and per width below: a test that walks them all exceeds its timeout under parallel load.
 for (const theme of ['light', 'dark']) {
-  test(`quick entry presents measure-specific fields and right-aligned Log (${theme})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1700, height: 1100 });
-    const problems = await open(page);
-    for (const state of ['times', 'time', 'shared', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
+  for (const state of ['times', 'time', 'shared', 'time-empty', 'amount', 'food', 'food-search', 'food-amount', 'reading', 'edit-inline']) {
+    test(`quick entry presents measure-specific fields and right-aligned Log (${state}, ${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1700, height: 1100 });
+      const problems = await open(page);
       await show(page, 'quick-entry', state, theme);
       for (const title of ['Phone preview', 'Desktop preview']) {
         const form = page.frameLocator(`iframe[title="${title}"]`).locator('form.qe-form');
@@ -162,17 +163,17 @@ for (const theme of ['light', 'dark']) {
           }
         }
       }
-    }
-    expect(problems).toEqual([]);
-  });
+      expect(problems).toEqual([]);
+    });
+  }
 }
 
-test('entry form keeps labels unbroken and wraps duration parts with Log across narrow phone widths', async ({ page }) => {
-  await page.setViewportSize({ width: 1700, height: 1100 });
-  const problems = await open(page);
-  const phoneFrame = page.locator('iframe[title="Phone preview"]');
-  const frame = page.frameLocator('iframe[title="Phone preview"]');
-  for (const width of [340, 360, 375, 390]) {
+for (const width of [340, 360, 375, 390]) {
+  test(`entry form keeps labels unbroken and wraps duration parts with Log on a ${width}px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 1100 });
+    const problems = await open(page);
+    const phoneFrame = page.locator('iframe[title="Phone preview"]');
+    const frame = page.frameLocator('iframe[title="Phone preview"]');
     await phoneFrame.evaluate((node, w) => {
       node.dataset.width = String(w);
       node.width = w;
@@ -202,9 +203,9 @@ test('entry form keeps labels unbroken and wraps duration parts with Log across 
     else {
       assertCenterAligned(labelBox, logBox, { tolerance: 1, label: `task-editor/week at ${width}px: When label and Log` });
     }
-  }
-  expect(problems).toEqual([]);
-});
+    expect(problems).toEqual([]);
+  });
+}
 
 test('entry form holds alignment at 200% text zoom and on narrow wireframe page widths', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1100 });

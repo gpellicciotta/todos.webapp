@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- DevEx: Split the wireframe entry form tests into one test per case, so they no longer exceed their 30 second timeout under load.
 - DevEx: Capped Playwright at two workers (override with `PW_WORKERS`) and kept contract tests serial under `VITEST_MAX_WORKERS`.
 - FrontEnd: Accepted 60 or more minutes in a time entry or target without hours, and converted them into hours and minutes.
 - FrontEnd: Fixed goal measure, direction, unit, and start time edits never reaching the account, so they later reverted; they sync now (`SYN-1`).
