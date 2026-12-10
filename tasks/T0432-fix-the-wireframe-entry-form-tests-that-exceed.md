@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1575.3, input: 16, output: 3874, cache_read: 738462, cache_write: 5566}
 ---
 # T0432: Fix the wireframe entry form tests that exceed 30 seconds under parallel load
 
