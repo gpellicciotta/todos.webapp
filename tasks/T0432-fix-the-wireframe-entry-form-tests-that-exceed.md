@@ -30,3 +30,6 @@ Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [2026-12-10] **[Read]**
   Found during T0427: wireframes.spec.js lines 74 (dark) and 170 time out in full runs, pass alone in 12 to 15 seconds.
 
+- [2026-12-10] **[Verify]**
+  Reproduced the missing margin: three entry form tests exceeded a 6 second timeout before the change.
+
