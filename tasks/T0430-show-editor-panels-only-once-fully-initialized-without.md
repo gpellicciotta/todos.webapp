@@ -25,7 +25,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 ## Task Execution Steps
 - [x] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [x] **[Verify]**    Run the new tests and record that they fail.
-- [ ] **[Implement]** Reveal each editor panel only once ready, with a delayed loading indicator and bounded server reads.
+- [x] **[Implement]** Reveal each editor panel only once ready, with a delayed loading indicator and bounded server reads.
 - [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
