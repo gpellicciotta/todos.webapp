@@ -36,3 +36,6 @@ Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [2026-12-10] **[Implement]**
   Split them into one test per state and theme, and per phone width. Assertions are unchanged.
 
+- [2026-12-10] **[Verify]**
+  Started full-suite shard 2 as background task bj2s2crbg: npx playwright test --shard=2/2.
+
