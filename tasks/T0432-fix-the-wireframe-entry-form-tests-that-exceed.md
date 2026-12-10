@@ -1,6 +1,7 @@
 ---
 id: T0432
 owner: "@claude"
+session: claude-20261210-d41905
 needs: []
 branch: task/T0432-fix-the-wireframe-entry-form-tests-that-exceed
 worktree: .plan/work/T0432-fix-the-wireframe-entry-form-tests-that-exceed
