@@ -1,11 +1,11 @@
 ---
 id: T0432
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0432-fix-the-wireframe-entry-form-tests-that-exceed
+worktree: .plan/work/T0432-fix-the-wireframe-entry-form-tests-that-exceed
+status: active
+started_at: "2026-12-10T19:46:53Z"
 ended_at: —
 review: agent
 preview: none
