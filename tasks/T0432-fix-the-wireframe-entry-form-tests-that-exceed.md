@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-10T20:13:19Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-5aedb2
-work_duration: 1830.9
+work_duration: 1575.3
 completion-commit: f793235cbfa375ee454ec40816e487052a608b47
 ---
 # T0432: Fix the wireframe entry form tests that exceed 30 seconds under parallel load
