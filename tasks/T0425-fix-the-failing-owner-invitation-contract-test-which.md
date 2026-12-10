@@ -1,11 +1,11 @@
 ---
 id: T0425
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0425-fix-the-failing-owner-invitation-contract-test-which
+worktree: .plan/work/T0425-fix-the-failing-owner-invitation-contract-test-which
+status: active
+started_at: "2026-12-10T18:19:09Z"
 ended_at: —
 review: agent
 preview: none
