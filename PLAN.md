@@ -3,10 +3,11 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [~] T0427 [owner: @claude-code] Started food entries on Quantity and gave every inline entry edit a close button.
-- [~] T0426 [owner: @claude-code] Count 60 or more entered minutes as hours when the hours field is blank.
+- [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
 
 ## Backlog
+- [ ] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [ ] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [ ] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
