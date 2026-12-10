@@ -52,3 +52,9 @@ The editor's Stats tab stays until T0422 removes it.
 - [2026-12-10] **[Decided]**
   Search ignores accents like other find fields; periods open through a period query; each task screen keeps its scroll.
 
+- [2026-12-10] **[Implement]**
+  Added search, the one-task screen, and the period route; narrowed range columns so three fit one line.
+  - Undeclared: gallery and style guide show the new components.
+  - Undeclared: service-worker.js version bump and generated precache hashes.
+  - app.js was declared but needed no change.
+
