@@ -5,9 +5,9 @@ session: claude-20261210-8f00ad
 needs: []
 branch: task/T0425-fix-the-failing-owner-invitation-contract-test-which
 worktree: .plan/work/T0425-fix-the-failing-owner-invitation-contract-test-which
-status: active
+status: completed
 started_at: "2026-12-10T18:19:09Z"
-ended_at: —
+ended_at: "2026-12-10T19:46:23Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-10T19:43:50Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-7b86a3
 work_duration: 474.8
+completion-commit: ac06e6d90d569efa19faf92501b03ed667f347c3
 ---
 # T0425: Fix the failing owner invitation contract test, which reads an empty sharing requests reply
 
@@ -54,4 +55,7 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
 - [2026-12-10] **[Review]**
   Round 1 approved by @gemini: Approved.
   - Findings: [review-findings-1.md](T0425-fix-the-failing-owner-invitation-contract-test-which/review-findings-1.md).
+
+- [2026-12-10] **[Complete]**
+  Task completed successfully.
 
