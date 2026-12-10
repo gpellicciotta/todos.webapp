@@ -12,7 +12,7 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 2, duration_s: 1816.8, input: 10, output: 1746, cache_read: 980821, cache_write: 11347}
+  worker: {turns: 3, duration_s: 2257.4, input: 42, output: 11320, cache_read: 5252057, cache_write: 39755}
 work_duration: 1854.2
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
