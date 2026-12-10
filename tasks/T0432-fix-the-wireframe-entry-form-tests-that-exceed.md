@@ -1,0 +1,31 @@
+---
+id: T0432
+owner: ~
+needs: []
+branch: —
+worktree: —
+status: ready
+started_at: —
+ended_at: —
+review: agent
+preview: none
+protocol: standard
+---
+# T0432: Fix the wireframe entry form tests that exceed 30 seconds under parallel load
+
+## Goals
+Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
+
+## Task Execution Steps
+- [ ] **[Implement]** Implement required changes for T0432.
+- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Execution Log
+- [2026-12-10] **[Doc]**
+  Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Read]**
+  Found during T0427: wireframes.spec.js lines 74 (dark) and 170 time out in full runs, pass alone in 12 to 15 seconds.
+
