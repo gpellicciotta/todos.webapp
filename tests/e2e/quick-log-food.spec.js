@@ -738,3 +738,94 @@ test('keeps entry values unbroken on one line with a 20-character unit and full-
   }
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`starts a chosen or edited food on Quantity and closes the edit with its button at ${width}px`, async ({ page }) => {
+    const problems = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        problems.push(message.text());
+      }
+    });
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('requestfailed', (request) => problems.push(request.url()));
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+    await page.goto('/#/tasks');
+    await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+    const taskId = await page.evaluate(async () => {
+      const { createFood } = await import('/js/core/foods.js');
+      createFood({ name: 'Potatoes', units: [{ name: '100g baked', kcal: 122 }] });
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: 'Calories' });
+      await store.updateRules(task.id, { 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600, 'goal-unit': 'kcal', 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+      store.close();
+      return task.id;
+    });
+    const row = page.locator('.task-row', { hasText: 'Calories' });
+    const open = row.getByRole('button', { name: /^Log amount for Calories/ });
+    await open.click();
+    const quick = row.locator('.quick-log');
+    await quick.getByRole('combobox', { name: 'Food' }).fill('Pot');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(quick.getByLabel('Quantity')).toBeFocused();
+    // The selected default is replaced by typing, and Enter logs.
+    await page.keyboard.type('2');
+    await expect(quick.getByLabel('Quantity')).toHaveValue('2');
+    await page.keyboard.press('Enter');
+    await expect(quick).toHaveCount(0);
+
+    await open.click();
+    await quick.locator('.entry__edit').click();
+    const edit = quick.locator('.entry--editing .entry-edit');
+    await expect(edit.getByLabel('Quantity')).toBeFocused();
+    await page.keyboard.type('3');
+    await expect(edit.getByLabel('Quantity')).toHaveValue('3');
+    // A click on the chosen food selects it all, so typing searches anew.
+    const editFood = edit.getByRole('combobox', { name: 'Food' });
+    const selection = () => editFood.evaluate((input) => [input.selectionStart, input.selectionEnd, input.value.length]);
+    // A second click, in the focused field, places the caret; leaving and clicking selects all again.
+    await editFood.click();
+    await expect.poll(selection).toEqual([0, 20, 20]);
+    await editFood.click({ position: { x: 20, y: 10 } });
+    const [start, end] = await selection();
+    expect(end).toBe(start);
+    await page.keyboard.press('Shift+Tab');
+    await editFood.click();
+    await page.keyboard.type('Pot');
+    await expect(edit.getByRole('option', { name: /Potatoes/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+    const close = edit.getByRole('button', { name: 'Close entry editor' });
+    await expectCenterAligned(edit.locator('.quick-log__title'), close, { tolerance: 1, label: `${width}px: Edit entry title and Close` });
+    await expectRightAligned(edit.getByRole('button', { name: 'Save', exact: true }), close.locator('svg'), { label: `${width}px: Close optical edge and Save` });
+    if (process.env.AFTER_SCREENSHOTS) {
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+        await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/quick-edit-${width}-${theme}.png`, animations: 'disabled' });
+      }
+    }
+    await close.click();
+    await expect(edit).toHaveCount(0);
+    await expect(quick.locator('.entry__edit')).toBeFocused();
+
+    // The Status tab's inline edit behaves the same.
+    await page.goto(`/#/tasks/${taskId}`);
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    await panel.locator('[data-action="edit-entry"]').click();
+    const statusEdit = panel.locator('.entry--editing .entry-edit');
+    await expect(statusEdit.getByLabel('Quantity')).toBeFocused();
+    const statusClose = statusEdit.getByRole('button', { name: 'Close entry editor' });
+    await expectRightAligned(statusEdit.getByRole('button', { name: 'Save', exact: true }), statusClose.locator('svg'), { label: `${width}px: Status Close optical edge and Save` });
+    if (process.env.AFTER_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/status-edit-${width}.png`, animations: 'disabled' });
+    }
+    await statusClose.click();
+    await expect(statusEdit).toHaveCount(0);
+    await expect(panel).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+}

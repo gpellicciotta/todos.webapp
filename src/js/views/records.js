@@ -21,6 +21,7 @@ import { renderLinks } from '../ui/markdown.js';
 const STRINGS = Object.freeze({
   you: 'You', collaborator: 'Collaborator', formerMember: 'Former member',
   today: 'Today', thisWeek: 'This week', thisMonth: 'This month', thisYear: 'This year',
+  editEntry: 'Edit entry', closeEdit: 'Close entry editor', close: 'Close',
 });
 
 /**
@@ -200,6 +201,46 @@ export function recordItem(doc, { time, who, text, comment = '', style, options 
     item.append(note);
   }
   return item;
+}
+
+let editHeads = 0;
+
+/**
+ * Head an inline entry editor with its title and a Close button that cancels the edit, as Escape on it does,
+ * and name the editor's group after that title.
+ * @param {Document} doc the document
+ * @param {HTMLElement} editor the `.entry-edit` element to head, before its form is added
+ * @param {() => void} onClose cancels the edit
+ */
+export function headEntryEdit(doc, editor, onClose) {
+  const head = el(doc, 'div', 'quick-log__head');
+  const close = el(doc, 'button', 'icon-button quick-log__close');
+  close.type = 'button';
+  close.dataset.action = 'close-edit';
+  close.setAttribute('aria-label', STRINGS.closeEdit);
+  close.title = STRINGS.close;
+  const icon = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('class', 'icon');
+  icon.setAttribute('aria-hidden', 'true');
+  const use = doc.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', 'img/icons.svg#close');
+  icon.append(use);
+  close.append(icon);
+  close.addEventListener('click', onClose);
+  const title = el(doc, 'p', 'quick-log__title', STRINGS.editEntry);
+  title.id = `entry-edit-title-${(editHeads += 1)}`;
+  editor.setAttribute('role', 'group');
+  editor.setAttribute('aria-labelledby', title.id);
+  head.append(title, close);
+  // Escape from the fields is the form's; from here it must not close the surrounding panel.
+  head.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }
+  });
+  editor.append(head);
 }
 
 /**

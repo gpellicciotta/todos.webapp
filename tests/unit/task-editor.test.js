@@ -2812,6 +2812,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
         expect(edit).not.toBeNull();
         expect(edit.querySelector('[name="food"]').value).toBe('Pasta salad, bowl');
         expect(edit.querySelector('[name="quantity"]').value).toBe('1');
+        expect(document.activeElement).toBe(edit.querySelector('[name="quantity"]'));
         expect(edit.querySelector('[data-part="when-chip"]').textContent).toBe('Mon 16 Nov, 19:00');
         expect(edit.querySelector('[data-part="verdict-warning"]').hidden).toBe(true);
 
@@ -2973,6 +2974,20 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
 
         // Escape cancels inline edit without closing the editor panel.
         edit.querySelector('[name="label"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(document.querySelector('.entry--editing')).toBeNull();
+        expect(closePanel).not.toHaveBeenCalled();
+
+        // The Close button cancels the inline edit the same way.
+        document.querySelector(`[data-part="entries"] > li[data-entry="${loggedRun.event.id}"] [data-action="edit-entry"]`).click();
+        document.querySelector('.entry--editing [aria-label="Close entry editor"]').click();
+        expect(document.querySelector('.entry--editing')).toBeNull();
+        expect(closePanel).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(document.querySelector(`[data-part="entries"] > li[data-entry="${loggedRun.event.id}"] .entry__edit`));
+
+        // Escape on the Close button cancels the edit only, never the editor panel.
+        document.querySelector(`[data-part="entries"] > li[data-entry="${loggedRun.event.id}"] [data-action="edit-entry"]`).click();
+        document.querySelector('.entry--editing [aria-label="Close entry editor"]')
+          .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         expect(document.querySelector('.entry--editing')).toBeNull();
         expect(closePanel).not.toHaveBeenCalled();
 

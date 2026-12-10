@@ -439,7 +439,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   Unshared tasks show the time alone; the author stays on one line and ends in an ellipsis if long.
   Each entry value and each heading value keeps its unit unbroken on one line without touching the icons.
   Below 36rem of entries width, value and comment move below the time, spanning up to the icons.
-  Edit replaces the row with the filled form and Cancel and Save.
+  Edit replaces the row with the filled form, headed "Edit entry" with a close button, and Cancel and Save.
   It says "Date and Counts as one: in Status" (or "Counts as done" for target-1 Check count); quick entry offers neither control.
   Saving posts a new log at the original time, then `undo-log` of the old entry, with an Undo toast.
   Quick entry edits keep hidden Status fields, such as whether a Check count entry counted or optional Time spent.
@@ -466,7 +466,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 - Status adds When, optional Time spent, and the Check count checkbox.
   The checkbox reads "Counts as done" for at least one, or "Counts as one" otherwise.
   An unchecked entry records time spent without counting and requires a time.
-- Editing prefills the applicable fields; Enter saves, and Cancel discards changes.
+- Editing prefills the applicable fields; Enter saves, and Cancel or the close button discards changes.
 
 #### Food Parts
 - When the catalogue is enabled, kcal Amount entries use one Food combobox and Quantity (`FOOD-3`).
@@ -476,7 +476,10 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
   ArrowDown in an empty field opens the full catalogue; focusing a filled field opens nothing until typed into.
   Suggestions close on selection, focus loss, or Escape; Escape keeps the typed text.
   A plain number offers, for example, "250 kcal as a plain amount" and disables Quantity.
-- Choosing a food and unit defaults Quantity to 1.
+- Choosing a food and unit defaults Quantity to 1, then focuses and selects it.
+  Editing a food entry also starts on Quantity; a plain kcal entry starts on Food.
+  Food stays editable, and clicking a chosen food selects all of it, so typing finds another one.
+  A click in the focused field places the caret instead.
   Quantity accepts counts and fractions, kcal, or mg, g, kg, ml, cl, dl, and l against a measured unit.
   Weight and volume convert at 1 g per ml, marked approximate and rounded to three decimals.
   An incompatible unit disables Log.
@@ -1114,6 +1117,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - Food tasks use [Food Parts](#food-parts) directly, with no `"From food catalogue"` heading or separate Amount field.
 - **[Decided]** Editing and past corrections work at any age, even when they change a past verdict (`TSK-26`).
   - Selecting Edit replaces the row with the filled [entry form](#entry-form) and right-aligned `Cancel` and `Save`.
+    Its `"Edit entry"` heading has a close button that cancels, so every entry editor closes the same way.
   - An edit posts a new `log` at the entry's original time (or updated `When`), then an `undo-log` of the old entry.
     There is no `edit-log` event.
   - A save that changes a verdict warns live above `Cancel` and `Save` before saving.

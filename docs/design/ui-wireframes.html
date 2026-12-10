@@ -1823,11 +1823,14 @@ const FOOD_TITLE = 'Today · 1,280 of max 1,600 kcal';
 function quickEdit(parts, more = '', verdict = '', { status = false } = {}) {
   const actions = `<div class="qe-submit">${button('Cancel', 'button--secondary')}${button('Save', 'button--primary')}</div>`;
   const warning = verdict ? `<p class="entry-edit__verdict qe-line">${icon('alert', 'icon--sm')}<span>${verdict}</span></p>` : '';
+  const head = `<div class="quick-log__head"><p class="quick-log__title">Edit entry</p>`
+    + `<button class="icon-button quick-log__close" type="button" aria-label="Close entry editor" title="Close">${icon('close')}</button></div>`;
+  const open = '<div class="entry-edit qe-edit qe-form" role="group" aria-label="Edit entry">';
   if (status) {
-    return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--status">${parts.join('')}</div>${warning}${actions}`
+    return `${open}${head}<div class="qe-fields qe-fields--status">${parts.join('')}</div>${warning}${actions}`
       + `${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
   }
-  return `<div class="entry-edit qe-edit qe-form"><div class="qe-fields qe-fields--edit">${parts.join('')}${actions}</div>`
+  return `${open}${head}<div class="qe-fields qe-fields--edit">${parts.join('')}${actions}</div>`
     + `${warning}${more ? `<p class="qe-hint qe-edit__more">${more}</p>` : ''}</div>`;
 }
 

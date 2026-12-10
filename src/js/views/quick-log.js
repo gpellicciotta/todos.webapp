@@ -15,7 +15,7 @@ import { isRecurring } from '../core/occurrences.js';
 import { durationWords, entryWords, formatMeasure, progressOf } from '../core/progress.js';
 import { make } from '../ui/dom.js';
 import { CONFIRM_ABOVE_SECONDS, createEntryForm, parseEntry } from './entry-form.js';
-import { entryItem, recordAuthor } from './records.js';
+import { entryItem, headEntryEdit, recordAuthor } from './records.js';
 
 export { CONFIRM_ABOVE_SECONDS, parseEntry };
 
@@ -369,6 +369,7 @@ export function createQuickLog({
           },
           onCancel: () => closeInlineEdit(true),
         });
+        headEntryEdit(doc, wrap, () => closeInlineEdit(true));
         wrap.append(editForm.element, make(doc, 'p', 'qe-hint qe-edit__more', statusMore));
         li.append(wrap);
         editController = { id: item.id, form: editForm, li };

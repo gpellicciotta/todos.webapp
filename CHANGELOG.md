@@ -9,6 +9,8 @@ All notable changes to this project are documented here.
 - DevEx: Split the wireframe entry form tests into one test per case, so they no longer exceed their 30 second timeout under load.
 - DevEx: Capped Playwright at two workers (override with `PW_WORKERS`) and kept contract tests serial under `VITEST_MAX_WORKERS`.
 - FrontEnd: Accepted 60 or more minutes in a time entry or target without hours, and converted them into hours and minutes.
+- FrontEnd: Moved the focus to Quantity, selected, after choosing a food and when editing a food entry, and selected a chosen food on click so typing replaces it (`FOOD-3`).
+- FrontEnd: Headed every inline entry edit with Edit entry and a close button that cancels it (`TSK-24`).
 - FrontEnd: Fixed goal measure, direction, unit, and start time edits never reaching the account, so they later reverted; they sync now (`SYN-1`).
 - FrontEnd: Fixed refused changes for tasks whose overdue handling an older backup named `cancel`; it uploads as `fail`.
 - FrontEnd: Refused a repeat end count above 32,767, which the account does not hold and so undid.

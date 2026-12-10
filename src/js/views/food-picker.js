@@ -303,6 +303,8 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
     quantity.value = '1';
     closeOptions();
     update(true);
+    quantity.focus();
+    quantity.select();
   }
 
   function choosePlain(value) {
@@ -400,12 +402,28 @@ export function createFoodPicker({ document: doc = globalThis.document, foods = 
     }
   });
   quantity.addEventListener('input', () => update(true));
+  // The click that enters the field selects a chosen food, so typing finds another one; later clicks place the caret.
+  let entering = false;
+  food.addEventListener('pointerdown', () => {
+    entering = doc.activeElement !== food;
+  });
+  food.addEventListener('click', () => {
+    if (chosen && entering) {
+      food.select();
+    }
+    entering = false;
+  });
   update(false);
 
   return {
     element: root, foodInput: food, quantityInput: quantity, sum,
     read: () => currentRead,
-    focus: () => food.focus(),
+    // A chosen food rarely changes, so its Quantity comes first.
+    focus() {
+      const target = chosen ? quantity : food;
+      target.focus();
+      target.select();
+    },
     reset() {
       chosen = null;
       plainAmount = null;

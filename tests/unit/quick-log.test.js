@@ -514,6 +514,33 @@ describe('createQuickLog', () => {
     await vi.waitFor(() => expect(submit).toHaveBeenCalledWith({ checked: true, 'time-spent-seconds': 4500, label: '10 km' }));
     expect(close).toHaveBeenCalledWith('logged');
   });
+  it.each([['its Close button'], ['Escape on that button']])('cancels only the inline entry edit with %s and returns focus to Edit', (way) => {
+    const quick = createQuickLog({
+      document,
+      description: 'Sport',
+      goal: { measure: 'time', unit: null },
+      entries: [{ id: 'e1', 'creation-time': '2026-11-02T07:15:00Z', 'time-spent-seconds': 4200, label: 'Run' }],
+      onEditSave: vi.fn(),
+      submit,
+      close,
+    });
+    document.body.append(quick.element);
+    quick.element.querySelector('.entry__edit').click();
+    const edit = quick.element.querySelector('.entry--editing .entry-edit');
+    expect(edit.querySelector('.quick-log__title').textContent).toBe('Edit entry');
+    expect(edit.getAttribute('role')).toBe('group');
+    expect(document.getElementById(edit.getAttribute('aria-labelledby')).textContent).toBe('Edit entry');
+    const closeEdit = edit.querySelector('[aria-label="Close entry editor"]');
+    if (way === 'its Close button') {
+      closeEdit.click();
+    }
+    else {
+      closeEdit.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    }
+    expect(quick.element.querySelector('.entry--editing')).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(quick.element.querySelector('.entry__edit'));
+  });
 });
 
 describe('Times quick entry and Details toast', () => {
@@ -789,6 +816,7 @@ describe('Times quick entry and Details toast', () => {
     quick.element.querySelector('.entry[data-entry="e-food-1"] .entry__edit').click();
     const edit = quick.element.querySelector('.entry--editing .entry-edit');
     expect(edit).not.toBeNull();
+    expect(document.activeElement).toBe(edit.querySelector('[name="quantity"]'));
     expect(edit.querySelector('[name="food"]').value).toBe('Pasta salad, bowl');
     expect(edit.querySelector('[name="quantity"]').value).toBe('1');
     expect(edit.querySelector('.entry-form__sum').textContent).toBe('1 × 640 kcal = 640 kcal');

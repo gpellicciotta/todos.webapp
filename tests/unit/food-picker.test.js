@@ -162,3 +162,48 @@ it('closes suggestions on a pointer choice, focus loss, and Escape', () => {
   food.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   expect([list.hidden, food.value, food.hasAttribute('aria-activedescendant')]).toEqual([true, 'Pot', false]);
 });
+
+it('moves focus to Quantity and selects it once a food is chosen, and selects the chosen food on click', () => {
+  const picker = createFoodPicker({ document, foods: [{ food: { name: 'Bread', units: [{ name: 'slice', kcal: 77 }] } }] });
+  document.body.replaceChildren(picker.element);
+  const { foodInput: food, quantityInput: quantity } = picker;
+  picker.focus();
+  expect(document.activeElement).toBe(food);
+  food.value = 'Bread';
+  food.dispatchEvent(new Event('input'));
+  picker.element.querySelector('[role="option"]').click();
+  expect(document.activeElement).toBe(quantity);
+  expect([quantity.selectionStart, quantity.selectionEnd]).toEqual([0, 1]);
+  // The click that gives the field the focus selects all; a click in the focused field places the caret.
+  const press = () => {
+    food.dispatchEvent(new Event('pointerdown'));
+    food.focus();
+    food.setSelectionRange(2, 2);
+    food.click();
+    return [food.selectionStart, food.selectionEnd];
+  };
+  expect(press()).toEqual([0, 'Bread, slice'.length]);
+  expect(press()).toEqual([2, 2]);
+});
+
+it('keeps the focus on Food once a plain amount is chosen', () => {
+  const picker = createFoodPicker({ document });
+  document.body.replaceChildren(picker.element);
+  picker.focus();
+  picker.foodInput.value = '250';
+  picker.foodInput.dispatchEvent(new Event('input'));
+  picker.element.querySelector('[role="option"]').click();
+  expect(document.activeElement).toBe(picker.foodInput);
+});
+
+it.each([
+  ['a food', { kind: 'food', name: 'Bread', unit: 'slice', unitKcal: 77, quantityText: '2.5', missing: false }, 'quantity', '2.5'],
+  ['a plain amount', { kind: 'plain', amount: 250 }, 'food', '250'],
+])('focuses and selects the field to change when it holds %s', (_label, initial, name, value) => {
+  const picker = createFoodPicker({ document, initial });
+  document.body.replaceChildren(picker.element);
+  picker.focus();
+  const input = picker.element.querySelector(`[name="${name}"]`);
+  expect(document.activeElement).toBe(input);
+  expect([input.selectionStart, input.selectionEnd]).toEqual([0, value.length]);
+});

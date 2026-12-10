@@ -46,7 +46,7 @@ import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
 import { carryMinutes, createEntryForm, zonedWallTime } from './entry-form.js';
-import { entryItem, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
+import { entryItem, headEntryEdit, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
 import { createTaskHistory, readServerEvents, readServerOccurrences } from './task-history.js';
 import { createTaskStats } from './task-stats.js';
 import { createNoteThread } from './notes.js';
@@ -1993,6 +1993,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       onCancel: () => closeEditEntry(true),
       onFailed: fail,
     });
+    headEntryEdit(doc, wrap, () => closeEditEntry(true));
     wrap.append(form.element);
     li.append(wrap);
     editEntryController = { id: entry.id, occurrence: shownOccurrence.occurrence, form, li };
