@@ -1,11 +1,11 @@
 ---
 id: T0430
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0430-show-editor-panels-only-once-fully-initialized-without
+worktree: .plan/work/T0430-show-editor-panels-only-once-fully-initialized-without
+status: active
+started_at: "2026-12-10T21:10:18Z"
 ended_at: —
 review: human
 preview: none
