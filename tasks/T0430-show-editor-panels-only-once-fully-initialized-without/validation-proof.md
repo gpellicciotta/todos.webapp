@@ -76,3 +76,25 @@ The server holds the task events back. Before shows the old source (`c31e986c`) 
 | :---- | :---------------------------------- | :-------------------------------- | :------------------------------------ |
 | 390   | [before](before-loading-390.png)    | [waiting](after-loading-390.png)  | [switching](after-switching-390.png)  |
 | 1280  | [before](before-loading-1280.png)   | [waiting](after-loading-1280.png) | [switching](after-switching-1280.png) |
+
+### Merge of main After Approval
+Merged `main` (`9c1b2c68`); only the service worker `VERSION` and its manifest conflicted, resolved as `2026-12-11.1`.
+
+Command: `npx vitest run; npx eslint .; npm run -s check:sw`
+
+```text
+vitest exit 0
+ Test Files  93 passed (93)
+      Tests  2701 passed (2701)
+eslint exit 0
+OK: 183 precached files match VERSION 2026-12-11.1.
+check:sw exit 0
+```
+
+Command: `npx playwright test --shard={{n}}/3`, each exit 0
+
+```text
+shard 1/3:   190 passed (2.4m)
+shard 2/3:   190 passed (3.2m)
+shard 3/3:   190 passed (3.6m)
+```
