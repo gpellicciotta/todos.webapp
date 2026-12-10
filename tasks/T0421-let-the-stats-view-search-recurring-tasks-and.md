@@ -25,7 +25,7 @@ The editor's Stats tab stays until T0422 removes it.
 ## Task Execution Steps
 - [x] **[Read]**      Read the Stats and Stats Tab sections of ui-design.md, stats.js, and task-stats.js.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the search field and the one-task stats screen to the Stats view.
 - [ ] **[Implement]** Add the route that opens Status at a period.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
