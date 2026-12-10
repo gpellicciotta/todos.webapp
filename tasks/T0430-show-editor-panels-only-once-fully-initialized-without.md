@@ -5,7 +5,7 @@ session: claude-20261210-aaf5ec
 needs: []
 branch: task/T0430-show-editor-panels-only-once-fully-initialized-without
 worktree: .plan/work/T0430-show-editor-panels-only-once-fully-initialized-without
-status: suspended
+status: active
 started_at: "2026-12-10T21:10:18Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1572.3, input: 98, output: 76868, cache_read: 10794489, cache_write: 290129}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-10T21:36:40Z"
 work_duration: 1583.6
+reviewed_by: "@gpellicciotta"
 ---
 # T0430: Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content
 
@@ -34,7 +35,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 - [x] **[Implement]** Reveal each editor panel only once ready, with a delayed loading indicator and bounded server reads.
 - [x] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-10] **[Doc]**
@@ -69,4 +70,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 
 - [2026-12-10] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta.
 
