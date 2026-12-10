@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-10T08:05:39Z"
+review_round: 2
+review_requested_at: "2026-12-10T08:31:49Z"
+review_session: antigravity-20261210-a70ef7
 ---
 # T0424: Sync every locally editable field to the service, so no edit silently reverts
 
@@ -42,4 +43,17 @@ A test fails when a new rule field is added without sync.
 
 - [2026-12-10] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-10] **[Review]**
+  Round 1 rejected by @gemini: Reviewed commit `38b429cc` on branch `task/T0424-sync-every-locally-editable-field-to-the-service` in worktree `work/T0424-sync-every-locally-editable-field-to-the-service` (the task file frontmatter lists `branch: —` and `worktree: —`, while.
+  - Findings: [review-findings-1.md](T0424-sync-every-locally-editable-field-to-the-service/review-findings-1.md).
+
+- [2026-12-10] **[Read]**
+  Audited queue, push, adopt, import, merge, settings, and service limits; results are in the technical spec.
+
+- [2026-12-10] **[Implement]**
+  Fixed round 1 findings: replay and undo pass the creation time; the app caps the repeat end count at 32,767.
+
+- [2026-12-10] **[Review]**
+  Round 2 requested (mode: agent).
 

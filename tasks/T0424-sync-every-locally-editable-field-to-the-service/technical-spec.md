@@ -18,6 +18,8 @@ Each row was read in the queue, push, adopt, import, and merge code.
 | Log entry fields              | Synced.                                                                                  |
 | Synced settings               | Synced; every `writePreference` records the edit.                                        |
 | Length limits                 | The app and service limits match, so no accepted value is refused for length.            |
+| `recurrence-end-count`        | The service caps it at 32,767 and the app did not; the app now does.                     |
+| Other numeric limits          | The app and service limits match.                                                        |
 
 ### Design
 - `RULE_FIELDS` is the keys of `DEFAULT_RULES`, so a new rule field syncs by default.
@@ -38,6 +40,7 @@ Each row was read in the queue, push, adopt, import, and merge code.
 - tests/unit/store-db.test.js
 - tests/unit/store-notes.test.js
 - tests/unit/backup.test.js
+- src/js/sync/queue.js
 - src/service-worker.js
 - scripts/sw-precache-hashes.json
 - tests/contract/sync.contract.test.js
@@ -51,6 +54,6 @@ Each row was read in the queue, push, adopt, import, and merge code.
 
 Completion check: `npm test` and `TODOS_SERVER_DIR={{todos-server}} npm run test:contract`
 
-Size estimate: 13 files, 200 lines
+Size estimate: 14 files, 210 lines
 
 Size note: one concern; the files over the typical line are mostly one-line expectation, version, and label changes.

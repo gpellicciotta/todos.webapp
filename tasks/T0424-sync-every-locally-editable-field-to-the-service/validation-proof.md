@@ -63,3 +63,51 @@ The new goal and schedule case passes. The invitation case also fails on unchang
  Test Files  1 failed (1)
       Tests  1 failed | 28 skipped (29)
 ```
+
+### Review round 1 rework
+`npx vitest run tests/unit/rule-sync.test.js` before the fixes, exit code 1:
+
+```text
+     × restores occurrence 1 when a start time edit rolls back before a queued event 71ms
+     × returns a one-off task to its default start when a replay clears the start time 7ms
+     × returns a recurring task to its default start when a replay clears the start time 26ms
+     × refuses an end count above the one the service holds, which it would undo 16ms
+      Tests  4 failed | 18 passed (22)
+```
+
+`npx vitest run` after the fixes, exit code 1:
+
+```text
+     × accepts an existing empty output folder 34202ms
+ Test Files  1 failed | 92 passed (93)
+      Tests  1 failed | 2675 passed (2676)
+Error: Test timed out in 30000ms.
+```
+
+That staging test timed out under load, and passes alone.
+`npx vitest run tests/unit/stage-site.test.js`, exit code 0:
+
+```text
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+```
+
+`npx eslint .` then `echo "eslint exit $LASTEXITCODE"`:
+
+```text
+eslint exit 0
+```
+
+`node scripts/check-sw-version.mjs`, exit code 0:
+
+```text
+OK: 183 precached files match VERSION 2026-12-10.3.
+```
+
+`npm run test:contract`, exit code 1, with only the invitation case that fails on `main`:
+
+```text
+     × lists and cancels an owner invitation through the service 2184ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+```
