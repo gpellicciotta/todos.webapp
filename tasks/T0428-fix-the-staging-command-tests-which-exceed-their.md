@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1322.9, input: 60, output: 18731, cache_read: 1730144, cache_write: 62525}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T18:16:09Z"
 ---
 # T0428: Fix the staging command tests, which exceed their 30 second timeout under load
 
@@ -37,4 +40,7 @@ Fix the staging command tests, which exceed their 30 second timeout under load.
 
 - [2026-12-10] **[Doc]**
   Added a DevEx bullet under v1.4.0-pre in CHANGELOG.md.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: agent).
 
