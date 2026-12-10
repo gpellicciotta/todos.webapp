@@ -79,3 +79,6 @@ The editor's Stats tab stays until T0422 removes it.
 - [2026-12-10] **[Verify]**
   Merged main with T0429, bumped the service worker version, and passed unit tests, lint, and Stats, editor, and wireframe browser tests.
 
+- [2026-12-11] **[Verify]**
+  Merged main with T0427 and T0430; a routed period now shares the 5 second server wait. Unit tests, lint, and 578 browser tests passed.
+
