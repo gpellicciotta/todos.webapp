@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 498.2, input: 76, output: 25073, cache_read: 3503131, cache_write: 114352}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T21:05:11Z"
 ---
 # T0429: Keep the time target fields on one row when their error message shows
 
@@ -48,4 +51,7 @@ Keep the time target fields on one row when their error message shows.
 
 - [2026-12-10] **[Doc]**
   Added the CHANGELOG entry and the duration error rule to the visual style guide.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: agent).
 
