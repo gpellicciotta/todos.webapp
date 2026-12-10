@@ -33,3 +33,9 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
 - [2026-12-10] **[Verify]**
   Contract tests 30/30 on a current jar built in .tmp, unit tests 2683/2683, lint clean. Stale sibling jar now fails with the rebuild command.
 
+- [2026-12-10] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 4.
+  - Lines touched: 102.
+  - Reopenings: 0.
+
