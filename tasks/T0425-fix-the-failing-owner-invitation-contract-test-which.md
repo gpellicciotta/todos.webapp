@@ -30,3 +30,6 @@ Fix the failing owner invitation contract test, which reads an empty sharing req
 - [2026-12-10] **[Implement]**
   Cause: the server jar predated the sharing requests route. Refused stale jars in the contract helper and asserted the reply status.
 
+- [2026-12-10] **[Verify]**
+  Contract tests 30/30 on a current jar built in .tmp, unit tests 2683/2683, lint clean. Stale sibling jar now fails with the rebuild command.
+
