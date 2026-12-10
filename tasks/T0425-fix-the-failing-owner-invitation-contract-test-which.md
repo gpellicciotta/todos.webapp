@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-10T19:43:50Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-7b86a3
-work_duration: 474.8
+work_duration: 315.7
 completion-commit: ac06e6d90d569efa19faf92501b03ed667f347c3
 ---
 # T0425: Fix the failing owner invitation contract test, which reads an empty sharing requests reply
