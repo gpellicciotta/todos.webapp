@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 498.2, input: 76, output: 25073, cache_read: 3503131, cache_write: 114352}
 ---
 # T0429: Keep the time target fields on one row when their error message shows
 
