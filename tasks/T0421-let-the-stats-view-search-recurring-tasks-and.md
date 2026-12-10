@@ -67,3 +67,6 @@ The editor's Stats tab stays until T0422 removes it.
   - Lines touched: 473.
   - Reopenings: 0.
 
+- [2026-12-10] **[Read]**
+  Read the Stats and Stats Tab sections of ui-design.md, stats.js, task-stats.js, the router, and the editor's period handling.
+
