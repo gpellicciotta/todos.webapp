@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1145.5, input: 82, output: 63113, cache_read: 8009788, cache_write: 250126}
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
