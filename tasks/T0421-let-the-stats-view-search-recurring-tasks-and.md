@@ -58,3 +58,6 @@ The editor's Stats tab stays until T0422 removes it.
   - Undeclared: service-worker.js version bump and generated precache hashes.
   - app.js was declared but needed no change.
 
+- [2026-12-10] **[Verify]**
+  Vitest 2684 passed, lint and service worker check clean, 279 affected browser tests passed.
+
