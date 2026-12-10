@@ -40,3 +40,6 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 - [2026-12-10] **[Doc]**
   Added a loading indicator after 300 ms to the specification and required human review.
 
+- [2026-12-10] **[Decided]**
+  Editors report ready and reveal; pending panels mount outside the slot. A tab cannot be chosen before reveal, so that behavior and its tests were replaced.
+
