@@ -7,7 +7,7 @@
  * Usage: node scripts/stage-site.mjs <out-dir>
  */
 
-import { cp, mkdir, readdir, stat } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, readdir, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -40,6 +40,26 @@ async function isFile(path) {
 }
 
 /**
+ * Copy a folder tree with all its file system calls running together.
+ * Node's own recursive copy walks the tree one call at a time, which takes minutes on a loaded machine.
+ * @param {string} from the source folder
+ * @param {string} to the target folder, which must exist
+ * @returns {Promise<void>} resolves once the tree is copied
+ */
+async function copyTree(from, to) {
+  const names = await readdir(from, { recursive: true });
+  const stats = await Promise.all(names.map((name) => lstat(join(from, name))));
+  const folders = names.filter((name, index) => stats[index].isDirectory());
+  await Promise.all(folders.map((name) => mkdir(join(to, name), { recursive: true })));
+  await Promise.all(names.map((name, index) => {
+    if (stats[index].isDirectory()) {
+      return undefined;
+    }
+    return stats[index].isFile() ? copyFile(join(from, name), join(to, name)) : cp(join(from, name), join(to, name));
+  }));
+}
+
+/**
  * Copy the app and the help files into an output folder.
  * @param {{repoRoot?: string, outDir: string}} options the repository root and the output folder
  * @returns {Promise<void>} resolves once the folder is staged
@@ -47,10 +67,12 @@ async function isFile(path) {
  */
 export async function stageSite({ repoRoot = REPO_ROOT, outDir }) {
   const out = resolve(outDir);
-  for (const source of Object.values(HELP_FILES)) {
-    if (!(await isFile(join(repoRoot, source)))) {
-      throw new Error(`Missing help source file: ${source}`);
-    }
+  // The file system calls run together, so a slow disk costs one wait instead of one per file.
+  const sources = Object.values(HELP_FILES);
+  const present = await Promise.all(sources.map((source) => isFile(join(repoRoot, source))));
+  const missing = sources.find((source, index) => !present[index]);
+  if (missing) {
+    throw new Error(`Missing help source file: ${missing}`);
   }
   try {
     if ((await readdir(out)).length > 0) {
@@ -63,12 +85,10 @@ export async function stageSite({ repoRoot = REPO_ROOT, outDir }) {
     }
   }
   await mkdir(out, { recursive: true });
-  await cp(join(repoRoot, 'src'), out, { recursive: true });
-  for (const [served, source] of Object.entries(HELP_FILES)) {
-    const target = join(out, served);
-    await mkdir(dirname(target), { recursive: true });
-    await cp(join(repoRoot, source), target);
-  }
+  await copyTree(join(repoRoot, 'src'), out);
+  const copies = Object.entries(HELP_FILES).map(([served, source]) => [join(repoRoot, source), join(out, served)]);
+  await Promise.all([...new Set(copies.map(([, target]) => dirname(target)))].map((folder) => mkdir(folder, { recursive: true })));
+  await Promise.all(copies.map(([source, target]) => cp(source, target)));
 }
 
 /**

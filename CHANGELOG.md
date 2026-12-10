@@ -10,6 +10,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Fixed refused changes for tasks whose overdue handling an older backup named `cancel`; it uploads as `fail`.
 - FrontEnd: Refused a repeat end count above 32,767, which the account does not hold and so undid.
 - FrontEnd: Downloaded the account data again after the update, so each device shows the values the account holds.
+- DevEx: Staged the help files in parallel and built the staging test fixture once per test that needs it, with timeouts that fit a loaded machine, so the staging command tests no longer time out.
 - DevEx: Ran the unit tests in the UTC timezone, so a local run, the release checks, and CI give the same result.
 
 ## v1.3.0 [released: 2026-12-09]

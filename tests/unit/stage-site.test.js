@@ -4,34 +4,42 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HELP_FILES } from '../../scripts/site-files.mjs';
 import { stageSite } from '../../scripts/stage-site.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const SCRIPT = join(REPO, 'scripts', 'stage-site.mjs');
 
+// Every call to the file system and every spawned process takes seconds, not milliseconds, while many test files start together on a loaded machine.
+const LOAD_TIMEOUT_MS = 60_000;
+vi.setConfig({ testTimeout: LOAD_TIMEOUT_MS, hookTimeout: LOAD_TIMEOUT_MS });
+
 let work;
-let repo;
 
 beforeEach(async () => {
   work = await mkdtemp(join(tmpdir(), 'stage-site-'));
-  repo = join(work, 'repo');
-  await mkdir(join(repo, 'src', 'css'), { recursive: true });
-  await mkdir(join(repo, 'docs', 'tutorial', 'img'), { recursive: true });
-  await writeFile(join(repo, 'src', 'index.html'), '<!doctype html>');
-  await writeFile(join(repo, 'src', 'css', 'style.css'), 'body {}');
-  await writeFile(join(repo, 'CHANGELOG.md'), '# Changelog');
-  for (const source of Object.values(HELP_FILES)) {
-    if (source !== 'CHANGELOG.md') {
-      await writeFile(join(repo, source), `# ${source}`);
-    }
-  }
 });
 
 afterEach(async () => {
   await rm(work, { recursive: true, force: true });
 });
+
+/**
+ * Write a small repository with the files that staging reads, the writes running together.
+ * @returns {Promise<string>} the repository folder
+ */
+async function makeRepo() {
+  const root = join(work, 'repo');
+  await mkdir(join(root, 'src', 'css'), { recursive: true });
+  await mkdir(join(root, 'docs', 'tutorial', 'img'), { recursive: true });
+  const files = { 'src/index.html': '<!doctype html>', 'src/css/style.css': 'body {}', 'CHANGELOG.md': '# Changelog' };
+  for (const source of Object.values(HELP_FILES)) {
+    files[source] ??= `# ${source}`;
+  }
+  await Promise.all(Object.entries(files).map(([path, text]) => writeFile(join(root, path), text)));
+  return root;
+}
 
 describe('HELP_FILES', () => {
   it('maps the three tutorial docs, their screenshots, and the changelog to help paths', () => {
@@ -53,10 +61,13 @@ describe('HELP_FILES', () => {
   });
 });
 
-// The copies take milliseconds alone, but exceed 5 s on Windows while 85 test files start together.
-const COPY_TIMEOUT_MS = 30_000;
-
 describe('stageSite', () => {
+  let repo;
+
+  beforeEach(async () => {
+    repo = await makeRepo();
+  });
+
   it('copies src/ and each help file to its served path', async () => {
     const out = join(work, 'out');
     await stageSite({ repoRoot: repo, outDir: out });
@@ -64,19 +75,19 @@ describe('stageSite', () => {
     expect(await readFile(join(out, 'css', 'style.css'), 'utf8')).toBe('body {}');
     expect(await readFile(join(out, 'help', 'CHANGELOG.md'), 'utf8')).toBe('# Changelog');
     expect(await readFile(join(out, 'help', 'faq.md'), 'utf8')).toBe('# docs/tutorial/faq.md');
-  }, COPY_TIMEOUT_MS);
+  });
 
   it('accepts an existing empty output folder', async () => {
     const out = join(work, 'empty');
     await mkdir(out);
     await stageSite({ repoRoot: repo, outDir: out });
     expect(existsSync(join(out, 'help', 'welcome.md'))).toBe(true);
-  }, COPY_TIMEOUT_MS);
+  });
 
   it('fails naming the file when a source is missing', async () => {
     await rm(join(repo, 'docs', 'tutorial', 'faq.md'));
     await expect(stageSite({ repoRoot: repo, outDir: join(work, 'out') })).rejects.toThrow('docs/tutorial/faq.md');
-  }, COPY_TIMEOUT_MS);
+  });
 
   it('refuses an output folder that is not empty', async () => {
     const out = join(work, 'busy');
@@ -112,8 +123,7 @@ describe('stage-site command line', () => {
     expect(result.status).toBe(0);
     expect(existsSync(join(out, 'index.html'))).toBe(true);
     expect(existsSync(join(out, 'help', 'CHANGELOG.md'))).toBe(true);
-    // The staging run takes about 0.5 s alone, but spawns a process, so it needs room when 69 test files start together.
-  }, 30_000);
+  });
 
   it('exits 1 for a non-empty output folder', async () => {
     const out = join(work, 'busy2');
