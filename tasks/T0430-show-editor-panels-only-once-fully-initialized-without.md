@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-10T21:36:40Z"
-work_duration: 1572.3
+work_duration: 1583.6
 ---
 # T0430: Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content
 
