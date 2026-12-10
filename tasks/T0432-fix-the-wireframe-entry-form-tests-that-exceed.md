@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1575.3, input: 16, output: 3874, cache_read: 738462, cache_write: 5566}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T20:13:19Z"
 ---
 # T0432: Fix the wireframe entry form tests that exceed 30 seconds under parallel load
 
@@ -52,4 +55,7 @@ Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
   - Files touched: 1.
   - Lines touched: 33.
   - Reopenings: 0.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: agent).
 
