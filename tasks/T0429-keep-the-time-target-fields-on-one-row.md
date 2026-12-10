@@ -38,3 +38,6 @@ Keep the time target fields on one row when their error message shows.
   New browser test failed on old source, then passed; unit, lint, and affected specs passed.
   - Proof in T0429-keep-the-time-target-fields-on-one-row/validation-proof.md.
 
+- [2026-12-10] **[Implement]**
+  Added a browser test at 390 and 1280 px for the target row with an error.
+
