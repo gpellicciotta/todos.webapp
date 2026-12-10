@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-10T21:05:11Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-dbc32e
-work_duration: 498.2
+work_duration: 795.4
 completion-commit: c31e986c5d58c1d132674d239c31968ba2cb5eab
 ---
 # T0429: Keep the time target fields on one row when their error message shows
