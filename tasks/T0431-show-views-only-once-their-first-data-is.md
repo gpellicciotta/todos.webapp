@@ -16,6 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-10T23:45:12Z"
+work_duration: 1157.4
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
