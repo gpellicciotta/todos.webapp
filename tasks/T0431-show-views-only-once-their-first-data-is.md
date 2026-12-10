@@ -42,3 +42,6 @@ Help keeps its specified per-card loading states.
 - [2026-12-11] **[Decided]**
   An Inbox unanswered after 5 seconds reveals with the package loading status, never the empty state.
 
+- [2026-12-11] **[Decided]**
+  A waiting view also hides its add bar and actions button; start-up waits at most 300 ms for it.
+
