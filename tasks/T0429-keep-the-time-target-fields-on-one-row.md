@@ -34,3 +34,7 @@ Keep the time target fields on one row when their error message shows.
   - Size: 6 counted files, within estimate.
   - Screenshots linked in validation-proof.md.
 
+- [2026-12-10] **[Verify]**
+  New browser test failed on old source, then passed; unit, lint, and affected specs passed.
+  - Proof in T0429-keep-the-time-target-fields-on-one-row/validation-proof.md.
+
