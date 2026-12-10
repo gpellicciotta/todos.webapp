@@ -18,6 +18,8 @@ export default defineConfig({
   // reminders-real.spec.js needs Chrome and Firefox, so playwright.browsers.config.js runs it alone.
   testIgnore: ['performance.spec.js', 'reminders-real.spec.js'],
   fullyParallel: true,
+  // Caps parallel browsers; set PW_WORKERS to override.
+  workers: Number(process.env.PW_WORKERS) || 2,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
