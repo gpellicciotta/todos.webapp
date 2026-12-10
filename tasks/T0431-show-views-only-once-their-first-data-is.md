@@ -1,6 +1,7 @@
 ---
 id: T0431
 owner: "@claude"
+session: claude-20261211-a2bf83
 needs: []
 branch: task/T0431-show-views-only-once-their-first-data-is
 worktree: .plan/work/T0431-show-views-only-once-their-first-data-is
