@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
+- [~] T0428 [owner: @claude] Fix the staging command tests, which exceed their 30 second timeout under load.
 - [ ] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [ ] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.

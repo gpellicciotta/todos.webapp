@@ -1,11 +1,11 @@
 ---
 id: T0428
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0428-fix-the-staging-command-tests-which-exceed-their
+worktree: .plan/work/T0428-fix-the-staging-command-tests-which-exceed-their
+status: active
+started_at: "2026-12-10T17:53:49Z"
 ended_at: —
 review: agent
 preview: none
