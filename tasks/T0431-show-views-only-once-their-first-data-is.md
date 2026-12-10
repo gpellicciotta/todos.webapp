@@ -39,3 +39,6 @@ Help keeps its specified per-card loading states.
 - [2026-12-10] **[Doc]**
   Added a loading indicator after 300 ms to the specification and required human review.
 
+- [2026-12-11] **[Decided]**
+  An Inbox unanswered after 5 seconds reveals with the package loading status, never the empty state.
+
