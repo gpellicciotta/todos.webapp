@@ -1,6 +1,7 @@
 ---
 id: T0430
 owner: "@claude"
+session: claude-20261210-aaf5ec
 needs: []
 branch: task/T0430-show-editor-panels-only-once-fully-initialized-without
 worktree: .plan/work/T0430-show-editor-panels-only-once-fully-initialized-without
