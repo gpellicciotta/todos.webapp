@@ -5,9 +5,9 @@ session: claude-20261210-f61442
 needs: []
 branch: task/T0429-keep-the-time-target-fields-on-one-row
 worktree: .plan/work/T0429-keep-the-time-target-fields-on-one-row
-status: active
+status: completed
 started_at: "2026-12-10T20:56:43Z"
-ended_at: —
+ended_at: "2026-12-10T21:09:59Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-10T21:05:11Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261210-dbc32e
 work_duration: 795.4
+completion-commit: c31e986c5d58c1d132674d239c31968ba2cb5eab
 ---
 # T0429: Keep the time target fields on one row when their error message shows
 
@@ -62,4 +63,7 @@ Keep the time target fields on one row when their error message shows.
 - [2026-12-10] **[Review]**
   Round 1 approved by @gemini: Approved.
   - Findings: [review-findings-1.md](T0429-keep-the-time-target-fields-on-one-row/review-findings-1.md).
+
+- [2026-12-10] **[Complete]**
+  Task completed successfully.
 
