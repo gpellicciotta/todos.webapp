@@ -11,8 +11,9 @@ review: agent
 preview: none
 protocol: standard
 review_status: pending
-review_round: 1
-review_requested_at: "2026-12-10T08:32:57Z"
+review_round: 2
+review_requested_at: "2026-12-10T08:53:03Z"
+review_session: antigravity-20261210-de8bb4
 ---
 # T0426: Count 60 or more entered minutes as hours when the hours field is blank
 
@@ -54,4 +55,17 @@ Screenshots and results are in [validation-proof.md](T0426-count-60-or-more-ente
 
 - [2026-12-10] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-10] **[Review]**
+  Round 1 approved by @gemini: Approved commit `d2420d31` on branch `task/T0426-count-60-or-more-entered-minutes-as-hours` (worktree `work/T0426-count-60-or-more-entered-minutes-as-hours`, compared against base `028740ee`).
+  - Findings: [review-findings-1.md](T0426-count-60-or-more-entered-minutes-as-hours/review-findings-1.md).
+
+- [2026-12-10] **[Verify]**
+  Merged main into the work and retested: 2681 unit tests and 113 end-to-end tests passed.
+
+- [2026-12-10] **[Review]**
+  Main now holds merge 90bdc2cd, newer than the round 1 approval. Requested round 2 on main: review git diff da7ce0f7 90bdc2cd.
+
+- [2026-12-10] **[Review]**
+  Round 2 requested (mode: agent); the work changed after the round 1 approval of commit 028740ee.
 
