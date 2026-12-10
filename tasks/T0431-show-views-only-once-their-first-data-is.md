@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
@@ -16,13 +16,14 @@ protocol: standard
 ## Goals
 Apply the editor rule of T0430 to the views of the main column.
 Show a view only once its first data is ready, so it never shows an empty state, note, or toolbar that the data then replaces.
+Show the loading indicator of T0430 when that takes longer than 300 ms.
 
 Help keeps its specified per-card loading states.
 
 ## Task Execution Steps
 - [ ] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [ ] **[Verify]**    Run the new tests and record that they fail.
-- [ ] **[Implement]** Reveal each view only once ready, and bound its server reads.
+- [ ] **[Implement]** Reveal each view only once ready, with a delayed loading indicator and bounded server reads.
 - [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
@@ -30,3 +31,10 @@ Help keeps its specified per-card loading states.
 ## Execution Log
 - [2026-12-10] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Review]**
+  Review raised from agent to human.
+
+- [2026-12-10] **[Doc]**
+  Added a loading indicator after 300 ms to the specification and required human review.
+

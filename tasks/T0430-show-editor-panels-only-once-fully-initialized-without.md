@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
@@ -16,6 +16,7 @@ protocol: standard
 ## Goals
 Opening the task editor shows "This task is in the recycle bin." and no entries for one or two seconds.
 Show every editor panel only once it is fully initialized: task, list, food, and view options.
+Show a small loading indicator when that takes longer than 300 ms.
 
 Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle bin banner visible and hides it only in `fill()`.
 `fill()` waits in `refresh()` for the server events of the task, and [editor-panel.js](../../src/js/views/editor-panel.js) shows the panel at once.
@@ -23,7 +24,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 ## Task Execution Steps
 - [ ] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [ ] **[Verify]**    Run the new tests and record that they fail.
-- [ ] **[Implement]** Reveal each editor panel only once ready, and bound its server reads.
+- [ ] **[Implement]** Reveal each editor panel only once ready, with a delayed loading indicator and bounded server reads.
 - [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
@@ -31,3 +32,10 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 ## Execution Log
 - [2026-12-10] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Review]**
+  Review raised from agent to human.
+
+- [2026-12-10] **[Doc]**
+  Added a loading indicator after 300 ms to the specification and required human review.
+
