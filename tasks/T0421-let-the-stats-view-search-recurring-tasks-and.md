@@ -13,6 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1800.6, input: 2, output: 2}
+work_duration: 1800.6
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
 
