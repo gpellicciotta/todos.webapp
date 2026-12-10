@@ -74,3 +74,6 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
 
+- [2026-12-11] **[Verify]**
+  Merged main, resolving the service worker version as 2026-12-11.1; 2701 unit tests, lint, and 570 browser tests pass.
+
