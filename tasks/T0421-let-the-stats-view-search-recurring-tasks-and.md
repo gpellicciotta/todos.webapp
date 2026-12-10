@@ -30,7 +30,7 @@ The editor's Stats tab stays until T0422 removes it.
 - [x] **[Implement]** Add the route that opens Status at a period.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot search, no match, and one-task states in both themes at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
+- [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
