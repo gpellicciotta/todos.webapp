@@ -22,7 +22,7 @@ Show the loading indicator of T0430 when that takes longer than 300 ms.
 Help keeps its specified per-card loading states.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
+- [x] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [ ] **[Verify]**    Run the new tests and record that they fail.
 - [ ] **[Implement]** Reveal each view only once ready, with a delayed loading indicator and bounded server reads.
 - [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
