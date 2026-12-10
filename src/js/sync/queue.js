@@ -779,7 +779,7 @@ function planUndo(data, undo, later = []) {
         let occurrence = settled['current-occurrence'];
         if (events.length > 0 && events[0].undo?.before) {
           // The queued events folded onto the edited rules; refold them from the first one's base under the old rules.
-          const base = applyRuleEdit({ 'lifecycle-rules': rules, 'current-occurrence': events[0].undo.before }, edit, task['last-update-time']);
+          const base = applyRuleEdit({ ...task, 'current-occurrence': events[0].undo.before }, edit, task['last-update-time']);
           occurrence = rechain(changes, events, base['current-occurrence'], settled['lifecycle-rules']);
         }
         changes.put.tasks = [{ ...task, ...settled, 'current-occurrence': occurrence }];

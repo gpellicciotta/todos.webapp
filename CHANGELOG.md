@@ -5,6 +5,10 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.3.1-pre
+- FrontEnd: Fixed goal measure, direction, unit, and start time edits never reaching the account, so they later reverted; they sync now (`SYN-1`).
+- FrontEnd: Fixed refused changes for tasks whose overdue handling an older backup named `cancel`; it uploads as `fail`.
+- FrontEnd: Refused a repeat end count above 32,767, which the account does not hold and so undid.
+- FrontEnd: Downloaded the account data again after the update, so each device shows the values the account holds.
 - DevEx: Ran the unit tests in the UTC timezone, so a local run, the release checks, and CI give the same result.
 
 ## v1.3.0 [released: 2026-12-09]

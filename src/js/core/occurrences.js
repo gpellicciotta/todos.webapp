@@ -39,16 +39,11 @@ export const DEFAULT_RULES = Object.freeze({
   timezone: null,
 });
 
-/**
- * Rule field names that sync carries, in schema order.
- * The other goal fields and `start-time` stay local until the sync tasks of ADR-0006 add them.
- */
-export const RULE_FIELDS = Object.freeze([
-  'goal-target', 'due-time', 'overdue-handling', 'recurrence-unit', 'recurrence-interval', 'recurrence-end-date', 'recurrence-end-count', 'timezone',
-]);
+/** Every rule field, which sync and backups carry. A field added to the default rules syncs without further change. */
+export const RULE_FIELDS = Object.freeze(Object.keys(DEFAULT_RULES));
 
 /**
- * Return the rule fields that sync and backups carry, leaving out the local goal fields and `start-time`.
+ * Return the rule fields of a record, leaving out anything that is not a rule.
  * @param {object} rules the rules
  * @returns {object} the rules with only the `RULE_FIELDS` that they hold
  */
@@ -69,11 +64,15 @@ export function withGoalTarget(fields) {
 }
 
 /**
- * Return rule fields for a request to the service, so a change queued with `target-count` still replays.
+ * Return rule fields for a request to the service, which refuses the former names: `goal-target` for `target-count`,
+ * and `fail` for the overdue handling `cancel`, which older stores and backup imports still hold.
  * @param {object} fields the rule fields or their edit times
- * @returns {object} the fields with the wire name of the target
+ * @returns {object} the fields with their wire names
  */
-export const rulesToWire = withGoalTarget;
+export function rulesToWire(fields) {
+  const wire = withGoalTarget(fields);
+  return wire['overdue-handling'] === 'cancel' ? { ...wire, 'overdue-handling': 'fail' } : wire;
+}
 
 /**
  * Return full rules: the defaults under the given fields, with a former `target-count` read as `goal-target` and dropped.
@@ -930,7 +929,7 @@ export function eventsTowardsStatus(occurrence, status, rules = DEFAULT_RULES) {
 
 /**
  * Apply a rule edit to a task, as the service does: target and deadline edits move the open occurrence,
- * and unit, interval, and timezone edits apply from the next period.
+ * a start time edit moves an open occurrence 1, and unit, interval, and timezone edits apply from the next period.
  * Making an open one-off task recurring turns its occurrence into the period containing `time`;
  * making a closed one opens a fresh occurrence over that period, unless the end rules allow none.
  * Stopping recurrence turns the occurrence into a one-off occurrence without a deadline, with handling `keep`.
@@ -975,6 +974,12 @@ export function applyRuleEdit(task, edit, time) {
       occurrence.status = statusFromCount(occurrence.progress, occurrence['goal-target']);
     }
     settleClosing(occurrence, rules, time);
+  }
+  const moved = (rules['start-time'] ?? null) !== (before['start-time'] ?? null);
+  // Clearing the start time returns to the default start, which only a full task knows.
+  if (moved && open && current.occurrence === 1 && (rules['start-time'] ?? task['creation-time'])) {
+    const first = firstOccurrence(rules, task['creation-time']);
+    Object.assign(occurrence, { 'start-time': first['start-time'], 'due-time': first['due-time'] });
   }
   return { 'lifecycle-rules': rules, 'current-occurrence': occurrence };
 }
@@ -1051,12 +1056,12 @@ export function makeEvent({ id, 'task-id': taskId, type, 'creation-time': time, 
  * @param {object[]} events the events of the task
  * @returns {object} the full rules the task was created with
  */
-export function firstRules(rules, events, fields = RULE_FIELDS) {
+export function firstRules(rules, events) {
   const first = fullRules(rules);
   const edits = events.filter((event) => event.type === 'edit-lifecycle-rules').sort(byEventOrder).reverse();
   for (const event of edits) {
     for (const [field, change] of Object.entries(withGoalTarget(event.details ?? {}))) {
-      if (fields.includes(field)) {
+      if (RULE_FIELDS.includes(field)) {
         first[field] = change?.old ?? null;
       }
     }
@@ -1072,11 +1077,11 @@ export function firstRules(rules, events, fields = RULE_FIELDS) {
  * @param {object[]} events the events of the task
  * @returns {Set<string>} the identifiers of the edits that apply
  */
-export function replayableRuleEdits(rules, events, fields = RULE_FIELDS) {
-  let active = firstRules(rules, events, fields);
+export function replayableRuleEdits(rules, events) {
+  let active = firstRules(rules, events);
   const applied = new Set();
   for (const event of events.filter((candidate) => candidate.type === 'edit-lifecycle-rules').sort(byEventOrder)) {
-    const { rules: next, problem } = editedRules(active, ruleEditOf(event, fields));
+    const { rules: next, problem } = editedRules(active, ruleEditOf(event));
     if (!problem) {
       applied.add(event.id);
       active = next;
@@ -1091,8 +1096,8 @@ export function replayableRuleEdits(rules, events, fields = RULE_FIELDS) {
  * @param {object} event the event
  * @returns {object} the edit
  */
-export function ruleEditOf(event, fields = RULE_FIELDS) {
-  return Object.fromEntries(Object.entries(withGoalTarget(event.details ?? {})).filter(([field]) => fields.includes(field))
+export function ruleEditOf(event) {
+  return Object.fromEntries(Object.entries(withGoalTarget(event.details ?? {})).filter(([field]) => RULE_FIELDS.includes(field))
     .map(([field, change]) => [field, change?.new ?? null]));
 }
 
@@ -1109,14 +1114,13 @@ export function ruleEditOf(event, fields = RULE_FIELDS) {
  * @param {object[]} events the events of the task
  * @param {(event: object) => string} newId returns the identifier of a new event from its `task-id`, `type`, `occurrence`,
  *   and `creation-time`
- * @param {{settleAt?: string|null, fields?: string[]}} [options] the moment of the task's last change, such as its `last-update-time`,
- *   and the rule fields that rule edits and the settling edit cover, `RULE_FIELDS` by default
+ * @param {{settleAt?: string|null}} [options] the moment of the task's last change, such as its `last-update-time`
  * @returns {{rules: object, current: object, occurrences: object[], events: object[], added: object[]}} the rules after the
  *   replay, the current occurrence, every occurrence by number, the events that took part, and the events written anew
  */
-export function replayEvents(task, rules, events, newId, { settleAt = null, fields = RULE_FIELDS } = {}) {
+export function replayEvents(task, rules, events, newId, { settleAt = null } = {}) {
   const goal = normalizeRules(rules);
-  let active = firstRules(rules, events, fields);
+  let active = firstRules(rules, events);
   let occurrence = firstOccurrence(active, task['creation-time']);
   let own = [];
   const past = new Map();
@@ -1169,7 +1173,7 @@ export function replayEvents(task, rules, events, newId, { settleAt = null, fiel
    * @returns {object} the old rules
    */
   const editRules = (edit, time) => {
-    const edited = applyRuleEdit({ 'lifecycle-rules': active, 'current-occurrence': occurrence }, edit, time);
+    const edited = applyRuleEdit({ 'lifecycle-rules': active, 'current-occurrence': occurrence, 'creation-time': task['creation-time'] }, edit, time);
     if (edited['current-occurrence'].occurrence !== occurrence.occurrence) {
       retire();
     }
@@ -1185,7 +1189,7 @@ export function replayEvents(task, rules, events, newId, { settleAt = null, fiel
    * @param {string} moment the ISO moment
    */
   const settle = (moment) => {
-    const edit = Object.fromEntries(fields.filter((field) => (active[field] ?? null) !== (goal[field] ?? null))
+    const edit = Object.fromEntries(RULE_FIELDS.filter((field) => (active[field] ?? null) !== (goal[field] ?? null))
       .map((field) => [field, goal[field] ?? null]));
     if (Object.keys(edit).length === 0) {
       return;
@@ -1193,7 +1197,7 @@ export function replayEvents(task, rules, events, newId, { settleAt = null, fiel
     const time = new Date(Math.max(Date.parse(moment), lastEdit + 1)).toISOString();
     rollTo(time);
     const old = editRules(edit, time);
-    const details = Object.fromEntries(fields.filter((field) => (old[field] ?? null) !== (active[field] ?? null))
+    const details = Object.fromEntries(RULE_FIELDS.filter((field) => (old[field] ?? null) !== (active[field] ?? null))
       .map((field) => [field, { old: old[field] ?? null, new: active[field] ?? null }]));
     const event = { ...create({ type: 'edit-lifecycle-rules', 'creation-time': time, occurrence: occurrence.occurrence }), details };
     own.push(event);
@@ -1226,8 +1230,8 @@ export function replayEvents(task, rules, events, newId, { settleAt = null, fiel
     }
     if (event.type === 'edit-lifecycle-rules') {
       // An edit that breaks the rule shape stays in the history without effect, as the service would refuse it.
-      if (!editedRules(active, ruleEditOf(event, fields)).problem) {
-        editRules(ruleEditOf(event, fields), time);
+      if (!editedRules(active, ruleEditOf(event)).problem) {
+        editRules(ruleEditOf(event), time);
         lastEdit = Math.max(lastEdit, Date.parse(time));
       }
     }

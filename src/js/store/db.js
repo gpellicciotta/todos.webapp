@@ -17,7 +17,7 @@ import { createQueue, isTracked, trackChange } from '../sync/queue.js';
 export { StoreError, ValidationError } from './idb.js';
 
 export const DB_NAME = 'todos';
-export const DB_VERSION = 8;
+export const DB_VERSION = 9;
 
 /**
  * Create or upgrade the schema.
@@ -59,8 +59,9 @@ function upgrade(db, oldVersion, tx, fail) {
     // Rules and occurrences turn their counts into the goal fields (ADR-0006), then the events convert to logs.
     migrateToGoals(tx, () => migrateToLog(tx, fail, () => repairPeriodVerdicts(tx, true)));
   }
-  if (oldVersion >= 4 && oldVersion < 7) {
-    // Stores that synced before version 7 download everything again; see `requestResync`.
+  if (oldVersion >= 4 && oldVersion < 9) {
+    // Stores that synced before version 9 download everything again; see `requestResync`.
+    // Version 8 and older never uploaded goal or start time edits, so their copies can differ from the service's.
     requestResync(tx);
   }
   if (oldVersion >= 6 && oldVersion < 8) {

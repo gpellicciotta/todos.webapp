@@ -121,6 +121,16 @@ Now every tab reports its visibility on the `todos-sync` BroadcastChannel.
 Details: [engine.js](../src/js/sync/engine.js) `afterDrain`, [push.js](../src/js/sync/push.js) `wakeLeader`, and
 [local-store.md](specs/local-store.md#sync-queue).
 
+### How does a new lifecycle rule field reach the service?
+Add it to `DEFAULT_RULES`, and every sync path carries it.
+- `RULE_FIELDS` is the keys of `DEFAULT_RULES`; the queue, adoption, import, and merge all read it.
+- The field also needs a case in the store's `checkRule`, and a place in the format 3 backup field list.
+- A hand-written list left four goal and schedule fields out: edits looked saved, then reverted.
+- [rule-sync.test.js](../tests/unit/rule-sync.test.js) fails until the new field has an edit that round-trips.
+- A former wire name or value, such as `cancel`, is translated in `rulesToWire`.
+
+Details: [occurrences.js](../src/js/core/occurrences.js) and [local-store.md](specs/local-store.md#sync-queue).
+
 ### Why does only one tab sync?
 All tabs share one IndexedDB store, so one tab must own its queue and feed cursor (`SYN-12`).
 - Every tab writes to the same `sync-queue`; the leader sends it in order, one request per change.

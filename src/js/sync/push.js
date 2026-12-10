@@ -34,7 +34,7 @@ const PURGES = new Set(['purge', 'empty-bin']);
 const LABELS = {
   'create-list': 'a new list', 'update-list': 'a list change', 'delete-list': 'a list deletion', 'restore-list': 'a list restore',
   'create-task': 'a new task', 'update-task': 'a task change', 'delete-task': 'a task deletion', 'restore-task': 'a task restore',
-  'post-event': 'a status change', 'update-rules': 'a deadline change',
+  'post-event': 'a status change', 'update-rules': 'a goal or schedule change',
   'add-membership': 'adding a task to a list', 'move-membership': 'a task move', 'remove-membership': 'removing a task from a list',
   'create-note': 'a new note', 'edit-note': 'a note change', 'delete-note': 'a note deletion',
   purge: 'a permanent deletion', 'empty-bin': 'emptying the recycle bin', erase: 'erasing the account data',

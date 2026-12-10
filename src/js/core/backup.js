@@ -15,7 +15,7 @@
 
 import {
   applyEvent, applyRuleEdit, byEventOrder, eventsTowardsOccurrence, eventsTowardsStatus, fromLegacyTask, isPeriodEnd,
-  foldLogCache, fullOccurrence, isRecurring, logForm, makeEvent, normalizeRules, planRollOver, replayEvents, RULE_FIELDS, rulesShapeProblem, STATUSES, statusFromCount,
+  foldLogCache, fullOccurrence, isRecurring, logForm, makeEvent, normalizeRules, planRollOver, replayEvents, rulesShapeProblem, STATUSES, statusFromCount,
   statusOf, toLegacyTask, withGoalTarget,
 } from './occurrences.js';
 import { isValidTimezone, localDate } from './periods.js';
@@ -40,7 +40,9 @@ export const FILE_RULE_FIELDS = Object.freeze([
   'recurrence-unit', 'recurrence-interval', 'recurrence-end-date', 'recurrence-end-count', 'timezone',
 ]);
 /** The rule fields of format 2, in file order, which name the target `target-count`. */
-const FORMAT_2_RULE_FIELDS = Object.freeze(RULE_FIELDS.map((field) => (field === 'goal-target' ? 'target-count' : field)));
+const FORMAT_2_RULE_FIELDS = Object.freeze([
+  'target-count', 'due-time', 'overdue-handling', 'recurrence-unit', 'recurrence-interval', 'recurrence-end-date', 'recurrence-end-count', 'timezone',
+]);
 
 /** The fields of each record type of format 3, in file order. */
 export const FIELDS = {
@@ -134,8 +136,6 @@ function compare(a, b) {
 const LOG_FIELDS = ['checked', 'time-spent-seconds', 'amount', 'label', 'food', 'target-event-id'];
 /** The fields of a `log` event's optional `food` snapshot, in file order. */
 const FOOD_FIELDS = ['name', 'unit', 'unit-kcal', 'quantity'];
-/** The rule fields that rule edits cover when an import replays events, under the names the store uses. */
-const REPLAY_FIELDS = Object.freeze([...RULE_FIELDS, 'start-time', 'goal-direction', 'goal-measure', 'goal-unit']);
 
 /**
  * Return a rule value as the file holds it: the store may still say `cancel` for `fail`.
@@ -328,7 +328,7 @@ function storeRulesOf(rules) {
  */
 function format2RulesOf(rules) {
   const full = normalizeRules(rules);
-  return Object.fromEntries(FORMAT_2_RULE_FIELDS.map((field, i) => [field, full[RULE_FIELDS[i]] ?? null]));
+  return Object.fromEntries(FORMAT_2_RULE_FIELDS.map((field) => [field, full[field === 'target-count' ? 'goal-target' : field] ?? null]));
 }
 
 /**
@@ -1250,7 +1250,7 @@ function missingLogEvents(record, rules, events, occurrences, time) {
   if (!wanted) {
     return { events: [], unrebuilt: 0 };
   }
-  const replay = replayEvents(record, rules, events, newEventId, { settleAt: record['last-update-time'], fields: REPLAY_FIELDS });
+  const replay = replayEvents(record, rules, events, newEventId, { settleAt: record['last-update-time'] });
   const active = replay.rules;
   const known = [...replay.events, ...replay.added];
   let current = foldLogCache(replay.current, known, active);
@@ -1427,7 +1427,7 @@ function rebuildTask(record, stored, { overwrite, time, fileEvents, fileOccurren
   const ended = new Set(local.filter((event) => isPeriodEnd(event.type)).map((event) => event.occurrence));
   const events = overwrite ? backupEvents
     : [...local, ...backupEvents.filter((event) => !localIds.has(event.id) && !(isPeriodEnd(event.type) && ended.has(event.occurrence)))];
-  const replay = replayEvents(record, fileRules, events, newEventId, { settleAt: record['last-update-time'], fields: REPLAY_FIELDS });
+  const replay = replayEvents(record, fileRules, events, newEventId, { settleAt: record['last-update-time'] });
   const task = {
     ...stored,
     id: record.id,

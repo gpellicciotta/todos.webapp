@@ -34,8 +34,8 @@ export const RECURRENCE_UNITS = ['day', 'week', 'month'];
 const LOCAL_RECURRENCE_UNITS = Object.freeze([...RECURRENCE_UNITS, 'year']);
 /** The largest goal target, whole units for checks and seconds, and thousandths for amounts. */
 const TARGET_MAX = 999_999_999_999;
-/** The rule fields that stay local until the sync and backup tasks of ADR-0006 carry them. */
-const LOCAL_RULE_FIELDS = Object.freeze(['start-time', 'goal-direction', 'goal-measure', 'goal-unit']);
+/** The largest recurrence end count that the service holds. */
+const END_COUNT_MAX = 32_767;
 const GOAL_DIRECTIONS = Object.freeze(['at-least', 'at-most']);
 const GOAL_MEASURES = Object.freeze(['checks', 'time', 'amount', 'reading']);
 
@@ -173,8 +173,8 @@ function checkRule(field, value) {
       }
       return value ?? null;
     case 'recurrence-end-count':
-      if (!optional && (!Number.isInteger(value) || value < 1)) {
-        fail('it is a whole number of at least 1');
+      if (!optional && (!Number.isInteger(value) || value < 1 || value > END_COUNT_MAX)) {
+        fail('it is a whole number from 1 to 32,767');
       }
       return value ?? null;
     case 'recurrence-end-date':
@@ -198,7 +198,7 @@ function checkRule(field, value) {
  * @returns {object} the normalized fields that the edit holds
  */
 function checkRuleEdit(edit) {
-  return Object.fromEntries([...RULE_FIELDS, ...LOCAL_RULE_FIELDS].filter((field) => field in edit).map((field) => [field, checkRule(field, edit[field])]));
+  return Object.fromEntries(RULE_FIELDS.filter((field) => field in edit).map((field) => [field, checkRule(field, edit[field])]));
 }
 
 /**
@@ -1106,23 +1106,20 @@ export function undoLog(ctx, id, targetEventId) {
 }
 
 /**
- * Move the start of occurrence 1 after a `start-time` edit, which applies only while occurrence 1 is the only
- * occurrence, is open, and holds no user events (see docs/specs/local-store.md, Rule Edits).
+ * Check that a `start-time` edit applies: only while occurrence 1 is the only occurrence, is open,
+ * and holds no user events (see docs/specs/local-store.md, Rule Edits).
  * @param {{keyRange: typeof IDBKeyRange}} ctx store context
  * @param {IDBTransaction} tx a transaction covering `TASK_STORES`
  * @param {object} stored the task before the edit
- * @param {object} updated the task after the rule edit
- * @returns {Promise<object>} the task with occurrence 1 placed by the new start time
+ * @returns {Promise<void>}
  * @throws {StoreError} with code `conflict` when the edit does not apply
  */
-async function moveStart(ctx, tx, stored, updated) {
+async function checkStartEdit(ctx, tx, stored) {
   const current = stored['current-occurrence'];
   const events = await request(tx.objectStore(STORES.events).getAll(ctx.keyRange.bound([stored.id], [stored.id, []])));
   if (current.occurrence !== 1 || current['close-time'] !== null || events.some((event) => USER_EVENT_TYPES.includes(event.type))) {
     throw new StoreError('conflict', 'The start time changes only while occurrence 1 is open and holds no events.');
   }
-  const first = firstOccurrence(updated['lifecycle-rules'], stored['creation-time']);
-  return { ...updated, 'current-occurrence': { ...updated['current-occurrence'], 'start-time': first['start-time'], 'due-time': first['due-time'] } };
 }
 
 /**
@@ -1144,7 +1141,7 @@ export function updateRules(ctx, id, edit = {}) {
     let updated = { ...stored, ...applyRuleEdit(stored, checked, time), 'last-update-time': time };
     updated['lifecycle-rules'] = checkGoalRules(checkRecurrence(updated['lifecycle-rules']));
     if ('start-time' in checked && (checked['start-time'] ?? null) !== (stored['lifecycle-rules']['start-time'] ?? null)) {
-      updated = await moveStart(ctx, tx, stored, updated);
+      await checkStartEdit(ctx, tx, stored);
     }
     const goalFields = ['goal-direction', 'goal-measure'];
     if (goalFields.some((field) => stored['lifecycle-rules'][field] !== updated['lifecycle-rules'][field]) && updated['current-occurrence']['close-time'] === null) {
@@ -1152,7 +1149,7 @@ export function updateRules(ctx, id, edit = {}) {
     }
     await putTask(tx, updated);
     const [old, rules] = [stored['lifecycle-rules'], updated['lifecycle-rules']];
-    const details = Object.fromEntries([...RULE_FIELDS, ...LOCAL_RULE_FIELDS].filter((field) => (old[field] ?? null) !== (rules[field] ?? null))
+    const details = Object.fromEntries(RULE_FIELDS.filter((field) => (old[field] ?? null) !== (rules[field] ?? null))
       .map((field) => [field, { old: old[field] ?? null, new: rules[field] ?? null }]));
     if (Object.keys(details).length > 0) {
       // The local history keeps the edit as the service does; the service writes its own event, so this one stays local.

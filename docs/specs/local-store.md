@@ -22,6 +22,7 @@ The IndexedDB schema that holds the app's data in the browser.
   It adds no store and no index; it rewrites the records of `tasks`, `occurrences`, `events`, and `sync-queue`.
 - Version 7 asks stores that synced before for a fresh download; see Download After the Upgrade.
 - Version 8 repairs closed at-most period verdicts and current caches after earlier migrations finish.
+- Version 9 asks stores that synced before for a fresh download; see Download After the Upgrade.
   - Records hold no `target-count` or `completion-count`; readers use `goal-target` and `progress`.
     Queued changes, stored rule edits, and backups made before the upgrade may still name them; see Store Upgrade and Sync.
 - Records use the field names of the service's `List`, `Task`, `Note`, `Occurrence`, and `TaskEvent` schemas, in kebab-case.
@@ -248,6 +249,7 @@ Keyed by `id`, with an index on `time`; records of what sync changed or refused,
   - `start-time` must lie before `due-time` and before the recurrence end date.
   - A `log` or other event before the start of occurrence 1 throws a `conflict` StoreError.
 - `recurrence-unit` is `day`, `week`, `month`, or `year`.
+- `recurrence-end-count` is a whole number from 1 to 32,767, as the service holds.
 - `overdue-handling` is `keep` or `fail`, and applies to `at-least` goals only.
 - `goal-direction`: `at-least` (default) or `at-most`.
 - `goal-measure`: what the goal counts, over the live entries of an occurrence.
@@ -272,6 +274,7 @@ Keyed by `id`, with an index on `time`; records of what sync changed or refused,
   Readings carry forward only into occurrences whose measure is `reading`.
 - A `start-time` edit applies only while occurrence 1 is the only occurrence, is open, and holds no user events.
   It moves the start of occurrence 1; a recurring occurrence 1 also takes the end of the period containing the new start.
+  Rollbacks, conflicts, and import replays move it the same way.
   Otherwise the edit throws a `conflict` StoreError.
 - Local mode keeps the unit edit rule: the next period applies the new unit.
 
@@ -420,6 +423,10 @@ Version 6 refolds each occurrence from the events on the device, which a connect
 So version 7 gives every store with a sync cursor the `resync` sync state; it changes no store or record.
 The next download starts a fresh snapshot, replaces the rows from the service as an expired cursor does, and clears `resync`.
 
+Version 8 and older uploaded no `start-time`, `goal-direction`, `goal-measure`, or `goal-unit` edit.
+Version 9 asks for the same download, so a device shows the values that the service holds.
+Values that never reached the service are lost; **[Decided]** uploading them could overwrite newer ones.
+
 ---
 
 ## Overdue Handling
@@ -542,8 +549,9 @@ The next download starts a fresh snapshot, replaces the rows from the service as
   - `fields` holds only what changed (`SYN-5`). `edit-times` holds the client time of each field. Creates carry all fields.
   - Lists and tasks: `create-`, `update-`, `delete-`, and `restore-` plus the type. A task create carries its `lifecycle-rules`.
   - Rules: `update-rules`, sent as `PATCH /api/tasks/{{task-id}}/lifecycle-rules` with the edit time of each field.
-    Requests name the target `goal-target`, since the service refuses `target-count`.
-    An entry queued before the upgrade may still name `target-count`; its request sends `goal-target`, so it still replays.
+    Every rule field syncs: `RULE_FIELDS` is the field list of the default rules.
+    Requests name the target `goal-target` and send `fail` for `cancel`, since the service refuses the former names.
+    An entry queued before the upgrade may still use them, so it still replays.
   - Events: `post-event`, sent in order as `POST /api/tasks/{{task-id}}/events` with `id`, `type`, `creation-time`, and `occurrence`.
     A `log` also sends `checked`, `time-spent-seconds`, `amount`, `label`, and `food` when set; an `undo-log` sends `target-event-id`.
     Push and adoption send `food` only when the server release is `5.1.2` or later (accepting `-pre`); otherwise they drop `food` and keep `amount` and `label`.

@@ -961,7 +961,10 @@ describe('format 2 import while connected', () => {
     const [create, rules, first, second] = bread;
     expect(create.fields).toEqual({
       id: T102, description: 'Bread', 'creation-time': '2026-11-01T09:01:00.000Z', lists: [], import: true, 'event-id': eventId(302),
-      'lifecycle-rules': { ...withGoalTarget(embedded(fixture2()['lifecycle-rules'][1])), 'goal-target': 1, 'overdue-handling': 'keep' },
+      'lifecycle-rules': {
+        'start-time': null, 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-unit': null,
+        ...withGoalTarget(embedded(fixture2()['lifecycle-rules'][1])), 'goal-target': 1, 'overdue-handling': 'keep',
+      },
     });
     expect(rules).toMatchObject({
       target: { type: 'rules', id: T102 },

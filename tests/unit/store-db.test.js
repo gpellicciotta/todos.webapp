@@ -198,7 +198,7 @@ describe('the version 4 migration', () => {
     raw.close();
     const store = await open(factory);
     expect((await store.listLists()).map((list) => list.name)).toEqual(['Home']);
-    expect(DB_VERSION).toBe(8);
+    expect(DB_VERSION).toBe(9);
     store.close();
     const upgraded = await new Promise((resolve, reject) => {
       const req = factory.open('test');
@@ -386,8 +386,8 @@ describe('the version 6 upgrade', () => {
     raw.close();
   }
 
-  it('is version 8', () => {
-    expect(DB_VERSION).toBe(8);
+  it('is version 9', () => {
+    expect(DB_VERSION).toBe(9);
   });
 
   it('repairs carried at-most reading verdicts when upgrading directly from version 5', async () => {
@@ -704,6 +704,27 @@ describe('the version 7 upgrade', () => {
     await version6(factory, null);
     const store = await open(factory);
     expect(await store.queue.getState('resync') ?? null).toBeNull();
+    store.close();
+  });
+});
+
+describe('the version 9 upgrade', () => {
+  it('asks a connected device for a fresh download, since version 8 never uploaded goal and start time edits', async () => {
+    const factory = new IDBFactory();
+    await new Promise((resolve, reject) => {
+      const req = factory.open('test', 8);
+      req.onupgradeneeded = () => {
+        // Version 9 changes no object store, and the upgrade from version 8 reads only the sync state.
+        req.result.createObjectStore('sync-state', { keyPath: 'key' }).put({ key: 'cursor', value: 'c42' });
+      };
+      req.onsuccess = () => {
+        req.result.close();
+        resolve();
+      };
+      req.onerror = () => reject(req.error);
+    });
+    const store = await openStore({ indexedDB: factory, keyRange: IDBKeyRange, name: 'test' });
+    expect(await store.queue.getState('resync')).toBe(true);
     store.close();
   });
 });

@@ -301,6 +301,39 @@ describe.skipIf(!DIR)('the sync client against a real todos server', () => {
     expect((await phone.store.getTask(task.id))['current-occurrence']).toMatchObject({ progress: 3, status: 'completed' });
   });
 
+  it('keeps every goal and schedule edit on the server and after a fresh download', async () => {
+    const ada = await device('code-ada');
+    const list = await ada.store.createList({ name: 'Rule edits' });
+    const weekly = { 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' };
+    const task = await ada.store.createTask({ description: 'Italiano: TV', 'lifecycle-rules': { ...weekly, 'goal-target': 3600 } }, { lists: [list.id] });
+    const later = await ada.store.createTask({ description: 'Later', 'lifecycle-rules': { 'start-time': '2100-01-01T08:00:00.000Z' } }, { lists: [list.id] });
+    expect(await ada.engine.syncNow()).toBe('synced');
+    const rulesAt = async (id) => (await (await ada.raw('GET', `/api/tasks/${id}`, { Accept: 'application/json' })).json())['lifecycle-rules'];
+    expect(Date.parse((await rulesAt(later.id))['start-time'])).toBe(Date.parse('2100-01-01T08:00:00.000Z'));
+
+    const edits = [
+      { 'goal-measure': 'time' },
+      { 'goal-direction': 'at-most' },
+      { 'goal-measure': 'amount', 'goal-target': 12.5 },
+      { 'goal-unit': 'km' },
+      { 'goal-measure': 'checks', 'goal-target': 2, 'goal-direction': 'at-least' },
+      { 'goal-measure': 'time', 'goal-target': 3600 },
+    ];
+    for (const edit of edits) {
+      ada.clock.tick(60_000);
+      await ada.store.updateRules(task.id, edit);
+      expect(await ada.engine.syncNow()).toBe('synced');
+      expect(await rulesAt(task.id)).toMatchObject(edit);
+    }
+    expect((await ada.store.queue.log()).filter((record) => record.kind === 'rejected')).toEqual([]);
+
+    const fresh = await device('code-ada');
+    expect(await fresh.engine.syncNow()).toBe('synced');
+    const downloaded = await fresh.store.getTask(task.id);
+    expect(downloaded['lifecycle-rules']).toMatchObject({ 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 3600, 'goal-unit': null });
+    expect(downloaded['current-occurrence']).toMatchObject({ 'goal-measure': 'time', 'goal-target': 3600 });
+  });
+
   it('makes a task weekly, and the server computes the same period and counts its tick', async () => {
     const ada = await device('code-ada');
     const task = await ada.store.createTask({ description: 'Water the plants', 'lifecycle-rules': { 'goal-target': 2 } });
