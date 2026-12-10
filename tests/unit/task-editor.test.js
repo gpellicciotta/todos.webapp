@@ -460,11 +460,21 @@ describe('mountTaskEditor', () => {
         change(control('goal-hours'), '1');
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 4800 }));
         change(control('goal-minutes'), '60');
-        expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes from 0 to 59, at least 1 minute in all.');
-        change(control('goal-hours'), '0');
+        expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.');
+        control('goal-hours').value = '0';
         change(control('goal-minutes'), '0');
-        expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes from 0 to 59, at least 1 minute in all.');
+        expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.');
         expect(store.updateRules).toHaveBeenCalledTimes(1);
+      });
+
+      it.each(['', '0'])('moves each 60 minutes into hours while hours reads "%s"', async (blank) => {
+        await refillWith({ 'goal-measure': 'time', 'goal-target': 1800 });
+        control('goal-hours').value = blank;
+        change(control('goal-minutes'), '135');
+        expect([control('goal-hours').value, control('goal-minutes').value]).toEqual(['2', '15']);
+        expect(errorOf(control('goal-minutes'))).toBeNull();
+        expect(control('goal-minutes').hasAttribute('max')).toBe(false);
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 8100 }));
       });
 
       it('rejects a unit of more than 20 characters', async () => {

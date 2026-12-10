@@ -483,7 +483,7 @@
 
 .task-editor__panel .duration-field > .duration-field__parts { grid-row: 1; }
 .duration-field__parts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
-.duration-field__part.field__control { inline-size: calc(2ch + var(--space-2) + var(--space-2) + var(--space-5)); padding-inline: var(--space-2); text-align: end; font-variant-numeric: tabular-nums; }
+.duration-field__part.field__control { inline-size: calc(3ch + var(--space-2) + var(--space-2) + var(--space-5)); padding-inline: var(--space-2); text-align: end; font-variant-numeric: tabular-nums; }
 .duration-field__unit { color: var(--color-text-muted); font-size: var(--text-sm); }
 .field__label.editor-panel__section-title { font-weight: var(--weight-bold); }
 

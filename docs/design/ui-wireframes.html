@@ -787,9 +787,9 @@ const RULE = '<hr class="task-editor__rule">';
 
 function duration(label, hours = '', minutes = '') {
   const id = nextId();
-  const part = (name, value, unit, max) => `<input class="field__control duration-field__part" type="number" min="0"${max ? ` max="${max}"` : ''} inputmode="numeric" value="${value}" aria-label="${name}"><span class="duration-field__unit" aria-hidden="true">${unit}</span>`;
+  const part = (name, value, unit) => `<input class="field__control duration-field__part" type="number" min="0" inputmode="numeric" value="${value}" aria-label="${name}"><span class="duration-field__unit" aria-hidden="true">${unit}</span>`;
   return `<div class="field duration-field" role="group" aria-labelledby="${id}"><span class="field__label" id="${id}">${esc(label)}</span>`
-    + `<span class="duration-field__parts">${part('Hours', hours, 'h')}${part('Minutes', minutes, 'min', 59)}</span></div>`;
+    + `<span class="duration-field__parts">${part('Hours', hours, 'h')}${part('Minutes', minutes, 'min')}</span></div>`;
 }
 
 const checkBox = (text) => `<label class="checkbox"><input class="checkbox__control" type="checkbox">${esc(text)}</label>`;

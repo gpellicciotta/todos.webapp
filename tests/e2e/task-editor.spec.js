@@ -769,6 +769,25 @@ test('every field saves on change without a Save button, and the changes survive
   expect(problems).toEqual([]);
 });
 
+test('a time target takes 60 or more minutes without hours and shows them as hours and minutes', async ({ page }) => {
+  const problems = watch(page);
+  await seed(page);
+  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
+  const panel = page.locator('[data-editor-slot] .editor-panel');
+  await showTab(panel, 'Configuration');
+  await pick(panel, 'At least');
+  await panel.getByLabel('Measure', { exact: true }).selectOption('time');
+  const hours = panel.getByLabel('Hours', { exact: true });
+  const minutes = panel.getByLabel('Minutes', { exact: true });
+  await minutes.fill('135');
+  await minutes.press('Tab');
+  await expect(hours).toHaveValue('2');
+  await expect(minutes).toHaveValue('15');
+  await expect(minutes).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(panel.locator('[data-part="goal-line"]')).toContainText('2 h 15 min');
+  expect(problems).toEqual([]);
+});
+
 test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle rules in local mode', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
@@ -1664,8 +1683,11 @@ test.describe('Status Add entry box (TSK-24, TSK-25, TSK-26)', () => {
       await expect(chip).toBeFocused();
       await expect(chip).toHaveText('Thu 12 Nov, 18:30');
 
-      await box.getByLabel('Hours', { exact: true }).fill('1');
-      await box.getByLabel('Minutes', { exact: true }).fill('15');
+      // Without hours, 60 or more minutes move into hours on leaving the field.
+      await box.getByLabel('Minutes', { exact: true }).fill('75');
+      await box.getByLabel('Minutes', { exact: true }).press('Tab');
+      await expect(box.getByLabel('Hours', { exact: true })).toHaveValue('1');
+      await expect(box.getByLabel('Minutes', { exact: true })).toHaveValue('15');
       await box.getByLabel('Comment', { exact: true }).fill('Swim');
       await box.getByRole('button', { name: 'Log', exact: true }).click();
       await expect(box).toHaveCount(0);

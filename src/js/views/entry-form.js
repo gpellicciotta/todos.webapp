@@ -53,7 +53,7 @@ const STRINGS = Object.freeze({
   change: 'Change',
   anyway: 'Log anyway',
   ask: (seconds) => `Log ${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min? That is more than 12 hours.`,
-  timeInvalid: 'Enter whole hours and minutes, at least 1 minute, with minutes up to 59.',
+  timeInvalid: 'Enter whole hours and minutes, at least 1 minute; beside hours, minutes go up to 59.',
   amountInvalid: 'Enter a number with at most 3 decimals.',
   nothing: 'Enter a time, an amount, or a check to log.',
 });
@@ -145,6 +145,17 @@ function smallIcon(doc, name) {
 }
 
 /**
+ * Split typed minutes of 60 or more into hours and remaining minutes, for a duration without hours.
+ * @param {string} minutes typed minutes
+ * @returns {{hours: string, minutes: string}|null} the two field values, or null when there is nothing to move
+ */
+export function carryMinutes(minutes) {
+  const text = minutes.trim();
+  const total = /^\d+$/.test(text) ? Number(text) : 0;
+  return total < 60 ? null : { hours: String(Math.floor(total / 60)), minutes: String(total % 60) };
+}
+
+/**
  * Read entry form values into a `log` entry payload.
  * @param {{checked: boolean, amount: string, hours: string, minutes: string, label: string}} fields typed values
  * @param {number} [labelMax] active server comment limit
@@ -173,7 +184,7 @@ export function parseEntry({ checked, amount, hours, minutes, label }, labelMax 
     const minutesValue = minutesText === '' ? 0 : Number(minutesText);
     const seconds = hoursValue * 3600 + minutesValue * 60;
     if (!Number.isInteger(hoursValue) || !Number.isInteger(minutesValue) || hoursValue < 0 || minutesValue < 0
-      || minutesValue > 59 || seconds < 60 || seconds > MAX_SECONDS) {
+      || (hoursText !== '' && minutesValue > 59) || seconds < 60 || seconds > MAX_SECONDS) {
       errors.time = STRINGS.timeInvalid;
     }
     else {
@@ -302,8 +313,15 @@ export function createEntryForm({
     Object.assign(hoursInput, { name: 'hours', type: 'number', min: '0', step: '1', inputMode: 'numeric', autocomplete: 'off' });
     hoursInput.setAttribute('aria-label', STRINGS.hours);
     minutesInput = make(doc, 'input', 'field__control duration-field__part');
-    Object.assign(minutesInput, { name: 'minutes', type: 'number', min: '0', max: '59', step: '1', inputMode: 'numeric', autocomplete: 'off' });
+    Object.assign(minutesInput, { name: 'minutes', type: 'number', min: '0', step: '1', inputMode: 'numeric', autocomplete: 'off' });
     minutesInput.setAttribute('aria-label', STRINGS.minutes);
+    minutesInput.addEventListener('change', () => {
+      const carried = hoursInput.value.trim() === '' && carryMinutes(minutesInput.value);
+      if (carried) {
+        hoursInput.value = carried.hours;
+        minutesInput.value = carried.minutes;
+      }
+    });
     for (const [input, unit] of [[hoursInput, 'h'], [minutesInput, 'min']]) {
       const pair = make(doc, 'span', 'entry-form__unit-pair');
       const suffix = make(doc, 'span', 'duration-field__unit', unit);

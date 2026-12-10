@@ -45,7 +45,7 @@ import { renderLinks } from '../ui/markdown.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
-import { createEntryForm, zonedWallTime } from './entry-form.js';
+import { carryMinutes, createEntryForm, zonedWallTime } from './entry-form.js';
 import { entryItem, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
 import { createTaskHistory, readServerEvents, readServerOccurrences } from './task-history.js';
 import { createTaskStats } from './task-stats.js';
@@ -91,7 +91,7 @@ const STRINGS = Object.freeze({
   hours: 'Hours', minutes: 'Minutes',
   targetWhole: 'Enter a whole number from 1 to 999,999,999,999.',
   targetDecimal: 'Enter a number from 0 to 999,999,999,999.999, with at most 3 decimals.',
-  targetTime: 'Enter whole hours and minutes from 0 to 59, at least 1 minute in all.',
+  targetTime: 'Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.',
   unitHint: 'A label such as kcal or kg.', unitTooLong: 'A unit holds at most 20 characters.',
   atMostNeedsWindow: 'At most needs a due time or a recurrence.',
   subject: (unitName) => (unitName ? `Each ${unitName}` : 'The task'),
@@ -926,7 +926,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     Object.assign(field.control, { min: '0', step: '1' });
     field.control.inputMode = 'numeric';
   }
-  minutes.control.max = '59';
   const unit = createEditorField(doc, { label: STRINGS.unit, name: 'goal-unit', hint: STRINGS.unitHint });
   unit.control.autocomplete = 'off';
   const measurePart = part('measure');
@@ -1031,14 +1030,23 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
   target.control.addEventListener('change', saveTarget);
 
-  /** Save a time target from hours and minutes, as seconds; a fraction, 60 minutes, or under 1 minute is a field error. */
+  /**
+   * Save a time target from hours and minutes, as seconds. Without hours, 60 or more minutes move into hours;
+   * a blank hours field and the 0 the editor fills in both count as without. A fraction, 60 minutes beside
+   * hours, or under 1 minute is a field error.
+   */
   function saveTime() {
     const [hoursText, minutesText] = [hours.control.value.trim() || '0', minutes.control.value.trim() || '0'];
-    saved.set(hours.control, hours.control.value);
-    saved.set(minutes.control, minutes.control.value);
     const [h, m] = [hoursText, minutesText].map((text) => (/^\d+$/.test(text) ? Number(text) : NaN));
     const seconds = h * 3600 + m * 60;
-    const error = m <= 59 && targetFits('time', seconds) ? null : STRINGS.targetTime;
+    const carried = h === 0 && carryMinutes(minutesText);
+    if (carried) {
+      hours.control.value = carried.hours;
+      minutes.control.value = carried.minutes;
+    }
+    saved.set(hours.control, hours.control.value);
+    saved.set(minutes.control, minutes.control.value);
+    const error = (h === 0 || m <= 59) && targetFits('time', seconds) ? null : STRINGS.targetTime;
     minutes.setError(error);
     hours.setError(null);
     if (!error) {
