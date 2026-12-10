@@ -13,6 +13,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Downloaded the account data again after the update, so each device shows the values the account holds.
 - DevEx: Staged the help files in parallel and built the staging test fixture once per test that needs it, with timeouts that fit a loaded machine, so the staging command tests no longer time out.
 - DevEx: Ran the unit tests in the UTC timezone, so a local run, the release checks, and CI give the same result.
+- DevEx: Failed the contract tests with a rebuild command when the server jar is older than its sources, instead of testing an outdated server.
 
 ## v1.3.0 [released: 2026-12-09]
 - FrontEnd: Opened a date and time picker in a `[due: …]` tag of the add field, and a date picker after `from`, `starting`, or `until` of a `[repeat: …]` tag; they offer the typed values, Set writes the choice into the tag, and Escape closes without writing (`TSK-14`).

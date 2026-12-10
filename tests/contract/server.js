@@ -8,7 +8,7 @@
 
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer as createSocketServer } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -54,6 +54,35 @@ export function serverDir(env = process.env) {
 }
 
 /**
+ * Locate the server jar that `./gradlew :server:installDist` installs.
+ * @param {string} dir the todos checkout
+ * @returns {string} the jar path
+ */
+function serverJar(dir) {
+  return join(dir, 'output', 'server', 'install', 'todos', 'todos-server.jar');
+}
+
+/**
+ * Find a server source that changed after the jar was built, so no run silently tests an older server.
+ * @param {string} dir the todos checkout
+ * @returns {string|null} such a file, relative to the checkout, or null when the jar is current or not built
+ */
+export function newerSource(dir) {
+  const jar = statSync(serverJar(dir), { throwIfNoEntry: false });
+  const sources = join('server', 'src', 'main');
+  if (!jar || !existsSync(join(dir, sources))) {
+    return null;
+  }
+  const changed = readdirSync(join(dir, sources), { recursive: true })
+    .map((name) => join(sources, name))
+    .find((path) => {
+      const source = statSync(join(dir, path));
+      return source.isFile() && source.mtimeMs > jar.mtimeMs;
+    });
+  return changed ?? null;
+}
+
+/**
  * Build the command that starts the built server jar on an in-memory database, as `devops.py server start --memory-db` does.
  * `devops.py` takes no port or environment file, so the helper runs the jar itself.
  * @param {{dir: string, port: number, envFile: string}} options the checkout, the port, and the environment file
@@ -66,7 +95,7 @@ export function startCommand({ dir, port, envFile }) {
       `-Denvironment-properties-file=${envFile}`,
       `-DPORT=${port}`,
       `-DBASE_URL=http://localhost:${port}`,
-      '-jar', join(dir, 'output', 'server', 'install', 'todos', 'todos-server.jar'),
+      '-jar', serverJar(dir),
       `--config-file=${join(dir, 'server', 'src', 'main', 'resources', 'todos.config')}`,
       '--mail.back-end-type=com.pellicciotta.support.mail.DummyBackEnd',
       '--db.jdbc-url=memory',
@@ -191,9 +220,13 @@ function run({ command, args, cwd }) {
  * Start a todos server on an in-memory database and a stand-in for Auth.
  * @param {{dir: string, accounts: object[]}} options the todos checkout and the accounts Auth grants
  * @returns {Promise<{url: string, stop: () => Promise<void>}>} the server address, and how to stop everything
- * @throws {Error} with the command output when the server does not start
+ * @throws {Error} when the jar is older than its sources, or with the command output when the server does not start
  */
 export async function startStack({ dir, accounts }) {
+  const changed = newerSource(dir);
+  if (changed) {
+    throw new Error(`The server jar is older than ${changed}. Rebuild it in ${dir}: ./gradlew :server:installDist --rerun`);
+  }
   const auth = await startAuthStandIn(accounts);
   const port = await freePort();
   const envFile = writeEnvFile(environmentText({ port, authUrl: auth.url }));

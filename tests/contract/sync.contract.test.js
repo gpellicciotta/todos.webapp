@@ -78,10 +78,15 @@ describe.skipIf(!DIR)('the sync client against a real todos server', () => {
       body: JSON.stringify({ 'list-id': list.id, 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer' }),
     });
     expect(invited.status).toBe(200);
-    const requests = await (await owner.raw('GET', `/api/lists/${list.id}/sharing-requests`)).json();
+    const pending = async () => {
+      const response = await owner.raw('GET', `/api/lists/${list.id}/sharing-requests`);
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+    const requests = await pending();
     expect(requests).toEqual([expect.objectContaining({ 'target-user-email': 'friend@example.com', 'target-user-role': 'viewer' })]);
     expect((await owner.raw('DELETE', `/api/sharing-requests/${requests[0].id}`)).status).toBe(200);
-    expect(await (await owner.raw('GET', `/api/lists/${list.id}/sharing-requests`)).json()).toEqual([]);
+    expect(await pending()).toEqual([]);
   });
 
   /**

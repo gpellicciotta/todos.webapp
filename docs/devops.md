@@ -161,6 +161,8 @@ $env:TODOS_SERVER_DIR = "../todos"; npm run test:contract
 
 - The suite is opt-in: without `TODOS_SERVER_DIR` it skips with one message. `npm test` and CI never run it.
 - `TODOS_SERVER_DIR` names a todos checkout with a built server: `./gradlew :server:installDist` writes `output/server/install/todos`.
+- The suite fails before the server starts when a file under `server/src/main` is newer than that jar.
+  The error names the file; rebuild with `./gradlew :server:installDist --rerun`.
 - [server.js](../tests/contract/server.js) runs that jar with Java on an in-memory database and a free port, as `devops.py server start --memory-db` does.
   `devops.py` takes no port or environment file, so the helper starts the jar itself.
   It passes a temporary environment file with no secrets, so the checkout needs no `.env`.

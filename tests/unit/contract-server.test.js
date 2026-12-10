@@ -1,11 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  APP_NAME, APP_SECRET, SCRATCH_DIR, environmentText, removeEnvFile, serverDir, startAuthStandIn, startCommand, stopCommand,
-  writeEnvFile,
+  APP_NAME, APP_SECRET, SCRATCH_DIR, environmentText, newerSource, removeEnvFile, serverDir, startAuthStandIn, startCommand,
+  startStack, stopCommand, writeEnvFile,
 } from '../contract/server.js';
 
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
@@ -73,6 +73,50 @@ describe('the contract test server helper', () => {
     expect(inside(REPO, SCRATCH_DIR)).toBe(true);
     expect(inside(tmpdir(), SCRATCH_DIR)).toBe(false);
     expect(readFileSync(resolve(REPO, '.gitignore'), 'utf8')).toMatch(/^\/\.tmp\/$/m);
+  });
+
+  /**
+   * Lay out a checkout with one server source and the installed jar, each last changed at a given second.
+   * @param {{source: number, jar?: number}} changedAt the change times; no `jar` leaves the server unbuilt
+   * @returns {string} the checkout, inside the scratch folder
+   */
+  function checkout({ source, jar }) {
+    mkdirSync(SCRATCH_DIR, { recursive: true });
+    const dir = mkdtempSync(join(SCRATCH_DIR, 'checkout-'));
+    const write = (path, seconds) => {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), '');
+      utimesSync(join(dir, path), seconds, seconds);
+    };
+    write('server/src/main/java/app/Routes.java', source);
+    if (jar !== undefined) {
+      write('output/server/install/todos/todos-server.jar', jar);
+    }
+    return dir;
+  }
+
+  it('names a server source that changed after the jar was built, and nothing for a current or missing jar', () => {
+    const dirs = [checkout({ source: 2000, jar: 1000 }), checkout({ source: 1000, jar: 2000 }), checkout({ source: 1000 })];
+    try {
+      expect(slashes(String(newerSource(dirs[0])))).toBe('server/src/main/java/app/Routes.java');
+      expect(newerSource(dirs[1])).toBeNull();
+      expect(newerSource(dirs[2])).toBeNull();
+    }
+    finally {
+      dirs.forEach((dir) => rmSync(dir, { recursive: true, force: true }));
+    }
+  });
+
+  it('refuses to start a jar that is older than the server sources, and names the rebuild command', async () => {
+    const dir = checkout({ source: 2000, jar: 1000 });
+    try {
+      await expect(startStack({ dir, accounts: [] })).rejects.toThrow(
+        /older than server.+Routes\.java.+\.\/gradlew :server:installDist --rerun/,
+      );
+    }
+    finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('writes a fresh environment file per run, and removes only that file', () => {
