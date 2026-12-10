@@ -23,7 +23,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
 `fill()` waits in `refresh()` for the server events of the task, and [editor-panel.js](../../src/js/views/editor-panel.js) shows the panel at once.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
+- [x] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.
 - [ ] **[Verify]**    Run the new tests and record that they fail.
 - [ ] **[Implement]** Reveal each editor panel only once ready, with a delayed loading indicator and bounded server reads.
 - [ ] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
