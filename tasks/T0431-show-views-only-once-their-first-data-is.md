@@ -45,3 +45,8 @@ Help keeps its specified per-card loading states.
 - [2026-12-11] **[Decided]**
   A waiting view also hides its add bar and actions button; start-up waits at most 300 ms for it.
 
+- [2026-12-11] **[Implement]**
+  Added undeclared files, needed for the shared spinner, non-blocking navigation, Settings, and Sync log readiness.
+  - dom.js, editor-panel.js, router.js, settings.js, sync-log.js, app-chrome.css, service-worker.js.
+  - router, settings, and sync log view unit tests.
+
