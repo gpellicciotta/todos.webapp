@@ -1,11 +1,11 @@
 ---
 id: T0429
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0429-keep-the-time-target-fields-on-one-row
+worktree: .plan/work/T0429-keep-the-time-target-fields-on-one-row
+status: active
+started_at: "2026-12-10T20:56:43Z"
 ended_at: —
 review: agent
 preview: none

@@ -9,7 +9,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0421 [reason: awaiting human review] [owner: @claude] Let the Stats view search recurring tasks and show the selected task's stats.
 - [ ] T0422 [needs: T0421] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
 - [ ] T0423 [needs: T0421] Sort the recurring tasks of the Stats view by any of its columns.
-- [ ] T0429 Keep the time target fields on one row when their error message shows.
+- [~] T0429 [owner: @claude] Keep the time target fields on one row when their error message shows.
 - [ ] T0430 Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content.
 - [ ] T0431 [needs: T0430] Show views only once their first data is ready, without premature empty states.
 - [!] T0427 [reason: awaiting human review] [owner: @claude-code] Started food entries on Quantity and gave every inline entry edit a close button.
