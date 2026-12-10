@@ -54,3 +54,9 @@ Help keeps its specified per-card loading states.
   Size note: 22 counted files and 755 lines, above the 18-file large line; human size approval needed.
   - Tests and one-line wiring account for most undeclared files.
 
+- [2026-12-11] **[Verify]**
+  Unit, end-to-end, lint, and worker checks pass; screenshots are linked in [validation-proof.md](T0431-show-views-only-once-their-first-data-is/validation-proof.md).
+  - Files touched: 22.
+  - Lines touched: 755.
+  - Reopenings: 0.
+
