@@ -28,7 +28,7 @@ The editor's Stats tab stays until T0422 removes it.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Add the search field and the one-task stats screen to the Stats view.
 - [x] **[Implement]** Add the route that opens Status at a period.
-- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Visual]**    Screenshot search, no match, and one-task states in both themes at 390 and 1280 px.
 - [ ] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
