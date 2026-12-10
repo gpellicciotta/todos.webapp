@@ -5,7 +5,7 @@ session: claude-20261210-aaf5ec
 needs: []
 branch: task/T0430-show-editor-panels-only-once-fully-initialized-without
 worktree: .plan/work/T0430-show-editor-panels-only-once-fully-initialized-without
-status: active
+status: suspended
 started_at: "2026-12-10T21:10:18Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1572.3, input: 98, output: 76868, cache_read: 10794489, cache_write: 290129}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-10T21:36:40Z"
 ---
 # T0430: Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content
 
@@ -62,4 +65,7 @@ Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle b
   - Files touched: 17.
   - Lines touched: 885.
   - Reopenings: 0.
+
+- [2026-12-10] **[Review]**
+  Round 1 requested (mode: human).
 
