@@ -4,7 +4,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 ## Next Milestone
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
-- [~] T0432 [owner: @claude] Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
+- [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
 - [ ] T0421 Let the Stats view search recurring tasks and show the selected task's stats.
 - [ ] T0422 [needs: T0421] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
