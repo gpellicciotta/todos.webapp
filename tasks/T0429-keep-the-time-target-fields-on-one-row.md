@@ -28,3 +28,9 @@ Keep the time target fields on one row when their error message shows.
 ## Execution Log
 - [2026-12-10] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-10] **[Implement]**
+  Moved both error lines under the duration row and showed one when both fields fail; bumped the service worker version.
+  - Size: 6 counted files, within estimate.
+  - Screenshots linked in validation-proof.md.
+
