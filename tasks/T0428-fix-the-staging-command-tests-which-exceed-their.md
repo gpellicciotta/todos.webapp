@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1322.9, input: 60, output: 18731, cache_read: 1730144, cache_write: 62525}
 ---
 # T0428: Fix the staging command tests, which exceed their 30 second timeout under load
 
