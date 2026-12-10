@@ -1,6 +1,7 @@
 ---
 id: T0425
 owner: "@claude"
+session: claude-20261210-8f00ad
 needs: []
 branch: task/T0425-fix-the-failing-owner-invitation-contract-test-which
 worktree: .plan/work/T0425-fix-the-failing-owner-invitation-contract-test-which
