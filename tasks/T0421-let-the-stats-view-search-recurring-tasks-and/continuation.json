@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "completed": [
+    {"item": "Failing tests written and seen failing", "evidence": "Playwright 9 failed, 563 passed; router.test.js 1 failed, 39 passed; uncommitted"},
+    {"item": "Stats search, one-task screen, and period route implemented", "evidence": "stats.spec.js 17 passed; router.test.js 40 passed; uncommitted"},
+    {"item": "Segmented range fits one line at 390 px", "evidence": "assertion failed, then passed in the affected run; uncommitted"},
+    {"item": "Affected browser specs pass on final code", "evidence": "stats, wireframes, task-editor, gallery, a11y, layout filters: 235 passed"},
+    {"item": "Before and after screenshots captured", "evidence": "24 PNG files in the companion directory; after-one-task recaptured after the range fix"},
+    {"item": "ui-design.md, requirements.md, wireframes, gallery, style guide, CHANGELOG.md updated", "evidence": "13 modified files in the worktree; uncommitted"}
+  ],
+  "remaining": [
+    "Run the Vitest suite; its last run was interrupted, outcome unknown",
+    "Run lint and the service worker check",
+    "Look at the recaptured one-task screenshots",
+    "Link screenshots in the task file and write validation-proof.md",
+    "Log size note (12 files, 471 lines) and the two undeclared files: gallery, style guide",
+    "Check execution steps, run plan tasks validate --completion, commit"
+  ],
+  "next_action": "Run npx vitest run in the worktree, then the lint and service worker checks.",
+  "blocker": null,
+  "scope": null
+}
