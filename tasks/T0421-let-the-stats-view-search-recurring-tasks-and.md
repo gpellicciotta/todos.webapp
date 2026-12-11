@@ -5,7 +5,7 @@ session: claude-20261210-af5c65
 needs: []
 branch: task/T0421-let-the-stats-view-search-recurring-tasks-and
 worktree: .plan/work/T0421-let-the-stats-view-search-recurring-tasks-and
-status: suspended
+status: active
 started_at: "2026-12-10T20:17:49Z"
 ended_at: —
 review: human
@@ -14,9 +14,10 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2257.4, input: 42, output: 11320, cache_read: 5252057, cache_write: 39755}
 work_duration: 2318.1
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-10T20:56:25Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
 
@@ -34,7 +35,7 @@ The editor's Stats tab stays until T0422 removes it.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot search, no match, and one-task states in both themes at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -81,4 +82,7 @@ The editor's Stats tab stays until T0422 removes it.
 
 - [2026-12-11] **[Verify]**
   Merged main with T0427 and T0430; a routed period now shares the 5 second server wait. Unit tests, lint, and 578 browser tests passed.
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta.
 
