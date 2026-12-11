@@ -38,6 +38,7 @@ The weakest completion rate stays the default order.
 - [ ] **[Implement]** Write failing tests for the Stats actions menu and the arrow glyph.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Replace the narrow select with the Stats actions menu; add the arrow icon.
+- [ ] **[Verify]**    Rerun unit, lint, service worker, and affected browser suites; recount the size.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
