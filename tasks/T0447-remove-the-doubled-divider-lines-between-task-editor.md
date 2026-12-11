@@ -35,3 +35,8 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 - [2026-12-11] **[Verify]**
   The recorded red run failed at both widths on the extra HR; its original command was not recorded.
 
+- [2026-12-11] **[Verify]**
+  Inspected before and after screenshots in both themes at 390 and 1280 px; the affected boundaries show one divider.
+  - Before: companion before-390-light.png and before-1280-dark.png.
+  - After: companion after/390-light.png and after/1280-dark.png.
+
