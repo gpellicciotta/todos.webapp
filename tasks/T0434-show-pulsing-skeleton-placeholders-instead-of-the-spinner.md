@@ -24,7 +24,7 @@ Follow the wireframes and specification that T0433 gets approved.
 ## Task Execution Steps
 - [x] **[Implement]** Add failing unit and browser tests for the skeletons.
 - [x] **[Verify]**    Confirm the new tests fail before the implementation.
-- [ ] **[Implement]** Replace the shared loading indicator with the specified skeletons.
+- [x] **[Implement]** Replace the shared loading indicator with the specified skeletons.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and browser tests.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px.
 - [ ] **[Doc]**       Update the specification and CHANGELOG.md.
@@ -58,6 +58,9 @@ Follow the wireframes and specification that T0433 gets approved.
 
 - [2026-12-11] **[Visual]**
   Captured before and after screenshots at 390 and 1280 px; skeletons match the T0433 wireframe.
+  - Before: [stats 1280](T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner/before-loading-stats-1280.png)
+  - After: [stats 1280](T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner/after-loading-stats-1280.png)
+  - All pairs: [validation-proof.md](T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner/validation-proof.md#screenshots)
 
 - [2026-12-11] **[Review]**
   Open question: Stats and Recycle bin rows land below their placeholders, under the toolbar or info line.
