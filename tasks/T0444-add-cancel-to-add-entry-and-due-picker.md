@@ -5,8 +5,8 @@ session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-11T17:32:51Z"
 ended_at: —
 review: human
 preview: none
