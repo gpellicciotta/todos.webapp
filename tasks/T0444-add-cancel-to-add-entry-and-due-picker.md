@@ -59,3 +59,6 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   - Lines touched: 133.
   - Reopenings: 0.
 
+- [2026-12-11] **[Review]**
+  Human size approval is needed for 13 counted files; review the browser-first sequencing deviation and existing Markdown lint findings.
+
