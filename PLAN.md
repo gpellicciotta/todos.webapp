@@ -30,3 +30,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
 - [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
+- [ ] T0442 [needs: T0435] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
