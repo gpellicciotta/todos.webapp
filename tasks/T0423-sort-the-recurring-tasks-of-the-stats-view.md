@@ -46,3 +46,8 @@ The weakest completion rate stays the default order.
   Added sort keys to sortOverview and the column headers, Sort by select, and direction button to the Stats view.
   - Undeclared files: tokens.css, visual-style-guide.md, service-worker.js, sw-precache-hashes.json.
 
+- [2026-12-11] **[Verify]**
+  Unit suite, lint, service worker check, and 582 Playwright tests pass; proof in validation-proof.md.
+  - Vitest: 2713 passed.
+  - Playwright: 582 passed, stats and wireframes included.
+
