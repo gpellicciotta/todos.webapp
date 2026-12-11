@@ -5,7 +5,7 @@ session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
-status: active
+status: suspended
 started_at: "2026-12-11T17:32:51Z"
 ended_at: —
 review: human
@@ -19,10 +19,9 @@ work_duration: 1121.8
 size_approved: 13 files, 133 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T17:32:48Z"
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T17:33:18Z"
-reviewed_by: "@gpellicciotta"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T19:41:25Z"
 ---
 # T0444: Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close
 
@@ -102,4 +101,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   Visual captures include the original and updated forms.
   - [Before](T0444-add-cancel-to-add-entry-and-due-picker/before-entry-390-light.png).
   - [After](T0444-add-cancel-to-add-entry-and-due-picker/after-past-entry-390.png).
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: human).
 

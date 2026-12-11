@@ -11,7 +11,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [x] T0442 Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
 - [x] T0443 Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
-- [~] T0444 [owner: @codex] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
+- [!] T0444 [reason: awaiting human review] [owner: @codex] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
 - [x] T0445 Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
 
 ## Backlog
