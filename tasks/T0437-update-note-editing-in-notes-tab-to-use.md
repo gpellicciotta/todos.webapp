@@ -5,9 +5,9 @@ session: claude-20261211-33a851
 needs: []
 branch: task/T0437-update-note-editing-in-notes-tab-to-use
 worktree: .plan/work/T0437-update-note-editing-in-notes-tab-to-use
-status: active
+status: completed
 started_at: "2026-12-11T11:42:40Z"
-ended_at: —
+ended_at: "2026-12-11T12:12:32Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-11T12:08:34Z"
 review_session: antigravity-20261211-bce12e
 work_duration: 1790.5
 reviewed_by: "@gemini"
+completion-commit: 42e737bc3433d162c828a1576c579fa950c6d985
 ---
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
@@ -96,4 +97,7 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Review]**
   Round 2 approved by @gemini: Approved.
   - Findings: [review-findings-2.md](T0437-update-note-editing-in-notes-tab-to-use/review-findings-2.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
