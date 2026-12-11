@@ -643,7 +643,7 @@ const inspect = (frame) => frame.evaluate(() => {
   };
 });
 
-test('utility views provide an aligned close control', async ({ page }) => {
+test('utility views close from the top bar, right before the account button', async ({ page }) => {
   const problems = await open(page);
   for (const [screen, name] of [['settings', 'Close Settings'], ['connect', 'Close Settings'], ['help', 'Close Help'],
     ['recycle-bin', 'Close the recycle bin'], ['inbox', 'Close the inbox'], ['sync-log', 'Close the sync log']]) {
@@ -651,19 +651,19 @@ test('utility views provide an aligned close control', async ({ page }) => {
     await show(page, screen, state, 'light');
     for (const title of ['Phone preview', 'Desktop preview']) {
       const frame = page.frameLocator(`iframe[title="${title}"]`);
-      const row = frame.locator('.utility-close');
-      const close = frame.getByRole('button', { name });
+      const close = frame.locator('.app__top-actions').getByRole('button', { name });
       await expect(close).toBeVisible();
+      await expect(close).toHaveClass(/\bicon-button\b/);
       await expect(close).not.toHaveAttribute('title');
-      await expectTopAligned(row, close);
-      await expectRightAligned(row, close.locator('svg'));
-      await expectStackedBelow(row, row.locator('+ *'));
+      expect(await close.evaluate((element) => element.nextElementSibling?.classList.contains('account-menu'))).toBe(true);
+      await expectCenterAligned(close, frame.locator('.account-menu__button'));
+      await expect(frame.locator('.utility-close')).toHaveCount(0);
     }
   }
   for (const screen of ['all-tasks', 'lists', 'list', 'foods']) {
     const state = await page.evaluate((id) => window.wireframes.screens.find((entry) => entry.id === id).states[0].id, screen);
     await show(page, screen, state, 'light');
-    await expect(page.frameLocator('iframe[title="Phone preview"]').locator('.utility-close')).toHaveCount(0);
+    await expect(page.frameLocator('iframe[title="Phone preview"]').locator('.app__top-actions .icon-button[aria-label^="Close"]')).toHaveCount(0);
   }
   expect(problems).toEqual([]);
 });

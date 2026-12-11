@@ -2014,17 +2014,6 @@
     border-radius: var(--radius-card);
   }
 }
-/* Proposed utility view exit, illustrated in the wireframes. */
-.utility-close {
-  display: flex;
-  justify-content: flex-end;
-  align-items: start;
-}
-
-.utility-close .icon-button {
-  margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
-}
-
 /* Markdown note bodies in the Notes tab and History: compact blocks, wrapping links, and inline code (`NOT-1`, `NOT-7`). */
 .note-markdown {
   display: grid;

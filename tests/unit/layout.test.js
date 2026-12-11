@@ -67,14 +67,27 @@ describe('renderShell navigation', () => {
     expect(root.querySelector('[data-hidden-lists]').textContent).toBe('9 lists hidden');
     shell.destroy();
   });
-  it('shows a labeled close control only on utility views', () => {
+  it('shows a labeled top bar close button before the user button only on utility views', () => {
     const { root, shell } = render();
-    for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log' })) {
-      shell.update({ view, viewKey: view, params: {}, editor: null }, view);
-      expect(root.querySelector('.app__view button')?.getAttribute('aria-label')).toBe(label);
+    const close = root.querySelector('.app__top-actions > [data-view-close]');
+    expect(close.classList.contains('icon-button')).toBe(true);
+    expect(close.nextElementSibling.classList.contains('account-menu')).toBe(true);
+    expect(close.previousElementSibling.matches('[data-view-actions]')).toBe(true);
+    for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' })) {
+      const shown = shell.update({ view, viewKey: view, params: {}, editor: null }, view);
+      expect(close.hidden).toBe(false);
+      expect(close.getAttribute('aria-label')).toBe(label);
+      expect(close.hasAttribute('title')).toBe(false);
+      // The view itself takes the screen content, with no in-view close row.
+      expect(shown.classList.contains('app__view')).toBe(true);
+      expect(root.querySelector('.utility-close')).toBeNull();
     }
+    shell.update({ view: 'stats', name: 'stats-task', viewKey: 'stats-task', params: { taskId: 't1' }, query: '', editor: null }, 'Stats');
+    expect(close.getAttribute('aria-label')).toBe('Back to Stats');
     for (const view of ['tasks', 'lists', 'list', 'foods']) {
       shell.update({ view, viewKey: view, params: {}, editor: null }, view);
+      expect(close.hidden).toBe(true);
+      expect(close.hasAttribute('aria-label')).toBe(false);
       expect(root.querySelector('.app__view button')).toBeNull();
     }
   });
@@ -119,19 +132,20 @@ describe('renderShell navigation', () => {
     expect(root.querySelector('.app__banners [data-session-banner]')).not.toBeNull();
   });
 
-  it('holds a hidden view actions slot just before the user button', () => {
+  it('holds a hidden view actions slot just before the close button and the user button', () => {
     const { root, shell } = render();
     const slot = root.querySelector('.app__top-bar [data-view-actions]');
     expect(shell.actionsSlot).toBe(slot);
     expect(slot.hidden).toBe(true);
-    expect(slot.nextElementSibling.classList.contains('account-menu')).toBe(true);
+    expect(slot.nextElementSibling.matches('[data-view-close]')).toBe(true);
+    expect(slot.nextElementSibling.nextElementSibling.classList.contains('account-menu')).toBe(true);
   });
 
   it('has no More button or menu in the top bar, since New list lives in the Lists view', () => {
     const { root } = render();
     expect(root.querySelector('.app__more')).toBeNull();
     expect(root.querySelector('.app__top-bar .menu:not(.account-menu__panel)')).toBeNull();
-    expect(root.querySelector('.app__top-bar .icon-button:not(.app__nav-toggle)')).toBeNull();
+    expect(root.querySelector('.app__top-bar .icon-button:not(.app__nav-toggle, [data-view-close][hidden])')).toBeNull();
     expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'H1', 'DIV']);
   });
 

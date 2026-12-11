@@ -366,6 +366,8 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   [user-menu.js](../../src/js/ui/user-menu.js) builds the skeleton and keeps it current with the session.
   Use it for the account and the destinations needed now and then; keep daily destinations in the navigation bars.
   The shell anchors the panel to the button, end edges aligned, so the component styles hold no fixed position.
+  A utility view's close button, a borderless `close` `.icon-button`, sits right before it (T0440).
+  Primary views hide it; its accessible name gives the tooltip, without a `title`.
 - [Floating button](../../src/demo/visual-style-gallery.html#floating-button): a `.fab` signal circle with one icon and no label, at `--elevation-2`.
   This unused design-system component remains available in the gallery; Lists no longer uses it.
   Its aria-label and title name the action, such as New list.

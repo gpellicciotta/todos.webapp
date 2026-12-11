@@ -661,7 +661,7 @@ for (const [label, viewport] of [['390', COMPACT], ['1280', WIDE]]) {
     await expect(panel.getByLabel('Description')).toHaveValue('Calories');
     await panel.getByRole('tab', { name: 'History' }).click();
     const stats = panel.getByRole('link', { name: 'Stats', exact: true });
-    const close = page.getByRole('button', { name: 'Back to the task' });
+    const close = page.locator('.app__top-bar .app__top-actions').getByRole('button', { name: 'Back to the task' });
     const back = new RegExp(`#/tasks/${ids.Calories}\\?tab=history&focus=stats$`);
     // Pointer: Stats opens the task's stats, and the close button returns to History with focus on Stats.
     await stats.click();
@@ -695,7 +695,7 @@ for (const [label, viewport] of [['390', COMPACT], ['1280', WIDE]]) {
     await search(page).fill('cal');
     await expect(names(page)).toHaveText(['Calories']);
     const row = page.getByRole('link', { name: /Calories/ });
-    const close = page.getByRole('button', { name: 'Back to Stats' });
+    const close = page.locator('.app__top-bar .app__top-actions').getByRole('button', { name: 'Back to Stats' });
     // Pointer.
     await row.click();
     await expect(detail(page)).toBeVisible();
@@ -745,10 +745,12 @@ for (const [label, viewport] of [['390', COMPACT], ['1280', WIDE]]) {
       const ranges = view.locator('.stats__range .segmented__option');
       await expect(ranges).toHaveCount(3);
       await expectTopAligned(ranges.first(), ranges.last(), { label: 'the three ranges on one line' });
-      // The heading starts the screen, under the close button, with nothing beside it.
+      // The heading starts the screen, under the top bar's close button, with nothing beside it.
       await expect(view.getByRole('link', { name: 'All recurring tasks' })).toHaveCount(0);
       await expect(view.getByRole('link', { name: 'Open task', exact: true })).toHaveCount(0);
       expect((await close.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expect(page.locator('.app__top-actions').getByRole('button', { name: 'Back to Stats' })).toBeVisible();
+      await expectTopAligned(page.locator('.app__view'), view, { label: 'the task stats at the view top' });
       await expectStackedBelow(close, heading);
       await expectLeftAligned(heading, view.locator('.stat-tile').first());
       await expectLeftAligned(heading, stats);

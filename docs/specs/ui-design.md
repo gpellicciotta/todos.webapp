@@ -1666,6 +1666,12 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 ### Utility view exit
 Settings, Help, Recycle bin, Inbox, Sync log, and Stats are utility views.
 Connect displays Settings and shares its exit control. Primary views have no view close button.
+- **[Decided]** A utility view closes from a borderless `close` `.icon-button` in the top bar's `.app__top-actions` (T0440).
+  It sits right before the account button, after the sync indicator, the inbox bell, and any view actions button.
+  It has the size of the other top bar icon buttons, joins the top bar's tab order, and never scrolls away.
+  The view content starts at the top of the main column, without an in-view close row.
+  While a view waits for its first data, the close button already shows, so the way out never waits.
+  The title truncates before any top bar button moves or clips, from 360 px up.
 The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, `Close the sync log`, and `Close Stats`.
 One task's stats name it `Back to the task` or `Back to Stats`, for where it leads; see [One task](#one-task).
 Omit `title` so the shell tooltip uses the accessible name on hover and focus.
@@ -1676,7 +1682,8 @@ Escape does the same only when no dialog, open menu or popover, inline question,
 The wireframe close controls return to All tasks; one task's stats return to the Stats overview.
 
 #### Exit Control Research and Options
-Wireframes: [Settings](../design/ui-wireframes.html#settings), [Help](../design/ui-wireframes.html#help), [Recycle bin](../design/ui-wireframes.html#recycle-bin), and [Stats](../design/ui-wireframes.html#stats) (`Top-bar` close states beside the current in-view baseline).
+Wireframes: [Settings](../design/ui-wireframes.html#settings), [Help](../design/ui-wireframes.html#help), [Recycle bin](../design/ui-wireframes.html#recycle-bin) (`Connected: bell, actions, and close`), and [Stats](../design/ui-wireframes.html#stats).
+T0436 researched the options against the former in-view `.utility-close` row; T0440 implemented Option A and removed that row.
 
 Phase 0 capability declaration: Gemini 4 Neon conducted this research on 2026-12-11 (knowledge cutoff March 2026).
 Direct web fetches and headless Chromium read public HTML and JSON docs; visual diagrams and login-gated apps were unavailable.
@@ -1692,8 +1699,8 @@ Research findings:
 - Auto-saving or read-only views avoid `×` cancel-vs-close ambiguity because closing discards no work (`[V:B]`, [Cancel vs Close: Design to Distinguish the Difference][nng-close]).
 - Primer uses leading back actions in page headers; Google Calendar opens Settings top right and exits via Escape (`[V:C]`, [Primer PageHeader Guidelines][primer-header], [Google Calendar Keyboard Shortcuts][gcal-keys]).
 
-Comparison at 390 px and 1280 px (against the current in-view `.utility-close` baseline):
-- Current in-view `×` (baseline): borderless icon inside `.app__view`.
+Comparison at 390 px and 1280 px (against the former in-view `.utility-close` baseline):
+- Former in-view `×` (baseline): borderless icon inside `.app__view`.
   Scrolls off-screen, floats mid-right on 1280 px views, wastes 44 px above content, and splits Recycle bin chrome (`[D]`).
 
 - Option A — Top-bar `×` icon button before Account (`close-top-icon`, recommended): borderless `.icon-button` in `.app__top-actions`.
@@ -1710,9 +1717,11 @@ Comparison at 390 px and 1280 px (against the current in-view `.utility-close` b
   Trade-off: `<` implies one-step back instead of exiting utility views (`[V:C]`, `[V:B]`) and stacks above `< All recurring tasks` on single-task Stats.
   It also crowds `.app__nav-toggle` at 1280 px and loses phone optical alignment while `.app__nav-toggle` stays first (`[D]`).
 
-- **[Decided]** Recommendation pending owner approval: adopt Option A (top-bar `×` icon button before Account) and remove `.utility-close`.
-  If the owner prefers stronger contrast, choose Option B and collapse to `×` below 40rem for 360 px titles.
-  Queue implementation as a follow-up task after sign-off; keep return target, Escape, and accessible names unchanged.
+- **[Decided]** The owner chose Option A on 2026-12-11: a top-bar `×` icon button before Account, replacing `.utility-close`.
+  T0440 implemented it and kept the return target, Escape, and accessible names unchanged.
+  Rejected: Option B, whose bordered box crowds quiet chrome and risks clipping at 360 px.
+  Rejected: Option C, whose `<` reads as one step back and crowds the nav toggle.
+  The wireframes show Option A only; the B and C states are gone.
 
 ### Settings
 Wireframe: [Settings](../design/ui-wireframes.html#settings).

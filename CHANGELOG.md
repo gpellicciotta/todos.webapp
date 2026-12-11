@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Moved the utility view close button into the top bar, right before the account button, so it never scrolls away.
 - Docs: Specified three form commit rules, audited every form against them, and wireframed the proposed commit and discard controls.
 - Docs: Researched and wireframed three top-bar utility view close options beside the current in-view control, with a recommendation.
 - FrontEnd: Replaced the editor's Stats tab with a Stats button beside Refresh in History, restoring the four tabs' font size (`STAT-1`).

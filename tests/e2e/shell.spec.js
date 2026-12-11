@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectCloserThan, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { expectCenterAligned, expectCloserThan } from './geometry.js';
 
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
@@ -493,17 +493,15 @@ test('utility close returns to the last primary list and direct entry defaults t
 });
 
 for (const width of [390, 1280]) {
-  test(`utility close aligns with its content at ${width}px`, async ({ page }) => {
+  test(`utility close sits in the top bar before the account button at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const [view, hash] of [['settings', 'settings'], ['help', 'help'], ['bin', 'bin'], ['sync-log', 'settings/sync-log']]) {
       await page.goto(`/#/${hash}`);
-      const container = page.locator(`.app__view[data-view="${view}"]`);
-      const row = container.locator('.utility-close');
-      const button = row.locator('button');
+      await expect(page.locator(`.app__view[data-view="${view}"]`)).toBeVisible();
+      const button = page.locator('.app__top-actions > .icon-button[aria-label^="Close"]');
       await expect(button).toBeVisible();
-      await expectTopAligned(row, button);
-      await expectRightAligned(row, button.locator('svg'));
-      await expectStackedBelow(row, row.locator('+ *'));
+      await expectCenterAligned(button, page.locator('.account-menu__button'));
+      await expect(page.locator('.utility-close')).toHaveCount(0);
     }
     await page.goto('/#/settings');
     const section = page.locator('section[aria-labelledby="settings-adding"]');
@@ -612,12 +610,10 @@ test('a connected account shows its initials and name, and Connected in the pane
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#/inbox');
-    const row = page.locator('.app__view[data-view="inbox"] .utility-close');
-    const button = row.getByRole('button', { name: 'Close the inbox' });
-    await expect(button).toBeVisible();
-    await expectTopAligned(row, button);
-    await expectRightAligned(row, button.locator('svg'));
-    await expectStackedBelow(row, row.locator('+ *'));
+    const close = page.locator('.app__top-actions').getByRole('button', { name: 'Close the inbox' });
+    await expect(close).toBeVisible();
+    await expectCenterAligned(close, page.locator('.account-menu__button'));
+    await expect(page.locator('.utility-close')).toHaveCount(0);
   }
   expect(problems).toEqual([]);
 });

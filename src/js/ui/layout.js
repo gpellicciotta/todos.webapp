@@ -12,7 +12,8 @@
  * The sidebar and the bottom bar hold the task destinations; the user menu at the end of the top bar holds
  * the account, Recycle bin, Foods, Settings, and Help (see user-menu.js).
  * The current route is marked with `aria-current="page"` in the sidebar, the bottom bar, and the user menu.
- * A view's three-dot actions button sits just before the user button (see view-actions.js).
+ * A view's three-dot actions button sits just before the user button (see view-actions.js), and a utility view's close button
+ * between them, so the way out never scrolls away.
  * The sync indicator opens the end of the top bar, before the bell of the inbox and the user button (see views/sync-indicator.js).
  * The bell of the inbox joins the user menu while connected, and the broadcast banner shows in a full-width bar under the top bar (see inbox.js).
  * A session banner above the views offers Sign in while the session expired.
@@ -107,6 +108,11 @@ const DESTINATIONS = [
 
 /** Navigation destination of each view; Recycle bin, Foods, Settings, and Help sit in the user menu. */
 const NAV_OF_VIEW = { tasks: 'tasks', lists: 'lists', list: 'lists', bin: 'bin', foods: 'foods', settings: 'settings', help: 'help', 'sync-log': 'settings', stats: 'stats' };
+
+/** Accessible name of the top bar close button of each utility view; primary views have none. */
+const CLOSE_NAMES = Object.freeze({
+  settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats',
+});
 
 /**
  * Read the device's theme preference; storage that is missing or blocked means the system theme.
@@ -262,15 +268,21 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   actionsSlot.className = 'app__view-actions';
   actionsSlot.dataset.viewActions = '';
   actionsSlot.hidden = true;
-  menuSlot.querySelector('.account-menu').before(actionsSlot);
+  // A utility view closes from the top bar, right before the user button, so the way out never scrolls away.
+  // It shows at once, also while the view waits for its first data.
+  const closeButton = doc.createElement('button');
+  closeButton.className = 'icon-button app__view-close';
+  closeButton.type = 'button';
+  closeButton.hidden = true;
+  closeButton.dataset.viewClose = '';
+  closeButton.innerHTML = icon('close');
+  closeButton.addEventListener('click', () => closeView());
+  menuSlot.querySelector('.account-menu').before(actionsSlot, closeButton);
   attachPanelResize(root);
   let viewKey = null;
   let route = null;
   let inboxView = null;
   let view = null;
-  let viewContent = null;
-  /** The close button of a utility view, named for where it leads. */
-  let closeButton = null;
   let announcer = null;
   let shownLists = [];
   let shownCounts = { all: 0, byList: new Map() };
@@ -643,21 +655,6 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
         view = doc.createElement('div');
         view.className = 'app__view';
         view.dataset.view = next.view;
-        const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
-        closeButton = null;
-        if (closeNames[next.view]) {
-          const header = doc.createElement('div');
-          header.className = 'utility-close';
-          header.innerHTML = `<button class="icon-button" type="button">${icon('close')}</button>`;
-          closeButton = header.querySelector('button');
-          closeButton.setAttribute('aria-label', closeNames[next.view]);
-          closeButton.addEventListener('click', closeView);
-          viewContent = doc.createElement('div');
-          view.append(header, viewContent);
-        }
-        else {
-          viewContent = view;
-        }
         if (next.params.listId) {
           view.dataset.listId = next.params.listId;
         }
@@ -665,8 +662,13 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
         actionBar.replaceChildren();
       }
       // A task's stats name their close button for where it leads: back to the task or to the overview.
-      if (closeButton && next.view === 'stats') {
-        closeButton.setAttribute('aria-label', statsCloseName(next));
+      const closeName = next.view === 'stats' ? statsCloseName(next) : CLOSE_NAMES[next.view];
+      closeButton.hidden = !closeName;
+      if (closeName) {
+        closeButton.setAttribute('aria-label', closeName);
+      }
+      else {
+        closeButton.removeAttribute('aria-label');
       }
       editor.dataset.editor = next.editor ?? '';
       editor.dataset.taskId = next.params.taskId ?? '';
@@ -680,7 +682,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       inboxView?.setCurrent(next.view === 'inbox');
       revealCurrent();
       syncTabStop();
-      return viewContent;
+      return view;
     },
 
     /**

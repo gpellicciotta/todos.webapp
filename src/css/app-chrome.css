@@ -988,3 +988,11 @@
 .app__view-actions[hidden] {
   display: none;
 }
+
+/*
+ * The close button of a utility view sits in the top bar between the view actions slot and the user button (T0440).
+ * It is a plain `.icon-button`, whose display would otherwise beat `hidden` on primary views.
+ */
+.app__view-close[hidden] {
+  display: none;
+}
