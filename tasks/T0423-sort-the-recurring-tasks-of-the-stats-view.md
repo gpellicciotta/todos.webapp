@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T01:25:24Z"
-work_duration: 1771.4
+work_duration: 1759.2
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
