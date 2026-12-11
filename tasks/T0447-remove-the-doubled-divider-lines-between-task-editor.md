@@ -25,7 +25,7 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 - [x] **[Verify]**    Run the new test and confirm it fails on the doubled lines.
 - [x] **[Implement]** Remove the redundant rule or border in `task-editor.js` or the editor CSS.
 - [ ] **[Verify]**    Run the task editor e2e and unit tests and capture before and after screenshots.
-- [ ] **[Doc]**       Update `CHANGELOG.md` and the task editor section of `docs/specs/ui-design.md` if it names rules.
+- [x] **[Doc]**       Update `CHANGELOG.md` and the task editor section of `docs/specs/ui-design.md` if it names rules.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
