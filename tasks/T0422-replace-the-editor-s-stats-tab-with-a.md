@@ -54,3 +54,8 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Implement]**
   Size note: 15 counted files and 1087 lines exceed the estimate; moved Stats tests count twice, and Task Stats moved in ui-design.md.
 
+- [2026-12-11] **[Verify]**
+  Unit suite, lint, service worker check, and the three Playwright specs pass; see validation-proof.md.
+  - 2706 unit tests passed.
+  - 162 Playwright tests passed.
+
