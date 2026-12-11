@@ -14,12 +14,14 @@ protocol: standard
 # T0442: Restore on-focus field values on Escape and ask Discard changes on dirty panel close
 
 ## Goals
-Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
+Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused single-field edit in editors or Settings restores the value it had on focus without saving or closing, and closing an editor panel with unsaved Rule-2 changes asks "Discard changes?" first.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0442.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Implement]** Add failing unit tests for Escape value restore and dirty panel Discard changes prompt.
+- [ ] **[Verify]**    Run editor panel and Settings unit tests and confirm the new tests fail.
+- [ ] **[Implement]** Update `editor-panel.js`, `settings.js`, `task-editor.js`, `list-editor.js`, and `foods.js`.
+- [ ] **[Verify]**    Run unit and e2e tests and capture before and after screenshots of Discard changes.
+- [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
