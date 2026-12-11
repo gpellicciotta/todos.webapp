@@ -256,8 +256,11 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     });
   }
 
-  /** Invite the typed email with the chosen role. */
+  /** Ask before sending the invitation. */
   function invite() {
+    if (parts.form.nextElementSibling?.getAttribute('aria-label') === 'Confirm invitation') {
+      return;
+    }
     const { email, role } = parts;
     const address = email.control.value.trim();
     if (!EMAIL.test(address)) {
@@ -265,12 +268,55 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
       return chain;
     }
     email.setError(null);
+    const chosenRole = role.value;
+    const button = parts.form.querySelector('[data-sharing="invite"]');
+    button.hidden = true;
+    const close = () => {
+      question.remove();
+      button.hidden = false;
+      button.focus();
+    };
+    const question = confirmation('Confirm invitation', `Send an invitation email to ${address} as ${ROLE_LABELS[chosenRole]}?`, 'Cancel', 'Invite', close, () => {
+      question.remove();
+      button.hidden = false;
+      sendInvitation(address, chosenRole);
+    }, 'confirm-invite');
+    parts.form.after(question);
+    question.querySelector('button').focus();
+  }
+
+  /** Send the confirmed invitation. */
+  function sendInvitation(address, chosenRole) {
+    const { email } = parts;
     return run(async () => {
-      await call(api, 'POST', '/api/sharing-requests', { 'list-id': list.id, 'target-user-email': address, 'target-user-role': role.value });
+      await call(api, 'POST', '/api/sharing-requests', { 'list-id': list.id, 'target-user-email': address, 'target-user-role': chosenRole });
       await reload();
       email.control.value = '';
       setMessage(STRINGS.invited(address), 'status');
     }, 'status');
+  }
+
+  /** Build a keyboard-accessible inline question. */
+  function confirmation(label, text, cancelText, confirmText, cancel, confirm, action, danger = false) {
+    const group = el(doc, 'div', 'inline-confirm');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', label);
+    const actions = el(doc, 'div', 'inline-confirm__actions');
+    const keep = el(doc, 'button', 'button button--secondary', cancelText);
+    const accept = el(doc, 'button', danger ? 'button button--danger' : 'button', confirmText);
+    keep.type = accept.type = 'button';
+    accept.dataset.sharing = action;
+    keep.addEventListener('click', cancel);
+    accept.addEventListener('click', confirm);
+    group.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        cancel();
+      }
+    });
+    actions.append(keep, accept);
+    group.append(el(doc, 'p', 'inline-confirm__text', text), actions);
+    return group;
   }
 
   /** Create an invitation row with its local sending day and cancellation action. */
@@ -314,7 +360,25 @@ export function mountSharing(parent, { list: initial, api, session, sync }) {
     const button = el(doc, 'button', 'button button--secondary', STRINGS.stop);
     button.type = 'button';
     button.setAttribute('aria-label', STRINGS.stopLabel(person.email));
-    button.addEventListener('click', () => stopSharing(person));
+    button.addEventListener('click', () => {
+      button.hidden = true;
+      select.hidden = true;
+      const close = () => {
+        question.remove();
+        button.hidden = false;
+        select.hidden = false;
+        button.focus();
+      };
+      const question = confirmation(STRINGS.stopLabel(person.email), 'Stop sharing this list?', 'Keep', STRINGS.stop, close, () => {
+        question.remove();
+        button.hidden = false;
+        select.hidden = false;
+        stopSharing(person);
+      }, 'confirm-stop', true);
+      question.classList.add('sharing__confirm');
+      row.append(question);
+      question.querySelector('button').focus();
+    });
     row.append(el(doc, 'span', 'sharing__email', person.email), select, button);
     return row;
   }

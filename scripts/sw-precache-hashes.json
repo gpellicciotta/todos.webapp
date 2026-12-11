@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11.16",
+  "version": "2026-12-11.19",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -7,7 +7,7 @@
     "css/tokens.css": "f65cdc46cb1800c0cb4cf6ae1aa3de5df47d2121a2e530087c5586ab7ece7f9f",
     "css/app-components.css": "6d5a5dcfff16626e0b038b1c3dff416e565496c88af83ebce4e1a8c068dd7c42",
     "css/app-chrome.css": "a62e6ad5101cf0336f667a32985e35daab46529910470b7f022549d45918aff6",
-    "css/views.css": "6b3d3e949b3f6fa9fe86f68560ae06409ff465e5c8346a239ede0fc5a97f775d",
+    "css/views.css": "b867c150a6d90d8699cc08ea4c608fb9ba5e277b07873f2e4c7a83e157f9c301",
     "img/icons.svg": "4266499f7e5d0b4975b5d1a47a2bb5ba098ae3dca999a3ff4adf9a88753b69bf",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
@@ -94,7 +94,7 @@
     "js/views/recycle-bin.js": "d828b74a7f8add00ea64e2ae1c235de01898cc6b5459cd666178c6dc1d79abdc",
     "js/views/reorder.js": "5e7ce353db519d9321fb984e445cb85aa3c12479c66897280d6c3ac8e488b589",
     "js/views/settings.js": "f25ae54a5c4908914610e54803058ec6b04e487b77215c866d26cf4e8e434662",
-    "js/views/sharing.js": "99b71079df8e51afecfc0f6a59b1d28ea0bcdce0808b125cb4b48a6e51b7cf25",
+    "js/views/sharing.js": "bb65044a471fbb1a233b08dd37641b31b577fbc204ead99c5f57e42a168a1510",
     "js/views/stats.js": "4e9540a935d592e7362d5b97c008d5c3c03e5861b1de07d307ceccfb8741499e",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "29e1b733bff8972ea2a8ab66cd2fd35e84309a7d77be31b4bf3f44baf3fbe9af",

@@ -156,6 +156,7 @@ test('older servers hide pending invitations while invitations still send', asyn
   await expect(section.getByRole('heading', { name: 'Pending invitations' })).toBeHidden();
   await section.getByLabel('Email address').fill('friend@example.com');
   await section.getByRole('button', { name: 'Invite' }).click();
+  await section.locator('[data-sharing="confirm-invite"]').click();
   await expect(section.getByRole('status').filter({ hasText: 'friend@example.com' })).toBeVisible();
   expect(service.calls.some((call) => call.path === `/api/lists/${FAMILY}/sharing-requests`)).toBe(false);
   expect(service.calls.some((call) => call.path === '/api/sharing-requests' && call.method === 'POST')).toBe(true);
@@ -163,6 +164,19 @@ test('older servers hide pending invitations while invitations still send', asyn
 });
 
 test('an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2)', async ({ page }) => {
+  const problems = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      problems.push(message.text());
+    }
+  });
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('requestfailed', (request) => problems.push(`${request.url()}: ${request.failure()?.errorText}`));
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      problems.push(`${response.status()} ${response.url()}`);
+    }
+  });
   const service = await connect(page, { ...OWNED, lists: [{ ...OWNED.lists[0], sharing: RULES }] }, RULES);
   await open(page, `#/lists/${FAMILY}/edit`);
   const section = page.locator('[data-section="sharing"]');
@@ -175,6 +189,17 @@ test('an owner invites an email with a role, changes a role, and stops sharing w
   await section.getByLabel('Email address').fill('friend@example.com');
   await section.getByLabel('Role', { exact: true }).selectOption('viewer');
   await section.getByRole('button', { name: 'Invite' }).click();
+  const invitation = section.getByRole('group', { name: 'Confirm invitation' });
+  await expect(invitation).toContainText('friend@example.com as Viewer');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectTopAligned(invitation.getByRole('button', { name: 'Cancel' }), invitation.locator('[data-sharing="confirm-invite"]'));
+  }
+  expect(service.calls.some((call) => call.path === '/api/sharing-requests')).toBe(false);
+  await invitation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(section.getByRole('button', { name: 'Invite' })).toBeFocused();
+  await section.getByRole('button', { name: 'Invite' }).click();
+  await section.locator('[data-sharing="confirm-invite"]').click();
   await expect(section.getByRole('button', { name: 'Cancel the invitation of friend@example.com' })).toBeVisible();
   await section.getByRole('button', { name: 'Cancel the invitation of friend@example.com' }).click();
   await expect(section.getByText('No pending invitations.')).toBeVisible();
@@ -187,10 +212,21 @@ test('an owner invites an email with a role, changes a role, and stops sharing w
   expect(service.rules.map((rule) => [rule['shared-with-email'], rule['shared-role']])).toEqual([['partner@example.com', 'editor']]);
   await expect(access.getByText('Not shared with anyone yet.')).toBeHidden();
   await section.getByRole('button', { name: 'Stop sharing with partner@example.com' }).click();
+  const question = section.getByRole('group', { name: 'Stop sharing with partner@example.com' });
+  await expect(question).toContainText('Stop sharing this list?');
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expectTopAligned(question.getByRole('button', { name: 'Keep' }), question.locator('[data-sharing="confirm-stop"]'));
+  }
+  await question.press('Escape');
+  await expect(section.getByRole('button', { name: 'Stop sharing with partner@example.com' })).toBeFocused();
+  await section.getByRole('button', { name: 'Stop sharing with partner@example.com' }).click();
+  await section.locator('[data-sharing="confirm-stop"]').click();
   await expect(access.getByRole('status').filter({ hasText: 'partner@example.com no longer has access.' })).toBeVisible();
   await expect(section.getByText('partner@example.com', { exact: true })).toHaveCount(0);
   await expect(access.getByText('Not shared with anyone yet.')).toBeVisible();
   expect(service.rules).toEqual([]);
+  expect(problems).toEqual([]);
 });
 
 test('the list editor ends with a Danger zone: its note above Delete list, which aligns right (LST-6)', async ({ page }) => {

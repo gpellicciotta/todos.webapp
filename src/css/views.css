@@ -1721,6 +1721,10 @@
   font-size: var(--text-sm);
 }
 
+.sharing__confirm {
+  grid-column: 1 / -1;
+}
+
 .sharing__role-select.field__control {
   inline-size: auto;
   justify-self: start;

@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Asked for confirmation before sending sharing invitations or revoking access.
 - FrontEnd: Added Cancel and Save buttons to Task Configuration Goal and Recurrence, with Escape cancel and dirty-close confirmation.
 - FrontEnd: Made Escape in a changed editor or Settings field restore its on-focus value without saving or closing; Escape again closes.
 - FrontEnd: Removed doubled dividers between task editor Configuration sections.

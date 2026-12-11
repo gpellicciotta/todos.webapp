@@ -210,6 +210,9 @@ describe('mountSharing', () => {
     email.value = ' new@example.com ';
     $('select[name="invite-role"]').value = 'viewer';
     $('button[data-sharing="invite"]').click();
+    expect(api.calls.filter((call) => call.method === 'POST')).toEqual([]);
+    expect($('[aria-label="Confirm invitation"]').textContent).toContain('new@example.com as Viewer');
+    $('[data-sharing="confirm-invite"]').click();
     await sharing.idle();
     expect(api.calls.find((call) => call.method === 'POST')).toEqual({
       method: 'POST',
@@ -225,6 +228,7 @@ describe('mountSharing', () => {
     expect(parent.textContent).toContain('No pending invitations.');
     $('input[name="email"]').value = 'friend@example.com';
     $('button[data-sharing="invite"]').click();
+    $('[data-sharing="confirm-invite"]').click();
     await sharing.idle();
     expect(parent.textContent).toContain('friend@example.com');
     const cancel = $('button[aria-label="Cancel the invitation of friend@example.com"]');
@@ -297,6 +301,21 @@ describe('mountSharing', () => {
     expect($('.field__error').textContent).toBe('Enter a valid email address.');
   });
 
+  it('cancels both questions without writing and returns focus', async () => {
+    await mount(ownedList());
+    $('input[name="email"]').value = 'friend@example.com';
+    const inviteButton = $('button[data-sharing="invite"]');
+    inviteButton.click();
+    $('[aria-label="Confirm invitation"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.activeElement).toBe(inviteButton);
+    const stop = $$('[data-sharing="person"]')[0].querySelector('button');
+    stop.click();
+    $('.inline-confirm button').click();
+    expect(document.activeElement).toBe(stop);
+    await sharing.idle();
+    expect(api.calls.filter((call) => call.method !== 'GET')).toEqual([]);
+  });
+
   it('changes a role by replacing the rule', async () => {
     await mount(ownedList());
     const select = $$('[data-sharing="person"]')[1].querySelector('select');
@@ -333,6 +352,9 @@ describe('mountSharing', () => {
   it('stops sharing with a person, saying so under People with access', async () => {
     await mount(ownedList());
     $$('[data-sharing="person"]')[0].querySelector('button').click();
+    expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([]);
+    expect($('.inline-confirm').textContent).toContain('Stop sharing this list?');
+    $('[data-sharing="confirm-stop"]').click();
     await sharing.idle();
     expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([
       { method: 'DELETE', path: `/api/lists/${LIST}/sharing/1`, body: undefined },
@@ -343,6 +365,7 @@ describe('mountSharing', () => {
     expect(status.closest('.sharing__part').querySelector('h4').textContent).toBe('People with access');
     expect($('[data-sharing="empty"]').hidden).toBe(true);
     $$('[data-sharing="person"]')[0].querySelector('button').click();
+    $('[data-sharing="confirm-stop"]').click();
     await sharing.idle();
     expect($$('[data-sharing="person"]')).toHaveLength(0);
     expect($('[data-sharing="empty"]').hidden).toBe(false);
@@ -381,6 +404,7 @@ describe('mountSharing', () => {
     await mount(ownedList());
     api.failNext(new SyncStop('retry', { offline: true }));
     $$('[data-sharing="person"]')[0].querySelector('button').click();
+    $('[data-sharing="confirm-stop"]').click();
     await sharing.idle();
     expect($('[data-sharing="access-status"]').textContent).toBe('Sharing needs a connection.');
     expect($$('[data-sharing="person"]')).toHaveLength(2);
