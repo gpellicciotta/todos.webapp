@@ -15,7 +15,7 @@ size_status: approved
 size_estimate: 13 files, 133 lines
 usage:
   worker: {turns: 2, duration_s: 1121.8, input: 115553, output: 27404, cache_read: 14476416, cache_write: 0}
-work_duration: 1133.4
+work_duration: 1121.8
 size_approved: 13 files, 133 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T17:32:48Z"
