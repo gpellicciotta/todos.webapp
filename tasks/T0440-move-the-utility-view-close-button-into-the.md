@@ -32,7 +32,7 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - Turn T0436's "pending owner approval" text into the decision, and drop the B and C wireframe states.
 
 ## Task Execution Steps
-- [ ] **[Doc]**       Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
+- [x] **[Doc]**       Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
 - [ ] **[Verify]**    Write failing e2e tests for the top bar close button of each utility view, at 390 and 1280 px.
 - [ ] **[Implement]** Move the close button into the top bar in `layout.js` and the stylesheet, and remove `.utility-close`.
 - [ ] **[Verify]**    Run the unit, lint, service worker, and full Playwright suites; assert alignment with `geometry.js`.
