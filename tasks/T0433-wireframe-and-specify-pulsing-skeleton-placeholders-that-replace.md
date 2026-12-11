@@ -50,3 +50,7 @@ Size estimate: 3 files, 150 lines
   - States: All tasks, List, Lists, Settings, Stats.
   - Panels: task editor, list editor, switching tasks.
 
+- [2026-12-11] **[Visual]**
+  Captured before and after screenshots of the wireframe; see validation-proof.md in the companion directory.
+  - after-tasks-light.png, after-task-editor-light.png, after-tasks-dark.png.
+
