@@ -39,6 +39,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot the tab strip and History before and after at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
+- [ ] **[Implement]** Align the Stats chart legend with the plot start, per review finding 3.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
