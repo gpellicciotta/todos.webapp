@@ -113,6 +113,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Implement]**
   Started the chart key at the plot start; a History redraw now keeps focus on a focused action such as Stats.
 
+- [2026-12-11] **[Implement]**
+  Undeclared files: app.js, layout.js, stats.js, task-history.js, the style gallery, and the new stats-exit.test.js.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
