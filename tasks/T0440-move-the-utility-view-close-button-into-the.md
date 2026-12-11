@@ -1,6 +1,7 @@
 ---
 id: T0440
 owner: "@claude"
+session: claude-20261211-20232a
 needs: []
 branch: task/T0440-move-the-utility-view-close-button-into-the
 worktree: .plan/work/T0440-move-the-utility-view-close-button-into-the
