@@ -10,5 +10,7 @@ export default defineConfig({
     include: ['tests/unit/**/*.test.js'],
     environment: 'node',
     setupFiles: ['tests/unit/setup.js'],
+    // Two workers keep CPU and memory in check when several projects test at once; VITEST_MAX_WORKERS overrides it.
+    maxWorkers: 2,
   },
 });
