@@ -149,6 +149,11 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   Round 2 rejected by @gpellicciotta: Center the chart and legend, and drop the table's closing line.
   - Findings: [review-findings-2.md](T0422-replace-the-editor-s-stats-tab-with-a/review-findings-2.md).
 
+- [2026-12-11] **[Implement]**
+  Wrote round 2 geometry tests for a centered plot and key and no line under the table.
+  - Added expectHorizontallyCentered to geometry.js, measuring the union of all matches.
+  - Added linesBelow to stats.spec.js, listing borders drawn below an element.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
