@@ -6,7 +6,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0423 Sort the recurring tasks of the Stats view by any of its columns.
 - [x] T0431 Show views only once their first data is ready, without premature empty states.
 - [x] T0433 Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
-- [ ] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
+- [~] T0434 [owner: @claude] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [!] T0435 [reason: awaiting human review] [owner: @gemini] Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [!] T0436 [reason: awaiting human review] [owner: @gemini] Research and wireframe a utility view close control that is easy to find, such as in the top bar.
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.

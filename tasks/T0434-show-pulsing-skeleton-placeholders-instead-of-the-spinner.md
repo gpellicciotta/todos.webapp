@@ -1,11 +1,11 @@
 ---
 id: T0434
-owner: ~
-needs: [T0433]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
+worktree: .plan/work/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
+status: active
+started_at: "2026-12-11T08:29:51Z"
 ended_at: —
 review: human
 preview: none
