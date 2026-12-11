@@ -5,7 +5,7 @@ session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
-status: suspended
+status: active
 started_at: "2026-12-11T17:32:51Z"
 ended_at: —
 review: human
@@ -19,9 +19,10 @@ work_duration: 1121.8
 size_approved: 13 files, 133 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T17:32:48Z"
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T17:33:18Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0444: Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close
 
@@ -81,4 +82,8 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 rejected by @gpellicciotta: The Status Add entry geometry test fails at 390 and 1280 px; make it expect the wrapped Cancel and Log row.
+  - Findings: [review-findings-1.md](T0444-add-cancel-to-add-entry-and-due-picker/review-findings-1.md).
 
