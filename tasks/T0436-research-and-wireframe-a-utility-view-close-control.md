@@ -49,13 +49,14 @@ Size estimate: 2 files, 150 lines
 - [2026-12-11] **[Doc]**
   Wireframed Options A, B, and C across Settings, Help, Recycle bin, and Stats at 390 and 1280 px.
 
-- [2026-12-11] **[Decide]**
+- [2026-12-11] **[Decided]**
   Recommended Option A (top-bar close icon before Account) and updated Utility view exit with findings and sources.
 
 - [2026-12-11] **[Verify]**
   Verified wireframes and spec with browser, unit, and markdown checks; captured before and after screenshots.
   - 76 Playwright wireframe tests passed; 17 unit tests passed.
-  - Screenshots in companion dir: before-settings-light.png and option-a/b/c captures.
+  - Before: [before-settings-light.png](T0436-research-and-wireframe-a-utility-view-close-control/before-settings-light.png).
+  - After: [after-option-a-settings-light.png](T0436-research-and-wireframe-a-utility-view-close-control/after-option-a-settings-light.png), [option-b-settings-light.png](T0436-research-and-wireframe-a-utility-view-close-control/option-b-settings-light.png), [option-c-settings-light.png](T0436-research-and-wireframe-a-utility-view-close-control/option-c-settings-light.png).
 
 - [2026-12-11] **[Verify]**
   Recorded task outcomes.
