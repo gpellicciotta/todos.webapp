@@ -26,9 +26,11 @@ Found by T0423, whose Stats actions test tolerates only this error until the fix
 Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0441.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Decided]**   The owner chose A: fix support.webapp upstream, release 0.6.1, and vendor it here.
+- [x] **[Implement]** Fix tooltip.js upstream in support.webapp T0313, with failing-first e2e tests there.
+- [x] **[Implement]** Vendor support.webapp 0.6.1 and drop both error tolerances in stats and task editor specs.
+- [x] **[Verify]**    Run the design, service worker, unit, lint, and full browser checks.
+- [x] **[Doc]**       Update the pinned version in the style guide and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -45,4 +47,10 @@ Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
   - A: fix upstream, release 0.6.1, re-vendor here.
   - B: patch vendored tooltip.js and its manifest hash.
   - C: app-side guard wrapping the tooltip element's showPopover.
+
+- [2026-12-11] **[Implement]**
+  Owner chose A; fixed upstream in support.webapp T0313, released 0.6.1, vendored it, and dropped both error tolerances; 607 browser tests pass.
+  - Files touched: 6.
+  - Lines touched: 15.
+  - Reopenings: 0.
 
