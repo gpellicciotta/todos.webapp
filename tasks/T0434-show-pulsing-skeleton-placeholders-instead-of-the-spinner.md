@@ -5,7 +5,7 @@ session: claude-20261211-423cd6
 needs: []
 branch: task/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
 worktree: .plan/work/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
-status: suspended
+status: active
 started_at: "2026-12-11T08:29:51Z"
 ended_at: —
 review: human
@@ -14,9 +14,10 @@ protocol: standard
 usage:
   worker: {turns: 5, duration_s: 3151.7, input: 192437, output: 44638, cache_read: 14042449, cache_write: 285498}
 work_duration: 11556.2
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T11:42:25Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0434: Show pulsing skeleton placeholders instead of the spinner while views and editor panels load
 
@@ -31,7 +32,7 @@ Follow the wireframes and specification that T0433 gets approved.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and browser tests.
 - [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px.
 - [x] **[Doc]**       Update the specification and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
@@ -103,4 +104,7 @@ Follow the wireframes and specification that T0433 gets approved.
 
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 2 approved by @gpellicciotta: Skeleton rows now land on the real rows in Stats and the Recycle bin.
 
