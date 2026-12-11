@@ -48,3 +48,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
   - [before 1280](T0442-restore-on-focus-field-values-on-escape-and/before-escape-1280.png).
   - [after 1280](T0442-restore-on-focus-field-values-on-escape-and/after-escape-1280.png).
 
+- [2026-12-11] **[Doc]**
+  Updated the ui-design.md audit rows, Rule 1 notes, and CHANGELOG.md.
+  - Size note: 9 counted files, 297 lines; mostly tests.
+
