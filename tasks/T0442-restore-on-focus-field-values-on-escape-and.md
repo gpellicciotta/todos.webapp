@@ -1,11 +1,11 @@
 ---
 id: T0442
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0442-restore-on-focus-field-values-on-escape-and
+worktree: .plan/work/T0442-restore-on-focus-field-values-on-escape-and
+status: active
+started_at: "2026-12-11T13:53:28Z"
 ended_at: —
 review: human
 preview: none
