@@ -21,7 +21,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the Task Editor sections of ui-design.md and commit b9a271f0.
-- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Remove the editor's Stats tab and the small tab font.
 - [ ] **[Implement]** Add the History and Stats strip to the History tab.
