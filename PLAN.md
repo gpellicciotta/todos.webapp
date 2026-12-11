@@ -20,12 +20,12 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
 - [ ] T0440 [needs: T0436, T0422] Move the utility view close button into the top bar before the account button (T0436 Option A).
+- [ ] T0437 [needs: T0435] Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
 - [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
-- [ ] T0437 [needs: T0435] Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
 - [ ] T0438 [needs: T0435] Implement inline role editing with Save and Cancel in the list Sharing section.
 - [ ] T0439 [needs: T0435] Add an explicit Create button for new food drafts on the new food route.
