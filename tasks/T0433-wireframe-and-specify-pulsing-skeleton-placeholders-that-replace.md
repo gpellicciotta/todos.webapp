@@ -57,3 +57,6 @@ Size estimate: 3 files, 150 lines
 - [2026-12-11] **[Verify]**
   Three new wireframe tests failed first, then passed with the whole wireframe suite: 80 passed.
 
+- [2026-12-11] **[Doc]**
+  Size note: touched undeclared tests/e2e/wireframes.spec.js for the skeleton tests, giving 4 counted files and 256 lines.
+
