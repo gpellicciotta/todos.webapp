@@ -5,9 +5,9 @@ session: codex-20261211-87cf04
 needs: []
 branch: task/T0447-remove-the-doubled-divider-lines-between-task-editor
 worktree: .plan/work/T0447-remove-the-doubled-divider-lines-between-task-editor
-status: active
+status: completed
 started_at: "2026-12-11T15:15:13Z"
-ended_at: —
+ended_at: "2026-12-11T15:30:47Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-11T15:29:36Z"
 reviewed_by: "@codex"
 review_session: codex-20261211-6d73c5
+completion-commit: 70a5c3e65f4959506e8b8e72faf89592c345a7f6
 ---
 # T0447: Remove the doubled divider lines between task editor Configuration sections
 
@@ -72,4 +73,7 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 - [2026-12-11] **[Review]**
   Round 1 approved by @codex: [Decided]** Approved.
   - Findings: [review-findings-1.md](T0447-remove-the-doubled-divider-lines-between-task-editor/review-findings-1.md).
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
