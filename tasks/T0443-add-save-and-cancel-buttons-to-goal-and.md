@@ -5,7 +5,7 @@ session: antigravity-20261211-61c43f
 needs: []
 branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
 worktree: .plan/work/T0443-add-save-and-cancel-buttons-to-goal-and
-status: active
+status: suspended
 started_at: "2026-12-11T14:47:59Z"
 ended_at: —
 review: human
@@ -15,6 +15,9 @@ usage:
   worker: {turns: 3, duration_s: 1527.1, input: 257456, output: 100566, cache_read: 16511851, cache_write: 196327}
 work_duration: 932.4
 contributors: "@claude"
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T15:14:50Z"
 ---
 # T0443: Add Save and Cancel buttons to Goal and Recurrence in Task Configuration
 
@@ -54,4 +57,7 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
   - Files touched: 6.
   - Lines touched: 855.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: human).
 
