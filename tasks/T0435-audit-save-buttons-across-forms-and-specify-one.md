@@ -45,7 +45,7 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Read]**
   Audited all views in src/js/views and src/js/ui for form commit controls.
 
-- [2026-12-11] **[Decide]**
+- [2026-12-11] **[Decided]**
   Defined three-mode commit rule (on change, action verb, Save/Cancel for atomic inline edits) and identified three breaking forms: Notes edit, Sharing role edit, and New food draft.
 
 - [2026-12-11] **[Doc]**
