@@ -13,9 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 729.0, input: 146, output: 40170, cache_read: 7915381, cache_write: 135493}
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T11:55:03Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261211-191b62
 ---
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
@@ -65,4 +67,8 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-11] **[Review]**
+  Round 1 rejected by @gemini: The note editing behavior, Rule 2 button hierarchy (`Cancel` secondary, `Save` primary), Escape/Enter keyboard handling, dirty-close `"Discard changes?"` dialog, docs,.
+  - Findings: [review-findings-1.md](T0437-update-note-editing-in-notes-tab-to-use/review-findings-1.md).
 
