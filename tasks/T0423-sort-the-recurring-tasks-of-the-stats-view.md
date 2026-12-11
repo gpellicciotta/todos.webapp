@@ -36,3 +36,6 @@ The weakest completion rate stays the default order.
 - [2026-12-09] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Read]**
+  Read the Stats spec, both stats.js modules, the row CSS, and the existing tests; the wireframes use the app stylesheet.
+
