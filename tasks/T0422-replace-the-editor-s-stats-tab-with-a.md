@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1568.9, input: 232, output: 66466, cache_read: 19215191, cache_write: 221420}
 ---
 # T0422: Replace the editor's Stats tab with a Stats link in History, restoring the tab font
 
