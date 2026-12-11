@@ -5,7 +5,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0434 [reason: awaiting human review] [owner: @claude] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [x] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [x] T0437 Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
-- [ ] T0439 Add an explicit Create button for new food drafts on the new food route.
+- [~] T0439 [owner: @claude] Add an explicit Create button for new food drafts on the new food route.
 - [x] T0440 Move the utility view close button into the top bar before the account button (T0436 Option A).
 - [!] T0441 [reason: needs decision: fix lives in vendored support.webapp tooltip.js; choose upstream fix, vendored patch, or app-side guard] [owner: @claude] Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [ ] T0442 Restore on-focus field values on Escape and ask Discard changes on dirty panel close.

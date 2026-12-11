@@ -1,11 +1,11 @@
 ---
 id: T0439
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0439-add-an-explicit-create-button-for-new-food
+worktree: .plan/work/T0439-add-an-explicit-create-button-for-new-food
+status: active
+started_at: "2026-12-11T12:12:52Z"
 ended_at: —
 review: human
 preview: none
