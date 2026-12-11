@@ -1,11 +1,11 @@
 ---
 id: T0447
-owner: ~
+owner: "@codex"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0447-remove-the-doubled-divider-lines-between-task-editor
+worktree: .plan/work/T0447-remove-the-doubled-divider-lines-between-task-editor
+status: active
+started_at: "2026-12-11T15:15:13Z"
 ended_at: —
 review: agent
 preview: none

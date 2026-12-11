@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0447 Remove the doubled divider lines between task editor Configuration sections.
+- [~] T0447 [owner: @codex] Remove the doubled divider lines between task editor Configuration sections.
 - [x] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [x] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [x] T0437 Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
