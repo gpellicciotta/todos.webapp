@@ -51,3 +51,9 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
 - [2026-12-11] **[Doc]**
   Updated ui-design.md Foods rules and audit rows, the foods wireframe Unit edit state, and CHANGELOG.md.
 
+- [2026-12-11] **[Verify]**
+  Size note: 589 counted lines exceed the typical line; tests add 251, and draft and unit commits share one editor's Rule 2 state.
+  - Files touched: 7.
+  - Lines touched: 589.
+  - Reopenings: 0.
+
