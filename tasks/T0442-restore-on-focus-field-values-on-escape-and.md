@@ -38,3 +38,8 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 - [2026-12-11] **[Verify]**
   Six new Escape-restore unit tests fail before implementation; guard tests for comboboxes, checkboxes, and note drafts pass.
 
+- [2026-12-11] **[Implement]**
+  Added field-restore.js and wired it into the editor panel and Settings; task-editor, list-editor, and foods needed no change.
+  - Note draft opts out with data-escape-keeps.
+  - Other Rule 2 guards stay with T0439, T0443, T0444.
+
