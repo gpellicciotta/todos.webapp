@@ -63,3 +63,9 @@ Follow the wireframes and specification that T0433 gets approved.
   Open question: Stats and Recycle bin rows land below their placeholders, under the toolbar or info line.
   - Stats search placeholder lands on the search field.
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 14.
+  - Lines touched: 742.
+  - Reopenings: 0.
+
