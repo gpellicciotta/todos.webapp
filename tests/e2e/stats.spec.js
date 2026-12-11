@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
-// The Stats overview (`STAT-5`, `STAT-6`): the user menu item, the rows weakest first, the row link, and the empty state.
+// The Stats view (`STAT-5` to `STAT-7`): the user menu item, the rows weakest first, the search, one task's stats, and the empty state.
 
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1280, height: 800 };
@@ -248,20 +248,6 @@ test('the strip label counts its periods in the singular and the plural', async 
   expect(problems).toEqual([]);
 });
 
-test('a row opens its task on the Stats tab, and closing the editor shows All tasks', async ({ page }) => {
-  const problems = watch(page);
-  await page.setViewportSize(WIDE);
-  const ids = await start(page);
-  await page.goto('/#/stats');
-  await ready(page);
-  await page.getByRole('link', { name: /Sport/ }).click();
-  await expect(page).toHaveURL(new RegExp(`#/tasks/${ids.Sport}\\?tab=stats$`));
-  await expect(page.locator('[data-editor-slot] .editor-panel')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#\/tasks$/);
-  expect(problems).toEqual([]);
-});
-
 test('a task that is not recurring leaves Stats empty, and the empty state names what makes a task appear', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(COMPACT);
@@ -319,6 +305,205 @@ for (const [label, viewport] of [['390', COMPACT], ['1280', WIDE]]) {
       }
       const [first, last] = await Promise.all([page.locator('.stats-row').first().boundingBox(), page.locator('.stats-row').last().boundingBox()]);
       expect(last.y).toBeGreaterThan(first.y);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      expect(await page.locator('.app__main').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+      expect(problems).toEqual([]);
+    });
+  }
+}
+
+/**
+ * Open the Stats view of the seeded app.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {string} [hash] the route
+ */
+async function openStats(page, hash = '/#/stats') {
+  await page.goto(hash);
+  await ready(page);
+}
+
+const search = (page) => page.getByRole('searchbox', { name: 'Search recurring tasks' });
+const names = (page) => page.locator('.stats-row__name');
+const detail = (page) => page.locator('.stats-view--task');
+
+test('the search field filters the rows by description, ignoring case, and keeps its text and focus', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(COMPACT);
+  const ids = await start(page);
+  await openStats(page);
+  await page.keyboard.press('/');
+  await expect(search(page)).toBeFocused();
+  await search(page).pressSequentially('  pAy ');
+  await expect(names(page)).toHaveText(['Pay rent']);
+  await search(page).fill('zzz');
+  await expect(page.locator('.stats-row')).toHaveCount(0);
+  await expect(page.getByText('No matching tasks.')).toBeVisible();
+  await expect(search(page)).toBeFocused();
+  // A change from another tab redraws the rows and leaves the field alone.
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const task = await store.createTask({ description: 'Zzz nap' });
+    await store.updateRules(task.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+    store.close();
+  });
+  await expect(names(page)).toHaveText(['Zzz nap']);
+  await expect(page.getByText('No matching tasks.')).toBeHidden();
+  await expect(search(page)).toBeFocused();
+  await expect(search(page)).toHaveValue('zzz');
+  await search(page).fill('sp');
+  await expect(names(page)).toHaveText(['Sport']);
+  // The text survives opening a task and returning, by the back link and from the editor.
+  await page.getByRole('link', { name: /Sport/ }).click();
+  await expect(detail(page)).toBeVisible();
+  await page.getByRole('link', { name: 'All recurring tasks' }).click();
+  await expect(search(page)).toHaveValue('sp');
+  await expect(names(page)).toHaveText(['Sport']);
+  await page.getByRole('link', { name: /Sport/ }).click();
+  await page.getByRole('link', { name: 'Open task', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`#/tasks/${ids.Sport}$`));
+  await page.goBack();
+  await expect(detail(page)).toBeVisible();
+  await page.goBack();
+  await expect(search(page)).toHaveValue('sp');
+  await expect(names(page)).toHaveText(['Sport']);
+  await search(page).fill('');
+  await expect(names(page)).toHaveCount(6);
+  expect(problems).toEqual([]);
+});
+
+test('a row opens the stats of its task, which the back link and Open task leave', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(WIDE);
+  const ids = await start(page);
+  await openStats(page);
+  await page.getByRole('link', { name: /Calories/ }).click();
+  await expect(page).toHaveURL(new RegExp(`#/stats/${ids.Calories}$`));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stats');
+  await expect(detail(page).getByRole('heading', { level: 2 })).toHaveText('Calories');
+  // The figures of local mode match the overview row: 7 of the 11 finished days.
+  await expect(page.locator('.stat-tile__value')).toHaveText(['64%', '2 days', /kcal$/, '0']);
+  await expect(page.locator('.stat-tile__note').first()).toHaveText('7 of 11 days');
+  await expect(page.locator('.stats-bar')).toHaveCount(12);
+  await expect(page.getByRole('radio', { name: '12 days' })).toBeChecked();
+  await expect(page.locator('[data-editor-slot] .editor-panel')).toHaveCount(0);
+  const panel = await openMenu(page);
+  await expect(panel.getByRole('menuitem', { name: 'Stats' })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'All recurring tasks' }).click();
+  await expect(page).toHaveURL(/#\/stats$/);
+  await expect(page.locator('.stats-row')).toHaveCount(5);
+  await page.getByRole('link', { name: /Floss/ }).click();
+  await expect(detail(page).getByText('Not enough history yet.')).toBeVisible();
+  await page.getByRole('link', { name: 'Open task', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`#/tasks/${ids.Floss}$`));
+  await expect(page.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+  expect(problems).toEqual([]);
+});
+
+test('a table period, or Enter on a chart column, opens the editor on Status at that period', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(WIDE);
+  const ids = await start(page);
+  await openStats(page, `/#/stats/${ids.Calories}`);
+  const title = page.locator('[data-part="period-title"]');
+  await page.locator('.stats-chart__plot').focus();
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`#/tasks/${ids.Calories}\\?period=11$`));
+  await expect(title).toHaveText('Wed 11 Nov');
+  await expect(title).toBeFocused();
+  await page.goBack();
+  await expect(detail(page)).toBeVisible();
+  await page.locator('label', { hasText: 'Table' }).click();
+  const link = page.locator('.stats-table__period').nth(3);
+  const text = await link.textContent();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`#/tasks/${ids.Calories}\\?period=9$`));
+  await expect(page.getByRole('tab', { name: 'Status' })).toHaveAttribute('aria-selected', 'true');
+  await expect(title).toHaveText(text);
+  await expect(title).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('a one-off, cancelled, deleted, or unknown task leads to the overview', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(WIDE);
+  const ids = await start(page);
+  await openStats(page);
+  const history = await page.evaluate(() => window.history.length);
+  for (const id of [ids['Buy paint'], ids['Dropped habit'], 'no-such-task']) {
+    await page.evaluate((hash) => location.replace(hash), `#/stats/${id}`);
+    await expect(page).toHaveURL(/#\/stats$/);
+    await expect(page.locator('.stats-row')).toHaveCount(5);
+  }
+  expect(await page.evaluate(() => window.history.length)).toBe(history);
+  // Deleting the shown task, such as in another tab, leaves its screen too.
+  await page.getByRole('link', { name: /Sport/ }).click();
+  await expect(detail(page)).toBeVisible();
+  await page.evaluate(async (id) => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    await store.deleteTask(id);
+    store.close();
+  }, ids.Sport);
+  await expect(page).toHaveURL(/#\/stats$/);
+  await expect(page.locator('.stats-row')).toHaveCount(4);
+  expect(problems).toEqual([]);
+});
+
+test('Close Stats and Escape leave the view from one task\'s stats', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(COMPACT);
+  const ids = await start(page);
+  await openStats(page, `/#/stats/${ids.Sport}`);
+  await page.getByRole('button', { name: 'Close Stats' }).click();
+  await expect(page).toHaveURL(/#\/tasks$/);
+  await openStats(page, `/#/stats/${ids.Sport}`);
+  await page.reload();
+  await ready(page);
+  await expect(detail(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/tasks$/);
+  expect(problems).toEqual([]);
+});
+
+for (const [label, viewport] of [['390', COMPACT], ['1280', WIDE]]) {
+  for (const theme of ['light', 'dark']) {
+    test(`the search field and one task's stats keep their geometry at ${label} px in the ${theme} theme`, async ({ page }) => {
+      const problems = watch(page);
+      await page.setViewportSize(viewport);
+      await page.addInitScript((value) => localStorage.setItem('todos.theme', value), theme);
+      await start(page, [...TASKS, { name: `Read the whole pile of ${'long '.repeat(20)}books`, unit: 'day', outcomes: 'cco', rules: {} }]);
+      await openStats(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const row = page.locator('.stats-row').first();
+      const [field, info, rows] = [search(page), page.locator('.info-line'), page.locator('.stats-rows')];
+      expect((await field.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await expectLeftAligned(field, rows);
+      await expectRightAligned(field, rows);
+      await expectStackedBelow(field, info);
+      await expectCloserThan(field, info, row.locator('.stats-row__name'));
+      await page.getByRole('link', { name: /Read the whole pile/ }).click();
+      const view = detail(page);
+      const [back, heading, open, stats] = [view.getByRole('link', { name: 'All recurring tasks' }), view.getByRole('heading', { level: 2 }),
+        view.getByRole('link', { name: 'Open task', exact: true }), view.locator('.stats')];
+      await expect(view.locator('.stat-tile')).toHaveCount(4);
+      const ranges = view.locator('.stats__range .segmented__option');
+      await expect(ranges).toHaveCount(3);
+      await expectTopAligned(ranges.first(), ranges.last(), { label: 'the three ranges on one line' });
+      for (const link of [back, open]) {
+        expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      }
+      await expectLeftAligned(back.locator('.icon'), heading);
+      await expectLeftAligned(heading, view.locator('.stat-tile').first());
+      await expectRightAligned(open, stats);
+      await expectStackedBelow(back, heading);
+      // The link shares the baseline of the heading's first line, which wraps. Its smaller text starts a little lower,
+      // so the bottoms of the two text boxes tell, which differ only by the difference of their descents.
+      const [headLine, openLine] = [await firstLineBox(heading), await firstLineBox(open)];
+      expect(Math.abs(headLine.y + headLine.height - (openLine.y + openLine.height)), 'heading and Open task first lines').toBeLessThanOrEqual(3);
+      await expectStackedBelow(heading, stats);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       expect(await page.locator('.app__main').evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
       expect(problems).toEqual([]);

@@ -1268,6 +1268,12 @@ function statsTable(model) {
 /** Proposed: the Stats tab of a recurring task: range, four tiles, and progress by period as a chart or a table. */
 function statsTab(o) {
   const model = o.state === 'daily' ? CALORIE_STATS : SPORT_STATS;
+  return taskEditor(o, 'Stats', model.heading, statsContent(o));
+}
+
+/** Proposed: the stats of one task, as the Stats tab and the one-task screen of Stats show them. */
+function statsContent(o) {
+  const model = o.state === 'daily' ? CALORIE_STATS : SPORT_STATS;
   const { closed, completed, rate, streak, best, average } = statsOf(model);
   const [ranges, shown] = [model.ranges, o.state === 'daily' ? 1 : 0];
   let body;
@@ -1292,7 +1298,7 @@ function statsTab(o) {
     body = section(segmented('Range', ranges, ranges[shown], 'stats__range'), 'range') + section(tiles, 'summary')
       + section(`${head}${o.state === 'table' ? statsTable(model) : statsChart(model, tip)}${annotation}`, 'chart');
   }
-  return taskEditor(o, 'Stats', model.heading, `<div class="stats">${body}</div>`);
+  return `<div class="stats">${body}</div>`;
 }
 
 /** Proposed: one row of the Stats overview, from a string of outcomes, oldest first: c completed, f failed, o open. */
@@ -1313,7 +1319,7 @@ function statsRow(task) {
   const failed = closed.length - completed;
   const open = task.outcomes.includes('o') ? ', 1 open' : '';
   const dots = [...task.outcomes].map((mark) => icon(`status-${OUTCOME_OF[mark]}`, 'stats-dot').replace('<svg ', `<svg data-status="${OUTCOME_OF[mark]}" `)).join('');
-  return `<li class="stats-row"><a class="stats-row__open" href="#/tasks/task" data-wf-go="task-editor-stats">`
+  return `<li class="stats-row"><a class="stats-row__open" href="#/stats/task" data-wf-go="stats/task">`
     + `<span class="stats-row__name">${task.text}</span>`
     + `<span class="stats-row__rate">${Math.round((completed / closed.length) * 100)}%${hidden(' completed')}</span>`
     + `<span class="stats-row__meta"><span class="task-row__repeat">${icon('repeat', 'icon--sm')}${task.repeat}</span> · ${task.goal}${task.ended ? ` · ${task.ended}` : ''}</span>`
@@ -1321,8 +1327,12 @@ function statsRow(task) {
     + `<span class="stats-dots" role="img" aria-label="Last ${task.outcomes.length} ${task.unit}s: ${completed} completed, ${failed} failed${open}">${dots}</span></a></li>`;
 }
 
-/** Proposed: Stats, a utility view from the user menu: every recurring task, the weakest first, each opening its Stats tab. */
+/** Proposed: Stats, a utility view from the user menu: a search over the recurring tasks, the weakest first, each opening its stats. */
 function statsView(o) {
+  if (o.state === 'task') {
+    return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view stats-view--task"><a class="stats-view__back" href="#/stats" data-wf-go="stats">${icon('back', 'icon--sm')}All recurring tasks</a>`
+      + `<div class="stats-view__head"><h2 class="stats-view__title">${SPORT_STATS.heading}</h2><a class="stats-view__open" href="#/tasks/task" data-wf-go="task-editor">Open task</a></div>${statsContent(o)}</div>` });
+  }
   if (o.state === 'empty') {
     return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view"><div class="empty-state">${icon('stats', 'empty-state__icon')}<p class="empty-state__title">No recurring tasks.</p>`
       + '<p class="empty-state__text">Stats appear here once a task repeats. Set its Recurrence in the task\'s Configuration.</p><div class="empty-state__actions"><a class="button button--quiet" href="#/tasks">Open All tasks</a></div></div></div>' });
@@ -1331,10 +1341,12 @@ function statsView(o) {
   const active = STATS_TASKS.filter((task) => !task.ended).sort((a, b) => rate(a) - rate(b) || a.text.localeCompare(b.text));
   const rows = [...active, ...STATS_TASKS.filter((task) => task.ended)];
   const legend = `<ul class="stats-legend__items" aria-label="Key">${['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item">${icon(`status-${status}`, 'stats-dot').replace('<svg ', `<svg data-status="${status}" `)}${OUTCOME_NAMES[status]}</li>`).join('')}</ul>`;
+  const missing = o.state === 'no-match';
+  const find = `<input class="field__control stats-view__find" type="search" aria-label="Search recurring tasks" placeholder="Search recurring tasks"${missing ? ' value="garden"' : ''}>`;
   return shell({
     ...o, title: 'Stats', dataView: 'stats',
-    view: `<div class="stats-view"><div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, weakest first · the share completed over each one's last 12 periods</p></div>${legend}`
-      + `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul></div>`,
+    view: `<div class="stats-view">${find}<div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, weakest first · the share completed over each one's last 12 periods</p></div>${legend}`
+      + `${missing ? '<p class="stats-view__nomatch">No matching tasks.</p>' : `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul>`}</div>`,
   });
 }
 
@@ -2160,7 +2172,7 @@ const SCREENS = [
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty')], render: recycleBin },
-  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. A row opens that task on its Stats tab.', states: [state('rows', 'Recurring tasks'), state('empty', 'No recurring tasks')], render: statsView },
+  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. The search field filters the rows, and a row opens the stats of its task.', states: [state('rows', 'Recurring tasks'), state('no-match', 'No match'), state('task', 'One task'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },

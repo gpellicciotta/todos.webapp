@@ -1,19 +1,24 @@
 /**
- * Stats overview: every recurring task with its completion rate, streak, and a strip of its last 12 periods (`STAT-5`).
+ * Stats view: every recurring task with its completion rate, streak, and a strip of its last 12 periods (`STAT-5`),
+ * and the stats of one task (`STAT-7`).
  *
  * A utility view that the user menu opens at `#/stats`. Rows sort weakest rate first, then rows without enough history,
- * then ended series. A row is one link to its task on the Stats tab, `#/tasks/{{task-id}}?tab=stats`.
+ * then ended series. A search field filters them by description. A row is one link to `#/stats/{{task-id}}`, which shows
+ * the range, tiles, and chart or table of task-stats.js; a period there opens the editor on Status.
  * Cancelled and deleted tasks stay out. The figures derive from the occurrences the app already reads (`STAT-6`):
  * the service route while connected, the local stores in local mode and when the service cannot answer; nothing is stored.
  * See docs/specs/ui-design.md, Stats.
  */
 
 import { fullOccurrence, isRecurring, statusOf } from '../core/occurrences.js';
+import { FIND_MAX_LENGTH, foldText } from '../core/list-find.js';
 import { overviewOf, sortOverview } from '../core/stats.js';
 import { formatRoute } from '../ui/router.js';
 import { make } from '../ui/dom.js';
+import { renderLinks } from '../ui/markdown.js';
 import { readServerOccurrences } from './task-history.js';
 import { spriteIcon } from './task-list.js';
+import { createTaskStats } from './task-stats.js';
 
 /** How many tasks read their server occurrences at the same time. */
 const PARALLEL_READS = 6;
@@ -25,6 +30,10 @@ const STRINGS = Object.freeze({
   emptyTitle: 'No recurring tasks.',
   emptyText: 'Stats appear here once a task repeats. Set its Recurrence in the task\'s Configuration.',
   openAll: 'Open All tasks',
+  find: 'Search recurring tasks',
+  noMatch: 'No matching tasks.',
+  back: 'All recurring tasks',
+  openTask: 'Open task',
   completed: ' completed',
   noRate: '–',
   noHistory: 'Not enough history yet.',
@@ -38,6 +47,15 @@ const STRINGS = Object.freeze({
 });
 
 const endedFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+
+/**
+ * Tell whether a task has stats in this view.
+ * @param {object|null|undefined} task the task
+ * @returns {boolean} true for a recurring task that is neither cancelled nor deleted
+ */
+function hasStats(task) {
+  return Boolean(task) && !task['deletion-time'] && isRecurring(task['lifecycle-rules']) && statusOf(task) !== 'cancelled';
+}
 
 /**
  * Create a status dot: the status icon of the period outcome.
@@ -60,7 +78,7 @@ function dot(doc, status) {
 function rowOf(doc, row) {
   const item = make(doc, 'li', 'stats-row');
   const link = make(doc, 'a', 'stats-row__open');
-  link.href = `${formatRoute('task', { taskId: row.id })}?tab=stats`;
+  link.href = formatRoute('stats-task', { taskId: row.id });
   const name = make(doc, 'span', 'stats-row__name', row.name);
   const rate = make(doc, 'span', 'stats-row__rate', row.rate === null ? STRINGS.noRate : `${Math.round(row.rate * 100)}%`);
   if (row.rate !== null) {
@@ -92,22 +110,54 @@ function rowOf(doc, row) {
 }
 
 /**
- * Mount the Stats overview into a view element.
+ * Mount the Stats view into a view element: the overview, or the stats of the task that the route names.
  * @param {HTMLElement} view the view element
  * @param {object} options the options
  * @param {object} options.store the store facade
  * @param {object} [options.session] the session; connected sessions read occurrences from the service
  * @param {{send: Function}} [options.api] the API client
  * @param {() => Date} [options.now] the clock
- * @returns {{update: () => void, idle: () => Promise<void>, destroy: () => void}} the controller
+ * @param {{find?: string}} [options.memory] keeps the search text of the overview for the session
+ * @param {(hash: string, settings?: {replace?: boolean}) => void} [options.navigate] opens a route
+ * @returns {{update: (route: object) => void, idle: () => Promise<void>, destroy: () => void}} the controller
  */
-export function mountStats(view, { store, session = null, api = null, now = () => new Date() }) {
+export function mountStats(view, { store, session = null, api = null, now = () => new Date(), memory = {}, navigate = () => {} }) {
   const doc = view.ownerDocument;
   const root = make(doc, 'div', 'stats-view');
   view.append(root);
   const recorded = new Map();
   let pending = null;
   let reading = 0;
+  /** The task of a `#/stats/{{task-id}}` route, or null on the overview. */
+  let taskId = null;
+  let task = null;
+  let taskStats = null;
+  /** The rows of the overview, each with its folded description. */
+  let entries = [];
+
+  // The search field outlives the redraws, so it keeps its focus and text while the rows follow the store.
+  const find = make(doc, 'input', 'field__control stats-view__find');
+  Object.assign(find, { type: 'search', placeholder: STRINGS.find, maxLength: FIND_MAX_LENGTH, autocomplete: 'off', spellcheck: false, value: memory.find ?? '' });
+  find.setAttribute('aria-label', STRINGS.find);
+  find.dataset.shortcut = 'search';
+  const body = make(doc, 'div', 'stats-view__body');
+  const list = make(doc, 'ul', 'stats-rows');
+  list.setAttribute('aria-label', STRINGS.label);
+  const noMatch = make(doc, 'p', 'stats-view__nomatch', STRINGS.noMatch);
+  noMatch.setAttribute('role', 'status');
+
+  /** Show the rows whose description contains the typed text, or the line that none does. */
+  function showMatches() {
+    const needle = foldText(find.value.trim());
+    const matching = entries.filter((entry) => entry.text.includes(needle));
+    list.replaceChildren(...matching.map((entry) => entry.item));
+    list.hidden = matching.length === 0;
+    noMatch.hidden = matching.length > 0;
+  }
+  find.addEventListener('input', () => {
+    memory.find = find.value;
+    showMatches();
+  });
 
   /**
    * Read the occurrences of a task from the service while connected, or from the local stores.
@@ -135,6 +185,10 @@ export function mountStats(view, { store, session = null, api = null, now = () =
    * @param {object[]} rows the sorted overview rows
    */
   function draw(rows) {
+    if (!body.isConnected) {
+      root.replaceChildren(find, body);
+    }
+    find.hidden = rows.length === 0;
     if (rows.length === 0) {
       const empty = make(doc, 'div', 'empty-state');
       const actions = make(doc, 'div', 'empty-state__actions');
@@ -143,7 +197,7 @@ export function mountStats(view, { store, session = null, api = null, now = () =
       actions.append(open);
       empty.append(spriteIcon(doc, 'stats', 'icon empty-state__icon'), make(doc, 'p', 'empty-state__title', STRINGS.emptyTitle),
         make(doc, 'p', 'empty-state__text', STRINGS.emptyText), actions);
-      root.replaceChildren(empty);
+      body.replaceChildren(empty);
       return;
     }
     const info = make(doc, 'div', 'info-line');
@@ -155,19 +209,63 @@ export function mountStats(view, { store, session = null, api = null, now = () =
       item.append(dot(doc, status), doc.createTextNode(STRINGS.names[status]));
       key.append(item);
     }
-    const list = make(doc, 'ul', 'stats-rows');
-    list.setAttribute('aria-label', STRINGS.label);
-    list.append(...rows.map((row) => rowOf(doc, row)));
-    root.replaceChildren(info, key, list);
+    entries = rows.map((row) => ({ text: foldText(row.name), item: rowOf(doc, row) }));
+    showMatches();
+    body.replaceChildren(info, key, list, noMatch);
+  }
+
+  /**
+   * Build the screen of one task: the way back, the description with Open task, and its stats.
+   * @returns {{title: HTMLElement, stats: ReturnType<typeof createTaskStats>}} the parts that change
+   */
+  function buildTask() {
+    const back = make(doc, 'a', 'stats-view__back');
+    back.href = formatRoute('stats');
+    back.append(spriteIcon(doc, 'back', 'icon icon--sm'), STRINGS.back);
+    const head = make(doc, 'div', 'stats-view__head');
+    const title = make(doc, 'h2', 'stats-view__title');
+    const open = make(doc, 'a', 'stats-view__open', STRINGS.openTask);
+    open.href = formatRoute('task', { taskId });
+    head.append(title, open);
+    const stats = createTaskStats({
+      document: doc, store, taskId, api, session,
+      dayOptions: () => ({ timeZone: task?.['lifecycle-rules']?.timezone, now: now() }),
+      task: () => task,
+      onOpenPeriod: (occurrence) => navigate(`${formatRoute('task', { taskId })}?period=${occurrence.occurrence}`),
+    });
+    root.classList.add('stats-view--task');
+    root.replaceChildren(back, head, stats.element);
+    return { title, stats };
+  }
+
+  /**
+   * Read the task of the route and show its stats; a task without stats leads to the overview.
+   * @returns {Promise<void>} resolves once drawn
+   */
+  async function loadTask() {
+    const mine = ++reading;
+    const next = await store.getTask(taskId);
+    if (mine !== reading) {
+      return;
+    }
+    if (!hasStats(next)) {
+      navigate(formatRoute('stats'), { replace: true });
+      return;
+    }
+    task = next;
+    const shown = Boolean(taskStats);
+    taskStats ??= buildTask();
+    taskStats.title.replaceChildren(...renderLinks(task.description, doc));
+    await (shown ? taskStats.stats.refresh() : taskStats.stats.load());
   }
 
   /**
    * Read the recurring tasks and their occurrences, then draw; a newer read replaces an older one.
    * @returns {Promise<void>} resolves once drawn
    */
-  async function load() {
+  async function loadOverview() {
     const mine = ++reading;
-    const tasks = (await store.listTasks()).filter((task) => isRecurring(task['lifecycle-rules']) && statusOf(task) !== 'cancelled');
+    const tasks = (await store.listTasks()).filter(hasStats);
     // Forget the server reads of tasks that left the overview, such as deleted ones.
     const shown = new Set(tasks.map((task) => task.id));
     [...recorded.keys()].filter((id) => !shown.has(id)).forEach((id) => recorded.delete(id));
@@ -189,7 +287,7 @@ export function mountStats(view, { store, session = null, api = null, now = () =
   function refresh() {
     pending ??= Promise.resolve().then(() => {
       pending = null;
-      return load();
+      return taskId ? loadTask() : loadOverview();
     }).catch((error) => {
       (error?.name === 'InvalidStateError' ? console.warn : console.error)('Stats failed to render:', error);
     });
@@ -197,11 +295,17 @@ export function mountStats(view, { store, session = null, api = null, now = () =
   }
 
   const unsubscribe = store.subscribe(refresh);
+  // The read starts a microtask later, after the router's first `update` has named the task.
   const first = refresh();
 
   return {
-    /** Follow a route of this view; Stats has no sub-routes. */
-    update() {},
+    /**
+     * Follow the route that mounted the view; each screen of Stats mounts its own.
+     * @param {object} route the route, from the router
+     */
+    update(route) {
+      taskId = route.params.taskId ?? null;
+    },
 
     /**
      * Wait for the first render.

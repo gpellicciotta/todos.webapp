@@ -402,6 +402,9 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
     The repeat group and the `.stats-row__goal` text are items of one flex row with `align-items: flex-start`, so their first lines align; a baseline alignment would use the icon's bottom edge.
     Narrow, it takes two lines and a dot strip; from a 40rem container it takes one line with the dots, rate, and streak in fixed columns.
     `.stats-dot` is the status icon itself (`status-completed`, `status-failed`, or `status-in-progress`) at `--icon-md`, colored as in a task row.
+  - `.stats-view__find` is the full-width search field above the rows; `.stats-view__nomatch` replaces rows without a match.
+  - `.stats-view--task` heads one task's stats with the `.stats-view__back` link, then `.stats-view__head`.
+    The head aligns `.stats-view__title` and the `.stats-view__open` link on their first baseline; both links are 44 px targets.
   - **[Decided]** The bars follow the status icons: Completed and Failed are solid, as their filled icons are, and the open period is striped, as its half-filled icon is.
     Rejected: a hatched Failed bar and an outlined open bar, which matched no status icon.
     Rejected: a stacked bar by outcome, which hides the period value that the target line compares.

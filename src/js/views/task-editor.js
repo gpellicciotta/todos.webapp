@@ -262,6 +262,8 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   // A server reply that arrived after its wait ran out, for the next read of the events to use.
   let lateEvents = null;
   let statsRead = null;
+  /** The period heading to focus once the panel shows, for a route that opens a period. */
+  let periodTarget = null;
   let remoteLoaded = false;
   let localEventIds = new Set();
   let localEventsLoaded = false;
@@ -797,6 +799,26 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     showTab('status');
     fillStatus();
     (!periodNav.hidden ? periodTitle : statusLine).focus();
+  }
+
+  /**
+   * Switch to Status at the period with a number, as the `period` query of the route names it.
+   * @param {number} number the occurrence number
+   */
+  async function openPeriodNumber(number) {
+    if (!task || destroyed) {
+      return;
+    }
+    await loadPastData();
+    if (destroyed || !task) {
+      return;
+    }
+    const occurrence = knownOccurrences(displayTask(task, now())).find((item) => item.occurrence === number);
+    if (occurrence) {
+      await openPeriod(occurrence);
+      // A panel that is still hidden cannot take focus, so the reveal focuses the period again.
+      periodTarget = !periodNav.hidden ? periodTitle : statusLine;
+    }
   }
 
   prevPeriod.addEventListener('click', () => movePeriod(-1));
@@ -2478,9 +2500,16 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   const unsubscribe = store.subscribe(() => refresh());
-  // A task that opens on Stats shows once the stats are filled too.
-  const ready = refresh().then(async (shows) => {
+  const filled = refresh();
+  // Stats opens a period through `#/tasks/{{task-id}}?period={{occurrence}}`.
+  const routePeriod = Number(new URLSearchParams(route.query ?? '').get('period'));
+  // The wait counts from now, so a server that does not answer holds the panel only once.
+  const periodOpened = routePeriod > 0 ? within(filled.then(() => openPeriodNumber(routePeriod))
+    .catch((error) => console.error('Opening the period failed:', error))) : null;
+  // A task that opens on Stats shows once the stats are filled too, and one that opens on a period once it shows.
+  const ready = filled.then(async (shows) => {
     await statsRead;
+    await periodOpened;
     return shows;
   });
 
@@ -2488,7 +2517,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     ready,
     reveal({ focus }) {
       if (focus && task && !addFieldKeepsFocus(doc)) {
-        (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab]).focus();
+        (periodTarget ?? (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab])).focus();
       }
     },
     idle: () => ready,

@@ -992,6 +992,14 @@ test('Stats tiles, chart, table, and rows align at a phone and a desktop width',
     const height = await first.locator('.stats-row__open').evaluate((node) => node.getBoundingClientRect().height);
     expect(height, `${title} a row is a 44 px target`).toBeGreaterThanOrEqual(44);
   }
+  await show(page, 'stats', 'task', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const view = frame.locator('.stats-view--task');
+    await expectLeftAligned(view.locator('.stats-view__title'), view.locator('.stat-tile').first(), { label: `${title} heading over the tiles` });
+    await expectRightAligned(view.locator('.stats-view__open'), view.locator('.stats'), { label: `${title} Open task at the end` });
+    await expectStackedBelow(view.locator('.stats-view__back'), view.locator('.stats-view__title'), { label: `${title} back link over the heading` });
+  }
   expect(problems).toEqual([]);
 });
 

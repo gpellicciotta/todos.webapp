@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Added a search field to Stats and a screen per recurring task, which a row now opens instead of the editor (`STAT-7`).
 - FrontEnd: Opened each editor panel only once complete, without the brief recycle bin banner, empty entries, or late content, with a spinner after 300 ms.
 - FrontEnd: Kept the time target fields on one row when their error shows, with the message once under the row.
 - DevEx: Split the wireframe entry form tests into one test per case, so they no longer exceed their 30 second timeout under load.

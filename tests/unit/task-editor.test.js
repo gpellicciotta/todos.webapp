@@ -304,7 +304,7 @@ describe('mountTaskEditor reveal', () => {
    * Open the task editor of the fake store in a panel.
    * @param {object} [context] more editor context, such as a connected session
    */
-  function open(context = {}) {
+  function open(context = {}, query = '') {
     panel = createEditorPanel({
       slot: document.querySelector('[data-editor-slot]'), close: vi.fn(),
       editors: { task: (view, route) => {
@@ -312,7 +312,7 @@ describe('mountTaskEditor reveal', () => {
         return editor;
       } },
     });
-    panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
+    panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' }, query });
   }
 
   beforeEach(() => {
@@ -354,6 +354,18 @@ describe('mountTaskEditor reveal', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(slot.querySelectorAll('[data-part="entries"] li')).toHaveLength(1);
     expect(api.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds a panel that opens on a period only once for 5 seconds of an unanswered server', async () => {
+    vi.useFakeTimers();
+    const api = { send: vi.fn(() => new Promise(() => {})) };
+    open({ api, session: { state: () => 'connected' } }, 'period=1');
+    const slot = document.querySelector('[data-editor-slot]');
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(slot.hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(slot.hidden).toBe(false);
+    expect(slot.querySelector('textarea[name="description"]').value).toBe('Buy paint');
   });
 });
 

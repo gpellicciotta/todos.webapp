@@ -1283,7 +1283,7 @@
 
       <section class="gallery-section" id="stats" aria-labelledby="stats-title" data-gallery-group="app">
         <h2 id="stats-title">Stats</h2>
-        <p>The building blocks of the Stats of a recurring task and of the Stats overview: the app icon, four stat tiles, a column chart, its table view, and overview rows.</p>
+        <p>The building blocks of the Stats of a recurring task and of the Stats overview: the app icon, four stat tiles, a column chart, its table view, overview rows with their search field, and the head of one task's screen.</p>
         <p>Color never carries an outcome alone: Completed is a solid fill, Failed is a solid red fill, and the open period is striped, as the half-filled in-progress icon suggests.</p>
         <h3>Icon and tokens</h3>
         <dl class="specimens">
@@ -1388,6 +1388,16 @@
             <span class="stats-dots" role="img" aria-label="Last 12 days: 11 completed, 1 failed"><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="failed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-failed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg><svg class="icon stats-dot" data-status="completed" aria-hidden="true" focusable="false"><use href="../img/icons.svg#status-completed"/></svg></span>
           </a></li>
         </ul>
+        <h3>Search and no match</h3>
+        <div class="stats-view">
+          <input class="field__control stats-view__find" type="search" aria-label="Search recurring tasks" placeholder="Search recurring tasks" value="garden">
+          <p class="stats-view__nomatch">No matching tasks.</p>
+        </div>
+        <h3>One task head</h3>
+        <div class="stats-view stats-view--task">
+          <a class="stats-view__back" href="#stats"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#back"/></svg>All recurring tasks</a>
+          <div class="stats-view__head"><h4 class="stats-view__title">Go to the gym</h4><a class="stats-view__open" href="#stats">Open task</a></div>
+        </div>
       </section>
 
       <section class="gallery-section" id="task-list" aria-labelledby="task-list-title" data-gallery-group="patterns">

@@ -31,6 +31,7 @@ const ROUTES = [
   { name: 'settings', path: 'settings', view: 'settings', editor: null },
   { name: 'help', path: 'help', view: 'help', editor: null },
   { name: 'stats', path: 'stats', view: 'stats', editor: null },
+  { name: 'stats-task', path: 'stats/:taskId', view: 'stats', editor: null },
   { name: 'sync-log', path: 'settings/sync-log', view: 'sync-log', editor: null },
   { name: 'inbox', path: 'inbox', view: 'inbox', editor: null },
   // The alias of the Auth return: it opens Settings, which scrolls to the Connection section and replaces the address.
@@ -86,7 +87,9 @@ export function parseRoute(hash) {
   for (const route of ROUTES) {
     const params = match(route.segments, segments);
     if (params) {
-      const viewKey = params.listId ? `${route.view}/${params.listId}` : route.view;
+      // A list, and a screen of one task such as `#/stats/{{task-id}}`, is a view of its own; an editor keeps its view.
+      const scope = params.listId ?? (route.editor ? undefined : params.taskId);
+      const viewKey = scope ? `${route.view}/${scope}` : route.view;
       return { name: route.name, params, view: route.view, editor: route.editor, viewKey, hash, query };
     }
   }

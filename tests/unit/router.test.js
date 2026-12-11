@@ -99,6 +99,12 @@ describe('parseRoute and formatRoute', () => {
     expect(parseRoute(`#/lists/${LIST}/view-options`).viewKey).toBe(parseRoute(`#/lists/${LIST}`).viewKey);
   });
 
+  it('keys the Stats screen of one task apart from the overview, so each keeps its scroll position', () => {
+    expect(parseRoute('#/stats').viewKey).toBe('stats');
+    expect(parseRoute(`#/stats/${TASK}`)).toMatchObject({ name: 'stats-task', view: 'stats', editor: null, viewKey: `stats/${TASK}` });
+    expect(formatRoute('stats-task', { taskId: TASK })).toBe(`#/stats/${TASK}`);
+  });
+
   it('round-trips identifiers that need encoding', () => {
     const hash = formatRoute('list', { listId: 'a b/c' });
     expect(hash).toBe('#/lists/a%20b%2Fc');

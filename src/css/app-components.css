@@ -1437,10 +1437,22 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
  * Completed and Failed are solid fills, as their status icons are; in progress is striped, as its half-filled icon suggests. Period dots are the status icons themselves.
  */
 .stats { display: grid; min-inline-size: 0; font-variant-numeric: tabular-nums; }
-.stats-view { display: grid; gap: var(--space-3); align-content: start; max-inline-size: var(--width-main); padding-block-end: var(--space-4); }
+.stats-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-content: start; max-inline-size: var(--width-main); padding-block-end: var(--space-4); }
+.stats-view__body { display: contents; }
+.stats-view__find { box-sizing: border-box; inline-size: 100%; min-block-size: var(--target-min); }
+.stats-view__nomatch { margin: 0; padding: var(--space-3) var(--space-2); color: var(--color-text-muted); }
+/* One task: the way back, then the description with Open task on its first line; both links are 44 px targets. */
+.stats-view__back, .stats-view__open { display: inline-flex; gap: var(--space-1); align-items: center; min-block-size: var(--target-min); color: var(--color-link); }
+.stats-view__back { justify-self: start; }
+.stats-view__head { display: flex; gap: var(--space-3); align-items: baseline; justify-content: space-between; }
+.stats-view__title { min-inline-size: 0; margin: 0; font-size: var(--text-xl); line-height: var(--leading-tight); overflow-wrap: anywhere; }
+/* The negative margins keep the 44 px link from raising the first line of the head. */
+.stats-view__open { flex: none; margin-block: calc((1lh - var(--target-min)) / 2); }
 .stats__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-block-end: var(--space-3); }
 .stats__head > .editor-panel__section-title { margin: 0; }
 .stats__head > .segmented { flex: 0 1 16rem; margin-inline-start: auto; }
+/* Three ranges stay on one line, in the editor panel as in the Stats view. */
+.stats .segmented__options { grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-12) + var(--space-3))), 1fr)); }
 .stats__note { margin: var(--space-2) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 /* Stat tiles: a label, one large value, and a note; two across in the editor panel, more where there is room. */
 .stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }

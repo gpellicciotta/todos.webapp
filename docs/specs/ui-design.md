@@ -299,6 +299,7 @@ Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](
 - `#/lists/new`: the list editor for a new list.
 - `#/bin`: recycle bin.
 - `#/stats`: the Stats overview of recurring tasks.
+- `#/stats/{{task-id}}`: one recurring task's stats.
 - `#/foods`: Foods screen.
 - `#/foods/new`: Foods with the new food editor open.
 - `#/foods/{{food-id}}`: Foods with that food's editor open.
@@ -1269,6 +1270,7 @@ Wireframe: [Stats](../design/ui-wireframes.html#task-editor-stats).
   - The tooltip stays inside the panel and the screen: a column near either end shifts it sideways.
   - The plot is one tab stop; Left, Right, Home, and End move between columns, and Escape hides the tooltip.
   - Enter opens Status at that period and moves focus to its period title (`TSK-25`).
+    From the Stats view it opens the editor through `#/tasks/{{task-id}}?period={{occurrence}}`.
   - Columns can be narrower than 44 px, so the table view is the touch path to a period.
 - **[Decided]** The table view lists the same values, newest first: the unit (Day, Week), the measure (Checks, Time, Amount, or Value), and Outcome with its icon and words.
   - Each period is a link that opens Status at it; rows are 44 px tall.
@@ -1418,13 +1420,17 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
   Shift works on the whole 44 px target around the box, and a Shift press there selects no page text.
 
 ### Stats
-Wireframe: [Stats](../design/ui-wireframes.html#stats); one task: [Stats tab](#stats-tab).
+Wireframes: [Stats](../design/ui-wireframes.html#stats), including no match and one task.
 
 - **[Decided]** Stats is a utility view that the user menu opens, with the close button of [Utility view exit](#utility-view-exit).
   Rejected: a sidebar and bottom bar item, which would cost bar width for a view used now and then.
 - It lists every recurring task that is not cancelled or deleted; ended series follow the others (`STAT-5`).
 - **[Decided]** Rows sort by completion rate, lowest first, then by name.
   Rejected: sorting by name, which would bury the tasks that need attention.
+- **[Decided]** A search field heads the overview and filters rows by description while the user types (`STAT-7`).
+  Matching ignores case and, as in other find fields, accents. `/` focuses the field.
+  Without a match, "No matching tasks." replaces the rows and the field keeps focus.
+  The typed text lasts for the session.
 - The info line reads "6 recurring tasks, weakest first · the share completed over each one's last 12 periods".
   A key under it names the three dots: solid green Completed, red ring Failed, light blue In progress.
 - **[Decided]** Each row spans two lines, with a strip of dots under them:
@@ -1437,10 +1443,20 @@ Wireframe: [Stats](../design/ui-wireframes.html#stats); one task: [Stats tab](#s
 - **[Decided]** Rows without two finished periods follow the rated rows and precede ended series; their rate shows a dash and their streak slot reads "Not enough history yet."
 - While connected, each row reads its occurrences from the service route, as [History](#history-tab) does; local mode and a failed read use the local stores (`STAT-6`).
   [stats.js](../../src/js/views/stats.js) builds the view; `overviewOf` and `sortOverview` in [stats.js](../../src/js/core/stats.js) compute the rows.
-- A row opens that task on its Stats tab, through `#/tasks/{{task-id}}?tab=stats`; closing the editor shows All tasks.
+- **[Decided]** A row opens `#/stats/{{task-id}}`, the stats of that task, in the Stats view (`STAT-7`).
 - From 40rem of list width, a row becomes one line: name and meta, then the dots, the rate, and the streak, centered on one line.
 - Rows are at least 44 px tall and the whole row is one link; the dots carry a summary for screen readers, such as "Last 12 days: 7 completed, 4 failed, 1 open".
 - The empty state reads "No recurring tasks." with "Stats appear here once a task repeats. Set its Recurrence in the task's Configuration." and an `Open All tasks` button.
+
+#### One task
+- It holds, in order:
+  - An `All recurring tasks` link back to the overview.
+  - The task description as heading, with an `Open task` link to the editor at its end.
+  - The range, tiles, and chart or table of the [Stats tab](#stats-tab), unchanged.
+- **[Decided]** A table period, or Enter on a chart column, opens the editor on Status at that period.
+- **[Decided]** A one-off, cancelled, deleted, or unknown task replaces the address with `#/stats`.
+- Close Stats and Escape leave the view, as on the overview; the user menu item stays marked current.
+- The overview and each task keep their own scroll position.
 
 #### Design alternatives
 - **A.** A Stats tab per recurring task, plus one overview from the user menu (chosen).
@@ -1668,7 +1684,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 Wireframes: [Stats](../design/ui-wireframes.html#stats) and [Stats tab](../design/ui-wireframes.html#task-editor-stats).
 
 1. The user opens the user menu and selects Stats; rows list the recurring tasks, the weakest first (`STAT-5`).
-2. Calories shows 64%, a 2-day streak, and 12 dots; selecting its row opens its editor on Stats.
+2. Calories shows 64%, a 2-day streak, and 12 dots; selecting its row shows its stats (`STAT-7`).
 3. The tiles show the rate, streak, average, and entries; the chart shows each day against the 1,600 kcal limit (`STAT-1`, `STAT-3`).
 4. The user chooses `30 days`; the tiles and the chart follow (`STAT-4`).
 5. They hover or focus a failed column to read its value, then switch to Table and open that day in Status (`TSK-25`).
