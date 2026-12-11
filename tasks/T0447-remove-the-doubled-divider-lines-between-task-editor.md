@@ -14,6 +14,9 @@ protocol: standard
 work_duration: 90.3
 usage:
   worker: {turns: 1, duration_s: 485.3, input: 53299, output: 8057, cache_read: 3261824, cache_write: 0}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T15:29:36Z"
 ---
 # T0447: Remove the doubled divider lines between task editor Configuration sections
 
@@ -59,4 +62,7 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
   - Files touched: 5.
   - Lines touched: 40.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
