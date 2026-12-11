@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
@@ -25,3 +25,7 @@ Restore on-focus field values on Escape and ask Discard changes on dirty panel c
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Review]**
+  Review raised from agent to human.
+
