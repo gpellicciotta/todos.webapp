@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Moved to support.webapp 0.6.1, so a keyboard-closed actions menu shows its button's label instead of logging a tooltip error.
 - DevEx: Capped Vitest unit tests at two workers to reduce machine load; override with `VITEST_MAX_WORKERS`.
 - FrontEnd: Replaced the loading spinner of slow views and editor panels with pulsing skeletons in their shape, still after 300 ms.
 - FrontEnd: Gave note edits a secondary Cancel and primary Save, Escape from any edit control, and a "Discard changes?" question on a dirty panel close.

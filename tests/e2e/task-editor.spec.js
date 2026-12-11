@@ -1278,8 +1278,7 @@ for (const width of [390, 1280]) {
     await reopened.getByRole('button', { name: 'Close the task editor' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(reopened).toHaveCount(0);
-    // T0441: picking Edit while the More button holds keyboard focus logs this vendored tooltip error; nothing else may.
-    expect(problems.filter((problem) => !problem.includes('Invalid to show a popover during another show operation'))).toEqual([]);
+    expect(problems).toEqual([]);
   });
 }
 

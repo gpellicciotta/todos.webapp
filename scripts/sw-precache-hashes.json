@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11.11",
+  "version": "2026-12-11.13",
   "files": {
     "index.html": "463f50d35f9fb88b097d6d56ca927d795cfb3d7958fcb455a5f6d346a3e3f9f0",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -151,7 +151,7 @@
     "vendor/design/css/deprecated.css": "f5b67594ccf930286f59d83f78f07ddf84ca6fb7bf6d70fd22e0387dae45bdf5",
     "vendor/design/css/page.css": "31365a01e8808849616338fa248e1a08c6413a880730e30a3896e6cf2b5537f1",
     "vendor/design/css/reset.css": "4cd4f022ce9dd0478471932eea71a172e76a4b0af039a4ab9b1800d41ab55f1d",
-    "vendor/design/css/shell.css": "79490ff3cbbdb0337c4cad8663d895540dcd1a7514663dfb9f53641e34ea2c2b",
+    "vendor/design/css/shell.css": "f08e0eb22b92141d0d7543566165124dbc8e642c50ec9a0423ac357c70a03ad8",
     "vendor/design/css/style.css": "2af26f51b6fe603634d187dbb2a60e187fb09f56abb5008f8f19283ea08c6ced",
     "vendor/design/js/account-menu.js": "52093c0e6e6e634d5f392c6efe5aa3b56ced3e1e7ff4be545645faa72c944835",
     "vendor/design/js/anchor.js": "e5c07e7b1879b06d55cd86dd70b7779d7678112d4d8b34d8e4b09d74957b9a00",
@@ -176,7 +176,7 @@
     "vendor/design/js/tabs.js": "432f866607038042a273595c9398478a84edcdfeccf1f09ef71f9a9a2bd33944",
     "vendor/design/js/theme-boot.js": "be3b59500dd72a5c75a073ea1f8e830259b787df5a627b3f40e8dbe88e9507ab",
     "vendor/design/js/toast.js": "351f6c5280acf6bf260d5d449d7cad8e8bbcd84f71e03a55fae3a451c78986eb",
-    "vendor/design/js/tooltip.js": "2a1d167821c72a325b694858f7c9c24f691ec520a75eaab37d0cfda59aabe7da",
+    "vendor/design/js/tooltip.js": "ab584a96464ad02fa59e436679ac46d99a6c962878159c500d680ee42ae79a55",
     "vendor/support-js/changelog-parser.mjs": "f2174348d519d332413fec948960b68f4ba778b1c8903ca405e2b58ef2c8bddb",
     "vendor/design/looks/neutral/fonts.css": "96a8660ffef42e3fc54f527de165cf20dd6b8d22ab5461e387f5eed7f3fe4339",
     "vendor/design/looks/neutral/fonts/InterVariable.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",

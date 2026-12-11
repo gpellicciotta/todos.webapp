@@ -526,6 +526,33 @@ html[data-pull-refresh] {
   z-index: var(--layer-sticky);
 }
 
+/*
+ * Linked elements: a hash link or scrollIntoView() lands them a small gap inside the visible main area.
+ * The page scroll mode adds the sticky bars' sizes, so the top bar never covers the target.
+ * The target shows the selected ground, spread past its box by a small gap so the text keeps its place and room.
+ */
+.app__main [id] {
+  scroll-margin-block: var(--space-2);
+}
+
+.app--scroll-page > .app__main [id] {
+  scroll-margin-block: calc(var(--_app-top-offset) + var(--space-2)) calc(var(--_app-action-offset) + var(--_app-nav-offset) + var(--space-2));
+}
+
+.app__main :target {
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-selected);
+  box-shadow: 0 0 0 var(--space-1) var(--color-surface-selected);
+}
+
+/* Forced colors drop the ground and the shadow, so outline the target in Highlight. */
+@media (forced-colors: active) {
+  .app__main :target {
+    outline: var(--border-width-strong) solid Highlight;
+    outline-offset: var(--space-1);
+  }
+}
+
 @media (width >= 64rem) {
   .app:has(> .app__bottom-nav) {
     --_app-nav-offset: 0px;

@@ -497,8 +497,7 @@ test('the Stats actions menu sorts the rows at 390 px, by pointer and keyboard',
   await page.getByRole('link', { name: /Sport/ }).click();
   await expect(detail(page)).toBeVisible();
   await expect(actionsButton(page)).toBeHidden();
-  // T0441: every view actions menu closed by keyboard logs this vendored tooltip error; nothing else may show up.
-  expect(problems.filter((problem) => !problem.includes('Invalid to show a popover during another show operation'))).toEqual([]);
+  expect(problems).toEqual([]);
 });
 
 for (const theme of ['light', 'dark']) {

@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "files": {
     "contract.json": {
       "look": null,
@@ -199,7 +199,7 @@
     },
     "css/shell.css": {
       "look": null,
-      "sha256": "79490ff3cbbdb0337c4cad8663d895540dcd1a7514663dfb9f53641e34ea2c2b"
+      "sha256": "f08e0eb22b92141d0d7543566165124dbc8e642c50ec9a0423ac357c70a03ad8"
     },
     "css/style.css": {
       "look": null,
@@ -371,7 +371,7 @@
     },
     "js/tooltip.js": {
       "look": null,
-      "sha256": "2a1d167821c72a325b694858f7c9c24f691ec520a75eaab37d0cfda59aabe7da"
+      "sha256": "ab584a96464ad02fa59e436679ac46d99a6c962878159c500d680ee42ae79a55"
     },
     "js/view-router.js": {
       "look": null,
