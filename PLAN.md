@@ -8,7 +8,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0433 [reason: awaiting human review] [owner: @gemini] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
 - [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [!] T0435 [reason: awaiting human review] [owner: @gemini] Audit Save buttons across forms and specify one rule for when a form shows Save.
-- [~] T0436 [owner: @gemini] Research and wireframe a utility view close control that is easy to find, such as in the top bar.
+- [!] T0436 [reason: awaiting human review] [owner: @gemini] Research and wireframe a utility view close control that is easy to find, such as in the top bar.
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
