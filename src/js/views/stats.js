@@ -6,6 +6,8 @@
  * either direction (`STAT-8`): column headers from 40rem of list width, and the Stats actions menu of the top bar below it.
  * Ended series stay last. A search field filters the rows by description. A row is one link to `#/stats/{{task-id}}`, which shows
  * the range, tiles, and chart or table of task-stats.js; a period there opens the editor on Status.
+ * The close button and Escape are the one way out of a task's stats: back to the editor that opened them, named by the
+ * `back` query, or else to the overview. The overview closes by the utility view exit.
  * Either screen shows once, after the server reads or `SERVER_WAIT`; a later reply updates it in place.
  * Cancelled and deleted tasks stay out. The figures derive from the occurrences the app already reads (`STAT-6`):
  * the service route while connected, the local stores in local mode and when the service cannot answer; nothing is stored.
@@ -16,7 +18,7 @@ import { fullOccurrence, isRecurring, statusOf } from '../core/occurrences.js';
 import { attachMenu } from '../../vendor/design/js/menu.js';
 import { FIND_MAX_LENGTH, foldText } from '../core/list-find.js';
 import { overviewOf, SORT_KEYS, sortOverview } from '../core/stats.js';
-import { formatRoute } from '../ui/router.js';
+import { formatRoute, parseRoute } from '../ui/router.js';
 import { make, within } from '../ui/dom.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { renderLinks } from '../ui/markdown.js';
@@ -36,8 +38,9 @@ const STRINGS = Object.freeze({
   openAll: 'Open All tasks',
   find: 'Search recurring tasks',
   noMatch: 'No matching tasks.',
-  back: 'All recurring tasks',
-  openTask: 'Open task',
+  close: 'Close Stats',
+  backToStats: 'Back to Stats',
+  backToTask: 'Back to the task',
   completed: ' completed',
   noRate: '–',
   noHistory: 'Not enough history yet.',
@@ -103,6 +106,46 @@ function capitalized(words) {
  */
 function hasStats(task) {
   return Boolean(task) && !task['deletion-time'] && isRecurring(task['lifecycle-rules']) && statusOf(task) !== 'cancelled';
+}
+
+/**
+ * Read the task editor that opened a task's stats, from the `back` query of `#/stats/{{task-id}}`.
+ * @param {object|null} route the route, from the router
+ * @returns {object|null} the editor route of the same task, or null when the stats opened another way
+ */
+function opener(route) {
+  if (route?.name !== 'stats-task') {
+    return null;
+  }
+  const back = new URLSearchParams(route.query ?? '').get('back');
+  const editor = back ? parseRoute(back) : null;
+  return editor?.editor === 'task' && editor.params.taskId === route.params.taskId ? editor : null;
+}
+
+/**
+ * Tell where the close button and Escape lead from a screen of Stats.
+ * @param {object|null} route the route, from the router
+ * @returns {string|null} the editor that opened a task's stats, on History with focus on Stats, or the overview;
+ *   null on the overview and outside Stats, which leave by the utility view exit
+ */
+export function statsExit(route) {
+  if (route?.name !== 'stats-task') {
+    return null;
+  }
+  const editor = opener(route);
+  return editor ? `${formatRoute(editor.name, editor.params)}?tab=history&focus=stats` : formatRoute('stats');
+}
+
+/**
+ * Name the close button of a screen of Stats for where it leads.
+ * @param {object|null} route the route, from the router
+ * @returns {string} `Close Stats` on the overview, `Back to the task` or `Back to Stats` on a task's stats
+ */
+export function statsCloseName(route) {
+  if (route?.name !== 'stats-task') {
+    return STRINGS.close;
+  }
+  return opener(route) ? STRINGS.backToTask : STRINGS.backToStats;
 }
 
 /**
@@ -405,18 +448,11 @@ export function mountStats(view, { store, session = null, api = null, now = () =
   }
 
   /**
-   * Build the screen of one task: the way back, the description with Open task, and its stats.
+   * Build the screen of one task: the description, then its stats; the close button of the view is its one way out.
    * @returns {{title: HTMLElement, stats: ReturnType<typeof createTaskStats>}} the parts that change
    */
   function buildTask() {
-    const back = make(doc, 'a', 'stats-view__back');
-    back.href = formatRoute('stats');
-    back.append(spriteIcon(doc, 'back', 'icon icon--sm'), STRINGS.back);
-    const head = make(doc, 'div', 'stats-view__head');
     const title = make(doc, 'h2', 'stats-view__title');
-    const open = make(doc, 'a', 'stats-view__open', STRINGS.openTask);
-    open.href = formatRoute('task', { taskId });
-    head.append(title, open);
     const stats = createTaskStats({
       document: doc, store, taskId, api, session,
       dayOptions: () => ({ timeZone: task?.['lifecycle-rules']?.timezone, now: now() }),
@@ -424,7 +460,7 @@ export function mountStats(view, { store, session = null, api = null, now = () =
       onOpenPeriod: (occurrence) => navigate(`${formatRoute('task', { taskId })}?period=${occurrence.occurrence}`),
     });
     root.classList.add('stats-view--task');
-    root.replaceChildren(back, head, stats.element);
+    root.replaceChildren(title, stats.element);
     return { title, stats };
   }
 

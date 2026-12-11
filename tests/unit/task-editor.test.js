@@ -1154,8 +1154,7 @@ describe('mountTaskEditor', () => {
 
   describe('tabs', () => {
     /** @returns {HTMLElement[]} the tabs, in order */
-    // Stats belongs to recurring tasks; a one-off task keeps its tab hidden, so four tabs show (STAT-1).
-    const tabs = () => [...document.querySelectorAll('.task-editor__tabs [role="tablist"] > [role="tab"]')].filter((item) => !item.hidden);
+    const tabs = () => [...document.querySelectorAll('.task-editor__tabs [role="tablist"] > [role="tab"]')];
     /**
      * Find a tab by its name.
      * @param {string} name the tab name
@@ -1207,6 +1206,61 @@ describe('mountTaskEditor', () => {
       expect(tabs().map((item) => item.tabIndex)).toEqual([-1, -1, 0, -1]);
       expect(['Status', 'Notes', 'Configuration', 'History'].map((name) => panelOf(name).hidden)).toEqual([true, true, false, true]);
       expect(document.activeElement).toBe(tab('Configuration'));
+    });
+
+    /**
+     * Show a daily task in the editor, as a rule edit does.
+     * @param {boolean} recurring whether the task repeats
+     */
+    async function showRecurring(recurring) {
+      const next = shapeTask({ ...TASK, id: 't1', description: 'Buy paint' });
+      next['lifecycle-rules'] = { ...next['lifecycle-rules'], ...(recurring ? { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' } : { 'recurrence-unit': null }) };
+      store.getTask.mockImplementation(async () => next);
+      const reads = store.listsOfTask.mock.calls.length;
+      store.listeners.forEach((listener) => listener({ operation: 'updateRules' }));
+      await vi.waitFor(() => expect(store.listsOfTask.mock.calls.length).toBeGreaterThan(reads));
+      await editor.idle();
+    }
+
+    it('keeps four tabs on a recurring task, at the tab strip font, and opens Status for an old tab=stats route (STAT-1)', async () => {
+      await showRecurring(true);
+      expect(tabs().map((item) => item.textContent)).toEqual(['Status', 'Notes', 'Configuration', 'History']);
+      expect(tabs().filter((item) => item.hidden || item.disabled)).toEqual([]);
+      expect(document.querySelectorAll('.task-editor__tabs [role="tabpanel"]')).toHaveLength(4);
+      expect(document.querySelector('[data-tab="stats"]')).toBeNull();
+      panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't2' }, query: 'tab=stats' });
+      await editor.idle();
+      expect(tabs().map((item) => item.textContent)).toEqual(['Status', 'Notes', 'Configuration', 'History']);
+      expect(selected()).toBe('Status');
+      expect(document.activeElement).toBe(tab('Status'));
+    });
+
+    it('puts a Stats button beside Refresh on History of a recurring task, opening its stats with the editor as the way back (STAT-1)', async () => {
+      /** @returns {HTMLAnchorElement|null} the Stats button of History */
+      const stats = () => panelOf('History').querySelector('[data-action="stats"]');
+      expect(stats()?.hidden ?? true).toBe(true);
+      await showRecurring(true);
+      expect(stats().hidden).toBe(false);
+      expect(stats().tagName).toBe('A');
+      expect(stats().textContent).toBe('Stats');
+      expect(stats().className).toBe('button button--secondary');
+      expect(stats().getAttribute('href')).toBe(`#/stats/t1?back=${encodeURIComponent('#/tasks/t1')}`);
+      // It shares the row of Refresh, which stays last.
+      expect(stats().nextElementSibling).toBe(panelOf('History').querySelector('button[data-action="history"]'));
+      expect(panelOf('History').querySelector('nav, [role="tablist"] a')).toBeNull();
+      // A one-off task, such as one whose Recurrence became Never, shows no Stats button.
+      await showRecurring(false);
+      expect(stats().hidden).toBe(true);
+    });
+
+    it('opens on History with focus on its Stats button when Stats closes back to the editor', async () => {
+      await showRecurring(true);
+      panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't2' }, query: 'tab=history&focus=stats' });
+      await editor.idle();
+      expect(selected()).toBe('History');
+      expect(panelOf('History').hidden).toBe(false);
+      expect(document.activeElement).toBe(panelOf('History').querySelector('[data-action="stats"]'));
+      expect(document.activeElement.getAttribute('href')).toBe(`#/stats/t2?back=${encodeURIComponent('#/tasks/t2')}`);
     });
 
     it('holds the status on Status, the notes on Notes, and Details then History on History', () => {

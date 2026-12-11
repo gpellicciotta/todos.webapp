@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { assertCenterAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertCenterAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectHorizontallyCentered, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -477,8 +477,24 @@ for (const theme of ['light', 'dark']) {
         await expect(editBtn, tag).toBeVisible();
         await expectCenterAligned(groupTitle, editBtn, { tolerance: 1, label: `${tag}: group title and Edit entries` });
         await expectRightAligned(firstOpen.locator('.task-history__fold-body'), editBtn, { label: `${tag}: Edit entries right edge` });
+        // Four tabs fit without scrolling, and the summary ends with Stats beside Refresh (STAT-1).
+        await expect(frame.getByRole('tab'), tag).toHaveText(['Status', 'Notes', 'Configuration', 'History']);
+        expect(await frame.locator('.task-editor__tabs .tabs__list').evaluate((node) => node.scrollWidth - node.clientWidth), `${tag} tabs fit`).toBeLessThanOrEqual(0);
+        await expect(frame.getByRole('navigation', { name: 'History and stats' }), tag).toHaveCount(0);
+        const summary = frame.locator('.task-history__summary');
+        const [stats, refresh] = [summary.getByRole('link', { name: 'Stats', exact: true }), summary.getByRole('button', { name: 'Refresh' })];
+        await expectCenterAligned(stats, refresh, { label: `${tag}: Stats and Refresh` });
+        await expectRightAligned(refresh, summary, { label: `${tag}: Refresh at the summary end` });
+        const [statsBox, refreshBox] = await Promise.all([stats.evaluate((node) => node.getBoundingClientRect().toJSON()), refresh.evaluate((node) => node.getBoundingClientRect().toJSON())]);
+        expect(refreshBox.x - (statsBox.x + statsBox.width), `${tag}: Stats just before Refresh`).toBeGreaterThan(0);
+        expect(refreshBox.x - (statsBox.x + statsBox.width), `${tag}: Stats just before Refresh`).toBeLessThanOrEqual(16);
       }
     }
+    const phone = page.frameLocator('iframe[title="Phone preview"]');
+    await phone.locator('.task-history__summary').getByRole('link', { name: 'Stats', exact: true }).click();
+    await expect(page).toHaveURL(/#stats\/task$/);
+    await expect(page.locator('html')).toHaveAttribute('data-wf-ready', /^stats\/task/);
+    await show(page, 'task-editor-history', 'daily', theme);
     const desktop = page.frameLocator('iframe[title="Desktop preview"]');
     await desktop.locator('.task-history__fold[open]').first().getByRole('button', { name: 'Edit entries', exact: true }).click();
     await expect(page).toHaveURL(/#task-editor/);
@@ -715,7 +731,7 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          const proposalScreens = ['loading-skeletons', 'row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats', 'list-editor'];
+          const proposalScreens = ['loading-skeletons', 'row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'stats', 'list-editor'];
           expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) || state.startsWith('calendar') ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
@@ -940,27 +956,32 @@ test('the broadcast bar spans the screen under the top bar, with the most severe
 test('Stats tiles, chart, table, and rows align at a phone and a desktop width', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const problems = await open(page);
-  for (const [screen, state] of [['task-editor-stats', 'weekly'], ['task-editor-stats', 'daily']]) {
+  for (const [screen, state] of [['stats', 'task'], ['stats', 'daily']]) {
     await show(page, screen, state, 'light');
     for (const title of ['Phone preview', 'Desktop preview']) {
       const tag = `${screen}/${state} ${title}`;
       const frame = page.frameLocator(`iframe[title="${title}"]`);
       const tiles = frame.locator('.stat-tile');
       await expect(tiles, `${tag} four tiles`).toHaveCount(4);
-      await expectTopAligned(tiles.nth(0), tiles.nth(1), { label: `${tag} first tile row` });
-      await expectTopAligned(tiles.nth(2), tiles.nth(3), { label: `${tag} second tile row` });
-      await expectLeftAligned(tiles.nth(0), tiles.nth(2), { label: `${tag} tile columns` });
+      // Two across on a phone, four across in the wide Stats view.
+      if (title === 'Phone preview') {
+        await expectTopAligned(tiles.nth(0), tiles.nth(1), { label: `${tag} first tile row` });
+        await expectTopAligned(tiles.nth(2), tiles.nth(3), { label: `${tag} second tile row` });
+        await expectLeftAligned(tiles.nth(0), tiles.nth(2), { label: `${tag} tile columns` });
+      }
+      else {
+        await expectTopAligned(tiles.nth(0), tiles.nth(3), { label: `${tag} four tiles on one row` });
+      }
       await expectLeftAligned(frame.locator('.stats-chart__plot'), frame.locator('.stats-chart__marks'), { label: `${tag} date marks under the plot` });
       await expectRightAligned(frame.locator('.stats-chart__plot'), frame.locator('.stats-chart__marks'), { label: `${tag} date marks under the plot` });
-      await expectLeftAligned(frame.locator('.stats-chart__y'), frame.locator('.stats-legend'), { label: `${tag} legend under the axis` });
+      await expectHorizontallyCentered(frame.locator('.stats-chart__plot'), frame.locator('.stats'), { label: `${tag} plot centered in the stats column` });
+      await expectHorizontallyCentered(frame.locator('.stats-legend__item'), frame.locator('.stats'), { label: `${tag} key centered in the stats column` });
       await expectCenterAligned(frame.locator('.stats-chart__tick').nth(1), frame.locator('.stats-chart__line--target'), { label: `${tag} target tick on its line` });
       const bottoms = await frame.locator('.stats-bar__fill').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().bottom)));
       expect(new Set(bottoms).size, `${tag} columns share one baseline`).toBe(1);
-      const strip = await frame.locator('.tabs__list').evaluate((node) => node.scrollWidth - node.clientWidth);
-      expect(strip, `${tag} five tabs fit without scrolling`).toBeLessThanOrEqual(0);
     }
   }
-  await show(page, 'task-editor-stats', 'table', 'light');
+  await show(page, 'stats', 'table', 'light');
   for (const title of ['Phone preview', 'Desktop preview']) {
     const frame = page.frameLocator(`iframe[title="${title}"]`);
     // The desktop preview is scaled down on the page, so the target size is read inside the preview.
@@ -1025,8 +1046,9 @@ test('Stats tiles, chart, table, and rows align at a phone and a desktop width',
     const frame = page.frameLocator(`iframe[title="${title}"]`);
     const view = frame.locator('.stats-view--task');
     await expectLeftAligned(view.locator('.stats-view__title'), view.locator('.stat-tile').first(), { label: `${title} heading over the tiles` });
-    await expectRightAligned(view.locator('.stats-view__open'), view.locator('.stats'), { label: `${title} Open task at the end` });
-    await expectStackedBelow(view.locator('.stats-view__back'), view.locator('.stats-view__title'), { label: `${title} back link over the heading` });
+    // The close button is the one way out, named for the overview it returns to.
+    await expect(view.getByRole('link'), `${title} no back link or Open task`).toHaveCount(0);
+    await expect(frame.getByRole('button', { name: 'Back to Stats' }), title).toHaveCount(1);
   }
   expect(problems).toEqual([]);
 });

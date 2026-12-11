@@ -46,7 +46,7 @@ import { mountListEditor } from './views/list-editor.js';
 import { mountLists } from './views/lists.js';
 import { mountRecycleBin } from './views/recycle-bin.js';
 import { mountSettings, REMINDERS_EVENT } from './views/settings.js';
-import { mountStats } from './views/stats.js';
+import { mountStats, statsExit } from './views/stats.js';
 import { createSeenMarker, mountSyncLog } from './views/sync-log.js';
 import { mountTaskEditor } from './views/task-editor.js';
 import { createViewModel, mountViewOptions } from './views/view-controls.js';
@@ -196,7 +196,9 @@ function showsBeforeLeaving(shown, route) {
 async function start() {
   let router;
   let lastPrimary = DEFAULT_HASH;
-  const closeView = () => router.navigate(lastPrimary === '#/foods' && !readFoodCatalogue() ? DEFAULT_HASH : lastPrimary);
+  // A task's stats close back to the editor or the overview that opened them; other utility views to the last primary view.
+  const closeView = () => router.navigate(statsExit(router.current())
+    ?? (lastPrimary === '#/foods' && !readFoodCatalogue() ? DEFAULT_HASH : lastPrimary));
   setSpriteUrl('vendor/design/looks/neutral/icons.svg');
   // An Auth return carries its code in the hash; take it out before the router reads the route.
   const session = createSession();

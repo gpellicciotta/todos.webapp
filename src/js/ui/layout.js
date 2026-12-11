@@ -41,6 +41,7 @@ import {
 } from '../core/list-order.js';
 import { onSettingsChange, readFoodCatalogue, readHideEmptyLists, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
+import { statsCloseName } from '../views/stats.js';
 import { INDICATOR_DELAY, loadingIndicator } from './dom.js';
 import { attachSyncIndicator } from '../views/sync-indicator.js';
 import { attachInbox } from './inbox.js';
@@ -268,6 +269,8 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   let inboxView = null;
   let view = null;
   let viewContent = null;
+  /** The close button of a utility view, named for where it leads. */
+  let closeButton = null;
   let announcer = null;
   let shownLists = [];
   let shownCounts = { all: 0, byList: new Map() };
@@ -641,11 +644,14 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
         view.className = 'app__view';
         view.dataset.view = next.view;
         const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
+        closeButton = null;
         if (closeNames[next.view]) {
           const header = doc.createElement('div');
           header.className = 'utility-close';
-          header.innerHTML = `<button class="icon-button" type="button" aria-label="${closeNames[next.view]}">${icon('close')}</button>`;
-          header.querySelector('button').addEventListener('click', closeView);
+          header.innerHTML = `<button class="icon-button" type="button">${icon('close')}</button>`;
+          closeButton = header.querySelector('button');
+          closeButton.setAttribute('aria-label', closeNames[next.view]);
+          closeButton.addEventListener('click', closeView);
           viewContent = doc.createElement('div');
           view.append(header, viewContent);
         }
@@ -657,6 +663,10 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
         }
         main.replaceChildren(view);
         actionBar.replaceChildren();
+      }
+      // A task's stats name their close button for where it leads: back to the task or to the overview.
+      if (closeButton && next.view === 'stats') {
+        closeButton.setAttribute('aria-label', statsCloseName(next));
       }
       editor.dataset.editor = next.editor ?? '';
       editor.dataset.taskId = next.params.taskId ?? '';

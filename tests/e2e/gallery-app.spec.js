@@ -589,7 +589,7 @@ test('outcome bars follow the status icons: Completed and Failed solid, in progr
 
 test('chart tokens and the stats icon exist, and the legend keys match the bars', async ({ page, request }) => {
   await openGallery(page, STATS_VIEWPORTS[1], THEMES[0]);
-  const tokens = await page.evaluate(() => ['--size-chart-plot', '--width-chart-axis', '--width-stats-rate', '--width-stats-streak']
+  const tokens = await page.evaluate(() => ['--size-chart-plot', '--width-stats-rate', '--width-stats-streak']
     .map((name) => [name, getComputedStyle(document.documentElement).getPropertyValue(name).trim()]));
   for (const [name, value] of tokens) {
     expect(value, name).toMatch(/^\d+(\.\d+)?rem$/);

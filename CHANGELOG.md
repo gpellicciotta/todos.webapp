@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Replaced the editor's Stats tab with a Stats button beside Refresh in History, restoring the four tabs' font size (`STAT-1`).
+- FrontEnd: Made the close button and Escape the one way out of a task's stats, back to the opening editor or the overview (`STAT-7`).
+- FrontEnd: Centered the stats chart and its key in the column, and dropped the line under a task's last stats section.
 - Docs: Wireframed and specified pulsing skeleton placeholders to replace the loading spinner of views and editor panels, pending approval.
 - FrontEnd: Showed each view only once its first data is ready, without premature empty states, with a spinner after 300 ms.
 - FrontEnd: Sorted the Stats overview by any column, in both directions, with column headers on wide lists and the Stats actions menu on narrow ones (`STAT-8`).

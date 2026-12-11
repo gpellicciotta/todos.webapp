@@ -1112,17 +1112,17 @@ The sidebar retains its separate find field from 12 lists; this screen always sh
   Quick for experts, but invisible on touch and a new component; the sidebar field with `l` is as fast.
 
 ### Task Editor
-Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../design/ui-wireframes.html#task-editor-notes), [Configuration](../design/ui-wireframes.html#task-editor-configuration), [History](../design/ui-wireframes.html#task-editor-history), and [Stats](../design/ui-wireframes.html#task-editor-stats).
+Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../design/ui-wireframes.html#task-editor-notes), [Configuration](../design/ui-wireframes.html#task-editor-configuration), and [History](../design/ui-wireframes.html#task-editor-history).
 
 - Wide layouts open it as a right panel next to the rows; compact layouts open it as a full screen.
 - Fields save on change, with no Save button; invalid values show a field error and are not saved.
 - **[Decided]** Four tabs with underline styling follow the WAI-ARIA tabs pattern, using the vendored tabs.js.
   The tabs are Status, Notes, Configuration, and History, each as wide as its name (`TSK-18`).
   The sunken tab band stays pinned while the tab scrolls; the selected tab uses the panel surface.
-- **[Decided]** Recurring tasks add a fifth tab, Stats, after History; one-off tasks keep four (`STAT-1`).
-  Five labels at `--text-base` overflow the 390 px panel by 25 px, so every task editor tab strip uses `--text-sm`.
-  The tab appears or disappears as Recurrence changes; a Stats route on a one-off task opens Status instead.
-  Rejected: stats as a section of History, which would merge two jobs and tie the numbers to its lagging local counts.
+- **[Decided]** The editor keeps four tabs at `--text-base` on every task; a recurring task's stats open from History (`STAT-1`).
+  A fifth tab, Stats, overflowed the 390 px panel by 25 px at `--text-base` and needed `--text-sm` on every tab.
+  An old `?tab=stats` link opens Status, like any unknown tab.
+  Rejected: a fifth tab in `--text-sm`, which shrank every tab for one used now and then.
   Rejected: a scrolling tab strip, which would break the no-scroll rule of `TSK-18`.
 - **[Decided]** The editor opens on Status, the most used tab, except for a task just added.
   A task added from the add field opens on Configuration, through the route query `?tab=configuration`.
@@ -1274,10 +1274,17 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   A Latest value goal shows the carried value instead, such as "79.8 kg (carried)".
 
 #### History Tab
+- **[Decided]** History of a recurring task has a `Stats` button beside Refresh, before it, in the same secondary style (`STAT-1`).
+  - It opens the task's stats in the [Stats view](#stats), through `#/stats/{{task-id}}?back={{editor-route}}`.
+  - The `back` query names this editor, so closing the stats returns to it, on History, with focus on `Stats`.
+  - One-off tasks show no `Stats` button, since stats cover recurring tasks only; it follows Recurrence as it changes.
+  - Viewers and deleted tasks see it, since stats change nothing.
+  - The two buttons share one row at the end of the summary, closer to each other than to the facts above.
+  - Rejected: a History and Stats strip that looked like tabs, since its Stats left the editor.
 - **[Decided]** History shows occurrences only; raw task events belong to the admin console.
 - Summary lists creation and update days, occurrence totals and shares, and the live entry count.
   Counts come from local stores, including while connected, and can lag behind synchronization.
-- History loads when its tab first shows; Refresh reloads the records and counts.
+- History loads when its tab first shows, or at once when the editor opens on it; Refresh reloads the records and counts.
 - A From and To date filter in the task timezone selects occurrences whose period overlaps the range.
   It defaults to the first day of the occurrence four before the current one, through today.
 - **[Decided]** Each occurrence folds; the newest starts open, and the others open on demand.
@@ -1307,49 +1314,6 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - While connected it reads the server routes page by page; in local mode, or when they fail, it reads the local stores.
   It reads further pages only until the shown occurrences hold all their events.
   [task-history.js](../../src/js/views/task-history.js) builds it.
-
-#### Stats Tab
-Wireframe: [Stats](../design/ui-wireframes.html#task-editor-stats).
-
-- **[Decided]** Stats counts finished periods only; the open period is drawn but never counted (`STAT-2`).
-  A finished period is Completed or Failed; a missed period failed at roll-over, so it counts as Failed.
-  Cancelled periods, and every period of a cancelled task, stay out.
-- **[Decided]** A range control heads the tab: `12 weeks`, `30 weeks`, or `All`, named by the recurrence unit (`STAT-4`).
-  It defaults to 12 and lasts for the session. A yearly task offers only `All`.
-  The tiles and the chart follow it; `All` draws at most the latest 90 periods and says so under the chart.
-- Four tiles follow, two across in the panel, each with a label, one large value, and a muted note (`STAT-1`):
-  - Completion rate: completed over finished periods in the range, noted "9 of 11 weeks".
-  - Current streak: Completed periods in a row up to the latest finished one, noted "Best: 5 weeks".
-    The open period adds to the streak once it is Completed; one still short of its goal neither adds nor breaks it.
-    Streaks span every finished period, not only the range.
-  - Average a {{unit}}: mean progress of finished periods in the range, noted "Target 3 h 20 min" or "Limit 1,600 kcal".
-    Check count goals show checks with one decimal; a Latest value goal shows Latest, its value at the latest period end.
-  - Entries: live entries in the range, the open period included, noted with the mean per period, such as "2.9 a week".
-- A muted note under the tiles reads "Rates and averages count finished weeks. This week is still open."
-- **[Decided]** Progress by period is a column chart, oldest on the left, under a title and a Chart or Table choice (`STAT-3`).
-  - A value axis marks 0, the target or limit, and the top; a solid line crosses at the target and the key names it.
-  - Completed is solid green, Failed is solid red, and the open period is striped blue, matching the filled, filled, and half-filled status icons.
-    Shape and fill differ beyond color; the open period stays blue even above a limit, since its verdict comes at the period end.
-  - Columns take at most 24 px with a 2 px gap, grow from one baseline, and round only their tops.
-  - Date marks name the first day under every 4th column, or every 7th for days, and never crowd one another.
-  - A key under the chart names Completed, Failed, In progress, and the target or limit with its value.
-- **[Decided]** A column's tooltip shows on hover and focus, and on tap for touch; it gives the value against the goal, the period, and the outcome with its icon.
-  - The tooltip stays inside the panel and the screen: a column near either end shifts it sideways.
-  - The plot is one tab stop; Left, Right, Home, and End move between columns, and Escape hides the tooltip.
-  - Enter opens Status at that period and moves focus to its period title (`TSK-25`).
-    From the Stats view it opens the editor through `#/tasks/{{task-id}}?period={{occurrence}}`.
-  - Columns can be narrower than 44 px, so the table view is the touch path to a period.
-- **[Decided]** The table view lists the same values, newest first: the unit (Day, Week), the measure (Checks, Time, Amount, or Value), and Outcome with its icon and words.
-  - Each period is a link that opens Status at it; rows are 44 px tall.
-  - The choice lasts for the session; a screen reader hears a summary and the arrow-key hint on the chart.
-- Fewer than two finished periods show "Not enough history yet." and when the next period ends, such as "Stats appear after two weeks have ended. This week ends on Sun 22 Nov."
-  A daily task reads "Today ends on Mon 2 Nov."; the range, tiles, and chart stay hidden.
-- Stats loads when its tab first shows and recomputes when entries or rules change; it has no Refresh.
-  It reads the occurrences and events from the service routes while connected, and from the local stores otherwise (`STAT-6`).
-  [task-stats.js](../../src/js/views/task-stats.js) builds it.
-  While it loads the tiles show a dash and the chart keeps its frame.
-- It holds no controls that change data, so viewers and deleted tasks see it unchanged.
-- Planned (not drawn as live): a Latest value goal draws its period-end values as a line with markers, against the same target line.
 
 #### Shared Editor Rules
 - Each note names its author: You for own notes, Collaborator for others, Former member for a deleted account.
@@ -1526,7 +1490,7 @@ Wireframes: [Stats](../design/ui-wireframes.html#stats), including sorted by str
   - Line 2: the repeat icon, the interval, and the goal, such as "Daily · at most 1,600 kcal", then the streak, such as "2-day streak" or "No streak".
     An ended series adds "Ended 8 Nov" after the goal.
   - The strip holds one dot per period of the last 12, oldest first; a task with fewer shows fewer.
-- The rate and streak follow the [Stats tab](#stats-tab) rules; the strip's 12 periods include the open one, and the rate counts the finished dots.
+- The rate and streak follow the [Task Stats](#task-stats) rules; the strip's 12 periods include the open one, and the rate counts the finished dots.
   The streak spans every finished period, not only the strip.
 - **[Decided]** Rows without two finished periods precede ended series; their rate shows a dash and their streak slot reads "Not enough history yet."
 - While connected, each row reads its occurrences from the service route, as [History](#history-tab) does; local mode and a failed read use the local stores (`STAT-6`).
@@ -1537,25 +1501,78 @@ Wireframes: [Stats](../design/ui-wireframes.html#stats), including sorted by str
 - The empty state reads "No recurring tasks." with "Stats appear here once a task repeats. Set its Recurrence in the task's Configuration." and an `Open All tasks` button.
 
 #### One task
-- It holds, in order:
-  - An `All recurring tasks` link back to the overview.
-  - The task description as heading, with an `Open task` link to the editor at its end.
-  - The range, tiles, and chart or table of the [Stats tab](#stats-tab), unchanged.
+- A row of the overview, or the `Stats` button of a recurring task's [History](#history-tab), opens it.
+- It holds the task description as heading, then the range, tiles, and chart or table of [Task Stats](#task-stats).
+- **[Decided]** The last section draws no closing line, in Chart and Table modes alike.
+  The table ends on its last row's own border.
+- **[Decided]** The view's close button and Escape are the one way out; the screen has no back link and no `Open task` link.
+  - Opened from a task editor's `Stats` button, they return to that editor on History, with focus on `Stats`.
+    The route `#/tasks/{{task-id}}?tab=history&focus=stats`, or its list form, says so.
+  - Opened from a row of the overview, or any other way, such as a direct link, they return to the overview.
+    The overview keeps its search text.
+  - **[Decided]** The close button keeps its close glyph and is named for where it leads: `Back to the task` or `Back to Stats`.
+    The task's description could run long, so the name says "the task" instead.
 - **[Decided]** A table period, or Enter on a chart column, opens the editor on Status at that period.
 - **[Decided]** A one-off, cancelled, deleted, or unknown task replaces the address with `#/stats`.
-- Close Stats and Escape leave the view, as on the overview; the user menu item stays marked current.
+- The user menu item stays marked current.
 - The overview and each task keep their own scroll position.
 
+#### Task Stats
+Wireframe: [Stats](../design/ui-wireframes.html#stats), the one task states.
+
+- **[Decided]** Stats counts finished periods only; the open period is drawn but never counted (`STAT-2`).
+  A finished period is Completed or Failed; a missed period failed at roll-over, so it counts as Failed.
+  Cancelled periods, and every period of a cancelled task, stay out.
+- **[Decided]** A range control heads the stats: `12 weeks`, `30 weeks`, or `All`, named by the recurrence unit (`STAT-4`).
+  It defaults to 12 and lasts for the session. A yearly task offers only `All`.
+  The tiles and the chart follow it; `All` draws at most the latest 90 periods and says so under the chart.
+- Four tiles follow, two across on a phone and four across from the wide view, each with a label, one large value, and a muted note (`STAT-1`):
+  - Completion rate: completed over finished periods in the range, noted "9 of 11 weeks".
+  - Current streak: Completed periods in a row up to the latest finished one, noted "Best: 5 weeks".
+    The open period adds to the streak once it is Completed; one still short of its goal neither adds nor breaks it.
+    Streaks span every finished period, not only the range.
+  - Average a {{unit}}: mean progress of finished periods in the range, noted "Target 3 h 20 min" or "Limit 1,600 kcal".
+    Check count goals show checks with one decimal; a Latest value goal shows Latest, its value at the latest period end.
+  - Entries: live entries in the range, the open period included, noted with the mean per period, such as "2.9 a week".
+- A muted note under the tiles reads "Rates and averages count finished weeks. This week is still open."
+- **[Decided]** Progress by period is a column chart, oldest on the left, under a title and a Chart or Table choice (`STAT-3`).
+  - A value axis marks 0, the target or limit, and the top; a solid line crosses at the target and the key names it.
+  - Completed is solid green, Failed is solid red, and the open period is striped blue, matching the filled, filled, and half-filled status icons.
+    Shape and fill differ beyond color; the open period stays blue even above a limit, since its verdict comes at the period end.
+  - Columns take at most 24 px with a 2 px gap, grow from one baseline, and round only their tops.
+  - Date marks name the first day under every 4th column, or every 7th for days, and never crowd one another.
+  - A key under the chart names Completed, Failed, In progress, and the target or limit with its value.
+  - **[Decided]** The chart centers in the stats column, with the key centered under it.
+    A blank gutter on the right mirrors the value axis, so the plot's center is the column's center.
+    Both fit the widest axis label, so a phone plot stays as wide as it can.
+- **[Decided]** A column's tooltip shows on hover and focus, and on tap for touch; it gives the value against the goal, the period, and the outcome with its icon.
+  - The tooltip stays inside the stats and the screen: a column near either end shifts it sideways.
+  - The plot is one tab stop; Left, Right, Home, and End move between columns, and Escape hides the tooltip.
+  - Enter opens the editor on Status at that period, through `#/tasks/{{task-id}}?period={{occurrence}}`, and moves focus to its period title (`TSK-25`).
+  - Columns can be narrower than 44 px, so the table view is the touch path to a period.
+- **[Decided]** The table view lists the same values, newest first: the unit (Day, Week), the measure (Checks, Time, Amount, or Value), and Outcome with its icon and words.
+  - Each period is a link that opens Status at it; rows are 44 px tall.
+  - The choice lasts for the session; a screen reader hears a summary and the arrow-key hint on the chart.
+- Fewer than two finished periods show "Not enough history yet." and when the next period ends, such as "Stats appear after two weeks have ended. This week ends on Sun 22 Nov."
+  A daily task reads "Today ends on Mon 2 Nov."; the range, tiles, and chart stay hidden.
+- Stats loads when it shows and recomputes when entries or rules change; it has no Refresh.
+  It reads the occurrences and events from the service routes while connected, and from the local stores otherwise (`STAT-6`).
+  [task-stats.js](../../src/js/views/task-stats.js) builds it.
+  While it loads the tiles show a dash and the chart keeps its frame.
+- It holds no controls that change data, so viewers see it unchanged.
+- Planned (not drawn as live): a Latest value goal draws its period-end values as a line with markers, against the same target line.
+
 #### Design alternatives
-- **A.** A Stats tab per recurring task, plus one overview from the user menu (chosen).
+- **A.** One task's stats in the Stats view, opened from History, plus one overview from the user menu (chosen).
+  A Stats tab per recurring task came first; its fifth tab shrank the tab font, so History opens the view instead.
 - B. A primary Stats destination with dashboards and filters by list.
-  Rich, but it adds a bar item and a screen to maintain; revisit once the tab proves useful.
+  Rich, but it adds a bar item and a screen to maintain; revisit once the view proves useful.
 - C. Stats as a section of the History tab.
   History already lags behind sync and holds two lists; the numbers would sit far from the chart that explains them.
 - D. A strip of status icons per period instead of a chart.
   It reads like a habit tracker, but 30 cells cannot be 44 px targets; the overview keeps it as dots.
 - **[Decided]** Stats cover recurring tasks only; one-off tasks get none.
-  Until a task has two finished periods, its tab and overview row show "Not enough history yet."
+  Until a task has two finished periods, its stats and overview row show "Not enough history yet."
 - **[Decided]** The JSON backup is the only export of the data behind stats; `Out of Scope` in [requirements.md](../requirements.md) excludes CSV.
 - **[Decided]** A Completion by weekday chart for daily tasks is not drawn yet.
 
@@ -1601,11 +1618,13 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 **[Decided]** Settings, Help, Recycle bin, Inbox, Sync log, and Stats show a borderless close button inside `.app__view`.
 Connect displays Settings and uses its close button. Primary views have no view close button.
 The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, `Close the sync log`, and `Close Stats`.
+One task's stats name it `Back to the task` or `Back to Stats`, for where it leads; see [One task](#one-task).
 Omit `title` so the shell tooltip uses the accessible name on hover and focus.
 Close returns to the last visited primary view: `#/tasks`, `#/lists`, `#/lists/{{list-id}}`, or `#/foods`.
+One task's stats close instead to the editor or the overview that opened them.
 Moving between utility views preserves that session target; without one, return to `#/tasks`.
 Escape does the same only when no dialog, open menu or popover, inline question, or text field consumes it.
-The wireframe close controls return to All tasks.
+The wireframe close controls return to All tasks; one task's stats return to the Stats overview.
 
 ### Settings
 Wireframe: [Settings](../design/ui-wireframes.html#settings).
@@ -1769,7 +1788,7 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 7. At the period end, the period closes as Completed or Failed, and History shows the verdict.
 
 ### Reviewing Recurring Progress
-Wireframes: [Stats](../design/ui-wireframes.html#stats) and [Stats tab](../design/ui-wireframes.html#task-editor-stats).
+Wireframes: [Stats](../design/ui-wireframes.html#stats) and [History](../design/ui-wireframes.html#task-editor-history).
 
 1. The user opens the user menu and selects Stats; rows list the recurring tasks, the weakest first (`STAT-5`).
 2. They select the Streak header twice; Pay rent's 11-month streak leads, and ended series stay last (`STAT-8`).

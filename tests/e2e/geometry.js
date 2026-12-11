@@ -23,6 +23,24 @@ async function readBox(locator, name) {
 }
 
 /**
+ * Read the box that encloses every visible match of a Playwright locator, such as a row of wrapped items.
+ * @param {import('@playwright/test').Locator} locator the locator
+ * @param {string} name human-readable target name in failure messages
+ * @returns {Promise<{x: number, y: number, width: number, height: number}>} the enclosing box
+ */
+async function readUnionBox(locator, name) {
+  const boxes = (await Promise.all((await locator.all()).map((item) => item.boundingBox()))).filter((box) => box && box.width > 0 && box.height > 0);
+  if (boxes.length === 0) {
+    throw new Error(`Expected ${name} to have a visible bounding box.`);
+  }
+  const left = Math.min(...boxes.map((box) => box.x));
+  const top = Math.min(...boxes.map((box) => box.y));
+  const right = Math.max(...boxes.map((box) => box.x + box.width));
+  const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/**
  * Assert that two boxes share the same top edge within `tolerance` CSS pixels.
  * @param {{x: number, y: number, width: number, height: number}} firstBox first box
  * @param {{x: number, y: number, width: number, height: number}} secondBox second box
@@ -76,6 +94,21 @@ export function assertRightAligned(firstBox, secondBox, { tolerance = 2, label =
   const delta = Math.abs(firstRight - secondRight);
   if (delta > tolerance) {
     throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstRight)}px vs ${round(secondRight)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
+ * Assert that two boxes share the same horizontal center within `tolerance` CSS pixels.
+ * @param {{x: number, y: number, width: number, height: number}} firstBox first box
+ * @param {{x: number, y: number, width: number, height: number}} secondBox second box
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertHorizontallyCentered(firstBox, secondBox, { tolerance = 1, label = 'horizontal centers' } = {}) {
+  const firstCenter = firstBox.x + firstBox.width / 2;
+  const secondCenter = secondBox.x + secondBox.width / 2;
+  const delta = Math.abs(firstCenter - secondCenter);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got ${round(firstCenter)}px vs ${round(secondCenter)}px (delta ${round(delta)}px).`);
   }
 }
 
@@ -153,6 +186,17 @@ export async function expectLeftAligned(first, second, options) {
 export async function expectRightAligned(first, second, options) {
   const [firstBox, secondBox] = await Promise.all([readBox(first, 'first element'), readBox(second, 'second element')]);
   assertRightAligned(firstBox, secondBox, options);
+}
+
+/**
+ * Verify that two Playwright locators share the same horizontal center; each side spans all of its matches.
+ * @param {import('@playwright/test').Locator} first first locator
+ * @param {import('@playwright/test').Locator} second second locator
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectHorizontallyCentered(first, second, options) {
+  const [firstBox, secondBox] = await Promise.all([readUnionBox(first, 'first element'), readUnionBox(second, 'second element')]);
+  assertHorizontallyCentered(firstBox, secondBox, options);
 }
 
 /**

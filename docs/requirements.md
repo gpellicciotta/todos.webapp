@@ -155,7 +155,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   It reads the server while connected, and the local stores in local mode.
 
 ### Stats
-- STAT-1: Users see a recurring task's stats on its own tab: completion rate, current and best streak, average progress, and entries.
+- STAT-1: Users see a recurring task's stats in the Stats view: completion rate, current and best streak, average progress, and entries.
 - STAT-2: Stats count finished periods only; the open period is shown but not counted, and cancelled periods stay out.
 - STAT-3: Users see progress by period against the target or limit as a chart, or the same values as a table that opens each period in Status.
 - STAT-4: Users choose a range of 12 periods, 30 periods, or all of them; it defaults to 12.

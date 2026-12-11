@@ -2,6 +2,7 @@
  * Task history: the occurrences of one task in a date range, newest first, inside the task editor.
  *
  * The history loads once the editor asks for it, as its History tab first shows, and again on Refresh.
+ * Refresh ends the summary, after any actions the editor adds, such as Stats on a recurring task.
  * A summary counts local records; a From and To date filter selects the occurrences whose period overlaps the range,
  * and the list pages 20 at a time. Each occurrence folds, the newest open: its summary shows a status icon, its number,
  * its period, its progress, and its counts; open, it lists its rule changes, its live entries, and its notes,
@@ -214,11 +215,12 @@ function spriteIcon(doc, name, classes = []) {
  * @param {() => string|null} [options.ownerName] reads the connected task owner's name
  * @param {(occurrence: object, events: object[]) => void} [options.onEditEntries] opens Status at an occurrence's period
  * @param {() => boolean} [options.readOnly] tells whether the task is read-only (viewer or deleted), hiding Edit entries
+ * @param {HTMLElement[]} [options.actions] controls that share the row of Refresh, before it
  * @returns {{element: HTMLElement, load: () => Promise<void>, showNotes: (notes: object[]) => void}} the history;
  *   `showNotes` redraws the notes of a shown history without reading the occurrences and events again
  */
 export function createTaskHistory({ document: doc, store, taskId, api = null, session = null, locale, userId = () => null,
-  dayOptions = () => ({ locale }), task = () => null, ownerName = () => null, onEditEntries = null, readOnly = () => false }) {
+  dayOptions = () => ({ locale }), task = () => null, ownerName = () => null, onEditEntries = null, readOnly = () => false, actions = [] }) {
   const element = el(doc, 'div', 'task-history');
   const status = el(doc, 'p', 'task-history__status');
   status.setAttribute('role', 'status');
@@ -226,7 +228,10 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   const button = el(doc, 'button', 'button button--secondary', 'Refresh');
   button.type = 'button';
   button.dataset.action = 'history';
-  element.append(button, status, body);
+  // Refresh and the actions of the editor share one row, which ends the summary once it shows.
+  const actionRow = el(doc, 'div', 'task-history__actions');
+  actionRow.append(...actions, button);
+  element.append(actionRow, status, body);
   const filters = { from: '', to: '' };
   let count = PAGE_SIZE;
   let source = null;
@@ -383,7 +388,7 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
     rows.append(fact('Occurrences', values));
     rows.append(fact(STRINGS.entries, liveCount(local.events).toLocaleString(locale)));
     table.append(rows);
-    wrapper.append(table, button);
+    wrapper.append(table, actionRow);
     section.append(wrapper);
     return section;
   }
@@ -626,7 +631,13 @@ export function createTaskHistory({ document: doc, store, taskId, api = null, se
   }
 
   function draw() {
+    // A redraw moves the row of Refresh into the new summary; an action of it that holds the focus keeps it, such as
+    // Stats when its stats close back to History.
+    const focused = actionRow.contains(doc.activeElement) ? doc.activeElement : null;
     body.replaceChildren(summary(), listSection());
+    if (focused && doc.activeElement !== focused) {
+      focused.focus({ preventScroll: true });
+    }
   }
 
   async function update(more = false, focusName = null) {

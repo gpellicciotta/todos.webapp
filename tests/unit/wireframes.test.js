@@ -10,7 +10,7 @@ const text = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\
 const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
-  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'stats', 'settings',
+  'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'stats', 'settings',
   'help', 'sync-log', 'connect', 'import', 'nav-rail', 'loading-skeletons',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];
@@ -114,7 +114,7 @@ describe('the UI wireframe page', () => {
 
   it('specifies Stats of recurring tasks: tiles, a chart and a table, an overview, and the requirements behind them', () => {
     const html = page();
-    for (const state of ['weekly', 'daily', 'tooltip', 'table', 'new', 'empty']) {
+    for (const state of ['task', 'daily', 'tooltip', 'table', 'new', 'empty']) {
       expect(html).toContain(`state('${state}',`);
     }
     for (const label of ['Completion rate', 'Current streak', 'Entries', 'Not enough history yet.', 'No recurring tasks.', 'Close Stats']) {
@@ -171,6 +171,20 @@ describe('the UI wireframe page', () => {
     expect(requirements).toMatch(/^- LV-11: .*calendar day/m);
     expect(text('docs/specs/ui-design.md')).toContain('VO-17');
     expect(text('docs/specs/ui-design.md')).toContain('Calendar day');
+  });
+
+  it('draws four editor tabs, a Stats button beside Refresh in History, and one way out of a task\'s stats (STAT-1)', () => {
+    const html = page();
+    expect(html).toContain("const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];");
+    expect(html).not.toContain('task-editor-stats');
+    const historyBlock = html.slice(html.indexOf('function historyTab('), html.indexOf('function historyTab(') + 4000);
+    expect(historyBlock).not.toContain('History and stats');
+    expect(historyBlock).toContain('data-wf-go="stats/task"');
+    expect(historyBlock).toContain("button('Refresh', 'button--secondary')");
+    const statsBlock = html.slice(html.indexOf('function statsView('), html.indexOf('function calendarFeed('));
+    expect(statsBlock).not.toContain('All recurring tasks');
+    expect(statsBlock).not.toContain('Open task');
+    expect(html).toContain('Back to Stats');
   });
 
   it('lists every screen once, with an anchor that specifications can link to', () => {

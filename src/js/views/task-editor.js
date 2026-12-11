@@ -45,13 +45,13 @@ import { durationWords, entryWords, formatMeasure, meterColor, overage, paceNow,
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { within } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
+import { formatRoute } from '../ui/router.js';
 import { attachTabs } from '../../vendor/design/js/tabs.js';
 import { createEditorField } from './editor-panel.js';
 import { editorDay, editorTime } from './editor-day.js';
 import { carryMinutes, createEntryForm, zonedWallTime } from './entry-form.js';
 import { entryItem, headEntryEdit, periodDays, periodHeading, recordAuthor, shortDay } from './records.js';
 import { createTaskHistory, readServerEvents, readServerOccurrences } from './task-history.js';
-import { createTaskStats } from './task-stats.js';
 import { createNoteThread } from './notes.js';
 import { make as el, spriteIcon, STATUS_LABELS } from './task-list.js';
 
@@ -261,7 +261,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let remoteEvents = null;
   // A server reply that arrived after its wait ran out, for the next read of the events to use.
   let lateEvents = null;
-  let statsRead = null;
   /** The period heading to focus once the panel shows, for a route that opens a period. */
   let periodTarget = null;
   let remoteLoaded = false;
@@ -346,10 +345,11 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   tabsRoot.append(tabList);
   const tabs = {};
   const panels = {};
-  // A task just added opens on Configuration, to set it up; any other opening starts on Status.
-  // A Stats route selects Stats until the task shows whether it repeats; a one-off task opens Status instead.
-  const startTab = ['configuration', 'stats'].includes(new URLSearchParams(route.query ?? '').get('tab')) ? new URLSearchParams(route.query ?? '').get('tab') : 'status';
-  for (const name of ['status', 'notes', 'configuration', 'history', 'stats']) {
+  // A task just added opens on Configuration, to set it up, and closing a task's stats returns to History;
+  // any other opening, such as an old `tab=stats` link, starts on Status.
+  const routeQuery = new URLSearchParams(route.query ?? '');
+  const startTab = ['configuration', 'history'].includes(routeQuery.get('tab')) ? routeQuery.get('tab') : 'status';
+  for (const name of ['status', 'notes', 'configuration', 'history']) {
     const tab = el(doc, 'button', 'tabs__tab', STRINGS[name]);
     tab.type = 'button';
     tab.id = `task-editor-${n}-tab-${name}`;
@@ -364,8 +364,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     tabPanel.setAttribute('role', 'tabpanel');
     tabPanel.setAttribute('aria-labelledby', tab.id);
     tabPanel.hidden = name !== startTab;
-    // Only a recurring task has Stats; the tab appears once the task shows that it repeats.
-    tab.hidden = tab.disabled = name === 'stats' && startTab !== 'stats';
     tabList.append(tab);
     tabsRoot.append(tabPanel);
     tabs[name] = tab;
@@ -381,7 +379,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let closing = false;
   /**
    * Select a tab, as a click on it does.
-   * @param {'status'|'notes'|'configuration'|'history'|'stats'} name the tab
+   * @param {'status'|'notes'|'configuration'|'history'} name the tab
    */
   const showTab = (name) => tabs[name].click();
   /**
@@ -1402,9 +1400,17 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const loadOccurrences = () => (api && session?.state?.() === 'connected' ? readServerOccurrences(api, taskId) : Promise.resolve(null));
   const thread = createNoteThread({ document: doc, store, taskId, onError: fail, locale, loadOccurrences, dayOptions });
   section(noteFields, 'notes').append(thread.element);
+  // A recurring task's History has a Stats button beside Refresh, which opens the task's stats in the Stats view (`STAT-1`).
+  // It names this editor as the way back, so closing the stats returns here, on History, with focus on Stats.
+  // Viewers and deleted tasks see it too, since stats change nothing.
+  const statsButton = el(doc, 'a', 'button button--secondary', STRINGS.stats);
+  statsButton.dataset.action = 'stats';
+  statsButton.hidden = true;
+  const editorHash = formatRoute(route.name ?? 'task', route.params ?? { taskId });
+  statsButton.href = `${formatRoute('stats-task', { taskId })}?back=${encodeURIComponent(editorHash)}`;
   // History edits nothing, so it sits outside a fieldset.
   const history = createTaskHistory({ document: doc, store, taskId, api, session, locale, userId: () => userId, dayOptions, task: () => task,
-    onEditEntries: openPeriod, readOnly: () => readOnly,
+    onEditEntries: openPeriod, readOnly: () => readOnly, actions: [statsButton],
     ownerName: () => {
       const owner = lists.find((list) => list.owner && String(list.owner.id) === String(task?.['owner-id']))?.owner;
       return owner?.name || owner?.email || null;
@@ -1413,9 +1419,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   historySection.dataset.section = 'history';
   historySection.append(history.element);
   panels.history.append(historySection);
-  // Stats edits nothing either; it reads the occurrences and events of a recurring task when its tab first shows.
-  const stats = createTaskStats({ document: doc, store, taskId, api, session, locale, dayOptions, task: () => task, onOpenPeriod: openPeriod });
-  panels.stats.append(stats.element);
 
   // The Danger zone sits outside the fieldset, last on Configuration; only an owner sees it.
   const dangerRule = rule(panels.configuration);
@@ -1457,30 +1460,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       history.load();
     }
   };
-  let statsShown = false;
-  /** Load the stats once their tab first shows; later changes of entries or rules load them again. */
-  const loadShownStats = () => {
-    if (!statsShown && !panels.stats.hidden) {
-      statsShown = true;
-      stats.load();
-    }
-  };
-  /**
-   * Show the Stats tab while the task repeats and hide it otherwise; a hidden tab never stays selected.
-   * @param {boolean} recurring whether the task repeats
-   */
-  const showStats = (recurring) => {
-    tabs.stats.hidden = tabs.stats.disabled = !recurring;
-    if (!recurring && !panels.stats.hidden) {
-      showTab('status');
-    }
-    else if (recurring) {
-      loadShownStats();
-    }
-  };
+  // An editor that opens on History, as closing a task's stats does, loads it at once.
+  loadShownHistory();
   for (const type of ['click', 'keydown', 'focusin']) {
     tabsRoot.addEventListener(type, loadShownHistory);
-    tabsRoot.addEventListener(type, loadShownStats);
   }
 
   /**
@@ -2493,22 +2476,20 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       members = ids;
       fill(notes, occurrences);
       history.showNotes(notes);
-      showStats(isRecurring(task['lifecycle-rules']));
-      statsRead = stats.refresh();
+      statsButton.hidden = !isRecurring(task['lifecycle-rules']);
     }).catch((error) => console.error('Task editor failed to render:', error));
     return pending;
   }
 
   const unsubscribe = store.subscribe(() => refresh());
   const filled = refresh();
-  // Stats opens a period through `#/tasks/{{task-id}}?period={{occurrence}}`.
+  // The Stats view opens a period through `#/tasks/{{task-id}}?period={{occurrence}}`.
   const routePeriod = Number(new URLSearchParams(route.query ?? '').get('period'));
   // The wait counts from now, so a server that does not answer holds the panel only once.
   const periodOpened = routePeriod > 0 ? within(filled.then(() => openPeriodNumber(routePeriod))
     .catch((error) => console.error('Opening the period failed:', error))) : null;
-  // A task that opens on Stats shows once the stats are filled too, and one that opens on a period once it shows.
+  // A task that opens on a period shows once the period shows.
   const ready = filled.then(async (shows) => {
-    await statsRead;
     await periodOpened;
     return shows;
   });
@@ -2517,7 +2498,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     ready,
     reveal({ focus }) {
       if (focus && task && !addFieldKeepsFocus(doc)) {
-        (periodTarget ?? (task['deletion-time'] ? restore : tabs[tabs[startTab].disabled ? 'status' : startTab])).focus();
+        // Closing a task's stats returns to History with focus on its Stats button, while the task still repeats.
+        const statsFocus = startTab === 'history' && routeQuery.get('focus') === 'stats' && !statsButton.hidden;
+        (periodTarget ?? (task['deletion-time'] ? restore : statsFocus ? statsButton : tabs[startTab])).focus();
       }
     },
     idle: () => ready,

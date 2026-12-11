@@ -175,7 +175,8 @@ Signal values and their lowest contrast ratios, checked by [tokens.test.js](../.
 - `--width-chip-max`: the widest list chip in a task row; longer list names truncate.
 - `--width-field-label` and `--width-field-label-min`: the label column of the task editor, in wide and narrow panels.
 - `--width-help-shot`: a screenshot in the help, the width of the phone it was taken on.
-- Stats: `--size-chart-plot` sets the plot height of the bar chart, and `--width-chart-axis` its value axis column.
+- Stats: `--size-chart-plot` sets the plot height of the bar chart.
+  Its value axis column fits the widest label, mirrored on the right so the plot centers.
   `--width-stats-rate` and `--width-stats-streak` size the rate and streak columns of a wide overview row and its headers.
   `--width-stats-dots` sizes the strip column of the headers, as wide as 12 dots.
 - Text minimums: `--width-text-min` before a banner's action wraps, and for the task editor's right-hand column.
@@ -387,7 +388,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   A `.note-thread__empty` status line in muted `--text-sm` says "No notes match." for an empty result.
 - [Empty state](../../src/demo/visual-style-gallery.html#empty-state): a short sentence, an optional icon, and at most two actions.
   Use it for a first launch, a filter without results, and an empty recycle bin.
-- [Stats](../../src/demo/visual-style-gallery.html#stats): the parts of the task Stats tab and of the Stats overview; they use semantic tokens only.
+- [Stats](../../src/demo/visual-style-gallery.html#stats): the parts of one task's stats and of the Stats overview; they use semantic tokens only.
   - `.stat-tiles` holds `.stat-tile` items: a muted `.stat-tile__label`, one `.stat-tile__value` in `--text-xl`, and a muted `.stat-tile__note`.
     Tiles fill the row from 9rem wide, on `--color-surface-sunken`, so two sit across in the editor panel.
   - `.stats-chart` is a figure of one column per period, oldest on the left, with a value axis, hairline lines, and date marks.

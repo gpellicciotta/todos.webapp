@@ -1,14 +1,14 @@
 /**
- * Task stats: the Stats tab of a recurring task in the task editor (`STAT-1` to `STAT-4`).
+ * Task stats: the stats of one recurring task in the Stats view (`STAT-1` to `STAT-4`).
  *
  * A range control (the latest 12 or 30 periods, or all), four tiles, and progress by period as a column chart or a table,
  * all computed by `core/stats.js` from the occurrences and events of the task. The open period is drawn but never counted.
  * The chart marks the target or limit with a line; a column's tooltip shows on hover, focus, and tap, and the plot is one tab stop
  * that arrow keys walk. A table row, or Enter on a column, opens Status at that period. Fewer than two finished periods
- * show an empty state. The range and the view last for the session. It loads when its tab first shows and loads again
- * when entries or rules change; it changes no data, so viewers and deleted tasks see it unchanged.
+ * show an empty state. The range and the view last for the session. It loads when it shows and loads again
+ * when entries or rules change; it changes no data, so viewers see it unchanged.
  * While connected it reads the server routes `GET /api/tasks/{{task-id}}/occurrences` and `/events`; in local mode,
- * or when they fail, it reads the local stores (`STAT-6`). See docs/specs/ui-design.md, Stats Tab.
+ * or when they fail, it reads the local stores (`STAT-6`). See docs/specs/ui-design.md, Task Stats.
  */
 
 import { DEFAULT_RANGE, statsOf } from '../core/stats.js';
@@ -273,6 +273,9 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
       tick.style.setProperty('--share', share(value));
       axis.append(tick);
     }
+    // The gutter mirrors the axis on the right, so the plot centers in the column; both fit the widest label.
+    const gutter = el(doc, 'span', 'stats-chart__gutter', shownTicks.map(([, text]) => text).join('\n'));
+    gutter.setAttribute('aria-hidden', 'true');
     plot = el(doc, 'div', 'stats-chart__plot');
     plot.setAttribute('role', 'group');
     plot.tabIndex = 0;
@@ -358,7 +361,7 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
     line.append(lineKey, `${goal.direction === 'at-most' ? STRINGS.limit : STRINGS.target} ${goal.measure === 'checks' ? count(goal.target, { one: 'check', many: 'checks' }) : targetText}`);
     items.append(line);
     legend.append(items);
-    figure.append(axis, plot, marks, legend);
+    figure.append(axis, plot, gutter, marks, legend);
     chartBody.replaceChildren(figure);
     if (stats.truncated) {
       chartBody.append(el(doc, 'p', 'stats__note', `Showing the latest ${stats.periods.length} ${unit().many}.`));

@@ -1289,7 +1289,6 @@
         <dl class="specimens">
           <div class="specimen"><dt><code>stats</code>, the three-bar app icon at <code>--icon-md</code></dt><dd><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#stats"/></svg></dd></div>
           <div class="specimen"><dt><code>--size-chart-plot</code> <span data-token="--size-chart-plot"></span>, the plot height of the chart</dt><dd><span class="size-box" style="block-size: var(--size-chart-plot);"></span></dd></div>
-          <div class="specimen"><dt><code>--width-chart-axis</code> <span data-token="--width-chart-axis"></span>, the value axis column</dt><dd><span class="width-bar" style="inline-size: var(--width-chart-axis);"></span></dd></div>
           <div class="specimen"><dt><code>--width-stats-rate</code> <span data-token="--width-stats-rate"></span> and <code>--width-stats-streak</code> <span data-token="--width-stats-streak"></span>, the wide row columns</dt><dd><span class="width-bar" style="inline-size: var(--width-stats-rate);"></span> <span class="width-bar" style="inline-size: var(--width-stats-streak);"></span></dd></div>
         </dl>
         <h3>Stat tiles</h3>
@@ -1335,6 +1334,7 @@
                 <li class="stats-bar" data-status="in-progress" style="--share: 50%;" aria-label="23 – 29 Nov: 2 checks, Still open"><span class="stats-bar__fill"></span></li>
               </ol>
             </div>
+            <span class="stats-chart__gutter" aria-hidden="true">0&#10;3 checks&#10;4</span>
             <ol class="stats-chart__marks" aria-hidden="true">
               <li class="stats-chart__mark" style="grid-column: 1 / 5;">5 Oct</li>
               <li class="stats-chart__mark" style="grid-column: 5 / -1;">2 Nov</li>
@@ -1395,8 +1395,7 @@
         </div>
         <h3>One task head</h3>
         <div class="stats-view stats-view--task">
-          <a class="stats-view__back" href="#stats"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="../img/icons.svg#back"/></svg>All recurring tasks</a>
-          <div class="stats-view__head"><h4 class="stats-view__title">Go to the gym</h4><a class="stats-view__open" href="#stats">Open task</a></div>
+          <h4 class="stats-view__title">Go to the gym</h4>
         </div>
       </section>
 

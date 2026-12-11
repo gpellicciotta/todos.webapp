@@ -1,5 +1,5 @@
 /**
- * Stats of a recurring task: the figures of the Stats tab and overview, computed from its occurrences (`STAT-1` to `STAT-6`).
+ * Stats of a recurring task: the figures of one task's stats and of the overview, computed from its occurrences (`STAT-1` to `STAT-6`).
  *
  * The functions are pure; they read no store, no browser, and no clock but the `now` they are given, and keep nothing.
  * Only finished periods count (`STAT-2`): a completed period whose window has ended is Completed, a failed one is Failed,
@@ -7,7 +7,7 @@
  * A cancelled period is skipped and breaks nothing. The open period is reported but never counted in rates and averages;
  * it adds to the streak once it is Completed, and a still unfinished one neither adds nor breaks it.
  * Streaks span every finished period; the range limits the rate, the average, the entries, and the periods drawn.
- * See docs/specs/ui-design.md, Stats Tab and Stats.
+ * See docs/specs/ui-design.md, Stats and Task Stats.
  */
 
 import { recurrenceLabel } from './occurrences.js';

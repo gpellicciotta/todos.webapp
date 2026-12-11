@@ -291,15 +291,10 @@
   }
 }
 
-/* Five tabs, each as wide as its name and set in --text-sm, fit the 390 px panel without scrolling the tab strip (`TSK-18`, `STAT-1`). */
+/* Four tabs, each as wide as its name, fit the 390 px panel without scrolling the tab strip (`TSK-18`). */
 .task-editor__tabs .tabs__tab {
   padding-inline: var(--space-2);
-  font-size: var(--text-sm);
   color: var(--color-text-muted);
-}
-
-.task-editor__tabs .tabs__tab[hidden] {
-  display: none;
 }
 
 .task-editor__tabs .tabs__list {
@@ -615,7 +610,13 @@
   gap: var(--space-2);
 }
 
-.task-history > .button {
+/* Refresh ends its row, after Stats on a recurring task (`STAT-1`); the row sits at the end of the summary. */
+.task-history__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: flex-end;
   justify-self: end;
 }
 
@@ -653,9 +654,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.task-history__summary > .button,
+.task-history__summary > .task-history__actions,
 .task-history__section > .task-history__more {
   justify-self: end;
+}
+
+/* The actions sit apart from the facts above them, farther than from each other. */
+.task-history__summary > .task-history__actions {
+  margin-block-start: var(--space-2);
 }
 
 .task-history__facts {

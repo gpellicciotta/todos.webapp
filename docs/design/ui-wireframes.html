@@ -84,7 +84,6 @@ a { color: var(--wf-accent) }
       <li id="task-editor-notes"><a href="#task-editor-notes">Task editor · Notes</a></li>
       <li id="task-editor-configuration"><a href="#task-editor-configuration">Task editor · Configuration</a></li>
       <li id="task-editor-history"><a href="#task-editor-history">Task editor · History</a></li>
-      <li id="task-editor-stats"><a href="#task-editor-stats">Task editor · Stats</a></li>
       <li id="task-editor-header"><a href="#task-editor-header">Task editor · Header</a></li>
       <li id="row-clicks"><a href="#row-clicks">Row clicks</a></li>
       <li id="quick-entry"><a href="#quick-entry">Quick entry</a></li>
@@ -565,7 +564,9 @@ function bottomNav(tab, foods) {
 /** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
 function shell(o) {
   const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
-  const close = closeNames[o.dataView] ? `<div class="utility-close">${iconButton('close', closeNames[o.dataView], 'data-wf-go="all-tasks"')}</div>` : '';
+  // A screen can name its own way out, such as a task's stats, which close back to the Stats overview.
+  const [closeName, closeGo] = o.close ?? [closeNames[o.dataView], 'all-tasks'];
+  const close = closeName ? `<div class="utility-close">${iconButton('close', closeName, `data-wf-go="${closeGo}"`)}</div>` : '';
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
     + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
@@ -773,8 +774,8 @@ function when(back, clock, lower = false) {
 
 const LONG_CALORIES = 'Calories: stay under the daily limit, and log every meal and snack with its portion right after eating';
 
-/** Stats is the last tab and shows on recurring tasks only; every task drawn in these wireframes recurs. Its icon, `app-stats`, is a proposed one, added when a preview draws. */
-const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history'], ['Stats', 'task-editor-stats']];
+/** The four editor tabs; a recurring task's stats open from History, in the Stats view. */
+const TABS = [['Status', 'task-editor'], ['Notes', 'task-editor-notes'], ['Configuration', 'task-editor-configuration'], ['History', 'task-editor-history']];
 
 /** The task editor on one of its tabs, beside All tasks on a desktop and over it on a phone. */
 function taskEditor(o, tab, heading, body, { proposalRows = false } = {}) {
@@ -1124,7 +1125,7 @@ function historyTab(o) {
   const model = o.state === 'weekly' ? weeklyHistory() : dailyHistory(o.state === 'long');
   const { total, completed, failed } = model.counts;
 
-  // Summary: the task's dates, the totals of occurrences and of live entries, and Refresh.
+  // Summary: the task's dates, the totals of occurrences and of live entries, then Stats, as every task drawn here recurs, and Refresh.
   const summary = `${sectionTitle('Summary')}<div class="task-history__summary">`
     + '<table class="task-history__facts"><tbody>'
     + fact('Created', when(model.created, '07:30'))
@@ -1132,7 +1133,8 @@ function historyTab(o) {
     + fact('Occurrences', `${kcal(total)} · ${statusCount('completed', `${completed} (${percent(completed, total)})`)} · ${statusCount('failed', `${failed} (${percent(failed, total)})`)}`)
     + fact('Entries', kcal(model.entries))
     + '</tbody></table>'
-    + `${button('Refresh', 'button--secondary')}</div>`;
+    + '<div class="task-history__actions"><a class="button button--secondary" href="#/stats/task" data-wf-go="stats/task">Stats</a>'
+    + `${button('Refresh', 'button--secondary')}</div></div>`;
 
   // Occurrences whose period overlaps the date range, newest first: by default the last five periods.
   const date = (back) => `<input class="field__control task-history__filter-date" type="date" value="${isoDay(back)}">`;
@@ -1157,7 +1159,7 @@ function historyTab(o) {
   const more = model.occurrences.length > 20 ? button('Load more occurrences', 'button--secondary task-history__more') : '';
   const occurrenceList = `${sectionTitle('Occurrences')}${filter}<ol class="task-history__items" aria-label="Occurrences, newest first">${items.join('')}</ol>${more}`;
 
-  const body = `<div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div>`;
+  const body = `<div data-section="history"><div class="task-history"><div class="task-history__body">${section(summary, 'summary')}${section(occurrenceList, 'occurrences')}</div></div></div>`;
   return taskEditor(o, 'History', model.heading, body);
 }
 
@@ -1256,6 +1258,7 @@ function statsChart(model, tip = -1) {
     + `</div><div class="stats-chart__plot" role="group" tabindex="0" aria-label="${summary}">`
     + ticks.map(([value], i) => `<span class="stats-chart__line${i === 1 ? ' stats-chart__line--target' : ''}" style="--share: ${share(value)};" aria-hidden="true"></span>`).join('')
     + `<ol class="stats-chart__bars">${bars}</ol></div>`
+    + `<span class="stats-chart__gutter" aria-hidden="true">${ticks.map(([, text]) => text).join('&#10;')}</span>`
     + `<ol class="stats-chart__marks" aria-hidden="true">${marks}</ol>`
     + `<figcaption class="stats-legend"><ul class="stats-legend__items" aria-label="Key">`
     + ['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item"><span class="stats-key" data-status="${status}" aria-hidden="true"></span>${OUTCOME_NAMES[status]}</li>`).join('')
@@ -1270,13 +1273,7 @@ function statsTable(model) {
     + `<thead><tr><th scope="col">${model.unit === 'week' ? 'Week' : 'Day'}</th><th scope="col">${model.measure}</th><th scope="col">Outcome</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-/** Proposed: the Stats tab of a recurring task: range, four tiles, and progress by period as a chart or a table. */
-function statsTab(o) {
-  const model = o.state === 'daily' ? CALORIE_STATS : SPORT_STATS;
-  return taskEditor(o, 'Stats', model.heading, statsContent(o));
-}
-
-/** Proposed: the stats of one task, as the Stats tab and the one-task screen of Stats show them. */
+/** Proposed: the stats of one task, as the one-task screen of Stats shows them; `task` draws the weekly time goal. */
 function statsContent(o) {
   const model = o.state === 'daily' ? CALORIE_STATS : SPORT_STATS;
   const { closed, completed, rate, streak, best, average } = statsOf(model);
@@ -1297,8 +1294,8 @@ function statsContent(o) {
       + `<p class="stats__note">Rates and averages count finished ${model.units}. ${model.unit === 'week' ? 'This week' : 'Today'} is still open.</p>`;
     const head = `<div class="stats__head">${sectionTitle(`Progress by ${model.unit}`)}${segmented('View', ['Chart', 'Table'], o.state === 'table' ? 'Table' : 'Chart')}</div>`;
     const tip = o.state === 'tooltip' ? 5 : -1;
-    const annotation = o.state === 'weekly'
-      ? '<div class="wf-block"><p>Not drawn:</p><ul><li>One-off tasks have no Stats tab.</li><li>A Latest value goal draws its period-end values as a line, and its Average tile reads Latest.</li><li>A range with over 90 periods draws the latest 90 and says so under the chart.</li></ul></div>'
+    const annotation = o.state === 'task'
+      ? '<div class="wf-block"><p>Not drawn:</p><ul><li>One-off tasks have no stats, and their History no Stats button.</li><li>Opened from a task editor, the close button reads Back to the task and returns to its History.</li><li>A Latest value goal draws its period-end values as a line, and its Average tile reads Latest.</li><li>A range with over 90 periods draws the latest 90 and says so under the chart.</li></ul></div>'
       : '';
     body = section(segmented('Range', ranges, ranges[shown], 'stats__range'), 'range') + section(tiles, 'summary')
       + section(`${head}${o.state === 'table' ? statsTable(model) : statsChart(model, tip)}${annotation}`, 'chart');
@@ -1365,9 +1362,10 @@ function statsMenu(key, direction) {
 
 /** Proposed: Stats, a utility view from the user menu: a search over the recurring tasks, sorted by any column, each opening its stats. */
 function statsView(o) {
-  if (o.state === 'task') {
-    return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view stats-view--task"><a class="stats-view__back" href="#/stats" data-wf-go="stats">${icon('back', 'icon--sm')}All recurring tasks</a>`
-      + `<div class="stats-view__head"><h2 class="stats-view__title">${SPORT_STATS.heading}</h2><a class="stats-view__open" href="#/tasks/task" data-wf-go="task-editor">Open task</a></div>${statsContent(o)}</div>` });
+  if (['task', 'daily', 'tooltip', 'table', 'new'].includes(o.state)) {
+    // The close button is the one way out of a task's stats: opened from a row, it returns to the overview.
+    return shell({ ...o, title: 'Stats', dataView: 'stats', close: ['Back to Stats', 'stats'], view: `<div class="stats-view stats-view--task">`
+      + `<h2 class="stats-view__title">${(o.state === 'daily' ? CALORIE_STATS : SPORT_STATS).heading}</h2>${statsContent(o)}</div>` });
   }
   if (o.state === 'empty') {
     return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view"><div class="empty-state">${icon('stats', 'empty-state__icon')}<p class="empty-state__title">No recurring tasks.</p>`
@@ -2028,9 +2026,9 @@ const ENTRY_CSS = `/* Proposal-only styles, loaded after the app stylesheet in e
 
 const STATS_CSS = `/*
  * Stats of recurring tasks (proposed), loaded after ENTRY_CSS on the two Stats screens.
- * The sizes --size-chart-plot, --width-chart-axis, --width-stats-rate, and --width-stats-streak become app-local tokens in tokens.css when built.
+ * The sizes --size-chart-plot, --width-stats-rate, and --width-stats-streak become app-local tokens in tokens.css when built.
  */
-.stats { --size-chart-plot: 10rem; --width-chart-axis: 5rem; --width-stats-rate: 4rem; --width-stats-streak: 8rem; display: grid; min-inline-size: 0; font-variant-numeric: tabular-nums; }
+.stats { --size-chart-plot: 10rem; --width-stats-rate: 4rem; --width-stats-streak: 8rem; display: grid; min-inline-size: 0; font-variant-numeric: tabular-nums; }
 .stats-view { --width-stats-rate: 4rem; --width-stats-streak: 8rem; display: grid; gap: var(--space-3); align-content: start; max-inline-size: var(--width-main); padding-block-end: var(--space-4); }
 .stats__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; margin-block-end: var(--space-3); }
 .stats__head > .editor-panel__section-title { margin: 0; }
@@ -2053,9 +2051,10 @@ const STATS_CSS = `/*
 .stats-outcome[data-status='failed'] > .icon { color: var(--color-status-failed); }
 .stats-outcome[data-status='in-progress'] > .icon { color: var(--color-status-in-progress); }
 /* The chart: a value axis, hairline lines at 0, the target, and the top, then one column per period. */
-.stats-chart { display: grid; grid-template-columns: var(--width-chart-axis) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding-block-start: var(--space-2); }
-.stats-chart__y { position: relative; block-size: var(--size-chart-plot); }
-.stats-chart__tick { position: absolute; inset-inline-end: 0; inset-block-end: var(--share); transform: translateY(50%); color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.stats-chart { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-2); margin: 0; padding-block-start: var(--space-2); }
+.stats-chart__y { display: grid; justify-items: end; block-size: var(--size-chart-plot); }
+.stats-chart__tick { position: relative; grid-area: 1 / 1; align-self: end; inset-block-end: var(--share); transform: translateY(50%); color: var(--color-text-muted); font-size: var(--text-xs); white-space: nowrap; }
+.stats-chart__gutter { grid-area: 1 / 3; visibility: hidden; font-size: var(--text-xs); white-space: pre; }
 .stats-chart__plot { position: relative; block-size: var(--size-chart-plot); }
 .stats-chart__line { position: absolute; inset-inline: 0; inset-block-end: var(--share); border-block-start: var(--border-width) solid var(--color-border); }
 .stats-chart__line--target { border-block-start-color: var(--color-text); }
@@ -2068,7 +2067,7 @@ const STATS_CSS = `/*
 .stats-tip__value { font-weight: var(--weight-semibold); }
 .stats-tip__line { color: var(--color-text-muted); }
 .stats-legend { grid-column: 1 / -1; margin-block-start: var(--space-3); }
-.stats-legend__items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-sm); list-style: none; }
+.stats-legend__items { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; color: var(--color-text-muted); font-size: var(--text-sm); list-style: none; }
 .stats-legend__item { display: inline-flex; gap: var(--space-2); align-items: center; }
 .stats-key { display: inline-block; inline-size: var(--space-3); block-size: var(--space-3); border-radius: var(--radius-chip); }
 .stats-key--line { inline-size: var(--space-4); block-size: var(--border-width); border-radius: 0; background-color: var(--color-text); }
@@ -2292,12 +2291,8 @@ const SCREENS = [
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field.', states: [state('thread', 'Notes'), state('empty', 'No notes')], render: notesTab },
   { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field saves on change.', states: [state('repeating', 'Repeating time goal')], render: configurationTab },
   {
-    id: 'task-editor-history', caption: 'Summary and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, notes, and Edit entries opening Status at that period.',
+    id: 'task-editor-history', caption: 'The summary, ending in Stats on recurring tasks and Refresh, and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, notes, and Edit entries opening Status at that period. Stats opens the task in the Stats view.',
     states: [state('daily', 'Daily goal'), state('weekly', 'Weekly goal'), state('long', 'Long range')], render: historyTab,
-  },
-  {
-    id: 'task-editor-stats', caption: 'Recurring tasks only: a range, four tiles, and progress by period as a chart or a table. The target or limit is a line; hover, focus, or the table gives each value.',
-    states: [state('weekly', 'Weekly time goal'), state('daily', 'Daily limit, 30 days'), state('tooltip', 'Column hovered'), state('table', 'Table view'), state('new', 'Not enough history')], render: statsTab,
   },
   {
     id: 'task-editor-header', caption: 'The status icon, the description, and the status words replace the "Task" title beside Close. The description keeps to one line, ending in an ellipsis, with the whole text in its tooltip.',
@@ -2308,7 +2303,7 @@ const SCREENS = [
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty')], render: recycleBin },
-  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task'), state('empty', 'No recurring tasks')], render: statsView },
+  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task, which Back to Stats closes: a range, four tiles, and progress by period as a chart or a table. The chart and its key center in the column, and no line closes the last section. The target or limit is a line; hover, focus, or the table gives each value.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task: weekly time goal'), state('daily', 'One task: daily limit, 30 days'), state('tooltip', 'One task: column hovered'), state('table', 'One task: table view'), state('new', 'One task: not enough history'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
@@ -2429,10 +2424,10 @@ async function draw(frame, screen, stateId) {
     styles.textContent = SKELETON_CSS;
     doc.head.append(styles);
   }
-  if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats'].includes(screen.id)) {
+  if (['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'stats'].includes(screen.id)) {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';
-    styles.textContent = ENTRY_CSS + (['task-editor-stats', 'stats'].includes(screen.id) ? STATS_CSS : '');
+    styles.textContent = ENTRY_CSS + (screen.id === 'stats' ? STATS_CSS : '');
     doc.head.append(styles);
   }
   doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="app-stats" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
