@@ -1,6 +1,7 @@
 ---
 id: T0422
 owner: "@claude"
+session: claude-20261211-49bdfb
 needs: []
 branch: task/T0422-replace-the-editor-s-stats-tab-with-a
 worktree: .plan/work/T0422-replace-the-editor-s-stats-tab-with-a
