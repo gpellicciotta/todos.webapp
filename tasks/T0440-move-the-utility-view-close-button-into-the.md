@@ -34,7 +34,7 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 ## Task Execution Steps
 - [x] **[Doc]**       Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
 - [x] **[Verify]**    Write failing e2e tests for the top bar close button of each utility view, at 390 and 1280 px.
-- [ ] **[Implement]** Move the close button into the top bar in `layout.js` and the stylesheet, and remove `.utility-close`.
+- [x] **[Implement]** Move the close button into the top bar in `layout.js` and the stylesheet, and remove `.utility-close`.
 - [ ] **[Verify]**    Run the unit, lint, service worker, and full Playwright suites; assert alignment with `geometry.js`.
 - [ ] **[Doc]**       Update CHANGELOG.md, bump the service worker VERSION, and attach before and after screenshots.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
