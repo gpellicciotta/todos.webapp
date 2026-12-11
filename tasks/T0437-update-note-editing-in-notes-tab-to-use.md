@@ -21,7 +21,7 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [x] **[Implement]** Add failing unit test asserting primary Save and secondary Cancel in note edits.
 - [x] **[Verify]**    Run the Notes unit test and confirm it fails before the change.
 - [x] **[Implement]** Update note editing buttons in `src/js/views/notes.js` to Cancel and primary Save.
-- [ ] **[Verify]**    Run Notes unit and e2e tests and capture before and after screenshots.
+- [x] **[Verify]**    Run Notes unit and e2e tests and capture before and after screenshots.
 - [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
