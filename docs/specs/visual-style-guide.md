@@ -458,9 +458,11 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   Markdown panels render through `ui/markdown.js`; `views.css` adds the `.help__part` subheading and the list spacing.
 - [Help content](../../src/demo/visual-style-gallery.html#help-content): `.help__icon`, `.help__table`, and `.help__shot`.
   An icon takes the color of its status; a screenshot shows the image of the current theme, `--width-help-shot` wide.
-- Loading skeleton, proposed in T0433: see [Loading Skeletons](ui-design.md#loading-skeletons) and its [wireframe](../design/ui-wireframes.html#loading-skeletons).
+- Loading skeleton: see [Loading Skeletons](ui-design.md#loading-skeletons) and its [wireframe](../design/ui-wireframes.html#loading-skeletons).
   An app-local `.skeleton` holds `__row`, `__dot`, `__lines`, `__line`, `__block`, and `__field` placeholders.
+  [skeleton.js](../../src/js/ui/skeleton.js) builds them; a view's `.view-skeleton` lies over its hidden content.
   They fill with `--color-skeleton`, an alias of `--color-border`, which shows in both themes.
+  A held add bar shows as one bar of the same fill; `--size-skeleton-area` is a text area's placeholder height.
   They pulse in opacity over `--duration-pulse`, stop under reduced motion, and use `GrayText` in forced colors.
   Rows reuse the row height and the 44 px status column, so real rows land on their placeholders.
   The vendored `.loading` pattern keeps static skeletons for slow lists; this pulse is a local deviation until approved upstream.

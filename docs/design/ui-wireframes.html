@@ -2140,6 +2140,11 @@ const SKELETON_CSS = `
 .skeleton__line--title { block-size: var(--space-4); inline-size: 60%; }
 .skeleton__block { display: block; block-size: var(--target-min); border-radius: var(--radius-control); }
 .skeleton__block--tall { block-size: calc(var(--target-min) * 2); }
+.skeleton__block--segmented { inline-size: 14rem; block-size: calc(var(--target-min) + var(--space-2)); }
+.skeleton__block--select { inline-size: 8rem; }
+.skeleton__dot--key { inline-size: var(--icon-md); block-size: var(--icon-md); margin: 0; }
+.skeleton__cell { display: flex; align-items: center; min-block-size: var(--target-min); }
+.skeleton__text { border-radius: var(--radius-control); color: transparent; user-select: none; box-decoration-break: clone; }
 .skeleton__field { display: grid; gap: var(--space-2); }
 .skeleton--fields { display: grid; gap: var(--space-4); }
 .skeleton--heading { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-2); min-inline-size: 0; }
@@ -2147,13 +2152,13 @@ const SKELETON_CSS = `
 .skeleton--tabs { display: flex; align-items: center; gap: var(--space-4); min-block-size: var(--target-min); border-block-end: var(--border-width) solid var(--color-border); }
 .skeleton--tabs .skeleton__line { flex: 0 0 4.5rem; }
 .skeleton--bar { flex: 1 1 auto; min-inline-size: 0; padding-block: var(--space-2); }
-.skeleton__dot, .skeleton__line, .skeleton__block { background-color: var(--color-skeleton); animation: skeleton-pulse var(--duration-pulse) var(--ease-standard) infinite; }
+.skeleton__dot, .skeleton__line, .skeleton__block, .skeleton__text { background-color: var(--color-skeleton); animation: skeleton-pulse var(--duration-pulse) var(--ease-standard) infinite; }
 @keyframes skeleton-pulse { 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton__dot, .skeleton__line, .skeleton__block { animation: none; }
+  .skeleton__dot, .skeleton__line, .skeleton__block, .skeleton__text { animation: none; }
 }
 @media (forced-colors: active) {
-  .skeleton__dot, .skeleton__line, .skeleton__block { forced-color-adjust: none; background-color: GrayText; }
+  .skeleton__dot, .skeleton__line, .skeleton__block, .skeleton__text { forced-color-adjust: none; background-color: GrayText; }
 }
 `;
 
@@ -2165,6 +2170,8 @@ const boneRows = (count) => '<ul class="skeleton" aria-hidden="true">'
 /** A placeholder row without a status button, for lists, foods, and stats; `more` adds a line, such as the stats dots. */
 const plainRows = (count, more = []) => '<ul class="skeleton" aria-hidden="true">'
   + Array.from({ length: count }, () => `<li class="skeleton__row skeleton__row--plain"><span class="skeleton__lines">${bones(['skeleton__line skeleton__line--text', 'skeleton__line', ...more])}</span></li>`).join('') + '</ul>';
+/** A bar the shape of a line of static text: the text, transparent over the fill, so it wraps and sizes as the real one. */
+const textBone = (text) => `<span class="skeleton__text">${text}</span>`;
 const boneField = (tall) => `<span class="skeleton__field">${bones(['skeleton__line skeleton__line--label', `skeleton__block${tall ? ' skeleton__block--tall' : ''}`])}</span>`;
 /** The add bar's place keeps its height, so the rows never move when the view shows. */
 const boneBar = '<div class="add-block skeleton skeleton--bar" aria-hidden="true"><span class="skeleton__block"></span></div>';
@@ -2184,8 +2191,19 @@ function loadingView(o) {
     return shell({ ...o, title: 'Settings', dataView: 'settings', view: busy('settings', card(boneField() + boneField()) + card(boneField()) + card(boneField(true))) });
   }
   if (o.state === 'stats') {
-    const find = '<div class="skeleton skeleton--bar" aria-hidden="true"><span class="skeleton__block"></span></div>';
-    return shell({ ...o, title: 'Stats', dataView: 'stats', view: busy('stats-view', find + plainRows(5, ['skeleton__line skeleton__line--wide'])) });
+    // The search field, info line, key, and wide column headers keep their room, so the rows land on the real rows.
+    const key = ['Completed', 'Failed', 'In progress'].map((name) => `<li class="stats-legend__item"><span class="skeleton__dot skeleton__dot--key"></span>${textBone(name)}</li>`).join('');
+    const head = '<div class="skeleton stats-view" aria-hidden="true"><span class="skeleton__block"></span>'
+      + `<div class="info-line"><p class="info-line__text">${textBone('1 recurring task, weakest first · the share completed over each one\'s last 12 periods')}</p></div>`
+      + `<ul class="stats-legend__items">${key}</ul><div class="stats-view__rows"><div class="stats-head"><span class="skeleton__cell"><span class="skeleton__line"></span></span></div>`;
+    return shell({ ...o, title: 'Stats', dataView: 'stats', view: busy('', `${head}${plainRows(5, ['skeleton__line skeleton__line--wide'])}</div></div>`) });
+  }
+  if (o.state === 'bin') {
+    // The find row, count, note, and Select all keep their room, so the rows land on the real rows.
+    const head = '<div class="skeleton bin" aria-hidden="true"><div class="bin__find"><span class="skeleton__block bin__field"></span><span class="skeleton__block skeleton__block--segmented"></span>'
+      + `<p class="bin__info">${textBone('1 entry')}</p></div><p class="bin__note">${textBone('Deleted items stay here for 30 days.')}</p>`
+      + '<div class="bin__bulk"><span class="skeleton__block skeleton__block--select"></span></div>';
+    return shell({ ...o, title: 'Recycle bin', dataView: 'bin', view: busy('', `${head}${boneRows(6)}</div>`) });
   }
   return shell({ ...o, title: 'All tasks', current: 'All tasks', view: busy('task-view', `<div class="task-list-frame">${boneRows(6)}</div>`, '<div class="view-header"></div>'), action: boneBar });
 }
@@ -2335,7 +2353,7 @@ const SCREENS = [
   },
   {
     id: 'loading-skeletons', caption: 'Proposed: a view or panel not ready after 300 ms shows its frame with pulsing placeholders in its own shape, never empty-state text. A hidden status says Loading…; reduced motion holds them still. Switching editors keeps the previous panel inert for 300 ms, then shows the next panel\'s skeleton.',
-    states: [state('tasks', 'All tasks'), state('list', 'List'), state('lists', 'Lists'), state('settings', 'Settings'), state('stats', 'Stats'), state('task-editor', 'Task editor'), state('list-editor', 'List editor'), state('switching', 'Switching tasks')], render: loadingSkeletons,
+    states: [state('tasks', 'All tasks'), state('list', 'List'), state('lists', 'Lists'), state('settings', 'Settings'), state('stats', 'Stats'), state('bin', 'Recycle bin'), state('task-editor', 'Task editor'), state('list-editor', 'List editor'), state('switching', 'Switching tasks')], render: loadingSkeletons,
   },
 ];
 for (const screen of SCREENS) {

@@ -72,16 +72,14 @@ export function within(read, onLate) {
   });
 }
 
-/** A panel or view that is ready within this many milliseconds shows no loading indicator. */
+/** A panel or view that is ready within this many milliseconds shows no loading skeleton. */
 export const INDICATOR_DELAY = 300;
 
 /**
- * Create the content of a loading indicator: a spinner with a hidden status text.
+ * Create the hidden status text that goes with a loading skeleton.
  * @param {Document} doc the document
- * @returns {HTMLElement[]} the spinner and the text, for a `role="status"` element
+ * @returns {HTMLElement} the "Loading…" text, for a visually hidden `role="status"` element beside the skeleton
  */
-export function loadingIndicator(doc) {
-  const spinner = make(doc, 'span', 'spinner');
-  spinner.setAttribute('aria-hidden', 'true');
-  return [spinner, make(doc, 'span', 'visually-hidden', 'Loading…')];
+export function loadingStatus(doc) {
+  return make(doc, 'span', 'visually-hidden', 'Loading…');
 }

@@ -42,8 +42,10 @@ import {
 } from '../core/list-order.js';
 import { onSettingsChange, readFoodCatalogue, readHideEmptyLists, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
-import { statsCloseName } from '../views/stats.js';
-import { INDICATOR_DELAY, loadingIndicator } from './dom.js';
+import { statsCloseName, statsSkeleton } from '../views/stats.js';
+import { binSkeleton } from '../views/recycle-bin.js';
+import { INDICATOR_DELAY, loadingStatus } from './dom.js';
+import { viewSkeleton } from './skeleton.js';
 import { attachSyncIndicator } from '../views/sync-indicator.js';
 import { attachInbox } from './inbox.js';
 import { attachPanelResize } from './panel-resize.js';
@@ -241,7 +243,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     </nav>
     <div class="app__banners"><div data-session-banner hidden></div><div data-notice hidden></div></div>
     <main class="app__main" id="main" tabindex="-1" aria-labelledby="app-title"></main>
-    <div class="view-wait" role="status"></div>
+    <div class="view-wait visually-hidden" role="status"></div>
     <aside class="app__side-panel" data-editor-slot hidden></aside>
     <nav class="bottom-nav app__bottom-nav" aria-label="${STRINGS.main}">
       <ul class="bottom-nav__list app__nav-list">${DESTINATIONS.map((destination) => '<li><a class="app__nav-item bottom-nav__item" '
@@ -298,13 +300,33 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   const hiddenLists = root.querySelector('[data-hidden-lists]');
   const listScroll = root.querySelector('.sidebar__scroll');
 
-  /** Show the view, its add bar, and its actions button, and drop the loading indicator. */
+  /** Show the view, its add bar, and its actions button, and drop the loading skeleton. */
   function revealView() {
     clearTimeout(waitTimer);
     wait.replaceChildren();
+    view?.querySelector('.view-skeleton')?.remove();
+    view?.removeAttribute('aria-busy');
     for (const area of [view, actionBar, actionsSlot]) {
       area?.removeAttribute('data-pending');
+      area?.removeAttribute('data-skeleton');
     }
+  }
+
+  /**
+   * Put the skeleton of a held view in its place, with the hidden status beside it.
+   * The view's own content keeps its room, out of sight, so the real rows land where their placeholders were.
+   * @param {HTMLElement} held the held view
+   */
+  function showSkeleton(held) {
+    const name = held.dataset.view;
+    const skeleton = viewSkeleton(doc, name, { bin: binSkeleton, stats: statsSkeleton }[name]?.(doc));
+    if (skeleton) {
+      held.prepend(skeleton);
+      held.setAttribute('aria-busy', 'true');
+      held.setAttribute('data-skeleton', '');
+      actionBar.setAttribute('data-skeleton', '');
+    }
+    wait.replaceChildren(loadingStatus(doc));
   }
 
   /** Follow the opt-in navigation on this tab and across devices. */
@@ -686,7 +708,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     },
 
     /**
-     * Keep the current view blank until its screen is ready, with a loading indicator after `INDICATOR_DELAY`.
+     * Keep the current view blank until its screen is ready, with a loading skeleton after `INDICATOR_DELAY`.
      * Another view replaces the wait; a screen that fails still reveals.
      * @param {Promise<unknown>} ready resolves once the screen has its first data
      * @returns {Promise<void>} resolves once the view shows, or once its late screen is ready after another view took over
@@ -696,7 +718,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       for (const area of [held, actionBar, actionsSlot]) {
         area.setAttribute('data-pending', '');
       }
-      waitTimer = setTimeout(() => wait.replaceChildren(...loadingIndicator(doc)), INDICATOR_DELAY);
+      waitTimer = setTimeout(() => showSkeleton(held), INDICATOR_DELAY);
       const settle = () => {
         if (view === held) {
           revealView();

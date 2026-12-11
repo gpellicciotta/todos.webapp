@@ -20,6 +20,7 @@ import { FIND_MAX_LENGTH, foldText } from '../core/list-find.js';
 import { overviewOf, SORT_KEYS, sortOverview } from '../core/stats.js';
 import { formatRoute, parseRoute } from '../ui/router.js';
 import { make, within } from '../ui/dom.js';
+import { bone, textBone } from '../ui/skeleton.js';
 import { attachViewActions } from '../ui/view-actions.js';
 import { renderLinks } from '../ui/markdown.js';
 import { readServerOccurrences } from './task-history.js';
@@ -214,6 +215,34 @@ function rowOf(doc, row) {
  * @param {HTMLElement|null} [options.actionsSlot] the top bar slot of the Stats actions button, which sorts a narrow list
  * @returns {{update: (route: object) => void, idle: () => Promise<void>, destroy: () => void}} the controller
  */
+/**
+ * Build the frame of the Stats loading skeleton: the search field, the info line, the key, and the column headers.
+ * Each placeholder takes the room of the part it stands for, so the first placeholder row lands on the first real row.
+ * The info line assumes one task in the default order; another count or order may wrap it differently.
+ * @param {Document} doc the document
+ * @returns {{root: HTMLElement, rows: HTMLElement}} the frame, and the element that takes the placeholder rows
+ */
+export function statsSkeleton(doc) {
+  const root = bone(doc, 'div', 'stats-view', ['skeleton__block']);
+  const info = bone(doc, 'div', 'info-line');
+  const text = bone(doc, 'p', 'info-line__text');
+  text.append(textBone(doc, STRINGS.info(1, STRINGS.orders[DEFAULT_ORDER.key][DEFAULT_ORDER.direction])));
+  info.append(text);
+  const key = bone(doc, 'ul', 'stats-legend__items');
+  for (const status of ['completed', 'failed', 'in-progress']) {
+    const item = bone(doc, 'li', 'stats-legend__item', ['skeleton__dot skeleton__dot--key']);
+    item.append(textBone(doc, STRINGS.names[status]));
+    key.append(item);
+  }
+  // The column headers show on wide screens only, as the real ones do.
+  const rows = bone(doc, 'div', 'stats-view__rows');
+  const head = bone(doc, 'div', 'stats-head');
+  head.append(bone(doc, 'span', 'skeleton__cell', ['skeleton__line']));
+  rows.append(head);
+  root.append(info, key, rows);
+  return { root, rows };
+}
+
 export function mountStats(view, { store, session = null, api = null, now = () => new Date(), memory = {}, navigate = () => {}, actionsSlot = null }) {
   const doc = view.ownerDocument;
   const root = make(doc, 'div', 'stats-view');

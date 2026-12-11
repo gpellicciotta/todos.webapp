@@ -1246,7 +1246,7 @@ test('the view options offer Calendar day after Due date, keep Sort by on, and n
   expect(problems).toEqual([]);
 });
 
-const SKELETON_VIEWS = ['tasks', 'list', 'lists', 'settings', 'stats'];
+const SKELETON_VIEWS = ['tasks', 'list', 'lists', 'settings', 'stats', 'bin'];
 const SKELETON_PANELS = ['task-editor', 'list-editor', 'switching'];
 
 test('loading skeletons show the frame and pulsing placeholder rows, with a hidden status and no empty state (T0433)', async ({ page }) => {
@@ -1268,7 +1268,11 @@ test('loading skeletons show the frame and pulsing placeholder rows, with a hidd
       const skeleton = busy.locator('.skeleton');
       await expect(skeleton.first(), `${tag} placeholders hide from assistive technology`).toHaveAttribute('aria-hidden', 'true');
       expect(await busy.locator('.skeleton__line').count(), `${tag} placeholder lines`).toBeGreaterThanOrEqual(3);
+      // A placeholder whose part a width hides, such as the wide Stats column headers on a phone, does not count.
       const collapsed = await frame.locator('.skeleton__line, .skeleton__dot, .skeleton__block').evaluateAll((nodes) => nodes.filter((node) => {
+        if (!node.checkVisibility()) {
+          return false;
+        }
         const box = node.getBoundingClientRect();
         return box.width <= 0 || box.height <= 0;
       }).length);

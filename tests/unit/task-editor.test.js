@@ -199,7 +199,8 @@ describe('createEditorPanel reveal', () => {
   let editors;
   const route = (taskId) => ({ name: taskId ? 'task' : 'tasks', view: 'tasks', editor: taskId ? 'task' : null, params: taskId ? { taskId } : {} });
   const shownPanels = () => [...slot.querySelectorAll('.editor-panel')];
-  const indicator = () => document.querySelector('.editor-wait .spinner');
+  const skeleton = () => slot.querySelector('.editor-panel--skeleton');
+  let closeRoute;
   /** @returns {Promise<void>} resolves once the settled promises ran their callbacks */
   const settle = () => new Promise((resolve) => queueMicrotask(() => queueMicrotask(resolve)));
 
@@ -208,9 +209,13 @@ describe('createEditorPanel reveal', () => {
     slot = document.querySelector('[data-editor-slot]');
     opener = document.querySelector('a');
     editors = {};
+    closeRoute = vi.fn();
     panel = createEditorPanel({
-      slot, close: vi.fn(), fallbackFocus: () => document.querySelector('main'),
-      editors: { task: (view, { params }) => {
+      slot, close: closeRoute, fallbackFocus: () => document.querySelector('main'),
+      editors: { list: (view) => {
+        view.setTitle('List');
+        return { ready: new Promise(() => {}), destroy: () => {} };
+      }, task: (view, { params }) => {
         let release;
         const ready = new Promise((resolve) => {
           release = resolve;
@@ -302,32 +307,105 @@ describe('createEditorPanel reveal', () => {
     expect(slot.hidden).toBe(true);
   });
 
-  it('shows the loading indicator after 300 ms, until the panel shows', async () => {
+  it('shows the panel skeleton with a hidden status after 300 ms, until the panel shows', async () => {
     vi.useFakeTimers();
     panel.update(route('t1'));
     vi.advanceTimersByTime(299);
-    expect(indicator()).toBeNull();
+    expect(skeleton()).toBeNull();
+    expect(slot.hidden).toBe(true);
     vi.advanceTimersByTime(1);
-    expect(indicator().getAttribute('aria-hidden')).toBe('true');
-    const status = indicator().closest('[role="status"]');
+    expect(slot.hidden).toBe(false);
+    expect(document.querySelector('.editor-wait .spinner')).toBeNull();
+    const status = document.querySelector('.editor-wait');
+    expect(status.getAttribute('role')).toBe('status');
     expect(status.querySelector('.visually-hidden').textContent).toBe('Loading…');
+    const body = skeleton().querySelector('.editor-panel__body');
+    expect(body.getAttribute('aria-busy')).toBe('true');
+    expect(body.textContent).toBe('');
+    expect(body.querySelector('button, a, input, textarea, [tabindex]')).toBeNull();
+    expect(skeleton().querySelector('.skeleton--heading').getAttribute('aria-hidden')).toBe('true');
+    expect(skeleton().querySelector('.skeleton--tabs')).not.toBeNull();
     expect(document.activeElement).toBe(opener);
     editors.t1.release();
     await vi.advanceTimersByTimeAsync(0);
-    expect(indicator()).toBeNull();
+    expect(skeleton()).toBeNull();
+    expect(status.childElementCount).toBe(0);
+    expect(shownPanels()).toHaveLength(1);
+    expect(document.activeElement.id).toBe('first-t1');
   });
 
-  it('never shows the indicator for a fast panel, and drops it with a discarded one', async () => {
+  it('gives the skeleton a working close button and the static title of the editor', () => {
+    vi.useFakeTimers();
+    panel.update({ name: 'list-edit', view: 'lists', editor: 'list', params: { listId: 'l1' } });
+    vi.advanceTimersByTime(300);
+    expect(skeleton().querySelector('.editor-panel__title').textContent).toBe('List');
+    expect(skeleton().querySelector('.skeleton--tabs')).toBeNull();
+    const close = skeleton().querySelector('.editor-panel__header button');
+    expect(close.getAttribute('aria-label')).toBe('Close the list editor');
+    close.click();
+    expect(closeRoute).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('keeps the previous panel inert for 300 ms while switching, then shows the skeleton in its place', async () => {
+    vi.useFakeTimers();
+    panel.update(route('t1'));
+    editors.t1.release();
+    await vi.advanceTimersByTimeAsync(0);
+    const [previous] = shownPanels();
+    panel.update(route('t2'));
+    vi.advanceTimersByTime(299);
+    expect(shownPanels()).toEqual([previous]);
+    expect(previous.inert).toBe(true);
+    vi.advanceTimersByTime(1);
+    expect(skeleton()).not.toBeNull();
+    expect(previous.isConnected).toBe(false);
+    expect(editors.t1.destroy).not.toHaveBeenCalled();
+    editors.t2.release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(skeleton()).toBeNull();
+    expect(editors.t1.destroy).toHaveBeenCalledTimes(1);
+    expect(shownPanels()[0].querySelector('button#first-t2')).not.toBeNull();
+  });
+
+  it('puts the shown panel back when its route returns while the skeleton shows', () => {
+    vi.useFakeTimers();
+    panel.update(route('t1'));
+    editors.t1.release();
+    return vi.advanceTimersByTimeAsync(0).then(() => {
+      const [previous] = shownPanels();
+      panel.update(route('t2'));
+      vi.advanceTimersByTime(300);
+      panel.update(route('t1'));
+      expect(skeleton()).toBeNull();
+      expect(shownPanels()).toEqual([previous]);
+      expect(previous.inert).toBe(false);
+    });
+  });
+
+  it('never shows the skeleton for a fast panel, and drops it with a discarded one', async () => {
     vi.useFakeTimers();
     panel.update(route('t1'));
     editors.t1.release();
     await vi.advanceTimersByTimeAsync(1000);
-    expect(indicator()).toBeNull();
+    expect(skeleton()).toBeNull();
     panel.update(route('t2'));
     vi.advanceTimersByTime(300);
-    expect(indicator()).not.toBeNull();
+    expect(skeleton()).not.toBeNull();
     panel.update(route(null));
-    expect(indicator()).toBeNull();
+    expect(skeleton()).toBeNull();
+    expect(slot.hidden).toBe(true);
+    expect(document.querySelector('.editor-wait').childElementCount).toBe(0);
+  });
+
+  it('hides the skeleton of an editor with nothing to show', async () => {
+    vi.useFakeTimers();
+    panel.update(route('t1'));
+    vi.advanceTimersByTime(300);
+    editors.t1.release(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(skeleton()).toBeNull();
+    expect(slot.hidden).toBe(true);
   });
 });
 
@@ -380,9 +458,10 @@ describe('mountTaskEditor reveal', () => {
     open({ api, session: { state: () => 'connected' } });
     const slot = document.querySelector('[data-editor-slot]');
     await vi.advanceTimersByTimeAsync(4999);
-    expect(slot.hidden).toBe(true);
+    expect(slot.querySelector('.editor-panel--skeleton')).not.toBeNull();
+    expect(slot.querySelector('textarea[name="description"]')).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
-    expect(slot.hidden).toBe(false);
+    expect(slot.querySelector('.editor-panel--skeleton')).toBeNull();
     expect(slot.querySelector('textarea[name="description"]').value).toBe('Buy paint');
     expect(slot.querySelectorAll('[data-part="entries"] li')).toHaveLength(0);
     const entry = { id: 'e1', 'task-id': 't1', occurrence: 1, 'creation-time': '2026-11-05T09:00:00.000Z', type: 'log', checked: true };
@@ -398,9 +477,10 @@ describe('mountTaskEditor reveal', () => {
     open({ api, session: { state: () => 'connected' } }, 'period=1');
     const slot = document.querySelector('[data-editor-slot]');
     await vi.advanceTimersByTimeAsync(4999);
-    expect(slot.hidden).toBe(true);
+    expect(slot.querySelector('.editor-panel--skeleton')).not.toBeNull();
+    expect(slot.querySelector('textarea[name="description"]')).toBeNull();
     await vi.advanceTimersByTimeAsync(1);
-    expect(slot.hidden).toBe(false);
+    expect(slot.querySelector('.editor-panel--skeleton')).toBeNull();
     expect(slot.querySelector('textarea[name="description"]').value).toBe('Buy paint');
   });
 });

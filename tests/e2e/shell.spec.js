@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectCenterAligned, expectCloserThan } from './geometry.js';
+import { assertLeftAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectStackedBelow } from './geometry.js';
 
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
@@ -879,7 +879,7 @@ async function slowReads(page) {
 }
 
 for (const width of [390, 1280]) {
-  test(`Recycle bin and Stats stay blank with a loading indicator until their data is ready, at ${width} px`, async ({ page }) => {
+  test(`Recycle bin and Stats show a pulsing skeleton, never empty-state text, until their data is ready, at ${width} px`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize({ width, height: 900 });
     const service = await slowReads(page);
@@ -898,16 +898,31 @@ for (const width of [390, 1280]) {
     });
     const main = page.locator('.app__main');
     const indicator = page.locator('.view-wait');
+    const skeleton = page.locator('.view-skeleton');
+    /**
+     * Check the skeleton of a held view.
+     * @param {string} view the view name
+     * @returns {Promise<object>} the boxes of the first placeholder and the first placeholder row
+     */
     const expectWaiting = async (view) => {
-      await expect(indicator.locator('.spinner')).toBeVisible();
+      const held = page.locator(`.app__view[data-view="${view}"]`);
+      await expect(skeleton).toBeVisible();
+      await expect(held.locator('.view-skeleton')).toHaveCount(1);
+      await expect(held).toHaveAttribute('aria-busy', 'true');
       await expect(indicator).toHaveText('Loading…');
-      await expect(page.locator(`.app__view[data-view="${view}"]`)).toBeHidden();
-      const [area, box] = await Promise.all([main.boundingBox(), indicator.boundingBox()]);
-      // Centered across the main column, which geometry.js's center line check does not cover.
-      expect(Math.abs(box.x + box.width / 2 - (area.x + area.width / 2))).toBeLessThanOrEqual(1);
-      expect(box.y - area.y).toBeGreaterThanOrEqual(0);
-      expect(box.y - area.y).toBeLessThanOrEqual(16);
+      await expect(indicator.locator('.spinner')).toHaveCount(0);
+      // Nothing readable shows: no empty state, note, or count, and no visible "Loading…".
+      expect(await shownText(main)).toBe('');
+      expect(await skeleton.locator('.skeleton__line').first().evaluate((element) => getComputedStyle(element).animationName)).toBe('skeleton-pulse');
+      // The utility view's Close shows for real in the top bar, above the placeholders.
+      const close = page.locator('[data-view-close]');
+      await expect(close).toBeVisible();
+      await expectStackedBelow(close, skeleton.locator('.skeleton__row').first());
       await shoot(page, `loading-${view}-${width}`);
+      return {
+        first: await skeleton.locator('.skeleton__dot, .skeleton__line, .skeleton__block').first().boundingBox(),
+        row: await skeleton.locator('.skeleton__row').first().boundingBox(),
+      };
     };
 
     // All tasks showed its own empty state before the tasks arrived; record only what the two views show.
@@ -916,25 +931,102 @@ for (const width of [390, 1280]) {
       window.shown = [];
       location.hash = '#/bin';
     });
-    await expectWaiting('bin');
+    const binBone = await expectWaiting('bin');
     await page.evaluate(() => window.releaseBin());
     await expect(page.locator('.bin-row')).toHaveCount(1);
     await expect(page.locator('.bin__note')).toBeVisible();
     await expect(indicator).toBeEmpty();
+    await expect(skeleton).toHaveCount(0);
+    await expect(page.locator('.app__view[data-view="bin"]')).not.toHaveAttribute('aria-busy');
     await expect(main).toBeFocused();
+    const binRow = await page.locator('.bin-row').first().boundingBox();
+    assertTopAligned(binBone.row, binRow, { tolerance: 1, label: 'bin placeholder and real row' });
+    assertLeftAligned(binBone.row, binRow, { label: 'bin placeholder and real row' });
 
     await page.evaluate(() => {
       location.hash = '#/stats';
     });
-    await expectWaiting('stats');
+    const statsBone = await expectWaiting('stats');
     await service.answer();
     await expect(page.locator('.stats-row')).toHaveCount(1);
     await expect(indicator).toBeEmpty();
+    await expect(skeleton).toHaveCount(0);
+    // The search placeholder lands on the search field, and the first placeholder row on the first real row.
+    const find = await page.locator('.stats-view__find').boundingBox();
+    assertTopAligned(statsBone.first, find, { label: 'stats search placeholder and field' });
+    assertLeftAligned(statsBone.first, find, { label: 'stats search placeholder and field' });
+    const statsRow = await page.locator('.stats-row').first().boundingBox();
+    assertTopAligned(statsBone.row, statsRow, { tolerance: 1, label: 'stats placeholder and real row' });
+    assertLeftAligned(statsBone.row, statsRow, { label: 'stats placeholder and real row' });
     // Only the Recycle bin, once read, showed its note, find field, and Select all.
     expect(await page.evaluate(() => [...new Set(window.shown)].sort())).toEqual(['bin__bulk', 'bin__find', 'bin__note']);
     expect(problems).toEqual([]);
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`All tasks shows task row placeholders where its rows land, and its add bar as one bar, at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/js/views/all-tasks.js', async (route) => {
+      const response = await route.fetch();
+      const source = await response.text();
+      await route.fulfill({ response, body: source.replace('idle: () => first,', 'idle: () => first.then(() => window.tasksGate),') });
+    });
+    await page.goto('/#/lists');
+    await ready(page);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      await store.createTask({ description: 'Buy paint' });
+    });
+    await page.evaluate(() => {
+      window.tasksGate = new Promise((resolve) => {
+        window.releaseTasks = resolve;
+      });
+      location.hash = '#/tasks';
+    });
+    const skeleton = page.locator('.app__view[data-view="tasks"] .view-skeleton');
+    const bar = page.locator('.app__action-bar > .add-block');
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('.skeleton__row')).toHaveCount(6);
+    expect(await shownText(page.locator('.app__main'))).toBe('');
+    expect(await bar.evaluate((element) => getComputedStyle(element).animationName)).toBe('skeleton-pulse');
+    await expect(page.getByLabel('Search or add a task')).toBeHidden();
+    const bones = { row: await skeleton.locator('.skeleton__row').first().boundingBox(), bar: await bar.boundingBox() };
+    await shoot(page, `loading-tasks-${width}`);
+
+    await page.evaluate(() => window.releaseTasks());
+    await expect(skeleton).toHaveCount(0);
+    const row = await page.locator('.task-row').first().boundingBox();
+    assertTopAligned(bones.row, row, { label: 'task placeholder and real row' });
+    assertLeftAligned(bones.row, row, { label: 'task placeholder and real row' });
+    const shown = await bar.boundingBox();
+    assertTopAligned(bones.bar, shown, { label: 'add bar placeholder and add bar' });
+    expect(Math.abs(bones.bar.height - shown.height)).toBeLessThanOrEqual(1);
+    expect(await bar.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+    expect(problems).toEqual([]);
+  });
+}
+
+test('the view skeleton holds still under reduced motion', async ({ page }) => {
+  const problems = watch(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await slowReads(page);
+  await page.goto('/#/tasks');
+  await ready(page);
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const habit = await store.createTask({ description: 'Read a page' });
+    await store.updateRules(habit.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+    location.hash = '#/stats';
+  });
+  const bone = page.locator('.view-skeleton .skeleton__line').first();
+  await expect(bone).toBeVisible();
+  expect(await bone.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+  expect(problems).toEqual([]);
+});
 
 test('another route replaces a view that is still loading, and its indicator', async ({ page }) => {
   const problems = watch(page);
@@ -948,16 +1040,36 @@ test('another route replaces a view that is still loading, and its indicator', a
     await store.updateRules(habit.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
     location.hash = '#/stats';
   });
-  await expect(page.locator('.view-wait .spinner')).toBeVisible();
+  await expect(page.locator('.view-skeleton')).toBeVisible();
   await page.evaluate(() => {
     location.hash = '#/lists';
   });
   // The next view shows at once, well before the 5 second bound of the abandoned one.
   await expect(page.locator('.app__view[data-view="lists"]')).toBeVisible({ timeout: 2000 });
   await expect(page.locator('.view-wait')).toBeEmpty();
+  await expect(page.locator('.view-skeleton')).toHaveCount(0);
   await expect(page.locator('.app__main')).toBeFocused();
   expect(problems).toEqual([]);
 });
+
+/**
+ * Read the text that shows in an element: visible, and not drawn transparent, as a skeleton's text bars are.
+ * @param {import('@playwright/test').Locator} locator the element
+ * @returns {Promise<string>} the shown text, trimmed
+ */
+function shownText(locator) {
+  return locator.evaluate((element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let text = '';
+    while (walker.nextNode()) {
+      const parent = walker.currentNode.parentElement;
+      if (parent.checkVisibility({ visibilityProperty: true }) && getComputedStyle(parent).color !== 'rgba(0, 0, 0, 0)') {
+        text += walker.currentNode.textContent;
+      }
+    }
+    return text.trim();
+  });
+}
 
 /**
  * Save a screenshot when `AFTER_SCREENSHOTS` names a directory.

@@ -630,10 +630,13 @@ describe('renderShell label tooltips', () => {
 });
 
 describe('renderShell view reveal', () => {
-  /** @returns {{root: HTMLElement, shell: object, view: () => HTMLElement, answer: () => void, shown: Promise<void>}} a shell holding Stats */
-  function hold() {
+  /**
+   * @param {string} [name] the view to hold
+   * @returns {{root: HTMLElement, shell: object, view: () => HTMLElement, answer: () => void, shown: Promise<void>}} a shell holding the view
+   */
+  function hold(name = 'stats') {
     const { root, shell } = render();
-    shell.update({ view: 'stats', viewKey: 'stats', params: {} }, 'Stats');
+    shell.update({ view: name, viewKey: name, params: name === 'list' ? { listId: 'l1' } : {} }, 'A view');
     let answer;
     const shown = shell.holdView(new Promise((resolve) => {
       answer = resolve;
@@ -641,7 +644,7 @@ describe('renderShell view reveal', () => {
     return { root, shell, view: () => root.querySelector('.app__view'), answer: () => answer(), shown };
   }
 
-  it('keeps the view, with its close button, hidden until the screen is ready', async () => {
+  it('keeps the view hidden until the screen is ready', async () => {
     const { view, answer, shown } = hold();
     expect(view().hasAttribute('data-pending')).toBe(true);
     answer();
@@ -649,28 +652,107 @@ describe('renderShell view reveal', () => {
     expect(view().hasAttribute('data-pending')).toBe(false);
   });
 
-  it('shows the loading indicator once the view takes longer than 300 ms, until it reveals', async () => {
+  it('shows a skeleton with a hidden status once the view takes longer than 300 ms, until it reveals', async () => {
     vi.useFakeTimers();
-    const { root, answer, shown } = hold();
+    const { root, view, answer, shown } = hold();
     const indicator = root.querySelector('.view-wait');
     expect(indicator.getAttribute('role')).toBe('status');
     vi.advanceTimersByTime(299);
     expect(indicator.childElementCount).toBe(0);
+    expect(root.querySelector('.view-skeleton')).toBeNull();
     vi.advanceTimersByTime(1);
-    expect(indicator.querySelector('.spinner')).not.toBeNull();
-    expect(indicator.textContent).toBe('Loading…');
+    expect(indicator.querySelector('.spinner')).toBeNull();
+    expect(indicator.querySelector('.visually-hidden').textContent).toBe('Loading…');
+    const skeleton = view().querySelector('.view-skeleton');
+    expect(skeleton.getAttribute('aria-hidden')).toBe('true');
+    // Text only fills transparent bars that take the room of static strings.
+    const texts = [...skeleton.querySelectorAll('*')].filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()));
+    expect(texts.every((element) => element.classList.contains('skeleton__text'))).toBe(true);
+    expect(skeleton.querySelector('button, a, input, [tabindex]')).toBeNull();
+    expect(view().getAttribute('aria-busy')).toBe('true');
+    expect(view().hasAttribute('data-skeleton')).toBe(true);
     answer();
     await shown;
     expect(indicator.childElementCount).toBe(0);
+    expect(root.querySelector('.view-skeleton')).toBeNull();
+    expect(view().hasAttribute('aria-busy')).toBe(false);
+    expect(view().hasAttribute('data-skeleton')).toBe(false);
   });
 
-  it('never shows the indicator for a view ready within 300 ms', async () => {
+  it('never shows the skeleton for a view ready within 300 ms', async () => {
     vi.useFakeTimers();
     const { root, answer, shown } = hold();
     answer();
     await shown;
     vi.advanceTimersByTime(1000);
     expect(root.querySelector('.view-wait').childElementCount).toBe(0);
+    expect(root.querySelector('.view-skeleton')).toBeNull();
+  });
+
+  it.each([
+    ['tasks', 'task-rows', 6, 6],
+    ['list', 'task-rows', 6, 6],
+    ['bin', 'task-rows', 6, 6],
+    ['inbox', 'task-rows', 6, 6],
+    ['lists', 'plain-rows', 5, 0],
+    ['foods', 'plain-rows', 5, 0],
+    ['stats', 'stats-rows', 5, 0],
+  ])('gives the %s view the %s shape with %i rows', (name, shape, rows, dots) => {
+    vi.useFakeTimers();
+    const { view } = hold(name);
+    vi.advanceTimersByTime(300);
+    const skeleton = view().querySelector('.view-skeleton');
+    expect(skeleton.dataset.skeleton).toBe(shape);
+    expect(skeleton.querySelectorAll('.skeleton__row')).toHaveLength(rows);
+    expect(skeleton.querySelectorAll('.skeleton__row .skeleton__dot')).toHaveLength(dots);
+  });
+
+  it.each(['settings', 'sync-log'])('gives the %s view section cards', (name) => {
+    vi.useFakeTimers();
+    const { view } = hold(name);
+    vi.advanceTimersByTime(300);
+    const skeleton = view().querySelector('.view-skeleton');
+    expect(skeleton.dataset.skeleton).toBe('sections');
+    expect(skeleton.querySelectorAll('.settings__section').length).toBeGreaterThan(1);
+  });
+
+  it('gives the Recycle bin the room of its find row, count, note, and Select all above the rows', () => {
+    vi.useFakeTimers();
+    const { view } = hold('bin');
+    vi.advanceTimersByTime(300);
+    const skeleton = view().querySelector('.view-skeleton');
+    const parts = [...skeleton.querySelector('.bin').children].map((child) => child.className);
+    expect(parts).toEqual(['bin__find', 'bin__note', 'bin__bulk', 'skeleton']);
+    expect(skeleton.querySelector('.bin__note .skeleton__text').textContent).toBe('Deleted items stay here for 30 days.');
+    expect(skeleton.querySelector('.bin__info .skeleton__text')).not.toBeNull();
+  });
+
+  it('gives Stats the room of its search field, info line, key, and column headers above the rows', () => {
+    vi.useFakeTimers();
+    const { view } = hold('stats');
+    vi.advanceTimersByTime(300);
+    const skeleton = view().querySelector('.view-skeleton .stats-view');
+    expect([...skeleton.children].map((child) => child.className)).toEqual(['skeleton__block', 'info-line', 'stats-legend__items', 'stats-view__rows']);
+    expect([...skeleton.querySelectorAll('.stats-legend__item .skeleton__text')].map((bar) => bar.textContent)).toEqual(['Completed', 'Failed', 'In progress']);
+    expect(skeleton.querySelector('.stats-view__rows > .stats-head + .skeleton')).not.toBeNull();
+  });
+
+  it('adds a description bar above the rows of a list', () => {
+    vi.useFakeTimers();
+    const { view } = hold('list');
+    vi.advanceTimersByTime(300);
+    expect(view().querySelector('.view-skeleton .view-header .skeleton__line')).not.toBeNull();
+  });
+
+  it('keeps a utility view\'s top bar close button in sight, outside the skeleton', () => {
+    vi.useFakeTimers();
+    const { root, view } = hold('bin');
+    vi.advanceTimersByTime(300);
+    const close = root.querySelector('[data-view-close]');
+    expect(close.hidden).toBe(false);
+    expect(close.getAttribute('aria-label')).toBe('Close the recycle bin');
+    expect(close.closest('.view-skeleton, [data-pending]')).toBeNull();
+    expect(view().contains(close)).toBe(false);
   });
 
   it('drops the indicator when another route replaces the view, whose late readiness changes nothing', async () => {
@@ -679,7 +761,9 @@ describe('renderShell view reveal', () => {
     vi.advanceTimersByTime(300);
     shell.update({ view: 'tasks', viewKey: 'tasks', params: {} }, 'All tasks');
     expect(root.querySelector('.view-wait').childElementCount).toBe(0);
+    expect(root.querySelector('.view-skeleton')).toBeNull();
     expect(view().hasAttribute('data-pending')).toBe(false);
+    expect(view().hasAttribute('aria-busy')).toBe(false);
     shell.holdView(new Promise(() => {}));
     answer();
     await shown;

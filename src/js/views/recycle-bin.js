@@ -22,6 +22,7 @@ import { RETENTION_DAYS } from '../store/bin.js';
 import { formatRoute } from '../ui/router.js';
 import { spriteIcon, STATUS_LABELS } from './task-list.js';
 import { make } from '../ui/dom.js';
+import { bone, textBone } from '../ui/skeleton.js';
 import { attachViewActions } from '../ui/view-actions.js';
 
 const DAY_MS = 86_400_000;
@@ -173,6 +174,24 @@ function button(doc, className, text, role) {
  * @param {Set<string>} [options.selection] the keys of the selected entries, the session's by default
  * @returns {{update: () => void, idle: () => Promise<void>, destroy: () => void}} the screen
  */
+/**
+ * Build the frame of the Recycle bin's loading skeleton: the find row, the count, the note, and Select all.
+ * Each placeholder takes the room of the part it stands for, so the first placeholder row lands on the first real row.
+ * @param {Document} doc the document
+ * @returns {{root: HTMLElement, rows: HTMLElement}} the frame, and the element that takes the placeholder rows
+ */
+export function binSkeleton(doc) {
+  const root = bone(doc, 'div', 'bin');
+  const find = bone(doc, 'div', 'bin__find', ['skeleton__block bin__field', 'skeleton__block skeleton__block--segmented']);
+  const info = bone(doc, 'p', 'bin__info');
+  info.append(textBone(doc, STRINGS.entries(1, 1)));
+  find.append(info);
+  const note = bone(doc, 'p', 'bin__note');
+  note.append(textBone(doc, STRINGS.note));
+  root.append(find, note, bone(doc, 'div', 'bin__bulk', ['skeleton__block skeleton__block--select']));
+  return { root, rows: root };
+}
+
 export function mountRecycleBin(view, {
   store, toaster, actionsSlot = null, navigate = (hash) => {
     view.ownerDocument.defaultView.location.hash = hash;

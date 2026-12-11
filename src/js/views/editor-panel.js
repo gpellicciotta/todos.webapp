@@ -6,14 +6,16 @@
  * Escape closes the panel, also from a text field, after that field's change saves (`TSK-1`).
  * Closing returns focus to the control that opened the panel, or to the editor's own return target.
  * Close and Escape first ask "Discard changes?" while the editor's `hasChanges` reports an unsaved edit (Rule 2).
- * A panel appears only once its editor is ready, so it never shows placeholder or late content; the previous panel
- * stays, inert, until then. A loading indicator floats in once that takes longer than `INDICATOR_DELAY`.
+ * A panel appears only once its editor is ready, so it never shows placeholder or late content.
+ * One that takes longer than `INDICATOR_DELAY` shows a pulsing skeleton meanwhile, with a working Close;
+ * while switching editors, the previous panel stays, inert, until that skeleton takes its place.
  * Editor fields come from the vendored field.js, whose errors also reach a polite live region.
  */
 
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { createField } from '../../vendor/design/js/field.js';
-import { INDICATOR_DELAY, loadingIndicator } from '../ui/dom.js';
+import { INDICATOR_DELAY, loadingStatus } from '../ui/dom.js';
+import { headingSkeleton, panelSkeleton } from '../ui/skeleton.js';
 import { spriteIcon } from './task-list.js';
 
 /** Panel strings, for the strings module of TEC-13 to absorb. */
@@ -93,28 +95,71 @@ export function createEditorField(doc, options) {
  */
 export function createEditorPanel({ slot, editors, close, context = {}, fallbackFocus = () => null }) {
   const doc = slot.ownerDocument;
-  /** The shown editor, and the one that is not ready yet. */
+  /** The shown editor, the one that is not ready yet, and the skeleton that stands in for it. */
   let open = null;
   let pending = null;
+  let skeleton = null;
   let timer = null;
   // Editors mount here until they are ready, so the slot holds only what shows.
   const stage = doc.createElement('div');
   stage.hidden = true;
   const wait = doc.createElement('div');
-  wait.className = 'editor-wait';
+  wait.className = 'editor-wait visually-hidden';
   wait.setAttribute('role', 'status');
   slot.after(stage, wait);
 
-  /** Hide the loading indicator, or keep it from showing. */
+  /** Drop the skeleton, putting the previous panel back, or keep the skeleton from showing. */
   function stopWaiting() {
     clearTimeout(timer);
     wait.replaceChildren();
+    if (!skeleton) {
+      return;
+    }
+    skeleton = null;
+    slot.replaceChildren(...(open ? [open.element] : []));
+    slot.hidden = !open;
   }
 
-  /** Float the loading indicator: over the previous panel, or else over the main column. */
+  /** Put the skeleton of the pending editor in the slot, in the place of the previous panel, without taking focus. */
   function showWaiting() {
-    wait.classList.toggle('editor-wait--panel', Boolean(open));
-    wait.replaceChildren(...loadingIndicator(doc));
+    const entry = pending;
+    const title = entry.element.querySelector('.editor-panel__header > .editor-panel__title')?.textContent;
+    const element = doc.createElement('aside');
+    element.className = 'editor-panel editor-panel--skeleton';
+    element.setAttribute('aria-label', title || 'Task');
+    const header = doc.createElement('div');
+    header.className = 'editor-panel__header';
+    if (title && entry.name !== 'task') {
+      const heading = doc.createElement('h2');
+      heading.className = 'editor-panel__title';
+      heading.textContent = title;
+      header.append(heading);
+    }
+    else {
+      // The task editor's own header class, so the placeholder heading and Close sit where the real ones will.
+      header.classList.add('task-editor__header');
+      header.append(headingSkeleton(doc));
+    }
+    const button = doc.createElement('button');
+    button.className = 'icon-button';
+    button.type = 'button';
+    button.setAttribute('aria-label', STRINGS.close[entry.name] ?? STRINGS.close.task);
+    button.append(spriteIcon(doc, 'close'));
+    button.addEventListener('click', () => {
+      if (pending === entry) {
+        close();
+      }
+    });
+    header.append(button);
+    const body = doc.createElement('div');
+    body.className = 'editor-panel__body';
+    body.setAttribute('aria-busy', 'true');
+    body.append(...panelSkeleton(doc, entry.name === 'task'));
+    element.append(header, body);
+    skeleton = element;
+    slot.replaceChildren(element);
+    slot.hidden = false;
+    wait.replaceChildren(loadingStatus(doc));
   }
 
   /** Drop the editor that is not ready yet. */
@@ -278,7 +323,7 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
       }
       const panel = buildPanel(route.editor);
       stage.append(panel.element);
-      const entry = { key, opener, element: panel.element, focused: doc.activeElement, controller: null };
+      const entry = { key, name: route.editor, opener, element: panel.element, focused: doc.activeElement, controller: null };
       pending = entry;
       try {
         entry.controller = mount(panel, route, context);

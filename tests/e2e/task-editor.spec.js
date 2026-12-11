@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
-import { expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The task editor: fields that save on change, lists, notes, delete, and the read-only deleted task.
 
@@ -313,8 +313,8 @@ test('shows no partial editor while the first task read waits, and leaves the fo
   });
   await seed(page);
   await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
-  const panel = page.locator('[data-editor-slot] .editor-panel');
-  await expect(page.locator('.editor-wait .spinner')).toBeVisible();
+  const panel = page.locator('[data-editor-slot] .editor-panel:not(.editor-panel--skeleton)');
+  await expect(page.locator('[data-editor-slot] .editor-panel--skeleton')).toBeVisible();
   await expect(panel).toHaveCount(0);
   const add = page.getByLabel('Search or add a task');
   await add.focus();
@@ -2560,76 +2560,73 @@ async function connectSlowly(page) {
 }
 
 for (const width of [390, 1280]) {
-  test(`shows the task editor only once complete, with a loading indicator meanwhile, at ${width}px`, async ({ page }) => {
+  test(`shows a pulsing skeleton of the task editor until it is complete, at ${width}px`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize({ width, height: 900 });
     const service = await connectSlowly(page);
     const id = await seed(page);
-    // Record what the panel holds at the moment its slot first shows.
+    // Record what the first real panel holds when it enters the slot.
     await page.evaluate(() => {
       const slot = document.querySelector('[data-editor-slot]');
       new MutationObserver(() => {
-        if (!slot.hidden) {
+        if (!slot.hidden && slot.querySelector('.editor-panel:not(.editor-panel--skeleton)')) {
           window.firstShown ??= {
             description: slot.querySelector('textarea[name="description"]')?.value,
             entries: slot.querySelectorAll('[data-part="entries"] li').length,
             binBanner: [...slot.querySelectorAll('.banner')].some((banner) => !banner.hidden && banner.textContent.includes('recycle bin')),
           };
         }
-      }).observe(slot, { attributes: true, attributeFilter: ['hidden'] });
+      }).observe(slot, { attributes: true, childList: true });
     });
 
     await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
     const slot = page.locator('[data-editor-slot]');
     const indicator = page.locator('.editor-wait');
-    await expect(indicator.locator('.spinner')).toBeVisible();
+    const skeleton = slot.locator('.editor-panel--skeleton');
+    await expect(skeleton).toBeVisible();
     await expect(indicator).toHaveText('Loading…');
-    await expect(slot).toBeHidden();
-    await expect(page.locator('.editor-panel')).toBeHidden();
-    const main = await page.locator('.app__main').boundingBox();
-    const box = await indicator.boundingBox();
-    expect(box.y - main.y).toBeGreaterThanOrEqual(0);
-    expect(box.y - main.y).toBeLessThanOrEqual(16);
-    if (width < 1024) {
-      expect(Math.abs(box.x + box.width / 2 - (main.x + main.width / 2))).toBeLessThanOrEqual(1);
-    }
-    else {
-      expect(main.x + main.width - (box.x + box.width)).toBeGreaterThanOrEqual(0);
-      expect(main.x + main.width - (box.x + box.width)).toBeLessThanOrEqual(16);
-    }
+    await expect(indicator.locator('.spinner')).toHaveCount(0);
+    await expect(skeleton.locator('.editor-panel__body')).toHaveAttribute('aria-busy', 'true');
+    await expect(skeleton.locator('.skeleton--heading')).toBeVisible();
+    await expect(skeleton.locator('.skeleton--tabs')).toBeVisible();
+    expect(await skeleton.evaluate((element) => element.innerText.trim())).toBe('');
+    const close = skeleton.getByRole('button', { name: 'Close the task editor' });
+    await expect(close).toBeVisible();
+    await expect(close).not.toBeFocused();
+    const bones = {
+      header: await skeleton.locator('.editor-panel__header').boundingBox(),
+      close: await close.boundingBox(),
+      section: await skeleton.locator('.editor-panel__section').first().boundingBox(),
+    };
     await shoot(page, `loading-${width}`);
 
     await service.answer();
-    await expect(slot.locator('.editor-panel')).toBeVisible();
+    const real = slot.locator('.editor-panel:not(.editor-panel--skeleton)');
+    await expect(real).toBeVisible();
+    await expect(skeleton).toHaveCount(0);
     await expect(indicator).toBeEmpty();
     expect(await page.evaluate(() => window.firstShown)).toEqual({ description: 'Buy paint', entries: 1, binBanner: false });
     await expect(slot.getByRole('tab', { name: 'Status' })).toBeFocused();
+    // The real panel lands on its skeleton: the same header, Close, and section column.
+    assertTopAligned(bones.header, await real.locator('.editor-panel__header').boundingBox(), { label: 'panel headers' });
+    assertRightAligned(bones.close, await real.getByRole('button', { name: 'Close the task editor' }).boundingBox(), { label: 'close buttons' });
+    assertTopAligned(bones.close, await real.getByRole('button', { name: 'Close the task editor' }).boundingBox(), { label: 'close buttons' });
+    assertLeftAligned(bones.section, await real.locator('.editor-panel__section').first().boundingBox(), { label: 'panel sections' });
 
-    // Switching editors keeps the previous panel, inert, with the indicator over it.
+    // Switching editors keeps the previous panel, inert, then puts the next panel's skeleton in its place.
     await page.evaluate((previous) => {
       location.hash = location.hash.replace(previous, [...document.querySelectorAll('.task-row')].map((row) => row.dataset.taskId).find((other) => other !== previous));
     }, id);
-    await expect(indicator.locator('.spinner')).toBeVisible();
+    await expect(skeleton).toBeVisible();
     await expect(slot.locator('.editor-panel')).toHaveCount(1);
-    await expect(slot.locator('.editor-panel')).toHaveJSProperty('inert', true);
-    await expect(slot.locator('textarea[name="description"]')).toHaveValue('Buy paint');
-    const panel = await slot.boundingBox();
-    const over = await indicator.boundingBox();
-    expect(over.y - panel.y).toBeGreaterThanOrEqual(0);
-    expect(over.y - panel.y).toBeLessThanOrEqual(16);
-    expect(Math.abs(over.x + over.width / 2 - (panel.x + panel.width / 2))).toBeLessThanOrEqual(1);
-    expect(await indicator.evaluate((element) => {
-      const { x, y, width: wide, height } = element.getBoundingClientRect();
-      element.style.pointerEvents = 'auto';
-      const top = element.contains(document.elementFromPoint(x + wide / 2, y + height / 2));
-      element.style.pointerEvents = '';
-      return top;
-    })).toBe(true);
+    await expect(slot.locator('textarea[name="description"]')).toHaveCount(0);
+    await expect(indicator).toHaveText('Loading…');
     await shoot(page, `switching-${width}`);
 
     await service.answer();
     await expect(slot.locator('textarea[name="description"]')).toHaveValue('Book flights');
     await expect(slot.locator('.editor-panel')).toHaveJSProperty('inert', false);
+    await expect(skeleton).toHaveCount(0);
     await expect(indicator).toBeEmpty();
     expect(problems).toEqual([]);
   });

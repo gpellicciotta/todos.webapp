@@ -196,9 +196,8 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - **[Decided]** A view shows only once its screen has its first data, so no empty state, note, or toolbar precedes it.
   Rejected: keeping the previous view, which would sit under the next view's title.
   - Until then the main column stays blank, and the view's add bar and actions button wait with it.
-  - After 300 ms, a spinner with a hidden "Loading…" status shows at the top center of the main column.
-    Proposed: a pulsing skeleton of the view replaces this spinner; see [Loading Skeletons](#loading-skeletons).
-  - It hides when the view shows, or when another route replaces it, which never waits.
+  - After 300 ms, a pulsing skeleton of the view and a hidden "Loading…" status show; see [Loading Skeletons](#loading-skeletons).
+  - They go when the view shows, or when another route replaces it, which never waits.
   - Server reads wait at most 5 seconds; then local data shows, and a late reply updates it in place.
   - Stats waits for the occurrence reads, Settings for the calendar link, and Inbox for its first fetch.
   - An Inbox without an answer after 5 seconds shows "Loading notifications…" instead of its empty state.
@@ -208,14 +207,12 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - The `[data-editor-slot]` element names the open editor in `data-editor`: `task`, `list`, or empty.
   [editor-panel.js](../../src/js/views/editor-panel.js) mounts the editor of the route and unhides the slot once it is ready.
   The slot is the shell's side panel: a full-window sheet in compact layouts, the right column in wide ones.
-  An editor not built yet leaves the slot hidden.
+  An editor not built yet leaves the slot hidden, until its skeleton shows.
 - A panel appears only once filled from local data and server reads, so it never shows placeholder or late content.
   - This covers the task, list, food, and view options panels, with the list's Sharing and Calendar feed sections.
-  - A panel not ready after 300 ms shows a spinner with a hidden "Loading…" status.
-    Proposed: a pulsing skeleton of the panel replaces this spinner; see [Loading Skeletons](#loading-skeletons).
-  - The spinner floats without moving the layout or taking focus, at the top of the area being loaded.
-  - It sits at the right of the main column when wide, and at its top center when compact.
-  - While switching editors it sits over the previous panel, which stays inert until the next one is ready.
+  - A panel not ready after 300 ms shows a pulsing skeleton of the panel and a hidden "Loading…" status.
+    See [Loading Skeletons](#loading-skeletons).
+  - While switching editors the previous panel stays, inert, until that skeleton takes its place.
   - Server reads wait at most 5 seconds; then local data shows, and a late reply updates it in place.
   - A navigation or Close before then discards the pending editor.
   - Initial focus and scrolling follow the reveal; focus that the user moved while waiting stays there.
@@ -892,12 +889,12 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 | Import backup and Import foods dialogs          | [import-dialog.js](../../src/js/views/import-dialog.js) | `Cancel` + `Import` / `Import foods`            | Previews bulk impact and asks via `Import`            | Follows Rules 1, 2, and 3 (also Foods)                   |
 | Destructive confirmations (delete, leave)       | [settings.js](../../src/js/views/settings.js)           | Dialog or inline confirm with action verb       | Irreversible erase or access loss; asks first         | Follows Rule 1 (all dialogs and inline confirms)         |
 ### Loading Skeletons
-Proposed (T0433), pending owner approval; an implementation task follows it.
-Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), with five views, two editors, and a switch.
+Approved in T0433 and built in T0434 by [skeleton.js](../../src/js/ui/skeleton.js) and `app-chrome.css`.
+Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), with six views, two editors, and a switch.
 
-- **[Decided]** Pulsing skeletons replace the spinner of views and editor panels described in [App Shell](#app-shell).
+- **[Decided]** Pulsing skeletons replace the former spinner of views and editor panels described in [App Shell](#app-shell).
   Rejected: the spinner, which shows that something loads but not what, and leaves a blank column.
-- Timing keeps the rules of the spinner:
+- Timing keeps the rules of the former spinner:
   - A view or panel ready within 300 ms shows no skeleton; it shows at once, complete.
   - After 300 ms the skeleton takes the place of the view or panel.
   - The real content then replaces the skeleton in one step.
@@ -912,6 +909,8 @@ Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), 
   - The actions button stays hidden until the view shows, as before.
   - Placeholders never show text: no empty state, note, count, or "Loading…" in sight.
   - The first placeholder row starts where the first real row will; the content may still be shorter or longer.
+  - Above their rows, Stats and the Recycle bin keep the room of their search field, info line, key, note, and Select all.
+    Static text, such as the note, shows as bars of its own size; the Stats info line assumes one task in the default order.
 - Look:
   - Placeholders are rounded bars and circles in `--color-skeleton`, an alias of `--color-border`.
   - Bars follow their content: a circle for the status button, a long bar for text, a short one for meta.
@@ -926,7 +925,7 @@ Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), 
   - Placeholders are `aria-hidden="true"` and hold nothing focusable.
   - Initial focus and scrolling still follow the reveal; focus that the user moved while waiting stays there.
 - Switching editors, such as from one task to another:
-  - **[Feedback Needed]** Proposed: the previous panel stays, inert, for up to 300 ms.
+  - **[Decided]** The previous panel stays, inert, for up to 300 ms.
     Then the next panel's skeleton replaces it, with the new row already marked as selected.
   - Rejected: keeping the previous panel until the next is ready, which shows one task's data beside another's selected row.
 - Shapes, one per kind of screen:
@@ -935,15 +934,15 @@ Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), 
   | :--------- | :---------------------------------- | :----------------------------------------------------------- |
   | Task rows  | All tasks, List, Recycle bin, Inbox | A circle, a text bar, and a meta bar per row; six rows       |
   | Plain rows | Lists, Foods                        | A text bar and a meta bar per row; five rows                 |
-  | Stats rows | Stats                               | The search field, then a text, meta, and dots bar per row    |
+  | Stats rows | Stats                               | Search, info line, and key, then a text, meta, and dots bar  |
   | Sections   | Settings, Sync log                  | Section cards with a title bar and label and field pairs     |
   | Panel      | Task, list, food, and view options  | Sections of label and field pairs; the task editor adds tabs |
 
   - A List adds a description bar above its rows.
   - Help keeps its per-card loading states, since it shows at once.
   - Rows of a shape never mimic one screen's details, such as list handles or selection boxes.
-- **[Feedback Needed]** The vendored loading pattern of support.webapp keeps skeletons static, for slow lists only.
-  Proposed: an app-local `.skeleton` component, then a proposal to the design system after the app proves it.
+- **[Decided]** The vendored loading pattern of support.webapp keeps skeletons static, for slow lists only.
+  The app uses a local `.skeleton` component, then proposes it to the design system after the app proves it.
 
 ---
 

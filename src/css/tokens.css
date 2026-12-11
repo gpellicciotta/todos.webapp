@@ -20,6 +20,10 @@
   --width-text-min: 12rem;
   --width-help-shot: 24.375rem;
   --size-meter: 0.5rem;
+  /* Loading skeletons: the placeholder fill, which shows in both themes, one pulse of its opacity, and a text area's height. */
+  --color-skeleton: var(--color-border);
+  --duration-pulse: 1600ms;
+  --size-skeleton-area: calc(2 * var(--target-min));
   /* Stats: the plot height of the bar chart, and the strip, rate, and streak columns of an overview row; the strip holds 12 dots. */
   --size-chart-plot: 10rem;
   --width-stats-dots: calc(12 * var(--icon-md) + 11 * var(--space-1));
