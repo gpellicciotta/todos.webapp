@@ -17,6 +17,10 @@ review_status: pending
 review_round: 1
 review_requested_at: "2026-12-10T23:45:12Z"
 work_duration: 1157.4
+size_status: approved
+size_approved: 23 files, 781 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-11T00:13:15Z"
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
@@ -68,4 +72,7 @@ Help keeps its specified per-card loading states.
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Size]**
+  Size approved by @gpellicciotta for 23 files, 781 lines.
 
