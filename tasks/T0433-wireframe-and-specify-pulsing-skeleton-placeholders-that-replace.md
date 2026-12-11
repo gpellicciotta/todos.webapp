@@ -54,3 +54,6 @@ Size estimate: 3 files, 150 lines
   Captured before and after screenshots of the wireframe; see validation-proof.md in the companion directory.
   - after-tasks-light.png, after-task-editor-light.png, after-tasks-dark.png.
 
+- [2026-12-11] **[Verify]**
+  Three new wireframe tests failed first, then passed with the whole wireframe suite: 80 passed.
+
