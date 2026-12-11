@@ -107,3 +107,7 @@ The weakest completion rate stays the default order.
   Unit, lint, service worker, and 165 Playwright tests pass after the merge and rework; proof in validation-proof.md.
   - Size note: 13 files, 637 lines; merge kept tests and docs together.
 
+- [2026-12-11] **[Doc]**
+  Updated ui-design.md, the wireframes with a Stats actions state, CHANGELOG.md, and round 2 screenshots.
+  - [round2-menu-open-390-light](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/round2-menu-open-390-light.png).
+
