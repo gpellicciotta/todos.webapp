@@ -74,3 +74,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
   Round 1 rejected by @gemini: The note editing behavior, Rule 2 button hierarchy (`Cancel` secondary, `Save` primary), Escape/Enter keyboard handling, dirty-close `"Discard changes?"` dialog, docs,.
   - Findings: [review-findings-1.md](T0437-update-note-editing-in-notes-tab-to-use/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Round 1 rework: bumped the service worker VERSION to 2026-12-11.7 and regenerated precache hashes; check:sw now passes.
+
