@@ -96,3 +96,6 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Implement]**
   Merged main; kept T0431's first, settleFirst, within, and idle flow with this task's order and draw(read); bumped the service worker VERSION to 2026-12-11.4.
 
+- [2026-12-11] **[Verify]**
+  The new menu, arrow, and wireframe tests fail before the rework: 5 Playwright tests.
+
