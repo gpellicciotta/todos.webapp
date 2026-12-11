@@ -1,11 +1,11 @@
 ---
 id: T0422
-owner: ~
-needs: ['T0421']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0422-replace-the-editor-s-stats-tab-with-a
+worktree: .plan/work/T0422-replace-the-editor-s-stats-tab-with-a
+status: active
+started_at: "2026-12-11T00:29:17Z"
 ended_at: —
 review: human
 preview: none
