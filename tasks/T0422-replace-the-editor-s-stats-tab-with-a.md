@@ -25,7 +25,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Remove the editor's Stats tab and the small tab font.
 - [x] **[Implement]** Add the History and Stats strip to the History tab.
-- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Visual]**    Screenshot the tab strip and History before and after at 390 and 1280 px.
 - [ ] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
