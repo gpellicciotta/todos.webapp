@@ -5,7 +5,7 @@ session: claude-20261211-423cd6
 needs: []
 branch: task/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
 worktree: .plan/work/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
-status: active
+status: suspended
 started_at: "2026-12-11T08:29:51Z"
 ended_at: —
 review: human
@@ -14,10 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 5, duration_s: 3151.7, input: 192437, output: 44638, cache_read: 14042449, cache_write: 285498}
 work_duration: 8742.1
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T09:03:55Z"
-reviewed_by: "@gpellicciotta"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T11:42:25Z"
 ---
 # T0434: Show pulsing skeleton placeholders instead of the spinner while views and editor panels load
 
@@ -101,4 +100,7 @@ Follow the wireframes and specification that T0433 gets approved.
   - Files touched: 17.
   - Lines touched: 897.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: human).
 
