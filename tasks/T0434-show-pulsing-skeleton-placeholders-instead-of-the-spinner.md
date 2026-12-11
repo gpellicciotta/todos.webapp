@@ -56,3 +56,6 @@ Follow the wireframes and specification that T0433 gets approved.
   - Playwright full suite: 592 passed.
   - ESLint and check-sw-version: exit 0.
 
+- [2026-12-11] **[Visual]**
+  Captured before and after screenshots at 390 and 1280 px; skeletons match the T0433 wireframe.
+
