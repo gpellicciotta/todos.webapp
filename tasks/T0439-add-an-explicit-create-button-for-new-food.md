@@ -82,3 +82,9 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
   - Foods e2e passed; 3 slow wireframe tests timed out.
   - Dark mode 390 px screenshot added.
 
+- [2026-12-11] **[Verify]**
+  Recorded rework outcomes; still above the typical line for the reason in the earlier size note.
+  - Files touched: 7.
+  - Lines touched: 656.
+  - Reopenings: 0.
+
