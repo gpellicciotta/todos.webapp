@@ -56,3 +56,6 @@ The weakest completion rate stays the default order.
   - [after-1280-light](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/after-1280-light.png).
   - [after-streak-desc-390-dark](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/after-streak-desc-390-dark.png).
 
+- [2026-12-11] **[Doc]**
+  Updated ui-design.md, requirements.md with STAT-8, the Stats wireframe with a Sorted by streak state, the visual style guide, and CHANGELOG.md.
+
