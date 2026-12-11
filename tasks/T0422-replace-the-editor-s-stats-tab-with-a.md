@@ -39,7 +39,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot the tab strip and History before and after at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
-- [ ] **[Implement]** Align the Stats chart legend with the plot start, per review finding 3.
+- [x] **[Implement]** Align the Stats chart legend with the plot start, per review finding 3.
 - [x] **[Implement]** Write failing tests for the History Stats button, per-task Stats close paths, and legend edge.
 - [x] **[Verify]**    Run the new rework tests and confirm they fail.
 - [ ] **[Implement]** Add the Stats button, close paths, and legend alignment; remove the strip and per-task links.
@@ -139,3 +139,4 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
+- Round 1 rework: [History before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-r1-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-r1-history-390.png), [Stats before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-r1-stats-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-r1-stats-1280.png), [legend before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-r1-legend-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-r1-legend-390.png); all widths in validation-proof.md.
