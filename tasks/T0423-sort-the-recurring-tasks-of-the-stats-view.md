@@ -64,3 +64,6 @@ The weakest completion rate stays the default order.
   - Undeclared: tokens.css, visual-style-guide.md, service-worker.js.
   - Mechanical: sw-precache-hashes.json, by check-sw-version.mjs --update.
 
+- [2026-12-11] **[Review]**
+  For review: the direction button reuses the chevron, which resembles the select's own chevron; an arrow icon could replace both.
+
