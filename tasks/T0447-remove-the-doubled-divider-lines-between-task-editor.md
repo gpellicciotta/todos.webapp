@@ -1,6 +1,7 @@
 ---
 id: T0447
 owner: "@codex"
+session: codex-20261211-87cf04
 needs: []
 branch: task/T0447-remove-the-doubled-divider-lines-between-task-editor
 worktree: .plan/work/T0447-remove-the-doubled-divider-lines-between-task-editor
