@@ -1,7 +1,7 @@
 ---
 id: T0443
 owner: "@gemini"
-session: claude-20261211-5ab265
+session: antigravity-20261211-61c43f
 needs: []
 branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
 worktree: .plan/work/T0443-add-save-and-cancel-buttons-to-goal-and
