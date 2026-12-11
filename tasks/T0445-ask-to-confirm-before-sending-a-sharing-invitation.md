@@ -44,3 +44,6 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [2026-12-11] **[Verify]**
   Visual examples: [Before](T0445-ask-to-confirm-before-sending-a-sharing-invitation/before-light-390.png), [Invite](T0445-ask-to-confirm-before-sending-a-sharing-invitation/invite-light-390.png), and [Stop](T0445-ask-to-confirm-before-sending-a-sharing-invitation/stop-light-390.png).
 
+- [2026-12-11] **[Verify]**
+  Screenshots: [Before](T0445-ask-to-confirm-before-sending-a-sharing-invitation/before-light-390.png) and [After](T0445-ask-to-confirm-before-sending-a-sharing-invitation/invite-light-390.png).
+
