@@ -1,6 +1,7 @@
 ---
 id: T0435
 owner: "@gemini"
+session: antigravity-20261211-c5c608
 needs: []
 branch: task/T0435-audit-save-buttons-across-forms-and-specify-one
 worktree: .plan/work/T0435-audit-save-buttons-across-forms-and-specify-one
