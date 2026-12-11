@@ -24,7 +24,7 @@ The weakest completion rate stays the default order.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Extend `sortOverview` with a sort key and direction.
 - [x] **[Implement]** Add the column headers and the compact sort control.
-- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Visual]**    Screenshot the sort controls in both themes at 390 and 1280 px.
 - [ ] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
