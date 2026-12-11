@@ -29,7 +29,7 @@ Completion check: the owner approves the wireframe and specification, and the wi
 Size estimate: 3 files, 150 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the loading rules of T0430 and T0431 and the vendored loading component.
+- [x] **[Read]**      Read the loading rules of T0430 and T0431 and the vendored loading component.
 - [ ] **[Doc]**       Wireframe skeletons for views and editor panels at phone and desktop widths.
 - [ ] **[Doc]**       Specify delay, animation, reduced motion, status text, and screen shapes.
 - [ ] **[Verify]**    Run the wireframe browser tests.
