@@ -39,3 +39,8 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
 - [2026-12-11] **[Verify]**
   Wrote Goal and Recurrence Save and Cancel unit and e2e tests; 27 unit and 2 e2e tests fail as expected.
 
+- [2026-12-11] **[Implement]**
+  Implemented Goal and Recurrence Cancel/Save draft flow, bumped service worker VERSION to 2026-12-11.14, and updated ui-design.md and CHANGELOG.md.
+  - Undeclared files: src/service-worker.js, scripts/sw-precache-hashes.json (required by check:sw).
+  - Size note: 855 lines; shared draftGroup and coupled Goal/Recurrence tests cannot merge separately.
+
