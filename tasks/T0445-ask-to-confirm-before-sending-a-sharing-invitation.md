@@ -35,3 +35,6 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [2026-12-11] **[Implement]**
   Test cases: invitation confirms address and role before posting; cancellation prevents writes; stopping sharing confirms before deletion; role changes save immediately. E2E checks focus and alignment at 390 and 1280 pixels.
 
+- [2026-12-11] **[Verify]**
+  Ran npm test synchronously; process 27780. Output recorded in companion full-output.txt.
+
