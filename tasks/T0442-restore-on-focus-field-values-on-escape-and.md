@@ -25,7 +25,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 - [x] **[Verify]**    Run editor panel and Settings unit tests and confirm the new tests fail.
 - [x] **[Implement]** Update `editor-panel.js`, `settings.js`, `task-editor.js`, `list-editor.js`, and `foods.js`.
 - [x] **[Verify]**    Run unit and e2e tests and capture before and after screenshots of Discard changes.
-- [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
