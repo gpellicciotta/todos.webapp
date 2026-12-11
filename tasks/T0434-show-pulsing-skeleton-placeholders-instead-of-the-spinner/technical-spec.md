@@ -4,7 +4,8 @@
 - They never show empty-state text, banners, or entries.
 - A visually hidden "Loading…" status stays for screen readers.
 - Placeholders pulse, and stay still under `prefers-reduced-motion`.
-- Reuse the vendored `loading` skeleton classes; add the animation in app CSS, not in `src/vendor/`.
+- Follow T0433's approved decision: an app-local `.skeleton` component in app CSS, not in `src/vendor/`.
+  The vendored `.loading` skeletons stay static, so they do not fit a pulse.
 - The shared indicator is `loadingIndicator` in `src/js/ui/dom.js`.
 
 ### Declared Files
@@ -12,6 +13,9 @@
 - src/js/ui/layout.js
 - src/js/views/editor-panel.js
 - src/css/app-chrome.css
+- src/css/tokens.css
+- src/index.html
+- src/js/ui/skeleton.js
 - src/service-worker.js
 - tests/unit/layout.test.js
 - tests/unit/task-editor.test.js
@@ -28,3 +32,6 @@
 Completion check: the affected unit tests and the shell and task editor end-to-end scenarios pass.
 Size estimate: 10 files, 220 lines
 Size note: one shared indicator serves views and panels; splitting would leave two loading styles.
+Size note: measured 14 counted files and about 740 lines, mostly the skeleton CSS and rewritten loading tests.
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
