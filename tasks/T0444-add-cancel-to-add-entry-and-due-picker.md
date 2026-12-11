@@ -1,6 +1,7 @@
 ---
 id: T0444
 owner: "@codex"
+session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
