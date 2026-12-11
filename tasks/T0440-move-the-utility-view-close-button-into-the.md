@@ -57,3 +57,6 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Doc]**
+  Recorded the Option A decision in ui-design.md, made the wireframes show it only, and added a gallery specimen.
+
