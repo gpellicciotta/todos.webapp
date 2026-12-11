@@ -40,3 +40,6 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
   - Unit errors show only on the changed field.
   - Fixes Save moving away under the pointer on blur.
 
+- [2026-12-11] **[Decide]**
+  Decided: one Cancel and Save pair below the units covers all unit edits; Escape in a draft closes like the close button, asking when changed.
+
