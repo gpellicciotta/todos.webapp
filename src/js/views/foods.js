@@ -254,7 +254,17 @@ export function mountFoods(view, { getStorage, actionsSlot = null, actionBar = n
   } };
 }
 
-/** Mount a food editor that saves each valid change. */
+/** The text of a field value, empty for a missing one. */
+const text = (value) => (value === undefined || value === null ? '' : String(value));
+
+/**
+ * Mount a food editor.
+ * Name and Info link of an existing food save on change, while unit edits couple a unit's name and kcal,
+ * so they commit with a primary Save after a secondary Cancel (Rule 2).
+ * On `#/foods/new`, nothing saves until Create, the primary button after a secondary Cancel (Rules 2 and 3).
+ * Enter saves or creates; Escape in a changed unit cancels the unit edits.
+ * The panel asks before closing while `hasChanges` reports an unsaved edit.
+ */
 export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } = {}) {
   const { body, document: doc } = panel;
   let id = route.params.foodId;
@@ -264,9 +274,11 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     queueMicrotask(() => navigate(formatRoute('foods'), { replace: true }));
     return { ready: Promise.resolve(false), destroy() {} };
   }
+  const isDraft = !id;
+  let committed = false;
   let food = entry?.food ?? { name: '', 'info-url': null, units: [] };
   let units = (Array.isArray(food.units) ? food.units : []).map((unit) => ({ ...unit, saved: { ...unit } }));
-  panel.setTitle('Food');
+  panel.setTitle(isDraft ? 'New food' : 'Food');
   const root = make(doc, 'div', 'foods-editor');
   const section = (part, title) => {
     const element = make(doc, 'div', 'editor-panel__section');
@@ -285,6 +297,8 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   let destroyed = false;
   let urlStatus = null;
   let urlControl = null;
+  const controls = {};
+  const fieldErrors = {};
 
   function isOnline() {
     return (doc.defaultView?.navigator ?? globalThis.navigator)?.onLine !== false;
@@ -366,6 +380,8 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     const error = make(doc, 'span', 'field__error');
     wrapper.append(caption, control, ...(statusLine ? [statusLine] : []), error);
     fields.append(wrapper);
+    controls[key] = control;
+    fieldErrors[key] = error;
     if (key === 'info-url') {
       control.addEventListener('input', cancelProbe);
     }
@@ -373,22 +389,11 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
       if (key === 'info-url') {
         cancelProbe();
       }
-      const candidate = { ...food, [key]: control.value };
-      const errors = validateFood(candidate).errors ?? {};
-      const duplicate = key === 'name' && listFoods(getStorage).find((item) => item.id !== id
-        && typeof item.food?.name === 'string' && foldText(item.food.name.trim()) === foldText(control.value.trim()));
-      error.replaceChildren();
-      if (duplicate) {
-        error.append(`A food named ${control.value.trim()} already exists. `);
-        const link = make(doc, 'a', 'link-button', 'Open food');
-        link.href = formatRoute('food', { foodId: duplicate.id });
-        error.append(link);
+      // A draft only validates; Create writes it.
+      if (!checkField(key) || isDraft) {
+        return;
       }
-      else {
-        error.textContent = errors[key] ?? '';
-      }
-      control.setAttribute('aria-invalid', error.textContent ? 'true' : 'false');
-      if (!error.textContent && persist(candidate) && key === 'info-url') {
+      if (persist({ ...food, [key]: control.value }) && key === 'info-url') {
         const savedUrl = food['info-url'];
         if (savedUrl && isOnline()) {
           probeInfoLink(savedUrl);
@@ -397,15 +402,44 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     });
     return control;
   }
+
+  /** Find another food with the same name, ignoring case and accents. */
+  function duplicateOf(value) {
+    return listFoods(getStorage).find((item) => item.id !== id
+      && typeof item.food?.name === 'string' && foldText(item.food.name.trim()) === foldText(value.trim()));
+  }
+
+  /**
+   * Show the error of the Name or Info link field, such as a duplicate name with a link to that food.
+   * @param {string} key `name` or `info-url`
+   * @returns {boolean} true when the field is valid
+   */
+  function checkField(key) {
+    const control = controls[key];
+    const error = fieldErrors[key];
+    const errors = validateFood({ ...food, [key]: control.value }).errors ?? {};
+    const duplicate = key === 'name' && duplicateOf(control.value);
+    error.replaceChildren();
+    if (duplicate) {
+      error.append(`A food named ${control.value.trim()} already exists. `);
+      const link = make(doc, 'a', 'link-button', 'Open food');
+      link.href = formatRoute('food', { foodId: duplicate.id });
+      error.append(link);
+    }
+    else {
+      error.textContent = errors[key] ?? '';
+    }
+    control.setAttribute('aria-invalid', error.textContent ? 'true' : 'false');
+    return !error.textContent;
+  }
+
   function persist(candidate) {
-    const result = id ? updateFood(id, candidate, getStorage) : createFood(candidate, getStorage);
+    const result = updateFood(id, candidate, getStorage);
     if (result.errors) {
       toaster.show('Food could not be saved.');
       return false;
     }
-    id = result.id;
     food = getFood(id, getStorage).food;
-    danger.hidden = false;
     return true;
   }
   const name = field('Name', food.name, 'name');
@@ -429,11 +463,159 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
   if (!units.length) {
     units.push({ saved: false });
   }
+  let redrawing = false;
   function storedUnits() {
     return units.filter((unit) => unit.saved).map((unit) => ({ ...unit.saved }));
   }
+
+  /** Tell whether a unit row differs from its saved values, or is a new row with any value. */
+  function unitDirty(unit) {
+    if (unit.saved) {
+      return text(unit.name) !== text(unit.saved.name) || text(unit.kcal) !== text(unit.saved.kcal);
+    }
+    return Boolean(text(unit.name).trim() || text(unit.kcal).trim());
+  }
+
+  /**
+   * Build the food that a Save or Create writes: saved units with their edits and filled new rows; blank rows drop out.
+   * @returns {{rows: object[], value: object, errors: object}} the unit rows in written order, the food, and its errors
+   */
+  function candidate() {
+    const rows = units.filter((unit) => unit.saved || unitDirty(unit));
+    const list = rows.map((unit) => {
+      const clean = { ...unit, kcal: text(unit.kcal).trim() === '' ? NaN : Number(unit.kcal) };
+      delete clean.saved;
+      return clean;
+    });
+    const value = isDraft ? { ...food, name: name.value, 'info-url': url.value, units: list } : { ...food, units: list };
+    return { rows, value, errors: validateFood(value).errors ?? {} };
+  }
+
+  /**
+   * Show unit errors by row.
+   * @param {object} errors errors of the candidate food
+   * @param {object[]} rows the unit rows in candidate order
+   * @param {HTMLInputElement|null} [only] limits the shown errors to one unit input, the one that just changed,
+   *   so a partner field the user has not reached yet shows no error, and no error clears under the pointer
+   */
+  function showUnitErrors(errors, rows, only = null) {
+    unitsError.textContent = errors.units ?? '';
+    for (const row of area.querySelectorAll('.food-units__row')) {
+      const position = rows.indexOf(units[Number(row.dataset.unitIndex)]);
+      for (const [index, element] of [...row.querySelectorAll('input')].entries()) {
+        if (only && element !== only) {
+          continue;
+        }
+        const message = position < 0 ? '' : errors[`units.${position}.${['name', 'kcal'][index]}`] ?? '';
+        element.nextElementSibling.textContent = message;
+        element.setAttribute('aria-invalid', message ? 'true' : 'false');
+      }
+    }
+  }
+
+  /** Where focus sits in the unit rows, by row position in `rows` and input position, to restore after a redraw. */
+  function focusSpot(from, rows) {
+    const row = from?.closest?.('.food-units__row');
+    if (!row) {
+      return null;
+    }
+    return { index: rows.indexOf(units[Number(row.dataset.unitIndex)]), control: [...row.querySelectorAll('input')].indexOf(from) };
+  }
+
+  function refocus(spot) {
+    const target = spot && spot.index >= 0
+      ? area.querySelectorAll('.food-units__row')[spot.index]?.querySelectorAll('input')[spot.control] : null;
+    (target ?? add).focus();
+  }
+
+  /** Save every unit edit of an existing food at once, or show why it cannot. */
+  function saveUnits(from = null) {
+    const { rows, value, errors } = candidate();
+    showUnitErrors(errors, rows);
+    if (Object.keys(errors).length || !persist(value)) {
+      return;
+    }
+    const spot = focusSpot(from, rows);
+    units = food.units.map((unit) => ({ ...unit, saved: { ...unit } }));
+    if (!units.length) {
+      units.push({ saved: false });
+    }
+    drawUnits();
+    refocus(spot);
+  }
+
+  /** Restore every saved unit and drop new rows. */
+  function cancelUnits(from = null) {
+    const kept = units.filter((unit) => unit.saved);
+    const spot = focusSpot(from, kept);
+    for (const unit of kept) {
+      unit.name = unit.saved.name;
+      unit.kcal = unit.saved.kcal;
+    }
+    units = kept.length ? kept : [{ saved: false }];
+    unitsError.textContent = '';
+    drawUnits();
+    refocus(spot);
+  }
+
+  /** Create the draft food when valid, then open it as an existing food. */
+  function submitDraft() {
+    const { rows, value, errors } = candidate();
+    const fieldsValid = [checkField('name'), checkField('info-url')].every(Boolean);
+    showUnitErrors(errors, rows);
+    if (!fieldsValid || Object.keys(errors).length) {
+      return;
+    }
+    const result = createFood(value, getStorage);
+    if (result.errors) {
+      toaster.show('Food could not be saved.');
+      return;
+    }
+    committed = true;
+    navigate(formatRoute('food', { foodId: result.id }), { replace: true });
+  }
+
+  /** Enable Create for a valid draft, and show the unit Save and Cancel while units have edits. */
+  function updateState() {
+    if (isDraft) {
+      create.disabled = Object.keys(candidate().errors).length > 0 || Boolean(duplicateOf(name.value));
+    }
+    else {
+      unitActions.hidden = !units.some(unitDirty);
+    }
+  }
+
+  /** Build a secondary Cancel and a primary commit button. */
+  function commitActions(role, label, onCommit, onCancel) {
+    const element = make(doc, 'div', 'foods-editor__actions');
+    element.dataset.role = role;
+    const cancel = make(doc, 'button', 'button button--secondary', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', onCancel);
+    const commit = make(doc, 'button', 'button', label);
+    commit.type = 'button';
+    commit.addEventListener('click', onCommit);
+    element.append(cancel, commit);
+    return { element, commit };
+  }
+  const unitBar = isDraft ? null : commitActions('units', 'Save', () => saveUnits(), () => cancelUnits());
+  const unitActions = unitBar?.element ?? null;
+  if (unitActions) {
+    unitActions.hidden = true;
+    unitsSection.append(unitActions);
+  }
+  const draftBar = isDraft ? commitActions('draft', 'Create', submitDraft, () => panel.close()) : null;
+  const create = draftBar?.commit ?? null;
   function drawUnits() {
-    area.replaceChildren();
+    // Removing a focused input fires its change event in browsers, which would write the replaced value back,
+    // so unit inputs ignore events while they are removed and once they are gone.
+    redrawing = true;
+    try {
+      area.replaceChildren();
+    }
+    finally {
+      redrawing = false;
+    }
     const head = make(doc, 'div', 'food-units__head');
     head.setAttribute('role', 'row');
     for (const [label, part] of [['Unit', 'unit'], ['kcal', 'kcal']]) {
@@ -467,41 +649,29 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
         wrap.append(input, error);
         row.append(wrap);
         input.addEventListener('input', () => {
+          if (redrawing || !input.isConnected) {
+            return;
+          }
           unit[prop] = input.value;
+          // A shown error follows the typing, so it clears before the field loses focus.
+          if (input.getAttribute('aria-invalid') === 'true') {
+            const { rows, errors } = candidate();
+            showUnitErrors(errors, rows, input);
+          }
           if (prop === 'name') {
             const label = `Remove ${input.value || 'unit'}`;
             remove.title = label;
             remove.setAttribute('aria-label', label);
           }
         });
+        // A unit edit only validates; Save or Create writes it.
         input.addEventListener('change', () => {
+          if (redrawing || !input.isConnected) {
+            return;
+          }
           unit[prop] = input.value;
-          const clean = { ...unit, kcal: unit.kcal === '' || unit.kcal === null || unit.kcal === undefined ? NaN : Number(unit.kcal) };
-          delete clean.saved;
-          const prior = storedUnits();
-          const savedIndex = units.slice(0, index).filter((item) => item.saved).length;
-          if (unit.saved) {
-            prior.splice(savedIndex, 1, clean);
-          }
-          else {
-            prior.splice(savedIndex, 0, clean);
-          }
-          const errors = validateFood({ ...food, units: prior }).errors ?? {};
-          unitsError.textContent = errors.units ?? '';
-          for (const [position, element] of [...row.querySelectorAll('input')].entries()) {
-            const key = ['name', 'kcal'][position];
-            const message = errors[`units.${savedIndex}.${key}`] ?? '';
-            element.nextElementSibling.textContent = message;
-            element.setAttribute('aria-invalid', message ? 'true' : 'false');
-          }
-          if (!Object.keys(errors).length && persist({ ...food, units: prior })) {
-            const wasSaved = Boolean(unit.saved);
-            Object.assign(unit, clean, { saved: clean });
-            if (!wasSaved) {
-              drawUnits();
-              area.querySelectorAll('.food-units__row')[index]?.querySelectorAll('input')[['name', 'kcal'].indexOf(prop)]?.focus();
-            }
-          }
+          const { rows, errors } = candidate();
+          showUnitErrors(errors, rows, input);
         });
       }
       const remove = make(doc, 'button', 'icon-button food-units__remove');
@@ -538,6 +708,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     if (!units.some((unit) => unit.saved)) {
       area.append(make(doc, 'p', 'food-units__empty', 'Add a unit with its kcal to log this food.'));
     }
+    updateState();
   }
   add.addEventListener('click', () => {
     units.unshift({ saved: false });
@@ -570,27 +741,55 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     },
   });
   drawUnits();
-  const danger = section('danger', 'Danger zone');
-  danger.hidden = !id;
-  danger.append(make(doc, 'p', 'editor-panel__details', 'Deleting a food keeps the entries logged from it.'));
-  const actions = make(doc, 'div', 'editor-panel__danger');
-  const removeFood = make(doc, 'button', 'button button--danger', 'Delete food');
-  removeFood.type = 'button';
-  removeFood.addEventListener('click', () => {
-    const deleted = deleteFood(id, getStorage);
-    if (deleted) {
-      navigate(formatRoute('foods'));
-      toaster.show(`Deleted ${deleted.name}.`, { undo: true, onAction: () => restoreFood(id, deleted, getStorage) });
+  if (isDraft) {
+    section('actions').append(draftBar.element);
+  }
+  else {
+    const danger = section('danger', 'Danger zone');
+    danger.append(make(doc, 'p', 'editor-panel__details', 'Deleting a food keeps the entries logged from it.'));
+    const actions = make(doc, 'div', 'editor-panel__danger');
+    const removeFood = make(doc, 'button', 'button button--danger', 'Delete food');
+    removeFood.type = 'button';
+    removeFood.addEventListener('click', () => {
+      const deleted = deleteFood(id, getStorage);
+      if (deleted) {
+        navigate(formatRoute('foods'));
+        toaster.show(`Deleted ${deleted.name}.`, { undo: true, onAction: () => restoreFood(id, deleted, getStorage) });
+      }
+    });
+    actions.append(removeFood);
+    danger.append(actions);
+  }
+  root.addEventListener('input', updateState);
+  root.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.isComposing) {
+      return;
+    }
+    const inUnits = Boolean(event.target.closest?.('.food-units__row, .foods-editor__actions[data-role="units"]'));
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
+      if (isDraft) {
+        event.preventDefault();
+        submitDraft();
+      }
+      else if (inUnits) {
+        event.preventDefault();
+        saveUnits(event.target);
+      }
+    }
+    // The panel skips a handled Escape, so only the unit edits end; without edits, Escape closes the panel.
+    else if (event.key === 'Escape' && !isDraft && inUnits && units.some(unitDirty)) {
+      event.preventDefault();
+      cancelUnits(event.target);
     }
   });
-  actions.append(removeFood);
-  danger.append(actions);
   body.replaceChildren(root);
   return { reveal({ focus }) {
     if (focus) {
       (name.value ? (url.value ? name : url) : name).focus();
     }
-  }, destroy() {
+  },
+  hasChanges: () => !committed && (units.some(unitDirty) || (isDraft && Boolean(name.value.trim() || url.value.trim()))),
+  destroy() {
     destroyed = true;
     cancelProbe();
     reorder.destroy();

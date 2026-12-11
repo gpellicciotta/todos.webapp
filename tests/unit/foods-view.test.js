@@ -63,7 +63,7 @@ describe('foods screen', () => {
     name.value = 'Pear';
     name.dispatchEvent(new Event('change'));
     expect(listFoods()[0].food.name).toBe('Pear');
-    expect([...body.querySelectorAll('button')].some((button) => button.textContent === 'Save')).toBe(false);
+    expect([...body.querySelectorAll('button')].some((button) => button.textContent === 'Save' && !button.closest('[hidden]'))).toBe(false);
     const url = body.querySelectorAll('input')[1];
     url.value = 'invalid';
     url.dispatchEvent(new Event('change'));
@@ -295,6 +295,173 @@ describe('foods screen', () => {
     expect(status.hidden).toBe(true);
     expect(listFoods()[0].food['info-url']).toBe('https://example.com/offline');
 
+    editor.destroy();
+    body.remove();
+  });
+});
+
+describe('food editor commit controls (Rules 2 and 3)', () => {
+  const key = (target, name) => {
+    const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const type = (input, value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  function mountDraft() {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const panel = { body, document, setTitle: vi.fn(), close: vi.fn() };
+    const navigate = vi.fn();
+    const editor = mountFoodEditor(panel, { name: 'food-new', params: {} }, { toaster: { show: vi.fn() }, navigate });
+    const actions = body.querySelector('.foods-editor__actions[data-role="draft"]');
+    const [cancel, create] = actions ? actions.querySelectorAll('button') : [];
+    return { body, panel, navigate, editor, cancel, create,
+      name: body.querySelectorAll('.editor-columns input')[0], url: body.querySelectorAll('.editor-columns input')[1] };
+  }
+  function mountExisting(units = [{ name: 'piece', kcal: 50 }]) {
+    const body = document.createElement('div');
+    document.body.append(body);
+    const food = createFood({ name: 'Apple', units });
+    const panel = { body, document, setTitle: vi.fn(), close: vi.fn() };
+    const editor = mountFoodEditor(panel, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
+    const actions = () => body.querySelector('.foods-editor__actions[data-role="units"]');
+    return { body, editor, id: food.id, actions, stored: () => listFoods().find((item) => item.id === food.id).food.units };
+  }
+
+  it('shows a secondary Cancel and a primary Create, disabled until the draft is valid', () => {
+    const { body, panel, editor, cancel, create, name } = mountDraft();
+    expect(panel.setTitle).toHaveBeenCalledWith('New food');
+    expect([cancel.textContent, create.textContent]).toEqual(['Cancel', 'Create']);
+    expect(cancel.className).toBe('button button--secondary');
+    expect(create.className).toBe('button');
+    expect(create.disabled).toBe(true);
+    expect(body.querySelector('[data-section="danger"]')).toBeNull();
+    expect(editor.hasChanges()).toBe(false);
+    type(name, 'Plum');
+    expect(create.disabled).toBe(false);
+    expect(editor.hasChanges()).toBe(true);
+    const unitName = body.querySelector('input[aria-label="Unit name"]');
+    type(unitName, 'piece');
+    expect(create.disabled).toBe(true);
+    type(body.querySelector('input[aria-label="kcal"]'), '30');
+    expect(create.disabled).toBe(false);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('does not persist a draft on field change and creates it with its units on Create', () => {
+    const { body, navigate, editor, create, name } = mountDraft();
+    type(name, 'Plum');
+    type(body.querySelector('input[aria-label="Unit name"]'), 'piece');
+    type(body.querySelector('input[aria-label="kcal"]'), '30');
+    expect(listFoods()).toHaveLength(0);
+    create.click();
+    const foods = listFoods();
+    expect(foods).toHaveLength(1);
+    expect(foods[0].food).toMatchObject({ name: 'Plum', units: [{ name: 'piece', kcal: 30 }] });
+    expect(navigate).toHaveBeenCalledWith(`#/foods/${foods[0].id}`, { replace: true });
+    editor.destroy();
+    body.remove();
+  });
+
+  it('creates on Enter, keeps a duplicate name disabled, and cancels without saving', () => {
+    createFood({ name: 'Pear', units: [] });
+    const { body, panel, editor, cancel, create, name } = mountDraft();
+    type(name, 'pear');
+    expect(create.disabled).toBe(true);
+    expect(body.textContent).toContain('A food named pear already exists.');
+    expect(key(name, 'Enter').defaultPrevented).toBe(true);
+    expect(listFoods()).toHaveLength(1);
+    cancel.click();
+    expect(panel.close).toHaveBeenCalled();
+    expect(listFoods()).toHaveLength(1);
+    type(name, 'Plum');
+    key(name, 'Enter');
+    expect(listFoods().map((item) => item.food.name)).toEqual(['Pear', 'Plum']);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('commits coupled unit edits only with Save, and Cancel restores them', () => {
+    const { body, editor, actions, stored } = mountExisting();
+    expect(actions().hidden).toBe(true);
+    const kcal = body.querySelector('input[aria-label="kcal"]');
+    type(kcal, '55');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    expect(actions().hidden).toBe(false);
+    expect(editor.hasChanges()).toBe(true);
+    const [cancel, save] = actions().querySelectorAll('button');
+    expect([cancel.textContent, save.textContent]).toEqual(['Cancel', 'Save']);
+    expect(cancel.className).toBe('button button--secondary');
+    expect(save.className).toBe('button');
+    cancel.click();
+    expect(body.querySelector('input[aria-label="kcal"]').value).toBe('50');
+    expect(actions().hidden).toBe(true);
+    expect(editor.hasChanges()).toBe(false);
+    type(body.querySelector('input[aria-label="Unit name"]'), 'large piece');
+    type(body.querySelector('input[aria-label="kcal"]'), '70');
+    actions().querySelectorAll('button')[1].click();
+    expect(stored()).toEqual([{ name: 'large piece', kcal: 70 }]);
+    expect(actions().hidden).toBe(true);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('saves unit edits on Enter, cancels them on Escape, and rejects invalid values', () => {
+    const { body, editor, actions, stored } = mountExisting();
+    body.querySelector('.food-units__header button').click();
+    const name = body.querySelector('input[aria-label="Unit name"]');
+    type(name, 'slice');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    expect(key(name, 'Enter').defaultPrevented).toBe(true);
+    expect(body.textContent).toContain('Calories must be');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    const escape = key(body.querySelector('input[aria-label="Unit name"]'), 'Escape');
+    expect(escape.defaultPrevented).toBe(true);
+    expect([...body.querySelectorAll('input[aria-label="Unit name"]')].map((input) => input.value)).toEqual(['piece']);
+    expect(actions().hidden).toBe(true);
+    const kcal = body.querySelector('input[aria-label="kcal"]');
+    type(kcal, '45');
+    key(kcal, 'Enter');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 45 }]);
+    expect(key(body.querySelector('input[aria-label="kcal"]'), 'Escape').defaultPrevented).toBe(false);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('cancels typed unit edits with one Escape, even when the replaced field fires change afterwards', () => {
+    const { body, editor, actions, stored } = mountExisting();
+    const kcal = body.querySelector('input[aria-label="kcal"]');
+    kcal.focus();
+    kcal.value = '55';
+    kcal.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(key(kcal, 'Escape').defaultPrevented).toBe(true);
+    // Browsers fire change on a focused input that a redraw removes.
+    kcal.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(body.querySelector('input[aria-label="kcal"]').value).toBe('50');
+    expect(actions().hidden).toBe(true);
+    expect(editor.hasChanges()).toBe(false);
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('shows a unit error only on the changed field and clears it while typing, so nothing shifts on blur', () => {
+    const { body, editor } = mountExisting();
+    body.querySelector('.food-units__header button').click();
+    const [name, kcal] = body.querySelector('.food-units__row').querySelectorAll('input');
+    type(name, 'slice');
+    expect(kcal.nextElementSibling.textContent).toBe('');
+    type(kcal, '-1');
+    expect(kcal.nextElementSibling.textContent).toContain('Calories must be');
+    kcal.value = '20';
+    kcal.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(kcal.nextElementSibling.textContent).toBe('');
+    expect(kcal.getAttribute('aria-invalid')).toBe('false');
     editor.destroy();
     body.remove();
   });

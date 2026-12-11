@@ -843,7 +843,7 @@ Alternatives:
   It sits between the top bar and the bottom bar, has no scrim, and is not modal; a route change cancels it.
 
 ### Form Commit Controls
-Wireframes: [Goal and recurrence](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
+Wireframes: [Goal and recurrence](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Unit edit](../design/ui-wireframes.html#foods/unit-edit), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
 
 Three plain rules decide when a form saves on change, asks first, or shows `Save` and `Cancel`:
 - **[Decided]** Rule 1: every change is easy to revert.
@@ -872,8 +872,8 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 | Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back; Escape blurs & saves                  | Breaks Rule 1: Escape saves instead of restoring (T0442) |
 | New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Create` or Enter (`LST-1`)                     | Delete goes to bin with Undo; close drops draft       | Follows Rules 1 and 3                                    |
 | Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back; Delete offers Undo; Escape saves      | Breaks Rule 1: Escape saves instead of restoring (T0442) |
-| Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | On change per input once valid                  | Remove offers Undo; no `Cancel` on edit               | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0439)    |
-| New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | On change (creates silently)                    | Delete offers Undo; no `Cancel`                       | Breaks Rules 2 & 3: needs `Cancel` + `Create` (T0439)    |
+| Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Follows Rule 2 (T0439)                                   |
+| New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rules 2 and 3 (T0439)                            |
 | Settings (all preferences, `Server URL`)        | [settings.js](../../src/js/views/settings.js)           | On change                                       | Toggle/set back; Escape does not restore              | Breaks Rule 1: Escape in text fields (T0442)             |
 | View options and in-view filters / search       | [view-controls.js](../../src/js/views/view-controls.js) | On change / input                               | Toggle back, Escape clears search, or `Reset`         | Follows Rule 1 (also bin, history, stats, help, nav)     |
 | Task, Lists, and Foods add bars                 | [add-bar.js](../../src/js/views/add-bar.js)             | `Add` / `Add anyway` or Enter                   | Escape clears; Delete goes to bin or Undo             | Follows Rules 1 and 3 (also Lists and Foods)             |
@@ -1649,7 +1649,17 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 - The count hides on compact layouts, as in the task add bar.
 - Add creates a food without units, or opens a matching food, and opens its editor.
 - The empty state explains how to add or import foods.
-- The editor saves valid changes and keeps Name and Info link in a shared label column.
+- The editor keeps Name and Info link in a shared label column; on an existing food, each saves on change.
+- `#/foods/new` opens a "New food" draft that saves nothing until Create (Rules 2 and 3).
+  It ends with a secondary Cancel and a primary Create, which stays disabled until the draft is valid.
+  Blank unit rows drop out; Enter in any field creates, and Cancel drops the draft.
+  Escape closes the panel like its close button, so it asks first once the draft has changes.
+  Create opens the new food's editor at `#/foods/{{food-id}}` in place of the draft route.
+- Unit edits of an existing food couple Unit name and kcal, so they commit together (Rule 2).
+  While a unit has unsaved edits, a secondary Cancel and a primary Save appear below the units.
+  Enter in a unit field saves, and Escape there or Cancel restores the saved units and drops new rows.
+  A unit error shows on the changed field only and clears while typing.
+- Closing a draft or an existing food with unsaved unit edits asks "Discard changes?" first.
 - After an edited Info link saves, the editor probes it once (`fetch` with `no-cors`, `credentials: 'omit'`, `cache: 'no-store'`, 8 s timeout).
   Reachable links show a `check` icon and "Link works" in the success color, announced politely.
   Unreachable links show muted "Could not reach this link. It is saved anyway.", never as an error, and stay saved.

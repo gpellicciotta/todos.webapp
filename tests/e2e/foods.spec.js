@@ -120,6 +120,8 @@ for (const width of [390, 1280]) {
     await first.getByLabel('Unit name').fill('slice');
     await first.getByLabel('kcal').fill('20');
     await first.getByLabel('kcal').blur();
+    await expect(page.locator('.food-row__unit')).toHaveText(['piece']);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
   });
   test(`food editor aligns compact units without a Note column or field at ${width}px`, async ({ page }) => {
@@ -146,7 +148,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('saves a unit without submitting the food editor', async ({ page }) => {
+test('saves a unit with the units Save button', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('todos.food-catalogue', 'true');
     localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [] }));
@@ -155,7 +157,7 @@ test('saves a unit without submitting the food editor', async ({ page }) => {
   await page.getByRole('link', { name: /Apple/ }).click();
   await page.getByLabel('Unit name').first().fill('piece');
   await page.getByLabel('kcal').first().fill('50');
-  await page.getByLabel('kcal').first().blur();
+  await page.getByLabel('kcal').first().press('Enter');
   await expect(page.locator('.food-row__kcal')).toHaveText('50 kcal');
 });
 
@@ -251,7 +253,7 @@ test('manages foods from navigation', async ({ page }) => {
   await page.getByRole('button', { name: 'Add unit' }).click();
   await page.getByLabel('Unit name').first().fill('100g boiled');
   await page.getByLabel('kcal').first().fill('93');
-  await page.getByLabel('kcal').first().blur();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).first().fill('Sweet potato');
   await page.getByLabel('Name', { exact: true }).first().blur();
   await page.getByRole('button', { name: 'Close the food editor' }).click();
@@ -513,3 +515,125 @@ test('checks an edited info link in the food editor for reachable and unreachabl
   await expect(input).toHaveAttribute('aria-invalid', 'false');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a'))['info-url'])).toBe('https://unreachable.example.com/potatoes');
 });
+
+for (const width of [390, 1280]) {
+  test(`creates a new food draft with Cancel and Create at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+    await page.goto('/#/foods/new');
+    await expect(page.locator('.editor-panel__title')).toHaveText('New food');
+    const actions = page.locator('.foods-editor__actions[data-role="draft"]');
+    const cancel = actions.getByRole('button', { name: 'Cancel' });
+    const create = actions.getByRole('button', { name: 'Create' });
+    await expect(actions.getByRole('button')).toHaveText(['Cancel', 'Create']);
+    await expect(create).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Delete food' })).toHaveCount(0);
+    await page.getByLabel('Name', { exact: true }).fill('Plum');
+    await page.getByLabel('Name', { exact: true }).blur();
+    await page.getByLabel('Unit name').first().fill('piece');
+    await page.getByLabel('kcal').first().fill('30');
+    await page.getByLabel('kcal').first().blur();
+    await expect(page.getByRole('link', { name: /Plum/ })).toHaveCount(0);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((name) => name.startsWith('todos.food.')))).toEqual([]);
+    await expect(create).toBeEnabled();
+    await expectTopAligned(cancel, create);
+    await expectRightAligned(create, page.locator('.food-units'));
+    expect((await cancel.boundingBox()).x).toBeLessThan((await create.boundingBox()).x);
+    await expectStackedBelow(page.locator('.food-units'), create);
+    await create.click();
+    await expect(page).toHaveURL(/#\/foods\/[0-9a-f-]+$/);
+    await expect(page.locator('.editor-panel__title')).toHaveText('Food');
+    await expect(page.getByRole('link', { name: /Plum/ })).toContainText('30 kcal');
+    await expect(page.getByRole('button', { name: 'Delete food' })).toBeVisible();
+  });
+}
+
+test('asks before closing a changed food draft and cancels without saving', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('todos.food-catalogue', 'true'));
+  await page.goto('/#/foods/new');
+  await page.getByLabel('Name', { exact: true }).fill('Plum');
+  await page.getByRole('button', { name: 'Close the food editor' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Plum');
+  await page.getByLabel('Name', { exact: true }).press('Escape');
+  await dialog.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.locator('.foods-editor')).toHaveCount(0);
+  await page.goto('/#/foods/new');
+  await page.getByLabel('Name', { exact: true }).fill('Plum');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('.foods-editor')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/foods$/);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((name) => name.startsWith('todos.food.')))).toEqual([]);
+});
+
+for (const width of [390, 1280]) {
+  test(`saves or cancels coupled unit edits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const actions = page.locator('.foods-editor__actions[data-role="units"]');
+    await expect(actions).toBeHidden();
+    const kcal = page.getByLabel('kcal').first();
+    await kcal.fill('55');
+    await kcal.blur();
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units);
+    expect(await stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    await expect(actions.getByRole('button')).toHaveText(['Cancel', 'Save']);
+    const save = actions.getByRole('button', { name: 'Save' });
+    await expectTopAligned(actions.getByRole('button', { name: 'Cancel' }), save);
+    await expectRightAligned(save, page.locator('.food-units'));
+    await expectStackedBelow(page.locator('.food-units'), save);
+    await kcal.focus();
+    await page.keyboard.press('Escape');
+    await expect(kcal).toHaveValue('50');
+    await expect(actions).toBeHidden();
+    await expect(page.locator('.foods-editor')).toHaveCount(1);
+    await kcal.fill('55');
+    await kcal.press('Enter');
+    await expect(actions).toBeHidden();
+    await expect(page.locator('.food-row__kcal')).toHaveText('55 kcal');
+    await kcal.fill('60');
+    await page.getByRole('button', { name: 'Close the food editor' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Discard' }).click();
+    await expect(page.locator('.foods-editor')).toHaveCount(0);
+    expect(await stored()).toEqual([{ name: 'piece', kcal: 55 }]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`cancels unit edits with one Escape while the field still holds typing at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+    });
+    await page.goto('/#/foods/a');
+    const actions = page.locator('.foods-editor__actions[data-role="units"]');
+    const kcal = page.getByLabel('kcal').first();
+    await kcal.click();
+    await kcal.press('ControlOrMeta+a');
+    await page.keyboard.type('55');
+    await expect(actions).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(kcal).toHaveValue('50');
+    await expect(actions).toBeHidden();
+    await expect(page.locator('.foods-editor')).toHaveCount(1);
+    const name = page.getByLabel('Unit name').first();
+    await name.click();
+    await name.press('End');
+    await page.keyboard.type('s');
+    await expect(name).toHaveValue('pieces');
+    await page.keyboard.press('Escape');
+    await expect(name).toHaveValue('piece');
+    await expect(actions).toBeHidden();
+    await expect(page.locator('.foods-editor')).toHaveCount(1);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units)).toEqual([{ name: 'piece', kcal: 50 }]);
+  });
+}
