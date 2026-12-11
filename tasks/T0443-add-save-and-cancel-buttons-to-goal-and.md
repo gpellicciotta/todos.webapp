@@ -5,9 +5,9 @@ session: claude-20261211-d9780d
 needs: []
 branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
 worktree: .plan/work/T0443-add-save-and-cancel-buttons-to-goal-and
-status: active
+status: completed
 started_at: "2026-12-11T14:47:59Z"
-ended_at: —
+ended_at: "2026-12-11T19:32:51Z"
 review: human
 preview: none
 protocol: standard
@@ -19,6 +19,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T15:14:50Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 6901402bda145d24001f1eb39d18d723f07541a6
 ---
 # T0443: Add Save and Cancel buttons to Goal and Recurrence in Task Configuration
 
@@ -67,4 +68,7 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
 
 - [2026-12-11] **[Verify]**
   Merged main (T0442 Escape restore) into the branch at 1d1798e0; vitest 2785 passed, eslint clean, SW check OK, task-editor e2e 70 passed.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
