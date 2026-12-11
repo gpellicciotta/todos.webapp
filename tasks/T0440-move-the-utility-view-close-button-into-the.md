@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1294.5, input: 164, output: 41768, cache_read: 9557726, cache_write: 146188}
 ---
 # T0440: Move the utility view close button into the top bar before the account button (T0436 Option A)
 
