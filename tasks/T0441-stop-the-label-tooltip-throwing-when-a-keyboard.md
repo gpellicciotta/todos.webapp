@@ -31,3 +31,9 @@ Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Read]**
+  Reproduced at 390 px: popover.js close calls hidePopover; its focus restoration fires the label tooltip focusin, whose synchronous showPopover throws InvalidStateError.
+  - Fails on keyboard select and on Escape.
+  - Upstream support.webapp tooltip.js is identical and unfixed.
+
