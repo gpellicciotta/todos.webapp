@@ -76,3 +76,6 @@ Help keeps its specified per-card loading states.
 - [2026-12-11] **[Size]**
   Size approved by @gpellicciotta for 23 files, 781 lines.
 
+- [2026-12-11] **[Verify]**
+  Merged main with T0421; the per-task Stats screen now holds its view until drawn. Unit tests, lint, and 581 browser tests passed.
+
