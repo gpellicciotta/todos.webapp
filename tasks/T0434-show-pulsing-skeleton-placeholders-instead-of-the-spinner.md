@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1826.5, input: 10, output: 1972, cache_read: 755507, cache_write: 7928}
-work_duration: 1813.8
+work_duration: 1839.9
 ---
 # T0434: Show pulsing skeleton placeholders instead of the spinner while views and editor panels load
 
