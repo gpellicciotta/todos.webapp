@@ -5,7 +5,7 @@ session: claude-20261211-77bc2a
 needs: []
 branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
 worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
-status: active
+status: suspended
 started_at: "2026-12-11T00:55:54Z"
 ended_at: —
 review: human
@@ -13,11 +13,10 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 2815.7, input: 366, output: 117795, cache_read: 34642386, cache_write: 458728}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T01:25:24Z"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T08:17:33Z"
 work_duration: 1771.4
-reviewed_by: "@gpellicciotta"
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
@@ -116,4 +115,7 @@ The weakest completion rate stays the default order.
   - Files touched: 13.
   - Lines touched: 637.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: human).
 
