@@ -59,3 +59,7 @@ Follow the wireframes and specification that T0433 gets approved.
 - [2026-12-11] **[Visual]**
   Captured before and after screenshots at 390 and 1280 px; skeletons match the T0433 wireframe.
 
+- [2026-12-11] **[Review]**
+  Open question: Stats and Recycle bin rows land below their placeholders, under the toolbar or info line.
+  - Stats search placeholder lands on the search field.
+
