@@ -5,7 +5,7 @@ session: antigravity-20261211-c5c608
 needs: []
 branch: task/T0435-audit-save-buttons-across-forms-and-specify-one
 worktree: .plan/work/T0435-audit-save-buttons-across-forms-and-specify-one
-status: suspended
+status: active
 started_at: "2026-12-11T02:16:07Z"
 ended_at: —
 review: human
@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1415.4, input: 804949, output: 94382, cache_read: 26098833}
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T08:29:13Z"
 work_duration: 22401.9
@@ -40,7 +40,7 @@ Size estimate: 2 files, 120 lines
 - [x] **[Decide]**    Propose the Save rule and list the forms that break it.
 - [x] **[Doc]**       Write the rule and audit table in ui-design.md; wireframe changed forms.
 - [x] **[Verify]**    Run the wireframe browser tests.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
@@ -94,4 +94,7 @@ Size estimate: 2 files, 120 lines
 
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 2 approved by @gpellicciotta: Three plain commit rules and a redone audit.
 

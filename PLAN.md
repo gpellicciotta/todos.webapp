@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [~] T0434 [owner: @claude] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
-- [!] T0435 [reason: awaiting human review] [owner: @gemini] Audit Save buttons across forms and specify one rule for when a form shows Save.
+- [~] T0435 [owner: @gemini] Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [ ] T0437 [needs: T0435] Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
 - [ ] T0439 [needs: T0435] Add an explicit Create button for new food drafts on the new food route.
 - [!] T0440 [reason: awaiting human review] [owner: @claude] Move the utility view close button into the top bar before the account button (T0436 Option A).
