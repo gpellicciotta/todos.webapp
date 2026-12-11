@@ -79,3 +79,9 @@ Size estimate: 3 files, 150 lines
   - Asserted positive placeholder bounds across all states.
   - Recaptured after-list-light.png.
 
+- [2026-12-11] **[Verify]**
+  Verified fast unit tests, wireframe Playwright suite, and ESLint after follow-up fixes.
+  - Vitest: 93 files, 2719 passed.
+  - Playwright wireframes: 80 passed.
+  - ESLint: exit 0.
+
