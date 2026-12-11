@@ -83,3 +83,8 @@ Follow the wireframes and specification that T0433 gets approved.
   Round 1 rejected by @gpellicciotta: Land the first placeholder row on the first real row in Stats and the Recycle bin.
   - Findings: [review-findings-1.md](T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Round 1 rework: Stats and Recycle bin skeletons keep the room of their heads, so the first placeholder row lands on the first real row.
+  - Static text shows as transparent text bars.
+  - Wireframe gains the Stats head and a bin state.
+
