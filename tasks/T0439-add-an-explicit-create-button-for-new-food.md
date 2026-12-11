@@ -1,6 +1,7 @@
 ---
 id: T0439
 owner: "@claude"
+session: claude-20261211-572807
 needs: []
 branch: task/T0439-add-an-explicit-create-button-for-new-food
 worktree: .plan/work/T0439-add-an-explicit-create-button-for-new-food
