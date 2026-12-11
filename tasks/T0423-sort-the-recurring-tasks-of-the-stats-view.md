@@ -111,3 +111,9 @@ The weakest completion rate stays the default order.
   Updated ui-design.md, the wireframes with a Stats actions state, CHANGELOG.md, and round 2 screenshots.
   - [round2-menu-open-390-light](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/round2-menu-open-390-light.png).
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 13.
+  - Lines touched: 637.
+  - Reopenings: 0.
+
