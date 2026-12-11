@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 747.5, input: 369668, output: 51344, cache_read: 13762230}
 ---
 # T0435: Audit Save buttons across forms and specify one rule for when a form shows Save
 
