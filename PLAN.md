@@ -26,3 +26,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
 - [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
 - [ ] T0437 [needs: T0435] Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
+- [ ] T0438 [needs: T0435] Implement inline role editing with Save and Cancel in the list Sharing section.
