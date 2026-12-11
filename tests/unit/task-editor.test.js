@@ -1408,7 +1408,8 @@ describe('mountTaskEditor', () => {
     });
 
     it('holds Description, Lists, Goal, Recurrence, Time window, and the Danger zone on Configuration, with a rule between each', () => {
-      expect(parts('Configuration')).toEqual(['description', 'rule', 'lists', 'rule', 'goal', 'rule', 'recurrence', 'rule', 'window', 'rule', 'danger']);
+      expect(parts('Configuration')).toEqual(['description', 'lists', 'goal', 'recurrence', 'window', 'rule', 'danger']);
+      expect(panelOf('Configuration').querySelector('.editor-panel__section + hr')).toBeNull();
       for (const [name, title] of [['lists', 'Lists'], ['goal', 'Goal'], ['recurrence', 'Recurrence'], ['window', 'Time window'], ['danger', 'Danger zone']]) {
         const heading = panelOf('Configuration').querySelector(`[data-section="${name}"] .editor-panel__section-title`);
         expect([heading.tagName, heading.textContent]).toEqual([['goal', 'recurrence'].includes(name) ? 'LABEL' : 'H3', title]);

@@ -419,13 +419,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
 
   // Configuration holds its parts in this order, with a rule between each.
   const descriptionSection = section(configFields, 'description');
-  rule(configFields);
   const listsSection = section(configFields, 'lists', STRINGS.lists);
-  rule(configFields);
   const goalSection = section(configFields, 'goal', STRINGS.goal);
-  rule(configFields);
   const recurrenceSection = section(configFields, 'recurrence', STRINGS.recurrence);
-  rule(configFields);
   const windowSection = section(configFields, 'window', STRINGS.windowTitle);
 
   const description = createEditorField(doc, { label: STRINGS.description, name: 'description', tag: 'textarea' });

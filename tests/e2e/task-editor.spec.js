@@ -325,6 +325,34 @@ test('shows no partial editor while the first task read waits, and leaves the fo
   expect(problems).toEqual([]);
 });
 
+for (const width of [390, 1280]) {
+  test(`Configuration has one divider between sections at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    expect((await page.goto('/')).status()).toBe(200);
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    const config = panel.locator('[data-tab="configuration"][role="tabpanel"]');
+    if (process.env.DIVIDER_SCREENSHOTS) {
+      for (const theme of ['light', 'dark']) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+        await page.screenshot({ path: `${process.env.DIVIDER_SCREENSHOTS}/${width}-${theme}.png` });
+      }
+    }
+    for (const name of ['description', 'lists', 'goal', 'recurrence']) {
+      const section = config.locator(`[data-section="${name}"]`);
+      expect(await section.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { border: style.borderBottomWidth, next: element.nextElementSibling?.tagName };
+      })).toEqual({ border: '1px', next: 'DIV' });
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
 for (const viewport of [COMPACT, WIDE]) {
   test(`the editor splits into Status, Notes, Configuration, and History tabs, edits a field on each, and deletes from Configuration at ${viewport.width} px`, async ({ page }) => {
     const problems = watch(page);
@@ -375,7 +403,7 @@ for (const viewport of [COMPACT, WIDE]) {
       panel.getByRole('button', { name: 'Delete task' }),
     ].map(async (control) => (await control.boundingBox()).y));
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
-    await expect(panel.locator('[role="tabpanel"]:not([hidden]) hr')).toHaveCount(5);
+    await expect(panel.locator('[role="tabpanel"]:not([hidden]) hr')).toHaveCount(1);
     await panel.getByLabel('Description').fill('Buy blue paint');
     await panel.getByLabel('Description').blur();
     const row = page.locator('.task-row', { hasText: 'Buy blue paint' });

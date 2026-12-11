@@ -1280,7 +1280,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   - The add and edit fields remain plain-text textareas holding Markdown source; clicking a link never starts editing.
 
 #### Configuration Tab
-- **[Decided]** The parts come in this order, with a horizontal rule between each:
+- **[Decided]** The parts come in this order, with one divider between each:
   1. Description: a multi-line field of at most 500 characters (`TSK-1`).
   2. Lists: an Add to list combo box followed by removable chips (`TSK-8`).
   3. Goal, then Recurrence, then Time window.
