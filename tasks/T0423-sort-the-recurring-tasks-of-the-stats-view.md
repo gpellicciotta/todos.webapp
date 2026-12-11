@@ -35,6 +35,7 @@ The weakest completion rate stays the default order.
 - [x] **[Visual]**    Screenshot the sort controls in both themes at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Implement]** Merge main, keeping T0431's view readiness and this task's sort controls.
+- [ ] **[Implement]** Write failing tests for the Stats actions menu and the arrow glyph.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
