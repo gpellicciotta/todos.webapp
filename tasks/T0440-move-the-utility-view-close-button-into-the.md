@@ -64,3 +64,6 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
   Wrote utility-close.spec.js at 360, 390, and 1280 px; nine of eleven tests failed before the change.
   - Primary-view checks passed before and after.
 
+- [2026-12-11] **[Implement]**
+  Moved the close button into the top bar in layout.js and removed the .utility-close row and styles.
+
