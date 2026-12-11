@@ -2,23 +2,23 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
+- [ ] T0422 Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
+- [ ] T0423 Sort the recurring tasks of the Stats view by any of its columns.
+- [!] T0431 [reason: awaiting human review] [owner: @claude] Show views only once their first data is ready, without premature empty states.
+- [ ] T0433 [needs: T0431] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
+- [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [ ] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
+- [ ] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
 - [x] T0416 Run the unit tests in the UTC timezone, so local runs, release checks, and CI agree.
 - [x] T0421 Let the Stats view search recurring tasks and show the selected task's stats.
-- [ ] T0422 Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
-- [ ] T0423 Sort the recurring tasks of the Stats view by any of its columns.
 - [x] T0429 Keep the time target fields on one row when their error message shows.
 - [x] T0430 Show editor panels only once fully initialized, without placeholder banners, empty entries, or late content.
-- [!] T0431 [reason: awaiting human review] [owner: @claude] Show views only once their first data is ready, without premature empty states.
 - [x] T0427 Started food entries on Quantity and gave every inline entry edit a close button.
 - [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
-- [ ] T0433 [needs: T0431] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
-- [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
