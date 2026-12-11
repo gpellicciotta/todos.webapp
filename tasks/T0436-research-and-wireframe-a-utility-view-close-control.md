@@ -33,7 +33,7 @@ Size estimate: 2 files, 150 lines
 - [x] **[Read]**      Research close and back patterns in Material, Apple HIG, and common web apps.
 - [x] **[Doc]**       Wireframe the options at phone and desktop widths, with findings and sources.
 - [x] **[Decide]**    Recommend one option and update Utility view exit in ui-design.md.
-- [ ] **[Verify]**    Run the wireframe browser tests.
+- [x] **[Verify]**    Run the wireframe browser tests.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
