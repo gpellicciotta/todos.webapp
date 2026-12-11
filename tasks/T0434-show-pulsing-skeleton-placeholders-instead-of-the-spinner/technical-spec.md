@@ -12,6 +12,10 @@
 - src/js/ui/dom.js
 - src/js/ui/layout.js
 - src/js/views/editor-panel.js
+- src/js/views/recycle-bin.js
+- src/js/views/stats.js
+- docs/design/ui-wireframes.html
+- tests/e2e/wireframes.spec.js
 - src/css/app-chrome.css
 - src/css/tokens.css
 - src/index.html
@@ -32,6 +36,6 @@
 Completion check: the affected unit tests and the shell and task editor end-to-end scenarios pass.
 Size estimate: 10 files, 220 lines
 Size note: one shared indicator serves views and panels; splitting would leave two loading styles.
-Size note: measured 14 counted files and about 740 lines, mostly the skeleton CSS and rewritten loading tests.
+Size note: measured 17 counted files and 897 lines after round 1 rework, below the large line; the heads of Stats and the Recycle bin added 4 files.
 Mechanical command: node scripts/check-sw-version.mjs --update
 Mechanical files: scripts/sw-precache-hashes.json

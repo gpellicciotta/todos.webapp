@@ -112,6 +112,59 @@ Only documentation changed after the browser runs.
 OK: 184 precached files match VERSION 2026-12-11.5.
 ```
 
+### Round 1 rework: rows land on the real rows in Stats and the Recycle bin
+- `binSkeleton` and `statsSkeleton` build the head above the rows from the real classes.
+- They keep the room of the search field, count, note, Select all, info line, key, and wide column headers.
+- Static text shows as `.skeleton__text`: the text drawn transparent over the fill, so it wraps as the real text.
+- The T0433 wireframe gains the Stats head and a Recycle bin state; the spec drops the recorded gap.
+
+Red: the new assertions against the reviewed sources (committed `src` files restored, exit 1, filtered):
+
+```text
+ ❯ tests/unit/layout.test.js (62 tests | 2 failed) 2081ms
+     × gives the Recycle bin the room of its find row, count, note, and Select all above the rows 13ms
+     × gives Stats the room of its search field, info line, key, and column headers above the rows 10ms
+ Test Files  1 failed (1)
+      Tests  2 failed | 60 passed (62)
+    Error: Expected bin placeholder and real row within 1px, got 116px vs 350px (delta 234px).
+    Error: Expected bin placeholder and real row within 1px, got 116px vs 298px (delta 182px).
+  2 failed
+```
+
+Green: `npx vitest run tests/unit/layout.test.js tests/unit/task-editor.test.js` and the shell skeleton scenarios (exit 0):
+
+```text
+ Test Files  2 passed (2)
+      Tests  246 passed (246)
+  6 passed (15.1s)
+```
+
+`npx vitest run` (exit 0, summary):
+
+```text
+ Test Files  94 passed (94)
+      Tests  2755 passed (2755)
+   Start at  11:33:22
+   Duration  51.67s (tests 49%, environment 39%, import 8%, transform 3%, worker 1%, setup 1%)
+```
+
+`npx eslint .` (exit 0): no output.
+
+`node scripts/check-sw-version.mjs` (exit 0):
+
+```text
+OK: 184 precached files match VERSION 2026-12-11.7.
+```
+
+`npx playwright test tests/e2e/shell.spec.js tests/e2e/task-editor.spec.js tests/e2e/wireframes.spec.js --reporter=line` with `E2E_PORT=8937` (exit 0, summary):
+
+```text
+  183 passed (6.1m)
+```
+
+The shell scenario asserts at 390 and 1280 px that the first placeholder row's top is within 1 px of the first real row's top.
+The after screenshots of all screens were refreshed by this run.
+
 ### Screenshots
 Before (spinner) and after (skeleton), captured by the e2e `shoot` helper at 390 and 1280 px:
 
