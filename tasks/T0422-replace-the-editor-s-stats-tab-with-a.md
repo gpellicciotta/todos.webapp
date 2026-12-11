@@ -154,6 +154,13 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   - Added expectHorizontallyCentered to geometry.js, measuring the union of all matches.
   - Added linesBelow to stats.spec.js, listing borders drawn below an element.
 
+- [2026-12-11] **[Verify]**
+  Confirmed the round 2 tests fail: plot 44 px right of center, then a section border under the key.
+  - 390 px: plot center 239 px vs column 195 px.
+  - 1280 px: plot center 812 px vs column 768 px.
+  - Wireframe phone preview: plot center 496 px vs column 452 px.
+  - After centering: div.editor-panel__section bottom border found below the key.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
