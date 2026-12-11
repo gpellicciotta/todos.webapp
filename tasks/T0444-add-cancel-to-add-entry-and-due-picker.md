@@ -45,3 +45,6 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   Captured entry and due screens in the companion directory; Status captures show the changed form.
   - Other Playwright server PIDs: 17900, 35056, 36568, 30880, 33448, 35280, 27924, 30096.
 
+- [2026-12-11] **[Verify]**
+  Baseline picker browser test failed as expected after implementation; Playwright server PID was 35548.
+
