@@ -32,3 +32,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Implement]**
+  Added entry and picker cancellation and guarded Status drafts. Size note: shared behavior and its browser coverage must ship together.
+  - Undeclared files: due-picker tests, task-editor tests, browser tests, wireframes, and views.css.
+
