@@ -43,3 +43,8 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
   - Note draft opts out with data-escape-keeps.
   - Other Rule 2 guards stay with T0439, T0443, T0444.
 
+- [2026-12-11] **[Verify]**
+  Unit, lint, and task-editor e2e suites pass; screenshots linked in validation-proof.md.
+  - [before 1280](T0442-restore-on-focus-field-values-on-escape-and/before-escape-1280.png).
+  - [after 1280](T0442-restore-on-focus-field-values-on-escape-and/after-escape-1280.png).
+
