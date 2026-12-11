@@ -52,3 +52,8 @@ Size estimate: 2 files, 150 lines
 - [2026-12-11] **[Decide]**
   Recommended Option A (top-bar close icon before Account) and updated Utility view exit with findings and sources.
 
+- [2026-12-11] **[Verify]**
+  Verified wireframes and spec with browser, unit, and markdown checks; captured before and after screenshots.
+  - 76 Playwright wireframe tests passed; 17 unit tests passed.
+  - Screenshots in companion dir: before-settings-light.png and option-a/b/c captures.
+
