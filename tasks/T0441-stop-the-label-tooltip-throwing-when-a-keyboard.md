@@ -37,3 +37,9 @@ Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
   - Fails on keyboard select and on Escape.
   - Upstream support.webapp tooltip.js is identical and unfixed.
 
+- [2026-12-11] **[Decide]**
+  Blocked on a human decision: the faulty code is vendored support.webapp 0.6.0, hash-checked by design check, and fixing upstream needs consent to modify a sibling repository.
+  - A: fix upstream, release 0.6.1, re-vendor here.
+  - B: patch vendored tooltip.js and its manifest hash.
+  - C: app-side guard wrapping the tooltip element's showPopover.
+
