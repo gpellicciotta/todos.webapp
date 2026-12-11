@@ -88,3 +88,8 @@ Follow the wireframes and specification that T0433 gets approved.
   - Static text shows as transparent text bars.
   - Wireframe gains the Stats head and a bin state.
 
+- [2026-12-11] **[Verify]**
+  Rows land within 1 px at 390 and 1280 px; unit, lint, SW check, and affected browser suites pass.
+  - Red: 2 unit and 2 e2e failures before.
+  - Vitest: 2755 passed; Playwright: 183 passed.
+
