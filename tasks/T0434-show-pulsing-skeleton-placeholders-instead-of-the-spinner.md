@@ -19,7 +19,7 @@ Show pulsing skeleton placeholders instead of the spinner while views and editor
 Follow the wireframes and specification that T0433 gets approved.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Add failing unit and browser tests for the skeletons.
+- [x] **[Implement]** Add failing unit and browser tests for the skeletons.
 - [ ] **[Verify]**    Confirm the new tests fail before the implementation.
 - [ ] **[Implement]** Replace the shared loading indicator with the specified skeletons.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and browser tests.
