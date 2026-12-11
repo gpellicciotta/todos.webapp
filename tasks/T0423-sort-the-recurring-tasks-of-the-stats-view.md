@@ -1,6 +1,7 @@
 ---
 id: T0423
 owner: "@claude"
+session: claude-20261211-77bc2a
 needs: []
 branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
 worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
