@@ -80,3 +80,6 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
   - [Recycle bin 390 before](T0440-move-the-utility-view-close-button-into-the/before-bin-390.png).
   - [Recycle bin 390 after](T0440-move-the-utility-view-close-button-into-the/after-bin-390.png).
 
+- [2026-12-11] **[Doc]**
+  Size note: 12 counted files and 223 lines; the UI change, wireframes, specs, and tests cannot merge apart.
+
