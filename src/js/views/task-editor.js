@@ -242,7 +242,7 @@ function targetFits(measure, value) {
  * @param {{state: () => string}} [context.session] the session; without one, the app is in local mode
  * @param {() => Date} [context.now] the clock, for the display rule of the status
  * @returns {{ready: Promise<boolean|void>, reveal: (options: {focus: boolean}) => void, idle: () => Promise<boolean|void>,
- *   returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
+ *   hasChanges: () => boolean, returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
  */
 export function mountTaskEditor(panel, route, { store, toaster, locale, api = null, session = null, now = () => new Date(), pendingProgress = null }) {
   const doc = panel.document;
@@ -2504,6 +2504,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     },
     idle: () => ready,
+    hasChanges: () => thread.hasChanges(),
     returnFocus: () => [...doc.querySelectorAll('.task-row')].find((row) => row.dataset.taskId === taskId)
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {

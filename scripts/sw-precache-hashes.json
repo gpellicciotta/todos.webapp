@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11.6",
+  "version": "2026-12-11.7",
   "files": {
     "index.html": "9f8cc20cf9ec1437ea96d6de233214624928da2c376522217852a94c590a3933",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -75,7 +75,7 @@
     "js/views/due-picker.js": "fbbf80f52df727d33ddf4e2d4cd285429f8ef4e36c5a8f9333978897e6ddca23",
     "js/views/calendar-feed.js": "69385e2fcadb7b84910ae81c527688b882952610712a211a1ad383d10c4918bf",
     "js/views/all-tasks.js": "93204da88f7a454b452c6278d989c9e55ee480c28781307d8c9c813a5cf5f149",
-    "js/views/editor-panel.js": "a3e3100058be998e274de43718331a2e0b3b7ee04220ab83171bc4353b737dbe",
+    "js/views/editor-panel.js": "f451177c5b7a7ddc53ea11a5392d0695707873fa7bdf2d2a09d542699dcb5451",
     "js/views/editor-day.js": "803fa56c92504830c99efdfa50fdefc2f4199d9d2a23aa10bf7b088836b84f8e",
     "js/views/help.js": "48230f5662c48ae674c5b9c48a79aeb81cf2e5273bdd213959859e6d55c97322",
     "js/views/import-dialog.js": "50386b1c40f58ffd97c333e8602dfd2bf8504f3878d61126110a6545e6ffb78e",
@@ -84,7 +84,7 @@
     "js/views/foods.js": "358360f2e93c551f9692a0e15261080977f09692f75293dbdd963d58af2063e4",
     "js/views/list.js": "be1949020db6606025ac02457f33647654180769567667cd4cd5dd16510aada5",
     "js/views/lists.js": "1c2f68183defb4859e78bfe054c19bef0e40891f64dd86dfdb082f4bee0cdee0",
-    "js/views/notes.js": "9cb5e53849ee20c1fcbf43d39fda815f5979546b7a45bff62f928bcb7101d620",
+    "js/views/notes.js": "d0b959ffb67a00826485753129a831d627630b0924a93e3b91acb449f29effbb",
     "js/views/food-picker.js": "09161bfca3c8dd34819bf02a7d0ba3c59d3134c7479597b6ed848eecd3dae931",
     "js/core/food-quantity.js": "34ee994b5811bb02e4eb6a8071b33f23328da5fa382bda59b7cf160724fbc80b",
     "js/views/entry-form.js": "797b8f6969e9ea5bfde5c5b3b9ea55964d5f7f72f3f4830bb0f5c7f5ca3116a7",
@@ -96,7 +96,7 @@
     "js/views/stats.js": "34fa586f1c79c98b9ea18473fdca71290607452e967dce85b9f441955539c19c",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "29e1b733bff8972ea2a8ab66cd2fd35e84309a7d77be31b4bf3f44baf3fbe9af",
-    "js/views/task-editor.js": "5e2cf12f2c8cfacfbbc6804de7d450960236993da6a1c1126fb83edac28f85c8",
+    "js/views/task-editor.js": "7fbfe89573aed91ec4a81f23738d955a931e56ff95c3efb1f742e8d41f5b06db",
     "js/views/records.js": "c0a6f17d56cbd4a02154676c9144a2a3090f49befbd04c8562a60e9403fec19b",
     "js/views/task-history.js": "c76d1ffbf234c5ed8eedfa6e56c273e539fe8c9360a04b6c9f791e0edf0ce0ab",
     "js/views/task-stats.js": "e67018aa212fbd26646a04208a4d1255f8a19bbf00f5b1d966ea4108c084437d",

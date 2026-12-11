@@ -1187,7 +1187,7 @@ test('a new note appears at the top, editing marks it edited, and deleting asks 
   const edit = notes.first().getByRole('textbox', { name: 'Edit note' });
   await expect(edit).toBeFocused();
   await edit.fill('Get the matte white, not the gloss.');
-  await notes.first().getByRole('button', { name: 'Save note' }).click();
+  await notes.first().getByRole('button', { name: 'Save', exact: true }).click();
   await expect(notes.first().locator('.note__text')).toHaveText('Get the matte white, not the gloss.');
   await expect(notes.first().locator('.note__meta')).toContainText('edited');
   await expect(notes.nth(1).locator('.note__meta')).not.toContainText('edited');
@@ -1201,6 +1201,87 @@ test('a new note appears at the top, editing marks it edited, and deleting asks 
   await expect(panel.locator('.note .note__text')).toHaveText(['Get the matte white, not the gloss.']);
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`a note edit commits with Save, cancels with Cancel or Escape, and asks before a dirty close (Rule 2) at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Notes');
+    await panel.getByRole('textbox', { name: 'Add or search notes' }).fill('Two coats should be enough.');
+    await panel.getByRole('button', { name: 'Add note' }).click();
+    const note = panel.locator('.note');
+    const more = note.getByRole('button', { name: /More actions for your note/ });
+    const edit = note.getByRole('textbox', { name: 'Edit note' });
+    const link = note.getByRole('combobox', { name: 'Belongs to' });
+    const cancel = note.getByRole('button', { name: 'Cancel' });
+    const save = note.getByRole('button', { name: 'Save', exact: true });
+    const openEdit = async () => {
+      await more.click();
+      await page.getByRole('menuitem', { name: 'Edit' }).click();
+      await expect(edit).toBeFocused();
+    };
+
+    // Cancel is secondary and comes first; Save is primary, on one row below Belongs to, ending at its right edge.
+    await openEdit();
+    await expect(cancel).toHaveClass('button button--secondary');
+    await expect(save).toHaveClass('button');
+    await expectTopAligned(cancel, save);
+    await expectRightAligned(save, link);
+    await expectStackedBelow(link, save);
+    expect((await cancel.boundingBox()).x).toBeLessThan((await save.boundingBox()).x);
+
+    // Cancel and Escape, from the text or from Belongs to, leave the note as it was.
+    await edit.fill('Three coats.');
+    await cancel.click();
+    await expect(note.locator('.note__text')).toHaveText('Two coats should be enough.');
+    for (const control of [edit, link]) {
+      await openEdit();
+      await edit.fill('Three coats.');
+      await control.focus();
+      await control.press('Escape');
+      await expect(edit).toHaveCount(0);
+      await expect(more).toBeFocused();
+      await expect(panel).toBeVisible();
+    }
+    await expect(note.locator('.note__text')).toHaveText('Two coats should be enough.');
+
+    // Save, and Ctrl+Enter in the text, commit the edit.
+    await openEdit();
+    await edit.fill('Three coats.');
+    await save.click();
+    await expect(note.locator('.note__text')).toHaveText('Three coats.');
+    await openEdit();
+    await edit.fill('Four coats.');
+    await edit.press('Control+Enter');
+    await expect(note.locator('.note__text')).toHaveText('Four coats.');
+
+    // Closing the panel with changes asks first; Keep editing keeps the draft, Discard closes.
+    await openEdit();
+    await edit.fill('Five coats.');
+    const close = panel.getByRole('button', { name: 'Close the task editor' });
+    await close.click();
+    const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(edit).toHaveValue('Five coats.');
+    await close.click();
+    await dialog.getByRole('button', { name: 'Discard' }).click();
+    await expect(panel).toHaveCount(0);
+
+    // An unchanged edit closes at once.
+    const reopened = await openEditor(page);
+    await showTab(reopened, 'Notes');
+    await openEdit();
+    await reopened.getByRole('button', { name: 'Close the task editor' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(reopened).toHaveCount(0);
+    // T0441: picking Edit while the More button holds keyboard focus logs this vendored tooltip error; nothing else may.
+    expect(problems.filter((problem) => !problem.includes('Invalid to show a popover during another show operation'))).toEqual([]);
+  });
+}
 
 test('Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6)', async ({ page }) => {
   const problems = watch(page);
@@ -1383,7 +1464,7 @@ test.describe('note links in local mode', () => {
     await link.focus();
     await page.keyboard.press('ArrowUp');
     await expect(link).toHaveValue('');
-    await roses.getByRole('button', { name: 'Save note' }).click();
+    await roses.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(roses.locator('.note__occurrence')).toHaveCount(0);
     await expect(panel.locator('.note').first()).toContainText('Watered the roses.');
     await showTab(panel, 'History');

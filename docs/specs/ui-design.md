@@ -884,7 +884,7 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 | Quick entry and Status Add entry                | [entry-form.js](../../src/js/views/entry-form.js)       | `Log` or Enter; close `×` / Escape              | Undo toast on log; Remove offers Undo                 | Breaks Rules 2 & 3: add `Cancel` + panel guard (T0444)   |
 | Quick entry Details and inline entry edits      | [entry-form.js](../../src/js/views/entry-form.js)       | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; save offers Undo            | Breaks Rule 2: dirty panel close skips prompt (T0444)    |
 | Notes tab — Add note                            | [notes.js](../../src/js/views/notes.js)                 | `Add note` (draft kept in session)              | Delete asks `"Delete this note?"` first               | Follows Rules 1 and 3                                    |
-| Notes tab — Edit note (text + `Belongs to`)     | [notes.js](../../src/js/views/notes.js)                 | Quiet `Cancel` + secondary `Save note`          | `Cancel` restores; Escape only in textarea            | Breaks Rule 2: `Cancel` + `Save`, Escape, guard (T0437)  |
+| Notes tab — Edit note (text + `Belongs to`)     | [notes.js](../../src/js/views/notes.js)                 | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Follows Rule 2 (T0437)                                   |
 | Sharing — Invite someone (`Email` + `Role`)     | [sharing.js](../../src/js/views/sharing.js)             | `Invite` or Enter (sends immediately)           | Sends email (cannot unsend); does not ask             | Breaks Rule 1: ask to confirm before sending (T0445)     |
 | Sharing — Edit person's role                    | [sharing.js](../../src/js/views/sharing.js)             | On change                                       | Picking previous role reverts it                      | Follows Rule 1 (supersedes `SHR-9` Save icon)            |
 | Sharing — Stop sharing                          | [sharing.js](../../src/js/views/sharing.js)             | `Stop sharing` revokes immediately              | Revokes access with no Undo; does not ask             | Breaks Rule 1: ask `"Stop sharing?"` first (T0445)       |
@@ -1369,14 +1369,21 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - The user's own notes have Edit and Delete in a More menu; deleting a note asks in place first.
 - The note edit form has a Belongs to select: Whole task, then occurrences 1 to the current one, newest first.
   Options carry the history labels; while connected, the edit form reads earlier periods from the server.
-  It shows the current link as text, works by keyboard, and commits with `Save note` today (proposed: `Save`, T0437).
+  It shows the current link as text and works by keyboard.
+- The note edit commits with a primary `Save` after a secondary `Cancel` (Rule 2).
+  - Escape in the text, `Belongs to`, or either button cancels the edit only and returns focus to More.
+  - Enter in `Belongs to` saves; in the text, Enter adds a line, and Ctrl+Enter or Cmd+Enter saves.
+  - **[Decided]** The text keeps a plain Enter for new lines, since notes hold multi-line Markdown.
+  - Closing the panel by Close or Escape asks `"Discard changes?"` while the edit holds changes.
+  - The dialog offers secondary `Keep editing` and danger `Discard`; an unchanged edit closes at once.
 - A viewer sees all fields read-only and a banner naming the list owner (`SHR-4`).
   Only the task owner or the owner of a list holding the task sees the Danger zone.
 - A deleted task opens read-only with a Restore button (`BIN-6`).
   It hides Clear, Add to list, chip remove buttons, Add entry, Select, entry Edit and Remove, History Edit entries, add note, and Danger zone.
 - [task-editor.js](../../src/js/views/task-editor.js) and [notes.js](../../src/js/views/notes.js) build it.
 - Escape closes the editor today after saving a text field.
-  Under [Form Commit Controls](#form-commit-controls), Escape in a field restores its on-focus value, and dirty closes ask `"Discard changes?"` (T0442).
+  Under [Form Commit Controls](#form-commit-controls), Escape in a field restores its on-focus value (T0442).
+  The panel asks `"Discard changes?"` before Close or Escape drops a dirty edit; a note edit is the first (T0437).
   Escape inside an open Status Add entry form or inline entry edit cancels that form first without closing the editor.
 - A due time without a date shows "Enter a date to set a time." on the date field.
 - The due date and time save once focus leaves both, not per digit; a year below 1000 is an error.

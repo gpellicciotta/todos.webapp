@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Gave note edits a secondary Cancel and primary Save, Escape from any edit control, and a "Discard changes?" question on a dirty panel close.
 - FrontEnd: Moved the utility view close button into the top bar, right before the account button, so it never scrolls away.
 - Docs: Specified three form commit rules, audited every form against them, and wireframed the proposed commit and discard controls.
 - Docs: Researched and wireframed three top-bar utility view close options beside the current in-view control, with a recommendation.

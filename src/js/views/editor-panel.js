@@ -5,11 +5,13 @@
  * Wide layouts show the panel at the right of the rows; compact layouts show it over the main column.
  * Escape closes the panel, also from a text field, after that field's change saves (`TSK-1`).
  * Closing returns focus to the control that opened the panel, or to the editor's own return target.
+ * Close and Escape first ask "Discard changes?" while the editor's `hasChanges` reports an unsaved edit (Rule 2).
  * A panel appears only once its editor is ready, so it never shows placeholder or late content; the previous panel
  * stays, inert, until then. A loading indicator floats in once that takes longer than `INDICATOR_DELAY`.
  * Editor fields come from the vendored field.js, whose errors also reach a polite live region.
  */
 
+import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { createField } from '../../vendor/design/js/field.js';
 import { INDICATOR_DELAY, loadingIndicator } from '../ui/dom.js';
 import { spriteIcon } from './task-list.js';
@@ -17,7 +19,43 @@ import { spriteIcon } from './task-list.js';
 /** Panel strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
   close: { task: 'Close the task editor', list: 'Close the list editor', food: 'Close the food editor', 'view-options': 'Close the view options' },
+  discardTitle: 'Discard changes?', keep: 'Keep editing', discard: 'Discard',
+  discardText: { task: 'You have unsaved changes to this task. Closing discards them.' },
+  discardTextOther: 'You have unsaved changes. Closing discards them.',
 });
+
+/**
+ * Ask whether to discard the unsaved changes of an editor before its panel closes.
+ * @param {HTMLElement} parent the panel, which holds the dialog while it is open
+ * @param {string} name the editor name
+ * @param {HTMLElement|null} opener gets focus back when the user keeps editing
+ * @returns {Promise<boolean>} true to discard the changes and close
+ */
+async function confirmDiscard(parent, name, opener) {
+  const doc = parent.ownerDocument;
+  const id = `editor-discard-${(instances += 1)}`;
+  const make = (tag, className, text = '') => Object.assign(doc.createElement(tag), { className, textContent: text });
+  const dialog = make('dialog', 'dialog');
+  dialog.setAttribute('aria-labelledby', `${id}-title`);
+  const header = make('div', 'dialog__header');
+  const title = make('h2', 'dialog__title', STRINGS.discardTitle);
+  title.id = `${id}-title`;
+  header.append(title);
+  const body = make('div', 'dialog__body');
+  body.append(make('p', '', STRINGS.discardText[name] ?? STRINGS.discardTextOther));
+  const actions = make('div', 'dialog__actions');
+  for (const [value, text, className] of [['cancel', STRINGS.keep, 'button button--secondary'], ['discard', STRINGS.discard, 'button button--danger']]) {
+    const button = make('button', className, text);
+    button.type = 'button';
+    button.dataset.dialogClose = value;
+    actions.append(button);
+  }
+  dialog.append(header, body, actions);
+  parent.append(dialog);
+  const discard = await confirmDialog(dialog, { opener: opener ?? undefined });
+  dialog.remove();
+  return discard;
+}
 
 let instances = 0;
 
@@ -45,7 +83,7 @@ export function createEditorField(doc, options) {
  * @param {object} options panel options
  * @param {HTMLElement} options.slot the `[data-editor-slot]` element
  * @param {Object<string, Function>} options.editors mount functions by editor name, such as `task`;
- *   each gets the panel, the route, and the context, and returns `{destroy, returnFocus?, ready?, reveal?}`.
+ *   each gets the panel, the route, and the context, and returns `{destroy, returnFocus?, ready?, reveal?, hasChanges?}`.
  *   An editor with a `ready` promise stays out of the slot until it resolves, and for good when it resolves to `false`.
  *   `reveal({focus})` runs once the panel shows, so initial focus, scrolling, and sizing belong there.
  * @param {() => void} options.close leaves the editor route, which then calls `update` again
@@ -147,12 +185,27 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
     button.setAttribute('aria-label', STRINGS.close[name] ?? STRINGS.close.task);
     button.append(spriteIcon(doc, 'close'));
     // An editor that a newer one replaced, or is about to, no longer closes the route.
-    const leave = () => {
-      if (element === (pending ?? open)?.element) {
-        close();
-      }
+    const current = () => {
+      const entry = pending ?? open;
+      return entry?.element === element ? entry : null;
     };
-    button.addEventListener('click', leave);
+    let asking = false;
+    const leave = async (opener = doc.activeElement) => {
+      const entry = current();
+      if (!entry || asking) {
+        return;
+      }
+      if (entry.controller?.hasChanges?.()) {
+        asking = true;
+        const discard = await confirmDiscard(element, name, opener);
+        asking = false;
+        if (!discard || current() !== entry) {
+          return;
+        }
+      }
+      close();
+    };
+    button.addEventListener('click', () => leave(button));
     header.append(title, button);
     const body = doc.createElement('div');
     body.className = 'editor-panel__body';
@@ -161,8 +214,9 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         // Blurring a text field fires its change event, which saves it before the panel closes.
-        doc.activeElement?.blur?.();
-        leave();
+        const from = doc.activeElement;
+        from?.blur?.();
+        leave(from);
       }
     });
     return {
@@ -184,7 +238,12 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
           header.classList.add(headerClass);
         }
       },
-      close: leave,
+      // An editor closes its own panel after a change that ends the edit, such as a delete, so it does not ask.
+      close: () => {
+        if (current()) {
+          close();
+        }
+      },
     };
   }
 

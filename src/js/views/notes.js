@@ -13,7 +13,9 @@
 
  * Rendering again keeps an open edit, its draft text, a pending delete question, and focus.
  * A typed new note stays as a draft per task for the session, so closing the editor never drops it.
- * Escape in a note's edit field cancels that edit only.
+ * A note edit couples its text and `Belongs to`, so it commits with a primary Save after a secondary Cancel (Rule 2).
+ * Escape in any control of the edit cancels that edit only; Enter in `Belongs to` and Ctrl+Enter in the text save it.
+ * The panel asks before closing while the edit holds changes, through `hasChanges`.
  */
 
 import { TEXT_MAX } from '../store/notes.js';
@@ -29,7 +31,7 @@ const STRINGS = Object.freeze({
   add: 'Add note', placeholder: 'Add or search notes', noMatch: 'No notes match.', list: 'Notes, newest first', you: 'You', edited: 'edited',
   listLinked: 'Notes on the whole task, then on the current occurrence, then on earlier ones, newest first',
   other: 'Collaborator', formerMember: 'Former member',
-  more: 'More actions for your note of ', edit: 'Edit', editLabel: 'Edit note', save: 'Save note',
+  more: 'More actions for your note of ', edit: 'Edit', editLabel: 'Edit note', save: 'Save',
   cancel: 'Cancel', delete: 'Delete', keep: 'Keep', confirm: 'Delete this note?',
   confirmOf: 'Delete your note of ', required: 'Enter a note.', link: 'Belongs to', wholeTask: 'Whole task',
   tooLong: `A note holds at most ${TEXT_MAX} characters.`,
@@ -94,7 +96,8 @@ function button(doc, className, text, role) {
  * @param {string} [options.locale] the locale of note times, the user's by default
  * @param {() => Promise<object[]|null>} [options.loadOccurrences] reads the occurrences the store may lack, such as
  *   the server's while connected; the edit form calls it once per current occurrence, and null keeps the known ones
- * @returns {{element: HTMLElement, render: (notes: object[], readOnly: boolean) => void, destroy: () => void}} the thread
+ * @returns {{element: HTMLElement, render: (notes: object[], readOnly: boolean) => void, hasChanges: () => boolean,
+ *   destroy: () => void}} the thread
  */
 export function createNoteThread({ document: doc = globalThis.document, store, taskId, onError, locale, loadOccurrences = null, dayOptions = () => ({ locale }) }) {
   const day = { format: (value) => editorDay(value, dayOptions()).text };
@@ -199,7 +202,7 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
   /**
    * Render the choice of what a note belongs to: the whole task, or one occurrence, newest first.
    * @param {object} note the note
-   * @returns {HTMLElement} the field
+   * @returns {{element: HTMLElement, control: HTMLSelectElement}} the field
    */
   function renderLink(note) {
     const newest = Math.max(links.current ?? 0, Number.isInteger(note.occurrence) ? note.occurrence : 0);
@@ -215,7 +218,7 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     link.control.addEventListener('change', () => {
       editing.link = link.control.value;
     });
-    return link.element;
+    return link;
   }
 
   /**
@@ -251,16 +254,9 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     });
     const row = doc.createElement('div');
     row.className = 'note-thread__actions';
-    const cancel = button(doc, 'button button--quiet', STRINGS.cancel, 'cancel');
+    const cancel = button(doc, 'button button--secondary', STRINGS.cancel, 'cancel');
     cancel.addEventListener('click', () => leave(note));
-    edit.control.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        // The panel skips a handled Escape, so only the edit closes.
-        event.preventDefault();
-        leave(note);
-      }
-    });
-    const submit = button(doc, 'button button--secondary', STRINGS.save, 'save');
+    const submit = button(doc, 'button', STRINGS.save, 'save');
     submit.addEventListener('click', () => {
       const error = noteError(edit.control.value);
       edit.setError(error);
@@ -271,8 +267,23 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
         });
       }
     });
+    const link = renderLink(note);
+    for (const control of [edit.control, link.control, cancel, submit]) {
+      control.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          // The panel skips a handled Escape, so only the edit closes.
+          event.preventDefault();
+          leave(note);
+        }
+        // A plain Enter in the text starts a new line, so the text saves on Ctrl+Enter or Cmd+Enter.
+        else if (event.key === 'Enter' && (control === link.control || (control === edit.control && (event.ctrlKey || event.metaKey)))) {
+          event.preventDefault();
+          submit.click();
+        }
+      });
+    }
     row.append(cancel, submit);
-    item.append(edit.element, renderLink(note), row);
+    item.append(edit.element, link.element, row);
   }
 
   /**
@@ -353,8 +364,9 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
         menu.append(entry);
       }
       menus.push(attachMenu(more, menu, { onSelect: (entry) => {
-        editing = entry.dataset.role === 'menu-edit'
-          ? { id: note.id, draft: note.text, link: Number.isInteger(note.occurrence) ? String(note.occurrence) : '' } : null;
+        const link = Number.isInteger(note.occurrence) ? String(note.occurrence) : '';
+        // The edit keeps the values it started from, which tell whether it holds changes.
+        editing = entry.dataset.role === 'menu-edit' ? { id: note.id, draft: note.text, link, from: { draft: note.text, link } } : null;
         confirming = entry.dataset.role === 'menu-delete' ? note.id : null;
         render(notes, readOnly, userId, links);
         list.querySelector(`[data-note-id="${note.id}"] [data-role="${editing ? 'edit' : 'keep'}"]`)?.focus();
@@ -393,6 +405,13 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
     const noteId = list.contains(focused) ? focused.closest('.note')?.dataset.noteId : null;
     const role = noteId ? focused.dataset.role : null;
     notes = next;
+    // A note deleted elsewhere takes its open edit or delete question with it, so the panel no longer asks.
+    if (editing && !notes.some((note) => note.id === editing.id)) {
+      editing = null;
+    }
+    if (confirming && !notes.some((note) => note.id === confirming)) {
+      confirming = null;
+    }
     links = context;
     readOnly = locked;
     userId = user;
@@ -423,6 +442,11 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
   return {
     element,
     render,
+    /**
+     * Tell whether a note edit holds a text or `Belongs to` that differs from the one it started from.
+     * @returns {boolean} true while closing the panel would lose a change
+     */
+    hasChanges: () => Boolean(editing) && !readOnly && (editing.draft !== editing.from.draft || editing.link !== editing.from.link),
     destroy() {
       menus.forEach((menu) => menu.destroy());
     },

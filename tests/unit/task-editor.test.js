@@ -130,6 +130,42 @@ describe('createEditorPanel', () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it('asks "Discard changes?" before closing an editor with changes, and closes an unchanged one at once', async () => {
+    const close = vi.fn();
+    let changed = true;
+    const slot = document.querySelector('[data-editor-slot]');
+    panel = createEditorPanel({
+      slot, close, editors: { task: (view) => {
+        view.body.append(Object.assign(document.createElement('button'), { id: 'tab' }));
+        return { destroy: vi.fn(), hasChanges: () => changed };
+      } },
+    });
+    panel.update(route('task'));
+    const closeButton = slot.querySelector('.editor-panel__header button');
+    const dialog = () => slot.querySelector('dialog');
+    closeButton.focus();
+    closeButton.click();
+    expect(dialog().open).toBe(true);
+    expect(dialog().querySelector('.dialog__title').textContent).toBe('Discard changes?');
+    expect(dialog().querySelector('.dialog__body').textContent).toBe('You have unsaved changes to this task. Closing discards them.');
+    const [keep, discard] = dialog().querySelectorAll('.dialog__actions button');
+    expect([keep.textContent, keep.className]).toEqual(['Keep editing', 'button button--secondary']);
+    expect([discard.textContent, discard.className]).toEqual(['Discard', 'button button--danger']);
+    keep.click();
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    expect(close).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(closeButton);
+    document.getElementById('tab').focus();
+    document.getElementById('tab').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(dialog().open).toBe(true);
+    dialog().querySelector('[data-dialog-close="discard"]').click();
+    await vi.waitFor(() => expect(close).toHaveBeenCalledTimes(1));
+    changed = false;
+    closeButton.click();
+    expect(dialog()).toBeNull();
+    expect(close).toHaveBeenCalledTimes(2);
+  });
+
   it('puts a heading in place of the title, which then names the panel (TSK-23)', () => {
     const slot = document.querySelector('[data-editor-slot]');
     panel = createEditorPanel({
