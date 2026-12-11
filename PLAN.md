@@ -19,6 +19,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 
 ## Backlog
+- [ ] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
 - [ ] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
