@@ -35,3 +35,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Verify]**
   Wrote failing tests; five failed before the change: button labels and classes, Escape outside the text, Enter saves, hasChanges, and the panel question.
 
+- [2026-12-11] **[Decided]**
+  Plain Enter in the note text keeps adding lines for multi-line Markdown; Ctrl+Enter or Cmd+Enter saves, and Enter in Belongs to saves.
+
