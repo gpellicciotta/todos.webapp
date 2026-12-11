@@ -16,6 +16,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
 - [ ] T0433 [needs: T0431] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
+- [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
