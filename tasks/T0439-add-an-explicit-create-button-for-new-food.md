@@ -76,3 +76,9 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
   - Cause: removing the focused input fired change.
   - That change wrote the typed value back.
 
+- [2026-12-11] **[Verify]**
+  Added one-Escape e2e at 390 and 1280 px and a unit test; both failed first, then passed.
+  - Full unit suite: 2770 passed.
+  - Foods e2e passed; 3 slow wireframe tests timed out.
+  - Dark mode 390 px screenshot added.
+
