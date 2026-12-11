@@ -4,9 +4,9 @@ owner: ~
 needs: []
 branch: —
 worktree: —
-status: ready
+status: cancelled
 started_at: —
-ended_at: —
+ended_at: "2026-12-11T08:32:59Z"
 review: agent
 preview: none
 protocol: standard
@@ -35,3 +35,7 @@ Found on 2026-12-11 while pre-reviewing T0423; `main` shows it on the All tasks 
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Cancelled]**
+  Duplicate of T0441, which T0423 filed for the same keyboard menu popover error.
+
