@@ -48,3 +48,6 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
   - Full unit suite: 2752 passed.
   - Affected e2e specs: 128 passed.
 
+- [2026-12-11] **[Doc]**
+  Updated ui-design.md Foods rules and audit rows, the foods wireframe Unit edit state, and CHANGELOG.md.
+
