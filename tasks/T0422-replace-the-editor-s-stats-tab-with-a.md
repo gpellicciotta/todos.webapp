@@ -47,6 +47,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Visual]**    Screenshot History and the per-task Stats screen at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md for the round 1 rework.
 - [ ] **[Implement]** Write failing tests for a centered chart and key and no closing line.
+- [ ] **[Verify]**    Run the round 2 tests and confirm they fail.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
