@@ -37,7 +37,7 @@ The weakest completion rate stays the default order.
 - [x] **[Implement]** Merge main, keeping T0431's view readiness and this task's sort controls.
 - [x] **[Implement]** Write failing tests for the Stats actions menu and the arrow glyph.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Replace the narrow select with the Stats actions menu; add the arrow icon.
+- [x] **[Implement]** Replace the narrow select with the Stats actions menu; add the arrow icon.
 - [ ] **[Verify]**    Rerun unit, lint, service worker, and affected browser suites; recount the size.
 - [ ] **[Doc]**       Update ui-design.md, the wireframes with an open menu state, screenshots, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
