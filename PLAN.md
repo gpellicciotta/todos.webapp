@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [!] T0422 [reason: awaiting human review] [owner: @claude] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
-- [!] T0423 [reason: awaiting human review] [owner: @claude] Sort the recurring tasks of the Stats view by any of its columns.
+- [~] T0423 [owner: @claude] Sort the recurring tasks of the Stats view by any of its columns.
 - [x] T0431 Show views only once their first data is ready, without premature empty states.
 - [x] T0433 Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
 - [ ] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.

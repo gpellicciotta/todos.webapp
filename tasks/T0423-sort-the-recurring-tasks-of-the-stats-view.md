@@ -5,7 +5,7 @@ session: claude-20261211-77bc2a
 needs: []
 branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
 worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
-status: suspended
+status: active
 started_at: "2026-12-11T00:55:54Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 2815.7, input: 366, output: 117795, cache_read: 34642386, cache_write: 458728}
-review_status: pending
+review_status: approved
 review_round: 2
 review_requested_at: "2026-12-11T08:17:33Z"
 work_duration: 2815.7
+reviewed_by: "@gpellicciotta"
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
@@ -39,7 +40,7 @@ The weakest completion rate stays the default order.
 - [x] **[Implement]** Replace the narrow select with the Stats actions menu; add the arrow icon.
 - [x] **[Verify]**    Rerun unit, lint, service worker, and affected browser suites; recount the size.
 - [x] **[Doc]**       Update ui-design.md, the wireframes with an open menu state, screenshots, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -118,4 +119,7 @@ The weakest completion rate stays the default order.
 
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 2 approved by @gpellicciotta: Phone sorting through the Stats actions menu, and an arrow on the active header.
 
