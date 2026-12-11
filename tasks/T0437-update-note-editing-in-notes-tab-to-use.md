@@ -38,3 +38,8 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Decided]**
   Plain Enter in the note text keeps adding lines for multi-line Markdown; Ctrl+Enter or Cmd+Enter saves, and Enter in Belongs to saves.
 
+- [2026-12-11] **[Implement]**
+  Added the Discard changes question to the editor panel for Close and Escape; programmatic closes, such as after Delete task, skip it.
+  - Undeclared files: editor-panel.js, task-editor.js, task-editor.test.js.
+  - Recounted: 6 files, 263 lines, below the typical line.
+
