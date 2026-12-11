@@ -14,10 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1142.2, input: 174, output: 46847, cache_read: 10211658, cache_write: 150667}
   review: {turns: 1, duration_s: 328.7, input: 154690, output: 17296, cache_read: 2434888}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-11T11:55:03Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-11T12:08:34Z"
 review_session: antigravity-20261211-191b62
 work_duration: 1110.5
 ---
@@ -89,4 +88,7 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
   - Lines touched: 272.
   - Reopenings: 0.
   - All files: 10 files, 409 lines (+373/-36).
+
+- [2026-12-11] **[Review]**
+  Round 2 requested (mode: agent).
 
