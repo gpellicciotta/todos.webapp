@@ -26,12 +26,12 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0446 Fix the console error when a top bar actions menu opened by keyboard closes or chooses an item.
 - [ ] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [ ] T0442 [needs: T0435] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
+- [ ] T0443 [needs: T0435] Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
 - [ ] T0420 [needs: T0418] Turn spoken English phrases into quick-add tags during voice input.
-- [ ] T0443 [needs: T0435] Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [ ] T0444 [needs: T0435] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
 - [ ] T0445 [needs: T0435] Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
