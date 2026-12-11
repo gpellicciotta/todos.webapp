@@ -14,7 +14,7 @@ protocol: standard
 size_status: approved
 size_estimate: 13 files, 133 lines
 usage:
-  worker: {turns: 2, duration_s: 1121.8, input: 115553, output: 27404, cache_read: 14476416, cache_write: 0}
+  worker: {turns: 3, duration_s: 1359.1, input: 137464, output: 31352, cache_read: 19446144, cache_write: 0}
 work_duration: 1121.8
 size_approved: 13 files, 133 lines
 size_approved_by: "@gpellicciotta"
