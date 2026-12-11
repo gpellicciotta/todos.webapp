@@ -5,7 +5,7 @@ session: antigravity-20261211-356df8
 needs: []
 branch: task/T0436-research-and-wireframe-a-utility-view-close-control
 worktree: .plan/work/T0436-research-and-wireframe-a-utility-view-close-control
-status: suspended
+status: active
 started_at: "2026-12-11T02:29:05Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1146.9, input: 382883, output: 67108, cache_read: 17287540}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T02:48:23Z"
 work_duration: 1159.4
+reviewed_by: "@gpellicciotta"
 ---
 # T0436: Research and wireframe a utility view close control that is easy to find, such as in the top bar
 
@@ -40,7 +41,7 @@ Size estimate: 2 files, 150 lines
 - [x] **[Doc]**       Wireframe the options at phone and desktop widths, with findings and sources.
 - [x] **[Decide]**    Recommend one option and update Utility view exit in ui-design.md.
 - [x] **[Verify]**    Run the wireframe browser tests.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
@@ -72,4 +73,7 @@ Size estimate: 2 files, 150 lines
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta.
 
