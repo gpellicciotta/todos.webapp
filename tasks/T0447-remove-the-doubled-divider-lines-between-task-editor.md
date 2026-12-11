@@ -49,3 +49,6 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 - [2026-12-11] **[Verify]**
   Markdown lint reported four existing changelog references and HTTP 429 on an existing link.
 
+- [2026-12-11] **[Verify]**
+  The isolated fast suite passed 2,770 tests after a concurrent run missed the performance threshold by 0.1 ms.
+
