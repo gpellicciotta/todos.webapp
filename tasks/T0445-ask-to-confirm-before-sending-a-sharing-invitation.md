@@ -16,6 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T16:00:43Z"
+work_duration: 645.0
 ---
 # T0445: Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing
 
