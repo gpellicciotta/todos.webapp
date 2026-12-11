@@ -40,3 +40,6 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Read]**
   Read the Task Editor sections of ui-design.md, commit b9a271f0, the Stats view, its tests, and the wireframes.
 
+- [2026-12-11] **[Verify]**
+  New unit, Playwright, and wireframe tests fail on the five-tab editor; the moved Stats tests run in the Stats view.
+
