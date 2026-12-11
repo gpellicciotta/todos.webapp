@@ -2,6 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [ ] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
@@ -20,7 +21,6 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Backlog
 - [ ] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
-- [ ] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
