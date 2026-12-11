@@ -1,11 +1,11 @@
 ---
 id: T0433
-owner: ~
-needs: [T0431]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
+worktree: .plan/work/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
+status: active
+started_at: "2026-12-11T01:49:03Z"
 ended_at: —
 review: human
 preview: none
