@@ -5,9 +5,9 @@ session: claude-20261211-49bdfb
 needs: []
 branch: task/T0422-replace-the-editor-s-stats-tab-with-a
 worktree: .plan/work/T0422-replace-the-editor-s-stats-tab-with-a
-status: active
+status: completed
 started_at: "2026-12-11T00:29:17Z"
-ended_at: —
+ended_at: "2026-12-11T08:36:36Z"
 review: human
 preview: none
 protocol: standard
@@ -22,6 +22,7 @@ size_approved: 16 files, 1099 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T01:04:49Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 8d8d5dcb6b117447b5a68f4f89291b4386d0c295
 ---
 # T0422: Replace the editor's Stats tab with a Stats link in History, restoring the tab font
 
@@ -183,6 +184,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 
 - [2026-12-11] **[Review]**
   Round 3 approved by @gpellicciotta: Chart centered and the table's closing line removed.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
