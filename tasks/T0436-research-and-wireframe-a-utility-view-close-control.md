@@ -43,3 +43,6 @@ Size estimate: 2 files, 150 lines
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Read]**
+  Researched utility view exit patterns in Material 3, Apple HIG, NN/g, Primer, Carbon, and Google Calendar.
+
