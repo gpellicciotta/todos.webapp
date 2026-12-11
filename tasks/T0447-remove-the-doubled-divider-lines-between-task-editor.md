@@ -21,7 +21,7 @@ Today each `.editor-panel__section` has a bottom border and an unstyled `hr.task
 Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec for the measurements.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Add a failing e2e test asserting one divider between Configuration sections at 390 and 1280 px.
+- [x] **[Implement]** Add a failing e2e test asserting one divider between Configuration sections at 390 and 1280 px.
 - [ ] **[Verify]**    Run the new test and confirm it fails on the doubled lines.
 - [ ] **[Implement]** Remove the redundant rule or border in `task-editor.js` or the editor CSS.
 - [ ] **[Verify]**    Run the task editor e2e and unit tests and capture before and after screenshots.
