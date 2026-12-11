@@ -18,7 +18,7 @@ protocol: standard
 Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.md`: secondary `Cancel` and primary `Create` on `#/foods/new` for a new food with its units, secondary `Cancel` and primary `Save` on coupled unit edits (`Unit name` and `kcal`), Enter/Escape handling, and "Discard changes?" on dirty panel close.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Add failing unit and e2e tests for explicit Create on `#/foods/new`.
+- [x] **[Implement]** Add failing unit and e2e tests for explicit Create on `#/foods/new`.
 - [ ] **[Verify]**    Run Foods tests and confirm the new tests fail before implementation.
 - [ ] **[Implement]** Add draft mode with Create button to `mountFoodEditor` in `src/js/views/foods.js`.
 - [ ] **[Verify]**    Run Foods unit and e2e tests at 390 and 1280 px with screenshots.
