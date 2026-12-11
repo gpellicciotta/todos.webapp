@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T02:28:46Z"
-work_duration: 761.5
+work_duration: 747.5
 ---
 # T0435: Audit Save buttons across forms and specify one rule for when a form shows Save
 
