@@ -51,3 +51,8 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Doc]**
   Added Form Commit Controls rule and audit table to ui-design.md, wireframed task-editor-notes/editing and foods/draft, created T0437-T0439, and updated CHANGELOG.md.
 
+- [2026-12-11] **[Verify]**
+  Verified wireframes and Markdown lint; captured light and dark screenshots for note edit and food draft states.
+  - 76 Playwright wireframe tests passed.
+  - 17 Vitest wireframe tests and lint-markdown passed.
+
