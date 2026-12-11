@@ -46,3 +46,6 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 - [2026-12-11] **[Verify]**
   Editor e2e passed 66 tests and focused unit passed 185 tests. ESLint passed after formatting correction.
 
+- [2026-12-11] **[Verify]**
+  Markdown lint reported four existing changelog references and HTTP 429 on an existing link.
+
