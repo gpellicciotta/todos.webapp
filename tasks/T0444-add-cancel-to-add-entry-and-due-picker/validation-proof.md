@@ -126,3 +126,50 @@ Running 2 tests using 2 workers
 `npx eslint src/js/views/due-picker.js src/js/views/entry-form.js src/js/views/task-editor.js tests/unit/due-picker.test.js tests/unit/quick-log.test.js tests/unit/task-editor.test.js tests/e2e/add-bar-lists.spec.js tests/e2e/quick-log-food.spec.js tests/e2e/task-editor.spec.js` (exit 0): no output.
 
 Before and after captures cover entry and due picker at 390 and 1280 pixels in light and dark themes. Status captures show the changed form. Playwright checked HTTP status, console errors, exceptions, and failed requests. Markdown lint reported five pre-existing changelog issues.
+
+
+`$env:AFTER_SCREENSHOTS='C:/Dev-Projects/todos.webapp/.plan/tasks/T0444-add-cancel-to-add-entry-and-due-picker'; npx playwright test tests/e2e/task-editor.spec.js` (exit 0):
+
+[... 45 lines omitted ...]
+```text
+  ✓  33 [chromium] › tests\e2e\task-editor.spec.js:1035:1 › Log one increments a target-3 task without a stepper, Remove undoes entries, and Mark started toggles the start (2.8s)
+  ✓  34 [chromium] › tests\e2e\task-editor.spec.js:1071:3 › Status actions log one on a 3-a-week task and mark a done to-do not done by pointer and keyboard at 390 px (2.5s)
+  ✓  35 [chromium] › tests\e2e\task-editor.spec.js:1071:3 › Status actions log one on a 3-a-week task and mark a done to-do not done by pointer and keyboard at 1280 px (2.4s)
+  ✓  37 [chromium] › tests\e2e\task-editor.spec.js:1248:1 › typing a due date by keyboard saves nothing until focus leaves the due fields (2.1s)
+  ✓  36 [chromium] › tests\e2e\task-editor.spec.js:1151:1 › logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22) (4.6s)
+  ✓  38 [chromium] › tests\e2e\task-editor.spec.js:1276:1 › the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8) (2.4s)
+  ✓  39 [chromium] › tests\e2e\task-editor.spec.js:1302:1 › a new note appears at the top, editing marks it edited, and deleting asks in place (NOT-1 to NOT-5) (3.1s)
+  ✓  40 [chromium] › tests\e2e\task-editor.spec.js:1337:3 › a note edit commits with Save, cancels with Cancel or Escape, and asks before a dirty close (Rule 2) at 390px (4.7s)
+  ✓  41 [chromium] › tests\e2e\task-editor.spec.js:1337:3 › a note edit commits with Save, cancels with Cancel or Escape, and asks before a dirty close (Rule 2) at 1280px (5.3s)
+  ✓  42 [chromium] › tests\e2e\task-editor.spec.js:1417:3 › Escape restores a changed field in the editors and Settings, and closes or asks only from an unchanged one (Rule 1) at 390px (4.5s)
+  ✓  44 [chromium] › tests\e2e\task-editor.spec.js:1495:1 › Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6) (2.6s)
+  ✓  43 [chromium] › tests\e2e\task-editor.spec.js:1417:3 › Escape restores a changed field in the editors and Settings, and closes or asks only from an unchanged one (Rule 1) at 1280px (4.1s)
+  ✓  46 [chromium] › tests\e2e\task-editor.spec.js:1575:1 › Cancel task cancels the task and Uncancel reopens it, from the Danger zone of Configuration (1.7s)
+  ✓  45 [chromium] › tests\e2e\task-editor.spec.js:1527:1 › a weekly at-most kcal goal with a start time saves as lifecycle rules and survives a reload (TSK-15, TSK-16, TSK-20) (3.0s)
+  ✓  47 [chromium] › tests\e2e\task-editor.spec.js:1610:3 › recurring tasks in local mode › a weekly task ticked this week comes back as ready next week, and its history shows the roll-over (2.9s)
+  ✓  48 [chromium] › tests\e2e\task-editor.spec.js:1646:3 › note links in local mode › a note on a daily task shows on its occurrence in the history, and can be made global (4.1s)
+  ✓  49 [chromium] › tests\e2e\task-editor.spec.js:1704:3 › renders Markdown notes and clickable links in Notes and History without horizontal scroll at 390 px (NOT-1, NOT-7) (2.7s)
+  ✓  50 [chromium] › tests\e2e\task-editor.spec.js:1704:3 › renders Markdown notes and clickable links in Notes and History without horizontal scroll at 1280 px (NOT-1, NOT-7) (2.8s)
+  ✓  51 [chromium] › tests\e2e\task-editor.spec.js:1805:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 390 px (3.6s)
+  ✓  52 [chromium] › tests\e2e\task-editor.spec.js:1805:5 › Status period navigation and Select (TSK-25) › navigates to yesterday, removes an entry and selected entries with Undo, and sees the verdict change at 1280 px (3.9s)
+  ✓  53 [chromium] › tests\e2e\task-editor.spec.js:1963:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 390 px (3.9s)
+  ✓  55 [chromium] › tests\e2e\task-editor.spec.js:2095:3 › renders clickable plain-text links in entry comments and the task editor header at 390 px (TSK-19, TSK-21, TSK-23) (2.1s)
+  ✓  54 [chromium] › tests\e2e\task-editor.spec.js:1963:5 › Status Add entry box (TSK-24, TSK-25, TSK-26) › adds an entry on last week and logs time-only work with aligned geometry at 1280 px (4.2s)
+  ✓  56 [chromium] › tests\e2e\task-editor.spec.js:2183:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 390 px (1.8s)
+  ✓  57 [chromium] › tests\e2e\task-editor.spec.js:2095:3 › renders clickable plain-text links in entry comments and the task editor header at 1280 px (TSK-19, TSK-21, TSK-23) (2.5s)
+  ✓  58 [chromium] › tests\e2e\task-editor.spec.js:2183:3 › tabbing through four links in a truncated task editor header reveals each link and restores unscrolled ellipsis at 1280 px (1.2s)
+  ✓  60 [chromium] › tests\e2e\task-editor.spec.js:2264:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 1280 px (2.6s)
+  ✓  59 [chromium] › tests\e2e\task-editor.spec.js:2264:5 › History Edit entries (TSK-17, TSK-25) › opens Status at a past period from History Edit entries by pointer and keyboard at 390 px (2.7s)
+  ✓  61 [chromium] › tests\e2e\task-editor.spec.js:2387:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 390 px (3.3s)
+  ✓  62 [chromium] › tests\e2e\task-editor.spec.js:2387:5 › Entry editing in quick entry and Status (TSK-24, TSK-26) › edits a run in quick entry and a past food entry with verdict warning and Undo in Status at 1280 px (3.4s)
+  ✓  63 [chromium] › tests\e2e\task-editor.spec.js:2559:5 › Goal measure labels and Latest value geometry › shows Check count and Latest value labels with aligned Rules editor and Status at 390px (1.7s)
+  ✓  64 [chromium] › tests\e2e\task-editor.spec.js:2559:5 › Goal measure labels and Latest value geometry › shows Check count and Latest value labels with aligned Rules editor and Status at 1280px (1.7s)
+  ✓  65 [chromium] › tests\e2e\task-editor.spec.js:2655:5 › History Stats button of a recurring task (STAT-1) › keeps four tabs at --text-base that fit, and sets Stats beside Refresh in History at 390 px (2.0s)
+  ✓  66 [chromium] › tests\e2e\task-editor.spec.js:2655:5 › History Stats button of a recurring task (STAT-1) › keeps four tabs at --text-base that fit, and sets Stats beside Refresh in History at 1280 px (2.0s)
+  ✓  67 [chromium] › tests\e2e\task-editor.spec.js:2708:3 › History Stats button of a recurring task (STAT-1) › a one-off task shows no Stats button, and Recurrence adds and removes it (1.9s)
+  ✓  68 [chromium] › tests\e2e\task-editor.spec.js:2732:3 › History Stats button of a recurring task (STAT-1) › an old Stats route opens Status with four tabs (1.8s)
+  ✓  69 [chromium] › tests\e2e\task-editor.spec.js:2783:3 › shows a pulsing skeleton of the task editor until it is complete, at 390px (2.8s)
+  ✓  70 [chromium] › tests\e2e\task-editor.spec.js:2783:3 › shows a pulsing skeleton of the task editor until it is complete, at 1280px (3.0s)
+
+  70 passed (1.7m)
+```
