@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 729.0, input: 146, output: 40170, cache_read: 7915381, cache_write: 135493}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T11:55:03Z"
 ---
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
@@ -59,4 +62,7 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
   - Files touched: 6.
   - Lines touched: 263.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
