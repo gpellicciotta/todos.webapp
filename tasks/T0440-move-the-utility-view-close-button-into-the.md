@@ -83,3 +83,9 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - [2026-12-11] **[Doc]**
   Size note: 12 counted files and 223 lines; the UI change, wireframes, specs, and tests cannot merge apart.
 
+- [2026-12-11] **[Verify]**
+  Recorded the task outcomes.
+  - Files touched: 12.
+  - Lines touched: 223.
+  - Reopenings: 0.
+
