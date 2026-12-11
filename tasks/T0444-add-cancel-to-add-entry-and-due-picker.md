@@ -41,3 +41,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   - Playwright server PIDs: 11972, 23368, 18172, 27968, 25016, 36720.
   - Markdown lint reports five existing changelog issues.
 
+- [2026-12-11] **[Verify]**
+  Captured entry and due screens in the companion directory; Status captures show the changed form.
+  - Other Playwright server PIDs: 17900, 35056, 36568, 30880, 33448, 35280, 27924, 30096.
+
