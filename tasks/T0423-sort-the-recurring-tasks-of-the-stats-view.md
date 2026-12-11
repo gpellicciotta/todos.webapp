@@ -67,3 +67,9 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Review]**
   For review: the direction button reuses the chevron, which resembles the select's own chevron; an arrow icon could replace both.
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 12.
+  - Lines touched: 474.
+  - Reopenings: 0.
+
