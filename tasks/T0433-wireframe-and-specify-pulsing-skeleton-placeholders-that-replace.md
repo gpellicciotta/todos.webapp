@@ -74,3 +74,8 @@ Size estimate: 3 files, 150 lines
   - Lines touched: 256.
   - Reopenings: 0.
 
+- [2026-12-11] **[Implement]**
+  Fixed collapsed list description skeleton bar in ui-wireframes.html and registered loading-skeletons in wireframes.test.js.
+  - Asserted positive placeholder bounds across all states.
+  - Recaptured after-list-light.png.
+
