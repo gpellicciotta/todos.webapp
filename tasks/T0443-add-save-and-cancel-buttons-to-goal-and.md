@@ -1,11 +1,11 @@
 ---
 id: T0443
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
+worktree: .plan/work/T0443-add-save-and-cancel-buttons-to-goal-and
+status: active
+started_at: "2026-12-11T14:47:59Z"
 ended_at: —
 review: human
 preview: none
