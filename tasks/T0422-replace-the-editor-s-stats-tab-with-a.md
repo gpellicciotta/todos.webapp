@@ -166,6 +166,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   - Dropped the closing border of the last shown Stats section, keeping the table row border.
   - Removed the unused --width-chart-axis token and bumped the service worker to 2026-12-11.5.
 
+- [2026-12-11] **[Decided]**
+  A hidden gutter of the same tick labels mirrors the axis, so both columns match without measuring.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
