@@ -1,0 +1,66 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
+
+ ❯ tests/unit/sharing.test.js (22 tests | 4 failed) 702ms
+   ❯ mountSharing (22)
+     × invites an email with a role 50ms
+     × lists and cancels pending invitations 25ms
+     × stops sharing with a person, saying so under People with access 18ms
+     × says when the connection fails during a change 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/sharing.test.js > mountSharing > invites an email with a role
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ tests/unit/sharing.test.js:214:50
+    212|     $('button[data-sharing="invite"]').click();
+    213|     expect(api.calls.filter((call) => call.method === 'POST')).toEqual…
+    214|     expect($('[aria-label="Confirm invitation"]').textContent).toConta…
+       |                                                  ^
+    215|     $('[data-sharing="confirm-invite"]').click();
+    216|     await sharing.idle();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/sharing.test.js > mountSharing > lists and cancels pending invitations
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ tests/unit/sharing.test.js:231:41
+    229|     $('input[name="email"]').value = 'friend@example.com';
+    230|     $('button[data-sharing="invite"]').click();
+    231|     $('[data-sharing="confirm-invite"]').click();
+       |                                         ^
+    232|     await sharing.idle();
+    233|     expect(parent.textContent).toContain('friend@example.com');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/sharing.test.js > mountSharing > stops sharing with a person, saying so under People with access
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ tests/unit/sharing.test.js:341:32
+    339|     $$('[data-sharing="person"]')[0].querySelector('button').click();
+    340|     expect(api.calls.filter((call) => call.method === 'DELETE')).toEqu…
+    341|     expect($('.inline-confirm').textContent).toContain('Stop sharing t…
+       |                                ^
+    342|     $('[data-sharing="confirm-stop"]').click();
+    343|     await sharing.idle();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/sharing.test.js > mountSharing > says when the connection fails during a change
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ tests/unit/sharing.test.js:392:39
+    390|     api.failNext(new SyncStop('retry', { offline: true }));
+    391|     $$('[data-sharing="person"]')[0].querySelector('button').click();
+    392|     $('[data-sharing="confirm-stop"]').click();
+       |                                       ^
+    393|     await sharing.idle();
+    394|     expect($('[data-sharing="access-status"]').textContent).toBe('Shar…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 18 passed (22)
+   Start at  15:51:59
+   Duration  4.92s (environment 74%, tests 17%, transform 5%, import 3%, worker 1%)
+

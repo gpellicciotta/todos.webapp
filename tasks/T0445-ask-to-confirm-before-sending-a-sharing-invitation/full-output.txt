@@ -1,0 +1,16 @@
+
+> todos-webapp@1.4.0-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
+
+
+ Test Files  95 passed (95)
+      Tests  2771 passed (2771)
+   Start at  15:55:16
+   Duration  60.75s (tests 55%, environment 31%, import 9%, transform 4%, setup 1%, worker 1%)
+
+    Isolate  95 workers spawned · ~511ms startup each (spawn + environment, per file)
+             at least ~23.74s faster with isolate: false — reuses workers across files instead of one per file
+
