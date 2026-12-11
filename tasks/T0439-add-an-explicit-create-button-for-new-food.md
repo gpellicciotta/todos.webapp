@@ -43,3 +43,8 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
 - [2026-12-11] **[Decide]**
   Decided: one Cancel and Save pair below the units covers all unit edits; Escape in a draft closes like the close button, asking when changed.
 
+- [2026-12-11] **[Verify]**
+  Foods unit and e2e tests pass at 390 and 1280 px, with screenshots in validation-proof.md.
+  - Full unit suite: 2752 passed.
+  - Affected e2e specs: 128 passed.
+
