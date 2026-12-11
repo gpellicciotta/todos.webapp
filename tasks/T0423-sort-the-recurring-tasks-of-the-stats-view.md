@@ -93,3 +93,6 @@ The weakest completion rate stays the default order.
   Round 1 rejected by @gpellicciotta: Sort through an overflow menu on phones, use an arrow glyph, and merge main.
   - Findings: [review-findings-1.md](T0423-sort-the-recurring-tasks-of-the-stats-view/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Merged main; kept T0431's first, settleFirst, within, and idle flow with this task's order and draw(read); bumped the service worker VERSION to 2026-12-11.4.
+
