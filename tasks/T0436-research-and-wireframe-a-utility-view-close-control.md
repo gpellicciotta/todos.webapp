@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T02:48:23Z"
-work_duration: 1146.9
+work_duration: 1159.4
 ---
 # T0436: Research and wireframe a utility view close control that is easy to find, such as in the top bar
 
