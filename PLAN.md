@@ -15,6 +15,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0427 Started food entries on Quantity and gave every inline entry edit a close button.
 - [x] T0426 Count 60 or more entered minutes as hours when the hours field is blank.
 - [x] T0424 Sync every locally editable field to the service, so no edit silently reverts.
+- [ ] T0433 [needs: T0431] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
