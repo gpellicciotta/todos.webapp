@@ -30,7 +30,7 @@ Completion check: the owner picks an option, and the wireframe tests pass.
 Size estimate: 2 files, 150 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Research close and back patterns in Material, Apple HIG, and common web apps.
+- [x] **[Read]**      Research close and back patterns in Material, Apple HIG, and common web apps.
 - [ ] **[Doc]**       Wireframe the options at phone and desktop widths, with findings and sources.
 - [ ] **[Decide]**    Recommend one option and update Utility view exit in ui-design.md.
 - [ ] **[Verify]**    Run the wireframe browser tests.
