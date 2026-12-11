@@ -196,6 +196,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
   Rejected: keeping the previous view, which would sit under the next view's title.
   - Until then the main column stays blank, and the view's add bar and actions button wait with it.
   - After 300 ms, a spinner with a hidden "Loading…" status shows at the top center of the main column.
+    Proposed: a pulsing skeleton of the view replaces this spinner; see [Loading Skeletons](#loading-skeletons).
   - It hides when the view shows, or when another route replaces it, which never waits.
   - Server reads wait at most 5 seconds; then local data shows, and a late reply updates it in place.
   - Stats waits for the occurrence reads, Settings for the calendar link, and Inbox for its first fetch.
@@ -210,6 +211,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - A panel appears only once filled from local data and server reads, so it never shows placeholder or late content.
   - This covers the task, list, food, and view options panels, with the list's Sharing and Calendar feed sections.
   - A panel not ready after 300 ms shows a spinner with a hidden "Loading…" status.
+    Proposed: a pulsing skeleton of the panel replaces this spinner; see [Loading Skeletons](#loading-skeletons).
   - The spinner floats without moving the layout or taking focus, at the top of the area being loaded.
   - It sits at the right of the main column when wide, and at its top center when compact.
   - While switching editors it sits over the previous panel, which stays inert until the next one is ready.
@@ -841,6 +843,60 @@ Alternatives:
 - Compact layouts show dialogs as full-height sheets.
 - Import backup is the exception: below 64rem it opens in the main view, like the editors.
   It sits between the top bar and the bottom bar, has no scrim, and is not modal; a route change cancels it.
+
+### Loading Skeletons
+Proposed (T0433), pending owner approval; an implementation task follows it.
+Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), with five views, two editors, and a switch.
+
+- **[Decided]** Pulsing skeletons replace the spinner of views and editor panels described in [App Shell](#app-shell).
+  Rejected: the spinner, which shows that something loads but not what, and leaves a blank column.
+- Timing keeps the rules of the spinner:
+  - A view or panel ready within 300 ms shows no skeleton; it shows at once, complete.
+  - After 300 ms the skeleton takes the place of the view or panel.
+  - The real content then replaces the skeleton in one step.
+  - **[Decided]** The skeleton has no minimum time on screen, since the reveal never waits.
+  - Server reads still wait at most 5 seconds; then local data shows, and a late reply updates it.
+- Frame: the parts that need no data show for real, and placeholders take the room of the rest.
+  - Real: the shell, the top bar title, the navigation, and a utility view's Close.
+  - Real: a static panel title, such as "List".
+  - Real: the panel's Close button, which works and discards the pending editor; focus does not move to it.
+  - Placeholders: rows, the list description, section contents, the task editor heading and tabs, and fields.
+  - The add bar keeps its height as one placeholder bar, so the rows never move when the view shows.
+  - The actions button stays hidden until the view shows, as before.
+  - Placeholders never show text: no empty state, note, count, or "Loading…" in sight.
+  - The first placeholder row starts where the first real row will; the content may still be shorter or longer.
+- Look:
+  - Placeholders are rounded bars and circles in `--color-skeleton`, an alias of `--color-border`.
+  - Bars follow their content: a circle for the status button, a long bar for text, a short one for meta.
+  - Text bar widths vary from row to row, so the column does not read as a table.
+  - They pulse together: opacity eases from 1 to 0.4 and back in `--duration-pulse`, 1.6 seconds.
+  - Reduced motion stops the pulse and keeps the placeholders still.
+  - Forced colors draw the placeholders in `GrayText`.
+- Accessibility:
+  - A visually hidden `role="status"` reads "Loading…" when the skeleton shows.
+  - It sits beside the region it describes, not inside it, so `aria-busy` does not hold back its announcement.
+  - The region being loaded carries `aria-busy="true"`: the view's root, or the panel body.
+  - Placeholders are `aria-hidden="true"` and hold nothing focusable.
+  - Initial focus and scrolling still follow the reveal; focus that the user moved while waiting stays there.
+- Switching editors, such as from one task to another:
+  - **[Feedback Needed]** Proposed: the previous panel stays, inert, for up to 300 ms.
+    Then the next panel's skeleton replaces it, with the new row already marked as selected.
+  - Rejected: keeping the previous panel until the next is ready, which shows one task's data beside another's selected row.
+- Shapes, one per kind of screen:
+
+  | Shape      | Screens                             | Placeholders                                                 |
+  | :--------- | :---------------------------------- | :----------------------------------------------------------- |
+  | Task rows  | All tasks, List, Recycle bin, Inbox | A circle, a text bar, and a meta bar per row; six rows       |
+  | Plain rows | Lists, Foods                        | A text bar and a meta bar per row; five rows                 |
+  | Stats rows | Stats                               | The search field, then a text, meta, and dots bar per row    |
+  | Sections   | Settings, Sync log                  | Section cards with a title bar and label and field pairs     |
+  | Panel      | Task, list, food, and view options  | Sections of label and field pairs; the task editor adds tabs |
+
+  - A List adds a description bar above its rows.
+  - Help keeps its per-card loading states, since it shows at once.
+  - Rows of a shape never mimic one screen's details, such as list handles or selection boxes.
+- **[Feedback Needed]** The vendored loading pattern of support.webapp keeps skeletons static, for slow lists only.
+  Proposed: an app-local `.skeleton` component, then a proposal to the design system after the app proves it.
 
 ---
 

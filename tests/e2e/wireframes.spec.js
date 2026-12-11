@@ -715,7 +715,7 @@ for (const screen of SCREENS) {
         expect(seen.map((preview) => preview.width), 'phone and desktop').toEqual([390, 1280]);
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
-          const proposalScreens = ['row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats', 'list-editor'];
+          const proposalScreens = ['loading-skeletons', 'row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'stats', 'list-editor'];
           expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) || state.startsWith('calendar') ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
@@ -724,7 +724,7 @@ for (const screen of SCREENS) {
           expect(preview.unopened, `${tag} closed menus`).toBe(0);
           expect(preview.text, tag).toBeGreaterThan(10);
           const proposed = proposalScreens.includes(screen)
-            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?|sharing__(?:group|confirm|tip)(?:--.+)?|sharing__person--owner)$/
+            ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?|sharing__(?:group|confirm|tip)(?:--.+)?|sharing__person--owner|skeleton(?:[-_].+)?)$/
             : /$a/;
           expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
@@ -1191,6 +1191,98 @@ test('the view options offer Calendar day after Due date, keep Sort by on, and n
         expect(await frame.locator('.info-line__text').textContent(), `${tag} info line`).toBe('11 tasks · Grouped by Calendar day · Sorted by Due time, earliest');
         await expect(frame.locator('.task-list .group-header__name').nth(2), `${tag} Today group behind the panel`).toHaveText('Today');
       }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+const SKELETON_VIEWS = ['tasks', 'list', 'lists', 'settings', 'stats'];
+const SKELETON_PANELS = ['task-editor', 'list-editor', 'switching'];
+
+test('loading skeletons show the frame and pulsing placeholder rows, with a hidden status and no empty state (T0433)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const state of [...SKELETON_VIEWS, ...SKELETON_PANELS]) {
+    await show(page, 'loading-skeletons', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const tag = `${state} ${title}`;
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const busy = frame.locator('[aria-busy="true"]');
+      await expect(busy, `${tag} one busy region`).toHaveCount(1);
+      // The status sits beside the busy region, so its announcement is not held back until loading ends.
+      const status = frame.locator('[role="status"]').filter({ hasText: 'Loading…' });
+      await expect(status, `${tag} one hidden status`).toHaveCount(1);
+      await expect(status, `${tag} status is visually hidden`).toHaveClass(/\bvisually-hidden\b/);
+      expect(await status.evaluate((node) => Boolean(node.closest('[aria-busy]'))), `${tag} status outside the busy region`).toBe(false);
+      const skeleton = busy.locator('.skeleton');
+      await expect(skeleton.first(), `${tag} placeholders hide from assistive technology`).toHaveAttribute('aria-hidden', 'true');
+      expect(await busy.locator('.skeleton__line').count(), `${tag} placeholder lines`).toBeGreaterThanOrEqual(3);
+      const collapsed = await frame.locator('.skeleton__line, .skeleton__dot, .skeleton__block').evaluateAll((nodes) => nodes.filter((node) => {
+        const box = node.getBoundingClientRect();
+        return box.width <= 0 || box.height <= 0;
+      }).length);
+      expect(collapsed, `${tag} every placeholder has visible size`).toBe(0);
+      await expect(skeleton.locator('a, button, input, select, textarea, [tabindex]'), `${tag} nothing to focus in the placeholders`).toHaveCount(0);
+      await expect(frame.locator('.empty-state, .spinner, .view-wait, .editor-wait'), `${tag} no empty state or spinner`).toHaveCount(0);
+      const motion = await busy.locator('.skeleton__line').first().evaluate((node) => getComputedStyle(node).animationName);
+      expect(motion, `${tag} placeholders pulse`).toBe('skeleton-pulse');
+      if (SKELETON_PANELS.includes(state)) {
+        const panel = frame.locator('.editor-panel');
+        await expect(panel.locator('.editor-panel__body'), `${tag} the busy region is the panel body`).toHaveAttribute('aria-busy', 'true');
+        await expect(panel.locator('[role="status"]'), `${tag} the status belongs to the panel`).toHaveCount(1);
+        const close = panel.locator('.editor-panel__header .icon-button');
+        await expect(close, `${tag} Close works while loading`).toBeEnabled();
+        await expectCenterAligned(panel.locator('.editor-panel__header > :first-child'), close, { label: `${tag} heading or its placeholder beside Close` });
+      }
+    }
+  }
+  expect(problems).toEqual([]);
+});
+
+test('loading skeleton rows align and keep their lines together, where the real rows start, at a phone and a desktop width (T0433)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  // Read inside each preview, since the previews themselves move when the caption above them wraps.
+  const top = (node) => node.getBoundingClientRect().top;
+  const tops = {};
+  await show(page, 'all-tasks', 'rows', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    tops[title] = await page.frameLocator(`iframe[title="${title}"]`).locator('.task-row').first().evaluate(top);
+  }
+  await show(page, 'loading-skeletons', 'tasks', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    const rows = frame.locator('.skeleton__row');
+    const [first, second] = [rows.nth(0), rows.nth(1)];
+    expect(Math.abs((await first.evaluate(top)) - tops[title]), `${title} the first placeholder row starts where the first task row does`).toBeLessThanOrEqual(1);
+    await expectTopAligned(first.locator('.skeleton__dot'), first.locator('.skeleton__line').first(), { label: `${title} status placeholder and first line` });
+    await expectLeftAligned(first.locator('.skeleton__line').nth(0), first.locator('.skeleton__line').nth(1), { label: `${title} lines of a row` });
+    await expectLeftAligned(first.locator('.skeleton__dot'), second.locator('.skeleton__dot'), { label: `${title} status placeholders in a column` });
+    await expectCloserThan(first.locator('.skeleton__line').nth(0), first.locator('.skeleton__line').nth(1), second.locator('.skeleton__line').nth(0), { label: `${title} a row's lines, then the next row` });
+    await expectStackedBelow(first, second, { label: `${title} rows stack` });
+  }
+  await show(page, 'loading-skeletons', 'task-editor', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const panel = page.frameLocator(`iframe[title="${title}"]`).locator('.editor-panel');
+    const sections = panel.locator('.editor-panel__section');
+    const [label, control] = [sections.first().locator('.skeleton__line').first(), sections.first().locator('.skeleton__block').first()];
+    await expectLeftAligned(label, control, { label: `${title} label over its field` });
+    await expectCloserThan(label, control, sections.nth(1).locator('.skeleton__line').first(), { label: `${title} a field's label, then the next section` });
+  }
+  expect(problems).toEqual([]);
+});
+
+test('loading skeletons hold still under reduced motion (T0433)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const problems = await open(page);
+  for (const state of ['tasks', 'task-editor']) {
+    await show(page, 'loading-skeletons', state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const names = await page.frameLocator(`iframe[title="${title}"]`).locator('.skeleton__line, .skeleton__dot, .skeleton__block')
+        .evaluateAll((nodes) => [...new Set(nodes.map((node) => getComputedStyle(node).animationName))]);
+      expect(names, `${state} ${title} still placeholders`).toEqual(['none']);
     }
   }
   expect(problems).toEqual([]);

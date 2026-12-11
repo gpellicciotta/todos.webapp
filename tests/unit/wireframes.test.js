@@ -11,7 +11,7 @@ const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
   'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-stats', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'stats', 'settings',
-  'help', 'sync-log', 'connect', 'import', 'nav-rail',
+  'help', 'sync-log', 'connect', 'import', 'nav-rail', 'loading-skeletons',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];
 
