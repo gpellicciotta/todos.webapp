@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 2
 review_requested_at: "2026-12-11T14:39:02Z"
-work_duration: 1332.0
+work_duration: 2201.6
 ---
 # T0439: Add an explicit Create button for new food drafts on the new food route
 
