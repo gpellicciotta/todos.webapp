@@ -80,3 +80,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Implement]**
   Round 1 rework: a render without the edited note drops its edit and delete question, so hasChanges stops asking; test first, failure recorded.
 
+- [2026-12-11] **[Verify]**
+  Unit tests, notes e2e, check:sw, and lint pass; one query timing test failed under load, then passed alone.
+
