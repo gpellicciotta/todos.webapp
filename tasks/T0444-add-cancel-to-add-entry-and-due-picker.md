@@ -53,3 +53,9 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   - Commands and output: companion validation-proof.md.
   - Screenshots: companion before-entry, after-entry, before-due, after-due, and after-status-log PNGs.
 
+- [2026-12-11] **[Verify]**
+  Recorded outcomes and review caveats.
+  - Files touched: 13.
+  - Lines touched: 133.
+  - Reopenings: 0.
+
