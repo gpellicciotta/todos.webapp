@@ -51,7 +51,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Implement]** Center the chart with a mirrored label gutter and drop the last section border.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot the per-task chart and table at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md for the round 2 rework.
+- [x] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md for the round 2 rework.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
