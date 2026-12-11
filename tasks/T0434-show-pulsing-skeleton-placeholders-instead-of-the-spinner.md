@@ -93,3 +93,6 @@ Follow the wireframes and specification that T0433 gets approved.
   - Red: 2 unit and 2 e2e failures before.
   - Vitest: 2755 passed; Playwright: 183 passed.
 
+- [2026-12-11] **[Doc]**
+  Size note: rework touched undeclared recycle-bin.js, stats.js, ui-wireframes.html, and wireframes.spec.js; 17 counted files, 897 lines.
+
