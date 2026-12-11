@@ -49,3 +49,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
   - After: [after-1280.png](T0437-update-note-editing-in-notes-tab-to-use/after-1280.png).
   - Dialog: [after-discard-390.png](T0437-update-note-editing-in-notes-tab-to-use/after-discard-390.png).
 
+- [2026-12-11] **[Verify]**
+  The new e2e test filters the known T0441 tooltip error, reproduced with the original notes.js when picking Edit with More keyboard-focused.
+
