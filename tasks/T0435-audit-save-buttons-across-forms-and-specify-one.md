@@ -42,3 +42,6 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Read]**
+  Audited all views in src/js/views and src/js/ui for form commit controls.
+
