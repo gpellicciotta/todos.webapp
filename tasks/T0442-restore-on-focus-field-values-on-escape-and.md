@@ -1,6 +1,7 @@
 ---
 id: T0442
 owner: "@claude"
+session: claude-20261211-ac1f95
 needs: []
 branch: task/T0442-restore-on-focus-field-values-on-escape-and
 worktree: .plan/work/T0442-restore-on-focus-field-values-on-escape-and
