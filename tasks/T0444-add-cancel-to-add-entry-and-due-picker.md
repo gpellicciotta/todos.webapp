@@ -18,7 +18,7 @@ protocol: standard
 Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` button before `Log` in `src/js/views/entry-form.js` and before `Set` in `src/js/views/due-picker.js`, and wire dirty Status entry forms in `src/js/views/task-editor.js` into the panel "Discard changes?" guard.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Add failing unit and e2e tests for Cancel on Add entry and due picker plus dirty panel guard.
+- [x] **[Implement]** Add failing unit and e2e tests for Cancel on Add entry and due picker plus dirty panel guard.
 - [ ] **[Verify]**    Run entry-form, due-picker, and quick-log unit tests and confirm failure.
 - [ ] **[Implement]** Add Cancel buttons in `entry-form.js` and `due-picker.js` and connect dirty guard in `task-editor.js`.
 - [ ] **[Verify]**    Run unit and e2e tests at 390 and 1280 px with screenshots.
