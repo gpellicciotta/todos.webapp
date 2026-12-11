@@ -81,3 +81,8 @@ Size estimate: 2 files, 120 lines
   - Cancelled T0438; updated T0437 and T0439.
   - Created human-review tasks T0442 to T0445.
 
+- [2026-12-11] **[Verify]**
+  Re-verified reworked docs and wireframes after round 1 feedback.
+  - 76 Playwright and 17 Vitest wireframe tests passed.
+  - lint-markdown and eslint passed with 0 issues.
+
