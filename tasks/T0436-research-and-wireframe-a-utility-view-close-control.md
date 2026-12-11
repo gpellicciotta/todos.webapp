@@ -7,21 +7,38 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
 # T0436: Research and wireframe a utility view close control that is easy to find, such as in the top bar
 
 ## Goals
-Research and wireframe a utility view close control that is easy to find, such as in the top bar.
+The owner finds the close button of Help, Stats, Settings, and other utility views hard to spot.
+Research how established web apps leave settings-like views, citing sources per the research-guidelines skill.
+Compare a top bar close or back control, such as before the account button, with the in-view button.
+Wireframe two or three options at 390 and 1280 px, with a recommendation.
+Keep the Utility view exit behavior: return target, Escape, and accessible names.
+Change no code; record the implementation as a follow-up task once approved.
+
+### Declared Files
+- docs/specs/ui-design.md
+- docs/design/ui-wireframes.html
+
+Completion check: the owner picks an option, and the wireframe tests pass.
+Size estimate: 2 files, 150 lines
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0436.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Research close and back patterns in Material, Apple HIG, and common web apps.
+- [ ] **[Doc]**       Wireframe the options at phone and desktop widths, with findings and sources.
+- [ ] **[Decide]**    Recommend one option and update Utility view exit in ui-design.md.
+- [ ] **[Verify]**    Run the wireframe browser tests.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Review]**
+  Review raised from agent to human.
+
