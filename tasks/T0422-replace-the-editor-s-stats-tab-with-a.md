@@ -50,6 +50,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [ ] **[Verify]**    Run the round 2 tests and confirm they fail.
 - [ ] **[Implement]** Center the chart with a mirrored label gutter and drop the last section border.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [ ] **[Visual]**    Screenshot the per-task chart and table at 390 and 1280 px.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
