@@ -32,3 +32,6 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Verify]**
+  Red phase: 5 new unit tests and 8 Foods e2e tests failed before implementation.
+
