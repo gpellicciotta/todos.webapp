@@ -12,6 +12,8 @@ review: agent
 preview: none
 protocol: standard
 work_duration: 90.3
+usage:
+  worker: {turns: 1, duration_s: 485.3, input: 53299, output: 8057, cache_read: 3261824, cache_write: 0}
 ---
 # T0447: Remove the doubled divider lines between task editor Configuration sections
 
