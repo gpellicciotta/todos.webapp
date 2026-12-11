@@ -192,3 +192,67 @@ Command: `$env:E2E_PORT='8822'; $env:PW_WORKERS='6'; npx playwright test` (exit 
 | Stats 1280   | ![before](screenshots/before-r1-stats-1280.png)    | ![after](screenshots/after-r1-stats-1280.png)    |
 | Legend 390   | ![before](screenshots/before-r1-legend-390.png)    | ![after](screenshots/after-r1-legend-390.png)    |
 | Legend 1280  | ![before](screenshots/before-r1-legend-1280.png)   | ![after](screenshots/after-r1-legend-1280.png)   |
+
+## Review Round 2 Rework
+Findings: review-findings-2.md (centered chart and key; no closing line under the table).
+
+### Failing tests before the fix
+Command: `$env:E2E_PORT='8822'; npx playwright test stats.spec wireframes.spec -g "daily limit at|Stats tiles, chart" --reporter=line`
+
+```text
+    Error: Expected Stats 390px: plot and stats column centers within 1px, got 239px vs 195px (delta 44px).
+    Error: Expected Stats 1280px: plot and stats column centers within 1px, got 812px vs 768px (delta 44px).
+    Error: Expected stats/task Phone preview plot centered in the stats column within 1px, got 496px vs 452px (delta 44px).
+  3 failed
+```
+
+Same command after centering, before dropping the border:
+
+```text
+    Error: Stats 390px: no line under the key
+    + Array [
+    +   "div.editor-panel__section bottom at 884",
+    + ]
+    Error: Stats 1280px: no line under the key
+    + Array [
+    +   "div.editor-panel__section bottom at 750",
+    + ]
+  2 failed
+  1 passed (9.3s)
+```
+
+### Checks after the fix
+Command: `$env:E2E_PORT='8822'; npx playwright test stats.spec wireframes.spec gallery-app.spec --reporter=line`
+
+```text
+  140 passed (2.5m)
+```
+
+Command: `npx vitest run`
+
+```text
+ Test Files  94 passed (94)
+      Tests  2728 passed (2728)
+```
+
+Command: `npx eslint .` (exit 0, no output).
+
+Command: `node scripts/check-sw-version.mjs`
+
+```text
+OK: 183 precached files match VERSION 2026-12-11.5.
+```
+
+Command: `$env:E2E_PORT='8822'; npx playwright test --reporter=line` (exit 0)
+
+```text
+  586 passed (9.9m)
+```
+
+### Screenshots
+| View        | Before                                            | After                                           |
+| :---------- | :------------------------------------------------ | :---------------------------------------------- |
+| Chart 390   | ![before](screenshots/before-r2-chart-390.png)    | ![after](screenshots/after-r2-chart-390.png)    |
+| Chart 1280  | ![before](screenshots/before-r2-chart-1280.png)   | ![after](screenshots/after-r2-chart-1280.png)   |
+| Table 390   | ![before](screenshots/before-r2-table-390.png)    | ![after](screenshots/after-r2-table-390.png)    |
+| Table 1280  | ![before](screenshots/before-r2-table-1280.png)   | ![after](screenshots/after-r2-table-1280.png)   |
