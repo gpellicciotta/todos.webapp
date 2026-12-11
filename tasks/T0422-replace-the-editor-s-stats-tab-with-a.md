@@ -20,7 +20,7 @@ Restore the previous font size of the four remaining tabs.
 On recurring tasks, the History tab gets a Stats tab that opens the task in the Stats view.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Task Editor sections of ui-design.md and commit b9a271f0.
+- [x] **[Read]**      Read the Task Editor sections of ui-design.md and commit b9a271f0.
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Remove the editor's Stats tab and the small tab font.
