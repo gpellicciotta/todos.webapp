@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 799.8, input: 112, output: 57156, cache_read: 7635812, cache_write: 196327}
 ---
 # T0443: Add Save and Cancel buttons to Goal and Recurrence in Task Configuration
 
