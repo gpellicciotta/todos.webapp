@@ -52,3 +52,9 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Verify]**
   The new e2e test filters the known T0441 tooltip error, reproduced with the original notes.js when picking Edit with More keyboard-focused.
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 263.
+  - Reopenings: 0.
+
