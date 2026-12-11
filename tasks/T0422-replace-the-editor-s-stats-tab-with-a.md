@@ -51,3 +51,6 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   - Mechanical: node scripts/check-sw-version.mjs --update.
   - Produces scripts/sw-precache-hashes.json.
 
+- [2026-12-11] **[Implement]**
+  Size note: 15 counted files and 1087 lines exceed the estimate; moved Stats tests count twice, and Task Stats moved in ui-design.md.
+
