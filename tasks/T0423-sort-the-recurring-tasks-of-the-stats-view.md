@@ -1,11 +1,11 @@
 ---
 id: T0423
-owner: ~
-needs: ['T0421']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
+worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
+status: active
+started_at: "2026-12-11T00:55:54Z"
 ended_at: —
 review: human
 preview: none
