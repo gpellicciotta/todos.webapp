@@ -44,3 +44,8 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
   - Undeclared files: src/service-worker.js, scripts/sw-precache-hashes.json (required by check:sw).
   - Size note: 855 lines; shared draftGroup and coupled Goal/Recurrence tests cannot merge separately.
 
+- [2026-12-11] **[Verify]**
+  Verified 2770 unit tests (95 files), 66 task-editor e2e tests (390/1280 px), lint, and check:sw; proof in validation-proof.md.
+  - Before: [before-goal-1280-light.png](T0443-add-save-and-cancel-buttons-to-goal-and/before-goal-1280-light.png), [before-recurrence-390-light.png](T0443-add-save-and-cancel-buttons-to-goal-and/before-recurrence-390-light.png).
+  - After: [after-goal-1280-light.png](T0443-add-save-and-cancel-buttons-to-goal-and/after-goal-1280-light.png), [after-recurrence-390-light.png](T0443-add-save-and-cancel-buttons-to-goal-and/after-recurrence-390-light.png).
+
