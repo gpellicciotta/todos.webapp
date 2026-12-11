@@ -5,17 +5,20 @@ session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
-status: suspended
-started_at: "2026-12-11T15:31:07Z"
+status: ready
+started_at: —
 ended_at: —
 review: human
 preview: none
 protocol: standard
-size_status: requested
+size_status: approved
 size_estimate: 13 files, 133 lines
 usage:
   worker: {turns: 1, duration_s: 1105.2, input: 111785, output: 27110, cache_read: 14079360, cache_write: 0}
 work_duration: 1116.8
+size_approved: 13 files, 133 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-11T17:32:48Z"
 ---
 # T0444: Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close
 
@@ -69,4 +72,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 
 - [2026-12-11] **[Size]**
   Size approval requested for 13 files, 133 lines.
+
+- [2026-12-11] **[Size]**
+  Size approved by @gpellicciotta for 13 files, 133 lines.
 
