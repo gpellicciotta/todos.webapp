@@ -5,9 +5,9 @@ session: claude-20261211-ac1f95
 needs: []
 branch: task/T0442-restore-on-focus-field-values-on-escape-and
 worktree: .plan/work/T0442-restore-on-focus-field-values-on-escape-and
-status: active
+status: completed
 started_at: "2026-12-11T13:53:28Z"
-ended_at: —
+ended_at: "2026-12-11T19:28:03Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T14:45:51Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 89b65cf052ff95ea0ee9b503fbe2280f98c799ab
 ---
 # T0442: Restore on-focus field values on Escape and ask Discard changes on dirty panel close
 
@@ -61,4 +62,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta: Escape restores changed fields in the editors and Settings; a second Escape closes.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
