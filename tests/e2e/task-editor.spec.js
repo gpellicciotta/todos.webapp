@@ -283,6 +283,7 @@ async function pick(panel, name) {
   const section = ['Check', 'At least', 'At most'].includes(name) ? 'goal' : 'recurrence';
   await panel.locator(`[data-section="${section}"] select`).first().selectOption({ label: name });
 }
+const saveGroup = (panel, group) => panel.locator(`[data-section="${group}"]`).getByRole('button', { name: 'Save', exact: true }).click();
 /**
  * Set the goal to at least a number of checks on Configuration, which also shows the Target field.
  * @param {import('@playwright/test').Locator} panel the editor panel
@@ -294,7 +295,7 @@ async function setTarget(panel, count) {
   await pick(panel, 'At least');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill(count);
-  await target.press('Tab');
+  await saveGroup(panel, 'goal');
   return target;
 }
 
@@ -412,7 +413,7 @@ for (const viewport of [COMPACT, WIDE]) {
     await pick(panel, 'At least');
     const target = panel.getByRole('textbox', { name: 'Target', exact: true });
     await target.fill('3');
-    await target.press('Tab');
+    await saveGroup(panel, 'goal');
     await expect(row.locator('.task-row__count')).toHaveText('0/3');
 
     // History: Details, then History; the history loads when its tab first shows.
@@ -538,7 +539,7 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await showTab(panel, 'Configuration');
     await pick(panel, 'At least');
     await panel.getByRole('textbox', { name: 'Target', exact: true }).fill('4');
-    await panel.getByRole('textbox', { name: 'Target', exact: true }).press('Tab');
+    await saveGroup(panel, 'goal');
     await panel.getByRole('combobox', { name: 'Add to list' }).fill('Home');
     await panel.getByRole('combobox', { name: 'Add to list' }).press('Enter');
     await expect(panel.locator('.chip-list .chip')).toHaveCount(1);
@@ -550,6 +551,7 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
       ['.combo-box .field__control', '[data-section="window"] .button', '[data-action="cancel-task"] ~ button']);
 
     await pick(panel, 'Month');
+    await saveGroup(panel, 'recurrence');
     await expect(panel.getByLabel('Timezone')).toBeVisible();
     await expectColumns(panel, ['Description', 'Add to list', 'Goal', 'Measure', 'Target', 'Recurrence', 'Every', 'Ends on', 'Ends after', 'Timezone', 'Starts'],
       ['[data-action="cancel-task"] ~ button']);
@@ -813,6 +815,7 @@ test('a time target takes 60 or more minutes without hours and shows them as hou
   await expect(hours).toHaveValue('2');
   await expect(minutes).toHaveValue('15');
   await expect(minutes).not.toHaveAttribute('aria-invalid', 'true');
+  await saveGroup(panel, 'goal');
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('2 h 15 min');
   expect(problems).toEqual([]);
 });
@@ -868,9 +871,105 @@ for (const width of [390, 1280]) {
     }
     await hours.fill('1');
     await minutes.fill('15');
-    await minutes.press('Tab');
+    await saveGroup(panel, 'goal');
     await expect(error).toHaveCount(0);
     await expect(panel.locator('[data-part="goal-line"]')).toContainText('1 h 15 min');
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`Goal and Recurrence commit with Save, cancel with Cancel or Escape, and ask before a dirty close (Rule 2) at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    const goal = panel.locator('[data-section="goal"]');
+    const recurrence = panel.locator('[data-section="recurrence"]');
+    const goalLine = goal.locator('[data-part="goal-line"]');
+    const target = goal.getByRole('textbox', { name: 'Target', exact: true });
+    const actionsOf = (group) => ({ cancel: group.getByRole('button', { name: 'Cancel', exact: true }), save: group.getByRole('button', { name: 'Save', exact: true }) });
+    const goalButtons = actionsOf(goal);
+    const recurrenceButtons = actionsOf(recurrence);
+    await expect(goalButtons.save).toBeHidden();
+    await expect(recurrenceButtons.save).toBeHidden();
+
+    // Editing shows Cancel, secondary, then Save, primary, on one row under the group, ending at its fields' right edge.
+    await pick(panel, 'At least');
+    await target.fill('4');
+    await pick(panel, 'Week');
+    const every = recurrence.getByLabel('Every', { exact: true });
+    await every.fill('2');
+    const zone = recurrence.getByLabel('Timezone', { exact: true });
+    for (const theme of ['light', 'dark']) {
+      if (process.env.SCREENSHOTS) {
+        await page.evaluate((value) => {
+          document.documentElement.dataset.theme = value;
+        }, theme);
+        await goal.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${process.env.SCREENSHOTS}-goal-${width}-${theme}.png` });
+        await zone.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: `${process.env.SCREENSHOTS}-recurrence-${width}-${theme}.png` });
+      }
+    }
+    await page.evaluate(() => delete document.documentElement.dataset.theme);
+    for (const [group, buttons, last] of [[goal, goalButtons, goalLine], [recurrence, recurrenceButtons, zone]]) {
+      await expect(buttons.cancel).toHaveClass('button button--secondary');
+      await expect(buttons.save).toHaveClass('button');
+      await expectTopAligned(buttons.cancel, buttons.save);
+      await expectStackedBelow(last, buttons.save);
+      expect((await buttons.cancel.boundingBox()).x).toBeLessThan((await buttons.save.boundingBox()).x);
+      await expectRightAligned(buttons.save, group.locator('select').first());
+    }
+    await expectRightAligned(goalButtons.save, target);
+    await expectCloserThan(goalLine, goalButtons.save, recurrence.getByLabel('Recurrence', { exact: true }));
+
+    // Nothing saves until Save; the goal line still describes the stored goal.
+    await expect(goalLine).toHaveText('The task succeeds at 1 check or more.');
+    await goalButtons.save.click();
+    await expect(goalLine).toHaveText('The task succeeds at 4 checks or more.');
+    await expect(goalButtons.save).toBeHidden();
+    await expect(panel.getByLabel('Goal', { exact: true })).toBeFocused();
+
+    // Enter in a field saves the recurrence; the Time window then names the period.
+    await every.press('Enter');
+    await expect(recurrenceButtons.save).toBeHidden();
+    await expect(panel.locator('[data-part="window-note"]')).toBeVisible();
+
+    // Cancel and Escape restore the group and keep the panel open.
+    await target.fill('9');
+    await goalButtons.cancel.click();
+    await expect(target).toHaveValue('4');
+    await expect(goalButtons.save).toBeHidden();
+    await every.fill('5');
+    await every.press('Escape');
+    await expect(every).toHaveValue('2');
+    await expect(recurrenceButtons.save).toBeHidden();
+    await expect(panel).toBeVisible();
+
+    // Closing the panel with a draft asks first; Keep editing keeps it, Discard drops it.
+    await target.fill('7');
+    const close = panel.getByRole('button', { name: 'Close the task editor' });
+    await close.click();
+    const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(target).toHaveValue('7');
+    await close.click();
+    await dialog.getByRole('button', { name: 'Discard' }).click();
+    await expect(panel).toHaveCount(0);
+
+    // The saved goal and recurrence stay; the discarded target does not, and an unchanged editor closes at once.
+    const reopened = await openEditor(page);
+    await showTab(reopened, 'Configuration');
+    await expect(reopened.getByRole('textbox', { name: 'Target', exact: true })).toHaveValue('4');
+    await expect(reopened.getByLabel('Recurrence', { exact: true })).toHaveValue('week');
+    await expect(reopened.getByLabel('Every', { exact: true })).toHaveValue('2');
+    await reopened.getByRole('button', { name: 'Close the task editor' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(reopened).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 }
@@ -1065,10 +1164,9 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   await panel.getByLabel('Measure').selectOption('amount');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600');
-  await target.press('Tab');
   const unit = panel.getByLabel('Unit', { exact: true });
   await unit.fill('kcal');
-  await unit.press('Tab');
+  await saveGroup(panel, 'goal');
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('kcal or less.');
 
   await showTab(panel, 'Status');
@@ -1428,17 +1526,18 @@ test('a weekly at-most kcal goal with a start time saves as lifecycle rules and 
   const panel = await openEditor(page);
   await showTab(panel, 'Configuration');
   await pick(panel, 'At most');
+  await saveGroup(panel, 'goal');
   await expect(panel.getByText('At most needs a due time or a recurrence.')).toBeVisible();
   await pick(panel, 'Year');
   await pick(panel, 'Week');
+  await saveGroup(panel, 'recurrence');
   await pick(panel, 'At most');
   await panel.getByLabel('Measure').selectOption('amount');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600.5');
-  await target.press('Tab');
   const unit = panel.getByLabel('Unit', { exact: true });
   await unit.fill('kcal');
-  await unit.press('Tab');
+  await saveGroup(panel, 'goal');
   const start = panel.getByLabel('Starts', { exact: true });
   await start.fill('2030-05-06T09:30');
   await start.blur();
@@ -1513,6 +1612,7 @@ test.describe('recurring tasks in local mode', () => {
     await showTab(panel, 'Configuration');
     await pick(panel, 'Week');
     await expect(panel.getByLabel('Timezone')).toHaveValue('Europe/Brussels');
+    await saveGroup(panel, 'recurrence');
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Weekly');
     await showTab(panel, 'Status');
     await panel.getByRole('button', { name: 'Check off', exact: true }).click();
@@ -1546,6 +1646,7 @@ test.describe('note links in local mode', () => {
     const panel = await openEditor(page);
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
+    await saveGroup(panel, 'recurrence');
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Daily');
     await showTab(panel, 'Notes');
     for (const text of ['Watered the roses.', 'Pruned the hedge.']) {
@@ -1603,6 +1704,7 @@ for (const width of [390, 1280]) {
     const panel = await openEditor(page);
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
+    await saveGroup(panel, 'recurrence');
     await showTab(panel, 'Notes');
 
     const source = [
@@ -2606,10 +2708,12 @@ test.describe('History Stats button of a recurring task (STAT-1)', () => {
     // Setting a Recurrence adds the button; Never removes it again.
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
+    await saveGroup(panel, 'recurrence');
     await showTab(panel, 'History');
     await expect(summary.getByRole('link', { name: 'Stats', exact: true })).toBeVisible();
     await showTab(panel, 'Configuration');
     await pick(panel, 'Never');
+    await saveGroup(panel, 'recurrence');
     await showTab(panel, 'History');
     await expect(panel.getByRole('link', { name: 'Stats', exact: true })).toHaveCount(0);
     expect(problems).toEqual([]);

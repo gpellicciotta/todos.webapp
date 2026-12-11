@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-11.15",
+  "version": "2026-12-11.16",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -98,7 +98,7 @@
     "js/views/stats.js": "4e9540a935d592e7362d5b97c008d5c3c03e5861b1de07d307ceccfb8741499e",
     "js/views/sync-indicator.js": "d97a0cbcacd324e76d73ad077a0a65081faceb1a111a213289f24ff32675eb71",
     "js/views/sync-log.js": "29e1b733bff8972ea2a8ab66cd2fd35e84309a7d77be31b4bf3f44baf3fbe9af",
-    "js/views/task-editor.js": "917bd2b2712e3150175d4ae39ce440b184fcfde3cb5eea93c8f3241c4eb13598",
+    "js/views/task-editor.js": "6586b2eb2157ca2b1f07606555374124ccf9224d05da9cc7edb2b1b7d2842ab0",
     "js/views/records.js": "c0a6f17d56cbd4a02154676c9144a2a3090f49befbd04c8562a60e9403fec19b",
     "js/views/task-history.js": "c76d1ffbf234c5ed8eedfa6e56c273e539fe8c9360a04b6c9f791e0edf0ce0ab",
     "js/views/task-stats.js": "e67018aa212fbd26646a04208a4d1255f8a19bbf00f5b1d966ea4108c084437d",

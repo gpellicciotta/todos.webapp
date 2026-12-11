@@ -871,8 +871,8 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 | :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
 | Task Configuration: Description, Lists, Starts  | [task-editor.js](../../src/js/views/task-editor.js)     | On change / blur / pick                         | Set field back, toggle chip, or Escape restores       | Follows Rule 1 (T0442)                                   |
 | Task Configuration: Due date + time, Overdue    | [task-editor.js](../../src/js/views/task-editor.js)     | Due on row focusout; Overdue on change          | Set back, `Clear`, or Escape restores                 | Follows Rule 1 (T0442)                                   |
-| Task Configuration: Goal and Time target        | [task-editor.js](../../src/js/views/task-editor.js)     | Each field (`Hours`, `Minutes`, etc.) on change | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
-| Task Configuration: Recurrence                  | [task-editor.js](../../src/js/views/task-editor.js)     | Each field on change or blur (`Ends on`)        | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
+| Task Configuration: Goal and Time target        | [task-editor.js](../../src/js/views/task-editor.js)     | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Follows Rule 2 (T0443)                                   |
+| Task Configuration: Recurrence                  | [task-editor.js](../../src/js/views/task-editor.js)     | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Follows Rule 2 (T0443)                                   |
 | Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back or Escape restores                     | Follows Rule 1 (T0442)                                   |
 | New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Create` or Enter (`LST-1`)                     | Delete goes to bin with Undo; close drops draft       | Follows Rules 1 and 3                                    |
 | Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back or Escape restores; Delete offers Undo | Follows Rule 1 (T0442)                                   |
@@ -1164,7 +1164,8 @@ The sidebar retains its separate find field from 12 lists; this screen always sh
 Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../design/ui-wireframes.html#task-editor-notes), [Configuration](../design/ui-wireframes.html#task-editor-configuration), and [History](../design/ui-wireframes.html#task-editor-history).
 
 - Wide layouts open it as a right panel next to the rows; compact layouts open it as a full screen.
-- Fields save on change, with no Save button; invalid values show a field error and are not saved.
+- Single fields save on change, while Goal and Recurrence commit with `Cancel` and `Save`.
+  Invalid values show a field error and never save.
 - **[Decided]** Four tabs with underline styling follow the WAI-ARIA tabs pattern, using the vendored tabs.js.
   The tabs are Status, Notes, Configuration, and History, each as wide as its name (`TSK-18`).
   The sunken tab band stays pinned while the tab scrolls; the selected tab uses the panel surface.
@@ -1319,7 +1320,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
     Its tooltip then reads "A finished task cannot be cancelled."
   - Delete task moves the task to the recycle bin and shows the Undo toast (`TSK-11`).
 - Goal, recurrence, start time, due time, and overdue behavior save as lifecycle rule edits.
-  Under [Form Commit Controls](#form-commit-controls) Rule 2, Goal and Recurrence move to `Cancel` and `Save` (T0443).
+  Under [Form Commit Controls](#form-commit-controls) Rule 2, Goal and Recurrence hold drafts until `Save` or Enter.
+  `Cancel` or Escape restores every field, and closing the panel with unsaved edits asks `"Discard changes?"`.
   Past its period end, the status shows Ready with progress 0 until the task rolls over.
   A Latest value goal shows the carried value instead, such as "79.8 kg (carried)".
 

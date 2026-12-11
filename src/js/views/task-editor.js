@@ -117,6 +117,7 @@ const STRINGS = Object.freeze({
   endDate: 'Ends on', endDateHint: 'No period starts after this date.', endCount: 'Ends after',
   endCountHint: 'The number of periods, whatever their outcome.', endCountRange: 'Enter a whole number of at least 1, or leave it empty.',
   timezone: 'Timezone', timezoneHint: 'Periods start at midnight in this timezone.', timezoneInvalid: 'Enter a timezone such as Europe/Brussels.',
+  cancel: 'Cancel', save: 'Save',
 });
 let instances = 0;
 
@@ -927,6 +928,118 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   const numberMessages = (message) => ({ rangeOverflow: message, rangeUnderflow: message, stepMismatch: message, badInput: message });
 
+  /**
+   * Keep the rule fields whose value differs from the stored rules.
+   * @param {object} rules the stored lifecycle rules
+   * @param {object} next the rule fields of a draft
+   * @returns {object} the changed fields only
+   */
+  const changedRules = (rules, next) => Object.fromEntries(Object.entries(next).filter(([name, value]) => (rules[name] ?? null) !== value));
+
+  /**
+   * Make a group of coupled fields commit with Save and Cancel (Rule 2). Its controls hold a draft until Save or Enter
+   * stores it in one rule edit; Cancel or Escape restores every field. Cancel and Save show while it holds a change.
+   * @param {object} options the group
+   * @param {string} options.name the group name, which names the button row `{{name}}-actions`
+   * @param {HTMLElement[]} options.controls the controls whose values form the draft
+   * @param {HTMLElement} options.first the control that gets the focus once the buttons hide
+   * @param {() => object|null} options.read checks the draft: its rule changes, or null once it showed the errors
+   * @param {() => void} options.restore shows the stored values again, without errors
+   * @param {(error: Error) => {setError: Function}} options.fieldOf the field that shows a validation failure of the store
+   * @param {() => void} [options.show] shows the parts the draft needs, after any change of it
+   * @returns {{element: HTMLElement, busy: () => boolean, dirty: () => boolean, update: () => void}} the group
+   */
+  function draftGroup({ name, controls, first, read, restore, fieldOf, show = () => {} }) {
+    const element = part(`${name}-actions`);
+    element.classList.add('task-editor__actions');
+    element.hidden = true;
+    const cancel = el(doc, 'button', 'button button--secondary', STRINGS.cancel);
+    const save = el(doc, 'button', 'button', STRINGS.save);
+    for (const [button, action] of [[cancel, 'cancel'], [save, 'save']]) {
+      button.type = 'button';
+      button.dataset.action = `${action}-${name}`;
+    }
+    element.append(cancel, save);
+    let saving = false;
+    const visibleControl = (control) => !control.closest('[data-part][hidden], .task-editor__recurrence[hidden]');
+    const dirty = () => Boolean(task) && !readOnly && !saving && controls.some((control) => visibleControl(control) && shown.has(control) && control.value !== shown.get(control));
+    const update = () => {
+      element.hidden = !dirty();
+    };
+    // A button that hides, or a part that a restored mode hides, passes the focus to the first control.
+    const refocus = (fromButton = false) => {
+      const focused = doc.activeElement;
+      if (fromButton || !focused || focused === doc.body || element.contains(focused) || focused.closest('[hidden]')) {
+        first.focus();
+      }
+    };
+    const undo = (fromButton = false) => {
+      restore();
+      show();
+      update();
+      refocus(fromButton);
+    };
+    async function commit(fromButton = false) {
+      if (!dirty()) {
+        return;
+      }
+      const changes = read();
+      if (!changes) {
+        return;
+      }
+      // The store saves the draft as the shown value, so a fill keeps it meanwhile; a refused one comes back as a draft.
+      const before = controls.map((control) => shown.get(control));
+      for (const control of controls) {
+        shown.set(control, control.value);
+      }
+      saving = true;
+      update();
+      refocus(fromButton);
+      if (Object.keys(changes).length === 0) {
+        saving = false;
+        show();
+        return;
+      }
+      try {
+        await store.updateRules(taskId, changes);
+        saving = false;
+        refresh();
+      }
+      catch (error) {
+        saving = false;
+        controls.forEach((control, index) => shown.set(control, before[index]));
+        update();
+        if (error?.name === 'ValidationError') {
+          fieldOf(error).setError(error.message);
+        }
+        else {
+          fail(error);
+        }
+      }
+    }
+    cancel.addEventListener('click', () => undo(true));
+    save.addEventListener('click', () => commit(true));
+    for (const control of [...controls, cancel, save]) {
+      control.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dirty()) {
+          // The panel skips a handled Escape, so only the draft goes.
+          event.preventDefault();
+          undo();
+        }
+        else if (event.key === 'Enter' && controls.includes(control) && !event.isComposing) {
+          event.preventDefault();
+          commit();
+        }
+      });
+    }
+    for (const type of ['input', 'change']) {
+      for (const control of controls) {
+        control.addEventListener(type, update);
+      }
+    }
+    return { element, busy: () => saving || dirty(), dirty, update };
+  }
+
   // Goal: a drop-down of Check, At least, and At most, then measure, target, and unit for the last two.
   const goalMode = createEditorField(doc, { label: STRINGS.goal, name: 'goal-mode', tag: 'select', choices: [['check', STRINGS.check], ['at-least', STRINGS.atLeast], ['at-most', STRINGS.atMost]].map(([value, label]) => ({ value, label })) });
   goalMode.element.querySelector('.field__label').classList.add('editor-panel__section-title');
@@ -958,7 +1071,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   const goalError = part('goal-error', 'p');
   goalError.classList.add('field__error');
   goalError.setAttribute('role', 'status');
-  goalSection.append(goalMode.element, measurePart, targetPart, timePart, unitPart, goalLine, goalError);
 
   /**
    * Tell whether the task has a window end, which an At most goal needs: a due time or a recurrence.
@@ -978,120 +1090,137 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return rules['goal-direction'] === 'at-most' ? 'at-most' : plain && !pickedAtLeast ? 'check' : 'at-least';
   }
 
-  /** Show the goal controls from the stored rules: the mode, the fields it needs, and what succeeds. */
+  /** Show the goal parts the drafted mode and measure need, and what the stored goal succeeds at. */
   function showGoal() {
     const rules = task['lifecycle-rules'];
-    const mode = modeOf(rules);
-    const kind = rules['goal-measure'] ?? 'checks';
-    goalMode.control.value = mode;
-    const detailed = mode !== 'check';
+    const detailed = goalMode.control.value !== 'check';
+    const kind = measure.control.value;
     measurePart.hidden = !detailed;
     targetPart.hidden = !detailed || kind === 'time';
     timePart.hidden = !detailed || kind !== 'time';
     unitPart.hidden = !detailed || !['amount', 'reading'].includes(kind);
+    const stored = rules['goal-measure'] ?? 'checks';
     const amount = rules['goal-target'];
     const unitName = rules['goal-unit']?.trim() ?? '';
-    const words = kind === 'checks' ? STRINGS.checkWord(amount) : kind === 'time' ? durationWords(amount)
+    const words = stored === 'checks' ? STRINGS.checkWord(amount) : stored === 'time' ? durationWords(amount)
       : `${amount.toLocaleString(locale, { maximumFractionDigits: 3 })}${unitName ? ` ${unitName}` : ''}`;
-    goalLine.textContent = STRINGS.succeeds(STRINGS.subject(isRecurring(rules) ? rules['recurrence-unit'] : ''), words, mode === 'at-most');
+    goalLine.textContent = STRINGS.succeeds(STRINGS.subject(isRecurring(rules) ? rules['recurrence-unit'] : ''), words, rules['goal-direction'] === 'at-most');
   }
-
-  goalMode.control.addEventListener('change', (event) => {
-    if (!task) {
-      return;
-    }
-    const mode = event.target.value;
-    const rules = task['lifecycle-rules'];
-    goalError.textContent = '';
-    if (mode === 'check') {
-      pickedAtLeast = false;
-      save({ ...CHECK_GOAL }, null, 'updateRules');
-    }
-    else if (mode === 'at-most' && !hasWindowEnd(rules)) {
-      goalError.textContent = STRINGS.atMostNeedsWindow;
-      showGoal();
-    }
-    else if (mode === 'at-most') {
-      save({ 'goal-direction': 'at-most' }, null, 'updateRules');
-    }
-    else if (rules['goal-direction'] === 'at-most') {
-      save({ 'goal-direction': 'at-least' }, null, 'updateRules');
-    }
-    else {
-      pickedAtLeast = true;
-      showGoal();
-    }
-  });
-
-  /** Save the measure; a target that the new measure cannot hold goes back to 1. */
-  function saveMeasure() {
-    const value = measure.control.value;
-    saved.set(measure.control, value);
-    const current = task['lifecycle-rules']['goal-target'];
-    save(targetFits(value, current) ? { 'goal-measure': value } : { 'goal-measure': value, 'goal-target': 1 }, measure, 'updateRules');
-  }
-  measure.control.addEventListener('change', saveMeasure);
-
-  /** Save the target of checks, an amount, or a reading; anything but a number the measure holds is a field error. */
-  function saveTarget() {
-    const kind = task['lifecycle-rules']['goal-measure'] ?? 'checks';
-    const text = target.control.value.trim();
-    saved.set(target.control, target.control.value);
-    const decimal = kind === 'amount' || kind === 'reading';
-    const value = (decimal ? /^\d+(\.\d{1,3})?$/ : /^\d+$/).test(text) ? Number(text) : NaN;
-    const error = targetFits(kind, value) ? null : decimal ? STRINGS.targetDecimal : STRINGS.targetWhole;
-    target.setError(error);
-    if (!error) {
-      save({ 'goal-target': value }, target, 'updateRules');
-    }
-  }
-  target.control.addEventListener('change', saveTarget);
 
   /**
-   * Save a time target from hours and minutes, as seconds. Without hours, 60 or more minutes move into hours;
-   * a blank hours field and the 0 the editor fills in both count as without. A fraction, 60 minutes beside
-   * hours, or under 1 minute is a field error.
+   * Put the stored goal into its controls.
+   * @param {object} rules the lifecycle rules
    */
-  function saveTime() {
+  function fillGoal(rules) {
+    const amount = rules['goal-target'];
+    put(goalMode.control, modeOf(rules));
+    put(measure.control, rules['goal-measure'] ?? 'checks');
+    put(target.control, String(amount));
+    put(hours.control, String(Math.floor(amount / 3600)));
+    put(minutes.control, String(Math.floor((amount % 3600) / 60)));
+    put(unit.control, rules['goal-unit']?.trim() ?? '');
+  }
+
+  /**
+   * Check a typed target of checks, an amount, or a reading.
+   * @param {string} kind the measure
+   * @returns {{value: number, error: string|null}} the target, and the error of anything but a number the measure holds
+   */
+  function targetOf(kind) {
+    const text = target.control.value.trim();
+    const decimal = kind === 'amount' || kind === 'reading';
+    const value = (decimal ? /^\d+(\.\d{1,3})?$/ : /^\d+$/).test(text) ? Number(text) : NaN;
+    return { value, error: targetFits(kind, value) ? null : decimal ? STRINGS.targetDecimal : STRINGS.targetWhole };
+  }
+
+  /**
+   * Check a typed time target, as seconds. Without hours, 60 or more minutes move into hours; a blank hours field and
+   * the 0 the editor fills in both count as without. A fraction, 60 minutes beside hours, or under 1 minute is an error.
+   * @returns {{value: number, error: string|null}} the seconds, and the error shown on Minutes
+   */
+  function timeOf() {
     const [hoursText, minutesText] = [hours.control.value.trim() || '0', minutes.control.value.trim() || '0'];
     const [h, m] = [hoursText, minutesText].map((text) => (/^\d+$/.test(text) ? Number(text) : NaN));
-    const seconds = h * 3600 + m * 60;
     const carried = h === 0 && carryMinutes(minutesText);
     if (carried) {
       hours.control.value = carried.hours;
       minutes.control.value = carried.minutes;
     }
-    saved.set(hours.control, hours.control.value);
-    saved.set(minutes.control, minutes.control.value);
-    const error = (h === 0 || m <= 59) && targetFits('time', seconds) ? null : STRINGS.targetTime;
+    const value = h * 3600 + m * 60;
+    const error = (h === 0 || m <= 59) && targetFits('time', value) ? null : STRINGS.targetTime;
     minutes.setError(error);
     hours.setError(null);
-    if (!error) {
-      save({ 'goal-target': seconds }, minutes, 'updateRules');
-    }
+    return { value, error };
   }
-  hours.control.addEventListener('change', saveTime);
-  minutes.control.addEventListener('change', saveTime);
 
-  /** Save the unit; one of more than 20 characters is a field error. */
-  function saveUnit() {
-    const value = unit.control.value.trim();
-    saved.set(unit.control, unit.control.value);
-    const error = value.length > 20 ? STRINGS.unitTooLong : null;
-    unit.setError(error);
-    if (!error) {
-      save({ 'goal-unit': value || null }, unit, 'updateRules');
+  /**
+   * Check the goal draft; a field error or an At most without a window end stops it.
+   * @returns {object|null} the changed rule fields, or null
+   */
+  function readGoal() {
+    const rules = task['lifecycle-rules'];
+    const mode = goalMode.control.value;
+    goalError.textContent = '';
+    if (mode === 'at-most' && !hasWindowEnd(rules)) {
+      goalError.textContent = STRINGS.atMostNeedsWindow;
+      return null;
     }
+    if (mode === 'check') {
+      pickedAtLeast = false;
+      return changedRules(rules, CHECK_GOAL);
+    }
+    const kind = measure.control.value;
+    const { value, error } = kind === 'time' ? timeOf() : targetOf(kind);
+    if (kind !== 'time') {
+      target.setError(error);
+    }
+    const unitName = unit.control.value.trim();
+    const withUnit = ['amount', 'reading'].includes(kind);
+    const unitError = withUnit && unitName.length > 20 ? STRINGS.unitTooLong : null;
+    unit.setError(unitError);
+    if (error || unitError) {
+      return null;
+    }
+    // At least with a plain check goal saves nothing, but keeps showing At least.
+    pickedAtLeast = mode === 'at-least';
+    return changedRules(rules, { 'goal-direction': mode, 'goal-measure': kind, 'goal-target': value, ...(withUnit ? { 'goal-unit': unitName || null } : {}) });
   }
-  unit.control.addEventListener('change', saveUnit);
 
-  for (const [field, name] of [[target, 'goal-target'], [unit, 'goal-unit']]) {
-    field.control.addEventListener('blur', () => {
-      if (task && field.control.value === shown.get(field.control)) {
-        put(field.control, String(task['lifecycle-rules'][name] ?? '').trim());
+  const goalGroup = draftGroup({
+    name: 'goal',
+    controls: [goalMode.control, measure.control, target.control, hours.control, minutes.control, unit.control],
+    first: goalMode.control,
+    read: readGoal,
+    restore() {
+      goalError.textContent = '';
+      for (const field of [measure, target, hours, minutes, unit]) {
+        field.setError(null);
       }
-    });
-  }
+      fillGoal(task['lifecycle-rules']);
+    },
+    fieldOf: (error) => ({ 'goal-measure': measure, 'goal-unit': unit })[error.field] ?? (measure.control.value === 'time' ? minutes : target),
+    show: showGoal,
+  });
+  goalSection.append(goalMode.element, measurePart, targetPart, timePart, unitPart, goalLine, goalError, goalGroup.element);
+
+  goalMode.control.addEventListener('change', () => {
+    goalError.textContent = '';
+    showGoal();
+    goalGroup.update();
+  });
+  // A target that the new measure cannot hold goes back to 1.
+  measure.control.addEventListener('change', () => {
+    if (measure.control.value !== 'time' && targetOf(measure.control.value).error) {
+      target.control.value = '1';
+      target.setError(null);
+    }
+    showGoal();
+    goalGroup.update();
+  });
+  target.control.addEventListener('change', () => target.setError(targetOf(measure.control.value).error));
+  hours.control.addEventListener('change', timeOf);
+  minutes.control.addEventListener('change', timeOf);
+  unit.control.addEventListener('change', () => unit.setError(unit.control.value.trim().length > 20 ? STRINGS.unitTooLong : null));
 
   // Recurrence: Never, Day, Week, Month, or Year; a recurring task then shows its interval, end, and timezone.
   const recurrenceUnit = createEditorField(doc, { label: STRINGS.recurrence, name: 'recurrence-unit', tag: 'select', choices:
@@ -1118,84 +1247,109 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   zone.control.setAttribute('list', zones.id);
   const recurrence = el(doc, 'div', 'task-editor__recurrence');
   recurrence.append(interval.element, endDate.element, endCount.element, zone.element, zones);
-  recurrenceSection.append(recurrenceUnit.element, recurrence);
-
-  /** Save the recurrence unit: Never stops the recurrence, and a first unit also sets interval 1 and the browser's timezone. */
-  function saveRecurrenceUnit(event) {
-    if (!task) {
-      return;
-    }
-    const value = event.target.value || null;
-    const rules = task['lifecycle-rules'];
-    goalError.textContent = '';
-    if (!value && rules['goal-direction'] === 'at-most' && !rules['due-time']) {
-      goalError.textContent = STRINGS.atMostNeedsWindow;
-      recurrenceUnit.control.value = rules['recurrence-unit'] ?? '';
-      return;
-    }
-    save(value && !isRecurring(rules) ? { 'recurrence-unit': value, 'recurrence-interval': 1, timezone: browserTimezone() } : { 'recurrence-unit': value }, null, 'updateRules');
-  }
-  recurrenceUnit.control.addEventListener('change', saveRecurrenceUnit);
 
   /**
-   * Save a whole-number rule field, or show its field error.
-   * @param {{control: HTMLInputElement, setError: Function}} field the field
-   * @param {string} name the rule field
-   * @param {(value: number|null) => boolean} valid whether a value, null for an empty field, may be saved
-   * @param {string} message the field error
+   * Check a typed whole number of the recurrence, null for an empty field.
+   * @param {{control: HTMLInputElement}} field the field
+   * @param {(value: number|null) => boolean} valid whether a value may be saved
+   * @returns {number|null|undefined} the number, or undefined for an invalid one
    */
-  function saveNumber(field, name, valid, message) {
+  function wholeOf(field, valid) {
     const text = field.control.value.trim();
-    saved.set(field.control, field.control.value);
     const value = text === '' ? null : /^\d+$/.test(text) ? Number(text) : NaN;
-    if (!valid(value)) {
-      field.setError(message);
-      return;
-    }
-    field.setError(null);
-    save({ [name]: value }, field, 'updateRules');
+    return valid(value) ? value : undefined;
   }
-  const saveInterval = () => saveNumber(interval, 'recurrence-interval', (value) => Number.isInteger(value) && value >= 1 && value <= 99, STRINGS.intervalRange);
-  const saveEndCount = () => saveNumber(endCount, 'recurrence-end-count', (value) => value === null || (Number.isInteger(value) && value >= 1), STRINGS.endCountRange);
-  interval.control.addEventListener('change', saveInterval);
-  endCount.control.addEventListener('change', saveEndCount);
+  const intervalValid = (value) => Number.isInteger(value) && value >= 1 && value <= 99;
+  const endCountValid = (value) => value === null || (Number.isInteger(value) && value >= 1);
+  /** The checks of the recurrence details: field, value reader, and error. */
+  const recurrenceChecks = [
+    [interval, () => wholeOf(interval, intervalValid), STRINGS.intervalRange],
+    [endCount, () => wholeOf(endCount, endCountValid), STRINGS.endCountRange],
+    // A date field changes on each typed digit, so a short year is an error only on Save.
+    [endDate, () => (endDate.control.value && Number(endDate.control.value.split('-')[0]) < 1000 ? undefined : endDate.control.value || null), STRINGS.fullYear],
+    [zone, () => (isValidTimezone(zone.control.value.trim()) ? zone.control.value.trim() : undefined), STRINGS.timezoneInvalid],
+  ];
 
-  /** Save the end date once focus leaves it, since a date field changes on each typed digit; a short year is a field error. */
-  function saveEndDate() {
-    const value = endDate.control.value;
-    saved.set(endDate.control, value);
-    if (value && Number(value.split('-')[0]) < 1000) {
-      endDate.setError(STRINGS.fullYear);
-      return;
-    }
-    endDate.setError(null);
-    save({ 'recurrence-end-date': value || null }, endDate, 'updateRules');
-  }
-  endDate.control.addEventListener('blur', () => {
-    if (task && endDate.control.value !== shown.get(endDate.control) && endDate.control.value !== saved.get(endDate.control)) {
-      saveEndDate();
-    }
-  });
+  /** Show the recurrence details while the drafted unit repeats. */
+  const showRecurrence = () => {
+    recurrence.hidden = !recurrenceUnit.control.value;
+  };
 
-  /** Save the timezone; a name that is no IANA zone is a field error. */
-  function saveZone() {
-    const value = zone.control.value.trim();
-    saved.set(zone.control, zone.control.value);
-    if (!isValidTimezone(value)) {
-      zone.setError(STRINGS.timezoneInvalid);
-      return;
+  /**
+   * Put the stored recurrence into its controls.
+   * @param {object} rules the lifecycle rules
+   */
+  function fillRecurrence(rules) {
+    put(recurrenceUnit.control, rules['recurrence-unit'] ?? '');
+    for (const [field, name] of [[interval, 'recurrence-interval'], [endDate, 'recurrence-end-date'], [endCount, 'recurrence-end-count'], [zone, 'timezone']]) {
+      put(field.control, String(rules[name] ?? ''));
     }
-    zone.setError(null);
-    save({ timezone: value }, zone, 'updateRules');
   }
-  zone.control.addEventListener('change', saveZone);
-  for (const [field, name] of [[interval, 'recurrence-interval'], [endCount, 'recurrence-end-count'], [zone, 'timezone']]) {
-    field.control.addEventListener('blur', () => {
-      if (task && field.control.value === shown.get(field.control)) {
-        put(field.control, String(task['lifecycle-rules'][name] ?? ''));
+
+  /**
+   * Check the recurrence draft. Never stops the recurrence, unless an At most goal needs it; a first unit also sets
+   * interval 1 and the browser's timezone, which the unit change fills in.
+   * @returns {object|null} the changed rule fields, or null
+   */
+  function readRecurrence() {
+    const rules = task['lifecycle-rules'];
+    const value = recurrenceUnit.control.value || null;
+    goalError.textContent = '';
+    if (!value) {
+      if (rules['goal-direction'] === 'at-most' && !rules['due-time']) {
+        goalError.textContent = STRINGS.atMostNeedsWindow;
+        return null;
       }
+      return changedRules(rules, { 'recurrence-unit': null });
+    }
+    const values = recurrenceChecks.map(([field, read, message]) => {
+      const checked = read();
+      field.setError(checked === undefined ? message : null);
+      return checked;
+    });
+    if (values.includes(undefined)) {
+      return null;
+    }
+    const [every, count, end, timezone] = values;
+    return changedRules(rules, {
+      'recurrence-unit': value, 'recurrence-interval': every, 'recurrence-end-date': end, 'recurrence-end-count': count, timezone,
     });
   }
+
+  const recurrenceGroup = draftGroup({
+    name: 'recurrence',
+    controls: [recurrenceUnit.control, interval.control, endDate.control, endCount.control, zone.control],
+    first: recurrenceUnit.control,
+    read: readRecurrence,
+    restore() {
+      goalError.textContent = '';
+      for (const field of [recurrenceUnit, interval, endDate, endCount, zone]) {
+        field.setError(null);
+      }
+      fillRecurrence(task['lifecycle-rules']);
+    },
+    fieldOf: (error) => ({ 'recurrence-interval': interval, 'recurrence-end-date': endDate, 'recurrence-end-count': endCount, timezone: zone })[error.field]
+      ?? recurrenceUnit,
+    show: showRecurrence,
+  });
+  recurrenceSection.append(recurrenceUnit.element, recurrence, recurrenceGroup.element);
+
+  // A first unit of a one-off task starts every 1, in the browser's timezone, unless the draft already set them.
+  recurrenceUnit.control.addEventListener('change', () => {
+    if (recurrenceUnit.control.value && !isRecurring(task['lifecycle-rules'])) {
+      for (const [control, value] of [[interval.control, '1'], [zone.control, browserTimezone()]]) {
+        if (control.value === shown.get(control)) {
+          control.value = value;
+        }
+      }
+    }
+    goalError.textContent = '';
+    showRecurrence();
+    recurrenceGroup.update();
+  });
+  interval.control.addEventListener('change', () => interval.setError(wholeOf(interval, intervalValid) === undefined ? STRINGS.intervalRange : null));
+  endCount.control.addEventListener('change', () => endCount.setError(wholeOf(endCount, endCountValid) === undefined ? STRINGS.endCountRange : null));
+  zone.control.addEventListener('change', () => zone.setError(isValidTimezone(zone.control.value.trim()) ? null : STRINGS.timezoneInvalid));
 
   // Time window: Starts, Due, and When overdue.
   const start = createEditorField(doc, { label: STRINGS.starts, name: 'start-time', type: 'datetime-local' });
@@ -1478,7 +1632,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     };
   }
-  for (const field of [description, measure, target, hours, minutes, unit, start, date, interval, endDate, endCount, zone, combo]) {
+  for (const field of [description, measure, target, hours, minutes, unit, start, date, recurrenceUnit, interval, endDate, endCount, zone, combo]) {
     revealErrors(field);
   }
 
@@ -2298,29 +2452,16 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {object} rules the lifecycle rules
    */
   function fillRules(rules) {
-    if (!busy(measure.control)) {
-      put(measure.control, rules['goal-measure'] ?? 'checks');
-    }
-    const amount = rules['goal-target'];
-    if (!busy(target.control)) {
-      put(target.control, String(amount));
-    }
-    if (!busy(hours.control) && !busy(minutes.control)) {
-      put(hours.control, String(Math.floor(amount / 3600)));
-      put(minutes.control, String(Math.floor((amount % 3600) / 60)));
-    }
-    if (!busy(unit.control)) {
-      put(unit.control, rules['goal-unit']?.trim() ?? '');
+    // A goal or recurrence draft stays over a store change until Save or Cancel ends it.
+    if (!goalGroup.busy()) {
+      fillGoal(rules);
     }
     showGoal();
     const recurring = isRecurring(rules);
-    recurrenceUnit.control.value = rules['recurrence-unit'] ?? '';
-    for (const [field, name] of [[interval, 'recurrence-interval'], [endDate, 'recurrence-end-date'], [endCount, 'recurrence-end-count'], [zone, 'timezone']]) {
-      if (!busy(field.control)) {
-        put(field.control, String(rules[name] ?? ''));
-      }
+    if (!recurrenceGroup.busy()) {
+      fillRecurrence(rules);
     }
-    recurrence.hidden = !recurring;
+    showRecurrence();
     const editable = startEditable();
     startPart.hidden = !editable;
     startText.hidden = editable;
@@ -2500,7 +2641,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     },
     idle: () => ready,
-    hasChanges: () => thread.hasChanges(),
+    hasChanges: () => thread.hasChanges() || goalGroup.dirty() || recurrenceGroup.dirty(),
     returnFocus: () => [...doc.querySelectorAll('.task-row')].find((row) => row.dataset.taskId === taskId)
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {
@@ -2511,25 +2652,17 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       flushRemovals();
       doc.defaultView?.removeEventListener('pagehide', flushRemovals);
       // Closing, such as with Back, fires no change or focusout, so typed values save here, also a fixed invalid one.
+      // A goal or recurrence draft is dropped instead: Close and Escape asked first through hasChanges (Rule 2).
       const typed = (control) => task && !readOnly && control.value !== shown.get(control)
         && control.value !== saved.get(control);
       if (typed(description.control)) {
         saveDescription();
       }
-      if (typed(target.control)) {
-        saveTarget();
-      }
-      if (typed(hours.control) || typed(minutes.control)) {
-        saveTime();
-      }
       if (typed(date.control) || typed(time.control)) {
         saveDue();
       }
-      for (const [control, saveTyped] of [[unit.control, saveUnit], [start.control, saveStart], [interval.control, saveInterval], [endDate.control, saveEndDate],
-        [endCount.control, saveEndCount], [zone.control, saveZone]]) {
-        if (typed(control)) {
-          saveTyped();
-        }
+      if (typed(start.control)) {
+        saveStart();
       }
       destroyed = true;
       unsubscribe();

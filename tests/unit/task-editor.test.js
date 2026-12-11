@@ -611,12 +611,17 @@ describe('mountTaskEditor', () => {
     expect(document.querySelector('[data-part="heading"]').textContent).toContain('Completed');
   });
 
-  it('focuses the Status tab once the task loaded, and has no Save button', () => {
+  it('focuses the Status tab once the task loaded, and shows no Save button until a goal or recurrence edit', () => {
     const description = document.querySelector('textarea[name="description"]');
     expect(description.value).toBe('Buy paint');
     expect(document.activeElement).toBe(document.querySelector('[role="tab"][aria-selected="true"]'));
     expect(document.activeElement.textContent).toBe('Status');
-    expect([...document.querySelectorAll('button')].some((button) => /save/i.test(button.textContent))).toBe(false);
+    const saves = () => [...document.querySelectorAll('button')].filter((button) => /save/i.test(button.textContent) && !button.closest('[hidden]'));
+    expect(saves()).toEqual([]);
+    document.querySelector('[role="tab"][id$="-configuration"]').click();
+    expect(saves()).toEqual([]);
+    change(document.querySelector('select[name="goal-mode"]'), 'at-least');
+    expect(saves().map((button) => button.closest('[data-section]').dataset.section)).toEqual(['goal']);
   });
 
   it('builds its fields from the vendored field.js skeleton, with the error icon from the look sprite', () => {
@@ -756,6 +761,15 @@ describe('mountTaskEditor', () => {
     const checked = (group) => document.querySelector(`select[name="${group}"]`)?.value ?? document.querySelector(`input[name^="${group}"]:checked`)?.value;
     const goalError = () => part('goal-error');
 
+    /**
+     * Find a button of the Save and Cancel row of a group.
+     * @param {'goal'|'recurrence'} group the group
+     * @param {'Save'|'Cancel'} name the button text
+     * @returns {HTMLButtonElement|undefined} the button
+     */
+    const groupButton = (group, name) => [...part(`${group}-actions`).querySelectorAll('button')].find((button) => button.textContent === name);
+    const key = (control, name) => control.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+
     describe('goal', () => {
       it('offers Check, At least, and At most, opens on Check, and hides measure, target, and unit then', () => {
         const legend = document.querySelector('[data-section="goal"] .field__label');
@@ -764,6 +778,7 @@ describe('mountTaskEditor', () => {
         expect(checked('goal-mode')).toBe('check');
         expect(['goal-measure', 'goal-target', 'goal-unit'].map((name) => control(name).closest('[data-part]').hidden)).toEqual([true, true, true]);
         expect(part('goal-line').textContent).toBe('The task succeeds at 1 check or more.');
+        expect(part('goal-actions').hidden).toBe(true);
       });
 
       it('shows measure and target for At least without saving, and the goal fields of the rules', async () => {
@@ -771,6 +786,7 @@ describe('mountTaskEditor', () => {
         expect(checked('goal-mode')).toBe('at-least');
         expect(control('goal-measure').closest('[data-part]').hidden).toBe(false);
         expect(store.updateRules).not.toHaveBeenCalled();
+        groupButton('goal', 'Cancel').click();
         await refillWith({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 1600.5, 'goal-unit': 'kcal', 'recurrence-unit': 'week',
           'recurrence-interval': 1, timezone: 'Europe/Brussels' });
         expect([checked('goal-mode'), control('goal-measure').value, control('goal-target').value, control('goal-unit').value]).toEqual(['at-most', 'amount', '1600.5', 'kcal']);
@@ -789,31 +805,89 @@ describe('mountTaskEditor', () => {
         expect([...control('goal-measure').options].map((option) => [option.value, option.textContent])).toEqual([
           ['checks', 'Check count'], ['time', 'Time spent'], ['amount', 'Amount (sum)'], ['reading', 'Latest value'],
         ]);
-        await refillWith({ 'goal-measure': 'time', 'goal-target': 12000 });
-        expect(control('goal-unit').closest('[data-part]').hidden).toBe(true);
-        await refillWith({ 'goal-measure': 'reading', 'goal-target': 80 });
-        expect(control('goal-unit').closest('[data-part]').hidden).toBe(false);
+        change(control('goal-measure'), 'time');
+        expect([control('goal-unit').closest('[data-part]').hidden, part('goal-time').hidden, part('target').hidden]).toEqual([true, false, true]);
+        change(control('goal-measure'), 'reading');
+        expect([control('goal-unit').closest('[data-part]').hidden, part('goal-time').hidden, part('target').hidden]).toEqual([false, true, false]);
+        expect(store.updateRules).not.toHaveBeenCalled();
       });
 
-      it('saves the goal fields through the lifecycle rules', async () => {
+      it('saves nothing until Save, then saves the changed goal fields in one rule edit (Rule 2)', async () => {
         await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3 });
-        change(control('goal-measure'), 'time');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-measure': 'time' }));
+        expect(part('goal-actions').hidden).toBe(true);
         change(control('goal-measure'), 'amount');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-measure': 'amount' }));
-        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 3 });
         change(control('goal-target'), '1600.5');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 1600.5 }));
         typeAndLeave(control('goal-unit'), ' kcal ');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-unit': 'kcal' }));
-        typeAndLeave(control('goal-unit'), '');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-unit': null }));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(store.updateRules).not.toHaveBeenCalled();
+        expect(part('goal-actions').hidden).toBe(false);
+        // Cancel is secondary and comes first; Save is the primary button.
+        expect([...part('goal-actions').querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
+          ['Cancel', 'button button--secondary'], ['Save', 'button'],
+        ]);
+        groupButton('goal', 'Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-measure': 'amount', 'goal-target': 1600.5, 'goal-unit': 'kcal' }));
+        expect(store.updateRules).toHaveBeenCalledTimes(1);
         expect(store.updateTask).not.toHaveBeenCalled();
+        expect(part('goal-actions').hidden).toBe(true);
+        expect(document.activeElement).toBe(control('goal-mode'));
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 1600.5, 'goal-unit': 'kcal' });
+        typeAndLeave(control('goal-unit'), '');
+        groupButton('goal', 'Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-unit': null }));
+      });
+
+      it('saves the goal with Enter in any of its fields', async () => {
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3 });
+        change(control('goal-target'), '4');
+        key(control('goal-target'), 'Enter');
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-target': 4 }));
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 4 });
+        choose('goal-mode', 'check');
+        key(control('goal-mode'), 'Enter');
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 1 }));
+        expect(close).not.toHaveBeenCalled();
+      });
+
+      it('restores every goal field with Cancel or Escape, saving nothing and keeping the panel open', async () => {
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12000 });
+        change(control('goal-hours'), '5');
+        change(control('goal-minutes'), '75');
+        expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.');
+        groupButton('goal', 'Cancel').click();
+        expect([control('goal-hours').value, control('goal-minutes').value]).toEqual(['3', '20']);
+        expect(errorOf(control('goal-minutes'))).toBeNull();
+        expect(part('goal-actions').hidden).toBe(true);
+        expect(document.activeElement).toBe(control('goal-mode'));
+        choose('goal-mode', 'at-most');
+        change(control('goal-measure'), 'amount');
+        control('goal-measure').focus();
+        key(control('goal-measure'), 'Escape');
+        expect([checked('goal-mode'), control('goal-measure').value]).toEqual(['at-least', 'time']);
+        expect([part('goal-time').hidden, part('target').hidden]).toEqual([false, true]);
+        expect(part('goal-actions').hidden).toBe(true);
+        expect(close).not.toHaveBeenCalled();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(store.updateRules).not.toHaveBeenCalled();
+      });
+
+      it('keeps a goal draft over a store change and reports it to the panel until Cancel', async () => {
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3 });
+        expect(editor.hasChanges()).toBe(false);
+        change(control('goal-target'), '7');
+        expect(editor.hasChanges()).toBe(true);
+        await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 5 });
+        expect(control('goal-target').value).toBe('7');
+        groupButton('goal', 'Cancel').click();
+        expect(control('goal-target').value).toBe('5');
+        expect(editor.hasChanges()).toBe(false);
       });
 
       it('resets a target that the new measure cannot hold to 1', async () => {
         await refillWith({ 'goal-measure': 'amount', 'goal-target': 0.5 });
         change(control('goal-measure'), 'checks');
+        expect(control('goal-target').value).toBe('1');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-measure': 'checks', 'goal-target': 1 }));
       });
 
@@ -822,11 +896,14 @@ describe('mountTaskEditor', () => {
         for (const bad of ['0', '2.5', '1000000000000', '-1', 'abc']) {
           change(control('goal-target'), bad);
           expect(errorOf(control('goal-target'))).toBe('Enter a whole number from 1 to 999,999,999,999.');
+          groupButton('goal', 'Save').click();
         }
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
         change(control('goal-target'), '999999999999');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-target': 999999999999 }));
         expect(errorOf(control('goal-target'))).toBeNull();
+        groupButton('goal', 'Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-target': 999999999999 }));
       });
 
       it('takes up to 3 decimals from 0 for amounts and readings', async () => {
@@ -834,11 +911,15 @@ describe('mountTaskEditor', () => {
         for (const bad of ['-0.5', '1.2345', '1000000000000']) {
           change(control('goal-target'), bad);
           expect(errorOf(control('goal-target'))).toBe('Enter a number from 0 to 999,999,999,999.999, with at most 3 decimals.');
+          groupButton('goal', 'Save').click();
         }
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
         change(control('goal-target'), '0');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-target': 0 }));
         change(control('goal-target'), '79.875');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 79.875 }));
       });
 
@@ -848,12 +929,16 @@ describe('mountTaskEditor', () => {
         expect(control('goal-target').closest('[data-part]').hidden).toBe(true);
         expect(part('goal-line').textContent).toBe('The task succeeds at 3 h 20 min or more.');
         change(control('goal-hours'), '1');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 4800 }));
         change(control('goal-minutes'), '60');
         expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.');
+        groupButton('goal', 'Save').click();
         control('goal-hours').value = '0';
         change(control('goal-minutes'), '0');
         expect(errorOf(control('goal-minutes'))).toBe('Enter whole hours and minutes, at least 1 minute in all; beside hours, minutes go up to 59.');
+        groupButton('goal', 'Save').click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).toHaveBeenCalledTimes(1);
       });
 
@@ -864,6 +949,7 @@ describe('mountTaskEditor', () => {
         expect([control('goal-hours').value, control('goal-minutes').value]).toEqual(['2', '15']);
         expect(errorOf(control('goal-minutes'))).toBeNull();
         expect(control('goal-minutes').hasAttribute('max')).toBe(false);
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'goal-target': 8100 }));
       });
 
@@ -871,6 +957,8 @@ describe('mountTaskEditor', () => {
         await refillWith({ 'goal-measure': 'amount', 'goal-target': 5 });
         typeAndLeave(control('goal-unit'), 'k'.repeat(21));
         expect(errorOf(control('goal-unit'))).toBe('A unit holds at most 20 characters.');
+        groupButton('goal', 'Save').click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
       });
 
@@ -878,17 +966,32 @@ describe('mountTaskEditor', () => {
         await refillWith({ 'goal-direction': 'at-most', 'goal-measure': 'amount', 'goal-target': 5, 'goal-unit': 'kcal', 'recurrence-unit': 'day',
           'recurrence-interval': 1, timezone: 'UTC' });
         choose('goal-mode', 'check');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', {
           'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 1, 'goal-unit': null,
         }));
       });
 
+      it('keeps At least on a plain check goal after Save, without a rule edit', async () => {
+        choose('goal-mode', 'at-least');
+        groupButton('goal', 'Save').click();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(store.updateRules).not.toHaveBeenCalled();
+        expect(checked('goal-mode')).toBe('at-least');
+        expect(part('goal-actions').hidden).toBe(true);
+      });
+
       it('saves At most only with a due time or a recurrence, and says so otherwise', async () => {
         choose('goal-mode', 'at-most');
+        groupButton('goal', 'Save').click();
         expect(goalError().textContent).toBe('At most needs a due time or a recurrence.');
+        expect(part('goal-actions').hidden).toBe(false);
+        groupButton('goal', 'Cancel').click();
+        expect(goalError().textContent).toBe('');
         expect(store.updateRules).not.toHaveBeenCalled();
         await refillWith({ 'due-time': '2026-11-08T22:59:00.000Z' });
         choose('goal-mode', 'at-most');
+        groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-direction': 'at-most' }));
         expect(goalError().textContent).toBe('');
       });
@@ -901,7 +1004,9 @@ describe('mountTaskEditor', () => {
         await vi.waitFor(() => expect(errorOf(date)).toBe('At most needs a due time or a recurrence.'));
         await refillWith({ 'goal-direction': 'at-most', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
         choose('recurrence-unit', '');
+        groupButton('recurrence', 'Save').click();
         expect(goalError().textContent).toBe('At most needs a due time or a recurrence.');
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
       });
     });
@@ -998,16 +1103,26 @@ describe('mountTaskEditor', () => {
         ]);
         expect(checked('recurrence-unit')).toBe('');
         expect(details().hidden).toBe(true);
+        expect(part('recurrence-actions').hidden).toBe(true);
       });
 
-      it('makes a one-off task yearly in the browser timezone', async () => {
+      it('makes a one-off task yearly in the browser timezone once saved', async () => {
+        const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         choose('recurrence-unit', 'year');
+        expect(details().hidden).toBe(false);
+        expect([control('recurrence-interval').value, control('timezone').value]).toEqual(['1', browserZone]);
+        expect(store.updateRules).not.toHaveBeenCalled();
+        expect([...part('recurrence-actions').querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
+          ['Cancel', 'button button--secondary'], ['Save', 'button'],
+        ]);
+        groupButton('recurrence', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', {
-          'recurrence-unit': 'year', 'recurrence-interval': 1, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          'recurrence-unit': 'year', 'recurrence-interval': 1, timezone: browserZone,
         }));
+        expect(document.activeElement).toBe(control('recurrence-unit'));
       });
 
-      it('fills and saves the interval, end date, end count, and timezone of a recurring task', async () => {
+      it('fills the details of a recurring task and saves their changes together with Save', async () => {
         await refillWeekly();
         expect(details().hidden).toBe(false);
         expect([checked('recurrence-unit'), control('recurrence-interval').value, control('recurrence-end-date').value,
@@ -1016,26 +1131,61 @@ describe('mountTaskEditor', () => {
         typeAndLeave(control('recurrence-end-date'), '2026-12-31');
         typeAndLeave(control('recurrence-end-count'), '');
         typeAndLeave(control('timezone'), 'Asia/Tokyo');
-        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledTimes(4));
-        expect(store.updateRules.mock.calls.map(([, edit]) => edit)).toEqual([
-          { 'recurrence-interval': 3 }, { 'recurrence-end-date': '2026-12-31' }, { 'recurrence-end-count': null }, { timezone: 'Asia/Tokyo' },
-        ]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(store.updateRules).not.toHaveBeenCalled();
+        groupButton('recurrence', 'Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledTimes(1));
+        expect(store.updateRules).toHaveBeenCalledWith('t1', {
+          'recurrence-interval': 3, 'recurrence-end-date': '2026-12-31', 'recurrence-end-count': null, timezone: 'Asia/Tokyo',
+        });
       });
 
-      it('shows field errors for an interval outside 1 to 99, an end count below 1, and an unknown timezone', async () => {
+      it('saves the recurrence with Enter in any of its fields', async () => {
+        await refillWeekly();
+        change(control('recurrence-interval'), '4');
+        key(control('recurrence-interval'), 'Enter');
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'recurrence-interval': 4 }));
+      });
+
+      it('shows field errors for an interval outside 1 to 99, an end count below 1, a short year, and an unknown timezone', async () => {
         await refillWeekly();
         typeAndLeave(control('recurrence-interval'), '100');
         typeAndLeave(control('recurrence-end-count'), '0');
+        typeAndLeave(control('recurrence-end-date'), '0202-05-11');
         typeAndLeave(control('timezone'), 'Mars/Olympus');
+        groupButton('recurrence', 'Save').click();
         expect(errorOf(control('recurrence-interval'))).toBe('Enter a whole number from 1 to 99.');
         expect(errorOf(control('recurrence-end-count'))).toBe('Enter a whole number of at least 1, or leave it empty.');
+        expect(errorOf(control('recurrence-end-date'))).toBe('Enter a four-digit year.');
         expect(errorOf(control('timezone'))).toBe('Enter a timezone such as Europe/Brussels.');
+        await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
       });
 
-      it('stops the recurrence with Never', async () => {
+      it('restores every recurrence field with Cancel or Escape, saving nothing and keeping the panel open', async () => {
+        await refillWeekly();
+        change(control('recurrence-interval'), '5');
+        choose('recurrence-unit', 'month');
+        groupButton('recurrence', 'Cancel').click();
+        expect([checked('recurrence-unit'), control('recurrence-interval').value]).toEqual(['week', '2']);
+        expect(part('recurrence-actions').hidden).toBe(true);
+        expect(document.activeElement).toBe(control('recurrence-unit'));
+        choose('recurrence-unit', '');
+        expect(details().hidden).toBe(true);
+        change(control('recurrence-end-count'), '3');
+        control('recurrence-unit').focus();
+        key(control('recurrence-unit'), 'Escape');
+        expect([checked('recurrence-unit'), control('recurrence-end-count').value, details().hidden]).toEqual(['week', '10', false]);
+        expect(close).not.toHaveBeenCalled();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        expect(store.updateRules).not.toHaveBeenCalled();
+      });
+
+      it('stops the recurrence with Never once saved', async () => {
         await refillWeekly();
         choose('recurrence-unit', '');
+        expect(details().hidden).toBe(true);
+        groupButton('recurrence', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'recurrence-unit': null }));
       });
     });
@@ -1306,6 +1456,31 @@ describe('mountTaskEditor', () => {
     expect(toaster.show).not.toHaveBeenCalled();
   });
 
+  it('asks "Discard changes?" before Close drops a goal or recurrence draft, and saves neither draft on close (Rule 2)', async () => {
+    const closeButton = document.querySelector('.editor-panel__header button[aria-label="Close the task editor"]');
+    const dialog = () => document.querySelector('dialog');
+    for (const [name, value] of [['goal-mode', 'at-least'], ['recurrence-unit', 'week']]) {
+      const select = document.querySelector(`select[name="${name}"]`);
+      change(select, value);
+      expect(editor.hasChanges()).toBe(true);
+      closeButton.click();
+      expect(dialog()?.open).toBe(true);
+      dialog().querySelector('[data-dialog-close="cancel"]').click();
+      await vi.waitFor(() => expect(dialog()).toBeNull());
+      expect(close).not.toHaveBeenCalled();
+      expect(select.value).toBe(value);
+      // Escape in the field cancels the draft only, so the next Close does not ask.
+      select.focus();
+      select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(editor.hasChanges()).toBe(false);
+    }
+    document.querySelector('input[name="goal-target"]').value = '9';
+    change(document.querySelector('select[name="goal-mode"]'), 'at-least');
+    panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(store.updateRules).not.toHaveBeenCalled();
+  });
+
   it('saves a typed due date and description when the editor closes before focus leaves them', async () => {
     const date = document.querySelector('input[name="due-date"]');
     document.querySelector('textarea[name="description"]').value = 'Buy blue paint';
@@ -1568,12 +1743,17 @@ describe('mountTaskEditor', () => {
       change(document.querySelector('select[name="goal-mode"]'), 'at-least');
       const target = document.querySelector('input[name="goal-target"]');
       change(target, '5');
+      document.querySelector('[data-part="goal-actions"] button:last-child').click();
       await vi.waitFor(() => expect(reject).toBeTypeOf('function'));
       tab('Status').click();
       reject(Object.assign(new Error('The target is too high.'), { name: 'ValidationError' }));
       await vi.waitFor(() => expect(selected()).toBe('Configuration'));
       expect(document.activeElement).toBe(target);
       expect(errorOf(target)).toBe('The target is too high.');
+      // A refused Save keeps the draft, with its Save and Cancel.
+      expect(target.value).toBe('5');
+      expect(document.querySelector('[data-part="goal-actions"]').hidden).toBe(false);
+      expect(editor.hasChanges()).toBe(true);
     });
 
     it('loads the history once its tab first shows', async () => {
@@ -2156,7 +2336,7 @@ describe('mountTaskEditor status tab (TSK-21, TSK-22)', () => {
     expect(visible(action('mark-not-done'))).toBe(false);
     expect(visible(action('log-one'))).toBe(false);
     expect(q('.task-editor__stepper')).toBeNull();
-    const buttons = [...document.querySelectorAll('.task-editor__actions > button:not([hidden])')];
+    const buttons = [...document.querySelectorAll('.task-editor__actions:not([hidden]) > button:not([hidden])')];
     expect(buttons.map((button) => button.dataset.action)).toEqual(['mark-started', 'check-off']);
     await click(action('check-off'));
     expect(store.logEntry).toHaveBeenCalledWith('t1', { checked: true });
