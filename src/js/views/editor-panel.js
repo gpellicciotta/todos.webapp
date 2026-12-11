@@ -3,7 +3,8 @@
  *
  * An editor route mounts its editor into a panel with a title, a close button, an optional heading, and a scrolling body.
  * Wide layouts show the panel at the right of the rows; compact layouts show it over the main column.
- * Escape closes the panel, also from a text field, after that field's change saves (`TSK-1`).
+ * Escape in a field changed since it got focus restores its on-focus value and keeps the panel open (Rule 1).
+ * Escape elsewhere, or in an unchanged field, closes the panel (`TSK-1`).
  * Closing returns focus to the control that opened the panel, or to the editor's own return target.
  * Close and Escape first ask "Discard changes?" while the editor's `hasChanges` reports an unsaved edit (Rule 2).
  * A panel appears only once its editor is ready, so it never shows placeholder or late content.
@@ -15,6 +16,7 @@
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { createField } from '../../vendor/design/js/field.js';
 import { INDICATOR_DELAY, loadingStatus } from '../ui/dom.js';
+import { attachFieldRestore } from '../ui/field-restore.js';
 import { headingSkeleton, panelSkeleton } from '../ui/skeleton.js';
 import { spriteIcon } from './task-list.js';
 
@@ -255,10 +257,15 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
     const body = doc.createElement('div');
     body.className = 'editor-panel__body';
     element.append(header, body);
+    const fields = attachFieldRestore(element);
     element.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
-        // Blurring a text field fires its change event, which saves it before the panel closes.
+        // A field changed since it got focus takes back its on-focus value, and the panel stays (Rule 1).
+        if (fields.restore(event.target)) {
+          return;
+        }
+        // Leaving the focus saves edits that wait for it, such as a due date typed before moving to the due time.
         const from = doc.activeElement;
         from?.blur?.();
         leave(from);

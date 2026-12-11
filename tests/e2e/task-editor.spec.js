@@ -1310,6 +1310,85 @@ for (const width of [390, 1280]) {
   });
 }
 
+for (const width of [390, 1280]) {
+  test(`Escape restores a changed field in the editors and Settings, and closes or asks only from an unchanged one (Rule 1) at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 844 });
+    await seed(page);
+    let panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+
+    // Escape in a changed field puts back its on-focus value and keeps the panel and the focus; nothing saves.
+    const description = panel.getByLabel('Description');
+    await description.fill('Buy blue paint');
+    await description.press('Escape');
+    await expect(description).toHaveValue('Buy paint');
+    await expect(description).toBeFocused();
+    const date = panel.getByRole('textbox', { name: 'Due date' });
+    await date.fill('2026-12-01');
+    await date.press('Escape');
+    await expect(date).toHaveValue('');
+    await expect(panel).toBeVisible();
+
+    // Escape in an unchanged field closes an unchanged panel at once.
+    await date.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator('.task-row', { hasText: 'Buy paint' })).toHaveCount(1);
+    panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    await expect(panel.getByRole('textbox', { name: 'Due date' })).toHaveValue('');
+
+    // With a note edit holding changes, the Escape that closes asks "Discard changes?" first.
+    await showTab(panel, 'Notes');
+    await panel.getByRole('textbox', { name: 'Add or search notes' }).fill('Two coats.');
+    await panel.getByRole('button', { name: 'Add note' }).click();
+    await panel.locator('.note').getByRole('button', { name: /More actions for your note/ }).click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    await panel.locator('.note').getByRole('textbox', { name: 'Edit note' }).fill('Three coats.');
+    const notesTab = panel.getByRole('tablist', { name: 'Task sections' }).getByRole('tab', { name: 'Notes' });
+    await notesTab.focus();
+    await notesTab.press('Escape');
+    const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Discard' }).click();
+    await expect(panel).toHaveCount(0);
+
+    // The list editor and Settings restore the same way.
+    const homeId = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const [home] = await store.listLists();
+      store.close();
+      return home.id;
+    });
+    await page.goto(`/#/lists/${homeId}`);
+    await page.getByRole('button', { name: /^[^:]+ actions$/ }).click();
+    await page.getByRole('menuitem', { name: 'Edit list' }).click();
+    panel = page.locator('[data-editor-slot] .editor-panel');
+    const name = panel.getByRole('textbox', { name: 'Name' });
+    await expect(name).toHaveValue('Home');
+    await name.fill('House');
+    await name.press('Escape');
+    await expect(name).toHaveValue('Home');
+    await expect(panel).toBeVisible();
+    await name.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator('.app__sidebar .nav-item--list .nav-item__label')).toHaveText(['Home']);
+
+    await page.goto('/#/settings');
+    const url = page.getByRole('textbox', { name: 'Server URL' });
+    await expect(url).toHaveValue('https://todos.pellicciotta.com');
+    await url.fill('https://todos.example.com');
+    await url.press('Escape');
+    await expect(url).toHaveValue('https://todos.pellicciotta.com');
+    await url.blur();
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'Server URL' })).toHaveValue('https://todos.pellicciotta.com');
+    expect(problems).toEqual([]);
+  });
+}
+
 test('Delete task moves it to the recycle bin with an Undo toast, and a deleted task opens read-only (TSK-11, BIN-6)', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);

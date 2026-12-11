@@ -849,6 +849,10 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 - **[Decided]** Rule 1: every change is easy to revert.
   - A one-field edit saves on change; setting the field back reverts it.
   - Escape in a field, before it loses focus, restores the value it had on focus.
+    - **[Decided]** The focus and the panel stay; Escape in an unchanged field closes the panel as before.
+    - A value that a change already saved during that focus, such as a time, saves again as restored.
+    - Comboboxes keep their own Escape, and the new-note field keeps its draft and closes the panel.
+    - [field-restore.js](../../src/js/ui/field-restore.js) serves the editor panel and Settings.
   - A deletion goes to the recycle bin with an Undo toast.
   - A change that cannot be reverted asks first.
     Examples: permanent delete, Stop sharing, Disconnect, and an invitation that sends email.
@@ -865,16 +869,16 @@ Three plain rules decide when a form saves on change, asks first, or shows `Save
 #### Form Commit Audit
 | Form or editor                                  | View                                                    | Commits today                                   | Reverts or asks                                       | Rule verdict                                             |
 | :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
-| Task Configuration: Description, Lists, Starts  | [task-editor.js](../../src/js/views/task-editor.js)     | On change / blur / pick; Escape blurs & saves   | Set field back or toggle chip                         | Breaks Rule 1: Escape saves instead of restoring (T0442) |
-| Task Configuration: Due date + time, Overdue    | [task-editor.js](../../src/js/views/task-editor.js)     | Due on row focusout; Overdue on change          | Set back or `Clear`                                   | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Task Configuration: Description, Lists, Starts  | [task-editor.js](../../src/js/views/task-editor.js)     | On change / blur / pick                         | Set field back, toggle chip, or Escape restores       | Follows Rule 1 (T0442)                                   |
+| Task Configuration: Due date + time, Overdue    | [task-editor.js](../../src/js/views/task-editor.js)     | Due on row focusout; Overdue on change          | Set back, `Clear`, or Escape restores                 | Follows Rule 1 (T0442)                                   |
 | Task Configuration: Goal and Time target        | [task-editor.js](../../src/js/views/task-editor.js)     | Each field (`Hours`, `Minutes`, etc.) on change | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
 | Task Configuration: Recurrence                  | [task-editor.js](../../src/js/views/task-editor.js)     | Each field on change or blur (`Ends on`)        | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
-| Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back; Escape blurs & saves                  | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back or Escape restores                     | Follows Rule 1 (T0442)                                   |
 | New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Create` or Enter (`LST-1`)                     | Delete goes to bin with Undo; close drops draft       | Follows Rules 1 and 3                                    |
-| Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back; Delete offers Undo; Escape saves      | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back or Escape restores; Delete offers Undo | Follows Rule 1 (T0442)                                   |
 | Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Follows Rule 2 (T0439)                                   |
 | New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rules 2 and 3 (T0439)                            |
-| Settings (all preferences, `Server URL`)        | [settings.js](../../src/js/views/settings.js)           | On change                                       | Toggle/set back; Escape does not restore              | Breaks Rule 1: Escape in text fields (T0442)             |
+| Settings (all preferences, `Server URL`)        | [settings.js](../../src/js/views/settings.js)           | On change                                       | Toggle/set back; Escape restores text and time fields | Follows Rule 1 (T0442)                                   |
 | View options and in-view filters / search       | [view-controls.js](../../src/js/views/view-controls.js) | On change / input                               | Toggle back, Escape clears search, or `Reset`         | Follows Rule 1 (also bin, history, stats, help, nav)     |
 | Task, Lists, and Foods add bars                 | [add-bar.js](../../src/js/views/add-bar.js)             | `Add` / `Add anyway` or Enter                   | Escape clears; Delete goes to bin or Undo             | Follows Rules 1 and 3 (also Lists and Foods)             |
 | Due and repeat date picker                      | [due-picker.js](../../src/js/views/due-picker.js)       | `Set` or Enter; Escape closes                   | Edit tag; Escape cancels before writing               | Breaks Rules 2 & 3: add `Cancel` before `Set` (T0444)    |
@@ -1380,8 +1384,8 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - A deleted task opens read-only with a Restore button (`BIN-6`).
   It hides Clear, Add to list, chip remove buttons, Add entry, Select, entry Edit and Remove, History Edit entries, add note, and Danger zone.
 - [task-editor.js](../../src/js/views/task-editor.js) and [notes.js](../../src/js/views/notes.js) build it.
-- Escape closes the editor today after saving a text field.
-  Under [Form Commit Controls](#form-commit-controls), Escape in a field restores its on-focus value (T0442).
+- Escape in a field changed since it got focus restores its on-focus value; nothing saves and the editor stays.
+  Escape again, or from an unchanged field or a button, closes the editor ([Form Commit Controls](#form-commit-controls) Rule 1).
   The panel asks `"Discard changes?"` before Close or Escape drops a dirty edit; a note edit is the first (T0437).
   Escape inside an open Status Add entry form or inline entry edit cancels that form first without closing the editor.
 - A due time without a date shows "Enter a date to set a time." on the date field.

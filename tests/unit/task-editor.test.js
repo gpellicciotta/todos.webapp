@@ -166,6 +166,90 @@ describe('createEditorPanel', () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 
+  describe('Escape in a field (Rule 1)', () => {
+    let close;
+    let changed;
+    let slot;
+    const escape = (control) => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      control.dispatchEvent(event);
+      return event;
+    };
+
+    beforeEach(() => {
+      close = vi.fn();
+      changed = false;
+      slot = document.querySelector('[data-editor-slot]');
+      panel = createEditorPanel({
+        slot, close, editors: { task: (view) => {
+          view.body.innerHTML = '<textarea id="text">Buy paint</textarea><input id="due" type="date" value="2026-11-08">'
+            + '<input id="pick" role="combobox"><input id="done" type="checkbox"><textarea id="draft" data-escape-keeps></textarea>';
+          return { destroy: vi.fn(), hasChanges: () => changed };
+        } },
+      });
+      panel.update(route('task'));
+    });
+
+    it('restores the on-focus value of a changed field without saving or closing, and closes on the next Escape', () => {
+      const text = document.getElementById('text');
+      const events = [];
+      for (const type of ['input', 'change']) {
+        text.addEventListener(type, () => events.push(type));
+      }
+      text.focus();
+      text.value = 'Buy blue paint';
+      expect(escape(text).defaultPrevented).toBe(true);
+      expect(text.value).toBe('Buy paint');
+      expect(events).toEqual(['input']);
+      expect(document.activeElement).toBe(text);
+      expect(close).not.toHaveBeenCalled();
+      escape(text);
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(events).toEqual(['input']);
+    });
+
+    it('restores a date field whose change already saved it, firing change again so the restored value saves', () => {
+      const due = document.getElementById('due');
+      const changes = [];
+      due.addEventListener('change', () => changes.push(due.value));
+      due.focus();
+      due.value = '2026-12-01';
+      due.dispatchEvent(new Event('change', { bubbles: true }));
+      escape(due);
+      expect(due.value).toBe('2026-11-08');
+      expect(changes).toEqual(['2026-12-01', '2026-11-08']);
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it('restores without asking "Discard changes?", and asks on the Escape that closes a panel with changes', () => {
+      changed = true;
+      const text = document.getElementById('text');
+      text.focus();
+      text.value = 'Buy blue paint';
+      escape(text);
+      expect(slot.querySelector('dialog')).toBeNull();
+      escape(text);
+      expect(slot.querySelector('dialog').open).toBe(true);
+      expect(close).not.toHaveBeenCalled();
+    });
+
+    it('closes from a combobox, a checkbox, and a field that keeps its text on Escape', () => {
+      for (const [id, value] of [['pick', 'Ho'], ['draft', 'Ask about the primer']]) {
+        const control = document.getElementById(id);
+        control.focus();
+        control.value = value;
+        escape(control);
+        expect(control.value).toBe(value);
+      }
+      const done = document.getElementById('done');
+      done.focus();
+      done.click();
+      escape(done);
+      expect(done.checked).toBe(true);
+      expect(close).toHaveBeenCalledTimes(3);
+    });
+  });
+
   it('puts a heading in place of the title, which then names the panel (TSK-23)', () => {
     const slot = document.querySelector('[data-editor-slot]');
     panel = createEditorPanel({
@@ -1191,9 +1275,12 @@ describe('mountTaskEditor', () => {
     const label = document.querySelector(`label[for="${note.id}"]`);
     expect(label.textContent).toBe('Add or search notes');
     expect(label.classList.contains('field__label--hidden')).toBe(true);
+    // Escape keeps the typed draft and closes the panel instead of restoring the empty field.
+    note.focus();
     note.value = 'Ask about the primer';
     note.dispatchEvent(new Event('input', { bubbles: true }));
     note.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(note.value).toBe('Ask about the primer');
     expect(close).toHaveBeenCalledTimes(1);
     panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
     panel.update({ name: 'task', view: 'tasks', editor: 'task', params: { taskId: 't1' } });
@@ -1232,9 +1319,32 @@ describe('mountTaskEditor', () => {
     expect(store.updateRules).toHaveBeenCalledTimes(1);
   });
 
-  it('saves an edited description once when Escape closes the editor after its change saved it', async () => {
+  it('restores the on-focus description and due time on Escape without saving or closing (Rule 1)', async () => {
     const description = document.querySelector('textarea[name="description"]');
-    // Escape blurs the field first, whose change event saves it, then the panel closes.
+    const time = document.querySelector('input[name="due-clock"]');
+    const escape = (control) => control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    description.focus();
+    description.value = 'Buy blue paint';
+    escape(description);
+    expect(description.value).toBe('Buy paint');
+    time.focus();
+    time.value = '10:30';
+    escape(time);
+    expect(time.value).toBe('');
+    time.blur();
+    description.focus();
+    description.blur();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(close).not.toHaveBeenCalled();
+    panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(store.updateTask).not.toHaveBeenCalled();
+    expect(store.updateRules).not.toHaveBeenCalled();
+  });
+
+  it('saves an edited description once when the editor closes after its change saved it', async () => {
+    const description = document.querySelector('textarea[name="description"]');
+    // Leaving the field fires its change event, which saves it, then the panel closes.
     change(description, 'Buy blue paint');
     panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
     await new Promise((resolve) => setTimeout(resolve, 0));

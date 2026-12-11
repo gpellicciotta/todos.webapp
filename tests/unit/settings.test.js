@@ -927,6 +927,65 @@ describe('Food catalogue setting', () => {
   });
 });
 
+describe('Escape in a Settings field (Rule 1)', () => {
+  /**
+   * Mount Settings over in-memory storage.
+   * @param {string} state the session state
+   * @param {object} seed stored values by key, written as JSON
+   * @returns {{view: HTMLElement, data: Map}} the parts
+   */
+  function mountWith(state, seed = {}) {
+    const view = document.body.appendChild(document.createElement('div'));
+    const data = new Map(Object.entries(seed).map(([key, value]) => [key, JSON.stringify(value)]));
+    const storage = { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key) };
+    const session = {
+      state: () => state,
+      account: () => (state === 'local' ? null : { name: 'Jane Doe', email: 'jane@example.com', server: 'https://todos.example.com' }),
+      serverUrl: () => 'https://todos.example.com',
+      subscribe: () => () => {},
+    };
+    mountSettings(view, { session, toaster: { show: vi.fn() }, getStorage: () => storage, deviceTimezone: () => 'Europe/Brussels' });
+    return { view, data };
+  }
+  const escape = (control) => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    control.dispatchEvent(event);
+    return event;
+  };
+
+  it('restores the on-focus Server URL without saving it', () => {
+    const { view, data } = mountWith('local', { 'todos.server-url': 'https://todos.example.com' });
+    const input = view.querySelector('#settings-server-url');
+    input.focus();
+    input.value = 'https://typo.example';
+    expect(escape(input).defaultPrevented).toBe(true);
+    expect(input.value).toBe('https://todos.example.com');
+    input.blur();
+    expect(JSON.parse(data.get('todos.server-url'))).toBe('https://todos.example.com');
+    expect(document.activeElement).not.toBe(input);
+  });
+
+  it('restores a digest time whose change already saved it, and saves the restored time', () => {
+    const { view, data } = mountWith('connected', { 'todos.daily-digest': { enabled: true, time: '07:30' }, timezone: 'Europe/Brussels' });
+    const time = view.querySelector('[data-daily-digest="time"]');
+    time.focus();
+    time.value = '09:15';
+    time.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: true, time: '09:15' });
+    escape(time);
+    expect(time.value).toBe('07:30');
+    expect(JSON.parse(data.get('todos.daily-digest'))).toEqual({ enabled: true, time: '07:30' });
+  });
+
+  it('leaves an unchanged field alone', () => {
+    const { view } = mountWith('connected', { 'todos.daily-digest': { enabled: true, time: '07:30' }, timezone: 'Europe/Brussels' });
+    const zone = view.querySelector('[data-daily-digest="timezone"]');
+    zone.focus();
+    expect(escape(zone).defaultPrevented).toBe(false);
+    expect(zone.value).toBe('Europe/Brussels');
+  });
+});
+
 describe('Daily email digest in Settings', () => {
   function mountDigest({ state = 'connected', seed = {}, deviceZone = 'Europe/Brussels', storage: customStorage } = {}) {
     const view = document.body.appendChild(document.createElement('div'));

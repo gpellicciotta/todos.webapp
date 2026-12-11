@@ -107,6 +107,8 @@ export function createNoteThread({ document: doc = globalThis.document, store, t
   add.className = 'note-thread__add';
   const field = createEditorField(doc, { label: STRINGS.placeholder, name: 'new-note', tag: 'textarea', hideLabel: true });
   field.control.placeholder = STRINGS.placeholder;
+  // Escape closes the panel and keeps the typed draft instead of emptying the field.
+  field.control.dataset.escapeKeeps = '';
   field.control.value = drafts.get(taskId) ?? '';
   field.control.addEventListener('input', () => {
     drafts.set(taskId, field.control.value);

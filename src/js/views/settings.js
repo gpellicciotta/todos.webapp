@@ -9,6 +9,7 @@
  * Export backup saves the backup file at once and names it in a toast (`BAK-1`, `BAK-4`); Import backup opens its dialog.
  * In local mode the Connection section explains connected mode, and Connect opens the connect screen.
  * The server URL is kept per device and checked on change (`CON-12`); an empty field restores the default.
+ * Escape in a changed text or time field restores its on-focus value, as in the editors (Rule 1).
  * Connected, the section names the account, its server, the sync state, and a Sync log link; the URL cannot change (`CON-11`).
  * Delete all data erases this device after an offer to export first and a typed DELETE; connected, it also erases the account's data (`BAK-15`).
  * Disconnect asks first; with pending changes it offers Sync and disconnect (`CON-7`, `CON-10`, `TEC-18`).
@@ -28,6 +29,7 @@ import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { downloadJson } from '../../vendor/design/js/file-download.js';
 import { applyTheme } from '../ui/layout.js';
+import { attachFieldRestore } from '../ui/field-restore.js';
 import { VERSION } from '../version.js';
 import { openImportDialog, plural } from './import-dialog.js';
 import { SYNC_STRINGS } from './sync-indicator.js';
@@ -1228,6 +1230,13 @@ export function mountSettings(view, {
   const calendar = section(doc, 'calendar-feed', 'Calendar feed');
   const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
   root.append(appearance.element, adding.element, sidebar.element, reminders.element, dailyDigest.element, calendar, foods.element, data.element, connection.element);
+  // Escape in a changed text or time field restores its on-focus value (Rule 1); dialogs keep their own Escape.
+  const fields = attachFieldRestore(root);
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !event.defaultPrevented && fields.restore(event.target)) {
+      event.preventDefault();
+    }
+  });
   view.replaceChildren(root);
   // The calendar link is the one part that comes from the service.
   const ready = within(calendarFeed.idle());

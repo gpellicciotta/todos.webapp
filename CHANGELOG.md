@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Made Escape in a changed editor or Settings field restore its on-focus value without saving or closing; Escape again closes.
 - FrontEnd: Removed doubled dividers between task editor Configuration sections.
 - FrontEnd: Gave new food drafts a secondary Cancel and primary Create, and unit edits a Cancel and Save, both guarded on a dirty close.
 - FrontEnd: Moved to support.webapp 0.6.1, so a keyboard-closed actions menu shows its button's label instead of logging a tooltip error.
