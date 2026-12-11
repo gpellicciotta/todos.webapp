@@ -1,6 +1,7 @@
 ---
 id: T0434
 owner: "@claude"
+session: claude-20261211-423cd6
 needs: []
 branch: task/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
 worktree: .plan/work/T0434-show-pulsing-skeleton-placeholders-instead-of-the-spinner
