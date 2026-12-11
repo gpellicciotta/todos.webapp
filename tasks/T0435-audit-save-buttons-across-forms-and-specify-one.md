@@ -5,7 +5,7 @@ session: antigravity-20261211-c5c608
 needs: []
 branch: task/T0435-audit-save-buttons-across-forms-and-specify-one
 worktree: .plan/work/T0435-audit-save-buttons-across-forms-and-specify-one
-status: suspended
+status: active
 started_at: "2026-12-11T02:16:07Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 747.5, input: 369668, output: 51344, cache_read: 13762230}
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T02:28:46Z"
 work_duration: 761.5
+reviewed_by: "@gpellicciotta"
 ---
 # T0435: Audit Save buttons across forms and specify one rule for when a form shows Save
 
@@ -70,4 +71,8 @@ Size estimate: 2 files, 120 lines
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 rejected by @gpellicciotta: Restate the rule as the owner's three plain rules and redo the audit.
+  - Findings: [review-findings-1.md](T0435-audit-save-buttons-across-forms-and-specify-one/review-findings-1.md).
 
