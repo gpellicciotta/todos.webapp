@@ -59,3 +59,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   - 2706 unit tests passed.
   - 162 Playwright tests passed.
 
+- [2026-12-11] **[Visual]**
+  Saved before and after screenshots of the tab strip and History at 390 and 1280 px in screenshots/.
+  - Linked from validation-proof.md.
+
