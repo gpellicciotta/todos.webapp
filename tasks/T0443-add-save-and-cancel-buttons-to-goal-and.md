@@ -19,7 +19,7 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
 
 ## Task Execution Steps
 - [x] **[Implement]** Add failing unit and e2e tests for Goal and Recurrence Save and Cancel buttons.
-- [ ] **[Verify]**    Run task-editor unit tests and confirm the new tests fail.
+- [x] **[Verify]**    Run task-editor unit tests and confirm the new tests fail.
 - [ ] **[Implement]** Add explicit Save and Cancel commit flow to Goal and Recurrence in `task-editor.js`.
 - [ ] **[Verify]**    Run task-editor unit and e2e tests at 390 and 1280 px with screenshots.
 - [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
