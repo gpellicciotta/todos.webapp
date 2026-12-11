@@ -1,0 +1,18 @@
+{"schema": 1,
+ "completed": [
+  {"item": "Failing unit and browser tests for the skeletons", "evidence": "uncommitted edits to tests/unit/layout.test.js, tests/unit/task-editor.test.js, tests/e2e/shell.spec.js, tests/e2e/task-editor.spec.js; steps 1-2 checked"},
+  {"item": "Red phase confirmed", "evidence": "vitest 15 failed / 226 passed; playwright 7 failed before implementation (Execution Log)"},
+  {"item": "Skeletons replace the spinner in views and editor panels", "evidence": "uncommitted src/js/ui/skeleton.js, layout.js, editor-panel.js, dom.js, app-chrome.css, tokens.css, index.html, service-worker.js"},
+  {"item": "Unit suite, lint, service worker check, browser tests", "evidence": "vitest 2744 passed; eslint exit 0; check-sw OK; full playwright 592 passed"},
+  {"item": "Before and after screenshots at 390 and 1280 px", "evidence": "before-*.png and after-*.png in the companion directory"},
+  {"item": "Spec and CHANGELOG updated", "evidence": "uncommitted docs/specs/ui-design.md, visual-style-guide.md, CHANGELOG.md"}
+ ],
+ "remaining": [
+  "Rerun the final unit, lint, and service worker checks after the doc edits (the last run was interrupted)",
+  "Write validation-proof.md with verbatim outputs",
+  "Update technical-spec.md declared files and log the size note (14 files, 742 lines; undeclared tokens.css, index.html)",
+  "Check steps 3-6, run plan tasks validate --completion, and commit to the task branch"
+ ],
+ "next_action": "Rerun vitest, eslint, and check-sw-version, record the outputs in validation-proof.md, then commit the work.",
+ "blocker": null,
+ "scope": null}
