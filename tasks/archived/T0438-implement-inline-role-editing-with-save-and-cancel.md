@@ -4,9 +4,9 @@ owner: ~
 needs: [T0435]
 branch: —
 worktree: —
-status: ready
+status: cancelled
 started_at: —
-ended_at: —
+ended_at: "2026-12-11T08:20:26Z"
 review: human
 preview: none
 protocol: standard
@@ -30,4 +30,7 @@ Replace immediate save-on-change role selects in `src/js/views/sharing.js` with 
 
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-11] **[Cancelled]**
+  Role changes are one field that picking the old role reverts, so Rule 1 allows saving on change.
 
