@@ -43,3 +43,6 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Verify]**
   New unit, Playwright, and wireframe tests fail on the five-tab editor; the moved Stats tests run in the Stats view.
 
+- [2026-12-11] **[Implement]**
+  Removed the editor's Stats tab and small tab font; History of a recurring task now starts with History and Stats links.
+
