@@ -39,3 +39,6 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Read]**
   Read the Stats spec, both stats.js modules, the row CSS, and the existing tests; the wireframes use the app stylesheet.
 
+- [2026-12-11] **[Verify]**
+  New unit and Playwright tests fail before the implementation: 8 unit cases and 5 Playwright tests.
+
