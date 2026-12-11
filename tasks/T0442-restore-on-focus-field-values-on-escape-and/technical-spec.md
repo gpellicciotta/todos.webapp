@@ -4,6 +4,11 @@
 - src/js/views/task-editor.js
 - src/js/views/list-editor.js
 - src/js/views/foods.js
+- src/js/views/notes.js
+- src/js/ui/field-restore.js
+- src/index.html
+- src/service-worker.js
+- docs/specs/ui-design.md
 - tests/unit/settings.test.js
 - tests/unit/task-editor.test.js
 - tests/e2e/task-editor.spec.js
@@ -14,3 +19,4 @@
 
 Completion check: `npx vitest run tests/unit/task-editor.test.js tests/unit/settings.test.js` and `npx playwright test tests/e2e/task-editor.spec.js` pass.
 Size estimate: 8 files, 240 lines
+Size note: Measured 9 counted files and 297 lines; tests take most lines, and the precache list and preload follow the new module.
