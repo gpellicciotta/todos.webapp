@@ -67,3 +67,9 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - [2026-12-11] **[Implement]**
   Moved the close button into the top bar in layout.js and removed the .utility-close row and styles.
 
+- [2026-12-11] **[Verify]**
+  Unit, lint, service worker, and full Playwright suites passed; see validation-proof.md.
+  - Vitest: 2738 passed.
+  - Playwright: 605 passed.
+  - Lint and check:sw exit 0.
+
