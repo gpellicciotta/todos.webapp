@@ -31,3 +31,7 @@ Found on `main` at `a586c829` while pre-reviewing T0442; see the technical spec 
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Verify]**
+  The recorded red run failed at both widths on the extra HR; its original command was not recorded.
+
