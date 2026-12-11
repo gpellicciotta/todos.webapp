@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 127.3, input: 42, output: 8365, cache_read: 1291125, cache_write: 60655}
 ---
 # T0441: Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button
 
