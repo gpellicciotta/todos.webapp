@@ -5,7 +5,7 @@ session: claude-20261211-ac1f95
 needs: []
 branch: task/T0442-restore-on-focus-field-values-on-escape-and
 worktree: .plan/work/T0442-restore-on-focus-field-values-on-escape-and
-status: suspended
+status: active
 started_at: "2026-12-11T13:53:28Z"
 ended_at: —
 review: human
@@ -14,9 +14,10 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2072.1, input: 36, output: 7122, cache_read: 2743529, cache_write: 17904}
 work_duration: 3145.0
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T14:45:51Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0442: Restore on-focus field values on Escape and ask Discard changes on dirty panel close
 
@@ -29,7 +30,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 - [x] **[Implement]** Update `editor-panel.js`, `settings.js`, `task-editor.js`, `list-editor.js`, and `foods.js`.
 - [x] **[Verify]**    Run unit and e2e tests and capture before and after screenshots of Discard changes.
 - [x] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
@@ -57,4 +58,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta: Escape restores changed fields in the editors and Settings; a second Escape closes.
 
