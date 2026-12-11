@@ -7,6 +7,7 @@
  * and a newer store version in another tab shows a lasting banner with Reload.
  * The vendored components draw their icons from the look sprite, which the app names once at start.
  * A start-up failure shows an error banner.
+ * A view shows once its screen has its first data; Help shows at once with its own loading cards.
  * Moving to another view moves focus to the main column, which the route title labels, unless an editor opens.
  * Shortcuts, outside text fields: `n` focuses the shell's `[data-shortcut~="add"]` element and `/` its
  * `[data-shortcut~="search"]` element, each a no-op while the view has none; Escape closes an open editor.
@@ -34,7 +35,8 @@ import { createSession } from './sync/session.js';
 import { createServerInfo } from './sync/server-info.js';
 import { mountInbox } from './ui/inbox.js';
 import { applyTheme, readThemePreference, renderShell, STRINGS } from './ui/layout.js';
-import { createRouter, DEFAULT_HASH, formatRoute, shouldFocusMain } from './ui/router.js';
+import { createRouter, DEFAULT_HASH, formatRoute, parseRoute, shouldFocusMain } from './ui/router.js';
+import { INDICATOR_DELAY } from './ui/dom.js';
 import { mountAllTasks } from './views/all-tasks.js';
 import { createEditorPanel } from './views/editor-panel.js';
 import { mountFoodEditor, mountFoods } from './views/foods.js';
@@ -167,6 +169,27 @@ function inTextField(event) {
 }
 
 /**
+ * Wait for a view to show, unless another view takes over first, so a slow view never delays the next route.
+ * @param {Promise<unknown>} shown resolves once the view shows
+ * @param {{viewKey: string}} route the route of the view
+ * @returns {Promise<boolean>} false when another view took over
+ */
+function showsBeforeLeaving(shown, route) {
+  return new Promise((resolve, reject) => {
+    const leave = () => {
+      if (parseRoute(location.hash)?.viewKey !== route.viewKey) {
+        window.removeEventListener('hashchange', leave);
+        resolve(false);
+      }
+    };
+    window.addEventListener('hashchange', leave);
+    // The hash may have changed while the route rendered, before this listener.
+    leave();
+    shown.finally(() => window.removeEventListener('hashchange', leave)).then(() => resolve(true), reject);
+  });
+}
+
+/**
  * Start the app.
  * @returns {Promise<void>} resolves once the first route rendered
  */
@@ -259,7 +282,7 @@ async function start() {
   /**
    * Render a route; a list that does not exist opens All tasks with a toast.
    * @param {object} route the route
-   * @returns {Promise<void>}
+   * @returns {Promise<boolean|void>} false when another view took over before this one showed
    */
   async function onRoute(route) {
     // Without a connection the inbox has nothing to show and sends no request (`LOC-3`, `NTF-6`).
@@ -293,14 +316,20 @@ async function start() {
     }
     screen.controller?.update(route);
     editorPanel.update(route);
-    if (mounted) {
-      // The router restores the scroll position once this settles, so the rows must exist by then.
-      await screen.controller?.idle?.();
+    // Focus that the user moves elsewhere while the view loads stays there.
+    const focused = document.activeElement;
+    let shows = true;
+    const ready = mounted ? screen.controller?.idle?.() : null;
+    if (ready) {
+      // The router restores the scroll position once this settles, so the rows must show by then.
+      // Help shows its page at once, with a loading state on each card.
+      shows = await showsBeforeLeaving(route.view === 'help' ? ready : shell.holdView(ready), route);
     }
-    if (shouldFocusMain(shownViewKey, route)) {
+    if (shows && shouldFocusMain(shownViewKey, route) && [focused, document.body].includes(document.activeElement)) {
       shell.main.focus({ preventScroll: true });
     }
     shownViewKey = route.viewKey;
+    return shows;
   }
 
   router = createRouter({
@@ -366,8 +395,9 @@ async function start() {
 
   // The first view paints before the sidebar and the start-up maintenance read the store, so the view opens sooner (`TEC-16`).
   router.start();
-  await router.idle();
-  await screen?.controller?.idle?.();
+  const firstView = router.idle().then(() => screen?.controller?.idle?.());
+  // A view that waits for the service must not hold back the sidebar and the maintenance.
+  await Promise.race([firstView, new Promise((resolve) => setTimeout(resolve, INDICATOR_DELAY))]);
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
   try {
     await refreshNav();
@@ -382,6 +412,7 @@ async function start() {
     shell.showBanner(MESSAGES.storeFailed);
     return;
   }
+  await firstView;
   document.documentElement.dataset.shell = 'ready';
 }
 

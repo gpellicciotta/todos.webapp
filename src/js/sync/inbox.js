@@ -172,6 +172,12 @@ export function createInbox({ session, fetch = (...args) => globalThis.fetch(...
     refresh,
 
     /**
+     * Wait for the first answer of a connection.
+     * @returns {Promise<void>} resolves once a load settled, at once after one or without a connection
+     */
+    settled: () => (status === 'idle' ? refresh() : Promise.resolve()),
+
+    /**
      * Mark a notification read.
      * @param {number} id the notification identifier
      * @returns {Promise<boolean>} true when done

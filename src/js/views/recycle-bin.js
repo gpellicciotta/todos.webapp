@@ -258,6 +258,11 @@ export function mountRecycleBin(view, {
   selectedCount.setAttribute('aria-live', 'polite');
   bulk.append(selectAllRow, selectedCount);
   root.append(header, toolbar, find, note, bulk, list, noMatch, empty);
+  // Everything shows with the first read of the bin, so no note or empty state precedes the entries.
+  for (const part of [toolbar, find, note, bulk, list, noMatch, empty, more]) {
+    part.hidden = true;
+  }
+  actions.setVisible(false);
   view.replaceChildren(root);
 
   /**
@@ -821,7 +826,7 @@ export function mountRecycleBin(view, {
   const unsubscribe = store.subscribe(refresh);
   // Days ago and days left follow the clock past midnight, so the rows render again only on a new local date.
   const timer = setInterval(() => {
-    if (now().toDateString() !== shownDay) {
+    if (shownDay !== null && now().toDateString() !== shownDay) {
       render();
     }
   }, REDRAW_MS);

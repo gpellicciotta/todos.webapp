@@ -11,16 +11,13 @@
  */
 
 import { createField } from '../../vendor/design/js/field.js';
+import { INDICATOR_DELAY, loadingIndicator } from '../ui/dom.js';
 import { spriteIcon } from './task-list.js';
 
 /** Panel strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
-  loading: 'Loading…',
   close: { task: 'Close the task editor', list: 'Close the list editor', food: 'Close the food editor', 'view-options': 'Close the view options' },
 });
-
-/** A panel that is ready within this many milliseconds shows no loading indicator. */
-const INDICATOR_DELAY = 300;
 
 let instances = 0;
 
@@ -79,13 +76,7 @@ export function createEditorPanel({ slot, editors, close, context = {}, fallback
   /** Float the loading indicator: over the previous panel, or else over the main column. */
   function showWaiting() {
     wait.classList.toggle('editor-wait--panel', Boolean(open));
-    const spinner = doc.createElement('span');
-    spinner.className = 'spinner';
-    spinner.setAttribute('aria-hidden', 'true');
-    const text = doc.createElement('span');
-    text.className = 'visually-hidden';
-    text.textContent = STRINGS.loading;
-    wait.replaceChildren(spinner, text);
+    wait.replaceChildren(...loadingIndicator(doc));
   }
 
   /** Drop the editor that is not ready yet. */

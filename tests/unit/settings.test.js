@@ -1069,3 +1069,36 @@ describe('sections that moved to Help', () => {
     expect(view.textContent).not.toContain('Requirements and source code');
   });
 });
+
+describe('Settings before its first data', () => {
+  it('is ready only once the calendar feed loaded, and moves focus to a linked section after that', async () => {
+    const view = document.body.appendChild(document.createElement('div'));
+    const session = {
+      state: () => 'connected',
+      account: () => ({ name: 'Jane Doe', email: 'jane@example.com', server: 'https://todos.example.com' }),
+      subscribe: () => () => {},
+    };
+    let reply;
+    const api = { send: () => new Promise((resolve) => {
+      reply = resolve;
+    }) };
+    const navigate = vi.fn();
+    const screen = mountSettings(view, { session, api, navigate, toaster: { show: vi.fn() }, getStorage: () => null });
+    screen.update({ name: 'settings', query: 'section=data' });
+    let ready = false;
+    screen.idle().then(() => {
+      ready = true;
+    });
+    await settle();
+    await settle();
+    expect(ready).toBe(false);
+    const heading = view.querySelector('#settings-data');
+    expect(document.activeElement).not.toBe(heading);
+    reply({ ok: true, status: 200, body: [] });
+    await settle();
+    await settle();
+    expect(ready).toBe(true);
+    expect(document.activeElement).toBe(heading);
+    screen.destroy();
+  });
+});

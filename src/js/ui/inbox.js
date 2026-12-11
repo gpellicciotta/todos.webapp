@@ -9,6 +9,8 @@
  * The view lists the notifications, most recent first, under the unread and total summary, each with Open
  * for a safe action link. Checked rows take Mark read and Discard from the toolbar, one request each;
  * Discard with every row checked clears the inbox in one request. The top bar names the view, so it has no heading.
+ * Until the first load of a connection settles, the view is not ready; after `SERVER_WAIT` it shows the package's
+ * loading status, never the empty state.
  * An unread notification that asks for a banner also shows as a banner with Dismiss, which marks it read.
  * The banner, in the shell's full-width broadcast bar, shows the most severe, then newest, one;
  * with more, its "View all" link opens the inbox view.
@@ -19,7 +21,7 @@
 import { actionLink } from '../sync/inbox.js';
 import { createInbox, createUnreadButton, INBOX_ACTION_EVENT } from '../../vendor/design/js/inbox.js';
 import { attachNotices } from '../../vendor/design/js/notices.js';
-import { make } from './dom.js';
+import { make, within } from './dom.js';
 
 /** The route of the inbox view. */
 export const INBOX_HASH = '#/inbox';
@@ -246,7 +248,7 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
  * @param {object} options.inbox the inbox
  * @param {{show: (message: string) => void}} options.toaster the toaster
  * @param {object} [options.session] the session, for the server of relative action links
- * @returns {{update: () => void, destroy: () => void}} the screen controller
+ * @returns {{update: () => void, idle: () => Promise<unknown>, destroy: () => void}} the screen controller
  */
 export function mountInbox(view, { inbox, toaster, session }) {
   const doc = view.ownerDocument;
@@ -302,12 +304,21 @@ export function mountInbox(view, { inbox, toaster, session }) {
     }
   }
 
+  /** @returns {boolean} true while the connection has not answered yet */
+  const waiting = () => inbox.status() === 'idle' && session?.state() === 'connected';
+  const ready = waiting() ? within(inbox.settled()) : Promise.resolve();
+
   /** Rebuild the rows, keeping the focus on the same control or its nearest neighbor. */
   function render() {
     const focused = doc.activeElement && list.element.contains(doc.activeElement) ? doc.activeElement : null;
     const id = focused?.closest('[data-inbox-item]')?.dataset.inboxItem ?? null;
     const control = controlSelector(focused);
-    list.setNotifications(inbox.list().map((item) => toPackage(item, session?.account()?.server)));
+    if (waiting()) {
+      list.setLoading(true);
+    }
+    else {
+      list.setNotifications(inbox.list().map((item) => toPackage(item, session?.account()?.server)));
+    }
     dropRowActions();
     openInNewTab(list.element, '[data-inbox-action="open"]');
     note.hidden = inbox.status() !== 'offline';
@@ -336,6 +347,12 @@ export function mountInbox(view, { inbox, toaster, session }) {
   return {
     /** Routes within the view change nothing. */
     update() {},
+
+    /**
+     * Wait for the first answer of the service, at most `SERVER_WAIT`.
+     * @returns {Promise<unknown>} resolves once the view may show
+     */
+    idle: () => ready,
 
     /** Stop following the inbox and empty the view. */
     destroy() {

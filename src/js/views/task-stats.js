@@ -537,7 +537,8 @@ export function createTaskStats({ document: doc, store, taskId, api = null, sess
         });
       }
       const next = await read(replies ?? [null, null]);
-      if (mine !== ticket) {
+      // Until the first draw, a replaced read still draws, so repeated store changes cannot keep the stats blank.
+      if (mine !== ticket && data) {
         return latest;
       }
       data = next;

@@ -645,8 +645,15 @@
 /*
  * Editor wait: the loading spinner of a panel that is not ready yet. It floats over the area being loaded,
  * taking no room and no pointer events: over the main column, or over the previous panel while switching editors.
+ * View wait: the same spinner at the top center of the blank main column, while a view waits for its first data.
  */
-.editor-wait {
+/* A view, its add bar, and its actions button keep their room but stay out of sight until the view is ready. */
+:is(.app__view, .app__action-bar, .app__view-actions)[data-pending] {
+  visibility: hidden;
+}
+
+.editor-wait,
+.view-wait {
   grid-area: main;
   align-self: start;
   justify-self: center;
@@ -657,7 +664,8 @@
   pointer-events: none;
 }
 
-.editor-wait:not(:empty) {
+.editor-wait:not(:empty),
+.view-wait:not(:empty) {
   padding: var(--space-2);
   background-color: var(--color-surface);
   box-shadow: var(--elevation-2);

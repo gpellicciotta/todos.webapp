@@ -192,6 +192,16 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - A banner area above the view holds lasting notices, such as a newer version in another tab with Reload.
   Its slots hide while empty, so the area takes no room without a banner.
 - Moving to another view moves focus to the main column, which the route title labels.
+- **[Decided]** A view shows only once its screen has its first data, so no empty state, note, or toolbar precedes it.
+  Rejected: keeping the previous view, which would sit under the next view's title.
+  - Until then the main column stays blank, and the view's add bar and actions button wait with it.
+  - After 300 ms, a spinner with a hidden "Loading…" status shows at the top center of the main column.
+  - It hides when the view shows, or when another route replaces it, which never waits.
+  - Server reads wait at most 5 seconds; then local data shows, and a late reply updates it in place.
+  - Stats waits for the occurrence reads, Settings for the calendar link, and Inbox for its first fetch.
+  - An Inbox without an answer after 5 seconds shows "Loading notifications…" instead of its empty state.
+  - Help shows at once, with its per-card loading states.
+  - Scroll restore and focus moves follow the reveal; focus that the user moved while waiting stays there.
 - Views: `tasks`, `lists`, `list`, `bin`, `settings`, and `sync-log`.
 - The `[data-editor-slot]` element names the open editor in `data-editor`: `task`, `list`, or empty.
   [editor-panel.js](../../src/js/views/editor-panel.js) mounts the editor of the route and unhides the slot once it is ready.

@@ -162,6 +162,32 @@ describe('createRouter', () => {
     expect(scroller.scrollTop).toBe(40);
   });
 
+  it('neither restores nor saves the scroll of a view that a newer route replaced before it showed', async () => {
+    const win = fakeWindow('#/tasks');
+    const scroller = { scrollTop: 0 };
+    let shows = true;
+    const router = createRouter({ window: win, scroller, onRoute: async () => shows, onUnknown: () => {} });
+    router.start();
+    await router.idle();
+    router.navigate('#/stats');
+    await router.idle();
+    scroller.scrollTop = 120;
+    router.navigate('#/tasks');
+    await router.idle();
+    shows = false;
+    scroller.scrollTop = 7;
+    router.navigate('#/stats');
+    await router.idle();
+    expect(scroller.scrollTop).toBe(7);
+    scroller.scrollTop = 0;
+    shows = true;
+    router.navigate('#/bin');
+    await router.idle();
+    router.navigate('#/stats');
+    await router.idle();
+    expect(scroller.scrollTop).toBe(120);
+  });
+
   it('keeps restoring a scroll the browser clamps while rows off screen grow the content', async () => {
     const win = fakeWindow('#/tasks');
     let max = 100;

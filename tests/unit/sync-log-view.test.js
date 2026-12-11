@@ -231,3 +231,34 @@ describe('the seen marker', () => {
     expect(createSeenMarker({ getStorage: () => storage }).get()).toBe('2026-11-07T09:00:00.000Z');
   });
 });
+
+describe('the Sync log before its first data', () => {
+  it('is idle only once the entries of the newest read show', async () => {
+    const reads = [];
+    const store = {
+      queue: { log: () => new Promise((resolve) => reads.push(resolve)) },
+    };
+    let changed;
+    const sync = {
+      state: () => ({ status: 'synced' }),
+      subscribe: (listener) => {
+        changed = listener;
+        return () => {};
+      },
+    };
+    const view = document.body.appendChild(document.createElement('div'));
+    const screen = mountSyncLog(view, { store, seen: { mark: () => {} }, sync });
+    let idle = false;
+    screen.idle().then(() => {
+      idle = true;
+    });
+    changed();
+    reads[0]([]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(idle).toBe(false);
+    reads[1]([]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(idle).toBe(true);
+    screen.destroy();
+  });
+});

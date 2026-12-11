@@ -99,6 +99,32 @@ describe('mountRecycleBin', () => {
     return { store, toaster, navigate };
   }
 
+  it('shows no note, toolbar, or empty state before it read the bin', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      document.body.innerHTML = '<div data-view="bin"></div>';
+      let read;
+      const store = {
+        ...fakeStore([]),
+        listBin: () => new Promise((resolve) => {
+          read = resolve;
+        }),
+      };
+      screen = mountRecycleBin(document.querySelector('[data-view]'), { store, toaster: { show: vi.fn() }, navigate: vi.fn() });
+      // Neither the first render nor a minute tick before it shows anything.
+      await Promise.resolve();
+      vi.advanceTimersByTime(60_000);
+      const shown = () => [...document.querySelectorAll('.bin > *:not(.view-header)')].filter((part) => !part.hidden).map((part) => part.className);
+      expect(shown()).toEqual([]);
+      read([]);
+      await screen.idle();
+      expect(shown()).toEqual(['empty-state']);
+    }
+    finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('renders the rows again on the minute tick only once the local date changed', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     try {

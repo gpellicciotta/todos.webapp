@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { goalWords, overviewOf, sortOverview, statsOf } from '../../src/js/core/stats.js';
+import { mountStats } from '../../src/js/views/stats.js';
 
 const DAY = 86_400_000;
 const START = Date.parse('2026-01-01T00:00:00Z');
@@ -270,5 +272,125 @@ describe('goalWords', () => {
     expect(goalWords({ direction: 'at-least', measure: 'time', target: 12_000, unit: null })).toBe('at least 3 h 20 min');
     expect(goalWords({ direction: 'at-most', measure: 'amount', target: 1600, unit: 'kcal' }, 'en-US')).toBe('at most 1,600 kcal');
     expect(goalWords({ direction: 'at-least', measure: 'reading', target: 70, unit: 'kg' })).toBe('latest value at least 70 kg');
+  });
+});
+
+describe('mountStats before its first data', () => {
+  let screen;
+
+  afterEach(() => {
+    screen?.destroy();
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  const task = {
+    id: 't1', description: 'Read a page', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' },
+    'current-occurrence': { occurrence: 3, status: 'in-progress', progress: 1 }, 'last-update-time': '2026-04-01T00:00:00Z',
+  };
+
+  /**
+   * Mount Stats for a connected session whose occurrence reads answer when the test says so.
+   * @param {object} [options] the tasks of the store
+   * @returns {{view: HTMLElement, answer: (body: object[]) => void, change: () => void, ready: () => boolean}} the parts
+   */
+  function mount({ tasks = [task], taskId = null } = {}) {
+    const view = document.body.appendChild(document.createElement('div'));
+    const replies = [];
+    const listeners = new Set();
+    const api = { send: () => new Promise((resolve) => replies.push(resolve)) };
+    const store = {
+      listTasks: async () => tasks,
+      getTask: async (id) => tasks.find((item) => item.id === id),
+      eventsOfTask: async () => [],
+      occurrencesOfTask: async () => series('CF'),
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    };
+    screen = mountStats(view, { store, session: { state: () => 'connected' }, api, now: () => NOW });
+    // The router's first update names the task of a `#/stats/{{task-id}}` route.
+    screen.update({ params: taskId ? { taskId } : {} });
+    let done = false;
+    screen.idle().then(() => {
+      done = true;
+    });
+    return {
+      view,
+      answer: (body) => replies.splice(0).forEach((resolve) => resolve({ ok: true, body })),
+      change: () => listeners.forEach((listener) => listener()),
+      ready: () => done,
+    };
+  }
+
+  const rate = (view) => view.querySelector('.stats-row__rate')?.firstChild.textContent;
+
+  it('draws the rows once the server answered, with no empty state before', async () => {
+    vi.useFakeTimers();
+    const { view, answer, ready } = mount();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(view.querySelector('.empty-state, .stats-row')).toBeNull();
+    expect(ready()).toBe(false);
+    answer(series('CCCC'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rate(view)).toBe('100%');
+    expect(ready()).toBe(true);
+  });
+
+  it('draws the local rows after 5 seconds without an answer, and the late reply updates them in place', async () => {
+    vi.useFakeTimers();
+    const { view, answer, ready } = mount();
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(ready()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(rate(view)).toBe('50%');
+    expect(ready()).toBe(true);
+    view.querySelector('.stats-row__open').focus();
+    answer(series('CCCC'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(rate(view)).toBe('100%');
+    expect(document.activeElement).toBe(view.querySelector('.stats-row__open'));
+  });
+
+  it('is ready within the bound although store changes keep replacing the first read', async () => {
+    vi.useFakeTimers();
+    const { view, change, ready } = mount();
+    await vi.advanceTimersByTimeAsync(3000);
+    change();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ready()).toBe(true);
+    expect(rate(view)).toBe('50%');
+  });
+
+  it('is ready once the empty state shows, when no task repeats', async () => {
+    const { view, ready } = mount({ tasks: [] });
+    await screen.idle();
+    expect(ready()).toBe(true);
+    expect(view.querySelector('.empty-state__title').textContent).toBe('No recurring tasks.');
+  });
+
+  /** The task with the current occurrence that its own stats screen dates. */
+  const started = { ...task, 'current-occurrence': series('CCP')[2] };
+
+  it('is ready once one task\'s stats are drawn, after the server answered', async () => {
+    vi.useFakeTimers();
+    const { view, answer, ready } = mount({ taskId: 't1', tasks: [started] });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ready()).toBe(false);
+    answer([]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ready()).toBe(true);
+    expect(view.querySelector('.stats-view__title').textContent).toBe('Read a page');
+  });
+
+  it('shows one task within the bound although store changes keep replacing the first read', async () => {
+    vi.useFakeTimers();
+    const { view, change, ready } = mount({ taskId: 't1', tasks: [started] });
+    await vi.advanceTimersByTimeAsync(3000);
+    change();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(ready()).toBe(true);
+    expect(view.querySelector('.stats-view__title').textContent).toBe('Read a page');
   });
 });

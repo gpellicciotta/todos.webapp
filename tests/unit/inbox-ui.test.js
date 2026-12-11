@@ -440,3 +440,67 @@ describe('destroy', () => {
     expect(screen.childElementCount).toBe(0);
   });
 });
+
+describe('the inbox view before its first fetch settled', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  /**
+   * Mount the view while the first fetch waits for the test.
+   * @returns {{screen: HTMLElement, page: object, answer: (items: object[]) => void}} the parts
+   */
+  function mountWaiting() {
+    const storage = memoryStorage();
+    storage.setItem('todos.session', JSON.stringify(ACCOUNT));
+    let reply;
+    const fetch = () => new Promise((resolve) => {
+      reply = resolve;
+    });
+    const session = createSession({ getStorage: () => storage, now: () => NOW, fetch });
+    const inbox = createInbox({ session, fetch });
+    inbox.refresh();
+    const screen = document.body.appendChild(document.createElement('div'));
+    const page = mountInbox(screen, { inbox, toaster: { show: vi.fn() }, session });
+    return { screen, page, answer: (items) => reply({ ok: true, status: 200, json: async () => items }) };
+  }
+
+  const visible = (screen, selector) => {
+    const element = screen.querySelector(selector);
+    return Boolean(element) && !element.closest('[hidden]');
+  };
+
+  it('shows the empty state only once the fetch settled, and is ready then', async () => {
+    vi.useFakeTimers();
+    const { screen, page, answer } = mountWaiting();
+    let ready = false;
+    page.idle().then(() => {
+      ready = true;
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(ready).toBe(false);
+    expect(visible(screen, '[data-inbox-empty]')).toBe(false);
+    answer([]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ready).toBe(true);
+    expect(visible(screen, '[data-inbox-empty]')).toBe(true);
+  });
+
+  it('is ready after 5 seconds with the loading status instead of the empty state, and a late reply fills it', async () => {
+    vi.useFakeTimers();
+    const { screen, page, answer } = mountWaiting();
+    let ready = false;
+    page.idle().then(() => {
+      ready = true;
+    });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(ready).toBe(true);
+    expect(visible(screen, '[data-inbox-empty]')).toBe(false);
+    expect(visible(screen, '[data-inbox-loading]')).toBe(true);
+    answer([raw(1)]);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(visible(screen, '[data-inbox-loading]')).toBe(false);
+    expect(screen.querySelectorAll('[data-inbox-item]')).toHaveLength(1);
+  });
+});

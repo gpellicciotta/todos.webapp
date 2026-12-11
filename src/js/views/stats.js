@@ -5,6 +5,7 @@
  * A utility view that the user menu opens at `#/stats`. Rows sort weakest rate first, then rows without enough history,
  * then ended series. A search field filters them by description. A row is one link to `#/stats/{{task-id}}`, which shows
  * the range, tiles, and chart or table of task-stats.js; a period there opens the editor on Status.
+ * Either screen shows once, after the server reads or `SERVER_WAIT`; a later reply updates it in place.
  * Cancelled and deleted tasks stay out. The figures derive from the occurrences the app already reads (`STAT-6`):
  * the service route while connected, the local stores in local mode and when the service cannot answer; nothing is stored.
  * See docs/specs/ui-design.md, Stats.
@@ -14,7 +15,7 @@ import { fullOccurrence, isRecurring, statusOf } from '../core/occurrences.js';
 import { FIND_MAX_LENGTH, foldText } from '../core/list-find.js';
 import { overviewOf, sortOverview } from '../core/stats.js';
 import { formatRoute } from '../ui/router.js';
-import { make } from '../ui/dom.js';
+import { make, within } from '../ui/dom.js';
 import { renderLinks } from '../ui/markdown.js';
 import { readServerOccurrences } from './task-history.js';
 import { spriteIcon } from './task-list.js';
@@ -128,6 +129,12 @@ export function mountStats(view, { store, session = null, api = null, now = () =
   const recorded = new Map();
   let pending = null;
   let reading = 0;
+  let drawn = false;
+  let destroyed = false;
+  let settleFirst;
+  const first = new Promise((resolve) => {
+    settleFirst = resolve;
+  });
   /** The task of a `#/stats/{{task-id}}` route, or null on the overview. */
   let taskId = null;
   let task = null;
@@ -250,6 +257,7 @@ export function mountStats(view, { store, session = null, api = null, now = () =
     }
     if (!hasStats(next)) {
       navigate(formatRoute('stats'), { replace: true });
+      settleFirst();
       return;
     }
     task = next;
@@ -257,6 +265,36 @@ export function mountStats(view, { store, session = null, api = null, now = () =
     taskStats ??= buildTask();
     taskStats.title.replaceChildren(...renderLinks(task.description, doc));
     await (shown ? taskStats.stats.refresh() : taskStats.stats.load());
+    settleFirst();
+  }
+
+  /**
+   * Read the occurrences of the tasks, `PARALLEL_READS` at a time.
+   * @param {object[]} tasks the tasks
+   * @param {(task: object) => Promise<object[]>} read reads the occurrences of one task
+   * @returns {Promise<object[][]>} the occurrences by task
+   */
+  async function readAll(tasks, read) {
+    const found = [];
+    for (let at = 0; at < tasks.length; at += PARALLEL_READS) {
+      found.push(...await Promise.all(tasks.slice(at, at + PARALLEL_READS).map(read)));
+    }
+    return found;
+  }
+
+  /**
+   * Draw the rows of the tasks and their occurrences, keeping the focus on the same row.
+   * @param {object[]} tasks the tasks
+   * @param {object[][]} found the occurrences by task
+   */
+  function show(tasks, found) {
+    const focused = root.contains(doc.activeElement) ? doc.activeElement.getAttribute('href') : null;
+    draw(sortOverview(tasks.map((task, index) => overviewOf(task, found[index], { now: now() }))));
+    if (focused) {
+      [...root.querySelectorAll('a')].find((link) => link.getAttribute('href') === focused)?.focus();
+    }
+    drawn = true;
+    settleFirst();
   }
 
   /**
@@ -269,14 +307,21 @@ export function mountStats(view, { store, session = null, api = null, now = () =
     // Forget the server reads of tasks that left the overview, such as deleted ones.
     const shown = new Set(tasks.map((task) => task.id));
     [...recorded.keys()].filter((id) => !shown.has(id)).forEach((id) => recorded.delete(id));
-    const rows = [];
-    for (let at = 0; at < tasks.length; at += PARALLEL_READS) {
-      const batch = tasks.slice(at, at + PARALLEL_READS);
-      const found = await Promise.all(batch.map((task) => occurrencesOf(task)));
-      batch.forEach((task, index) => rows.push(overviewOf(task, found[index], { now: now() })));
+    // Until the first draw, a replaced read still draws, so repeated store changes cannot keep the view blank.
+    const wanted = () => !destroyed && (mine === reading || !drawn);
+    let answered = false;
+    let found = await within(readAll(tasks, occurrencesOf), (late) => {
+      if (wanted()) {
+        answered = true;
+        show(tasks, late);
+      }
+    });
+    if (!found) {
+      // The server is slow: show the local data; the callback above updates it once the reply arrives.
+      found = await readAll(tasks, (task) => store.occurrencesOfTask(task.id));
     }
-    if (mine === reading) {
-      draw(sortOverview(rows));
+    if (!answered && wanted()) {
+      show(tasks, found);
     }
   }
 
@@ -290,13 +335,14 @@ export function mountStats(view, { store, session = null, api = null, now = () =
       return taskId ? loadTask() : loadOverview();
     }).catch((error) => {
       (error?.name === 'InvalidStateError' ? console.warn : console.error)('Stats failed to render:', error);
+      settleFirst();
     });
     return pending;
   }
 
   const unsubscribe = store.subscribe(refresh);
   // The read starts a microtask later, after the router's first `update` has named the task.
-  const first = refresh();
+  refresh();
 
   return {
     /**
@@ -316,7 +362,7 @@ export function mountStats(view, { store, session = null, api = null, now = () =
     /** Stop following the store. */
     destroy() {
       unsubscribe();
-      reading += 1;
+      destroyed = true;
     },
   };
 }

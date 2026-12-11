@@ -335,8 +335,14 @@ export function mountSyncLog(view, { store, seen, now = () => new Date(), sync }
       return pending;
     },
 
-    /** @returns {Promise<void>} resolves once the entries are shown */
-    idle: () => pending,
+    /** @returns {Promise<void>} resolves once the entries of the newest read are shown */
+    async idle() {
+      let last;
+      do {
+        last = pending;
+        await last;
+      } while (last !== pending);
+    },
 
     /** Stop following the sync engine. */
     destroy() {

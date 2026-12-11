@@ -5,6 +5,8 @@
  * the bottom bar, and the overlay layer with the toast region and the floating button.
  * Both layouts live in one DOM; shell.css shows the compact one below 64rem and the wide one from 64rem.
  * Each route gets an empty `[data-view]` element in the main column for its screen to fill.
+ * A view stays blank until its screen has its first data, with a loading indicator once that takes longer than
+ * `INDICATOR_DELAY`, so it never shows an empty state, note, or toolbar that the data then replaces.
  * A screen puts its add block in the action bar, which joins the shell only while it holds content.
  * Banner slots hide while empty, so the banner area takes no room without a banner.
  * The sidebar and the bottom bar hold the task destinations; the user menu at the end of the top bar holds
@@ -39,6 +41,7 @@ import {
 } from '../core/list-order.js';
 import { onSettingsChange, readFoodCatalogue, readHideEmptyLists, readNavState, readTheme, touchesSetting, writeNavState } from '../core/preferences.js';
 import { createSession } from '../sync/session.js';
+import { INDICATOR_DELAY, loadingIndicator } from './dom.js';
 import { attachSyncIndicator } from '../views/sync-indicator.js';
 import { attachInbox } from './inbox.js';
 import { attachPanelResize } from './panel-resize.js';
@@ -199,7 +202,7 @@ function setCount(element, count) {
  * @param {{matches: boolean, addEventListener: Function, removeEventListener: Function}} [options.navMedia]
  *   the wide layout query of the nav toggle, `matchMedia('(width >= 64rem)')` by default
  * @returns {{main: HTMLElement, editor: HTMLElement, actionBar: HTMLElement, actionsSlot: HTMLElement, overlays: HTMLElement, toastRegion: HTMLElement,
- *   update: Function, setLists: Function, showBanner: Function, showNotice: Function, showInbox: Function, showSync: Function,
+ *   update: Function, holdView: Function, setLists: Function, showBanner: Function, showNotice: Function, showInbox: Function, showSync: Function,
  *   destroy: Function}}
  *   the shell controller
  */
@@ -231,6 +234,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     </nav>
     <div class="app__banners"><div data-session-banner hidden></div><div data-notice hidden></div></div>
     <main class="app__main" id="main" tabindex="-1" aria-labelledby="app-title"></main>
+    <div class="view-wait" role="status"></div>
     <aside class="app__side-panel" data-editor-slot hidden></aside>
     <nav class="bottom-nav app__bottom-nav" aria-label="${STRINGS.main}">
       <ul class="bottom-nav__list app__nav-list">${DESTINATIONS.map((destination) => '<li><a class="app__nav-item bottom-nav__item" '
@@ -243,6 +247,8 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   const banners = root.querySelector('.app__banners');
   const editor = root.querySelector('[data-editor-slot]');
   const overlays = root.querySelector('.app__overlays');
+  const wait = root.querySelector('.view-wait');
+  let waitTimer = null;
   const actionBar = doc.createElement('div');
   actionBar.className = 'app__action-bar';
   const notice = root.querySelector('[data-notice]');
@@ -276,6 +282,15 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
   const findEmpty = root.querySelector('.sidebar__find-empty');
   const hiddenLists = root.querySelector('[data-hidden-lists]');
   const listScroll = root.querySelector('.sidebar__scroll');
+
+  /** Show the view, its add bar, and its actions button, and drop the loading indicator. */
+  function revealView() {
+    clearTimeout(waitTimer);
+    wait.replaceChildren();
+    for (const area of [view, actionBar, actionsSlot]) {
+      area?.removeAttribute('data-pending');
+    }
+  }
 
   /** Follow the opt-in navigation on this tab and across devices. */
   function updateFoods() {
@@ -621,6 +636,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       doc.title = `${text} · ${STRINGS.app}`;
       if (viewKey !== next.viewKey) {
         viewKey = next.viewKey;
+        revealView();
         view = doc.createElement('div');
         view.className = 'app__view';
         view.dataset.view = next.view;
@@ -658,6 +674,29 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     },
 
     /**
+     * Keep the current view blank until its screen is ready, with a loading indicator after `INDICATOR_DELAY`.
+     * Another view replaces the wait; a screen that fails still reveals.
+     * @param {Promise<unknown>} ready resolves once the screen has its first data
+     * @returns {Promise<void>} resolves once the view shows, or once its late screen is ready after another view took over
+     */
+    holdView(ready) {
+      const held = view;
+      for (const area of [held, actionBar, actionsSlot]) {
+        area.setAttribute('data-pending', '');
+      }
+      waitTimer = setTimeout(() => wait.replaceChildren(...loadingIndicator(doc)), INDICATOR_DELAY);
+      const settle = () => {
+        if (view === held) {
+          revealView();
+        }
+      };
+      return Promise.resolve(ready).then(settle, (error) => {
+        console.error('View failed to load:', error);
+        settle();
+      });
+    },
+
+    /**
      * Show the lists in the sidebar in the order of this device, each with its open task count.
      * @param {object[]} lists the lists outside the recycle bin, in any order
      * @param {{all: number, byList: Map<string, object>}} counts the result of `countLists`
@@ -678,6 +717,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
       banner.setAttribute('role', 'alert');
       banner.innerHTML = `${icon('alert').replace('class="icon"', 'class="icon banner__icon"')}<p class="banner__text"></p>`;
       banner.querySelector('p').textContent = message;
+      revealView();
       view = doc.createElement('div');
       view.className = 'app__view';
       view.append(banner);

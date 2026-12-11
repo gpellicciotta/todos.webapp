@@ -124,7 +124,8 @@ export function shouldFocusMain(previousViewKey, route) {
 /**
  * Create a router that renders the route of the URL hash.
  * @param {object} options router options
- * @param {(route: object) => Promise<void>|void} options.onRoute renders a route; scroll restores once it settles
+ * @param {(route: object) => Promise<boolean|void>|boolean|void} options.onRoute renders a route; scroll restores once it
+ *   settles. `false` means a newer route replaced the view before it showed, so its scroll position stays as saved.
  * @param {(hash: string) => void} [options.onUnknown] called with an unknown hash before All tasks opens
  * @param {{scrollTop: number}} options.scroller the scroll container of the views
  * @param {Window} [options.window] the window, the global one by default
@@ -135,6 +136,7 @@ export function createRouter({ onRoute, onUnknown = () => {}, scroller, window: 
   const scrolls = new Map();
   const memories = new Map();
   let current = null;
+  let shown = true;
   let queue = Promise.resolve();
   let cancelRestore = () => {};
 
@@ -153,12 +155,12 @@ export function createRouter({ onRoute, onUnknown = () => {}, scroller, window: 
       return;
     }
     const sameView = current?.viewKey === route.viewKey;
-    if (current && !sameView) {
+    if (current && !sameView && shown) {
       scrolls.set(current.viewKey, scroller.scrollTop);
     }
     current = route;
-    await onRoute(route);
-    if (!sameView) {
+    shown = (await onRoute(route)) !== false;
+    if (!sameView && shown) {
       restoreScroll(scrolls.get(route.viewKey) ?? 0);
     }
   }

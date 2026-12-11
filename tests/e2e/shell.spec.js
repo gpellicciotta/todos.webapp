@@ -832,3 +832,144 @@ for (const [viewport, compact] of [[COMPACT, true], [WIDE, false]]) {
     expect(problems).toEqual([]);
   });
 }
+
+/**
+ * Connect the page to a mocked service whose occurrence reads wait until the test releases them, and hold the reads of the
+ * Recycle bin until the test releases those. From the start, it records every empty state or note that shows.
+ * @param {import('@playwright/test').Page} page the page
+ * @returns {Promise<{answer: () => Promise<void>}>} the service: `answer` replies to every held occurrence read
+ */
+async function slowReads(page) {
+  const server = `http://127.0.0.1:${process.env.E2E_PORT ?? 8754}`;
+  const held = [];
+  await page.addInitScript((origin) => {
+    localStorage.setItem('todos.server-url', JSON.stringify(origin));
+    localStorage.setItem('todos.session', JSON.stringify({ token: 'session', expiry: '2099-01-01T00:00:00Z', name: 'Jane', email: 'jane@example.com', server: origin }));
+    window.shown = [];
+    new MutationObserver(() => {
+      for (const element of document.querySelectorAll('.app__main :is(.empty-state, .bin__note, .bin__find, .bin__bulk)')) {
+        if (element.checkVisibility({ visibilityProperty: true })) {
+          window.shown.push(element.className);
+        }
+      }
+    }).observe(document, { subtree: true, childList: true, attributes: true });
+  }, server);
+  await page.route(`${server}/api/**`, (route) => {
+    const { pathname } = new URL(route.request().url());
+    const json = (body) => route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    if (/^\/api\/tasks\/[^/]+\/occurrences$/.test(pathname)) {
+      held.push(() => json([]));
+      return undefined;
+    }
+    if (pathname === '/api/status') {
+      return json({ 'repository-version': '0.24.0' });
+    }
+    if (pathname === '/api/changes') {
+      return json({ cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
+    }
+    return json(pathname === '/api/notifications' ? [] : {});
+  });
+  await page.route('**/js/views/recycle-bin.js', async (route) => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body: source.replace('store.listBin()', '(window.binRead ?? Promise.resolve()).then(() => store.listBin())') });
+  });
+  return {
+    async answer() {
+      await expect.poll(() => held.length).toBeGreaterThan(0);
+      await Promise.all(held.splice(0).map((reply) => reply()));
+    },
+  };
+}
+
+for (const width of [390, 1280]) {
+  test(`Recycle bin and Stats stay blank with a loading indicator until their data is ready, at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    const service = await slowReads(page);
+    await page.goto('/#/tasks');
+    await ready(page);
+    await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const habit = await store.createTask({ description: 'Read a page' });
+      await store.updateRules(habit.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+      const gone = await store.createTask({ description: 'Old note' });
+      await store.deleteTask(gone.id);
+      window.binRead = new Promise((resolve) => {
+        window.releaseBin = resolve;
+      });
+    });
+    const main = page.locator('.app__main');
+    const indicator = page.locator('.view-wait');
+    const expectWaiting = async (view) => {
+      await expect(indicator.locator('.spinner')).toBeVisible();
+      await expect(indicator).toHaveText('Loading…');
+      await expect(page.locator(`.app__view[data-view="${view}"]`)).toBeHidden();
+      const [area, box] = await Promise.all([main.boundingBox(), indicator.boundingBox()]);
+      // Centered across the main column, which geometry.js's center line check does not cover.
+      expect(Math.abs(box.x + box.width / 2 - (area.x + area.width / 2))).toBeLessThanOrEqual(1);
+      expect(box.y - area.y).toBeGreaterThanOrEqual(0);
+      expect(box.y - area.y).toBeLessThanOrEqual(16);
+      await shoot(page, `loading-${view}-${width}`);
+    };
+
+    // All tasks showed its own empty state before the tasks arrived; record only what the two views show.
+    await expect(page.locator('.task-row')).toHaveCount(1);
+    await page.evaluate(() => {
+      window.shown = [];
+      location.hash = '#/bin';
+    });
+    await expectWaiting('bin');
+    await page.evaluate(() => window.releaseBin());
+    await expect(page.locator('.bin-row')).toHaveCount(1);
+    await expect(page.locator('.bin__note')).toBeVisible();
+    await expect(indicator).toBeEmpty();
+    await expect(main).toBeFocused();
+
+    await page.evaluate(() => {
+      location.hash = '#/stats';
+    });
+    await expectWaiting('stats');
+    await service.answer();
+    await expect(page.locator('.stats-row')).toHaveCount(1);
+    await expect(indicator).toBeEmpty();
+    // Only the Recycle bin, once read, showed its note, find field, and Select all.
+    expect(await page.evaluate(() => [...new Set(window.shown)].sort())).toEqual(['bin__bulk', 'bin__find', 'bin__note']);
+    expect(problems).toEqual([]);
+  });
+}
+
+test('another route replaces a view that is still loading, and its indicator', async ({ page }) => {
+  const problems = watch(page);
+  await slowReads(page);
+  await page.goto('/#/tasks');
+  await ready(page);
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const habit = await store.createTask({ description: 'Read a page' });
+    await store.updateRules(habit.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+    location.hash = '#/stats';
+  });
+  await expect(page.locator('.view-wait .spinner')).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = '#/lists';
+  });
+  // The next view shows at once, well before the 5 second bound of the abandoned one.
+  await expect(page.locator('.app__view[data-view="lists"]')).toBeVisible({ timeout: 2000 });
+  await expect(page.locator('.view-wait')).toBeEmpty();
+  await expect(page.locator('.app__main')).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+/**
+ * Save a screenshot when `AFTER_SCREENSHOTS` names a directory.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {string} name the screenshot name
+ */
+async function shoot(page, name) {
+  if (process.env.AFTER_SCREENSHOTS) {
+    await page.screenshot({ path: `${process.env.AFTER_SCREENSHOTS}/after-${name}.png` });
+  }
+}

@@ -486,8 +486,8 @@ describe('renderShell areas (ADR-0004)', () => {
   it('renders the shell areas in skeleton order on a root in the main scroll mode', () => {
     const { root } = render();
     expect([...root.classList]).toEqual(expect.arrayContaining(['app', 'app--scroll-main']));
-    expect([...root.children].filter((child) => !child.classList.contains('panel-resize')).map((child) => child.className.split(' ').find((name) => name.startsWith('app__') || name === 'skip-link'))).toEqual([
-      'skip-link', 'app__top-bar', 'app__broadcast-bar', 'app__sidebar', 'app__banners', 'app__main', 'app__side-panel', 'app__bottom-nav', 'app__overlays',
+    expect([...root.children].filter((child) => !child.classList.contains('panel-resize')).map((child) => child.className.split(' ').find((name) => name.startsWith('app__') || name === 'skip-link' || name === 'view-wait'))).toEqual([
+      'skip-link', 'app__top-bar', 'app__broadcast-bar', 'app__sidebar', 'app__banners', 'app__main', 'view-wait', 'app__side-panel', 'app__bottom-nav', 'app__overlays',
     ]);
     expect([...root.querySelectorAll(':scope > .panel-resize')].map((separator) => separator.dataset.panel)).toEqual(['sidebar', 'editor']);
     expect(root.querySelector('.app__top-bar > .app__top-actions[data-user-menu]')).not.toBeNull();
@@ -612,5 +612,63 @@ describe('renderShell label tooltips', () => {
     expect(document.querySelectorAll('.tooltip--label')).toHaveLength(before - 1);
     hover(root.querySelector('.app__nav-toggle'));
     expect(shown()).toEqual([]);
+  });
+});
+
+describe('renderShell view reveal', () => {
+  /** @returns {{root: HTMLElement, shell: object, view: () => HTMLElement, answer: () => void, shown: Promise<void>}} a shell holding Stats */
+  function hold() {
+    const { root, shell } = render();
+    shell.update({ view: 'stats', viewKey: 'stats', params: {} }, 'Stats');
+    let answer;
+    const shown = shell.holdView(new Promise((resolve) => {
+      answer = resolve;
+    }));
+    return { root, shell, view: () => root.querySelector('.app__view'), answer: () => answer(), shown };
+  }
+
+  it('keeps the view, with its close button, hidden until the screen is ready', async () => {
+    const { view, answer, shown } = hold();
+    expect(view().hasAttribute('data-pending')).toBe(true);
+    answer();
+    await shown;
+    expect(view().hasAttribute('data-pending')).toBe(false);
+  });
+
+  it('shows the loading indicator once the view takes longer than 300 ms, until it reveals', async () => {
+    vi.useFakeTimers();
+    const { root, answer, shown } = hold();
+    const indicator = root.querySelector('.view-wait');
+    expect(indicator.getAttribute('role')).toBe('status');
+    vi.advanceTimersByTime(299);
+    expect(indicator.childElementCount).toBe(0);
+    vi.advanceTimersByTime(1);
+    expect(indicator.querySelector('.spinner')).not.toBeNull();
+    expect(indicator.textContent).toBe('Loading…');
+    answer();
+    await shown;
+    expect(indicator.childElementCount).toBe(0);
+  });
+
+  it('never shows the indicator for a view ready within 300 ms', async () => {
+    vi.useFakeTimers();
+    const { root, answer, shown } = hold();
+    answer();
+    await shown;
+    vi.advanceTimersByTime(1000);
+    expect(root.querySelector('.view-wait').childElementCount).toBe(0);
+  });
+
+  it('drops the indicator when another route replaces the view, whose late readiness changes nothing', async () => {
+    vi.useFakeTimers();
+    const { root, shell, view, answer, shown } = hold();
+    vi.advanceTimersByTime(300);
+    shell.update({ view: 'tasks', viewKey: 'tasks', params: {} }, 'All tasks');
+    expect(root.querySelector('.view-wait').childElementCount).toBe(0);
+    expect(view().hasAttribute('data-pending')).toBe(false);
+    shell.holdView(new Promise(() => {}));
+    answer();
+    await shown;
+    expect(view().hasAttribute('data-pending')).toBe(true);
   });
 });

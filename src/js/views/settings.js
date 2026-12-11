@@ -32,7 +32,7 @@ import { VERSION } from '../version.js';
 import { openImportDialog, plural } from './import-dialog.js';
 import { SYNC_STRINGS } from './sync-indicator.js';
 import { spriteIcon } from './task-list.js';
-import { make } from '../ui/dom.js';
+import { make, within } from '../ui/dom.js';
 import { mountCalendarFeed } from './calendar-feed.js';
 
 /** Event on the window that tells the reminders of this tab that a Reminders choice changed. */
@@ -1229,6 +1229,8 @@ export function mountSettings(view, {
   const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
   root.append(appearance.element, adding.element, sidebar.element, reminders.element, dailyDigest.element, calendar, foods.element, data.element, connection.element);
   view.replaceChildren(root);
+  // The calendar link is the one part that comes from the service.
+  const ready = within(calendarFeed.idle());
   return {
     /**
      * Follow a route of this view. A link that names a section, `#/settings?section=data`, or `#/connect`, the Auth return
@@ -1241,14 +1243,20 @@ export function mountSettings(view, {
       const heading = SECTIONS.includes(key) ? root.querySelector(`#settings-${key}`) : null;
       if (heading) {
         navigate('#/settings', { replace: true });
-        // The router restores the scroll position and the shell focuses the main area once this route renders; go after both.
-        setTimeout(() => {
+        // The view reveals, the router restores the scroll position, and the shell focuses the main area first; go after all.
+        ready.then(() => setTimeout(() => {
           heading.tabIndex = -1;
           heading.closest('section').scrollIntoView?.({ block: 'start' });
           heading.focus({ preventScroll: true });
-        }, 0);
+        }, 0));
       }
     },
+
+    /**
+     * Wait for the calendar link, at most `SERVER_WAIT`.
+     * @returns {Promise<unknown>} resolves once the view may show
+     */
+    idle: () => ready,
 
     /** Stop following the session; the controls go with the view. */
     destroy() {
