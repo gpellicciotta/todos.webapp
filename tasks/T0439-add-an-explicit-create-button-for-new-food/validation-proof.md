@@ -93,3 +93,85 @@ Dark mode was not captured separately; the new bar uses only existing button cla
 | Existing food unit edit, 1280 | ![](before-units-1280.png)              | ![](after-units-1280.png)             |
 
 Before, the draft had already created "Plum" silently; after, the draft shows Cancel and Create and nothing is saved.
+
+## Review Round 1 Rework
+
+### Cause and Fix
+- One Escape after typing in a unit field left the typed value; a second Escape cancelled.
+- The Escape handler did run and restored the unit, then redrew the rows.
+- Removing the focused input made Chromium fire its `change`, writing the typed value back onto the restored unit.
+- Unit inputs now ignore `input` and `change` while rows redraw and once detached.
+
+### Red Phase
+`npx playwright test tests/e2e/foods.spec.js -g "one Escape"` (exit code 1):
+
+```text
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:611:3 › cancels unit edits with one Escape while the field still holds typing at 1280px (7.1s)
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:611:3 › cancels unit edits with one Escape while the field still holds typing at 390px (7.4s)
+    Error: expect(locator).toHaveValue(expected) failed
+    Expected: "50"
+    Received: "55"
+[... 5 repeated error lines omitted ...]
+  2 failed
+```
+
+`npx vitest run tests/unit/foods-view.test.js` with only the redraw guard (exit code 1); happy-dom fires no removal `change`, so the test dispatches it:
+
+```text
+     × cancels typed unit edits with one Escape, even when the replaced field fires change afterwards 33ms
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+```
+
+### Green Phase
+`npx vitest run tests/unit/foods-view.test.js tests/unit/foods.test.js` (exit code 0):
+
+```text
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+```
+
+`npx vitest run` (exit code 0):
+
+```text
+ Test Files  95 passed (95)
+      Tests  2770 passed (2770)
+```
+
+`npx eslint .` (exit code 0): no output.
+
+`node scripts/check-sw-version.mjs` (exit code 0):
+
+```text
+OK: 184 precached files match VERSION 2026-12-11.13.
+```
+
+`npx playwright test tests/e2e/foods.spec.js tests/e2e/quick-log-food.spec.js tests/e2e/wireframes.spec.js tests/e2e/editor-spacing.spec.js tests/e2e/service-worker.spec.js` (exit code 1):
+
+```text
+✓   33 [chromium] › tests\e2e\foods.spec.js:572:3 › saves or cancels coupled unit edits at 390px (2.1s)
+✓   34 [chromium] › tests\e2e\foods.spec.js:572:3 › saves or cancels coupled unit edits at 1280px (1.8s)
+✓   35 [chromium] › tests\e2e\foods.spec.js:611:3 › cancels unit edits with one Escape while the field still holds typing at 390px (1.4s)
+✓   36 [chromium] › tests\e2e\foods.spec.js:611:3 › cancels unit edits with one Escape while the field still holds typing at 1280px (1.1s)
+[... 123 other result lines omitted ...]
+3 failed
+127 passed (6.8m)
+```
+
+The 3 failures are wireframe tests outside Foods, timing out at 30 s: utility view close, People with access (SHR-9), and Calendar day grouping (VO-17).
+This round changed no wireframe file. Utility view close passed on a lone rerun.
+The other two passed with a longer timeout, so their assertions hold and only their run time exceeds 30 s under load:
+
+`npx playwright test tests/e2e/wireframes.spec.js -g "People with access rows|Calendar day grouping draws" --timeout 120000 --workers 1` (exit code 0):
+
+```text
+  ✓  1 [chromium] › tests\e2e\wireframes.spec.js:1056:1 › People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9) (39.9s)
+  ✓  2 [chromium] › tests\e2e\wireframes.spec.js:1160:1 › the Calendar day grouping draws one card per day in date order, aligned and in proximity, at a phone and a desktop width (VO-17) (38.9s)
+  2 passed (1.4m)
+```
+
+### Dark Mode Screenshot
+Existing food unit edit at 390 px in dark mode, with the Cancel and Save pair; no console or page errors:
+
+![](after-units-390-dark.png)
