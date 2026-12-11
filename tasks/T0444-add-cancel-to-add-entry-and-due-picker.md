@@ -1,11 +1,11 @@
 ---
 id: T0444
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0444-add-cancel-to-add-entry-and-due-picker
+worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
+status: active
+started_at: "2026-12-11T15:31:07Z"
 ended_at: —
 review: human
 preview: none
