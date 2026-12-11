@@ -103,3 +103,7 @@ The weakest completion rate stays the default order.
   Replaced the narrow Sort by select and direction button with the Stats actions menu; added the arrow-down icon for the active header.
   - Follow-up T0441: vendored tooltip error on keyboard-closed view menus.
 
+- [2026-12-11] **[Verify]**
+  Unit, lint, service worker, and 165 Playwright tests pass after the merge and rework; proof in validation-proof.md.
+  - Size note: 13 files, 637 lines; merge kept tests and docs together.
+
