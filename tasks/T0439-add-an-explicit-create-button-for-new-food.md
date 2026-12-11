@@ -71,3 +71,8 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
   Round 1 rejected by @gpellicciotta: One Escape must cancel unit edits while the field still holds unsaved typing.
   - Findings: [review-findings-1.md](T0439-add-an-explicit-create-button-for-new-food/review-findings-1.md).
 
+- [2026-12-11] **[Implement]**
+  Round 1 rework: one Escape now cancels typed unit edits; unit inputs ignore events during redraw and once detached.
+  - Cause: removing the focused input fired change.
+  - That change wrote the typed value back.
+
