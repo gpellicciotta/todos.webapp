@@ -60,3 +60,7 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - [2026-12-11] **[Doc]**
   Recorded the Option A decision in ui-design.md, made the wireframes show it only, and added a gallery specimen.
 
+- [2026-12-11] **[Verify]**
+  Wrote utility-close.spec.js at 360, 390, and 1280 px; nine of eleven tests failed before the change.
+  - Primary-view checks passed before and after.
+
