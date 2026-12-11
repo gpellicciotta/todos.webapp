@@ -128,3 +128,67 @@ CHANGELOG.md:234:73: MD019 [file-references-as-links] Repository file reference 
 CHANGELOG.md:243:335: MD019 [file-references-as-links] Repository file reference 'NOTICE.md' in prose must be formatted as markdown link [filename](path)
 ```
 
+Command: npm test (exit 0)
+
+```text
+> todos-webapp@1.4.0-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
+
+
+ Test Files  95 passed (95)
+      Tests  2786 passed (2786)
+   Start at  19:34:02
+   Duration  82.75s (tests 57%, environment 32%, import 8%, transform 2%, setup 1%, worker 1%)
+
+    Isolate  95 workers spawned · ~705ms startup each (spawn + environment, per file)
+             at least ~32.77s faster with isolate: false — reuses workers across files instead of one per file
+```
+
+Command: npm run check:sw (exit 0)
+
+```text
+> todos-webapp@1.4.0-pre check:sw
+> node scripts/check-sw-version.mjs
+
+OK: 185 precached files match VERSION 2026-12-11.19.
+```
+
+
+Command: npx playwright test tests/e2e/sharing.spec.js (exit 0)
+
+```text
+[WebServer] (node:32248) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 2 workers
+
+(node:34656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › tests\e2e\sharing.spec.js:128:1 › older servers hide pending invitations while invitations still send (2.8s)
+  ✓   2 [chromium] › tests\e2e\sharing.spec.js:166:1 › an owner invites an email with a role, changes a role, and stops sharing with a person (SHR-1, SHR-2) (4.2s)
+  ✓   3 [chromium] › tests\e2e\sharing.spec.js:232:1 › the list editor ends with a Danger zone: its note above Delete list, which aligns right (LST-6) (1.7s)
+  ✓   4 [chromium] › tests\e2e\sharing.spec.js:245:1 › Share list opens the list editor at its Sharing section (SHR-1) (2.0s)
+  ✓   5 [chromium] › tests\e2e\sharing.spec.js:255:1 › a list shared with the user names its owner under the description, on a phone and a desktop (SHR-3) (2.0s)
+  ✓   7 [chromium] › tests\e2e\sharing.spec.js:302:1 › offline, the sharing controls are disabled and a banner says sharing needs a connection (SHR-6) (2.0s)
+  ✓   6 [chromium] › tests\e2e\sharing.spec.js:272:1 › a viewer sees the list read-only, without edit, move, or delete controls (SHR-3, SHR-4) (3.1s)
+  ✓   8 [chromium] › tests\e2e\sharing.spec.js:317:1 › the Shared filter of All tasks shows only the tasks of shared lists while connected (TV-7) (1.7s)
+  ✓   9 [chromium] › tests\e2e\sharing.spec.js:336:1 › a task added under Shared: yes names the filter in the toast, and Show reveals it (TV-7) (2.2s)
+  ✓  10 [chromium] › tests\e2e\sharing.spec.js:352:1 › All tasks offers no Shared filter in local mode (TV-7) (1.6s)
+  ✓  11 [chromium] › tests\e2e\sharing.spec.js:360:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 390 px (3.8s)
+  ✓  12 [chromium] › tests\e2e\sharing.spec.js:360:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 1280 px (3.9s)
+  ✓  14 [chromium] › tests\e2e\sharing.spec.js:532:3 › a two-week period shows full-date entry times unclipped in quick entry and Status at 390 px (1.7s)
+  ✓  13 [chromium] › tests\e2e\sharing.spec.js:360:3 › shared task entries show authors after the time in quick entry and Status with aligned geometry at 1280 px wide panel (3.3s)
+  ✓  15 [chromium] › tests\e2e\sharing.spec.js:532:3 › a two-week period shows full-date entry times unclipped in quick entry and Status at 1280 px (1.5s)
+
+  15 passed (21.7s)
+```
+
