@@ -1,6 +1,6 @@
 ---
 id: T0443
-owner: "@claude"
+owner: "@gemini"
 session: claude-20261211-5ab265
 needs: []
 branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
@@ -14,6 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 1, duration_s: 799.8, input: 112, output: 57156, cache_read: 7635812, cache_write: 196327}
 work_duration: 853.1
+contributors: "@claude"
 ---
 # T0443: Add Save and Cancel buttons to Goal and Recurrence in Task Configuration
 
