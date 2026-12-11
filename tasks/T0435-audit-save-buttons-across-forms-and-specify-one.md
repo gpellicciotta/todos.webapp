@@ -1,11 +1,11 @@
 ---
 id: T0435
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0435-audit-save-buttons-across-forms-and-specify-one
+worktree: .plan/work/T0435-audit-save-buttons-across-forms-and-specify-one
+status: active
+started_at: "2026-12-11T02:16:07Z"
 ended_at: —
 review: human
 preview: none
