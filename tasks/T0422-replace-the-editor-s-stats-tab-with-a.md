@@ -172,6 +172,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Visual]**
   Saved before-r2 and after-r2 chart and table screenshots at 390 and 1280 px.
 
+- [2026-12-11] **[Doc]**
+  Updated ui-design.md One task and Task Stats, the visual style guide, the Stats wireframe, and CHANGELOG.md.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
