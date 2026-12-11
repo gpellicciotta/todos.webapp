@@ -14,13 +14,39 @@ protocol: standard
 # T0440: Move the utility view close button into the top bar before the account button (T0436 Option A)
 
 ## Goals
-Move the utility view close button into the top bar before the account button (T0436 Option A).
+The owner chose Option A of T0436's [Exit Control Research and Options](../../docs/specs/ui-design.md#exit-control-research-and-options) on 2026-12-11.
+Utility views close from a borderless `×` icon button in the top bar, so the exit never scrolls away.
+
+- Settings, Help, Recycle bin, Inbox, Sync log, and Stats show the close button in `.app__top-actions`.
+  - It sits right before the account button, after the inbox bell, the sync indicator, and any view actions button.
+  - It is an `.icon-button` with the `close` glyph, the same size as the other top bar icon buttons.
+  - Primary views show no close button, as now.
+- Remove the in-view `.utility-close` button and the room it took above the content.
+- Keep what closing does: the return target, Escape, and every accessible name.
+  - This includes T0422's per-task Stats names, `Back to the task` and `Back to Stats`.
+  - The shell tooltip still uses the accessible name; omit `title`.
+- Focus: after a utility view opens, focus goes where it goes today; the close button joins the top bar's tab order.
+- Layout at 360, 390, and 1280 px: the title truncates before any top bar button moves or clips.
+- Turn T0436's "pending owner approval" text into the decision, and drop the B and C wireframe states.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0440.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Spec]**      Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
+- [ ] **[Test]**      Write failing e2e tests for the top bar close button of each utility view, at 390 and 1280 px.
+- [ ] **[Implement]** Move the close button into the top bar in `layout.js` and the stylesheet, and remove `.utility-close`.
+- [ ] **[Verify]**    Run the unit, lint, service worker, and full Playwright suites; assert alignment with `geometry.js`.
+- [ ] **[Doc]**       Update CHANGELOG.md, bump the service worker VERSION, and attach before and after screenshots.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
+
+## Verification
+- Each utility view at 390 and 1280 px, by pointer and keyboard:
+  - The close button shares the top bar's center line with the account button, with the top bar's icon gap.
+  - Its optical edge matches the other top bar icon buttons (`geometry.js`).
+  - Activating it, or Escape, returns to the same place as today, including both per-task Stats targets.
+- At 360 px, the Recycle bin top bar with bell, actions, close, and account does not overflow.
+- No `.utility-close` remains in `src/`, the wireframes, or the gallery.
+
+## Size
+**[Estimation]** About 10 files and 300 lines: `layout.js`, `app.js`, the stylesheet, the views that held the close button, tests, specs, and wireframes.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
