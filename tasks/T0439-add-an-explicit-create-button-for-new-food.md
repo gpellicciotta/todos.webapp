@@ -35,3 +35,8 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
 - [2026-12-11] **[Verify]**
   Red phase: 5 new unit tests and 8 Foods e2e tests failed before implementation.
 
+- [2026-12-11] **[Implement]**
+  Added draft mode with Cancel and Create, unit Save and Cancel, Enter and Escape handling, and hasChanges for the Discard changes question.
+  - Unit errors show only on the changed field.
+  - Fixes Save moving away under the pointer on blur.
+
