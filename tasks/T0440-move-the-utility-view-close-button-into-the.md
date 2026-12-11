@@ -17,6 +17,7 @@ protocol: standard
 The owner chose Option A of T0436's [Exit Control Research and Options](../../docs/specs/ui-design.md#exit-control-research-and-options) on 2026-12-11.
 Utility views close from a borderless `×` icon button in the top bar, so the exit never scrolls away.
 
+## Requirements
 - Settings, Help, Recycle bin, Inbox, Sync log, and Stats show the close button in `.app__top-actions`.
   - It sits right before the account button, after the inbox bell, the sync indicator, and any view actions button.
   - It is an `.icon-button` with the `close` glyph, the same size as the other top bar icon buttons.
@@ -30,8 +31,8 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
 - Turn T0436's "pending owner approval" text into the decision, and drop the B and C wireframe states.
 
 ## Task Execution Steps
-- [ ] **[Spec]**      Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
-- [ ] **[Test]**      Write failing e2e tests for the top bar close button of each utility view, at 390 and 1280 px.
+- [ ] **[Doc]**       Record the decision in `ui-design.md` Utility view exit, and update the wireframes and style gallery.
+- [ ] **[Verify]**    Write failing e2e tests for the top bar close button of each utility view, at 390 and 1280 px.
 - [ ] **[Implement]** Move the close button into the top bar in `layout.js` and the stylesheet, and remove `.utility-close`.
 - [ ] **[Verify]**    Run the unit, lint, service worker, and full Playwright suites; assert alignment with `geometry.js`.
 - [ ] **[Doc]**       Update CHANGELOG.md, bump the service worker VERSION, and attach before and after screenshots.
