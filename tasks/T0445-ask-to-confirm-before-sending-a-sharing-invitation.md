@@ -5,7 +5,7 @@ session: codex-20261211-a23bce
 needs: []
 branch: task/T0445-ask-to-confirm-before-sending-a-sharing-invitation
 worktree: .plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
-status: suspended
+status: active
 started_at: "2026-12-11T15:50:01Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 620.5, input: 59491, output: 13167, cache_read: 5102336, cache_write: 0}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T16:00:43Z"
 work_duration: 645.0
+reviewed_by: "@gpellicciotta"
 ---
 # T0445: Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing
 
@@ -29,7 +30,7 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [x] **[Implement]** Add in-place confirmations for Invite and Stop sharing in `src/js/views/sharing.js`.
 - [x] **[Verify]**    Run Sharing unit and e2e tests at 390 and 1280 px with screenshots.
 - [x] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
@@ -55,4 +56,7 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta: Invite and Stop sharing now ask first; role changes still save on change.
 

@@ -12,7 +12,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [~] T0442 [owner: @claude] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
 - [~] T0443 [owner: @gemini] Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [!] T0444 [reason: awaiting human review] [owner: @codex] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
-- [!] T0445 [reason: awaiting human review] [owner: @codex] Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
+- [~] T0445 [owner: @codex] Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
