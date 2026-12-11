@@ -5,9 +5,9 @@ session: claude-20261210-af5c65
 needs: []
 branch: task/T0421-let-the-stats-view-search-recurring-tasks-and
 worktree: .plan/work/T0421-let-the-stats-view-search-recurring-tasks-and
-status: active
+status: completed
 started_at: "2026-12-10T20:17:49Z"
-ended_at: —
+ended_at: "2026-12-11T00:16:25Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-10T20:56:25Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: f9a797957eada7ea82de46ae2be9ff05a0cec1e5
 ---
 # T0421: Let the Stats view search recurring tasks and show the selected task's stats
 
@@ -85,4 +86,7 @@ The editor's Stats tab stays until T0422 removes it.
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
