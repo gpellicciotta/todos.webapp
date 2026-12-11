@@ -1,6 +1,7 @@
 ---
 id: T0433
 owner: "@claude"
+session: claude-20261211-5521cc
 needs: []
 branch: task/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
 worktree: .plan/work/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
