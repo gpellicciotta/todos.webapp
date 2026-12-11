@@ -47,3 +47,6 @@ Follow the wireframes and specification that T0433 gets approved.
   - New src/js/ui/skeleton.js builds the shapes.
   - Switching editors: previous panel inert 300 ms, then skeleton.
 
+- [2026-12-11] **[Doc]**
+  Size note: 14 counted files, about 740 lines; undeclared tokens.css and index.html for the token and module preload.
+
