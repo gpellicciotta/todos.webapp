@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- Docs: Researched and wireframed three top-bar utility view close options beside the current in-view control, with a recommendation.
 - FrontEnd: Replaced the editor's Stats tab with a Stats button beside Refresh in History, restoring the four tabs' font size (`STAT-1`).
 - FrontEnd: Made the close button and Escape the one way out of a task's stats, back to the opening editor or the overview (`STAT-7`).
 - FrontEnd: Centered the stats chart and its key in the column, and dropped the line under a task's last stats section.

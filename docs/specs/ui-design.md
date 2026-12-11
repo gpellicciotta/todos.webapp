@@ -1615,8 +1615,8 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 - Export and import use [foods-format.md](foods-format.md), with an import preview before changes.
 
 ### Utility view exit
-**[Decided]** Settings, Help, Recycle bin, Inbox, Sync log, and Stats show a borderless close button inside `.app__view`.
-Connect displays Settings and uses its close button. Primary views have no view close button.
+Settings, Help, Recycle bin, Inbox, Sync log, and Stats are utility views.
+Connect displays Settings and shares its exit control. Primary views have no view close button.
 The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, `Close the sync log`, and `Close Stats`.
 One task's stats name it `Back to the task` or `Back to Stats`, for where it leads; see [One task](#one-task).
 Omit `title` so the shell tooltip uses the accessible name on hover and focus.
@@ -1625,6 +1625,45 @@ One task's stats close instead to the editor or the overview that opened them.
 Moving between utility views preserves that session target; without one, return to `#/tasks`.
 Escape does the same only when no dialog, open menu or popover, inline question, or text field consumes it.
 The wireframe close controls return to All tasks; one task's stats return to the Stats overview.
+
+#### Exit Control Research and Options
+Wireframes: [Settings](../design/ui-wireframes.html#settings), [Help](../design/ui-wireframes.html#help), [Recycle bin](../design/ui-wireframes.html#recycle-bin), and [Stats](../design/ui-wireframes.html#stats) (`Top-bar` close states beside the current in-view baseline).
+
+Phase 0 capability declaration: Gemini 4 Neon conducted this research on 2026-12-11 (knowledge cutoff March 2026).
+Direct web fetches and headless Chromium read public HTML and JSON docs; visual diagrams and login-gated apps were unavailable.
+All external claims use opened primary docs (`[V:B]`, `[V:C]`); layout metrics come from live wireframe renders (`[D]`).
+Blocked or unverified checks (unused in decisions): W3C WCAG/APG and Discord Help returned HTTP 403; Todoist Help lacked exit text.
+
+Research findings:
+- Persistent headers anchor navigation and exit controls so they never scroll away (`[V:C]`, [Carbon UI Shell Header Usage][carbon-header]).
+- Material 3 puts navigation at the leading edge and caps mobile trailing icons at two beside an avatar (`[V:C]`, [Material Design 3 Top App Bar Guidelines][m3-top-bar]).
+- Full-screen surfaces keep their close icon in the app bar instead of scrolling content (`[V:C]`, [Material Design 3 Dialogs Guidelines][m3-dialogs], [Primer Dialog Guidelines][primer-dialog]).
+- Apple HIG separates leading Back from Close symbols and discourages spelling out Back or Close (`[V:C]`, [Apple Human Interface Guidelines: Toolbars][apple-toolbars], [Apple Human Interface Guidelines: Modality][apple-modality]).
+- NN/g warns unusual placement and low contrast hide exits, confirms top-right `×`, and notes labels aid visibility (`[V:B]`, [User Control and Freedom][nng-exit]).
+- Auto-saving or read-only views avoid `×` cancel-vs-close ambiguity because closing discards no work (`[V:B]`, [Cancel vs Close: Design to Distinguish the Difference][nng-close]).
+- Primer uses leading back actions in page headers; Google Calendar opens Settings top right and exits via Escape (`[V:C]`, [Primer PageHeader Guidelines][primer-header], [Google Calendar Keyboard Shortcuts][gcal-keys]).
+
+Comparison at 390 px and 1280 px (against the current in-view `.utility-close` baseline):
+- Current in-view `×` (baseline): borderless icon inside `.app__view`.
+  Scrolls off-screen, floats mid-right on 1280 px views, wastes 44 px above content, and splits Recycle bin chrome (`[D]`).
+
+- Option A — Top-bar `×` icon button before Account (`close-top-icon`, recommended): borderless `.icon-button` in `.app__top-actions`.
+  Stays pinned while scrolling, sits beside the Account opener, reclaims 44 px, and matches editor close icons (`[D]`, `[V:C]`).
+  Fits all utility views from 360 px to 1280 px, keeping 150 px for Recycle bin at 390 px (`[D]`).
+  Trade-off: lower visual weight than a bordered button beside the bell and Recycle bin menu (`[V:B]`).
+
+- Option B — Top-bar `× Close` secondary button before Account (`close-top-button`): `.button--secondary.button--small` with `×` and text.
+  Maximizes visual prominence and satisfies WCAG Label in Name because `Close` starts each accessible name (`[V:B]`, `[D]`).
+  Trade-off: adds a bordered box to quiet chrome, narrows Recycle bin to 102 px, and risks 360 px clipping (`[D]`).
+
+- Option C — Top-bar leading `<` back icon button before title (`close-top-back`): `.icon-button` with `back` glyph.
+  Follows leading-back conventions and keeps trailing actions unchanged (`[V:C]`).
+  Trade-off: `<` implies one-step back instead of exiting utility views (`[V:C]`, `[V:B]`) and stacks above `< All recurring tasks` on single-task Stats.
+  It also crowds `.app__nav-toggle` at 1280 px and loses phone optical alignment while `.app__nav-toggle` stays first (`[D]`).
+
+- **[Decided]** Recommendation pending owner approval: adopt Option A (top-bar `×` icon button before Account) and remove `.utility-close`.
+  If the owner prefers stronger contrast, choose Option B and collapse to `×` below 40rem for 360 px titles.
+  Queue implementation as a follow-up task after sign-off; keep return target, Escape, and accessible names unchanged.
 
 ### Settings
 Wireframe: [Settings](../design/ui-wireframes.html#settings).
@@ -1906,3 +1945,17 @@ It shows a phone and a desktop side by side, in light or dark, and its links and
 The previews use the app's stylesheet and class names, with example data.
 Open the file from a checkout in a browser; it needs no server or network.
 Change it with the screen it shows, as [devops.md](../devops.md#wireframes) describes.
+
+---
+
+## Sources
+[m3-top-bar]: https://m3.material.io/components/top-app-bar/guidelines
+[m3-dialogs]: https://m3.material.io/components/dialogs/guidelines
+[apple-toolbars]: https://developer.apple.com/design/human-interface-guidelines/toolbars
+[apple-modality]: https://developer.apple.com/design/human-interface-guidelines/modality
+[nng-exit]: https://www.nngroup.com/articles/user-control-and-freedom/
+[nng-close]: https://www.nngroup.com/articles/cancel-vs-close/
+[primer-header]: https://primer.style/product/components/page-header/guidelines/
+[primer-dialog]: https://primer.style/product/components/dialog/guidelines/
+[carbon-header]: https://carbondesignsystem.com/components/UI-shell-header/usage/
+[gcal-keys]: https://support.google.com/calendar/answer/37034?hl=en

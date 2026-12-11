@@ -506,6 +506,9 @@ function bell(o) {
     + `${o.unread ? `<span class="badge badge--count app__notifications-count" aria-hidden="true">${o.unread}</span>` : ''}</a>`;
 }
 
+const UTILITY_CLOSE_NAMES = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
+const closeModeOf = (id) => ({ 'close-top-icon': 'top-icon', 'close-top-button': 'top-button', 'close-top-back': 'top-back' }[id]);
+
 function topBar(o) {
   const nav = !o.wide ? ['Open navigation', 'icon-nav-menu', false]
     : o.nav === 'rail' ? ['Hide navigation', 'icon-nav-hide', false]
@@ -523,14 +526,23 @@ function topBar(o) {
   const actions = o.actions
     ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
     : '';
+  const closeName = UTILITY_CLOSE_NAMES[o.dataView];
+  const leadingClose = closeName && o.closeMode === 'top-back' ? iconButton('back', closeName, 'data-wf-go="all-tasks"') : '';
+  const trailingClose = closeName && o.closeMode === 'top-icon'
+    ? iconButton('close', closeName, 'data-wf-go="all-tasks"')
+    : closeName && o.closeMode === 'top-button'
+      ? button(`${icon('close')}Close`, 'button--secondary button--small', `aria-label="${closeName}" data-wf-go="all-tasks"`)
+      : '';
   return '<header class="app__top-bar">'
     + `<button class="app__nav-toggle icon-button" type="button" aria-expanded="${nav[2]}" aria-label="${nav[0]}" data-wf-go="${navGo}">${icon(nav[1])}</button>`
+    + leadingClose
     + `<h1 class="app__title" id="app-title">${esc(o.title)}</h1>`
     + '<div class="app__top-actions user-menu">'
     + `<button class="sync-indicator" type="button" aria-expanded="false" aria-controls="sync-panel" data-state="${sync[0]}" data-wf-go="user-menu/sync">${icon(sync[1])}${hidden('Sync state: ')}<span class="sync-indicator__label">${sync[2]}</span></button>`
     + `<div class="popover sync-panel" id="sync-panel" role="group" aria-label="Sync" popover="auto"${o.syncOpen ? ' data-wf-open' : ''}>${syncPanel}</div>`
     + (o.connected ? bell(o) : '')
     + actions
+    + trailingClose
     + `<div class="account-menu"><button class="account-menu__button" type="button" aria-expanded="false" aria-controls="user-panel" aria-haspopup="menu" aria-label="${user}" data-wf-go="user-menu${o.connected ? '/connected' : ''}">`
     + (o.connected ? '<span class="avatar avatar--sm avatar--initials" aria-hidden="true">JD</span>' : `<span class="avatar avatar--sm" aria-hidden="true">${look('icon-user')}</span>`)
     + '</button>'
@@ -563,10 +575,9 @@ function bottomNav(tab, foods) {
 
 /** Assemble a screen: `view` is the main area, `panel` the editor, and `action` the pinned bar. */
 function shell(o) {
-  const closeNames = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
   // A screen can name its own way out, such as a task's stats, which close back to the Stats overview.
-  const [closeName, closeGo] = o.close ?? [closeNames[o.dataView], 'all-tasks'];
-  const close = closeName ? `<div class="utility-close">${iconButton('close', closeName, `data-wf-go="${closeGo}"`)}</div>` : '';
+  const [closeName, closeGo] = o.close ?? [UTILITY_CLOSE_NAMES[o.dataView], 'all-tasks'];
+  const close = closeName && !o.closeMode ? `<div class="utility-close">${iconButton('close', closeName, `data-wf-go="${closeGo}"`)}</div>` : '';
   return '<div class="app app--scroll-main">'
     + topBar(o) + sidebar(o)
     + (o.broadcast ? `<div class="app__broadcast-bar">${o.broadcast}</div>` : '')
@@ -1362,9 +1373,11 @@ function statsMenu(key, direction) {
 
 /** Proposed: Stats, a utility view from the user menu: a search over the recurring tasks, sorted by any column, each opening its stats. */
 function statsView(o) {
-  if (['task', 'daily', 'tooltip', 'table', 'new'].includes(o.state)) {
+  const closeMode = closeModeOf(o.state);
+  const connected = Boolean(closeMode);
+  if (['task', 'daily', 'tooltip', 'table', 'new', 'close-top-back'].includes(o.state)) {
     // The close button is the one way out of a task's stats: opened from a row, it returns to the overview.
-    return shell({ ...o, title: 'Stats', dataView: 'stats', close: ['Back to Stats', 'stats'], view: `<div class="stats-view stats-view--task">`
+    return shell({ ...o, title: 'Stats', dataView: 'stats', connected, closeMode, close: ['Back to Stats', 'stats'], view: `<div class="stats-view stats-view--task">`
       + `<h2 class="stats-view__title">${(o.state === 'daily' ? CALORIE_STATS : SPORT_STATS).heading}</h2>${statsContent(o)}</div>` });
   }
   if (o.state === 'empty') {
@@ -1385,7 +1398,7 @@ function statsView(o) {
   // Wide previews sort by the headers alone; phones sort through the Stats actions menu of the top bar.
   const actions = o.wide ? null : { label: 'Stats actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'stats/menu', entries: statsMenu(key, direction) };
   return shell({
-    ...o, title: 'Stats', dataView: 'stats', actions,
+    ...o, title: 'Stats', dataView: 'stats', connected, closeMode, actions,
     view: `<div class="stats-view">${find}<div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, ${order} · the share completed over each one's last 12 periods</p></div>${legend}`
       + `<div class="stats-view__rows">${statsSort(key, direction)}`
       + `${missing ? '<p class="stats-view__nomatch">No matching tasks.</p>' : `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul>`}</div></div>`,
@@ -1555,8 +1568,9 @@ function foods(o) {
 }
 
 function recycleBin(o) {
+  const closeMode = closeModeOf(o.state);
   const actions = { label: 'Recycle bin actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'recycle-bin/menu', entries: [['Empty recycle bin', 'recycle-bin/confirm', '', true]] };
-  const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', actions: o.state === 'empty' ? undefined : actions, view: `<div class="bin">${view}</div>` });
+  const page = (view) => shell({ ...o, title: 'Recycle bin', dataView: 'bin', connected: Boolean(closeMode), closeMode, actions: o.state === 'empty' ? undefined : actions, view: `<div class="bin">${view}</div>` });
   if (o.state === 'empty') {
     return page(`<div class="empty-state">${icon('bin', 'empty-state__icon')}<p class="empty-state__title">The recycle bin is empty.</p><p class="empty-state__text">Deleted items stay here for 30 days.</p></div>`);
   }
@@ -1586,7 +1600,8 @@ function recycleBin(o) {
 }
 
 function settings(o) {
-  const connected = ['connected', 'digest-on'].includes(o.state);
+  const closeMode = closeModeOf(o.state);
+  const connected = ['connected', 'digest-on'].includes(o.state) || Boolean(closeMode);
   const digestOn = o.state === 'digest-on';
   const block = (id, title, body) => `<section class="settings__section" aria-labelledby="settings-${id}"><h2 class="settings__title" id="settings-${id}">${title}</h2>${body}</section>`;
   const toggle = (text, on) => `<label class="switch"><input class="switch__control" type="checkbox" role="switch"${on ? ' checked' : ''}>${text}</label>`;
@@ -1612,7 +1627,7 @@ function settings(o) {
     + block('data', 'Data', `<div class="settings__actions">${button('Export backup', 'button--secondary')}${button('Import backup', 'button--secondary', 'data-wf-go="import"')}${button('Delete all data', 'button--secondary button--danger')}</div>`)
     + block('connection', 'Connection', connection)
     + '</div>';
-  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, foods: o.state === 'foods-on', hiddenLists: o.state === 'sidebar-hidden', view });
+  return shell({ ...o, title: 'Settings', dataView: 'settings', connected, closeMode, foods: o.state === 'foods-on', hiddenLists: o.state === 'sidebar-hidden', view });
 }
 
 /** Settings scrolled to its Connection section, as the connect route opens it. */
@@ -1633,7 +1648,8 @@ function help(o) {
       + status('ready', 'To do', 'Open, and not started yet.') + status('in-progress', 'In progress', 'Started.') + status('completed', 'Completed', 'The goal is met.') + status('failed', 'Failed', 'The time window closed before the goal was met.')
       + '</tbody></table></div>')
     + '</div>';
-  return shell({ ...o, title: 'Help', dataView: 'help', view });
+  const closeMode = closeModeOf(o.state);
+  return shell({ ...o, title: 'Help', dataView: 'help', connected: Boolean(closeMode), closeMode, view });
 }
 
 function syncLog(o) {
@@ -2195,6 +2211,7 @@ function loadingPanel(o) {
 const loadingSkeletons = (o) => (['task-editor', 'list-editor', 'switching'].includes(o.state) ? loadingPanel(o) : loadingView(o));
 
 const state = (id, label) => ({ id, label });
+const UTILITY_CLOSE_STATES = [state('close-top-icon', 'Top-bar ×'), state('close-top-button', 'Top-bar Close'), state('close-top-back', 'Top-bar ←')];
 
 const SCREENS = [
   {
@@ -2302,11 +2319,11 @@ const SCREENS = [
   { id: 'row-clicks', caption: 'The status button acts by measure. Check count logs one, or unchecks a done to-do; other measures open quick entry.', states: [state('list', 'One row per measure'), state('logged', 'Run logged'), state('unchecked', 'To-do unchecked')], render: rowClicks },
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
-  { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty')], render: recycleBin },
-  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task, which Back to Stats closes: a range, four tiles, and progress by period as a chart or a table. The chart and its key center in the column, and no line closes the last section. The target or limit is a line; hover, focus, or the table gives each value.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task: weekly time goal'), state('daily', 'One task: daily limit, 30 days'), state('tooltip', 'One task: column hovered'), state('table', 'One task: table view'), state('new', 'One task: not enough history'), state('empty', 'No recurring tasks')], render: statsView },
+  { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty'), ...UTILITY_CLOSE_STATES], render: recycleBin },
+  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task, which Back to Stats closes: a range, four tiles, and progress by period as a chart or a table. The chart and its key center in the column, and no line closes the last section. The target or limit is a line; hover, focus, or the table gives each value.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task: weekly time goal'), state('daily', 'One task: daily limit, 30 days'), state('tooltip', 'One task: column hovered'), state('table', 'One task: table view'), state('new', 'One task: not enough history'), state('empty', 'No recurring tasks'), state('close-top-icon', 'Top-bar ×'), state('close-top-button', 'Top-bar Close'), state('close-top-back', 'Top-bar ← (task)')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
-  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
-  { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
+  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, digest, calendar feed, foods, data, connection, and close options.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden'), ...UTILITY_CLOSE_STATES], render: settings },
+  { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, tables, and close options.', states: [state('welcome', 'All topics'), ...UTILITY_CLOSE_STATES], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },
   { id: 'import', caption: 'Choosing a backup previews what each mode changes; an invalid file says why.', states: [state('preview', 'Preview'), state('invalid', 'Invalid file')], render: importDialog },
