@@ -50,3 +50,9 @@ Follow the wireframes and specification that T0433 gets approved.
 - [2026-12-11] **[Doc]**
   Size note: 14 counted files, about 740 lines; undeclared tokens.css and index.html for the token and module preload.
 
+- [2026-12-11] **[Verify]**
+  Unit, lint, service worker check, and full browser suite pass; see validation-proof.md.
+  - Vitest: 93 files, 2744 passed.
+  - Playwright full suite: 592 passed.
+  - ESLint and check-sw-version: exit 0.
+
