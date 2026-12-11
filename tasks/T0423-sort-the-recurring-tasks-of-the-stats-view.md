@@ -19,7 +19,7 @@ Let users sort the recurring tasks in the Stats view by any column, in both dire
 The weakest completion rate stays the default order.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the Stats section of ui-design.md, stats.js, and core/stats.js.
+- [x] **[Read]**      Read the Stats section of ui-design.md, stats.js, and core/stats.js.
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Extend `sortOverview` with a sort key and direction.
