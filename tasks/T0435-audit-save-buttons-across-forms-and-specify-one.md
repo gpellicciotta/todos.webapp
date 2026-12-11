@@ -29,7 +29,7 @@ Completion check: the owner approves the rule and audit, and the wireframe tests
 Size estimate: 2 files, 120 lines
 
 ## Task Execution Steps
-- [ ] **[Read]**      Audit every form, editor, and inline edit in src/js/views for its commit control.
+- [x] **[Read]**      Audit every form, editor, and inline edit in src/js/views for its commit control.
 - [ ] **[Decide]**    Propose the Save rule and list the forms that break it.
 - [ ] **[Doc]**       Write the rule and audit table in ui-design.md; wireframe changed forms.
 - [ ] **[Verify]**    Run the wireframe browser tests.
