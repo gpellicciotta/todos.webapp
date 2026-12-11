@@ -5,7 +5,7 @@ session: claude-20261211-77bc2a
 needs: []
 branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
 worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
-status: suspended
+status: active
 started_at: "2026-12-11T00:55:54Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1759.2, input: 204, output: 68114, cache_read: 14078548, cache_write: 177384}
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T01:25:24Z"
 work_duration: 1771.4
+reviewed_by: "@gpellicciotta"
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
@@ -81,4 +82,8 @@ The weakest completion rate stays the default order.
 
 - [2026-12-11] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-11] **[Review]**
+  Round 1 rejected by @gpellicciotta: Sort through an overflow menu on phones, use an arrow glyph, and merge main.
+  - Findings: [review-findings-1.md](T0423-sort-the-recurring-tasks-of-the-stats-view/review-findings-1.md).
 
