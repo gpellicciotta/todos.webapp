@@ -5,9 +5,9 @@ session: antigravity-20261211-c5c608
 needs: []
 branch: task/T0435-audit-save-buttons-across-forms-and-specify-one
 worktree: .plan/work/T0435-audit-save-buttons-across-forms-and-specify-one
-status: active
+status: completed
 started_at: "2026-12-11T02:16:07Z"
-ended_at: —
+ended_at: "2026-12-11T11:18:23Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 2
 review_requested_at: "2026-12-11T08:29:13Z"
 work_duration: 22401.9
 reviewed_by: "@gpellicciotta"
+completion-commit: 5bf951c20c49523299b279f9538cb2aed904e9ba
 ---
 # T0435: Audit Save buttons across forms and specify one rule for when a form shows Save
 
@@ -97,4 +98,7 @@ Size estimate: 2 files, 120 lines
 
 - [2026-12-11] **[Review]**
   Round 2 approved by @gpellicciotta: Three plain commit rules and a redone audit.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
