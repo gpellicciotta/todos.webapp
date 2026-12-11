@@ -1,6 +1,6 @@
 ---
 id: T0433
-owner: "@claude"
+owner: "@gemini"
 session: claude-20261211-5521cc
 needs: []
 branch: task/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
@@ -14,6 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 1, duration_s: 979.8, input: 150, output: 45489, cache_read: 8870865, cache_write: 156214}
 work_duration: 992.6
+contributors: "@claude"
 ---
 # T0433: Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels
 

@@ -5,7 +5,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0422 [reason: awaiting human review] [owner: @claude] Replace the editor's Stats tab with a Stats link in History, restoring the tab font.
 - [!] T0423 [reason: awaiting human review] [owner: @claude] Sort the recurring tasks of the Stats view by any of its columns.
 - [x] T0431 Show views only once their first data is ready, without premature empty states.
-- [~] T0433 [owner: @claude] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
+- [~] T0433 [owner: @gemini] Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
 - [ ] T0434 [needs: T0433] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [ ] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [ ] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
