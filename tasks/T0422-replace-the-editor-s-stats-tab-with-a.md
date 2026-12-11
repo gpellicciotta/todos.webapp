@@ -44,7 +44,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Verify]**    Run the new rework tests and confirm they fail.
 - [x] **[Implement]** Add the Stats button, close paths, and legend alignment; remove the strip and per-task links.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
-- [ ] **[Visual]**    Screenshot History and the per-task Stats screen at 390 and 1280 px.
+- [x] **[Visual]**    Screenshot History and the per-task Stats screen at 390 and 1280 px.
 - [ ] **[Doc]**       Update ui-design.md, the wireframes, and CHANGELOG.md for the round 1 rework.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
