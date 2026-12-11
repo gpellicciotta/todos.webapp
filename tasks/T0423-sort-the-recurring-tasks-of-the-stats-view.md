@@ -59,3 +59,8 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Doc]**
   Updated ui-design.md, requirements.md with STAT-8, the Stats wireframe with a Sorted by streak state, the visual style guide, and CHANGELOG.md.
 
+- [2026-12-11] **[Implement]**
+  Size note: crossed the typical line at 12 counted files and 474 lines; tests and docs grew, and the controls cannot merge apart.
+  - Undeclared: tokens.css, visual-style-guide.md, service-worker.js.
+  - Mechanical: sw-precache-hashes.json, by check-sw-version.mjs --update.
+
