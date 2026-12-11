@@ -21,7 +21,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 - [x] **[Implement]** Add failing unit and e2e tests for Cancel on Add entry and due picker plus dirty panel guard.
 - [x] **[Verify]**    Run entry-form, due-picker, and quick-log unit tests and confirm failure.
 - [x] **[Implement]** Add Cancel buttons in `entry-form.js` and `due-picker.js` and connect dirty guard in `task-editor.js`.
-- [ ] **[Verify]**    Run unit and e2e tests at 390 and 1280 px with screenshots.
+- [x] **[Verify]**    Run unit and e2e tests at 390 and 1280 px with screenshots.
 - [ ] **[Doc]**       Update `docs/specs/ui-design.md`, `docs/design/ui-wireframes.html`, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
