@@ -11,6 +11,7 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+work_duration: 90.3
 ---
 # T0447: Remove the doubled divider lines between task editor Configuration sections
 
