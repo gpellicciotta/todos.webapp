@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1146.9, input: 382883, output: 67108, cache_read: 17287540}
 ---
 # T0436: Research and wireframe a utility view close control that is easy to find, such as in the top bar
 
