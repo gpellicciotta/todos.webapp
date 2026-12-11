@@ -1,0 +1,16 @@
+
+> todos-webapp@1.4.0-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0447-remove-the-doubled-divider-lines-between-task-editor
+
+
+ Test Files  95 passed (95)
+      Tests  2770 passed (2770)
+   Start at  15:26:26
+   Duration  62.28s (tests 55%, environment 32%, import 9%, transform 2%, setup 1%, worker 1%)
+
+    Isolate  95 workers spawned · ~551ms startup each (spawn + environment, per file)
+             at least ~25.64s faster with isolate: false — reuses workers across files instead of one per file
+

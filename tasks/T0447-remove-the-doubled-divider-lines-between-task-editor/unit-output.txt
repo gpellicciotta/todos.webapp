@@ -1,0 +1,34 @@
+
+> todos-webapp@1.4.0-pre test
+> vitest run
+
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/.plan/work/T0447-remove-the-doubled-divider-lines-between-task-editor
+
+ ❯ tests/unit/query.test.js (71 tests | 1 failed) 747ms
+   ❯ performance (1)
+     × filters and sorts 5000 tasks in under 50 ms 324ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/query.test.js > performance > filters and sorts 5000 tasks in under 50 ms
+AssertionError: took 50.1 ms: expected 50.11369999999988 to be less than 50
+ ❯ tests/unit/query.test.js:498:54
+    496|
+    497|     expect(result.length).toBeGreaterThan(0);
+    498|     expect(elapsed, `took ${elapsed.toFixed(1)} ms`).toBeLessThan(50);
+       |                                                      ^
+    499|     console.log(`filter+sort of 5000 tasks: ${elapsed.toFixed(1)} ms, …
+    500|   });
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 94 passed (95)
+      Tests  1 failed | 2769 passed (2770)
+   Start at  15:22:28
+   Duration  210.22s (tests 48%, environment 39%, import 7%, transform 5%, worker 1%, setup 1%)
+
+    Isolate  95 workers spawned · ~2.14s startup each (spawn + environment, per file)
+             at least ~99.70s faster with isolate: false — reuses workers across files instead of one per file
+
