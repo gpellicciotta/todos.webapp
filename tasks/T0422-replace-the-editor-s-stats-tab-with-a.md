@@ -40,7 +40,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Visual]**    Screenshot the tab strip and History before and after at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Implement]** Align the Stats chart legend with the plot start, per review finding 3.
-- [ ] **[Implement]** Write failing tests for the History Stats button, per-task Stats close paths, and legend edge.
+- [x] **[Implement]** Write failing tests for the History Stats button, per-task Stats close paths, and legend edge.
 - [ ] **[Verify]**    Run the new rework tests and confirm they fail.
 - [ ] **[Implement]** Add the Stats button, close paths, and legend alignment; remove the strip and per-task links.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
