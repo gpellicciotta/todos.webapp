@@ -1,11 +1,11 @@
 ---
 id: T0440
-owner: ~
-needs: [T0436, T0422]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0440-move-the-utility-view-close-button-into-the
+worktree: .plan/work/T0440-move-the-utility-view-close-button-into-the
+status: active
+started_at: "2026-12-11T09:04:14Z"
 ended_at: —
 review: human
 preview: none
