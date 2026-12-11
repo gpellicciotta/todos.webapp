@@ -28,6 +28,14 @@ The way from the editor to a task's stats, and the way back, need to change.
    - Closing the overview keeps the Utility view exit behavior of `ui-design.md`.
    - Name the close button for where it goes, such as `Back to {{task}}` or `Back to Stats`, or keep `Close Stats`; state the choice.
 
+3. **[Added after filing] The chart legend is not aligned with the chart**
+   - The owner reported it after the rejection was filed, so the `blocking` count above leaves it out; treat it as blocking.
+   - Measured on `346cb084`, per-task Stats, Chart mode: the legend starts at the content edge, under the y-axis labels.
+     The plot starts 88 px further right (1280 px: legend 408, plot 496; 390 px: legend 16, plot 104).
+     So the legend lines up with neither the bars nor the `1 Nov` axis label.
+   - Align the legend's start with the plot's start at both widths, and assert it with `tests/e2e/geometry.js`.
+   - If the owner's intent differs, the wireframe review decides; state the chosen edge in `ui-design.md`.
+
 ## Required Changes
 - Update the Stats and Task Editor sections and Utility view exit in `docs/specs/ui-design.md`, and the wireframes.
 - Cover both close paths, by pointer and keyboard, at 390 and 1280 px in `tests/e2e/stats.spec.js`.
