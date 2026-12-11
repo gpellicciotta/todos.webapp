@@ -1519,3 +1519,37 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   .stats-row__rate { grid-column: 3; grid-row: 1 / span 2; }
   .stats-row__streak { grid-column: 4; grid-row: 1 / span 2; }
 }
+/*
+ * Sorting (STAT-8): from 40rem of list width, a header row names the columns, each header a sort button; narrower
+ * lists sort through the Stats actions menu of the top bar instead. The header row repeats the row grid, with the
+ * strip column as wide as 12 dots, so each header sits over its column; the rate header spans the strip column to fit
+ * its words and ends with the rates. The active header shows an arrow: up for ascending, down for descending.
+ * The menu heads each radio group with its name, which starts where the item words start, after the check column.
+ */
+.stats-view { container: stats-view / inline-size; }
+.stats-view__rows { display: grid; }
+.stats-head__arrow { transition: rotate var(--duration-fast) var(--ease-standard); }
+.stats-head__button[data-direction='asc'] .stats-head__arrow { rotate: 180deg; }
+.stats-menu__heading {
+  margin: 0; padding-block: var(--space-2) var(--space-1); padding-inline: calc(var(--space-2) + var(--icon-md) + var(--space-2)) var(--space-3);
+  color: var(--color-text-muted); font-size: var(--text-sm); font-weight: var(--weight-semibold);
+}
+.stats-head { display: none; }
+.stats-head__button {
+  display: inline-flex; gap: var(--space-1); align-items: center; min-block-size: var(--target-min); padding: 0;
+  border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium);
+  white-space: nowrap; cursor: pointer; grid-row: 1;
+}
+.stats-head__button:is(:hover, .is-hover), .stats-head__button[data-direction] { color: var(--color-text); }
+.stats-head__button[data-key='name'] { grid-column: 1; justify-self: start; }
+.stats-head__button[data-key='last'] { grid-column: 2; justify-self: start; }
+.stats-head__button[data-key='rate'] { grid-column: 2 / 4; justify-self: end; }
+.stats-head__button[data-key='streak'] { grid-column: 4; justify-self: end; }
+@container stats-view (min-width: 40rem) {
+  .stats-view__rows > .view-header { display: none; }
+  .stats-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--width-stats-dots) var(--width-stats-rate) var(--width-stats-streak);
+    column-gap: var(--space-3); padding-inline: var(--space-2); border-block-end: var(--border-width) solid var(--color-border);
+  }
+}
+.stats-view__rows[hidden] { display: none; }

@@ -176,7 +176,8 @@ Signal values and their lowest contrast ratios, checked by [tokens.test.js](../.
 - `--width-field-label` and `--width-field-label-min`: the label column of the task editor, in wide and narrow panels.
 - `--width-help-shot`: a screenshot in the help, the width of the phone it was taken on.
 - Stats: `--size-chart-plot` sets the plot height of the bar chart, and `--width-chart-axis` its value axis column.
-  `--width-stats-rate` and `--width-stats-streak` size the rate and streak columns of a wide overview row.
+  `--width-stats-rate` and `--width-stats-streak` size the rate and streak columns of a wide overview row and its headers.
+  `--width-stats-dots` sizes the strip column of the headers, as wide as 12 dots.
 - Text minimums: `--width-text-min` before a banner's action wraps, and for the task editor's right-hand column.
   The package sets the lowest textarea.
 

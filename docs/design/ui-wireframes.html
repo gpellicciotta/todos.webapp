@@ -216,6 +216,9 @@ a { color: var(--wf-accent) }
   <symbol id="app-chevron-down" viewBox="0 0 24 24">
     <path d="m6 9 6 6 6-6"/>
   </symbol>
+  <symbol id="app-arrow-down" viewBox="0 0 24 24">
+    <path d="M12 5v14m7-7-7 7-7-7"/>
+  </symbol>
   <symbol id="app-link" viewBox="0 0 24 24">
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
     <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
@@ -486,8 +489,9 @@ function segmented(legend, options, current, classes = '') {
 
 /** A menu; `entries` are [label, target, icon, danger] and `open` shows it under its button. */
 function menu(id, label, entries, open) {
+  // A screen with grouped items passes their markup instead of the entries.
   return `<div class="menu" id="${id}" aria-label="${esc(label)}" popover="auto" role="menu"${open ? ' data-wf-open' : ''}>`
-    + entries.map(([text, go, glyph, danger]) => `<button class="menu__item${danger ? ' menu__item--danger' : ''}" type="button" role="menuitem"${go ? ` data-wf-go="${go}"` : ''}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`).join('')
+    + (typeof entries === 'string' ? entries : entries.map(([text, go, glyph, danger]) => `<button class="menu__item${danger ? ' menu__item--danger' : ''}" type="button" role="menuitem"${go ? ` data-wf-go="${go}"` : ''}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`).join(''))
     + '</div>';
 }
 
@@ -1328,7 +1332,38 @@ function statsRow(task) {
     + `<span class="stats-dots" role="img" aria-label="Last ${task.outcomes.length} ${task.unit}s: ${completed} completed, ${failed} failed${open}">${dots}</span></a></li>`;
 }
 
-/** Proposed: Stats, a utility view from the user menu: a search over the recurring tasks, the weakest first, each opening its stats. */
+/** The sort keys of the overview, one per column, with the words of the info line for each direction (STAT-8). */
+const STATS_SORTS = [
+  { key: 'name', text: 'Task', asc: 'by name, A to Z', desc: 'by name, Z to A' },
+  { key: 'last', text: 'Last 12', asc: 'fewest completed first', desc: 'most completed first' },
+  { key: 'rate', text: 'Completion rate', end: true, asc: 'weakest first', desc: 'strongest first' },
+  { key: 'streak', text: 'Streak', end: true, asc: 'shortest streak first', desc: 'longest streak first' },
+];
+
+/** Proposed: the column headers of a list from 40rem of width; each header is a sort button, and the active one shows an arrow. */
+function statsSort(key, direction) {
+  const arrow = icon('arrow-down', 'icon--sm stats-head__arrow');
+  const words = direction === 'asc' ? 'sorted ascending' : 'sorted descending';
+  return `<div class="stats-head" role="group" aria-label="Sort by">${STATS_SORTS.map((sort) => {
+    const active = sort.key === key;
+    const name = `<span>${sort.text}</span>`;
+    const inner = active ? (sort.end ? `${arrow}${name}` : `${name}${arrow}`) : name;
+    return `<button class="stats-head__button" type="button" data-key="${sort.key}"${active ? ` data-direction="${direction}" aria-label="${sort.text}, ${words}"` : ''}>${inner}</button>`;
+  }).join('')}</div>`;
+}
+
+/** Proposed: the Stats actions menu, which sorts a narrower list: one radio group for the key, one for the order, each headed by its name. */
+function statsMenu(key, direction) {
+  const sort = STATS_SORTS.find((item) => item.key === key);
+  const item = (text, checked, data) => `<button class="menu__item" type="button" role="menuitemradio" aria-checked="${checked}" ${data}>${icon('check', 'menu__check')}<span class="stats-menu__label">${text}</span></button>`;
+  const group = (label, items) => `<div class="stats-menu__group" role="group" aria-label="${label}"><p class="stats-menu__heading" aria-hidden="true">${label}</p>${items}</div>`;
+  const capital = (words) => `${words[0].toUpperCase()}${words.slice(1)}`;
+  return group('Sort by', STATS_SORTS.map((each) => item(each.text, each.key === key, `data-key="${each.key}"`)).join(''))
+    + '<div class="menu__separator" role="separator"></div>'
+    + group('Order', ['asc', 'desc'].map((each) => item(capital(sort[each]), each === direction, `data-direction="${each}"`)).join(''));
+}
+
+/** Proposed: Stats, a utility view from the user menu: a search over the recurring tasks, sorted by any column, each opening its stats. */
 function statsView(o) {
   if (o.state === 'task') {
     return shell({ ...o, title: 'Stats', dataView: 'stats', view: `<div class="stats-view stats-view--task"><a class="stats-view__back" href="#/stats" data-wf-go="stats">${icon('back', 'icon--sm')}All recurring tasks</a>`
@@ -1339,15 +1374,23 @@ function statsView(o) {
       + '<p class="empty-state__text">Stats appear here once a task repeats. Set its Recurrence in the task\'s Configuration.</p><div class="empty-state__actions"><a class="button button--quiet" href="#/tasks">Open All tasks</a></div></div></div>' });
   }
   const rate = (task) => { const closed = [...task.outcomes].filter((mark) => mark !== 'o'); return closed.filter((mark) => mark === 'c').length / closed.length; };
-  const active = STATS_TASKS.filter((task) => !task.ended).sort((a, b) => rate(a) - rate(b) || a.text.localeCompare(b.text));
+  const streak = (task) => { const closed = [...task.outcomes].filter((mark) => mark !== 'o'); return closed.length - 1 - closed.lastIndexOf('f'); };
+  // The Sorted state orders by the longest streak; the others by the weakest rate. Ended series stay last.
+  const [key, direction] = o.state === 'sorted' ? ['streak', 'desc'] : ['rate', 'asc'];
+  const value = key === 'streak' ? (task) => -streak(task) : rate;
+  const active = STATS_TASKS.filter((task) => !task.ended).sort((a, b) => value(a) - value(b) || a.text.localeCompare(b.text));
   const rows = [...active, ...STATS_TASKS.filter((task) => task.ended)];
+  const order = STATS_SORTS.find((sort) => sort.key === key)[direction];
   const legend = `<ul class="stats-legend__items" aria-label="Key">${['completed', 'failed', 'in-progress'].map((status) => `<li class="stats-legend__item">${icon(`status-${status}`, 'stats-dot').replace('<svg ', `<svg data-status="${status}" `)}${OUTCOME_NAMES[status]}</li>`).join('')}</ul>`;
   const missing = o.state === 'no-match';
   const find = `<input class="field__control stats-view__find" type="search" aria-label="Search recurring tasks" placeholder="Search recurring tasks"${missing ? ' value="garden"' : ''}>`;
+  // Wide previews sort by the headers alone; phones sort through the Stats actions menu of the top bar.
+  const actions = o.wide ? null : { label: 'Stats actions', open: o.state === 'menu', go: o.state === 'menu' ? '' : 'stats/menu', entries: statsMenu(key, direction) };
   return shell({
-    ...o, title: 'Stats', dataView: 'stats',
-    view: `<div class="stats-view">${find}<div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, weakest first · the share completed over each one's last 12 periods</p></div>${legend}`
-      + `${missing ? '<p class="stats-view__nomatch">No matching tasks.</p>' : `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul>`}</div>`,
+    ...o, title: 'Stats', dataView: 'stats', actions,
+    view: `<div class="stats-view">${find}<div class="info-line"><p class="info-line__text">${rows.length} recurring tasks, ${order} · the share completed over each one's last 12 periods</p></div>${legend}`
+      + `<div class="stats-view__rows">${statsSort(key, direction)}`
+      + `${missing ? '<p class="stats-view__nomatch">No matching tasks.</p>' : `<ul class="stats-rows" aria-label="Recurring tasks">${rows.map(statsRow).join('')}</ul>`}</div></div>`,
   });
 }
 
@@ -2265,7 +2308,7 @@ const SCREENS = [
   { id: 'quick-entry', caption: 'Quick entry shows the measure, Log, and current period entries. Food uses Food and Quantity.', states: [state('times', 'Check count: Run'), state('time', 'Time spent'), state('shared', 'Shared task'), state('time-empty', 'Time: empty'), state('amount', 'Amount'), state('food', 'Food'), state('food-search', 'Food: searching'), state('food-amount', 'Food: plain kcal'), state('reading', 'Latest value'), state('edit-inline', 'Editing an entry')], render: quickEntryScreen },
   { id: 'list-editor', caption: 'The list fields, its details, sharing, and deletion; every field saves on change. Sharing includes invitations, people with access, and pending invitations. Each person is one row: email, role as text, then a pencil that edits the role and an x that stops sharing. Delete list sits in a Danger zone, under its note.', states: [state('local', 'Local'), state('unshared', 'Connected, not shared'), state('shared', 'Shared'), state('editing', 'Editing a role'), state('confirming', 'Stop sharing question'), state('long-email', 'Long address')], render: listEditor },
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty')], render: recycleBin },
-  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first. The search field filters the rows, and a row opens the stats of its task.', states: [state('rows', 'Recurring tasks'), state('no-match', 'No match'), state('task', 'One task'), state('empty', 'No recurring tasks')], render: statsView },
+  { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves changes.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('menu', 'Menu'), state('editor', 'Editor'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
   { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },

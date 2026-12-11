@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertLeftAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The Stats view (`STAT-5` to `STAT-7`): the user menu item, the rows weakest first, the search, one task's stats, and the empty state.
 
@@ -371,6 +371,189 @@ test('the search field filters the rows by description, ignoring case, and keeps
   await expect(names(page)).toHaveCount(6);
   expect(problems).toEqual([]);
 });
+
+const info = (page) => page.locator('.info-line__text');
+const order = (words) => `5 recurring tasks, ${words} · the share completed over each one's last 12 periods`;
+const headers = (page) => page.getByRole('group', { name: 'Sort by' });
+const actionsButton = (page) => page.getByRole('button', { name: 'Stats actions' });
+const actionsMenu = (page) => page.getByRole('menu', { name: 'Stats actions' });
+
+test('the column headers sort the rows at 1280 px, together with the search, and the order lasts for the session', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(WIDE);
+  await start(page);
+  await openStats(page);
+  const header = (name) => headers(page).getByRole('button', { name, exact: true });
+  await expect(headers(page).getByRole('button')).toHaveText(['Task', 'Last 12', 'Completion rate', 'Streak']);
+  // Wide lists sort by their headers alone: the top bar holds no Stats actions button.
+  await expect(actionsButton(page)).toHaveCount(0);
+  await expect(header('Completion rate, sorted ascending')).toBeVisible();
+  // The active header shows an arrow, which points up for ascending.
+  await expect(header('Completion rate, sorted ascending').locator('svg use')).toHaveAttribute('href', /#arrow-down$/);
+  await expect(header('Completion rate, sorted ascending')).toHaveAttribute('data-direction', 'asc');
+  await expect(header('Task').locator('svg')).toHaveCount(0);
+  await expect(names(page)).toHaveText(['Calories', 'Sport', 'Pay rent', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('weakest first'));
+  // A new key starts ascending; choosing it again reverses it. Ended series stay last.
+  await header('Task').click();
+  await expect(header('Task, sorted ascending')).toBeFocused();
+  await expect(header('Completion rate')).toBeVisible();
+  await expect(names(page)).toHaveText(['Calories', 'Floss', 'Pay rent', 'Sport', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('by name, A to Z'));
+  await page.keyboard.press('Enter');
+  await expect(header('Task, sorted descending')).toBeFocused();
+  await expect(names(page)).toHaveText(['Sport', 'Pay rent', 'Floss', 'Calories', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('by name, Z to A'));
+  // Rows without enough history follow the valued rows under streak sorting; ties go by name.
+  await header('Streak').click();
+  await expect(names(page)).toHaveText(['Calories', 'Sport', 'Pay rent', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('shortest streak first'));
+  await header('Streak, sorted ascending').click();
+  await expect(names(page)).toHaveText(['Pay rent', 'Calories', 'Sport', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('longest streak first'));
+  await header('Last 12').click();
+  await expect(names(page)).toHaveText(['Floss', 'Calories', 'Sport', 'Pay rent', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('fewest completed first'));
+  await search(page).fill('o');
+  await expect(names(page)).toHaveText(['Floss', 'Calories', 'Sport']);
+  await header('Last 12, sorted ascending').click();
+  await expect(names(page)).toHaveText(['Sport', 'Calories', 'Floss']);
+  await expect(info(page)).toHaveText(order('most completed first'));
+  await search(page).fill('');
+  await header('Completion rate').click();
+  await header('Completion rate, sorted ascending').click();
+  await expect(names(page)).toHaveText(['Pay rent', 'Sport', 'Calories', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('strongest first'));
+  // The order survives opening a task, leaving the view, and a change from another tab.
+  await page.getByRole('link', { name: /Sport/ }).click();
+  await expect(detail(page)).toBeVisible();
+  await page.getByRole('link', { name: 'All recurring tasks' }).click();
+  await expect(names(page)).toHaveText(['Pay rent', 'Sport', 'Calories', 'Floss', 'Daily stretching']);
+  await page.getByRole('button', { name: 'Close Stats' }).click();
+  await expect(page).toHaveURL(/#\/tasks$/);
+  const panel = await openMenu(page);
+  await panel.getByRole('menuitem', { name: 'Stats' }).click();
+  await expect(header('Completion rate, sorted descending')).toBeVisible();
+  await expect(names(page)).toHaveText(['Pay rent', 'Sport', 'Calories', 'Floss', 'Daily stretching']);
+  await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const task = await store.createTask({ description: 'Zzz nap' });
+    await store.updateRules(task.id, { 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC' });
+    store.close();
+  });
+  await expect(names(page)).toHaveText(['Pay rent', 'Sport', 'Calories', 'Floss', 'Zzz nap', 'Daily stretching']);
+  await expect(header('Completion rate, sorted descending')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('the Stats actions menu sorts the rows at 390 px, by pointer and keyboard', async ({ page }) => {
+  const problems = watch(page);
+  await page.setViewportSize(COMPACT);
+  await start(page);
+  await openStats(page);
+  await expect(headers(page)).toBeHidden();
+  // The menu sits in the top bar, before the account button, and holds two radio groups with the order checked.
+  const bar = page.locator('.app__view-actions');
+  await expect(bar.getByRole('button', { name: 'Stats actions' })).toBeVisible();
+  await actionsButton(page).click();
+  const menu = actionsMenu(page);
+  await expect(menu).toBeVisible();
+  const sortGroup = menu.getByRole('group', { name: 'Sort by' });
+  const orderGroup = menu.getByRole('group', { name: 'Order' });
+  await expect(sortGroup.getByRole('menuitemradio')).toHaveText(['Task', 'Last 12', 'Completion rate', 'Streak']);
+  await expect(orderGroup.getByRole('menuitemradio')).toHaveText(['Weakest first', 'Strongest first']);
+  await expect(sortGroup.getByRole('menuitemradio', { name: 'Completion rate' })).toHaveAttribute('aria-checked', 'true');
+  await expect(orderGroup.getByRole('menuitemradio', { name: 'Weakest first' })).toHaveAttribute('aria-checked', 'true');
+  // Choosing an item applies it at once, closes the menu, and returns the focus to the button.
+  await sortGroup.getByRole('menuitemradio', { name: 'Streak' }).click();
+  await expect(menu).toBeHidden();
+  await expect(actionsButton(page)).toBeFocused();
+  await expect(names(page)).toHaveText(['Calories', 'Sport', 'Pay rent', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('shortest streak first'));
+  await actionsButton(page).click();
+  await expect(orderGroup.getByRole('menuitemradio')).toHaveText(['Shortest streak first', 'Longest streak first']);
+  await expect(sortGroup.getByRole('menuitemradio', { name: 'Streak' })).toHaveAttribute('aria-checked', 'true');
+  await orderGroup.getByRole('menuitemradio', { name: 'Longest streak first' }).click();
+  await expect(actionsButton(page)).toBeFocused();
+  await expect(names(page)).toHaveText(['Pay rent', 'Calories', 'Sport', 'Floss', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('longest streak first'));
+  // By keyboard: Enter opens the menu at its first item; the arrow keys move; Enter chooses. A new key starts ascending.
+  await page.keyboard.press('Enter');
+  await expect(sortGroup.getByRole('menuitemradio', { name: 'Task' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(actionsButton(page)).toBeFocused();
+  await expect(names(page)).toHaveText(['Calories', 'Floss', 'Pay rent', 'Sport', 'Daily stretching']);
+  await expect(info(page)).toHaveText(order('by name, A to Z'));
+  await page.keyboard.press('ArrowUp');
+  await expect(orderGroup.getByRole('menuitemradio', { name: 'By name, Z to A' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(names(page)).toHaveText(['Sport', 'Pay rent', 'Floss', 'Calories', 'Daily stretching']);
+  await page.keyboard.press('Enter');
+  await expect(orderGroup.getByRole('menuitemradio', { name: 'By name, Z to A' })).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(actionsButton(page)).toBeFocused();
+  // A wider list shows the same order on its headers, and the button leaves; a narrower one brings it back.
+  await page.setViewportSize(WIDE);
+  await expect(headers(page).getByRole('button', { name: 'Task, sorted descending', exact: true })).toBeVisible();
+  await expect(actionsButton(page)).toBeHidden();
+  await page.setViewportSize(COMPACT);
+  await expect(actionsButton(page)).toBeVisible();
+  // One task's stats offer no sort, so the button leaves there too.
+  await page.getByRole('link', { name: /Sport/ }).click();
+  await expect(detail(page)).toBeVisible();
+  await expect(actionsButton(page)).toBeHidden();
+  // T0441: every view actions menu closed by keyboard logs this vendored tooltip error; nothing else may show up.
+  expect(problems.filter((problem) => !problem.includes('Invalid to show a popover during another show operation'))).toEqual([]);
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`the sort controls keep their geometry at 390 and 1280 px in the ${theme} theme`, async ({ page }) => {
+    const problems = watch(page);
+    await page.addInitScript((value) => localStorage.setItem('todos.theme', value), theme);
+    await page.setViewportSize(WIDE);
+    await start(page);
+    await openStats(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    // Each header sits over its column: the name and the dots start under theirs, the rate and the streak end under theirs.
+    const row = page.locator('.stats-row').first();
+    const header = (name) => headers(page).getByRole('button', { name: new RegExp(`^${name}`) });
+    await expectLeftAligned(header('Task'), row.locator('.stats-row__name'), { label: 'Task over the names' });
+    await expectLeftAligned(header('Last 12'), row.locator('.stats-dot').first(), { label: 'Last 12 over the dots' });
+    await expectRightAligned(header('Completion rate'), row.locator('.stats-row__rate'), { label: 'Completion rate over the rates' });
+    await expectRightAligned(header('Streak'), row.locator('.stats-row__streak'), { label: 'Streak over the streaks' });
+    for (const name of ['Last 12', 'Completion rate', 'Streak']) {
+      await expectTopAligned(header('Task'), header(name), { label: `${name} on the header line` });
+    }
+    // The arrow of the active header sits inside its button, on its center line.
+    await expectCenterAligned(header('Completion rate').locator('.icon'), header('Completion rate'), { tolerance: 1 });
+    await expectStackedBelow(headers(page), row);
+    expect((await header('Task').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.setViewportSize(COMPACT);
+    // The Stats actions button shares the top bar's center line with the account button, before it.
+    const account = page.getByRole('button', { name: 'Local User' });
+    await expectCenterAligned(actionsButton(page), account, { tolerance: 1 });
+    expect((await actionsButton(page).boundingBox()).x).toBeLessThan((await account.boundingBox()).x);
+    await expect(page.locator('.stats-sort')).toHaveCount(0);
+    // The open menu: each group's heading starts with its items, a separator parts the groups, and it fits the screen.
+    await actionsButton(page).click();
+    const menu = actionsMenu(page);
+    const [sortHead, orderHead] = [menu.locator('.stats-menu__heading').first(), menu.locator('.stats-menu__heading').last()];
+    const firstSort = menu.getByRole('menuitemradio').first();
+    assertLeftAligned(await firstLineBox(sortHead), await firstLineBox(firstSort.locator('span').last()), { label: 'Sort by heading over the item text' });
+    await expectStackedBelow(sortHead, firstSort);
+    await expectStackedBelow(menu.getByRole('separator'), orderHead);
+    await expectCloserThan(sortHead, firstSort, orderHead);
+    const box = await menu.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(COMPACT.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(COMPACT.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(COMPACT.width);
+    expect(problems).toEqual([]);
+  });
+}
 
 test('a row opens the stats of its task, which the back link and Open task leave', async ({ page }) => {
   const problems = watch(page);

@@ -20,9 +20,10 @@
   --width-text-min: 12rem;
   --width-help-shot: 24.375rem;
   --size-meter: 0.5rem;
-  /* Stats: the plot height and axis column of the bar chart, and the rate and streak columns of an overview row. */
+  /* Stats: the plot height and axis column of the bar chart, and the strip, rate, and streak columns of an overview row; the strip holds 12 dots. */
   --size-chart-plot: 10rem;
   --width-chart-axis: 5rem;
+  --width-stats-dots: calc(12 * var(--icon-md) + 11 * var(--space-1));
   --width-stats-rate: 4rem;
   --width-stats-streak: 8rem;
 

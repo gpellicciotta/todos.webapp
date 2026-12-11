@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { goalWords, overviewOf, sortOverview, statsOf } from '../../src/js/core/stats.js';
+import { goalWords, overviewOf, SORT_KEYS, sortOverview, statsOf } from '../../src/js/core/stats.js';
 import { mountStats } from '../../src/js/views/stats.js';
 
 const DAY = 86_400_000;
@@ -261,6 +261,38 @@ describe('sortOverview', () => {
     const row = (name, rate, endedAt = null) => ({ name, rate, endedAt });
     const sorted = sortOverview([row('Z ended', 0.1, 'x'), row('B young', null), row('Pay', 1), row('Beta', 0.5), row('Alpha', 0.5), row('A young', null)]);
     expect(sorted.map((item) => item.name)).toEqual(['Alpha', 'Beta', 'Pay', 'A young', 'B young', 'Z ended']);
+  });
+
+  // Ties on rate and on the last 12 between Ant and Bee; Young lacks history; two ended series.
+  const row = (name, rate, streak, completed, endedAt = null) => ({ name, rate, streak, counts: { completed }, endedAt });
+  const ROWS = [
+    row('Old ended', 0.2, 0, 2, 'x'), row('Young', null, 1, 1), row('Cat', 0.9, 0, 10),
+    row('Bee', 0.5, 5, 6), row('E ended', 0.8, 3, 9, 'y'), row('Ant', 0.5, 2, 6),
+  ];
+  const names = (order) => sortOverview(ROWS, order).map((item) => item.name);
+
+  it.each([
+    ['rate', 'asc', ['Ant', 'Bee', 'Cat', 'Young', 'Old ended', 'E ended']],
+    ['rate', 'desc', ['Cat', 'Ant', 'Bee', 'Young', 'E ended', 'Old ended']],
+    ['name', 'asc', ['Ant', 'Bee', 'Cat', 'Young', 'E ended', 'Old ended']],
+    ['name', 'desc', ['Young', 'Cat', 'Bee', 'Ant', 'Old ended', 'E ended']],
+    ['last', 'asc', ['Young', 'Ant', 'Bee', 'Cat', 'Old ended', 'E ended']],
+    ['last', 'desc', ['Cat', 'Ant', 'Bee', 'Young', 'E ended', 'Old ended']],
+    ['streak', 'asc', ['Cat', 'Ant', 'Bee', 'Young', 'Old ended', 'E ended']],
+    ['streak', 'desc', ['Bee', 'Ant', 'Cat', 'Young', 'E ended', 'Old ended']],
+  ])('sorts by %s %s, keeping ended series last and ties by name', (key, direction, expected) => {
+    expect(names({ key, direction })).toEqual(expected);
+  });
+
+  it('sorts weakest first without an order or with an unknown key, and leaves its input alone', () => {
+    const before = ROWS.map((item) => item.name);
+    expect(names()).toEqual(names({ key: 'rate', direction: 'asc' }));
+    expect(names({ key: 'color', direction: 'sideways' })).toEqual(names({ key: 'rate', direction: 'asc' }));
+    expect(ROWS.map((item) => item.name)).toEqual(before);
+  });
+
+  it('names its sort keys in column order', () => {
+    expect(SORT_KEYS).toEqual(['name', 'last', 'rate', 'streak']);
   });
 });
 

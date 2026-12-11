@@ -159,9 +159,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - STAT-2: Stats count finished periods only; the open period is shown but not counted, and cancelled periods stay out.
 - STAT-3: Users see progress by period against the target or limit as a chart, or the same values as a table that opens each period in Status.
 - STAT-4: Users choose a range of 12 periods, 30 periods, or all of them; it defaults to 12.
-- STAT-5: Users compare every recurring task in one overview: completion rate, streak, and the outcome of its last 12 periods, the weakest first.
+- STAT-5: Users compare every recurring task in one overview: completion rate, streak, and the outcome of its last 12 periods, the weakest first by default.
 - STAT-6: Stats derive from the occurrences and entries the app already reads, in both modes; nothing extra is stored or synced.
 - STAT-7: Users search the recurring tasks in the Stats view and select one to see its stats.
+- STAT-8: Users sort the overview by any column, in both directions.
 
 ### Notes
 - NOT-1: Users add notes to a task; each note holds 1 to 2000 characters of Markdown source, rendered on display.

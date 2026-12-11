@@ -163,6 +163,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
 - The overlay layer holds the toast region.
 - The top bar holds the nav toggle from 64rem, the route title, and the account button.
   On All tasks, a list, the Food catalogue, and the Recycle bin, it also holds the view actions button, a vertical three-dot icon button before the account button.
+  On Stats, the button shows only while the overview has no column headers; see [Stats](#stats).
   The inbox bell and the sync indicator precede it.
 - The wide layout shows the title above the main column, with the user button at its right end.
 - **[Decided]** The menu of the current view sits in the top bar at every width, as in the Google Cloud console.
@@ -1486,18 +1487,39 @@ Wireframe: [Recycle bin](../design/ui-wireframes.html#recycle-bin).
   Shift works on the whole 44 px target around the box, and a Shift press there selects no page text.
 
 ### Stats
-Wireframes: [Stats](../design/ui-wireframes.html#stats), including no match and one task.
+Wireframes: [Stats](../design/ui-wireframes.html#stats), including sorted by streak, the Stats actions menu, no match, and one task.
 
 - **[Decided]** Stats is a utility view that the user menu opens, with the close button of [Utility view exit](#utility-view-exit).
   Rejected: a sidebar and bottom bar item, which would cost bar width for a view used now and then.
 - It lists every recurring task that is not cancelled or deleted; ended series follow the others (`STAT-5`).
-- **[Decided]** Rows sort by completion rate, lowest first, then by name.
-  Rejected: sorting by name, which would bury the tasks that need attention.
+- **[Decided]** Rows sort by completion rate, lowest first, by default.
+  Rejected: sorting by name by default, which would bury the tasks that need attention.
+- **[Decided]** Users sort the rows by any column, in both directions (`STAT-8`):
+
+| Column          | Sorts by                         | Ascending reads        | Descending reads     |
+| :-------------- | :------------------------------- | :--------------------- | :------------------- |
+| Task            | Description                      | by name, A to Z        | by name, Z to A      |
+| Last 12         | Completed periods among the dots | fewest completed first | most completed first |
+| Completion rate | Rate                             | weakest first          | strongest first      |
+| Streak          | Current streak                   | shortest streak first  | longest streak first |
+
+  - From 40rem of list width, a header row names the columns over the rows; each header is a sort button.
+    The active header shows an arrow, up for ascending, and its name ends in "sorted ascending" or "sorted descending".
+  - **[Decided]** Narrower lists have no columns, so they sort through the view actions menu "Stats actions" in the top bar.
+    The button shows only while the list has no column headers; wide lists keep the headers alone.
+    Rejected: a `Sort by` select and a direction button above the rows, which took a row on a phone.
+  - The menu holds two radio groups, each headed by its name, and the current order shows as checked:
+    - Sort by: Task, Last 12, Completion rate, and Streak.
+    - Order: the two orders of the key, named as in the table, such as "Weakest first" and "Strongest first".
+  - Choosing an item applies it at once and closes the menu; the focus returns to the menu button.
+  - A new key starts ascending; choosing the active header again reverses it, and a checked key keeps its order.
+  - Ended series stay last under every sort; under rate and streak, rows without enough history follow the valued rows.
+  - Ties go by description, A to Z. The order lasts for the session and works together with the search.
 - **[Decided]** A search field heads the overview and filters rows by description while the user types (`STAT-7`).
   Matching ignores case and, as in other find fields, accents. `/` focuses the field.
   Without a match, "No matching tasks." replaces the rows and the field keeps focus.
   The typed text lasts for the session.
-- The info line reads "6 recurring tasks, weakest first · the share completed over each one's last 12 periods".
+- The info line reads "6 recurring tasks, weakest first · the share completed over each one's last 12 periods"; it names the active order.
   A key under it names the three dots: solid green Completed, red ring Failed, light blue In progress.
 - **[Decided]** Each row spans two lines, with a strip of dots under them:
   - Line 1: the description on one line with an ellipsis, and the completion rate at the end.
@@ -1506,7 +1528,7 @@ Wireframes: [Stats](../design/ui-wireframes.html#stats), including no match and 
   - The strip holds one dot per period of the last 12, oldest first; a task with fewer shows fewer.
 - The rate and streak follow the [Stats tab](#stats-tab) rules; the strip's 12 periods include the open one, and the rate counts the finished dots.
   The streak spans every finished period, not only the strip.
-- **[Decided]** Rows without two finished periods follow the rated rows and precede ended series; their rate shows a dash and their streak slot reads "Not enough history yet."
+- **[Decided]** Rows without two finished periods precede ended series; their rate shows a dash and their streak slot reads "Not enough history yet."
 - While connected, each row reads its occurrences from the service route, as [History](#history-tab) does; local mode and a failed read use the local stores (`STAT-6`).
   [stats.js](../../src/js/views/stats.js) builds the view; `overviewOf` and `sortOverview` in [stats.js](../../src/js/core/stats.js) compute the rows.
 - **[Decided]** A row opens `#/stats/{{task-id}}`, the stats of that task, in the Stats view (`STAT-7`).
@@ -1750,11 +1772,12 @@ Wireframe: [Quick entry](../design/ui-wireframes.html#quick-entry).
 Wireframes: [Stats](../design/ui-wireframes.html#stats) and [Stats tab](../design/ui-wireframes.html#task-editor-stats).
 
 1. The user opens the user menu and selects Stats; rows list the recurring tasks, the weakest first (`STAT-5`).
-2. Calories shows 64%, a 2-day streak, and 12 dots; selecting its row shows its stats (`STAT-7`).
-3. The tiles show the rate, streak, average, and entries; the chart shows each day against the 1,600 kcal limit (`STAT-1`, `STAT-3`).
-4. The user chooses `30 days`; the tiles and the chart follow (`STAT-4`).
-5. They hover or focus a failed column to read its value, then switch to Table and open that day in Status (`TSK-25`).
-6. Correcting an entry there refolds the day's verdict, and Stats shows the new numbers at once (`TSK-26`).
+2. They select the Streak header twice; Pay rent's 11-month streak leads, and ended series stay last (`STAT-8`).
+3. Calories shows 64%, a 2-day streak, and 12 dots; selecting its row shows its stats (`STAT-7`).
+4. The tiles show the rate, streak, average, and entries; the chart shows each day against the 1,600 kcal limit (`STAT-1`, `STAT-3`).
+5. The user chooses `30 days`; the tiles and the chart follow (`STAT-4`).
+6. They hover or focus a failed column to read its value, then switch to Table and open that day in Status (`TSK-25`).
+7. Correcting an entry there refolds the day's verdict, and Stats shows the new numbers at once (`TSK-26`).
 
 ### Connecting
 Wireframe: [Connect](../design/ui-wireframes.html#connect).

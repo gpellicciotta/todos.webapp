@@ -213,12 +213,32 @@ export function overviewOf(task, occurrences, { now = new Date() } = {}) {
   };
 }
 
+/** The sort keys of the overview, one per column: the description, the completed dots, the rate, and the current streak. */
+export const SORT_KEYS = Object.freeze(['name', 'last', 'rate', 'streak']);
+
+/** The value each key sorts by; null marks a row without enough history, which follows the valued rows. */
+const SORT_VALUES = Object.freeze({
+  name: (row) => row.name,
+  last: (row) => row.counts.completed,
+  rate: (row) => row.rate,
+  streak: (row) => (row.rate === null ? null : row.streak),
+});
+
 /**
- * Sort overview rows: the weakest rate first, then rows without enough history, then ended series; ties go by name.
+ * Sort overview rows by a column, in either direction (`STAT-8`); the weakest rate first by default.
+ * Ended series stay last under every sort. Under rate and streak, rows without enough history follow the valued rows.
+ * Ties go by name, A to Z.
  * @param {object[]} rows the rows of `overviewOf`
+ * @param {{key?: string, direction?: string}} [order] a key of `SORT_KEYS` and `asc` or `desc`; unknown values sort by rate, ascending
  * @returns {object[]} the rows in order, as a new array
  */
-export function sortOverview(rows) {
-  const group = (row) => (row.endedAt ? 2 : (row.rate === null ? 1 : 0));
-  return [...rows].sort((a, b) => group(a) - group(b) || (group(a) === 0 ? a.rate - b.rate : 0) || a.name.localeCompare(b.name));
+export function sortOverview(rows, { key = 'rate', direction = 'asc' } = {}) {
+  const known = SORT_KEYS.includes(key);
+  const value = SORT_VALUES[known ? key : 'rate'];
+  const sign = known && direction === 'desc' ? -1 : 1;
+  const rank = (row) => (row.endedAt ? 2 : 0) + (value(row) === null ? 1 : 0);
+  const compare = (a, b) => (typeof a === 'string' ? a.localeCompare(b) : a - b);
+  return [...rows].sort((a, b) => rank(a) - rank(b)
+    || (value(a) === null || value(b) === null ? 0 : sign * compare(value(a), value(b)))
+    || a.name.localeCompare(b.name));
 }

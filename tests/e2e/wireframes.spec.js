@@ -983,14 +983,42 @@ test('Stats tiles, chart, table, and rows align at a phone and a desktop width',
       await expectRightAligned(rate, streak, { label: `${title} rate over streak` });
       await expectLeftAligned(name, dots, { label: `${title} dots under the name` });
       await expectStackedBelow(meta, dots, { label: `${title} dots under the meta line` });
+      // A narrow list sorts through the Stats actions menu in the top bar, before the account button.
+      await expect(frame.locator('.stats-head'), `${title} no column headers`).toBeHidden();
+      const more = frame.getByRole('button', { name: 'Stats actions' });
+      await expect(more, `${title} Stats actions button`).toBeVisible();
+      await expectCenterAligned(more, frame.locator('.account-menu__button'), { label: `${title} Stats actions beside the account button` });
     }
     else {
       await expectCenterAligned(dots, rate, { label: `${title} dots and rate` });
       await expectCenterAligned(dots, streak, { label: `${title} dots and streak` });
       await expectStackedBelow(first, second, { label: `${title} rows stack` });
+      // A wide list names its columns; each header is a sort button over its column, and the active one shows an arrow.
+      await expect(frame.getByRole('button', { name: 'Stats actions' }), `${title} no Stats actions button`).toHaveCount(0);
+      await expect(frame.locator('.stats-head__button[data-direction] use'), `${title} arrow on the active header`).toHaveAttribute('href', /#app-arrow-down$/);
+      const heads = frame.locator('.stats-head__button');
+      await expect(heads).toHaveText(['Task', 'Last 12', 'Completion rate', 'Streak']);
+      await expectLeftAligned(heads.nth(0), name, { label: `${title} Task over the names` });
+      await expectLeftAligned(heads.nth(1), dots.locator('.stats-dot').first(), { label: `${title} Last 12 over the dots` });
+      await expectRightAligned(heads.nth(2), rate, { label: `${title} Completion rate over the rates` });
+      await expectRightAligned(heads.nth(3), streak, { label: `${title} Streak over the streaks` });
+      await expectTopAligned(heads.nth(0), heads.nth(3), { label: `${title} one header line` });
     }
     const height = await first.locator('.stats-row__open').evaluate((node) => node.getBoundingClientRect().height);
     expect(height, `${title} a row is a 44 px target`).toBeGreaterThanOrEqual(44);
+  }
+  await show(page, 'stats', 'menu', 'light');
+  {
+    // The open Stats actions menu on a phone: two radio groups, the current order checked.
+    const frame = page.frameLocator('iframe[title="Phone preview"]');
+    const menu = frame.getByRole('menu', { name: 'Stats actions' });
+    await expect(menu, 'Stats actions menu open').toBeVisible();
+    await expect(menu.getByRole('group', { name: 'Sort by' }).getByRole('menuitemradio')).toHaveText(['Task', 'Last 12', 'Completion rate', 'Streak']);
+    await expect(menu.getByRole('group', { name: 'Order' }).getByRole('menuitemradio')).toHaveText(['Weakest first', 'Strongest first']);
+    await expect(menu.locator('[aria-checked="true"]')).toHaveText(['Completion rate', 'Weakest first']);
+    const box = await menu.boundingBox();
+    const frameBox = await page.locator('iframe[title="Phone preview"]').boundingBox();
+    expect(box.x + box.width, 'Stats actions menu inside the phone').toBeLessThanOrEqual(frameBox.x + frameBox.width + 1);
   }
   await show(page, 'stats', 'task', 'light');
   for (const title of ['Phone preview', 'Desktop preview']) {

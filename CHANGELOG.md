@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ## v1.4.0-pre
 - Docs: Wireframed and specified pulsing skeleton placeholders to replace the loading spinner of views and editor panels, pending approval.
 - FrontEnd: Showed each view only once its first data is ready, without premature empty states, with a spinner after 300 ms.
+- FrontEnd: Sorted the Stats overview by any column, in both directions, with column headers on wide lists and the Stats actions menu on narrow ones (`STAT-8`).
 - FrontEnd: Added a search field to Stats and a screen per recurring task, which a row now opens instead of the editor (`STAT-7`).
 - FrontEnd: Opened each editor panel only once complete, without the brief recycle bin banner, empty entries, or late content, with a spinner after 300 ms.
 - FrontEnd: Kept the time target fields on one row when their error shows, with the message once under the row.
