@@ -32,3 +32,6 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Verify]**
+  Wrote Goal and Recurrence Save and Cancel unit and e2e tests; 27 unit and 2 e2e tests fail as expected.
+
