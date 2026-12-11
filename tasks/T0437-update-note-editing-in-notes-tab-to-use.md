@@ -1,6 +1,7 @@
 ---
 id: T0437
 owner: "@claude"
+session: claude-20261211-33a851
 needs: []
 branch: task/T0437-update-note-editing-in-notes-tab-to-use
 worktree: .plan/work/T0437-update-note-editing-in-notes-tab-to-use
