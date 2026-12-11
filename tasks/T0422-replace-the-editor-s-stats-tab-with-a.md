@@ -27,7 +27,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [x] **[Implement]** Add the History and Stats strip to the History tab.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Visual]**    Screenshot the tab strip and History before and after at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
+- [x] **[Doc]**       Update ui-design.md, requirements.md, the wireframes, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
@@ -63,3 +63,7 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   Saved before and after screenshots of the tab strip and History at 390 and 1280 px in screenshots/.
   - Linked from validation-proof.md.
 
+
+## Screenshots
+- Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
+- History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
