@@ -77,3 +77,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Implement]**
   Round 1 rework: bumped the service worker VERSION to 2026-12-11.7 and regenerated precache hashes; check:sw now passes.
 
+- [2026-12-11] **[Implement]**
+  Round 1 rework: a render without the edited note drops its edit and delete question, so hasChanges stops asking; test first, failure recorded.
+
