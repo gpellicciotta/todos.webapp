@@ -73,3 +73,10 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
   - Playwright: 605 passed.
   - Lint and check:sw exit 0.
 
+- [2026-12-11] **[Doc]**
+  Updated CHANGELOG.md, bumped VERSION to 2026-12-11.6, and stored before and after screenshots.
+  - [Settings 390 before](T0440-move-the-utility-view-close-button-into-the/before-settings-390.png).
+  - [Settings 390 after](T0440-move-the-utility-view-close-button-into-the/after-settings-390.png).
+  - [Recycle bin 390 before](T0440-move-the-utility-view-close-button-into-the/before-bin-390.png).
+  - [Recycle bin 390 after](T0440-move-the-utility-view-close-button-into-the/after-bin-390.png).
+
