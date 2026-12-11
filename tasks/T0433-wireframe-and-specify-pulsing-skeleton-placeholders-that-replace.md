@@ -15,11 +15,23 @@ protocol: standard
 
 ## Goals
 Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
+Show the screen's frame and placeholder rows, never empty-state text.
+Keep the 300 ms delay, the hidden "Loading…" status, and still placeholders under reduced motion.
+Propose what switching editor panels shows, and which screens need their own shape.
+
+### Declared Files
+- docs/design/ui-wireframes.html
+- docs/specs/ui-design.md
+- docs/specs/visual-style-guide.md
+
+Completion check: the owner approves the wireframe and specification, and the wireframe tests pass.
+Size estimate: 3 files, 150 lines
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0433.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the loading rules of T0430 and T0431 and the vendored loading component.
+- [ ] **[Doc]**       Wireframe skeletons for views and editor panels at phone and desktop widths.
+- [ ] **[Doc]**       Specify delay, animation, reduced motion, status text, and screen shapes.
+- [ ] **[Verify]**    Run the wireframe browser tests.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
