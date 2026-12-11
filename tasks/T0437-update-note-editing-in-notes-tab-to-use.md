@@ -32,3 +32,6 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Verify]**
+  Wrote failing tests; five failed before the change: button labels and classes, Escape outside the text, Enter saves, hasChanges, and the panel question.
+
