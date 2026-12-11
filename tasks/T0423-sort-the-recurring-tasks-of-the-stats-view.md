@@ -99,3 +99,7 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Verify]**
   The new menu, arrow, and wireframe tests fail before the rework: 5 Playwright tests.
 
+- [2026-12-11] **[Implement]**
+  Replaced the narrow Sort by select and direction button with the Stats actions menu; added the arrow-down icon for the active header.
+  - Follow-up T0441: vendored tooltip error on keyboard-closed view menus.
+
