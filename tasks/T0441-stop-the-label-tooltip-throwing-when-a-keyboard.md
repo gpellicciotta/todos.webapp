@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 1, duration_s: 127.3, input: 42, output: 8365, cache_read: 1291125, cache_write: 60655}
 work_duration: 139.5
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T12:34:19Z"
 ---
 # T0441: Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button
 
@@ -53,4 +56,7 @@ Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
   - Files touched: 6.
   - Lines touched: 15.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: agent).
 
