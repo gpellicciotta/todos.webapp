@@ -5,9 +5,9 @@ session: codex-20261211-a23bce
 needs: []
 branch: task/T0445-ask-to-confirm-before-sending-a-sharing-invitation
 worktree: .plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
-status: active
+status: completed
 started_at: "2026-12-11T15:50:01Z"
-ended_at: —
+ended_at: "2026-12-11T19:36:51Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 1
 review_requested_at: "2026-12-11T16:00:43Z"
 work_duration: 645.0
 reviewed_by: "@gpellicciotta"
+completion-commit: 80ba45c992180fbc6d07a8dd90a78bdd131c1ba4
 ---
 # T0445: Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing
 
@@ -62,4 +63,7 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 
 - [2026-12-11] **[Verify]**
   Merged main into the reviewed branch; 2786 unit tests, 15 Sharing browser tests, and service worker hash verification passed.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
