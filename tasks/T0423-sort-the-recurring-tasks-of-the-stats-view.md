@@ -22,7 +22,7 @@ The weakest completion rate stays the default order.
 - [x] **[Read]**      Read the Stats section of ui-design.md, stats.js, and core/stats.js.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Extend `sortOverview` with a sort key and direction.
+- [x] **[Implement]** Extend `sortOverview` with a sort key and direction.
 - [ ] **[Implement]** Add the column headers and the compact sort control.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Visual]**    Screenshot the sort controls in both themes at 390 and 1280 px.
