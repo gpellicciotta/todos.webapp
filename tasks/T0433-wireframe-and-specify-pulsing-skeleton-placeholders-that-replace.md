@@ -60,3 +60,7 @@ Size estimate: 3 files, 150 lines
 - [2026-12-11] **[Doc]**
   Size note: touched undeclared tests/e2e/wireframes.spec.js for the skeleton tests, giving 4 counted files and 256 lines.
 
+- [2026-12-11] **[Review]**
+  Open questions for the owner: switching editors shows the next skeleton after 300 ms; pulse stays app-local versus the static vendored pattern.
+  - Both marked Feedback Needed in ui-design.md Loading Skeletons.
+
