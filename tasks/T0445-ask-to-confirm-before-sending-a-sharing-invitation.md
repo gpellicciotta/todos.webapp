@@ -1,6 +1,7 @@
 ---
 id: T0445
 owner: "@codex"
+session: codex-20261211-a23bce
 needs: []
 branch: task/T0445-ask-to-confirm-before-sending-a-sharing-invitation
 worktree: .plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
