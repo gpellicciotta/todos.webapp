@@ -16,7 +16,7 @@ usage:
 review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-11T00:55:36Z"
-work_duration: 1580.8
+work_duration: 1599.3
 reviewed_by: "@gpellicciotta"
 size_status: approved
 size_approved: 16 files, 1099 lines
