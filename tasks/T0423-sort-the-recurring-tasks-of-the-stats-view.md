@@ -51,3 +51,8 @@ The weakest completion rate stays the default order.
   - Vitest: 2713 passed.
   - Playwright: 582 passed, stats and wireframes included.
 
+- [2026-12-11] **[Visual]**
+  Screenshots in both themes at 390 and 1280 px, before and after, linked in validation-proof.md.
+  - [after-1280-light](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/after-1280-light.png).
+  - [after-streak-desc-390-dark](T0423-sort-the-recurring-tasks-of-the-stats-view/screenshots/after-streak-desc-390-dark.png).
+
