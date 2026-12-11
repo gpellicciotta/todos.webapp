@@ -1,11 +1,11 @@
 ---
 id: T0436
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0436-research-and-wireframe-a-utility-view-close-control
+worktree: .plan/work/T0436-research-and-wireframe-a-utility-view-close-control
+status: active
+started_at: "2026-12-11T02:29:05Z"
 ended_at: —
 review: human
 preview: none
