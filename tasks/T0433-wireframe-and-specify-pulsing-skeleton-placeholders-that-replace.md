@@ -85,3 +85,6 @@ Size estimate: 3 files, 150 lines
   - Playwright wireframes: 80 passed.
   - ESLint: exit 0.
 
+- [2026-12-11] **[Doc]**
+  Size note: also touched undeclared tests/unit/wireframes.test.js, giving 5 counted files and 263 lines.
+
