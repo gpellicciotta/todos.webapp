@@ -46,3 +46,8 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Implement]**
   Removed the editor's Stats tab and small tab font; History of a recurring task now starts with History and Stats links.
 
+- [2026-12-11] **[Implement]**
+  Touched undeclared files: comment fixes in task-stats.js, core/stats.js, and visual-style-guide.md; service worker VERSION bump.
+  - Mechanical: node scripts/check-sw-version.mjs --update.
+  - Produces scripts/sw-precache-hashes.json.
+
