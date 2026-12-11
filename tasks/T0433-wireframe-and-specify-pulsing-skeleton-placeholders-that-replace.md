@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 979.8, input: 150, output: 45489, cache_read: 8870865, cache_write: 156214}
 ---
 # T0433: Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels
 
