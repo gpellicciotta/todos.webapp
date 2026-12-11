@@ -1,11 +1,11 @@
 ---
 id: T0437
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0437-update-note-editing-in-notes-tab-to-use
+worktree: .plan/work/T0437-update-note-editing-in-notes-tab-to-use
+status: active
+started_at: "2026-12-11T11:42:40Z"
 ended_at: —
 review: agent
 preview: none
