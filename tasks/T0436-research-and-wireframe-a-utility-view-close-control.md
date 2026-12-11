@@ -49,3 +49,6 @@ Size estimate: 2 files, 150 lines
 - [2026-12-11] **[Doc]**
   Wireframed Options A, B, and C across Settings, Help, Recycle bin, and Stats at 390 and 1280 px.
 
+- [2026-12-11] **[Decide]**
+  Recommended Option A (top-bar close icon before Account) and updated Utility view exit with findings and sources.
+
