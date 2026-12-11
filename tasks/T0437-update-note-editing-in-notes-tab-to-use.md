@@ -43,3 +43,9 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
   - Undeclared files: editor-panel.js, task-editor.js, task-editor.test.js.
   - Recounted: 6 files, 263 lines, below the typical line.
 
+- [2026-12-11] **[Verify]**
+  Unit suite 2745 passed, task editor e2e 64 passed, lint clean; screenshots linked in validation-proof.md.
+  - Before: [before-1280.png](T0437-update-note-editing-in-notes-tab-to-use/before-1280.png).
+  - After: [after-1280.png](T0437-update-note-editing-in-notes-tab-to-use/after-1280.png).
+  - Dialog: [after-discard-390.png](T0437-update-note-editing-in-notes-tab-to-use/after-discard-390.png).
+
