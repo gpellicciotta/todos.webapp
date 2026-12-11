@@ -93,3 +93,8 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   - Playwright server PIDs: 36404 and 31816.
   - Screenshots: after-past-entry-390.png and after-past-entry-1280.png.
 
+- [2026-12-11] **[Review]**
+  The accepted wrapped layout is asserted at both widths.
+  - [390 px](T0444-add-cancel-to-add-entry-and-due-picker/after-past-entry-390.png).
+  - [1280 px](T0444-add-cancel-to-add-entry-and-due-picker/after-past-entry-1280.png).
+
