@@ -12,7 +12,7 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 1801.4, input: 2, output: 6}
+  worker: {turns: 2, duration_s: 1831.0, input: 10, output: 1672, cache_read: 524613, cache_write: 6208}
 work_duration: 1822.2
 ---
 # T0442: Restore on-focus field values on Escape and ask Discard changes on dirty panel close
