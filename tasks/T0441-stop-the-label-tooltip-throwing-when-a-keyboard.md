@@ -5,7 +5,7 @@ session: claude-20261211-24435e
 needs: []
 branch: task/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
 worktree: .plan/work/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
-status: active
+status: suspended
 started_at: "2026-12-11T09:26:20Z"
 ended_at: —
 review: agent
