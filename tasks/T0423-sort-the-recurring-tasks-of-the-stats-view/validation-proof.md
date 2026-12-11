@@ -77,3 +77,69 @@ Seeded with four recurring tasks; the clock is fixed at 12 Nov 2026.
 | 390 px  | dark  | [before-390-dark](screenshots/before-390-dark.png)      | [after-390-dark](screenshots/after-390-dark.png)      | [after-streak-desc-390-dark](screenshots/after-streak-desc-390-dark.png)     |
 | 1280 px | light | [before-1280-light](screenshots/before-1280-light.png)  | [after-1280-light](screenshots/after-1280-light.png)  | [after-streak-desc-1280-light](screenshots/after-streak-desc-1280-light.png) |
 | 1280 px | dark  | [before-1280-dark](screenshots/before-1280-dark.png)    | [after-1280-dark](screenshots/after-1280-dark.png)    | [after-streak-desc-1280-dark](screenshots/after-streak-desc-1280-dark.png)   |
+
+## Rework Round 1
+
+### Failing tests before the rework
+`E2E_PORT=8791 npx playwright test stats.spec.js wireframes.spec.js -g "sort|Stats actions|Stats tiles"` exited 1:
+
+```text
+  ✘  1 [chromium] › tests\e2e\stats.spec.js:450:1 › the Stats actions menu sorts the rows at 390 px, by pointer and keyboard (7.9s)
+  ✘  2 [chromium] › tests\e2e\stats.spec.js:381:1 › the column headers sort the rows at 1280 px, together with the search, and the order lasts for the session (8.3s)
+  ✘  3 [chromium] › tests\e2e\stats.spec.js:512:3 › the sort controls keep their geometry at 390 and 1280 px in the light theme (30.4s)
+  ✘  4 [chromium] › tests\e2e\stats.spec.js:512:3 › the sort controls keep their geometry at 390 and 1280 px in the dark theme (30.6s)
+  ✓  6 [chromium] › tests\e2e\wireframes.spec.js:525:1 › Lists wireframes show a search and add bar with Add and Sort on the field line (5.1s)
+  ✓  5 [chromium] › tests\e2e\wireframes.spec.js:489:1 › Lists Sort wireframe opens the menu and previews each order (9.9s)
+  ✓  8 [chromium] › tests\e2e\wireframes.spec.js:1205:1 › the view options offer Calendar day after Due date, keep Sort by on, and name the grouping on the info line (VO-9, VO-17) (1.7s)
+  ✘  7 [chromium] › tests\e2e\wireframes.spec.js:940:1 › Stats tiles, chart, table, and rows align at a phone and a desktop width (11.8s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toBeVisible() failed
+    Error: element(s) not found
+    Error: Phone preview Stats actions button
+  5 failed
+  3 passed (1.1m)
+```
+
+### Passing checks after the rework
+`npx vitest run` exited 0:
+
+```text
+ Test Files  93 passed (93)
+      Tests  2729 passed (2729)
+   Duration  33.41s (tests 51%, environment 37%, import 8%, transform 3%, worker 1%, setup 1%)
+```
+
+`npx eslint .` exited 0 with no output.
+
+`node scripts/check-sw-version.mjs` exited 0:
+
+```text
+OK: 183 precached files match VERSION 2026-12-11.4.
+```
+
+`E2E_PORT=8791 npx playwright test stats.spec.js wireframes.spec.js gallery-app.spec.js list.spec.js` exited 0:
+
+```text
+  ✓   34 [chromium] › tests\e2e\gallery-app.spec.js:570:1 › outcome bars follow the status icons: Completed and Failed solid, in progress striped (1.0s)
+[... 163 passing lines omitted ...]
+  ✓  121 [chromium] › tests\e2e\wireframes.spec.js:655:1 › the view options wireframe draws a curly brace from Completed, Failed, and Cancelled to Finished today only (TV-14) (1.5s)
+  165 passed (3.3m)
+```
+
+A known vendored error shows when any view actions menu closes by keyboard.
+The same error shows on a list's `Home actions` menu on the base code, so it predates this task.
+The Stats actions test tolerates only that message; follow-up T0441 tracks the fix.
+
+```text
+PROBLEMS ["Failed to execute 'showPopover' on 'HTMLElement': Invalid to show a popover during another show operation"]
+  1 passed (2.8s)
+```
+
+### Round 2 screenshots
+
+| Width   | Theme | Screenshot                                                                    |
+| :------ | :---- | :---------------------------------------------------------------------------- |
+| 390 px  | light | [round2-menu-open-390-light](screenshots/round2-menu-open-390-light.png)       |
+| 390 px  | dark  | [round2-menu-open-390-dark](screenshots/round2-menu-open-390-dark.png)         |
+| 1280 px | light | [round2-streak-desc-1280-light](screenshots/round2-streak-desc-1280-light.png) |
+| 1280 px | dark  | [round2-streak-desc-1280-dark](screenshots/round2-streak-desc-1280-dark.png)   |
