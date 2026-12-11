@@ -1,6 +1,6 @@
 ---
 id: T0443
-owner: "@gemini"
+owner: "@claude"
 session: antigravity-20261211-61c43f
 needs: []
 branch: task/T0443-add-save-and-cancel-buttons-to-goal-and
@@ -14,7 +14,7 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1527.1, input: 257456, output: 100566, cache_read: 16511851, cache_write: 196327}
 work_duration: 1622.9
-contributors: "@claude"
+contributors: "@claude, @gemini"
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T15:14:50Z"
