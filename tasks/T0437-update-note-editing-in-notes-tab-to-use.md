@@ -7,14 +7,14 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 ---
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
 ## Goals
-Rename the note edit commit button from Save note to Save and style it as the primary button after a secondary Cancel button in `src/js/views/notes.js`, following the Save button rule in `docs/specs/ui-design.md`.
+Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/ui-design.md`: secondary `Cancel` and primary `Save` (replacing `Save note`), Escape cancelling from any edit field including `Belongs to`, Enter saving where appropriate, and asking "Discard changes?" on dirty panel close.
 
 ## Task Execution Steps
 - [ ] **[Implement]** Add failing unit test asserting primary Save and secondary Cancel in note edits.
