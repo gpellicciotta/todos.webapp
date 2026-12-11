@@ -14,12 +14,14 @@ protocol: standard
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
 ## Goals
-Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
+Rename the note edit commit button from Save note to Save and style it as the primary button after a secondary Cancel button in `src/js/views/notes.js`, following the Save button rule in `docs/specs/ui-design.md`.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0437.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Implement]** Add failing unit test asserting primary Save and secondary Cancel in note edits.
+- [ ] **[Verify]**    Run the Notes unit test and confirm it fails before the change.
+- [ ] **[Implement]** Update note editing buttons in `src/js/views/notes.js` to Cancel and primary Save.
+- [ ] **[Verify]**    Run Notes unit and e2e tests and capture before and after screenshots.
+- [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
