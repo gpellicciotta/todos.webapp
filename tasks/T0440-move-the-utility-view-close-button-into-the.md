@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T09:26:01Z"
-work_duration: 1294.5
+work_duration: 1309.2
 ---
 # T0440: Move the utility view close button into the top bar before the account button (T0436 Option A)
 
