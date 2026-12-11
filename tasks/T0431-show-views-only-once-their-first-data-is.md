@@ -5,9 +5,9 @@ session: claude-20261211-a2bf83
 needs: []
 branch: task/T0431-show-views-only-once-their-first-data-is
 worktree: .plan/work/T0431-show-views-only-once-their-first-data-is
-status: active
+status: completed
 started_at: "2026-12-10T23:25:56Z"
-ended_at: —
+ended_at: "2026-12-11T01:06:47Z"
 review: human
 preview: none
 protocol: standard
@@ -22,6 +22,7 @@ size_approved: 23 files, 781 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T00:13:15Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 87f85af1acf6b92a462776384a91546f74c70223
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
@@ -82,4 +83,7 @@ Help keeps its specified per-card loading states.
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
