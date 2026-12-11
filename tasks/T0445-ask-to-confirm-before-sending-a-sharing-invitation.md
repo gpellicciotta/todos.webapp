@@ -41,3 +41,6 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [2026-12-11] **[Verify]**
   Unit suite passed 2771 tests; Sharing browser suite passed 15 tests. ESLint passed. Markdown lint reported five pre-existing changelog issues. Visual captures cover both themes at 390 and 1280 pixels; see companion PNGs and validation-proof.md.
 
+- [2026-12-11] **[Verify]**
+  Visual examples: [Before](T0445-ask-to-confirm-before-sending-a-sharing-invitation/before-light-390.png), [Invite](T0445-ask-to-confirm-before-sending-a-sharing-invitation/invite-light-390.png), and [Stop](T0445-ask-to-confirm-before-sending-a-sharing-invitation/stop-light-390.png).
+
