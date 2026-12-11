@@ -18,6 +18,10 @@ review_round: 1
 review_requested_at: "2026-12-11T00:55:36Z"
 work_duration: 1580.8
 reviewed_by: "@gpellicciotta"
+size_status: approved
+size_approved: 16 files, 1099 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-11T01:04:49Z"
 ---
 # T0422: Replace the editor's Stats tab with a Stats link in History, restoring the tab font
 
@@ -85,6 +89,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 - [2026-12-11] **[Review]**
   Round 1 rejected by @gpellicciotta: Review by Claude at the owner's request.
   - Findings: [review-findings-1.md](T0422-replace-the-editor-s-stats-tab-with-a/review-findings-1.md).
+
+- [2026-12-11] **[Size]**
+  Size approved by @gpellicciotta for 16 files, 1099 lines.
 
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
