@@ -20,7 +20,7 @@ Follow the wireframes and specification that T0433 gets approved.
 
 ## Task Execution Steps
 - [x] **[Implement]** Add failing unit and browser tests for the skeletons.
-- [ ] **[Verify]**    Confirm the new tests fail before the implementation.
+- [x] **[Verify]**    Confirm the new tests fail before the implementation.
 - [ ] **[Implement]** Replace the shared loading indicator with the specified skeletons.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and browser tests.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px.
