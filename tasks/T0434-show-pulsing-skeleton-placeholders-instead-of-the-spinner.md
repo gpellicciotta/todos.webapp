@@ -42,3 +42,8 @@ Follow the wireframes and specification that T0433 gets approved.
   - Vitest: 15 failed, 226 passed.
   - Playwright: 7 failed.
 
+- [2026-12-11] **[Implement]**
+  Replaced the spinner with app-local pulsing skeletons in views and editor panels, per T0433's approved decisions.
+  - New src/js/ui/skeleton.js builds the shapes.
+  - Switching editors: previous panel inert 300 ms, then skeleton.
+
