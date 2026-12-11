@@ -1,11 +1,11 @@
 ---
 id: T0445
-owner: ~
-needs: [T0435]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@codex"
+needs: []
+branch: task/T0445-ask-to-confirm-before-sending-a-sharing-invitation
+worktree: .plan/work/T0445-ask-to-confirm-before-sending-a-sharing-invitation
+status: active
+started_at: "2026-12-11T15:50:01Z"
 ended_at: —
 review: human
 preview: none
