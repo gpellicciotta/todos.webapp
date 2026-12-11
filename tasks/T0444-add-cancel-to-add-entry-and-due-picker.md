@@ -48,3 +48,8 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 - [2026-12-11] **[Verify]**
   Baseline picker browser test failed as expected after implementation; Playwright server PID was 35548.
 
+- [2026-12-11] **[Verify]**
+  Final browser runs passed; managed server PIDs 13416 and 20724 exited.
+  - Commands and output: companion validation-proof.md.
+  - Screenshots: companion before-entry, after-entry, before-due, after-due, and after-status-log PNGs.
+
