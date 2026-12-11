@@ -7,7 +7,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0437 Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
 - [~] T0439 [owner: @claude] Add an explicit Create button for new food drafts on the new food route.
 - [x] T0440 Move the utility view close button into the top bar before the account button (T0436 Option A).
-- [!] T0441 [reason: needs decision: fix lives in vendored support.webapp tooltip.js; choose upstream fix, vendored patch, or app-side guard] [owner: @claude] Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
+- [x] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [~] T0442 [owner: @claude] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
 - [ ] T0443 Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [ ] T0444 Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
