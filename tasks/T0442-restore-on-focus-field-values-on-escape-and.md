@@ -23,7 +23,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 ## Task Execution Steps
 - [x] **[Implement]** Add failing unit tests for Escape value restore and dirty panel Discard changes prompt.
 - [x] **[Verify]**    Run editor panel and Settings unit tests and confirm the new tests fail.
-- [ ] **[Implement]** Update `editor-panel.js`, `settings.js`, `task-editor.js`, `list-editor.js`, and `foods.js`.
+- [x] **[Implement]** Update `editor-panel.js`, `settings.js`, `task-editor.js`, `list-editor.js`, and `foods.js`.
 - [ ] **[Verify]**    Run unit and e2e tests and capture before and after screenshots of Discard changes.
 - [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
