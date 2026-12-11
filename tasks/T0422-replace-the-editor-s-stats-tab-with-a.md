@@ -63,6 +63,8 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   Saved before and after screenshots of the tab strip and History at 390 and 1280 px in screenshots/.
   - Linked from validation-proof.md.
 
+- [2026-12-11] **[Doc]**
+  Updated ui-design.md, requirements.md STAT-1, the wireframes, and CHANGELOG.md.
 
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
