@@ -23,9 +23,9 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [-] T0438 [reason: Role changes are one field that picking the old role reverts, so Rule 1 allows saving on change.] Implement inline role editing with Save and Cancel in the list Sharing section.
 - [ ] T0439 [needs: T0435] Add an explicit Create button for new food drafts on the new food route.
 - [ ] T0440 [needs: T0436, T0422] Move the utility view close button into the top bar before the account button (T0436 Option A).
+- [ ] T0446 Fix the console error when a top bar actions menu opened by keyboard closes or chooses an item.
 
 ## Backlog
-- [ ] T0446 Fix the console error when a top bar actions menu opened by keyboard closes or chooses an item.
 - [ ] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
