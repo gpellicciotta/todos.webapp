@@ -46,3 +46,6 @@ Size estimate: 2 files, 150 lines
 - [2026-12-11] **[Read]**
   Researched utility view exit patterns in Material 3, Apple HIG, NN/g, Primer, Carbon, and Google Calendar.
 
+- [2026-12-11] **[Doc]**
+  Wireframed Options A, B, and C across Settings, Help, Recycle bin, and Stats at 390 and 1280 px.
+
