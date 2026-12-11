@@ -15,6 +15,11 @@ protocol: standard
 
 ## Goals
 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
+Repro at 390 px: focus a list's `Home actions` button, press Enter, then Escape or Enter on an item.
+The page logs `InvalidStateError: Failed to execute 'showPopover' ... during another show operation`.
+Stack: `menu.js` select, `popover.js` close calls `hidePopover`, which restores focus; `tooltip.js` focusin calls `showPopover`.
+Found by T0423, whose Stats actions test tolerates only this error until the fix lands.
+Remove that tolerance in `tests/e2e/stats.spec.js` once fixed.
 
 ## Task Execution Steps
 - [ ] **[Implement]** Implement required changes for T0441.
