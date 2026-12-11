@@ -1,6 +1,7 @@
 ---
 id: T0441
 owner: "@claude"
+session: claude-20261211-24435e
 needs: []
 branch: task/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
 worktree: .plan/work/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
