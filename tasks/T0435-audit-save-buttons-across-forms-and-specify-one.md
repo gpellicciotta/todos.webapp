@@ -76,3 +76,8 @@ Size estimate: 2 files, 120 lines
   Round 1 rejected by @gpellicciotta: Restate the rule as the owner's three plain rules and redo the audit.
   - Findings: [review-findings-1.md](T0435-audit-save-buttons-across-forms-and-specify-one/review-findings-1.md).
 
+- [2026-12-11] **[Doc]**
+  Addressed round 1 review: restated rules 1 to 3 in plain language, redid audit with revert column, wireframed Goal/Recurrence Save, Discard changes, Invite confirm, due picker Cancel, and updated follow-ups.
+  - Cancelled T0438; updated T0437 and T0439.
+  - Created human-review tasks T0442 to T0445.
+
