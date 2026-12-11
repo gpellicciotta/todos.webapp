@@ -107,6 +107,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
   Replaced the History strip with a Stats button beside Refresh; a task's stats close back to the opening editor or overview.
   - Commit a5534ac0.
 
+- [2026-12-11] **[Decided]**
+  The per-task close button keeps its glyph and reads Back to the task or Back to Stats; the overview keeps Close Stats.
+
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
 - History: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-history-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-history-1280.png).
