@@ -106,3 +106,20 @@ OK: 184 precached files match VERSION 2026-12-11.14.
 - After Goal, 390 px light/dark: [after-goal-390-light.png](after-goal-390-light.png), [after-goal-390-dark.png](after-goal-390-dark.png)
 - After Recurrence, 1280 px light/dark: [after-recurrence-1280-light.png](after-recurrence-1280-light.png), [after-recurrence-1280-dark.png](after-recurrence-1280-dark.png)
 - After Recurrence, 390 px light/dark: [after-recurrence-390-light.png](after-recurrence-390-light.png), [after-recurrence-390-dark.png](after-recurrence-390-dark.png)
+
+## Merge of main (89b65cf0) at 1d1798e0, 2026-12-11
+
+- Conflicts: CHANGELOG.md, docs/specs/ui-design.md, scripts/sw-precache-hashes.json, src/service-worker.js.
+- Kept both changelog bullets, main's T0442 audit rows plus this task's Goal and Recurrence rows, and VERSION 2026-12-11.16.
+
+```text
+> node scripts/check-sw-version.mjs
+OK: 185 precached files match VERSION 2026-12-11.16.
+> npx vitest run
+ Test Files  95 passed (95)
+      Tests  2785 passed (2785)
+> npx eslint .
+(no output)
+> npx playwright test tests/e2e/task-editor.spec.js --reporter=line
+  70 passed (1.5m)
+```
