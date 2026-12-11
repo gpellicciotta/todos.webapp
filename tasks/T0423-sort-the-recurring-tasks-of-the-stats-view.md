@@ -5,9 +5,9 @@ session: claude-20261211-77bc2a
 needs: []
 branch: task/T0423-sort-the-recurring-tasks-of-the-stats-view
 worktree: .plan/work/T0423-sort-the-recurring-tasks-of-the-stats-view
-status: active
+status: completed
 started_at: "2026-12-11T00:55:54Z"
-ended_at: —
+ended_at: "2026-12-11T08:29:46Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 2
 review_requested_at: "2026-12-11T08:17:33Z"
 work_duration: 2815.7
 reviewed_by: "@gpellicciotta"
+completion-commit: 06006eabf102b93f0bb3a798d37481d975cc8ced
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
@@ -122,4 +123,7 @@ The weakest completion rate stays the default order.
 
 - [2026-12-11] **[Review]**
   Round 2 approved by @gpellicciotta: Phone sorting through the Stats actions menu, and an arrow on the active header.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
