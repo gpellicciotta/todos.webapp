@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1312.2, input: 144, output: 59327, cache_read: 8939275, cache_write: 167297}
 ---
 # T0439: Add an explicit Create button for new food drafts on the new food route
 
