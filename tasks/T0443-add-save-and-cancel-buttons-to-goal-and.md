@@ -65,3 +65,6 @@ Update Goal (including Time target Hours and Minutes) and Recurrence in `src/js/
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta: Goal and Recurrence commit with Save or Enter and cancel with Cancel or Escape.
 
+- [2026-12-11] **[Verify]**
+  Merged main (T0442 Escape restore) into the branch at 1d1798e0; vitest 2785 passed, eslint clean, SW check OK, task-editor e2e 70 passed.
+
