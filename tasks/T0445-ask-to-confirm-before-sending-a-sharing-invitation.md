@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 620.5, input: 59491, output: 13167, cache_read: 5102336, cache_write: 0}
 ---
 # T0445: Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing
 
