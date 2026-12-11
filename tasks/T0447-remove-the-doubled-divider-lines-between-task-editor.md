@@ -11,7 +11,7 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
-work_duration: 90.3
+work_duration: 564.1
 usage:
   worker: {turns: 1, duration_s: 485.3, input: 53299, output: 8057, cache_read: 3261824, cache_write: 0}
   review: {turns: 1, duration_s: 61.2, input: 13683, output: 1263, cache_read: 207616, cache_write: 0}
