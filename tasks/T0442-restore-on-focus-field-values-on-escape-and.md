@@ -32,3 +32,6 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Verify]**
+  Six new Escape-restore unit tests fail before implementation; guard tests for comboboxes, checkboxes, and note drafts pass.
+
