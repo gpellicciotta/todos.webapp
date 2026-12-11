@@ -5,7 +5,7 @@ session: claude-20261211-ac1f95
 needs: []
 branch: task/T0442-restore-on-focus-field-values-on-escape-and
 worktree: .plan/work/T0442-restore-on-focus-field-values-on-escape-and
-status: active
+status: suspended
 started_at: "2026-12-11T13:53:28Z"
 ended_at: —
 review: human
@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2072.1, input: 36, output: 7122, cache_read: 2743529, cache_write: 17904}
 work_duration: 2868.0
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T14:45:51Z"
 ---
 # T0442: Restore on-focus field values on Escape and ask Discard changes on dirty panel close
 
@@ -51,4 +54,7 @@ Follow Rules 1 and 2 in `docs/specs/ui-design.md`: pressing Escape in a focused 
 - [2026-12-11] **[Doc]**
   Updated the ui-design.md audit rows, Rule 1 notes, and CHANGELOG.md.
   - Size note: 9 counted files, 297 lines; mostly tests.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: human).
 
