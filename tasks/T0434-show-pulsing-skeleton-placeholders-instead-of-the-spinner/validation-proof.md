@@ -178,3 +178,19 @@ Before (spinner) and after (skeleton), captured by the e2e `shoot` helper at 390
 
 Inspected: the after shots match the T0433 wireframe; no text shows in the placeholders.
 The browser tests fail on any console error, page error, or failed request (`watch(page)`).
+
+### After the round 2 approval: merged commit b98b264b
+`npx vitest run` (exit 0, summary):
+
+```text
+ Test Files  94 passed (94)
+      Tests  2755 passed (2755)
+```
+
+`npx eslint .` (exit 0): no output.
+
+`node scripts/check-sw-version.mjs` (exit 0):
+
+```text
+OK: 184 precached files match VERSION 2026-12-11.9.
+```
