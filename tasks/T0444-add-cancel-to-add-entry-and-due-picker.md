@@ -36,3 +36,8 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   Added entry and picker cancellation and guarded Status drafts. Size note: shared behavior and its browser coverage must ship together.
   - Undeclared files: due-picker tests, task-editor tests, browser tests, wireframes, and views.css.
 
+- [2026-12-11] **[Verify]**
+  Unit tests failed before implementation; browser assertions were added afterward. Captured original and changed screens in both themes and widths.
+  - Playwright server PIDs: 11972, 23368, 18172, 27968, 25016, 36720.
+  - Markdown lint reports five existing changelog issues.
+
