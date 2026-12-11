@@ -33,3 +33,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0442 [needs: T0435] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
 - [ ] T0443 [needs: T0435] Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [ ] T0444 [needs: T0435] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
+- [ ] T0445 [needs: T0435] Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
