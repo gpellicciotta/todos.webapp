@@ -27,7 +27,7 @@ Follow the wireframes and specification that T0433 gets approved.
 - [x] **[Implement]** Replace the shared loading indicator with the specified skeletons.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and browser tests.
 - [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px.
-- [ ] **[Doc]**       Update the specification and CHANGELOG.md.
+- [x] **[Doc]**       Update the specification and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
