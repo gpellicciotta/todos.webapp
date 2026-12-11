@@ -48,3 +48,6 @@ Size estimate: 2 files, 120 lines
 - [2026-12-11] **[Decide]**
   Defined three-mode commit rule (on change, action verb, Save/Cancel for atomic inline edits) and identified three breaking forms: Notes edit, Sharing role edit, and New food draft.
 
+- [2026-12-11] **[Doc]**
+  Added Form Commit Controls rule and audit table to ui-design.md, wireframed task-editor-notes/editing and foods/draft, created T0437-T0439, and updated CHANGELOG.md.
+
