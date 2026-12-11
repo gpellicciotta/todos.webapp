@@ -5,7 +5,7 @@ session: claude-20261211-49bdfb
 needs: []
 branch: task/T0422-replace-the-editor-s-stats-tab-with-a
 worktree: .plan/work/T0422-replace-the-editor-s-stats-tab-with-a
-status: active
+status: suspended
 started_at: "2026-12-11T00:29:17Z"
 ended_at: —
 review: human
@@ -13,15 +13,14 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 4, duration_s: 4174.1, input: 416, output: 132038, cache_read: 46170650, cache_write: 344691}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-11T01:48:45Z"
+review_status: pending
+review_round: 3
+review_requested_at: "2026-12-11T07:59:30Z"
 work_duration: 4770.0
 size_status: approved
 size_approved: 16 files, 1099 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T01:04:49Z"
-reviewed_by: "@gpellicciotta"
 ---
 # T0422: Replace the editor's Stats tab with a Stats link in History, restoring the tab font
 
@@ -177,6 +176,9 @@ On recurring tasks, the History tab gets a Stats tab that opens the task in the 
 
 - [2026-12-11] **[Verify]**
   Verified round 2: unit 2728 passed, eslint clean, check:sw OK, full Playwright 586 passed.
+
+- [2026-12-11] **[Review]**
+  Round 3 requested (mode: human).
 
 ## Screenshots
 - Tab strip: [before 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-390.png), [after 390](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-390.png), [before 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/before-tabs-1280.png), [after 1280](T0422-replace-the-editor-s-stats-tab-with-a/screenshots/after-tabs-1280.png).
