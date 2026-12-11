@@ -1,11 +1,11 @@
 ---
 id: T0441
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
+worktree: .plan/work/T0441-stop-the-label-tooltip-throwing-when-a-keyboard
+status: active
+started_at: "2026-12-11T09:26:20Z"
 ended_at: —
 review: agent
 preview: none

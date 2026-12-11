@@ -24,7 +24,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0439 [needs: T0435] Add an explicit Create button for new food drafts on the new food route.
 - [!] T0440 [reason: awaiting human review] [owner: @claude] Move the utility view close button into the top bar before the account button (T0436 Option A).
 - [-] T0446 [reason: Duplicate of T0441, which T0423 filed for the same keyboard menu popover error.] Fix the console error when a top bar actions menu opened by keyboard closes or chooses an item.
-- [ ] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
+- [~] T0441 [owner: @claude] Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [ ] T0442 [needs: T0435] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.
 - [ ] T0443 [needs: T0435] Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [ ] T0444 [needs: T0435] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
