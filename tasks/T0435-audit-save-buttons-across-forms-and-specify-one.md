@@ -32,7 +32,7 @@ Size estimate: 2 files, 120 lines
 - [x] **[Read]**      Audit every form, editor, and inline edit in src/js/views for its commit control.
 - [x] **[Decide]**    Propose the Save rule and list the forms that break it.
 - [x] **[Doc]**       Write the rule and audit table in ui-design.md; wireframe changed forms.
-- [ ] **[Verify]**    Run the wireframe browser tests.
+- [x] **[Verify]**    Run the wireframe browser tests.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
