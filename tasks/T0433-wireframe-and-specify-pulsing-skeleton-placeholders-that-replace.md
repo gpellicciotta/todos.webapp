@@ -5,9 +5,9 @@ session: antigravity-20261211-0aff0f
 needs: []
 branch: task/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
 worktree: .plan/work/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
-status: active
+status: completed
 started_at: "2026-12-11T01:49:03Z"
-ended_at: —
+ended_at: "2026-12-11T07:38:29Z"
 review: human
 preview: none
 protocol: standard
@@ -19,6 +19,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-11T02:15:47Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 4caada29b0d73c5928787b67652e9ab606901ab5
 ---
 # T0433: Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels
 
@@ -103,4 +104,7 @@ Size estimate: 3 files, 150 lines
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
