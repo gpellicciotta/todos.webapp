@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 729.0, input: 146, output: 40170, cache_read: 7915381, cache_write: 135493}
 ---
 # T0437: Update note editing in Notes tab to use primary Save and secondary Cancel buttons
 
