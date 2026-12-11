@@ -1,7 +1,7 @@
 ---
 id: T0433
 owner: "@gemini"
-session: claude-20261211-5521cc
+session: antigravity-20261211-0aff0f
 needs: []
 branch: task/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
 worktree: .plan/work/T0433-wireframe-and-specify-pulsing-skeleton-placeholders-that-replace
