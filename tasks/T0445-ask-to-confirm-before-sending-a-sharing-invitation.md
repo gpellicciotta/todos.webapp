@@ -22,7 +22,7 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [x] **[Verify]**    Run Sharing unit tests and confirm the new tests fail.
 - [x] **[Implement]** Add in-place confirmations for Invite and Stop sharing in `src/js/views/sharing.js`.
 - [x] **[Verify]**    Run Sharing unit and e2e tests at 390 and 1280 px with screenshots.
-- [ ] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `docs/specs/ui-design.md` and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
