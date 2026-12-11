@@ -42,3 +42,7 @@ The weakest completion rate stays the default order.
 - [2026-12-11] **[Verify]**
   New unit and Playwright tests fail before the implementation: 8 unit cases and 5 Playwright tests.
 
+- [2026-12-11] **[Implement]**
+  Added sort keys to sortOverview and the column headers, Sort by select, and direction button to the Stats view.
+  - Undeclared files: tokens.css, visual-style-guide.md, service-worker.js, sw-precache-hashes.json.
+
