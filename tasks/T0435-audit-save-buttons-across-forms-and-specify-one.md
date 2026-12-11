@@ -7,21 +7,37 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
 # T0435: Audit Save buttons across forms and specify one rule for when a form shows Save
 
 ## Goals
-Audit Save buttons across forms and specify one rule for when a form shows Save.
+List every form and editor with how it commits: on change, Log or Add, Save, or Save note.
+Today editors save on change (ui-design.md, Instant), while entry edits, notes, and role edits use Save.
+Specify one stated rule for when Save appears, with its reason, in ui-design.md.
+Mark each form that breaks the rule, and record a follow-up task per interface for the fixes.
+Change no code; wireframe only forms whose proposed commit control changes.
+
+### Declared Files
+- docs/specs/ui-design.md
+- docs/design/ui-wireframes.html
+
+Completion check: the owner approves the rule and audit, and the wireframe tests pass.
+Size estimate: 2 files, 120 lines
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0435.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Audit every form, editor, and inline edit in src/js/views for its commit control.
+- [ ] **[Decide]**    Propose the Save rule and list the forms that break it.
+- [ ] **[Doc]**       Write the rule and audit table in ui-design.md; wireframe changed forms.
+- [ ] **[Verify]**    Run the wireframe browser tests.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-11] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-11] **[Review]**
+  Review raised from agent to human.
+
