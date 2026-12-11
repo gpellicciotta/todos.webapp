@@ -21,7 +21,7 @@ The weakest completion rate stays the default order.
 ## Task Execution Steps
 - [x] **[Read]**      Read the Stats section of ui-design.md, stats.js, and core/stats.js.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Extend `sortOverview` with a sort key and direction.
 - [ ] **[Implement]** Add the column headers and the compact sort control.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
