@@ -42,3 +42,6 @@ Size estimate: 3 files, 150 lines
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Read]**
+  Read the T0430 and T0431 spinner rules, app-chrome.css waits, and the vendored loading pattern, which keeps skeletons static.
+
