@@ -1,6 +1,7 @@
 ---
 id: T0436
 owner: "@gemini"
+session: antigravity-20261211-356df8
 needs: []
 branch: task/T0436-research-and-wireframe-a-utility-view-close-control
 worktree: .plan/work/T0436-research-and-wireframe-a-utility-view-close-control
