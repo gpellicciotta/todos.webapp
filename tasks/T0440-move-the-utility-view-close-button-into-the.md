@@ -5,7 +5,7 @@ session: claude-20261211-20232a
 needs: []
 branch: task/T0440-move-the-utility-view-close-button-into-the
 worktree: .plan/work/T0440-move-the-utility-view-close-button-into-the
-status: active
+status: suspended
 started_at: "2026-12-11T09:04:14Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1294.5, input: 164, output: 41768, cache_read: 9557726, cache_write: 146188}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-11T09:26:01Z"
 ---
 # T0440: Move the utility view close button into the top bar before the account button (T0436 Option A)
 
@@ -90,4 +93,7 @@ Utility views close from a borderless `×` icon button in the top bar, so the ex
   - Files touched: 12.
   - Lines touched: 223.
   - Reopenings: 0.
+
+- [2026-12-11] **[Review]**
+  Round 1 requested (mode: human).
 
