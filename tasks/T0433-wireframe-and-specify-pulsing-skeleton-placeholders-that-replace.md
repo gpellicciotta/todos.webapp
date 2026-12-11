@@ -64,3 +64,9 @@ Size estimate: 3 files, 150 lines
   Open questions for the owner: switching editors shows the next skeleton after 300 ms; pulse stays app-local versus the static vendored pattern.
   - Both marked Feedback Needed in ui-design.md Loading Skeletons.
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 4.
+  - Lines touched: 256.
+  - Reopenings: 0.
+
