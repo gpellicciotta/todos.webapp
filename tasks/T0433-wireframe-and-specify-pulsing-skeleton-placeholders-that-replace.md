@@ -45,3 +45,8 @@ Size estimate: 3 files, 150 lines
 - [2026-12-11] **[Read]**
   Read the T0430 and T0431 spinner rules, app-chrome.css waits, and the vendored loading pattern, which keeps skeletons static.
 
+- [2026-12-11] **[Doc]**
+  Added the Loading skeletons wireframe screen and the Loading Skeletons section, with a visual style guide entry.
+  - States: All tasks, List, Lists, Settings, Stats.
+  - Panels: task editor, list editor, switching tasks.
+
