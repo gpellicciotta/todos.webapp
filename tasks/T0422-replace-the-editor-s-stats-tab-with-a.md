@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-11T00:55:36Z"
-work_duration: 1580.8
+work_duration: 1568.9
 ---
 # T0422: Replace the editor's Stats tab with a Stats link in History, restoring the tab font
 
