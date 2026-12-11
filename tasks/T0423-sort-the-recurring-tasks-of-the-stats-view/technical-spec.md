@@ -40,3 +40,7 @@ Size estimate: 9 files, 300 lines
 Size note: the sort order and its two controls cannot merge usefully apart.
 
 Completion check: npx vitest run tests/unit/stats.test.js && npx playwright test stats wireframes
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+
+Mechanical files: scripts/sw-precache-hashes.json
