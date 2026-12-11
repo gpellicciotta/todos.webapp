@@ -83,3 +83,10 @@ Update note editing in `src/js/views/notes.js` to follow Rule 2 in `docs/specs/u
 - [2026-12-11] **[Verify]**
   Unit tests, notes e2e, check:sw, and lint pass; one query timing test failed under load, then passed alone.
 
+- [2026-12-11] **[Verify]**
+  Recorded task outcomes; earlier counts left out CHANGELOG.md and the added notes.test.js, per the sizing rules.
+  - Files touched: 7.
+  - Lines touched: 272.
+  - Reopenings: 0.
+  - All files: 10 files, 409 lines (+373/-36).
+
