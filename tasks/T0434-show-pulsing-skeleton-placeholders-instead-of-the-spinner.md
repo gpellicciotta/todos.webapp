@@ -34,3 +34,8 @@ Follow the wireframes and specification that T0433 gets approved.
 - [2026-12-11] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-11] **[Verify]**
+  New skeleton tests fail before the implementation.
+  - Vitest: 15 failed, 226 passed.
+  - Playwright: 7 failed.
+
