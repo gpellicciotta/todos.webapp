@@ -6,7 +6,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [x] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
 - [x] T0437 Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
-- [~] T0439 [owner: @claude] Add an explicit Create button for new food drafts on the new food route.
+- [x] T0439 Add an explicit Create button for new food drafts on the new food route.
 - [x] T0440 Move the utility view close button into the top bar before the account button (T0436 Option A).
 - [x] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [!] T0442 [reason: awaiting human review] [owner: @claude] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.

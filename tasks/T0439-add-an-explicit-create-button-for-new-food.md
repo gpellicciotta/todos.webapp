@@ -5,9 +5,9 @@ session: claude-20261211-572807
 needs: []
 branch: task/T0439-add-an-explicit-create-button-for-new-food
 worktree: .plan/work/T0439-add-an-explicit-create-button-for-new-food
-status: active
+status: completed
 started_at: "2026-12-11T12:12:52Z"
-ended_at: —
+ended_at: "2026-12-11T15:02:05Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 2
 review_requested_at: "2026-12-11T14:39:02Z"
 work_duration: 2181.8
 reviewed_by: "@gpellicciotta"
+completion-commit: 533ea3ad1599a24a0379ab565917533007038239
 ---
 # T0439: Add an explicit Create button for new food drafts on the new food route
 
@@ -93,4 +94,7 @@ Update `src/js/views/foods.js` to follow Rules 2 and 3 in `docs/specs/ui-design.
 
 - [2026-12-11] **[Review]**
   Round 2 approved by @gpellicciotta: One Escape now cancels typed unit edits; the draft Create flow holds.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
