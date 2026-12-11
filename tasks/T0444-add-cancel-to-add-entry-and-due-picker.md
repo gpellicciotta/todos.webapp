@@ -15,7 +15,7 @@ size_status: requested
 size_estimate: 13 files, 133 lines
 usage:
   worker: {turns: 1, duration_s: 1105.2, input: 111785, output: 27110, cache_read: 14079360, cache_write: 0}
-work_duration: 1105.2
+work_duration: 1116.8
 ---
 # T0444: Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close
 
