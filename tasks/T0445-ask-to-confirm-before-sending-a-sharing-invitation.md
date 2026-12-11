@@ -60,3 +60,6 @@ Update `src/js/views/sharing.js` to follow Rule 1 in `docs/specs/ui-design.md`: 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta: Invite and Stop sharing now ask first; role changes still save on change.
 
+- [2026-12-11] **[Verify]**
+  Merged main into the reviewed branch; 2786 unit tests, 15 Sharing browser tests, and service worker hash verification passed.
+
