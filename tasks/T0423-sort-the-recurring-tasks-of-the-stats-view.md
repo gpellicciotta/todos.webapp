@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1759.2, input: 204, output: 68114, cache_read: 14078548, cache_write: 177384}
 ---
 # T0423: Sort the recurring tasks of the Stats view by any of its columns
 
