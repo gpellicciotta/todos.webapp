@@ -5,7 +5,7 @@ session: claude-20261211-a2bf83
 needs: []
 branch: task/T0431-show-views-only-once-their-first-data-is
 worktree: .plan/work/T0431-show-views-only-once-their-first-data-is
-status: suspended
+status: active
 started_at: "2026-12-10T23:25:56Z"
 ended_at: —
 review: human
@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1145.5, input: 82, output: 63113, cache_read: 8009788, cache_write: 250126}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-10T23:45:12Z"
 work_duration: 1157.4
@@ -21,6 +21,7 @@ size_status: approved
 size_approved: 23 files, 781 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-11T00:13:15Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0431: Show views only once their first data is ready, without premature empty states
 
@@ -37,7 +38,7 @@ Help keeps its specified per-card loading states.
 - [x] **[Implement]** Reveal each view only once ready, with a delayed loading indicator and bounded server reads.
 - [x] **[Verify]**    Run the affected tests, the integration scenario, and a slow-server browser check.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-10] **[Doc]**
@@ -78,4 +79,7 @@ Help keeps its specified per-card loading states.
 
 - [2026-12-11] **[Verify]**
   Merged main with T0421; the per-task Stats screen now holds its view until drawn. Unit tests, lint, and 581 browser tests passed.
+
+- [2026-12-11] **[Review]**
+  Round 1 approved by @gpellicciotta.
 
