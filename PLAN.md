@@ -8,7 +8,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0433 Wireframe and specify pulsing skeleton placeholders that replace the loading spinner in views and editor panels.
 - [~] T0434 [owner: @claude] Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [!] T0435 [reason: awaiting human review] [owner: @gemini] Audit Save buttons across forms and specify one rule for when a form shows Save.
-- [~] T0436 [owner: @gemini] Research and wireframe a utility view close control that is easy to find, such as in the top bar.
+- [x] T0436 Research and wireframe a utility view close control that is easy to find, such as in the top bar.
 - [x] T0428 Fix the staging command tests, which exceed their 30 second timeout under load.
 - [x] T0425 Fix the failing owner invitation contract test, which reads an empty sharing requests reply.
 - [x] T0432 Fix the wireframe entry form tests that exceed 30 seconds under parallel load.
@@ -22,7 +22,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [ ] T0437 [needs: T0435] Update note editing in Notes tab to use primary Save and secondary Cancel buttons.
 - [-] T0438 [reason: Role changes are one field that picking the old role reverts, so Rule 1 allows saving on change.] Implement inline role editing with Save and Cancel in the list Sharing section.
 - [ ] T0439 [needs: T0435] Add an explicit Create button for new food drafts on the new food route.
-- [ ] T0440 [needs: T0436] Move the utility view close button into the top bar before the account button (T0436 Option A).
+- [ ] T0440 Move the utility view close button into the top bar before the account button (T0436 Option A).
 - [-] T0446 [reason: Duplicate of T0441, which T0423 filed for the same keyboard menu popover error.] Fix the console error when a top bar actions menu opened by keyboard closes or chooses an item.
 - [ ] T0441 Stop the label tooltip throwing when a keyboard-closed view actions menu returns focus to its button.
 - [ ] T0442 [needs: T0435] Restore on-focus field values on Escape and ask Discard changes on dirty panel close.

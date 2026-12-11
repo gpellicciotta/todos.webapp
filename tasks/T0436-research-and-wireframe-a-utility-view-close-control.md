@@ -5,9 +5,9 @@ session: antigravity-20261211-356df8
 needs: []
 branch: task/T0436-research-and-wireframe-a-utility-view-close-control
 worktree: .plan/work/T0436-research-and-wireframe-a-utility-view-close-control
-status: active
+status: completed
 started_at: "2026-12-11T02:29:05Z"
-ended_at: —
+ended_at: "2026-12-11T08:46:43Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 1
 review_requested_at: "2026-12-11T02:48:23Z"
 work_duration: 1159.4
 reviewed_by: "@gpellicciotta"
+completion-commit: a32a5cf913be91e88e2a9b4257e42352277c2cb3
 ---
 # T0436: Research and wireframe a utility view close control that is easy to find, such as in the top bar
 
@@ -76,4 +77,7 @@ Size estimate: 2 files, 150 lines
 
 - [2026-12-11] **[Review]**
   Round 1 approved by @gpellicciotta.
+
+- [2026-12-11] **[Complete]**
+  Task completed successfully.
 
