@@ -7,7 +7,7 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 
 ## Design Principles
 - Content first: task descriptions carry the screen; chrome stays quiet and monochrome.
-- Instant: every change applies locally at once, with no Save buttons and no spinners for local work.
+- Instant: one-field local edits save on change, easy to revert, without spinners; see [Form Commit Controls](#form-commit-controls).
 - Same app in both modes: connected mode adds controls but never moves or renames existing ones.
 - Forgiving: deletions go to the recycle bin, and a toast offers Undo.
 - Honest sync: the sync indicator always tells whether data is only local, pending, or synced.
@@ -845,6 +845,52 @@ Alternatives:
 - Import backup is the exception: below 64rem it opens in the main view, like the editors.
   It sits between the top bar and the bottom bar, has no scrim, and is not modal; a route change cancels it.
 
+### Form Commit Controls
+Wireframes: [Goal and recurrence](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
+
+Three plain rules decide when a form saves on change, asks first, or shows `Save` and `Cancel`:
+- **[Decided]** Rule 1: every change is easy to revert.
+  - A one-field edit saves on change; setting the field back reverts it.
+  - Escape in a field, before it loses focus, restores the value it had on focus.
+  - A deletion goes to the recycle bin with an Undo toast.
+  - A change that cannot be reverted asks first.
+    Examples: permanent delete, Stop sharing, Disconnect, and an invitation that sends email.
+- **[Decided]** Rule 2: a change of values that only make sense together has explicit `Save` and `Cancel` buttons.
+  - The test is coupling, not count: two independent fields changed in a row are two simple changes.
+  - Examples: a recurrence, a time target, a note with its `Belongs to`, an entry, and a new food with its units.
+  - Independent fields that share a form, such as a task's description or a list's name, save one by one.
+  - `Save` is the primary button, after a secondary `Cancel`; Enter saves and Escape cancels.
+  - `Cancel` restores every value of the change.
+  - Closing the panel discards an unchanged edit silently; with changes, it asks `"Discard changes?"` first.
+- **[Decided]** Rule 3: a form that creates something names its action instead of `Save`.
+  - Examples: `Add`, `Add note`, `Log`, `Create`, and `Invite`; it keeps a `Cancel` where Rule 2 applies.
+
+#### Form Commit Audit
+| Form or editor                                  | View                                                    | Commits today                                   | Reverts or asks                                       | Rule verdict                                             |
+| :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
+| Task Configuration: Description, Lists, Starts  | [task-editor.js](../../src/js/views/task-editor.js)     | On change / blur / pick; Escape blurs & saves   | Set field back or toggle chip                         | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Task Configuration: Due date + time, Overdue    | [task-editor.js](../../src/js/views/task-editor.js)     | Due on row focusout; Overdue on change          | Set back or `Clear`                                   | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Task Configuration: Goal and Time target        | [task-editor.js](../../src/js/views/task-editor.js)     | Each field (`Hours`, `Minutes`, etc.) on change | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
+| Task Configuration: Recurrence                  | [task-editor.js](../../src/js/views/task-editor.js)     | Each field on change or blur (`Ends on`)        | No `Cancel`; must undo field by field                 | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0443)    |
+| Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back; Escape blurs & saves                  | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Create` or Enter (`LST-1`)                     | Delete goes to bin with Undo; close drops draft       | Follows Rules 1 and 3                                    |
+| Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back; Delete offers Undo; Escape saves      | Breaks Rule 1: Escape saves instead of restoring (T0442) |
+| Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | On change per input once valid                  | Remove offers Undo; no `Cancel` on edit               | Breaks Rule 2: needs `Cancel` + `Save`, guard (T0439)    |
+| New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | On change (creates silently)                    | Delete offers Undo; no `Cancel`                       | Breaks Rules 2 & 3: needs `Cancel` + `Create` (T0439)    |
+| Settings (all preferences, `Server URL`)        | [settings.js](../../src/js/views/settings.js)           | On change                                       | Toggle/set back; Escape does not restore              | Breaks Rule 1: Escape in text fields (T0442)             |
+| View options and in-view filters / search       | [view-controls.js](../../src/js/views/view-controls.js) | On change / input                               | Toggle back, Escape clears search, or `Reset`         | Follows Rule 1 (also bin, history, stats, help, nav)     |
+| Task, Lists, and Foods add bars                 | [add-bar.js](../../src/js/views/add-bar.js)             | `Add` / `Add anyway` or Enter                   | Escape clears; Delete goes to bin or Undo             | Follows Rules 1 and 3 (also Lists and Foods)             |
+| Due and repeat date picker                      | [due-picker.js](../../src/js/views/due-picker.js)       | `Set` or Enter; Escape closes                   | Edit tag; Escape cancels before writing               | Breaks Rules 2 & 3: add `Cancel` before `Set` (T0444)    |
+| Quick entry and Status Add entry                | [entry-form.js](../../src/js/views/entry-form.js)       | `Log` or Enter; close `×` / Escape              | Undo toast on log; Remove offers Undo                 | Breaks Rules 2 & 3: add `Cancel` + panel guard (T0444)   |
+| Quick entry Details and inline entry edits      | [entry-form.js](../../src/js/views/entry-form.js)       | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; save offers Undo            | Breaks Rule 2: dirty panel close skips prompt (T0444)    |
+| Notes tab — Add note                            | [notes.js](../../src/js/views/notes.js)                 | `Add note` (draft kept in session)              | Delete asks `"Delete this note?"` first               | Follows Rules 1 and 3                                    |
+| Notes tab — Edit note (text + `Belongs to`)     | [notes.js](../../src/js/views/notes.js)                 | Quiet `Cancel` + secondary `Save note`          | `Cancel` restores; Escape only in textarea            | Breaks Rule 2: `Cancel` + `Save`, Escape, guard (T0437)  |
+| Sharing — Invite someone (`Email` + `Role`)     | [sharing.js](../../src/js/views/sharing.js)             | `Invite` or Enter (sends immediately)           | Sends email (cannot unsend); does not ask             | Breaks Rule 1: ask to confirm before sending (T0445)     |
+| Sharing — Edit person's role                    | [sharing.js](../../src/js/views/sharing.js)             | On change                                       | Picking previous role reverts it                      | Follows Rule 1 (supersedes `SHR-9` Save icon)            |
+| Sharing — Stop sharing                          | [sharing.js](../../src/js/views/sharing.js)             | `Stop sharing` revokes immediately              | Revokes access with no Undo; does not ask             | Breaks Rule 1: ask `"Stop sharing?"` first (T0445)       |
+| Calendar feed actions                           | [calendar-feed.js](../../src/js/views/calendar-feed.js) | `Create`, `Copy`, `Reset`, `Remove`             | `Reset` and `Remove` break subscriptions, so they ask | Follows Rules 1 and 3                                    |
+| Import backup and Import foods dialogs          | [import-dialog.js](../../src/js/views/import-dialog.js) | `Cancel` + `Import` / `Import foods`            | Previews bulk impact and asks via `Import`            | Follows Rules 1, 2, and 3 (also Foods)                   |
+| Destructive confirmations (delete, leave)       | [settings.js](../../src/js/views/settings.js)           | Dialog or inline confirm with action verb       | Irreversible erase or access loss; asks first         | Follows Rule 1 (all dialogs and inline confirms)         |
 ### Loading Skeletons
 Proposed (T0433), pending owner approval; an implementation task follows it.
 Wireframe: [Loading skeletons](../design/ui-wireframes.html#loading-skeletons), with five views, two editors, and a switch.
@@ -1270,6 +1316,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
     Its tooltip then reads "A finished task cannot be cancelled."
   - Delete task moves the task to the recycle bin and shows the Undo toast (`TSK-11`).
 - Goal, recurrence, start time, due time, and overdue behavior save as lifecycle rule edits.
+  Under [Form Commit Controls](#form-commit-controls) Rule 2, Goal and Recurrence move to `Cancel` and `Save` (T0443).
   Past its period end, the status shows Ready with progress 0 until the task rolls over.
   A Latest value goal shows the carried value instead, such as "79.8 kg (carried)".
 
@@ -1322,13 +1369,14 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
 - The user's own notes have Edit and Delete in a More menu; deleting a note asks in place first.
 - The note edit form has a Belongs to select: Whole task, then occurrences 1 to the current one, newest first.
   Options carry the history labels; while connected, the edit form reads earlier periods from the server.
-  It shows the current link as text, works by keyboard, and saves with Save note on any task.
+  It shows the current link as text, works by keyboard, and commits with `Save note` today (proposed: `Save`, T0437).
 - A viewer sees all fields read-only and a banner naming the list owner (`SHR-4`).
   Only the task owner or the owner of a list holding the task sees the Danger zone.
 - A deleted task opens read-only with a Restore button (`BIN-6`).
   It hides Clear, Add to list, chip remove buttons, Add entry, Select, entry Edit and Remove, History Edit entries, add note, and Danger zone.
 - [task-editor.js](../../src/js/views/task-editor.js) and [notes.js](../../src/js/views/notes.js) build it.
-- Escape closes the editor, also from a text field, whose change saves first; the value saves once.
+- Escape closes the editor today after saving a text field.
+  Under [Form Commit Controls](#form-commit-controls), Escape in a field restores its on-focus value, and dirty closes ask `"Discard changes?"` (T0442).
   Escape inside an open Status Add entry form or inline entry edit cancels that form first without closing the editor.
 - A due time without a date shows "Enter a date to set a time." on the date field.
 - The due date and time save once focus leaves both, not per digit; a year below 1000 is an error.
@@ -1346,7 +1394,7 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - Edit list in the list header opens it, and so does Add in the Search or add a list bar for the list it creates (`LST-1`, `LST-2`, `LST-4`).
 - Name and description save on change, like the task editor; there are no Save or Cancel buttons.
 - A duplicate or empty name shows a field error and is not saved (`LST-3`).
-- A new list is created once its name is valid; closing the editor before that creates nothing.
+- On `#/lists/new`, `Create` or Enter in Name creates the list; closing before that discards the draft (`LST-1`).
 - Details show the creation time and, when connected, the owner.
 - A role below editor sees the name and description read-only under a banner naming the owner (`SHR-4`).
 - A Sharing section follows the details; see below.
@@ -1392,7 +1440,8 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
   Servers with schema older than 0.23 hide this section and receive no pending-invitation list requests.
 - **[Decided]** The service has no call that changes a role, so Save removes the rule and adds it back with the new role.
   If the new role is refused, the old role is added back and the status line gives the reason.
-- **[Decided]** The explicit Save is a deliberate exception to "no Save buttons": a role change deletes and re-adds a rule, so it needs a confirming step.
+- **[Decided]** Under [Form Commit Controls](#form-commit-controls) Rule 1, a role change is one field that picking the old role reverts.
+  It can save on change, superseding the Save icon of `SHR-9`; Stop sharing and Invite ask first (T0445).
 - **[Feedback Needed]** Open points of the design, drawn with the default below until the review changes them:
   - A pending invitation's x cancels at once (default), or asks first.
   - Stop sharing asks only (default), or asks and then shows an Undo toast.
