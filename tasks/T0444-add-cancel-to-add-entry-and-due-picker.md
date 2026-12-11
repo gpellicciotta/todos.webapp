@@ -87,3 +87,9 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   Round 1 rejected by @gpellicciotta: The Status Add entry geometry test fails at 390 and 1280 px; make it expect the wrapped Cancel and Log row.
   - Findings: [review-findings-1.md](T0444-add-cancel-to-add-entry-and-due-picker/review-findings-1.md).
 
+- [2026-12-11] **[Verify]**
+  Reproduced both geometry failures and verified the wrapped action row; all 70 task-editor browser tests passed.
+  - Command and verbatim output: companion validation-proof.md.
+  - Playwright server PIDs: 36404 and 31816.
+  - Screenshots: after-past-entry-390.png and after-past-entry-1280.png.
+
