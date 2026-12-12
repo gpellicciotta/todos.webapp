@@ -114,3 +114,8 @@ See the technical spec for behavior, tests, and files.
   - Design-system conformance forbids --_field-text-inset in app CSS; used --food-units-text-inset.
   - Worker VERSION bumped to 2026-12-12.6.
 
+- [2026-12-12] **[Verify]**
+  The duplicate unit e2e alignment check failed at 13 px, then passed; fast suite, lint, worker check, and e2e pass.
+  - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-unit-errors-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-unit-errors-390-light.png).
+  - Evidence appended to validation-proof.md.
+
