@@ -23,7 +23,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 ## Task Execution Steps
 - [x] **[Read]**      Read the technical spec, T0448's rule text, and `draftGroup` in `task-editor.js`.
 - [x] **[Implement]** Add failing unit and e2e tests for the single draft, the fixed bar, Escape, and tab switching.
-- [ ] **[Verify]**    Run task editor unit and e2e tests and confirm the new tests fail.
+- [x] **[Verify]**    Run task editor unit and e2e tests and confirm the new tests fail.
 - [ ] **[Implement]** Build the single draft and the fixed bar, removing the per-group pairs.
 - [ ] **[Verify]**    Run unit and e2e tests at 390 and 1280 px, with geometry checks and screenshots in both themes.
 - [ ] **[Doc]**       Update `ui-design.md`, the Configuration wireframe editing state, and `CHANGELOG.md`.
