@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 920.1, input: 140, output: 45335, cache_read: 8237147, cache_write: 150197}
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
