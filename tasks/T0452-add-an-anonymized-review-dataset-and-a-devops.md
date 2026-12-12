@@ -1,11 +1,11 @@
 ---
 id: T0452
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0452-add-an-anonymized-review-dataset-and-a-devops
+worktree: .plan/work/T0452-add-an-anonymized-review-dataset-and-a-devops
+status: active
+started_at: "2026-12-12T10:57:38Z"
 ended_at: —
 review: human
 preview: none
