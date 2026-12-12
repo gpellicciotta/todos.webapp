@@ -45,3 +45,6 @@ See the technical spec for behavior, tests, and files.
   - Counted files: 6, within the typical line.
   - Mechanical: check-sw-version --update after the VERSION bump.
 
+- [2026-12-12] **[Verify]**
+  Unit, lists e2e, related e2e, lint, and SW checks pass; screenshots and geometry checks at 390 and 1280 px in both themes are in validation-proof.md.
+
