@@ -119,3 +119,9 @@ See the technical spec for behavior, tests, and files.
   - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-unit-errors-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-unit-errors-390-light.png).
   - Evidence appended to validation-proof.md.
 
+- [2026-12-12] **[Verify]**
+  Size note: round 2 rework keeps the task past the typical line; the alignment fix belongs to these unit error lines.
+  - Files touched: 6.
+  - Lines touched: 528.
+  - Reopenings: 0.
+
