@@ -5,7 +5,7 @@ session: claude-20261212-6d0804
 needs: []
 branch: task/T0450-commit-all-task-configuration-fields-as-one-draft
 worktree: .plan/work/T0450-commit-all-task-configuration-fields-as-one-draft
-status: active
+status: suspended
 started_at: "2026-12-12T10:04:47Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1767.1, input: 246, output: 105488, cache_read: 28189186, cache_write: 319310}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T10:34:27Z"
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
@@ -68,4 +71,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 
 - [2026-12-12] **[Doc]**
   Updated ui-design.md, the Configuration wireframe editing state, and CHANGELOG.md.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: human).
 
