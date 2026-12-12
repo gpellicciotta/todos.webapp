@@ -5,9 +5,9 @@ session: codex-20261211-4d82b2
 needs: []
 branch: task/T0444-add-cancel-to-add-entry-and-due-picker
 worktree: .plan/work/T0444-add-cancel-to-add-entry-and-due-picker
-status: suspended
+status: cancelled
 started_at: "2026-12-11T17:32:51Z"
-ended_at: —
+ended_at: "2026-12-12T08:54:56Z"
 review: human
 preview: none
 protocol: standard
@@ -110,4 +110,7 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
   - Files touched: 14.
   - Lines touched: 149.
   - Reopenings: 0.
+
+- [2026-12-12] **[Cancelled]**
+  Owner decision: Rule 1 already covers entries and the due picker, since the close button cancels and Undo or delete reverts.
 
