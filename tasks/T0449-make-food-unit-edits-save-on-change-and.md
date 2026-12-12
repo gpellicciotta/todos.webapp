@@ -26,7 +26,7 @@ See the technical spec for behavior, tests, and files.
 - [x] **[Verify]**    Run the foods unit and e2e tests and confirm the changed tests fail.
 - [x] **[Implement]** Remove the unit pair and its guards from `foods.js`, saving each valid unit on change.
 - [x] **[Verify]**    Run foods, quick log, and task editor tests at 390 and 1280 px with screenshots.
-- [ ] **[Doc]**       Update `ui-design.md`, the foods wireframe unit-edit state, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `ui-design.md`, the foods wireframe unit-edit state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
