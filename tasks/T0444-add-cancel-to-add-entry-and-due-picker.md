@@ -105,3 +105,9 @@ Follow Rules 2 and 3 in `docs/specs/ui-design.md`: add a secondary `Cancel` butt
 - [2026-12-11] **[Review]**
   Round 2 requested (mode: human).
 
+- [2026-12-12] **[Verify]**
+  Recorded task outcomes before cancellation.
+  - Files touched: 14.
+  - Lines touched: 149.
+  - Reopenings: 0.
+
