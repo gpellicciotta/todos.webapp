@@ -24,7 +24,7 @@ See the technical spec for behavior, tests, and files.
 - [x] **[Verify]**    Run list editor unit and lists e2e tests and confirm the new tests fail.
 - [x] **[Implement]** Add `Cancel` before `Create` and the changed-draft guard in `list-editor.js`.
 - [x] **[Verify]**    Run the tests at 390 and 1280 px with geometry checks and screenshots in both themes.
-- [ ] **[Doc]**       Update `ui-design.md`, the new list wireframe state, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `ui-design.md`, the new list wireframe state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
