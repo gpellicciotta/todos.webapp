@@ -95,7 +95,9 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
 - **[Decided]** Navigation links carry the shell's `app__nav-item` beside the app's `.nav-item` or `.bottom-nav__item`.
   The app stylesheets follow shell.css, so the app items win equal selectors; the shell's more specific bar rules still apply.
 - **[Decided]** Component styles never scale a token by a bare number, such as `* 2` or `/ 2`.
-  They use a named token, or add tokens together; [tokens.test.js](../../tests/unit/tokens.test.js) checks app-chrome.css.
+  They use a named token, or add tokens together; [tokens.test.js](../../tests/unit/tokens.test.js) checks the app stylesheets.
+  One exception: the glyph inset, `(var(--target-min) - var(--icon-md)) / 2` or its negative, may halve.
+  It lasts until support.webapp ships a public glyph inset token (support.webapp T0317).
 - **[Decided]** Marks on an inline edge use logical properties, so they follow right-to-left text.
 - **[Decided]** The tokens come from the vendored support.webapp design system, under its contract names.
   Each rename kept its value: the signal became `--color-primary`, and the state grounds became `--color-surface-{{state}}`.
@@ -488,9 +490,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 ---
 
 ## Layout and Alignment Rules
-- Place utility view close controls in a compact top-end row inside `.app__view`, above the content.
-- Top-align the row and align the close glyph with the content's right edge using the trailing icon margin below.
-- Keep the control clear of cards, search controls, and the Inbox sticky toolbar at phone and desktop widths.
+- Place a utility view's close button, `.app__view-close`, in the top bar right before the account button; primary views hide it.
 - Top-align every multi-field row or grid (`align-items: start`) whenever any sibling can wrap or grow, such as a `textarea`.
 - Give side-by-side row items one shared flex or grid container with one alignment rule.
 - Center-align single-line controls, their labels, units, and buttons on one shared center line (`align-items: center`).
@@ -501,6 +501,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Align side-by-side labels with the first text line of their control using `padding-block-start: calc(var(--space-2) + var(--border-width))`, as in [views.css](../../src/css/views.css).
 - Align borderless `.icon-button` controls at container edges by their `--icon-md` glyph rather than their `--target-min` hit box.
 - Apply `margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2)` on trailing borderless icon buttons, or expand hit targets via `::after`.
+  This glyph inset is the one documented exception to the bare-number decision under Decisions.
 - Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
 - Show a `.duration-field` error once under its whole row, never inside the hours or minutes part.
@@ -513,11 +514,9 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 ---
 
 ## Accessibility Rules
-- Move focus to the first or most important field after Add or +; the add bar keeps focus in its add field.
-- Keep every text and background token pair at WCAG 2.2 AA contrast in both themes (`TEC-15`).
+- Follow the shared [UI guidelines](../../../dev-guidelines/guidelines/ui-guidelines.md) for focus, contrast, themes, widths, and touch targets.
+- Keep the focus in the add bar's add field after it adds a task.
+- Meet the shared contrast rule for every token pair as requirement `TEC-15`.
 - Keep the signal color at 3:1 against its ground when it marks a non-text state.
 - Keep icon colors at 3:1 on every ground a control shows, including hover and pressed grounds.
-- Keep touch targets at least `--target-min` in both dimensions.
 - Use real `<button>`, `<a href>`, `<label>`, `<input>`, and `<dialog>` elements; never clickable `<div>` elements.
-- Follow `prefers-color-scheme` by default, and allow `data-theme="light"` or `data-theme="dark"` on `<html>`.
-- Support layouts from 360 px phones to 1440 px desktops without horizontal scrolling.
