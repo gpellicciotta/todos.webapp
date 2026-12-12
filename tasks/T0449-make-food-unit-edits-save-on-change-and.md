@@ -83,3 +83,8 @@ See the technical spec for behavior, tests, and files.
   Round 1 rejected by @gpellicciotta: A duplicate unit name shows no error and silently saves nothing.
   - Findings: [review-findings-1.md](T0449-make-food-unit-edits-save-on-change-and/review-findings-1.md).
 
+- [2026-12-12] **[Implement]**
+  Round 1 rework: a duplicate unit name error now moves onto the changed unit, in existing foods and drafts.
+  - Tests: new duplicate, upper rename, and draft unit tests; duplicate e2e at 390/1280.
+  - Worker VERSION bumped to 2026-12-12.4.
+
