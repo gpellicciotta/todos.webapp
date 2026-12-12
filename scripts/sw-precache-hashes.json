@@ -1,13 +1,13 @@
 {
-  "version": "2026-12-12.4",
+  "version": "2026-12-12.7",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
-    "css/tokens.css": "f65cdc46cb1800c0cb4cf6ae1aa3de5df47d2121a2e530087c5586ab7ece7f9f",
-    "css/app-components.css": "6d5a5dcfff16626e0b038b1c3dff416e565496c88af83ebce4e1a8c068dd7c42",
-    "css/app-chrome.css": "a62e6ad5101cf0336f667a32985e35daab46529910470b7f022549d45918aff6",
-    "css/views.css": "2b30eba94157e73ce830ec1eb0479dcd79846043f89b2e8b6ee0c05befaed2ec",
+    "css/tokens.css": "3d78c8a701c23830d7ed5f29eaa231415bfc1f9c4e9fce8cd61f5523308862e1",
+    "css/app-components.css": "a5cb98cafe8a3cb0475427e7b0a9d734fa7ba6fefea5ee63fcbe333cc84d513f",
+    "css/app-chrome.css": "9f0edc087d4d5762faabeaef27cdfdea7adf9aa9cfde622190b094e53246f326",
+    "css/views.css": "b3d6d58dd2db653db501053b11432a6f9c627bde20427436cec195deaa8a60f2",
     "img/icons.svg": "4266499f7e5d0b4975b5d1a47a2bb5ba098ae3dca999a3ff4adf9a88753b69bf",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
     "img/todos-icon.svg": "7e95b6217191d93a972b44445928afef047ac56236e47e1a10579d1cfdfbe079",
