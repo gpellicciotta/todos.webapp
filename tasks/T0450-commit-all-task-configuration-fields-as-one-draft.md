@@ -17,6 +17,10 @@ review_status: pending
 review_round: 1
 review_requested_at: "2026-12-12T10:34:27Z"
 work_duration: 1782.1
+size_status: approved
+size_approved: 8 files, 1476 lines
+size_approved_by: "@gpellicciotta"
+size_approved_at: "2026-12-12T10:47:46Z"
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
@@ -75,4 +79,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 
 - [2026-12-12] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-12] **[Size]**
+  Size approved by @gpellicciotta for 8 files, 1476 lines.
 
