@@ -1,11 +1,11 @@
 ---
 id: T0450
-owner: ~
-needs: ['T0448']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0450-commit-all-task-configuration-fields-as-one-draft
+worktree: .plan/work/T0450-commit-all-task-configuration-fields-as-one-draft
+status: active
+started_at: "2026-12-12T10:04:47Z"
 ended_at: —
 review: human
 preview: none
