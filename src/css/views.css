@@ -328,7 +328,7 @@
   gap: var(--space-1);
   min-inline-size: 0;
   margin: 0;
-  padding-block-start: calc((var(--target-min) - var(--text-lg) * var(--leading-normal)) / 2);
+  padding-block-start: var(--target-inset-heading);
 }
 
 .task-editor__heading-line.task-editor__status {
@@ -477,7 +477,7 @@
 .task-editor__panel .chip--removable { min-block-size: var(--space-6); }
 .task-editor__panel .chip__remove { position: relative; inline-size: var(--space-6); block-size: var(--space-6); }
 .task-editor__panel .chip__remove > .icon { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
-.task-editor__panel .chip__remove::after { content: ''; position: absolute; inset: calc((var(--space-6) - var(--target-min)) / 2); }
+.task-editor__panel .chip__remove::after { content: ''; position: absolute; inset: var(--target-offset-space-6); }
 
 /*
  * The Configuration draft bar (T0450): Cancel and Save for every Configuration field, shown while the draft has changes.
@@ -825,7 +825,7 @@
 }
 
 .task-history__edit {
-  margin-block: calc((1em * var(--leading-normal) - var(--target-min)) / 2);
+  margin-block: var(--target-offset-line);
   padding-inline: var(--space-1);
   font-size: var(--text-xs);
   white-space: nowrap;
@@ -1915,7 +1915,7 @@
 
 .food-row__link::after {
   position: absolute;
-  inset: calc((var(--icon-sm) - var(--target-min)) / 2);
+  inset: var(--target-offset-icon-sm);
   content: '';
 }
 

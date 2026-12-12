@@ -20,6 +20,17 @@
   --width-text-min: 12rem;
   --width-help-shot: 24.375rem;
   --size-meter: 0.5rem;
+  /*
+   * Target alignment: an offset is (box - target) / 2, where a --target-min target centered on a smaller box overhangs it;
+   * an inset is (target - box) / 2, where a smaller box sits centered in a target. The glyph inset stays in the stylesheets
+   * until support.webapp ships its public token. A line offset keeps 1em, so it resolves in the font of the element using it.
+   */
+  --target-offset-line: calc((1em * var(--leading-normal) - var(--target-min)) / 2);
+  --target-offset-row: calc((var(--row-height) - var(--border-width) - var(--target-min)) / 2);
+  --target-offset-space-6: calc((var(--space-6) - var(--target-min)) / 2);
+  --target-offset-icon-sm: calc((var(--icon-sm) - var(--target-min)) / 2);
+  --target-inset-space-6: calc((var(--target-min) - var(--space-6)) / 2);
+  --target-inset-heading: calc((var(--target-min) - var(--text-lg) * var(--leading-normal)) / 2);
   /* Loading skeletons: the placeholder fill, which shows in both themes, one pulse of its opacity, and a text area's height. */
   --color-skeleton: var(--color-border);
   --duration-pulse: 1600ms;

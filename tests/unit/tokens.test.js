@@ -65,6 +65,22 @@ const TEXT_PAIRS = [
 
 const COLOR_LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
 
+// A unitless number, such as 2, 0.5, or .5.
+const BARE_NUMBER = String.raw`-?(?:\d+\.?\d*|\.\d+)(?![\w.%])`;
+// A token or parenthesized term scaled by a bare number on either side, such as `var(--x) / 2` or `2 * (a - b)`.
+const BARE_SCALING = new RegExp(String.raw`\)\s*[*/]\s*${BARE_NUMBER}|(?<![\w.-])${BARE_NUMBER}\s*\*\s*(?:var)?\(`);
+// The glyph inset, the one documented exception, in either sign, until support.webapp ships its public token.
+const GLYPH_INSET = /\(\s*(?:var\(--target-min\)\s*-\s*var\(--icon-md\)|var\(--icon-md\)\s*-\s*var\(--target-min\))\s*\)\s*\/\s*2(?![\w.%])/g;
+
+/**
+ * Tell whether a stylesheet line scales a token or a parenthesized term by a bare number.
+ * @param {string} line stylesheet line without comments
+ * @returns {boolean} true when the line scales by a bare number outside the glyph inset
+ */
+function scalesByBareNumber(line) {
+  return BARE_SCALING.test(line.replace(GLYPH_INSET, 'var(--glyph-inset)'));
+}
+
 /**
  * Remove CSS comments, keeping their line breaks so line numbers stay put.
  * @param {string} css stylesheet text
@@ -375,11 +391,39 @@ describe('stylesheets outside tokens.css', () => {
     expect(imports.filter((name) => !name.startsWith('../vendor/'))).toEqual(['tokens.css', 'app-components.css', 'app-chrome.css', 'views.css']);
   });
 
+  it('detect scaling by a bare number, parenthesized or not, except the glyph inset', () => {
+    for (const line of [
+      'margin: calc(var(--space-2) * 2);',
+      'margin: calc(var(--space-2) / 2);',
+      'margin: calc(var(--space-2) * 0.5);',
+      'margin: calc(var(--space-2) * .5);',
+      'margin: calc(2 * var(--space-2));',
+      'margin: calc(-1 * var(--space-2));',
+      'margin: calc(2 * (var(--space-2) + var(--space-1)));',
+      'margin: calc((var(--target-min) - var(--space-6)) / 2);',
+      'inset: calc((var(--icon-sm) - var(--target-min)) / 2);',
+      'margin: calc((var(--row-height) - var(--target-min)) * 2);',
+      'margin: calc(var(--space-1) + (var(--target-min) - var(--icon-md)) / 2 + (var(--space-6) - var(--target-min)) / 2);',
+    ]) {
+      expect(scalesByBareNumber(line), line).toBe(true);
+    }
+    for (const line of [
+      'margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);',
+      'padding-inline: calc(var(--space-1) + (var(--target-min) - var(--icon-md)) / 2);',
+      'margin: calc(var(--space-1) + var(--space-2));',
+      'grid-row: 1 / span 2;',
+      'grid-template: repeat(2, 1fr) / auto;',
+      'grid-column: span 2 / -1;',
+    ]) {
+      expect(scalesByBareNumber(line), line).toBe(false);
+    }
+  });
+
   for (const name of ['app-components.css', 'app-chrome.css', 'views.css']) {
     it(`scale no token by a bare number in ${name}, using size tokens instead`, () => {
       const path = join(CSS_DIR, name);
       const lines = existsSync(path) ? stripComments(readFileSync(path, 'utf8')).split('\n') : ['missing'];
-      const offenders = lines.filter((line) => line === 'missing' || /var\(--[\w-]+\)\s*[*/]\s*-?\d|\d\s*\*\s*var\(/.test(line));
+      const offenders = lines.filter((line) => line === 'missing' || scalesByBareNumber(line));
       expect(offenders.map((line) => line.trim())).toEqual([]);
     });
   }

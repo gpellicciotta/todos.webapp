@@ -687,7 +687,7 @@
   flex: none;
   inline-size: var(--space-6);
   block-size: var(--space-6);
-  margin: calc((var(--target-min) - var(--space-6)) / 2);
+  margin: var(--target-inset-space-6);
   border-radius: var(--radius-round);
 }
 
@@ -697,7 +697,7 @@
   align-content: start;
   gap: var(--space-2);
   min-inline-size: 0;
-  padding-block: calc((var(--target-min) - var(--space-6)) / 2) var(--space-3);
+  padding-block: var(--target-inset-space-6) var(--space-3);
   padding-inline-end: var(--space-3);
 }
 

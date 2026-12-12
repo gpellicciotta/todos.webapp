@@ -388,7 +388,7 @@
 /* Icon buttons beside the shrinking description keep their full target size, centered on the first row height. */
 .task-row > .icon-button {
   flex: none;
-  margin-block-start: calc((var(--row-height) - var(--border-width) - var(--target-min)) / 2);
+  margin-block-start: var(--target-offset-row);
 }
 
 /*
@@ -761,7 +761,7 @@
 .entry__value { font-weight: var(--weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .entry__comment { color: var(--color-text-muted); overflow-wrap: anywhere; white-space: pre-line; }
 .entry__comment a { border-radius: var(--radius-chip); overflow-wrap: anywhere; }
-.entry__edit, .entry__remove { grid-row: 1 / span 2; margin-block: calc((1em * var(--leading-normal) - var(--target-min)) / 2); color: var(--color-text-muted); }
+.entry__edit, .entry__remove { grid-row: 1 / span 2; margin-block: var(--target-offset-line); color: var(--color-text-muted); }
 .entry__edit { grid-column: 2; }
 .entry__remove { grid-column: 2; margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2); }
 .entry:has(> .entry__edit) > .entry__remove { grid-column: 3; }
@@ -1250,7 +1250,7 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
 
 .task-editor__entry-remove {
   position: absolute;
-  inset-block-start: calc((1em * var(--leading-normal) - var(--target-min)) / 2);
+  inset-block-start: var(--target-offset-line);
   inset-inline-end: calc((var(--icon-md) - var(--target-min)) / 2);
   color: var(--color-text-muted);
 }

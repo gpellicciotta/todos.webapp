@@ -94,8 +94,9 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
   The app's `.sidebar` sets its own display, so views.css hides a sidebar with the `hidden` attribute again.
 - **[Decided]** Navigation links carry the shell's `app__nav-item` beside the app's `.nav-item` or `.bottom-nav__item`.
   The app stylesheets follow shell.css, so the app items win equal selectors; the shell's more specific bar rules still apply.
-- **[Decided]** Component styles never scale a token by a bare number, such as `* 2` or `/ 2`.
+- **[Decided]** Component styles never scale a token or a parenthesized term by a bare number, such as `* 2` or `) / 2`.
   They use a named token, or add tokens together; [tokens.test.js](../../tests/unit/tokens.test.js) checks the app stylesheets.
+  Only [tokens.css](../../src/css/tokens.css) may compute a token, such as a `--target-offset-*` halving.
   One exception: the glyph inset, `(var(--target-min) - var(--icon-md)) / 2` or its negative, may halve.
   It lasts until support.webapp ships a public glyph inset token (support.webapp T0317).
 - **[Decided]** Marks on an inline edge use logical properties, so they follow right-to-left text.
@@ -171,6 +172,11 @@ Signal values and their lowest contrast ratios, checked by [tokens.test.js](../.
 - `--icon-md` and `--icon-stroke`: every icon is 20 px with one stroke width.
 - `--icon-lg` and `--icon-stroke-thin`: the larger, thinner icon of empty states.
 - `--row-height`: 48 px, the minimum task row height.
+- Target alignment: a `--target-offset-*` token is half of a box minus `--target-min`, so a centered target overhangs the box.
+  A `--target-inset-*` token is the reverse, where a smaller box sits centered in a target.
+  `--target-offset-line` centers a target on one text line, `--target-offset-row` on a task row's first line.
+  `--target-offset-space-6` and `--target-offset-icon-sm` grow small hit areas; `--target-inset-space-6` places the skeleton dot.
+  `--target-inset-heading` centers the task editor heading's first line on a target.
 - Layout: `--width-main` caps reading views, and row views fill the main area.
 - Layout: `--width-sidebar` and `--width-side-panel` size the side panels.
 - Control minimums: `--width-menu` for menus and popovers; the package sets the narrowest segmented option.
