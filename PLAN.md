@@ -14,10 +14,10 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [-] T0444 [reason: Owner decision: Rule 1 already covers entries and the due picker, since the close button cancels and Undo or delete reverts.] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
 - [x] T0445 Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
 - [~] T0448 [owner: @claude] Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match.
-- [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [ ] T0451 Add a secondary Cancel before Create on the new list draft.
 
 ## Backlog
+- [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [ ] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
