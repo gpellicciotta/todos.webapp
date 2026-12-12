@@ -12,7 +12,7 @@ review: human
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 920.1, input: 140, output: 45335, cache_read: 8237147, cache_write: 150197}
+  worker: {turns: 2, duration_s: 1302.9, input: 198, output: 61433, cache_read: 13693917, cache_write: 181491}
 review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-12T10:50:20Z"
