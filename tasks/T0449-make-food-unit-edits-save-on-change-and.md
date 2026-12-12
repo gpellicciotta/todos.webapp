@@ -21,7 +21,7 @@ Keep the new food draft unchanged: units stay part of the draft, with `Cancel` a
 See the technical spec for behavior, tests, and files.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, `foods.js` unit code, and the Form Commit rules after T0448.
+- [x] **[Read]**      Read the technical spec, `foods.js` unit code, and the Form Commit rules after T0448.
 - [ ] **[Implement]** Change unit and e2e tests to expect save on change and no unit pair.
 - [ ] **[Verify]**    Run the foods unit and e2e tests and confirm the changed tests fail.
 - [ ] **[Implement]** Remove the unit pair and its guards from `foods.js`, saving each valid unit on change.
