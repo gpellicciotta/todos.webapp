@@ -93,3 +93,6 @@ See the technical spec for behavior, tests, and files.
   - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-duplicate-unit-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-duplicate-unit-390-light.png).
   - Evidence appended to validation-proof.md.
 
+- [2026-12-12] **[Doc]**
+  Added the duplicate unit name rule to the ui-design.md Foods section.
+
