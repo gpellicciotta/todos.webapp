@@ -5,7 +5,7 @@ session: claude-20261212-720995
 needs: []
 branch: task/T0452-add-an-anonymized-review-dataset-and-a-devops
 worktree: .plan/work/T0452-add-an-anonymized-review-dataset-and-a-devops
-status: active
+status: suspended
 started_at: "2026-12-12T10:57:38Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1196.2, input: 204, output: 78261, cache_read: 17078397, cache_write: 225082}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T11:17:47Z"
 ---
 # T0452: Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it
 
@@ -69,4 +72,7 @@ See the technical spec for the design, tests, and files.
 
 - [2026-12-12] **[Visual]**
   Screenshots: [before](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/before-dev-server-1280.png), [after](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/after-review-instance-1280.png), [Stats](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/stats-390.png); the full set is in validation-proof.md.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: human).
 
