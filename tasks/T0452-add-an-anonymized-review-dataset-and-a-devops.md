@@ -1,6 +1,7 @@
 ---
 id: T0452
 owner: "@claude"
+session: claude-20261212-720995
 needs: []
 branch: task/T0452-add-an-anonymized-review-dataset-and-a-devops
 worktree: .plan/work/T0452-add-an-anonymized-review-dataset-and-a-devops
