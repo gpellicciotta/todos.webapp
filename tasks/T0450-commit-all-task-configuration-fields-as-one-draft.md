@@ -7,21 +7,34 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
 ## Goals
-Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
+Make every Task Configuration field part of one draft that commits with one `Save` and reverts with one `Cancel`.
+Replace T0443's separate Goal and Recurrence pairs with a bar fixed to the bottom of the editor panel, shown only with changes.
+Follow the decided design that T0448 records in `docs/specs/ui-design.md`; the technical spec repeats it.
+Size note: one draft replaces both group drafts and must ship with its tests, so it cannot split.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0450.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, T0448's rule text, and `draftGroup` in `task-editor.js`.
+- [ ] **[Implement]** Add failing unit and e2e tests for the single draft, the fixed bar, Escape, and tab switching.
+- [ ] **[Verify]**    Run task editor unit and e2e tests and confirm the new tests fail.
+- [ ] **[Implement]** Build the single draft and the fixed bar, removing the per-group pairs.
+- [ ] **[Verify]**    Run unit and e2e tests at 390 and 1280 px, with geometry checks and screenshots in both themes.
+- [ ] **[Doc]**       Update `ui-design.md`, the Configuration wireframe editing state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Doc]**
+  Specified from the owner's 2026-12-12 decisions: one pair for the whole form beats a pair per section.
+
+- [2026-12-12] **[Review]**
+  Review raised from agent to human.
+
