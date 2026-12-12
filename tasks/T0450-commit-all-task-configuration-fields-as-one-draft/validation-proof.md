@@ -108,3 +108,29 @@ A temporary capture spec took both sets at 390 and 1280 px in both themes and wa
 | :----- | :------------------------------------------------- | :----------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------- |
 | Before | [top](before-390-light-top.png)                    | [bottom](before-390-dark-bottom.png)             | [top](before-1280-light-top.png)                     | [bottom](before-1280-dark-bottom.png)              |
 | After  | [top](after-390-light-top.png)                     | [bottom](after-390-dark-bottom.png)              | [top](after-1280-light-top.png)                      | [bottom](after-1280-dark-bottom.png)               |
+
+### Merge of main (integration conflict fix)
+Conflicts in `CHANGELOG.md`, `docs/specs/ui-design.md`, and `scripts/sw-precache-hashes.json` were resolved in merge commit `34cd4978`.
+Both branches had used VERSION `2026-12-12.1`, so the merge bumps it to `2026-12-12.2` and regenerates the hashes.
+
+Command: `node scripts/check-sw-version.mjs` — exit code 0.
+
+```text
+OK: 185 precached files match VERSION 2026-12-12.2.
+```
+
+Command: `npx vitest run` — exit code 0.
+
+```text
+ Test Files  95 passed (95)
+      Tests  2799 passed (2799)
+   Duration  62.76s (tests 57%, environment 31%, import 8%, transform 2%, setup 1%, worker 1%)
+```
+
+Command: `npx playwright test tests/e2e/task-editor.spec.js tests/e2e/list.spec.js tests/e2e/lists.spec.js tests/e2e/wireframes.spec.js` — exit code 0.
+
+```text
+  190 passed (4.1m)
+```
+
+Command: `npx eslint .` — exit code 0, no output.
