@@ -5,7 +5,7 @@ session: claude-20261212-6d0804
 needs: []
 branch: task/T0450-commit-all-task-configuration-fields-as-one-draft
 worktree: .plan/work/T0450-commit-all-task-configuration-fields-as-one-draft
-status: suspended
+status: active
 started_at: "2026-12-12T10:04:47Z"
 ended_at: —
 review: human
@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1767.1, input: 246, output: 105488, cache_read: 28189186, cache_write: 319310}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-12T10:34:27Z"
 work_duration: 1782.1
@@ -21,6 +21,7 @@ size_status: approved
 size_approved: 8 files, 1476 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-12T10:47:46Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
@@ -37,7 +38,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [x] **[Implement]** Build the single draft and the fixed bar, removing the per-group pairs.
 - [x] **[Verify]**    Run unit and e2e tests at 390 and 1280 px, with geometry checks and screenshots in both themes.
 - [x] **[Doc]**       Update `ui-design.md`, the Configuration wireframe editing state, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
@@ -82,4 +83,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 
 - [2026-12-12] **[Size]**
   Size approved by @gpellicciotta for 8 files, 1476 lines.
+
+- [2026-12-12] **[Review]**
+  Round 1 approved by @gpellicciotta: All Task Configuration fields now commit as one draft through one fixed Cancel and Save bar.
 
