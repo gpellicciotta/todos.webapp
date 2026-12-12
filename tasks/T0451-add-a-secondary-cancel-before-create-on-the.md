@@ -48,3 +48,6 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Verify]**
   Unit, lists e2e, related e2e, lint, and SW checks pass; screenshots and geometry checks at 390 and 1280 px in both themes are in validation-proof.md.
 
+- [2026-12-12] **[Decided]**
+  A URL-opened draft has no opener, so Cancel returns focus to #main, exactly as Close does; the e2e test asserts that parity.
+
