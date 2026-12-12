@@ -1,6 +1,7 @@
 ---
 id: T0454
 owner: "@claude"
+session: claude-20261212-d1bff3
 needs: []
 branch: task/T0454-fix-the-stale-close-control-rules-and-the
 worktree: .plan/work/T0454-fix-the-stale-close-control-rules-and-the
