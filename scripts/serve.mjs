@@ -5,13 +5,17 @@
  * Serves the files under a root folder, `src/` by default, on localhost with caching disabled.
  * With the default root, it also serves the help docs and the changelog at `help/` paths (see site-files.mjs).
  * It uses Node.js built-ins only, so it runs right after cloning without `npm install`.
+ * With `--review-data`, it also serves a review dataset under `__review/` and marks the start page as a review page,
+ * so the app loads that dataset at the first page load after each server start (see review-data.mjs).
+ * Without the option, the review paths answer 404 like any missing file.
  *
  * Usage: node scripts/serve.mjs [--port <port>] [--host <host>] [--root <folder>]
- *                            [--pid-file <file>] [--stop-file <file>]
+ *                            [--pid-file <file>] [--stop-file <file>] [--review-data <file>]
  */
 
+import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +39,10 @@ const CONTENT_TYPES = {
 
 const REPO_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DEFAULT_ROOT = fileURLToPath(new URL('../src/', import.meta.url));
+const REVIEW_LOADER = fileURLToPath(new URL('./review-data.mjs', import.meta.url));
+/** The folder of the review paths, relative to the start page. */
+export const REVIEW_BASE = '__review/';
+const REVIEW_MARKER = `<meta name="todos-review" content="${REVIEW_BASE}">`;
 
 const USAGE = `Usage: node scripts/serve.mjs [options]
 
@@ -46,6 +54,8 @@ Options:
   --root <folder>     folder to serve (default: src)
   --pid-file <file>   write the process ID here while serving, and remove it on exit
   --stop-file <file>  exit cleanly once this file exists, and remove it (used by devops.py server stop)
+  --review-data <file>
+                      serve this backup as the review dataset, which the app loads at each server start
   -h, --help          show this help message and exit`;
 
 /**
@@ -122,25 +132,71 @@ export async function resolveHelp(url) {
 }
 
 /**
+ * Map a request URL to a review path: the dataset, the start identifier, or the loader module.
+ * @param {string} url request URL path, with an optional query string
+ * @param {{dataset: string, startId: string}} review the dataset file and the start identifier of this server run
+ * @returns {{status: number, file?: string, body?: string, type?: string}|null} the answer, or null for other paths
+ */
+export function resolveReview(url, { dataset, startId }) {
+  const path = url.split(/[?#]/, 1)[0];
+  if (!path.startsWith(`/${REVIEW_BASE}`)) {
+    return null;
+  }
+  const name = path.slice(REVIEW_BASE.length + 1);
+  if (name === 'dataset.json') {
+    return { status: 200, file: dataset, type: contentType(name) };
+  }
+  if (name === 'start.json') {
+    return { status: 200, body: `${JSON.stringify({ 'start-id': startId })}\n`, type: contentType(name) };
+  }
+  if (name === 'review-data.js') {
+    return { status: 200, file: REVIEW_LOADER, type: contentType(name) };
+  }
+  return { status: 404 };
+}
+
+/**
+ * Tell whether a resolved file is the start page, which review mode marks.
+ * @param {string} root absolute folder to serve
+ * @param {string} file the resolved file
+ * @returns {boolean} true for index.html at the root
+ */
+function isStartPage(root, file) {
+  return resolve(file) === resolve(root, 'index.html');
+}
+
+/**
  * Start the server and resolve once it listens.
  * Help paths map to repository files only when `help` is true, which is the default for the default root.
- * @param {{root?: string, port?: number, host?: string, help?: boolean}} options server options
+ * With `reviewData`, the review paths answer and the start page carries the review marker; each start gets a new start identifier.
+ * @param {{root?: string, port?: number, host?: string, help?: boolean, reviewData?: string}} options server options
  * @returns {Promise<import('node:http').Server>} the listening server
  */
-export function startServer({ root = DEFAULT_ROOT, port = 8080, host = '127.0.0.1', help = resolve(root) === resolve(DEFAULT_ROOT) } = {}) {
+export function startServer({ root = DEFAULT_ROOT, port = 8080, host = '127.0.0.1', help = resolve(root) === resolve(DEFAULT_ROOT), reviewData } = {}) {
+  const review = reviewData ? { dataset: resolve(reviewData), startId: `${new Date().toISOString()}-${randomUUID()}` } : null;
   const server = createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { allow: 'GET, HEAD' }).end();
       return;
     }
-    const result = (help && await resolveHelp(request.url ?? '/')) || await resolveRequest(root, request.url ?? '/');
+    const url = request.url ?? '/';
+    const result = (review && resolveReview(url, review)) || (help && await resolveHelp(url)) || await resolveRequest(root, url);
     if (result.status !== 200) {
       response.writeHead(result.status, { 'content-type': 'text/plain; charset=utf-8' }).end(`${result.status}\n`);
       return;
     }
-    response.writeHead(200, { 'content-type': contentType(result.file), 'cache-control': 'no-store' });
+    let body = result.body;
+    if (review && result.file && isStartPage(root, result.file)) {
+      body = (await readFile(result.file, 'utf8')).replace(/<head>/i, (head) => `${head}\n    ${REVIEW_MARKER}`);
+      body = body.includes(REVIEW_MARKER) ? body : `${REVIEW_MARKER}\n${body}`;
+    }
+    response.writeHead(200, { 'content-type': result.type ?? contentType(result.file), 'cache-control': 'no-store' });
     if (request.method === 'HEAD') {
       response.end();
+      return;
+    }
+    if (body !== undefined) {
+      response.end(body);
       return;
     }
     createReadStream(result.file).pipe(response);
@@ -189,6 +245,7 @@ async function main(argv) {
         root: { type: 'string' },
         'pid-file': { type: 'string' },
         'stop-file': { type: 'string' },
+        'review-data': { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     }));
@@ -207,9 +264,22 @@ async function main(argv) {
     return 2;
   }
   const root = values.root ? resolve(values.root) : DEFAULT_ROOT;
-  const server = await startServer({ root, port, host: values.host });
+  const reviewData = values['review-data'] ? resolve(values['review-data']) : undefined;
+  if (reviewData) {
+    try {
+      JSON.parse(await readFile(reviewData, 'utf8'));
+    }
+    catch (error) {
+      console.error(`Invalid review data ${reviewData}: ${error.message}`);
+      return 2;
+    }
+  }
+  const server = await startServer({ root, port, host: values.host, reviewData });
   const { address, port: actual } = server.address();
   console.log(`Serving ${root} at http://${address}:${actual}/`);
+  if (reviewData) {
+    console.log(`Review data: ${reviewData}, loaded at the first page load after this start`);
+  }
   const pidFile = values['pid-file'] ? resolve(values['pid-file']) : null;
   if (pidFile) {
     await mkdir(dirname(pidFile), { recursive: true });

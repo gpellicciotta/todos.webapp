@@ -197,3 +197,83 @@ describe('the pid file and the stop file', () => {
     expect(existsSync(stopFile)).toBe(false);
   });
 });
+
+describe('review mode', () => {
+  let dataset;
+
+  beforeAll(async () => {
+    dataset = join(root, 'review.json');
+    await writeFile(dataset, '{"format": "todos-backup"}\n');
+  });
+
+  /**
+   * Start a server on a free port and return its base URL with a stop function.
+   * @param {object} options the startServer options
+   * @returns {Promise<{base: string, close: () => Promise<void>}>} the running server
+   */
+  async function running(options) {
+    const server = await startServer({ root, port: 0, host: '127.0.0.1', ...options });
+    return {
+      base: `http://127.0.0.1:${server.address().port}`,
+      close: () => new Promise((resolve) => server.close(resolve)),
+    };
+  }
+
+  it('serves the dataset, a start identifier, and the loader at the review paths', async () => {
+    const { base, close } = await running({ reviewData: dataset });
+    try {
+      const data = await fetch(`${base}/__review/dataset.json`);
+      expect(data.status).toBe(200);
+      expect(data.headers.get('cache-control')).toBe('no-store');
+      expect(await data.text()).toBe('{"format": "todos-backup"}\n');
+      const start = await (await fetch(`${base}/__review/start.json`)).json();
+      expect(start['start-id']).toMatch(/\S{8,}/);
+      expect((await (await fetch(`${base}/__review/start.json`)).json())['start-id']).toBe(start['start-id']);
+      const loader = await fetch(`${base}/__review/review-data.js`);
+      expect(loader.status).toBe(200);
+      expect(loader.headers.get('content-type')).toBe('text/javascript; charset=utf-8');
+      expect(await loader.text()).toContain('export async function loadReviewData');
+      expect((await fetch(`${base}/__review/other.json`)).status).toBe(404);
+    }
+    finally {
+      await close();
+    }
+  });
+
+  it('marks the start page as a review page', async () => {
+    const { base, close } = await running({ reviewData: dataset });
+    try {
+      for (const path of ['/', '/index.html']) {
+        const page = await (await fetch(`${base}${path}`)).text();
+        expect(page).toContain('<meta name="todos-review" content="__review/">');
+        expect(page).toContain('<title>Root</title>');
+      }
+    }
+    finally {
+      await close();
+    }
+  });
+
+  it('gives each server start a new start identifier', async () => {
+    const first = await running({ reviewData: dataset });
+    const one = (await (await fetch(`${first.base}/__review/start.json`)).json())['start-id'];
+    await first.close();
+    const second = await running({ reviewData: dataset });
+    const two = (await (await fetch(`${second.base}/__review/start.json`)).json())['start-id'];
+    await second.close();
+    expect(two).not.toBe(one);
+  });
+
+  it('answers no review path and marks no page without review data', async () => {
+    const { base, close } = await running({});
+    try {
+      for (const path of ['/__review/dataset.json', '/__review/start.json', '/__review/review-data.js']) {
+        expect((await fetch(`${base}${path}`)).status).toBe(404);
+      }
+      expect(await (await fetch(`${base}/`)).text()).not.toContain('todos-review');
+    }
+    finally {
+      await close();
+    }
+  });
+});

@@ -1045,3 +1045,136 @@ def test_cli_rejects_an_invalid_port(port):
 
 def test_cli_port_belongs_to_the_server_action():
     assert run_cli("lint", "--port", "9123").returncode == 2
+
+
+# --- Review server -----------------------------------------------------------------------------
+
+
+REVIEW_DATASET = ROOT / "tests/fixtures/review-dataset.json"
+
+
+@pytest.fixture
+def review_state(tmp_path):
+    """Return a state folder and a free port for the review server, and stop the server afterwards."""
+    state = tmp_path / "review-state"
+    port = free_port()
+    yield state, port
+    devops.review_stop(ROOT, port=port, state_dir=state)
+
+
+def fetch_text(port, path):
+    """Return the status and body of a path on a local server."""
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as response:
+        return response.status, response.read().decode("utf-8")
+
+
+def test_review_start_builds_the_serve_command_line_with_the_review_data(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(devops, "server_listening", lambda port=0: False)
+    monkeypatch.setattr(
+        devops.subprocess,
+        "run",
+        lambda command, **kwargs: calls.append(command) or subprocess.CompletedProcess(command, 0),
+    )
+    dataset = tmp_path / "data.json"
+    dataset.write_text("{}", encoding="utf-8")
+    state = tmp_path / "state"
+    assert devops.review_start(ROOT, background=False, port=9191, dataset=dataset, state_dir=state) == 0
+    assert calls == [
+        [
+            devops.tool("node"),
+            str(ROOT / "scripts/serve.mjs"),
+            "--port",
+            "9191",
+            "--host",
+            "127.0.0.1",
+            "--pid-file",
+            str(state / "review.pid"),
+            "--stop-file",
+            str(state / "review.stop"),
+            "--review-data",
+            str(dataset),
+        ]
+    ]
+
+
+def test_review_start_defaults_to_the_review_dataset_and_its_own_port(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(devops, "server_listening", lambda port=0: False)
+    monkeypatch.setattr(
+        devops.subprocess,
+        "run",
+        lambda command, **kwargs: calls.append(command) or subprocess.CompletedProcess(command, 0),
+    )
+    assert devops.REVIEW_PORT == 8090 != devops.SERVER_PORT
+    assert devops.review_start(ROOT, background=False, state_dir=tmp_path) == 0
+    assert calls[0][calls[0].index("--port") + 1] == "8090"
+    assert calls[0][calls[0].index("--review-data") + 1] == str(REVIEW_DATASET)
+
+
+def test_review_start_refuses_a_missing_dataset(tmp_path, capsys):
+    with pytest.raises(devops.ReleaseError, match="dataset"):
+        devops.review_start(ROOT, background=True, port=free_port(), dataset=tmp_path / "none.json", state_dir=tmp_path)
+    assert not (tmp_path / "review.pid").exists()
+
+
+@needs_node
+def test_review_start_in_the_background_serves_the_dataset_and_stop_ends_it(review_state, capsys):
+    state, port = review_state
+    assert devops.review_start(ROOT, background=True, port=port, state_dir=state) == 0
+    out = capsys.readouterr().out
+    pid = (state / "review.pid").read_text(encoding="utf-8").strip()
+    assert f"http://127.0.0.1:{port}/" in out
+    assert f"PID {pid}" in out
+    assert "--review-data" in out
+    assert not (state / "server.pid").exists()
+    status, body = fetch_text(port, "/__review/dataset.json")
+    assert status == 200
+    assert json.loads(body) == json.loads(REVIEW_DATASET.read_text(encoding="utf-8"))
+    assert '<meta name="todos-review"' in fetch_text(port, "/")[1]
+    assert devops.review_stop(ROOT, port=port, state_dir=state) == 0
+    assert "Review server stopped" in capsys.readouterr().out
+    assert not devops.server_listening(port)
+    assert not (state / "review.pid").exists()
+    assert not (state / "review.stop").exists()
+
+
+def test_review_stop_when_nothing_runs_succeeds_and_clears_a_stale_pid_file(review_state, capsys):
+    state, port = review_state
+    state.mkdir(parents=True)
+    (state / "review.pid").write_text("999999", encoding="utf-8")
+    assert devops.review_stop(ROOT, port=port, state_dir=state) == 0
+    assert "not running" in capsys.readouterr().out
+    assert not (state / "review.pid").exists()
+
+
+def test_cli_review_options_reach_review_start_and_review_stop(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(
+        devops,
+        "review_start",
+        lambda root, background, port, dataset: calls.append(("start", background, port, dataset)) or 0,
+    )
+    monkeypatch.setattr(devops, "review_stop", lambda root, port: calls.append(("stop", port)) or 0)
+    dataset = tmp_path / "data.json"
+    assert devops.main(["review", "start", "--background", "--port", "9124", "--dataset", str(dataset)]) == 0
+    assert devops.main(["review", "stop", "--port", "9124"]) == 0
+    assert devops.main(["review", "start"]) == 0
+    assert calls == [
+        ("start", True, 9124, dataset.resolve()),
+        ("stop", 9124),
+        ("start", False, devops.REVIEW_PORT, devops.REVIEW_DATASET),
+    ]
+
+
+def test_cli_review_needs_start_or_stop_and_background_belongs_to_start():
+    assert run_cli("review").returncode == 2
+    assert run_cli("review", "restart").returncode == 2
+    assert run_cli("review", "stop", "--background").returncode == 2
+    assert run_cli("review", "stop", "--dataset", "x.json").returncode == 2
+
+
+def test_cli_help_lists_the_review_action():
+    result = run_cli("help", "--verbose")
+    assert "review" in result.stdout
+    assert "--dataset" in result.stdout

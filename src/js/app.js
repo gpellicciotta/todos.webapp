@@ -16,6 +16,7 @@
  * With Reminders on in Settings, one tab notifies when a task comes due; a click opens its editor (core/reminders.js).
  * While connected, this device also subscribes to Web Push, so reminders arrive with the app closed (sync/push-subscription.js).
  * The toaster adds Ctrl+Z or Cmd+Z, which runs the Undo of the newest toast.
+ * A start page that `serve.mjs --review-data` marked loads the review dataset before the first view (see docs/devops.md).
  */
 
 import { setSpriteUrl } from '../vendor/design/js/icon.js';
@@ -190,6 +191,28 @@ function showsBeforeLeaving(shown, route) {
 }
 
 /**
+ * Load the review dataset when a review server marked the start page; published pages carry no marker and load nothing.
+ * The loader comes from the review path only, and runs in local mode only, so a review instance never syncs it.
+ * @param {object} store the store facade
+ * @param {object} session the session
+ * @returns {Promise<void>} resolves once loaded, or at once without the marker
+ */
+async function loadReview(store, session) {
+  const marker = document.querySelector('meta[name="todos-review"]');
+  if (!marker || session.state() !== 'local') {
+    return;
+  }
+  try {
+    const loader = new URL('review-data.js', new URL(marker.content, document.baseURI)).href;
+    const [{ loadReviewData }, { importBackup }] = await Promise.all([import(loader), import('./core/backup.js')]);
+    await loadReviewData({ store, importBackup });
+  }
+  catch (error) {
+    console.error('Review data failed:', error);
+  }
+}
+
+/**
  * Start the app.
  * @returns {Promise<void>} resolves once the first route rendered
  */
@@ -233,6 +256,7 @@ async function start() {
     shell.showBanner(error?.code === 'blocked' ? error.message : MESSAGES.storeFailed);
     return;
   }
+  await loadReview(store, session);
   // One tab uploads the queue and pulls the change feed; the others follow its state (`SYN-12`).
   // A rejected change is undone and reported (`SYN-9`), and so is the loss of access to a list (`SHR-8`).
   const engine = createEngine({

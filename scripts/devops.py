@@ -11,12 +11,15 @@ Usage:
   python scripts/devops.py versions [VERSION] [--dry-run]
   python scripts/devops.py server start [--background] [--port PORT]
   python scripts/devops.py server stop [--port PORT]
+  python scripts/devops.py review start [--port PORT] [--background] [--dataset FILE]
+  python scripts/devops.py review stop [--port PORT]
   python scripts/devops.py release [VERSION] [--dry-run] [--skip-checks] [--skip-github-release] [--yes]
                                    [--backend-dir PATH]
   python scripts/devops.py help [--verbose] | version
 
 `release` follows docs/devops.md, Release Procedure, as a Project.release override. It never pushes the todos
 server repository. `server` serves src/ with scripts/serve.mjs; it is the dev server of the web app, not the backend.
+`review` runs the same server with the review dataset, which the app loads at each server start.
 """
 
 from __future__ import annotations
@@ -50,7 +53,8 @@ except ImportError:
     raise SystemExit(1) from None
 
 DESCRIPTION = (
-    "Runs the lint, format, test, e2e, build, check, clean, versions, server, and release operations of this project."
+    "Runs the lint, format, test, e2e, build, check, clean, versions, server, review, and release operations"
+    " of this project."
 )
 COPYRIGHT = "Copyright (c) Giovanni Pellicciotta"
 SERVE_SCRIPT = "scripts/serve.mjs"
@@ -59,6 +63,9 @@ SERVER_PORT = 8080
 SERVER_STATE_DIR = "work"
 SERVER_WAIT_SECONDS = 10.0
 SERVER_OPERATIONS = ["start", "stop"]
+REVIEW_PORT = 8090
+REVIEW_DATASET_PATH = "tests/fixtures/review-dataset.json"
+REVIEW_DATASET = REPO_ROOT / REVIEW_DATASET_PATH
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
 HEADING = re.compile(r"^## v(\d+\.\d+\.\d+)(-pre)?(?=[ \t\r\n]|$)([^\r\n]*)", re.MULTILINE)
 VERSION_JS = "src/js/version.js"
@@ -260,9 +267,9 @@ class TodosProject(NodeProject):
 # --- Dev server --------------------------------------------------------------------------------
 
 
-def server_files(state_dir: Path) -> tuple[Path, Path, Path]:
-    """Return the pid file, the stop file, and the log file of the dev server."""
-    return state_dir / "server.pid", state_dir / "server.stop", state_dir / "server.log"
+def server_files(state_dir: Path, name: str = "server") -> tuple[Path, Path, Path]:
+    """Return the pid file, the stop file, and the log file of the dev server, or of the review server by name."""
+    return state_dir / f"{name}.pid", state_dir / f"{name}.stop", state_dir / f"{name}.log"
 
 
 def server_listening(port: int = SERVER_PORT) -> bool:
@@ -297,17 +304,24 @@ def server_start(
     background: bool,
     port: int = SERVER_PORT,
     state_dir: Path | None = None,
+    *,
+    name: str = "server",
+    extra: Sequence[str] = (),
 ) -> int:
-    """Start the dev server in the foreground, or detached with --background. Return the exit code."""
-    pid_file, stop_file, log_file = server_files(state_dir or root / SERVER_STATE_DIR)
+    """Start the dev server in the foreground, or detached with --background. Return the exit code.
+
+    The review server passes its own name, for its own files and messages, and its extra serve.mjs options.
+    """
+    pid_file, stop_file, log_file = server_files(state_dir or root / SERVER_STATE_DIR, name)
+    label = "review server" if name == "review" else "server"
     url = f"http://{SERVER_HOST}:{port}/"
     if server_listening(port):
-        print(f"The server is already running at {url} (PID {server_pid(pid_file) or 'unknown'}).")
+        print(f"The {label} is already running at {url} (PID {server_pid(pid_file) or 'unknown'}).")
         return 1
     pid_file.parent.mkdir(parents=True, exist_ok=True)
     stop_file.unlink(missing_ok=True)
     command = [tool("node"), str(root / SERVE_SCRIPT), "--port", str(port), "--host", SERVER_HOST]
-    command += ["--pid-file", str(pid_file), "--stop-file", str(stop_file)]
+    command += ["--pid-file", str(pid_file), "--stop-file", str(stop_file), *extra]
     if not background:
         print(f"[*] {' '.join(command)}", flush=True)
         try:
@@ -323,34 +337,60 @@ def server_start(
             command, cwd=root, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT, **options
         )
     if not wait_until(lambda: server_listening(port) and bool(server_pid(pid_file)), SERVER_WAIT_SECONDS):
-        raise ReleaseError(f"the server did not start within {SERVER_WAIT_SECONDS:.0f} s; see {log_file}")
-    print(f"Server started in the background at {url} (PID {server_pid(pid_file) or process.pid}); log: {log_file}")
-    print("Stop it with: python scripts/devops.py server stop")
+        raise ReleaseError(f"the {label} did not start within {SERVER_WAIT_SECONDS:.0f} s; see {log_file}")
+    pid = server_pid(pid_file) or process.pid
+    print(f"{label.capitalize()} started in the background at {url} (PID {pid}); log: {log_file}")
+    stop = f" --port {port}" if port != (REVIEW_PORT if name == "review" else SERVER_PORT) else ""
+    print(f"Stop it with: python scripts/devops.py {name} stop{stop}")
     return 0
 
 
-def server_stop(root: Path, port: int = SERVER_PORT, state_dir: Path | None = None) -> int:
+def server_stop(root: Path, port: int = SERVER_PORT, state_dir: Path | None = None, *, name: str = "server") -> int:
     """Ask the dev server to exit through its stop file and wait for it. Return the exit code.
 
     The command never kills the process. When the server does not exit, it names the PID for manual handling.
     """
-    pid_file, stop_file, _ = server_files(state_dir or root / SERVER_STATE_DIR)
+    pid_file, stop_file, _ = server_files(state_dir or root / SERVER_STATE_DIR, name)
+    label = "review server" if name == "review" else "server"
     pid = server_pid(pid_file) or "unknown"
     if not server_listening(port):
         pid_file.unlink(missing_ok=True)
         stop_file.unlink(missing_ok=True)
-        print("The server is not running.")
+        print(f"The {label} is not running.")
         return 0
     stop_file.parent.mkdir(parents=True, exist_ok=True)
     write_text(stop_file, "stop\n")
     if not wait_until(lambda: not server_listening(port), SERVER_WAIT_SECONDS):
         stop_file.unlink(missing_ok=True)
         raise ReleaseError(
-            f"the server (PID {pid}) did not stop within {SERVER_WAIT_SECONDS:.0f} s; "
+            f"the {label} (PID {pid}) did not stop within {SERVER_WAIT_SECONDS:.0f} s; "
             "end it with processes kill from support.python"
         )
-    print(f"Server stopped (PID {pid}).")
+    print(f"{label.capitalize()} stopped (PID {pid}).")
     return 0
+
+
+def review_start(
+    root: Path,
+    background: bool,
+    port: int = REVIEW_PORT,
+    dataset: Path | None = None,
+    state_dir: Path | None = None,
+) -> int:
+    """Start the review server, which serves src/ with the review dataset that the app loads at each start.
+
+    It runs like server start, on its own port, so its browser storage stays apart from the dev server's.
+    Return the exit code; a missing dataset raises ReleaseError before anything starts.
+    """
+    data = Path(dataset) if dataset else root / REVIEW_DATASET_PATH
+    if not data.is_file():
+        raise ReleaseError(f"the review dataset {data} does not exist")
+    return server_start(root, background, port, state_dir, name="review", extra=["--review-data", str(data)])
+
+
+def review_stop(root: Path, port: int = REVIEW_PORT, state_dir: Path | None = None) -> int:
+    """Ask a background review server to exit through its stop file, like server stop. Return the exit code."""
+    return server_stop(root, port, state_dir, name="review")
 
 
 # --- Versions and the changelog ----------------------------------------------------------------
@@ -803,6 +843,21 @@ def configure_server(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--background", action="store_true", help="server start: run detached and print the PID")
 
 
+def configure_review(parser: argparse.ArgumentParser) -> None:
+    """Add the review operation, port, background, and dataset options."""
+    parser.add_argument("operation", choices=SERVER_OPERATIONS, help="start or stop the review server")
+    parser.add_argument(
+        "--port", type=port_argument, default=REVIEW_PORT, help=f"port to serve on or stop; default {REVIEW_PORT}"
+    )
+    parser.add_argument("--background", action="store_true", help="review start: run detached and print the PID")
+    parser.add_argument(
+        "--dataset",
+        metavar="FILE",
+        type=lambda text: Path(text).resolve(),
+        help=f"review start: backup file to load at each start; default {REVIEW_DATASET_PATH}",
+    )
+
+
 def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
     """Create the DevopsCli of this project, with the e2e, server, and todos release actions."""
     project = TodosProject(root)
@@ -823,6 +878,22 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
             if args.operation == "start":
                 return server_start(project.root, args.background, args.port)
             return server_stop(project.root, args.port)
+        except (ReleaseError, OSError) as error:
+            logger.error(str(error))
+            return 1
+
+    def review(args, logger) -> int:
+        """Start or stop the review server."""
+        project.logger = logger
+        for option, given in (("--background", args.background), ("--dataset", args.dataset is not None)):
+            if given and args.operation != "start":
+                logger.error(f"{option} needs 'review start'")
+                return 2
+        try:
+            if args.operation == "start":
+                dataset = args.dataset or project.root / REVIEW_DATASET_PATH
+                return review_start(project.root, args.background, args.port, dataset)
+            return review_stop(project.root, args.port)
         except (ReleaseError, OSError) as error:
             logger.error(str(error))
             return 1
@@ -852,6 +923,20 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
         ),
         usage_suffix="start|stop [--port PORT] [--background]",
         configure_parser=configure_server,
+    )
+    cli.add_action(
+        "review",
+        f"start or stop a review instance at http://127.0.0.1:{REVIEW_PORT}/, preloaded with the review dataset",
+        review,
+        detail=(
+            "review start serves src/ like server start, with tests/fixtures/review-dataset.json as review data.\n"
+            "The first page load after each start overwrites the local data with the dataset, its dates moved to today;\n"
+            "reloads keep changes until the next start. The instance stays in local mode and never syncs.\n"
+            "review start --background runs it detached, prints the PID, and logs to work/review.log.\n"
+            "review stop asks it to exit through work/review.stop and never kills it."
+        ),
+        usage_suffix="start|stop [--port PORT] [--background] [--dataset FILE]",
+        configure_parser=configure_review,
     )
     cli.add_action(
         "release",

@@ -1,0 +1,4473 @@
+{
+  "format": "todos-backup",
+  "format-version": 4,
+  "app-version": "1.4.0-pre",
+  "export-time": "2026-12-12T10:00:00.000Z",
+  "settings": {
+    "todos.food-catalogue": true,
+    "todos.food.0193a000-0000-7000-8000-000000000001": {
+      "name": "Apple",
+      "info-url": null,
+      "units": [
+        {
+          "name": "piece",
+          "kcal": 95
+        },
+        {
+          "name": "100 g",
+          "kcal": 52
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000002": {
+      "name": "Banana",
+      "info-url": null,
+      "units": [
+        {
+          "name": "piece",
+          "kcal": 105
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000003": {
+      "name": "Oat porridge",
+      "info-url": null,
+      "units": [
+        {
+          "name": "bowl",
+          "kcal": 150
+        },
+        {
+          "name": "100 g",
+          "kcal": 68
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000004": {
+      "name": "Whole-grain bread",
+      "info-url": null,
+      "units": [
+        {
+          "name": "slice",
+          "kcal": 80
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000005": {
+      "name": "Greek yogurt",
+      "info-url": null,
+      "units": [
+        {
+          "name": "pot",
+          "kcal": 120
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000006": {
+      "name": "Chicken salad",
+      "info-url": null,
+      "units": [
+        {
+          "name": "plate",
+          "kcal": 350
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000007": {
+      "name": "Pasta with tomato sauce",
+      "info-url": null,
+      "units": [
+        {
+          "name": "plate",
+          "kcal": 550
+        },
+        {
+          "name": "100 g",
+          "kcal": 130
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000008": {
+      "name": "Orange juice",
+      "info-url": null,
+      "units": [
+        {
+          "name": "glass",
+          "kcal": 110
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000009": {
+      "name": "Almonds",
+      "info-url": null,
+      "units": [
+        {
+          "name": "handful",
+          "kcal": 160
+        }
+      ]
+    },
+    "todos.food.0193a000-0000-7000-8000-000000000010": {
+      "name": "Vegetable soup",
+      "info-url": null,
+      "units": [
+        {
+          "name": "bowl",
+          "kcal": 120
+        }
+      ]
+    }
+  },
+  "lists": [
+    {
+      "id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "name": "Home",
+      "description": "Chores and errands around the house.",
+      "owner": null,
+      "creation-time": "2026-02-15T10:00:00.000Z",
+      "last-update-time": "2026-02-15T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "019c65e4-8100-7687-b508-41753df1bab0",
+      "name": "Work",
+      "description": "",
+      "owner": null,
+      "creation-time": "2026-02-16T10:00:00.000Z",
+      "last-update-time": "2026-02-16T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "name": "Health",
+      "description": "Exercise, food, and appointments.",
+      "owner": null,
+      "creation-time": "2026-02-17T10:00:00.000Z",
+      "last-update-time": "2026-02-17T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a134b4-6500-73f0-b460-57f58c818464",
+      "name": "Groceries",
+      "description": "",
+      "owner": null,
+      "creation-time": "2026-10-13T10:00:00.000Z",
+      "last-update-time": "2026-10-13T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a16833-fd00-7569-a844-92e7495c329a",
+      "name": "Holiday plans",
+      "description": "Ideas for the summer trip.",
+      "owner": null,
+      "creation-time": "2026-10-23T10:00:00.000Z",
+      "last-update-time": "2026-12-06T12:00:00.000Z",
+      "deletion-time": "2026-12-06T12:00:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "description": "Pay the rent",
+      "owner-id": null,
+      "creation-time": "2026-04-11T10:00:00.000Z",
+      "last-update-time": "2026-12-10T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "description": "Go for a run",
+      "owner-id": null,
+      "creation-time": "2026-10-03T09:00:00.000Z",
+      "last-update-time": "2026-12-12T17:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "description": "Practice the guitar",
+      "owner-id": null,
+      "creation-time": "2026-10-17T18:00:00.000Z",
+      "last-update-time": "2026-12-12T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "description": "Send the weekly team update",
+      "owner-id": null,
+      "creation-time": "2026-10-31T09:00:00.000Z",
+      "last-update-time": "2026-12-07T16:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "description": "Clean the gutters",
+      "owner-id": null,
+      "creation-time": "2026-11-12T12:00:00.000Z",
+      "last-update-time": "2026-12-02T13:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a1e960-d600-74cd-95fa-a57fc55c8e31",
+      "description": "Sort old receipts",
+      "owner-id": null,
+      "creation-time": "2026-11-17T12:00:00.000Z",
+      "last-update-time": "2026-12-08T15:00:00.000Z",
+      "deletion-time": "2026-12-08T15:00:00.000Z"
+    },
+    {
+      "id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "description": "Water the plants",
+      "owner-id": null,
+      "creation-time": "2026-11-21T08:00:00.000Z",
+      "last-update-time": "2026-12-12T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a20357-9080-738c-a6f1-e7275cb17b20",
+      "description": "Renew the library card",
+      "owner-id": null,
+      "creation-time": "2026-11-22T13:00:00.000Z",
+      "last-update-time": "2026-11-22T13:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "description": "Fix the squeaky door",
+      "owner-id": null,
+      "creation-time": "2026-11-27T12:00:00.000Z",
+      "last-update-time": "2026-12-09T14:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "description": "Morning stretches",
+      "owner-id": null,
+      "creation-time": "2026-11-28T07:00:00.000Z",
+      "last-update-time": "2026-12-12T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a22274-a700-703c-84c2-55d801de1314",
+      "description": "Reply to the landlord about the window",
+      "owner-id": null,
+      "creation-time": "2026-11-28T14:00:00.000Z",
+      "last-update-time": "2026-11-28T14:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "description": "Book the dentist",
+      "owner-id": null,
+      "creation-time": "2026-11-30T11:00:00.000Z",
+      "last-update-time": "2026-11-30T11:05:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "description": "Order new running shoes",
+      "owner-id": null,
+      "creation-time": "2026-12-01T15:00:00.000Z",
+      "last-update-time": "2026-12-11T13:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "description": "Eat at most 2,000 kcal",
+      "owner-id": null,
+      "creation-time": "2026-12-02T06:00:00.000Z",
+      "last-update-time": "2026-12-12T10:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "description": "Prepare the quarterly report",
+      "owner-id": null,
+      "creation-time": "2026-12-03T09:00:00.000Z",
+      "last-update-time": "2026-12-03T09:10:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a240ec-f200-7614-8e6a-d50bce6d5f0f",
+      "description": "Pay the electricity bill",
+      "owner-id": null,
+      "creation-time": "2026-12-04T12:00:00.000Z",
+      "last-update-time": "2026-12-04T12:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "description": "Call the plumber about the kitchen tap",
+      "owner-id": null,
+      "creation-time": "2026-12-07T10:30:00.000Z",
+      "last-update-time": "2026-12-07T10:35:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a2554f-7380-75ab-b36d-5b69c383c0fe",
+      "description": "Buy a birthday card",
+      "owner-id": null,
+      "creation-time": "2026-12-08T11:00:00.000Z",
+      "last-update-time": "2026-12-08T11:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a25a75-cf80-711f-b58b-c6e4a9e42363",
+      "description": "Plan the team offsite",
+      "owner-id": null,
+      "creation-time": "2026-12-09T11:00:00.000Z",
+      "last-update-time": "2026-12-09T11:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a25f9c-2b80-768c-ac6a-1b23935c986d",
+      "description": "Apples",
+      "owner-id": null,
+      "creation-time": "2026-12-10T11:00:00.000Z",
+      "last-update-time": "2026-12-10T11:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a25f9d-15e0-7054-a5a7-3c7d4089b058",
+      "description": "Whole-grain bread",
+      "owner-id": null,
+      "creation-time": "2026-12-10T11:01:00.000Z",
+      "last-update-time": "2026-12-10T11:01:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "description": "Milk",
+      "owner-id": null,
+      "creation-time": "2026-12-10T11:02:00.000Z",
+      "last-update-time": "2026-12-11T16:00:00.000Z",
+      "deletion-time": null
+    },
+    {
+      "id": "01a25f9e-eaa0-76c2-b8ca-0973d34e6317",
+      "description": "Coffee beans",
+      "owner-id": null,
+      "creation-time": "2026-12-10T11:03:00.000Z",
+      "last-update-time": "2026-12-10T11:03:00.000Z",
+      "deletion-time": null
+    }
+  ],
+  "lifecycle-rules": [
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": "month",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "goal-unit": null,
+      "recurrence-unit": "week",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "goal-unit": null,
+      "recurrence-unit": "week",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": "week",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a1e960-d600-74cd-95fa-a57fc55c8e31",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": "day",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a20357-9080-738c-a6f1-e7275cb17b20",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "goal-unit": null,
+      "recurrence-unit": "day",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a22274-a700-703c-84c2-55d801de1314",
+      "start-time": null,
+      "due-time": "2026-12-07T18:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "start-time": null,
+      "due-time": "2026-12-10T16:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": null,
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "goal-unit": "kcal",
+      "recurrence-unit": "day",
+      "recurrence-interval": 1,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": "Europe/Brussels"
+    },
+    {
+      "task-id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "start-time": null,
+      "due-time": "2026-12-17T16:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a240ec-f200-7614-8e6a-d50bce6d5f0f",
+      "start-time": null,
+      "due-time": "2026-12-12T17:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "start-time": null,
+      "due-time": "2026-12-13T10:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a2554f-7380-75ab-b36d-5b69c383c0fe",
+      "start-time": null,
+      "due-time": "2026-12-14T18:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a25a75-cf80-711f-b58b-c6e4a9e42363",
+      "start-time": "2026-12-14T08:00:00.000Z",
+      "due-time": "2026-12-21T16:00:00.000Z",
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a25f9c-2b80-768c-ac6a-1b23935c986d",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a25f9d-15e0-7054-a5a7-3c7d4089b058",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    },
+    {
+      "task-id": "01a25f9e-eaa0-76c2-b8ca-0973d34e6317",
+      "start-time": null,
+      "due-time": null,
+      "overdue-handling": "keep",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "goal-unit": null,
+      "recurrence-unit": null,
+      "recurrence-interval": null,
+      "recurrence-end-date": null,
+      "recurrence-end-count": null,
+      "timezone": null
+    }
+  ],
+  "occurrences": [
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 1,
+      "start-time": "2026-03-31T22:00:00.000Z",
+      "due-time": "2026-04-30T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-04-30T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 2,
+      "start-time": "2026-04-30T22:00:00.000Z",
+      "due-time": "2026-05-31T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-05-31T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 3,
+      "start-time": "2026-05-31T22:00:00.000Z",
+      "due-time": "2026-06-30T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-06-30T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 4,
+      "start-time": "2026-06-30T22:00:00.000Z",
+      "due-time": "2026-07-31T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-07-31T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 5,
+      "start-time": "2026-07-31T22:00:00.000Z",
+      "due-time": "2026-08-31T22:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-08-31T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 6,
+      "start-time": "2026-08-31T22:00:00.000Z",
+      "due-time": "2026-09-30T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-09-30T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 7,
+      "start-time": "2026-09-30T22:00:00.000Z",
+      "due-time": "2026-10-31T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-10-31T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 8,
+      "start-time": "2026-10-31T23:00:00.000Z",
+      "due-time": "2026-11-30T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-30T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 9,
+      "start-time": "2026-11-30T23:00:00.000Z",
+      "due-time": "2026-12-31T23:00:00.000Z",
+      "status": "completed",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 1,
+      "start-time": "2026-09-27T22:00:00.000Z",
+      "due-time": "2026-10-04T22:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-10-04T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 2,
+      "start-time": "2026-10-04T22:00:00.000Z",
+      "due-time": "2026-10-11T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-10-11T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 3,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 3,
+      "start-time": "2026-10-11T22:00:00.000Z",
+      "due-time": "2026-10-18T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-10-18T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 3,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 4,
+      "start-time": "2026-10-18T22:00:00.000Z",
+      "due-time": "2026-10-25T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-10-25T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 2,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 5,
+      "start-time": "2026-10-25T23:00:00.000Z",
+      "due-time": "2026-11-01T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-01T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 3,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "start-time": "2026-11-01T23:00:00.000Z",
+      "due-time": "2026-11-08T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-08T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 4,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 7,
+      "start-time": "2026-11-08T23:00:00.000Z",
+      "due-time": "2026-11-15T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-11-15T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 8,
+      "start-time": "2026-11-15T23:00:00.000Z",
+      "due-time": "2026-11-22T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-22T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 3,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 9,
+      "start-time": "2026-11-22T23:00:00.000Z",
+      "due-time": "2026-11-29T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-11-29T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 2,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 10,
+      "start-time": "2026-11-29T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 11,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-13T23:00:00.000Z",
+      "status": "completed",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 3,
+      "progress": 3,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 1,
+      "start-time": "2026-10-11T22:00:00.000Z",
+      "due-time": "2026-10-18T22:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-10-18T22:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 3600,
+      "time-spent-seconds": 3600
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 2,
+      "start-time": "2026-10-18T22:00:00.000Z",
+      "due-time": "2026-10-25T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-10-25T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 2400,
+      "time-spent-seconds": 2400
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 3,
+      "start-time": "2026-10-25T23:00:00.000Z",
+      "due-time": "2026-11-01T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-01T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 4200,
+      "time-spent-seconds": 4200
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 4,
+      "start-time": "2026-11-01T23:00:00.000Z",
+      "due-time": "2026-11-08T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-08T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 3600,
+      "time-spent-seconds": 3600
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 5,
+      "start-time": "2026-11-08T23:00:00.000Z",
+      "due-time": "2026-11-15T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-15T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 6,
+      "start-time": "2026-11-15T23:00:00.000Z",
+      "due-time": "2026-11-22T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-22T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 3900,
+      "time-spent-seconds": 3900
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 7,
+      "start-time": "2026-11-22T23:00:00.000Z",
+      "due-time": "2026-11-29T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-29T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 3600,
+      "time-spent-seconds": 3600
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 8,
+      "start-time": "2026-11-29T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 1800,
+      "time-spent-seconds": 1800
+    },
+    {
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 9,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-13T23:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 3600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 1,
+      "start-time": "2026-10-25T23:00:00.000Z",
+      "due-time": "2026-11-01T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-01T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 2,
+      "start-time": "2026-11-01T23:00:00.000Z",
+      "due-time": "2026-11-08T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-08T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 3,
+      "start-time": "2026-11-08T23:00:00.000Z",
+      "due-time": "2026-11-15T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-15T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 4,
+      "start-time": "2026-11-15T23:00:00.000Z",
+      "due-time": "2026-11-22T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-22T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 5,
+      "start-time": "2026-11-22T23:00:00.000Z",
+      "due-time": "2026-11-29T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-29T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 6,
+      "start-time": "2026-11-29T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 7,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-13T23:00:00.000Z",
+      "status": "completed",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "occurrence": 1,
+      "start-time": "2026-11-12T12:00:00.000Z",
+      "due-time": null,
+      "status": "completed",
+      "close-time": "2026-12-02T13:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1e960-d600-74cd-95fa-a57fc55c8e31",
+      "occurrence": 1,
+      "start-time": "2026-11-17T12:00:00.000Z",
+      "due-time": null,
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 1,
+      "start-time": "2026-11-20T23:00:00.000Z",
+      "due-time": "2026-11-21T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-21T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 2,
+      "start-time": "2026-11-21T23:00:00.000Z",
+      "due-time": "2026-11-22T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-22T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 3,
+      "start-time": "2026-11-22T23:00:00.000Z",
+      "due-time": "2026-11-23T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-23T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 4,
+      "start-time": "2026-11-23T23:00:00.000Z",
+      "due-time": "2026-11-24T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-24T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 5,
+      "start-time": "2026-11-24T23:00:00.000Z",
+      "due-time": "2026-11-25T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-25T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 6,
+      "start-time": "2026-11-25T23:00:00.000Z",
+      "due-time": "2026-11-26T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-26T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 7,
+      "start-time": "2026-11-26T23:00:00.000Z",
+      "due-time": "2026-11-27T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-27T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 8,
+      "start-time": "2026-11-27T23:00:00.000Z",
+      "due-time": "2026-11-28T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-28T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 9,
+      "start-time": "2026-11-28T23:00:00.000Z",
+      "due-time": "2026-11-29T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-29T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 10,
+      "start-time": "2026-11-29T23:00:00.000Z",
+      "due-time": "2026-11-30T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-30T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 11,
+      "start-time": "2026-11-30T23:00:00.000Z",
+      "due-time": "2026-12-01T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-12-01T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 12,
+      "start-time": "2026-12-01T23:00:00.000Z",
+      "due-time": "2026-12-02T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-02T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 13,
+      "start-time": "2026-12-02T23:00:00.000Z",
+      "due-time": "2026-12-03T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-03T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 14,
+      "start-time": "2026-12-03T23:00:00.000Z",
+      "due-time": "2026-12-04T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-04T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 15,
+      "start-time": "2026-12-04T23:00:00.000Z",
+      "due-time": "2026-12-05T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-05T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 16,
+      "start-time": "2026-12-05T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 17,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-07T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-07T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 18,
+      "start-time": "2026-12-07T23:00:00.000Z",
+      "due-time": "2026-12-08T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-08T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 19,
+      "start-time": "2026-12-08T23:00:00.000Z",
+      "due-time": "2026-12-09T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-09T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 20,
+      "start-time": "2026-12-09T23:00:00.000Z",
+      "due-time": "2026-12-10T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-12-10T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 21,
+      "start-time": "2026-12-10T23:00:00.000Z",
+      "due-time": "2026-12-11T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-11T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 22,
+      "start-time": "2026-12-11T23:00:00.000Z",
+      "due-time": "2026-12-12T23:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a20357-9080-738c-a6f1-e7275cb17b20",
+      "occurrence": 1,
+      "start-time": "2026-11-22T13:00:00.000Z",
+      "due-time": null,
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "occurrence": 1,
+      "start-time": "2026-11-27T12:00:00.000Z",
+      "due-time": null,
+      "status": "completed",
+      "close-time": "2026-12-09T14:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 1,
+      "start-time": "2026-11-27T23:00:00.000Z",
+      "due-time": "2026-11-28T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-28T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 600,
+      "time-spent-seconds": 600
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 2,
+      "start-time": "2026-11-28T23:00:00.000Z",
+      "due-time": "2026-11-29T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-11-29T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 720,
+      "time-spent-seconds": 720
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 3,
+      "start-time": "2026-11-29T23:00:00.000Z",
+      "due-time": "2026-11-30T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-11-30T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 4,
+      "start-time": "2026-11-30T23:00:00.000Z",
+      "due-time": "2026-12-01T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-01T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 650,
+      "time-spent-seconds": 650
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 5,
+      "start-time": "2026-12-01T23:00:00.000Z",
+      "due-time": "2026-12-02T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-12-02T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 300,
+      "time-spent-seconds": 300
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 6,
+      "start-time": "2026-12-02T23:00:00.000Z",
+      "due-time": "2026-12-03T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-03T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 900,
+      "time-spent-seconds": 900
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 7,
+      "start-time": "2026-12-03T23:00:00.000Z",
+      "due-time": "2026-12-04T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-04T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 600,
+      "time-spent-seconds": 600
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 8,
+      "start-time": "2026-12-04T23:00:00.000Z",
+      "due-time": "2026-12-05T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-12-05T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 9,
+      "start-time": "2026-12-05T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 610,
+      "time-spent-seconds": 610
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 10,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-07T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-07T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 600,
+      "time-spent-seconds": 600
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 11,
+      "start-time": "2026-12-07T23:00:00.000Z",
+      "due-time": "2026-12-08T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": "2026-12-08T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 480,
+      "time-spent-seconds": 480
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 12,
+      "start-time": "2026-12-08T23:00:00.000Z",
+      "due-time": "2026-12-09T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-09T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 840,
+      "time-spent-seconds": 840
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 13,
+      "start-time": "2026-12-09T23:00:00.000Z",
+      "due-time": "2026-12-10T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-10T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 600,
+      "time-spent-seconds": 600
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 14,
+      "start-time": "2026-12-10T23:00:00.000Z",
+      "due-time": "2026-12-11T23:00:00.000Z",
+      "status": "ready",
+      "close-time": "2026-12-11T23:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 15,
+      "start-time": "2026-12-11T23:00:00.000Z",
+      "due-time": "2026-12-12T23:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "time",
+      "goal-target": 600,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a22274-a700-703c-84c2-55d801de1314",
+      "occurrence": 1,
+      "start-time": "2026-11-28T14:00:00.000Z",
+      "due-time": "2026-12-07T18:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "occurrence": 1,
+      "start-time": "2026-11-30T11:00:00.000Z",
+      "due-time": "2026-12-10T16:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "occurrence": 1,
+      "start-time": "2026-12-01T15:00:00.000Z",
+      "due-time": null,
+      "status": "cancelled",
+      "close-time": "2026-12-11T13:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 1,
+      "start-time": "2026-12-01T23:00:00.000Z",
+      "due-time": "2026-12-02T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-02T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "start-time": "2026-12-02T23:00:00.000Z",
+      "due-time": "2026-12-03T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-03T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 1145,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "start-time": "2026-12-03T23:00:00.000Z",
+      "due-time": "2026-12-04T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-04T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 1920,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "start-time": "2026-12-04T23:00:00.000Z",
+      "due-time": "2026-12-05T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-05T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 695,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "start-time": "2026-12-05T23:00:00.000Z",
+      "due-time": "2026-12-06T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-06T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 1050,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "start-time": "2026-12-06T23:00:00.000Z",
+      "due-time": "2026-12-07T23:00:00.000Z",
+      "status": "failed",
+      "close-time": "2026-12-07T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 2040,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "start-time": "2026-12-07T23:00:00.000Z",
+      "due-time": "2026-12-08T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-08T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 740,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 8,
+      "start-time": "2026-12-08T23:00:00.000Z",
+      "due-time": "2026-12-09T23:00:00.000Z",
+      "status": "failed",
+      "close-time": "2026-12-09T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 13655,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "start-time": "2026-12-09T23:00:00.000Z",
+      "due-time": "2026-12-10T23:00:00.000Z",
+      "status": "failed",
+      "close-time": "2026-12-10T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 2270,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 10,
+      "start-time": "2026-12-10T23:00:00.000Z",
+      "due-time": "2026-12-11T23:00:00.000Z",
+      "status": "completed",
+      "close-time": "2026-12-11T23:00:00.000Z",
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 520,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 11,
+      "start-time": "2026-12-11T23:00:00.000Z",
+      "due-time": "2026-12-12T23:00:00.000Z",
+      "status": "in-progress",
+      "close-time": null,
+      "goal-direction": "at-most",
+      "goal-measure": "amount",
+      "goal-target": 2000,
+      "progress": 245,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "occurrence": 1,
+      "start-time": "2026-12-03T09:00:00.000Z",
+      "due-time": "2026-12-17T16:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a240ec-f200-7614-8e6a-d50bce6d5f0f",
+      "occurrence": 1,
+      "start-time": "2026-12-04T12:00:00.000Z",
+      "due-time": "2026-12-12T17:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "occurrence": 1,
+      "start-time": "2026-12-07T10:30:00.000Z",
+      "due-time": "2026-12-13T10:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a2554f-7380-75ab-b36d-5b69c383c0fe",
+      "occurrence": 1,
+      "start-time": "2026-12-08T11:00:00.000Z",
+      "due-time": "2026-12-14T18:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a25a75-cf80-711f-b58b-c6e4a9e42363",
+      "occurrence": 1,
+      "start-time": "2026-12-14T08:00:00.000Z",
+      "due-time": "2026-12-21T16:00:00.000Z",
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a25f9c-2b80-768c-ac6a-1b23935c986d",
+      "occurrence": 1,
+      "start-time": "2026-12-10T11:00:00.000Z",
+      "due-time": null,
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a25f9d-15e0-7054-a5a7-3c7d4089b058",
+      "occurrence": 1,
+      "start-time": "2026-12-10T11:01:00.000Z",
+      "due-time": null,
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "occurrence": 1,
+      "start-time": "2026-12-10T11:02:00.000Z",
+      "due-time": null,
+      "status": "completed",
+      "close-time": "2026-12-11T16:00:00.000Z",
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 1,
+      "time-spent-seconds": 0
+    },
+    {
+      "task-id": "01a25f9e-eaa0-76c2-b8ca-0973d34e6317",
+      "occurrence": 1,
+      "start-time": "2026-12-10T11:03:00.000Z",
+      "due-time": null,
+      "status": "ready",
+      "close-time": null,
+      "goal-direction": "at-least",
+      "goal-measure": "checks",
+      "goal-target": 1,
+      "progress": 0,
+      "time-spent-seconds": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "019d7bfb-e900-737b-804d-670e04cf15f3",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 1,
+      "creation-time": "2026-04-11T10:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "019d8648-a100-7429-9881-c1c472342e79",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 1,
+      "creation-time": "2026-04-13T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "019e20c7-6900-75f8-87e8-6a255bc275b3",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 1,
+      "creation-time": "2026-04-30T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "019e20c7-6900-75f9-b0a1-1dff294f919e",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 2,
+      "creation-time": "2026-05-13T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "019ec06c-8d00-7790-9b06-7b0c23167b0d",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 2,
+      "creation-time": "2026-05-31T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "019ec06c-8d00-7791-9a82-1cd61331855e",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 3,
+      "creation-time": "2026-06-13T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "019f5aeb-5500-700e-9b3c-7a57be359257",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 3,
+      "creation-time": "2026-06-30T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "019f5aeb-5500-700f-a4d0-2da17d0826ff",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 4,
+      "creation-time": "2026-07-13T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a0950f-4100-72a3-ad1f-5f08cee22161",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 4,
+      "creation-time": "2026-07-31T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a0950f-4100-72a4-a0bf-90aebe9fea7a",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 5,
+      "creation-time": "2026-08-31T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a0950f-4100-72a5-b7bc-08283d5d9a4a",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 6,
+      "creation-time": "2026-09-12T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a134b4-6500-73f1-8eae-0d9556d60756",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 6,
+      "creation-time": "2026-09-30T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a134b4-6500-73f2-a25f-965c12012fe7",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 7,
+      "creation-time": "2026-10-13T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1cf33-2d00-778e-881a-ececb37a16bf",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 7,
+      "creation-time": "2026-10-31T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1cf33-2d00-778f-bb0d-933480c46d93",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 8,
+      "creation-time": "2026-11-12T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a25f65-3d00-75d5-9ab8-bf8bb5c40541",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 8,
+      "creation-time": "2026-11-30T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25f65-3d00-75d6-b4bd-affa482ea07d",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a100fd-de80-75fb-9c3c-1908a1b9ac8f",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 1,
+      "creation-time": "2026-10-03T09:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a102b5-5280-7777-9108-e61225f70d65",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 1,
+      "creation-time": "2026-10-03T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a10d02-0a80-735b-a9f5-363bf3fc5e63",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 1,
+      "creation-time": "2026-10-04T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a10d02-0a80-735c-9568-58d201a77332",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 2,
+      "creation-time": "2026-10-05T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1174e-c280-71cb-8da9-bb63d090863f",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 2,
+      "creation-time": "2026-10-07T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a126c1-d680-7037-b18f-cf6c17cf124e",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 2,
+      "creation-time": "2026-10-10T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1310e-8e80-701b-9f72-a1cae9239d7d",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 2,
+      "creation-time": "2026-10-11T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1310e-8e80-701c-baf1-ca09b371b142",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 3,
+      "creation-time": "2026-10-12T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a13b5b-4680-7768-afd1-ba0282c5a8ac",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 3,
+      "creation-time": "2026-10-14T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a14ace-5a80-7552-8f96-77ecf58cbca9",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 3,
+      "creation-time": "2026-10-17T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1551b-1280-72c3-88a7-029a6afbf58e",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 3,
+      "creation-time": "2026-10-18T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1551b-1280-72c4-80f6-bce948f16c8f",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 4,
+      "creation-time": "2026-10-19T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a16eda-de80-73a9-973c-95ff2307edaf",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 4,
+      "creation-time": "2026-10-24T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a17927-9680-772e-b884-8720fc3fdc42",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 4,
+      "creation-time": "2026-10-25T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a17927-9680-772f-a527-1c55d2de0a95",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 5,
+      "creation-time": "2026-10-26T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a18374-4e80-7591-b7c8-6fc6f2872899",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 5,
+      "creation-time": "2026-10-28T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a192e7-6280-7192-8985-35641e092cc8",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 5,
+      "creation-time": "2026-10-31T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a19d34-1a80-779d-93f6-f9e1ac06e84e",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 5,
+      "creation-time": "2026-11-01T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a19d34-1a80-779e-8237-37eae278272a",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "creation-time": "2026-11-02T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1a780-d280-7767-a7da-21e5e2a8fdfc",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "creation-time": "2026-11-04T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1b1cd-8a80-76e8-a971-74d21d3d7015",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "creation-time": "2026-11-06T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1b6f3-e680-74fa-a006-97852b6537a4",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "creation-time": "2026-11-07T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1db00-6a80-725a-b081-f197a5dd1f60",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 6,
+      "creation-time": "2026-11-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1db00-6a80-725b-b167-d737943b1c94",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 7,
+      "creation-time": "2026-11-14T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1e54d-2280-727f-8cf0-ebcd59319103",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 7,
+      "creation-time": "2026-11-15T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1e54d-2280-7280-92eb-8eb009efc433",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 8,
+      "creation-time": "2026-11-16T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1ef99-da80-771d-9f0f-9637589826c0",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 8,
+      "creation-time": "2026-11-18T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1ff0c-ee80-77bb-ab11-349705ebf0ae",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 8,
+      "creation-time": "2026-11-21T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a20959-a680-74ec-9eba-e21054172f46",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 8,
+      "creation-time": "2026-11-22T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a20959-a680-74ed-b62c-f4bfa00b6fdb",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 9,
+      "creation-time": "2026-11-23T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a213a6-5e80-76df-afa0-2b4f1cd6d0ab",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 9,
+      "creation-time": "2026-11-25T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a24725-f680-76cb-b7db-3c869af46c4a",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 9,
+      "creation-time": "2026-11-29T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24725-f680-76cc-8c3c-7b9787ce89fe",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 10,
+      "creation-time": "2026-12-05T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a25172-ae80-7344-b7b4-c0d383b61e92",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 10,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25172-ae80-7345-914a-1218737c6af8",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 11,
+      "creation-time": "2026-12-07T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a25bbf-6680-71b0-a5bf-81d78828aa1b",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 11,
+      "creation-time": "2026-12-09T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a26b32-7a80-7191-a372-531158f09d0c",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "occurrence": 11,
+      "creation-time": "2026-12-12T17:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a14b05-4900-75c3-b84f-b5f19388b336",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 1,
+      "creation-time": "2026-10-17T18:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a15062-9380-7432-a14b-b917722f6335",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 1,
+      "creation-time": "2026-10-18T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 3600
+    },
+    {
+      "id": "01a1746f-1780-709e-a642-4c9523b4ba7b",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 1,
+      "creation-time": "2026-10-18T22:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1746f-1780-709f-8be6-b9df0cb5f9f7",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 2,
+      "creation-time": "2026-10-25T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 2400
+    },
+    {
+      "id": "01a1987b-9b80-7732-aa1c-c82d36351a63",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 2,
+      "creation-time": "2026-10-25T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1987b-9b80-7733-8e5d-8f607e1baf48",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 3,
+      "creation-time": "2026-11-01T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 4200
+    },
+    {
+      "id": "01a1bc88-1f80-7078-8d53-47ba2758ea5e",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 3,
+      "creation-time": "2026-11-01T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1bc88-1f80-7079-a405-5121853549d1",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 4,
+      "creation-time": "2026-11-08T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 3600,
+      "label": "Learned a new chord progression"
+    },
+    {
+      "id": "01a204a1-2780-7544-8002-669a9d1d359a",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 4,
+      "creation-time": "2026-11-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a204a1-2780-7545-a56e-b00d5b2e7d96",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 5,
+      "creation-time": "2026-11-15T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a204a1-2780-7546-9220-813949c206b5",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 6,
+      "creation-time": "2026-11-22T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 3900
+    },
+    {
+      "id": "01a228ad-ab80-71dc-815f-92e099665355",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 6,
+      "creation-time": "2026-11-22T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a228ad-ab80-71dd-8fc0-b172b39dfe72",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 7,
+      "creation-time": "2026-11-29T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 3600
+    },
+    {
+      "id": "01a24cba-2f80-7409-b57a-78a81e1c38ca",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 7,
+      "creation-time": "2026-11-29T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24cba-2f80-740a-b414-01866267838f",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 8,
+      "creation-time": "2026-12-06T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 1800
+    },
+    {
+      "id": "01a26b32-7a80-7195-9aa0-49716b5c11a9",
+      "task-id": "01a14b05-4900-75c2-8a6a-0580b9c04dc8",
+      "occurrence": 8,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1912f-ee80-7555-b7df-79fdcbbe1909",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 1,
+      "creation-time": "2026-10-31T09:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a19cfd-2c00-74cb-8592-517711a97361",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 1,
+      "creation-time": "2026-11-01T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a19cfd-2c00-74cc-aa2d-1498c17f8208",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 2,
+      "creation-time": "2026-11-02T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1c109-b000-739b-a058-02e9ab087bc2",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 2,
+      "creation-time": "2026-11-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1c109-b000-739c-a434-5c52916b8be9",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 3,
+      "creation-time": "2026-11-09T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1e516-3400-724b-a8db-ede449e14234",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 3,
+      "creation-time": "2026-11-15T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a1e516-3400-724c-a0be-cd30df95cb6c",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 4,
+      "creation-time": "2026-11-16T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a22d2f-3c00-71bc-9f8b-6a626d9e3bcf",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 4,
+      "creation-time": "2026-11-22T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22d2f-3c00-71bd-a3d4-3ddb32015b9d",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 5,
+      "creation-time": "2026-11-29T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22d2f-3c00-71be-8358-9328c99b03d0",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 6,
+      "creation-time": "2026-11-30T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a2513b-c000-72ee-920a-55838c6c2d61",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 6,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2513b-c000-72ef-aa43-9f1a79a9d580",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "occurrence": 7,
+      "creation-time": "2026-12-07T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1cfa1-0a00-7758-90a0-e2d55ea603e1",
+      "task-id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "occurrence": 1,
+      "creation-time": "2026-11-12T12:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a236d7-2880-7021-8600-aa3026dee122",
+      "task-id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "occurrence": 1,
+      "creation-time": "2026-12-02T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a1e960-d600-74ce-8297-d5d95a230e2e",
+      "task-id": "01a1e960-d600-74cd-95fa-a57fc55c8e31",
+      "occurrence": 1,
+      "creation-time": "2026-11-17T12:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a1fd1e-8c00-74b2-8a1a-bbea5a84c975",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 1,
+      "creation-time": "2026-11-21T08:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a1fd55-7a80-73fc-8813-fa74a994ac8d",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 1,
+      "creation-time": "2026-11-21T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a2027b-d680-7208-9884-a8e165366638",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 1,
+      "creation-time": "2026-11-21T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2027b-d680-7209-b0eb-8f60574d7f18",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 2,
+      "creation-time": "2026-11-22T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a207a2-3280-7601-9482-a022450eb4d4",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 2,
+      "creation-time": "2026-11-22T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a207a2-3280-7602-afd1-c5f9486e6bd4",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 3,
+      "creation-time": "2026-11-23T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a20cc8-8e80-77ab-956d-d7f1b38f4afe",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 3,
+      "creation-time": "2026-11-23T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a20cc8-8e80-77ac-804a-18afe1fba77b",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 4,
+      "creation-time": "2026-11-24T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a21715-4680-75ac-bb2e-f2e3ee26b015",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 4,
+      "creation-time": "2026-11-24T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a21715-4680-75ad-adbf-da687facbd3e",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 5,
+      "creation-time": "2026-11-25T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a21715-4680-75ae-adc4-782b083ec014",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 6,
+      "creation-time": "2026-11-26T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a21c3b-a280-70d5-b517-cc5bcccd2feb",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 6,
+      "creation-time": "2026-11-26T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a21c3b-a280-70d6-9d9b-4a0f9443eb19",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 7,
+      "creation-time": "2026-11-27T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a22161-fe80-754b-9042-81ce29f6a75a",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 7,
+      "creation-time": "2026-11-27T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22161-fe80-754c-b94d-ecfc86402fb0",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 8,
+      "creation-time": "2026-11-28T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a22688-5a80-75fa-a2bd-8ecc036cdc8e",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 8,
+      "creation-time": "2026-11-28T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22688-5a80-75fb-bda6-bd3e93fdf3d2",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 9,
+      "creation-time": "2026-11-29T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a235fb-6e80-75a9-9b76-08bdaac35dca",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 9,
+      "creation-time": "2026-11-29T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a235fb-6e80-75aa-93d2-b13cd94e6ecd",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 10,
+      "creation-time": "2026-11-30T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a235fb-6e80-75ab-aa21-e73183459d4e",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 11,
+      "creation-time": "2026-12-01T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a235fb-6e80-75ac-a682-dbbaca782e73",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 12,
+      "creation-time": "2026-12-02T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a23b21-ca80-7400-9bcc-5214cfd030eb",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 12,
+      "creation-time": "2026-12-02T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a23b21-ca80-7401-bc84-c3eb3b4b8f20",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 13,
+      "creation-time": "2026-12-03T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a24048-2680-7562-aa32-e66ea42c2875",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 13,
+      "creation-time": "2026-12-03T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24048-2680-7563-bac6-3a01a94f1399",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 14,
+      "creation-time": "2026-12-04T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a2456e-8280-706d-805c-5b27309b1a6d",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 14,
+      "creation-time": "2026-12-04T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2456e-8280-706e-a4c4-f255da02a3a6",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 15,
+      "creation-time": "2026-12-05T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a24fbb-3a80-73f0-bf28-fb3249bba546",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 15,
+      "creation-time": "2026-12-05T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24fbb-3a80-73f1-bb11-5aad4180effd",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 16,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24fbb-3a80-73f2-8629-40bebe89421a",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 17,
+      "creation-time": "2026-12-07T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a254e1-9680-73ed-8263-f09661e6ccf2",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 17,
+      "creation-time": "2026-12-07T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a254e1-9680-73ee-90f9-0ebd88bd9024",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 18,
+      "creation-time": "2026-12-08T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a25a07-f280-7043-8ff6-6da8a5b63436",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 18,
+      "creation-time": "2026-12-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25a07-f280-7044-9829-2892f2310461",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 19,
+      "creation-time": "2026-12-09T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a26454-aa80-7016-a324-a3044f671f12",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 19,
+      "creation-time": "2026-12-09T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a26454-aa80-7017-8d3e-5046cd5aafc3",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 20,
+      "creation-time": "2026-12-10T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a26454-aa80-7018-9844-623010abe1b1",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 21,
+      "creation-time": "2026-12-11T09:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a26b32-7a80-7192-a582-8b75566041d8",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "occurrence": 21,
+      "creation-time": "2026-12-11T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a20357-9080-738d-a7f3-922b96150e60",
+      "task-id": "01a20357-9080-738c-a6f1-e7275cb17b20",
+      "occurrence": 1,
+      "creation-time": "2026-11-22T13:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a21ce0-6e00-73c6-825a-a76b5422279d",
+      "task-id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "occurrence": 1,
+      "creation-time": "2026-11-27T12:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a25b1a-9b00-70a7-b37d-6c8275058113",
+      "task-id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "occurrence": 1,
+      "creation-time": "2026-12-09T14:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a220f4-2180-764d-94b1-d3be99328926",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 1,
+      "creation-time": "2026-11-28T07:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a2212b-1000-76e6-8b6b-e4e7138d3551",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 1,
+      "creation-time": "2026-11-28T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 600
+    },
+    {
+      "id": "01a22651-6c00-7536-8868-f7457f1bc8f2",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 1,
+      "creation-time": "2026-11-28T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22651-6c00-7537-bfd2-603521af5aed",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 2,
+      "creation-time": "2026-11-29T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 720
+    },
+    {
+      "id": "01a2309e-2400-7145-90f5-9cb3c9c4e5a7",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 2,
+      "creation-time": "2026-11-29T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2309e-2400-7146-8fea-809670647ef4",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 3,
+      "creation-time": "2026-11-30T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2309e-2400-7147-8020-2d790f3550e3",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 4,
+      "creation-time": "2026-12-01T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 650
+    },
+    {
+      "id": "01a235c4-8000-765d-bc1e-a665e21f6d34",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 4,
+      "creation-time": "2026-12-01T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a235c4-8000-765e-810f-0f867505f891",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 5,
+      "creation-time": "2026-12-02T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 300
+    },
+    {
+      "id": "01a23aea-dc00-763c-8a91-7d149b03c38f",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 5,
+      "creation-time": "2026-12-02T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a23aea-dc00-763d-b225-f50c46812b1c",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 6,
+      "creation-time": "2026-12-03T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 900
+    },
+    {
+      "id": "01a24011-3800-709a-b357-4c62debd11e9",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 6,
+      "creation-time": "2026-12-03T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24011-3800-709b-a9bf-77e1f0add102",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 7,
+      "creation-time": "2026-12-04T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 600
+    },
+    {
+      "id": "01a24a5d-f000-7669-94a9-217deafb6948",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 7,
+      "creation-time": "2026-12-04T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24a5d-f000-766a-b3b2-29709e78e016",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 8,
+      "creation-time": "2026-12-05T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24a5d-f000-766b-ac44-f5dfa82ea04d",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 9,
+      "creation-time": "2026-12-06T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 610
+    },
+    {
+      "id": "01a24f84-4c00-7773-9efb-77d3f0c36b28",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 9,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24f84-4c00-7774-9cdf-5f2935019d9f",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 10,
+      "creation-time": "2026-12-07T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 600
+    },
+    {
+      "id": "01a254aa-a800-74e8-b247-dead5baebfde",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 10,
+      "creation-time": "2026-12-07T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a254aa-a800-74e9-8a9f-c75c8234964c",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 11,
+      "creation-time": "2026-12-08T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 480
+    },
+    {
+      "id": "01a259d1-0400-768f-a288-40cec4347a0f",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 11,
+      "creation-time": "2026-12-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a259d1-0400-7690-8bbc-d590730be43f",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 12,
+      "creation-time": "2026-12-09T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 840
+    },
+    {
+      "id": "01a25ef7-6000-7286-97e6-66f6767ff6ee",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 12,
+      "creation-time": "2026-12-09T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25ef7-6000-7287-96dc-99c960d5c0c6",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 13,
+      "creation-time": "2026-12-10T08:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "time-spent-seconds": 600
+    },
+    {
+      "id": "01a26b32-7a80-7193-99ff-6d3247442964",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 13,
+      "creation-time": "2026-12-10T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a26b32-7a80-7194-81e4-b8d71a915604",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "occurrence": 14,
+      "creation-time": "2026-12-11T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a22274-a700-703d-89b4-3f61cfe8047d",
+      "task-id": "01a22274-a700-703c-84c2-55d801de1314",
+      "occurrence": 1,
+      "creation-time": "2026-11-28T14:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a22c1c-9380-77ac-9a36-b973e3f1c88d",
+      "task-id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "occurrence": 1,
+      "creation-time": "2026-11-30T11:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a2321e-a980-7092-b0d1-df4e3229b2d4",
+      "task-id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "occurrence": 1,
+      "creation-time": "2026-12-01T15:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a26530-6480-715e-9434-a17508c6327f",
+      "task-id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "occurrence": 1,
+      "creation-time": "2026-12-11T13:00:00.000Z",
+      "owner-id": null,
+      "type": "cancel",
+      "details": null
+    },
+    {
+      "id": "01a23556-a300-7241-af47-5e0e257943b7",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 1,
+      "creation-time": "2026-12-02T06:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a23ab3-ed80-75c4-87d9-2b21dd3cf640",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 1,
+      "creation-time": "2026-12-02T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a23ab3-ed80-75c5-9348-0af34b63b926",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "creation-time": "2026-12-03T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 150,
+      "label": "Oat porridge · 1 × bowl",
+      "food": {
+        "name": "Oat porridge",
+        "unit": "bowl",
+        "unit-kcal": 150,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a23b58-b900-7137-9b2e-0701fca9606b",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "creation-time": "2026-12-03T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 350,
+      "label": "Chicken salad · 1 × plate",
+      "food": {
+        "name": "Chicken salad",
+        "unit": "plate",
+        "unit-kcal": 350,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a23bfd-8480-7092-9821-aa92d2ebc5d5",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "creation-time": "2026-12-03T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 550,
+      "label": "Pasta with tomato sauce · 1 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a23ca2-5000-765f-81d6-b63f3801d7ff",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "creation-time": "2026-12-03T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 95,
+      "label": "Apple · 1 × piece",
+      "food": {
+        "name": "Apple",
+        "unit": "piece",
+        "unit-kcal": 95,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a23fda-4980-7574-8301-53aee21b147d",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 2,
+      "creation-time": "2026-12-03T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a23fda-4980-7575-ad75-83689900930d",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 160,
+      "label": "Whole-grain bread · 2 × slice",
+      "food": {
+        "name": "Whole-grain bread",
+        "unit": "slice",
+        "unit-kcal": 80,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a2407f-1500-717a-b91f-d5c003de9605",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Vegetable soup · 1 × bowl",
+      "food": {
+        "name": "Vegetable soup",
+        "unit": "bowl",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a24123-e080-736d-b833-91b4d91bcdd5",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 1100,
+      "label": "Pasta with tomato sauce · 2 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a241c8-ac00-7789-be5b-2abc4f075610",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 320,
+      "label": "Almonds · 2 × handful",
+      "food": {
+        "name": "Almonds",
+        "unit": "handful",
+        "unit-kcal": 160,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a2426d-7780-7478-9294-7d5a5c87ce68",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T19:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 220,
+      "label": "Orange juice · 2 × glass",
+      "food": {
+        "name": "Orange juice",
+        "unit": "glass",
+        "unit-kcal": 110,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a24500-a580-71f0-8469-8bd5b4543e30",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 3,
+      "creation-time": "2026-12-04T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24500-a580-71f1-bec3-50cb12c444e9",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "creation-time": "2026-12-05T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Greek yogurt · 1 × pot",
+      "food": {
+        "name": "Greek yogurt",
+        "unit": "pot",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a245a5-7100-7243-851b-217d6eb131d0",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "creation-time": "2026-12-05T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 350,
+      "label": "Chicken salad · 1 × plate",
+      "food": {
+        "name": "Chicken salad",
+        "unit": "plate",
+        "unit-kcal": 350,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a2464a-3c80-7110-8999-0a15ceb8ce0f",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "creation-time": "2026-12-05T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Vegetable soup · 1 × bowl",
+      "food": {
+        "name": "Vegetable soup",
+        "unit": "bowl",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a246ef-0800-7087-9b64-8d30fc5125a9",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "creation-time": "2026-12-05T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 105,
+      "label": "Banana · 1 × piece",
+      "food": {
+        "name": "Banana",
+        "unit": "piece",
+        "unit-kcal": 105,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a24a27-0180-70ff-87bf-2257d943470f",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 4,
+      "creation-time": "2026-12-05T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24a27-0180-7100-9d1f-a41a5e6b7bfb",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "creation-time": "2026-12-06T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 150,
+      "label": "Oat porridge · 1 × bowl",
+      "food": {
+        "name": "Oat porridge",
+        "unit": "bowl",
+        "unit-kcal": 150,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a24acb-cd00-7242-b704-f96469a750f9",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "creation-time": "2026-12-06T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 550,
+      "label": "Pasta with tomato sauce · 1 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a24b70-9880-76f0-b817-fdaeba21881d",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "creation-time": "2026-12-06T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 160,
+      "label": "Almonds · 1 × handful",
+      "food": {
+        "name": "Almonds",
+        "unit": "handful",
+        "unit-kcal": 160,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a24c15-6400-70bf-b873-74a086d39edd",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "creation-time": "2026-12-06T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 190,
+      "label": "Apple · 2 × piece",
+      "food": {
+        "name": "Apple",
+        "unit": "piece",
+        "unit-kcal": 95,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a24f4d-5d80-715f-a7d1-66603d75bf96",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 5,
+      "creation-time": "2026-12-06T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a24f4d-5d80-7160-b671-8bd9eeb7f4a9",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "creation-time": "2026-12-07T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 240,
+      "label": "Whole-grain bread · 3 × slice",
+      "food": {
+        "name": "Whole-grain bread",
+        "unit": "slice",
+        "unit-kcal": 80,
+        "quantity": 3
+      }
+    },
+    {
+      "id": "01a24ff2-2900-717e-a10f-f9b89b6b22e0",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "creation-time": "2026-12-07T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 1100,
+      "label": "Pasta with tomato sauce · 2 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a25096-f480-77cb-a33d-048e822ea095",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "creation-time": "2026-12-07T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 480,
+      "label": "Almonds · 3 × handful",
+      "food": {
+        "name": "Almonds",
+        "unit": "handful",
+        "unit-kcal": 160,
+        "quantity": 3
+      }
+    },
+    {
+      "id": "01a2513b-c000-72ed-a68e-98b945a6cfe5",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "creation-time": "2026-12-07T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 220,
+      "label": "Orange juice · 2 × glass",
+      "food": {
+        "name": "Orange juice",
+        "unit": "glass",
+        "unit-kcal": 110,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a25473-b980-7599-abc3-9e70c12ed53e",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 6,
+      "creation-time": "2026-12-07T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25473-b980-759a-88e5-cbd18782cc8b",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "creation-time": "2026-12-08T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 150,
+      "label": "Oat porridge · 1 × bowl",
+      "food": {
+        "name": "Oat porridge",
+        "unit": "bowl",
+        "unit-kcal": 150,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a25518-8500-7528-be89-c5bf150805c2",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "creation-time": "2026-12-08T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 350,
+      "label": "Chicken salad · 1 × plate",
+      "food": {
+        "name": "Chicken salad",
+        "unit": "plate",
+        "unit-kcal": 350,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a255bd-5080-7738-a100-afa256434e77",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "creation-time": "2026-12-08T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Vegetable soup · 1 × bowl",
+      "food": {
+        "name": "Vegetable soup",
+        "unit": "bowl",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a25662-1c00-77a8-8aa0-d97e6d979a47",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "creation-time": "2026-12-08T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Greek yogurt · 1 × pot",
+      "food": {
+        "name": "Greek yogurt",
+        "unit": "pot",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a2599a-1580-734e-b269-66b1fb187384",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 7,
+      "creation-time": "2026-12-08T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2599a-1580-734f-a272-d04a549b6c6c",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 8,
+      "creation-time": "2026-12-09T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 105,
+      "label": "Banana · 1 × piece",
+      "food": {
+        "name": "Banana",
+        "unit": "piece",
+        "unit-kcal": 105,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a25a3e-e100-732e-b4cb-551a32a064f1",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 8,
+      "creation-time": "2026-12-09T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 550,
+      "label": "Pasta with tomato sauce · 1 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a25ae3-ac80-71ea-bb90-845985095459",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 8,
+      "creation-time": "2026-12-09T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 13000,
+      "label": "Apple · 250 × 100 g",
+      "food": {
+        "name": "Apple",
+        "unit": "100 g",
+        "unit-kcal": 52,
+        "quantity": 250
+      }
+    },
+    {
+      "id": "01a25ec0-7180-734c-8f9b-d1b727137a98",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 8,
+      "creation-time": "2026-12-09T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a25ec0-7180-734d-8ae6-a45265cde624",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 150,
+      "label": "Oat porridge · 1 × bowl",
+      "food": {
+        "name": "Oat porridge",
+        "unit": "bowl",
+        "unit-kcal": 150,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a25f65-3d00-75d4-aa7b-577dc52c13f3",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 700,
+      "label": "Chicken salad · 2 × plate",
+      "food": {
+        "name": "Chicken salad",
+        "unit": "plate",
+        "unit-kcal": 350,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a2600a-0880-7339-8a08-3f16a3787063",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 1100,
+      "label": "Pasta with tomato sauce · 2 × plate",
+      "food": {
+        "name": "Pasta with tomato sauce",
+        "unit": "plate",
+        "unit-kcal": 550,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a260ae-d400-740c-b765-d596257ee4d6",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 320,
+      "label": "Almonds · 2 × handful",
+      "food": {
+        "name": "Almonds",
+        "unit": "handful",
+        "unit-kcal": 160,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a263e6-cd80-75db-920b-ed5bed87318a",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 9,
+      "creation-time": "2026-12-10T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a263e6-cd80-75dc-817c-0abf17befd96",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 10,
+      "creation-time": "2026-12-11T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 120,
+      "label": "Greek yogurt · 1 × pot",
+      "food": {
+        "name": "Greek yogurt",
+        "unit": "pot",
+        "unit-kcal": 120,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a2648b-9900-705a-aee9-7d712099e8f7",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 10,
+      "creation-time": "2026-12-11T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 240,
+      "label": "Vegetable soup · 2 × bowl",
+      "food": {
+        "name": "Vegetable soup",
+        "unit": "bowl",
+        "unit-kcal": 120,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a26530-6480-715f-a236-3920b9674d0e",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 10,
+      "creation-time": "2026-12-11T13:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 160,
+      "label": "Whole-grain bread · 2 × slice",
+      "food": {
+        "name": "Whole-grain bread",
+        "unit": "slice",
+        "unit-kcal": 80,
+        "quantity": 2
+      }
+    },
+    {
+      "id": "01a2690d-2980-72dd-b7e8-e2981a78cf13",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 10,
+      "creation-time": "2026-12-11T23:00:00.000Z",
+      "owner-id": null,
+      "type": "roll-over",
+      "details": null
+    },
+    {
+      "id": "01a2690d-2980-72de-9c62-81bd845fff5c",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 11,
+      "creation-time": "2026-12-12T07:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 150,
+      "label": "Oat porridge · 1 × bowl",
+      "food": {
+        "name": "Oat porridge",
+        "unit": "bowl",
+        "unit-kcal": 150,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a269b1-f500-76ae-9cd4-090e2d98e69c",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "occurrence": 11,
+      "creation-time": "2026-12-12T10:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "amount": 95,
+      "label": "Apple · 1 × piece",
+      "food": {
+        "name": "Apple",
+        "unit": "piece",
+        "unit-kcal": 95,
+        "quantity": 1
+      }
+    },
+    {
+      "id": "01a23b21-ca80-73ff-8cb7-ac0f78bcccb2",
+      "task-id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "occurrence": 1,
+      "creation-time": "2026-12-03T09:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a240ec-f200-7615-8ac3-df28201f2248",
+      "task-id": "01a240ec-f200-7614-8e6a-d50bce6d5f0f",
+      "occurrence": 1,
+      "creation-time": "2026-12-04T12:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a2500d-a040-7316-9ea3-5bb1dce8ca1c",
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "occurrence": 1,
+      "creation-time": "2026-12-07T10:30:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a2554f-7380-75ac-8a62-690a0fd2fd2d",
+      "task-id": "01a2554f-7380-75ab-b36d-5b69c383c0fe",
+      "occurrence": 1,
+      "creation-time": "2026-12-08T11:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a25a75-cf80-7120-87ba-eba27bc79ff7",
+      "task-id": "01a25a75-cf80-711f-b58b-c6e4a9e42363",
+      "occurrence": 1,
+      "creation-time": "2026-12-09T11:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a25f9c-2b80-768d-b454-93f56866ca2b",
+      "task-id": "01a25f9c-2b80-768c-ac6a-1b23935c986d",
+      "occurrence": 1,
+      "creation-time": "2026-12-10T11:00:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a25f9d-15e0-7055-9233-2a7931b8e06a",
+      "task-id": "01a25f9d-15e0-7054-a5a7-3c7d4089b058",
+      "occurrence": 1,
+      "creation-time": "2026-12-10T11:01:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a25f9e-0040-72b7-ba8a-40bdefb09361",
+      "task-id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "occurrence": 1,
+      "creation-time": "2026-12-10T11:02:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    },
+    {
+      "id": "01a265d5-3000-770d-b7fb-a4bbb6d59db0",
+      "task-id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "occurrence": 1,
+      "creation-time": "2026-12-11T16:00:00.000Z",
+      "owner-id": null,
+      "type": "log",
+      "details": null,
+      "checked": true
+    },
+    {
+      "id": "01a25f9e-eaa0-76c3-8ac8-5a686d87a17f",
+      "task-id": "01a25f9e-eaa0-76c2-b8ca-0973d34e6317",
+      "occurrence": 1,
+      "creation-time": "2026-12-10T11:03:00.000Z",
+      "owner-id": null,
+      "type": "create",
+      "details": null
+    }
+  ],
+  "memberships": [
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "019d7bfb-e900-737a-b6b8-94414288aa5c",
+      "position": "a0",
+      "added-time": "2026-04-11T10:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a1cfa1-0a00-7757-949f-aaccc392790b",
+      "position": "a1",
+      "added-time": "2026-11-12T12:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a1e960-d600-74cd-95fa-a57fc55c8e31",
+      "position": "a2",
+      "added-time": "2026-11-17T12:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "position": "a3",
+      "added-time": "2026-11-21T08:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a21ce0-6e00-73c5-bccd-14494f080ad9",
+      "position": "a4",
+      "added-time": "2026-11-27T12:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a240ec-f200-7614-8e6a-d50bce6d5f0f",
+      "position": "a5",
+      "added-time": "2026-12-04T12:00:00.000Z"
+    },
+    {
+      "list-id": "019c60be-2500-7256-b0f3-372b12e009d9",
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "position": "a6",
+      "added-time": "2026-12-07T10:30:00.000Z"
+    },
+    {
+      "list-id": "019c65e4-8100-7687-b508-41753df1bab0",
+      "task-id": "01a1912f-ee80-7554-956d-7e7a993a7fae",
+      "position": "a0",
+      "added-time": "2026-10-31T09:00:00.000Z"
+    },
+    {
+      "list-id": "019c65e4-8100-7687-b508-41753df1bab0",
+      "task-id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "position": "a1",
+      "added-time": "2026-12-03T09:00:00.000Z"
+    },
+    {
+      "list-id": "019c65e4-8100-7687-b508-41753df1bab0",
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "position": "a2",
+      "added-time": "2026-12-07T10:30:00.000Z"
+    },
+    {
+      "list-id": "019c65e4-8100-7687-b508-41753df1bab0",
+      "task-id": "01a25a75-cf80-711f-b58b-c6e4a9e42363",
+      "position": "a3",
+      "added-time": "2026-12-09T11:00:00.000Z"
+    },
+    {
+      "list-id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "position": "a0",
+      "added-time": "2026-10-03T09:00:00.000Z"
+    },
+    {
+      "list-id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "task-id": "01a220f4-2180-764c-aec8-e1f65804d005",
+      "position": "a1",
+      "added-time": "2026-11-28T07:00:00.000Z"
+    },
+    {
+      "list-id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "task-id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "position": "a2",
+      "added-time": "2026-11-30T11:00:00.000Z"
+    },
+    {
+      "list-id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "task-id": "01a2321e-a980-7091-ad0e-04f2edd2bec1",
+      "position": "a3",
+      "added-time": "2026-12-01T15:00:00.000Z"
+    },
+    {
+      "list-id": "019c6b0a-dd00-71ff-9747-6c7fc98d553d",
+      "task-id": "01a23556-a300-7240-a4ad-e804bd34ed85",
+      "position": "a4",
+      "added-time": "2026-12-02T06:00:00.000Z"
+    },
+    {
+      "list-id": "01a134b4-6500-73f0-b460-57f58c818464",
+      "task-id": "01a25f9c-2b80-768c-ac6a-1b23935c986d",
+      "position": "a0",
+      "added-time": "2026-12-10T11:00:00.000Z"
+    },
+    {
+      "list-id": "01a134b4-6500-73f0-b460-57f58c818464",
+      "task-id": "01a25f9d-15e0-7054-a5a7-3c7d4089b058",
+      "position": "a1",
+      "added-time": "2026-12-10T11:01:00.000Z"
+    },
+    {
+      "list-id": "01a134b4-6500-73f0-b460-57f58c818464",
+      "task-id": "01a25f9e-0040-72b6-ba97-d804c6f12b12",
+      "position": "a2",
+      "added-time": "2026-12-10T11:02:00.000Z"
+    },
+    {
+      "list-id": "01a134b4-6500-73f0-b460-57f58c818464",
+      "task-id": "01a25f9e-eaa0-76c2-b8ca-0973d34e6317",
+      "position": "a3",
+      "added-time": "2026-12-10T11:03:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "01a10102-7260-7444-9345-b6b34f7347f3",
+      "task-id": "01a100fd-de80-75fa-8675-b31258589b8e",
+      "text": "Route: the park loop, about 5 km.",
+      "owner-id": null,
+      "occurrence": 1,
+      "creation-time": "2026-10-03T09:05:00.000Z",
+      "last-update-time": "2026-10-03T09:05:00.000Z"
+    },
+    {
+      "id": "01a1fd23-1fe0-7196-8849-cfa431fa95f4",
+      "task-id": "01a1fd1e-8c00-74b1-b6bd-f3012a08b719",
+      "text": "The fern in the hall needs less water than the others.",
+      "owner-id": null,
+      "occurrence": 1,
+      "creation-time": "2026-11-21T08:05:00.000Z",
+      "last-update-time": "2026-11-21T08:05:00.000Z"
+    },
+    {
+      "id": "01a22c21-2760-702b-bf1e-70a6b289b7d0",
+      "task-id": "01a22c1c-9380-77ab-9d24-51d16f72b0c7",
+      "text": "Ask for an appointment on a Friday morning.",
+      "owner-id": null,
+      "occurrence": null,
+      "creation-time": "2026-11-30T11:05:00.000Z",
+      "last-update-time": "2026-11-30T11:05:00.000Z"
+    },
+    {
+      "id": "01a23b2a-f240-75b8-a684-639470af4884",
+      "task-id": "01a23b21-ca80-73fe-b72c-ca679e6f6344",
+      "text": "## Outline\n\nKeep the report **short**: two pages at most, with a summary on top.\n\n- Sales by region, compared with the last quarter\n- New customers and the ones we lost\n- Open risks and what we do about them\n\n## Sources\n\n1. The monthly dashboards\n2. Notes from the team meetings\n\nSend a draft to the team on Thursday, so there is time for *one* round of comments.",
+      "owner-id": null,
+      "occurrence": null,
+      "creation-time": "2026-12-03T09:10:00.000Z",
+      "last-update-time": "2026-12-03T09:10:00.000Z"
+    },
+    {
+      "id": "01a25012-3420-70d0-bfb6-53d52961de96",
+      "task-id": "01a2500d-a040-7315-bd59-c7f3f57faab4",
+      "text": "The tap drips at night. Mention the bathroom sink too.",
+      "owner-id": null,
+      "occurrence": null,
+      "creation-time": "2026-12-07T10:35:00.000Z",
+      "last-update-time": "2026-12-07T10:35:00.000Z"
+    }
+  ]
+}

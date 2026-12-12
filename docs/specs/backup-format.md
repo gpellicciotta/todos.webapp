@@ -35,6 +35,8 @@ The JSON file that holds a full backup of the app's data, and how importing it m
 - [backup-v1.json](../../tests/fixtures/backup-v1.json), [backup-v2.json](../../tests/fixtures/backup-v2.json),
   and [backup-v3.json](../../tests/fixtures/backup-v3.json) are sample files.
   The format 3 sample is the format 2 sample after import and export.
+- [review-dataset.json](../../tests/fixtures/review-dataset.json) is a format 4 file of invented data.
+  The review instance loads it (see [devops.md](../devops.md#review-instance)).
 
 ---
 

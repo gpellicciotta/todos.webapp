@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-12.2",
+  "version": "2026-12-12.4",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -18,7 +18,7 @@
     "img/install/todos-icon-512.png": "aa8baa4e7d6fe8455b98f78d54b59a94ba348ed6814f9a22c32f918d3e57a5ac",
     "img/install/todos-icon-maskable-192.png": "e8b64ef9339e4a52643b638e20934a11178e6432be07b66d7423c39475699b02",
     "img/install/todos-icon-maskable-512.png": "6a6ed669c24ee7a7044df3486d17acfbf1d3e23c75d5e120521a6ae050cdcc0d",
-    "js/app.js": "f0cf3cb4f9105c98f50eaf95923fc169381a847094de9b26a903775590021638",
+    "js/app.js": "a078a07f761235b98b1756c83da7d0bce85f5b2679624f870dff7913e56b6b20",
     "js/core/backup.js": "546371db3d7da8baeac6373281290cc3359fe685c2e033680edc83d2017be07f",
     "js/core/backup-settings.js": "ae150a32550a5445dcb003f0db977c4ca7c8671f42e041b21f0f4cc843c40e3d",
     "js/core/foods.js": "a44c79b0e6ddbf07a7f5fe4f8b358bfb200b724b8a5aa84de60cadaefc9570cb",

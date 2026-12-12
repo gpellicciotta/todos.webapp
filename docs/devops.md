@@ -56,6 +56,8 @@ python scripts/devops.py check     # everything the Pages test job runs, plus Ru
 python scripts/devops.py versions  # compare the package.json version with the CHANGELOG.md heading
 python scripts/devops.py server start [--background] [--port 8080]  # serve src/
 python scripts/devops.py server stop [--port 8080]                  # stop the server that start began
+python scripts/devops.py review start [--background] [--port 8090] [--dataset FILE]  # serve src/ with review data
+python scripts/devops.py review stop [--port 8090]                  # stop the review server
 python scripts/devops.py release   # see Release Procedure
 python scripts/devops.py help --verbose   # every action and option
 ```
@@ -75,6 +77,31 @@ python scripts/devops.py help --verbose   # every action and option
 - `test:e2e` leaves out [performance.spec.js](../tests/e2e/performance.spec.js), since parallel tests skew its timings.
 - `test:perf` runs it through [playwright.perf.config.js](../playwright.perf.config.js), in one worker.
   It asserts first rows within 400 ms and a one-task update within 200 ms, on desktop Chromium.
+
+### Review Instance
+`review start` serves the app preloaded with invented data, so a reviewer, human or agent, sees filled views at once.
+- It runs `serve.mjs --review-data {{file}}`, by default [review-dataset.json](../tests/fixtures/review-dataset.json).
+- The dataset is a format 4 backup: lists, tasks, entries, notes, foods, and recycle bin entries.
+  All its content is invented; keep it free of real names, email addresses, and personal notes.
+- It listens on port 8090 by default, so its browser storage stays apart from the dev server's on 8080.
+- It writes `work/review.pid`, `work/review.stop`, and in the background `work/review.log`, like `server start`.
+- `review stop` stops it through the stop file and never kills it, like `server stop`.
+- In review mode serve.mjs answers three paths under `__review/`:
+  - `dataset.json`, the dataset file.
+  - `start.json`, `{"start-id": ...}`, a new identifier at every server start.
+  - `review-data.js`, the loader, [review-data.mjs](../scripts/review-data.mjs).
+- It also adds `<meta name="todos-review" content="__review/">` to the start page.
+- At start, app.js imports the loader only when that marker is present, in local mode.
+- The loader compares `start.json` with `todos.review-start` in localStorage, a device-only key.
+  - On a new identifier, it moves every time in the dataset by whole days, so the export day becomes today.
+  - It then imports the dataset with `importBackup` in overwrite mode, with data and settings.
+  - Reloads during the same server run keep the reviewer's changes; the next start restores the dataset.
+  - Overwrite moves the reviewer's own lists and tasks to the recycle bin; their own foods stay.
+- Without `--review-data`, the review paths answer 404, and no page carries the marker.
+  The dev server, Playwright's server, and the published site never request or load the dataset.
+- The loader lives in `scripts/`, outside `src/`, so neither the service worker nor the site holds it.
+- [review-instance.spec.js](../tests/e2e/review-instance.spec.js) checks the views at 390 and 1280 px.
+  Set `T0452_SCREENSHOTS` to a folder to save their screenshots.
 
 ### Service Worker and Offline Use
 [service-worker.js](../src/service-worker.js) precaches the app shell and serves it cache first.
