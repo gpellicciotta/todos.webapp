@@ -43,3 +43,7 @@ See the technical spec for the design, tests, and files.
 - [2026-12-12] **[Verify]**
   Confirmed the new unit, pytest, and e2e tests fail before implementation; output in validation-proof.md.
 
+- [2026-12-12] **[Implement]**
+  Added the generated review dataset, scripts/review-data.mjs, serve.mjs --review-data, the app.js hook, and devops review start|stop.
+  - Generator kept in review-dataset-generator.mjs in the companion folder.
+
