@@ -22,7 +22,7 @@ See the technical spec for behavior, tests, and files.
 ## Task Execution Steps
 - [x] **[Implement]** Add failing unit and e2e tests for Cancel, its placement, and the changed-draft close prompt.
 - [x] **[Verify]**    Run list editor unit and lists e2e tests and confirm the new tests fail.
-- [ ] **[Implement]** Add `Cancel` before `Create` and the changed-draft guard in `list-editor.js`.
+- [x] **[Implement]** Add `Cancel` before `Create` and the changed-draft guard in `list-editor.js`.
 - [ ] **[Verify]**    Run the tests at 390 and 1280 px with geometry checks and screenshots in both themes.
 - [ ] **[Doc]**       Update `ui-design.md`, the new list wireframe state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
