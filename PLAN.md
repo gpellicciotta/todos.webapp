@@ -18,7 +18,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 ## Backlog
 - [ ] T0451 Add a secondary Cancel before Create on the new list draft.
 - [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
-- [ ] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
+- [ ] T0449 [needs: T0448] Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
