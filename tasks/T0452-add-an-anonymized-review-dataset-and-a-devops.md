@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1196.2, input: 204, output: 78261, cache_read: 17078397, cache_write: 225082}
 ---
 # T0452: Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it
 
