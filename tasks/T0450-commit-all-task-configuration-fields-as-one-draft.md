@@ -53,3 +53,6 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Decided]**
   Cancel focuses Description; Save returns the focus to the control focused before it, as specified.
 
+- [2026-12-12] **[Implement]**
+  Touched two undeclared files: list.spec.js now saves its chip removal, and design-system.test.js allows the bar's sticky warning.
+
