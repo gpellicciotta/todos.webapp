@@ -1,11 +1,11 @@
 ---
 id: T0448
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0448-reword-form-commit-rules-1-to-3-and
+worktree: .plan/work/T0448-reword-form-commit-rules-1-to-3-and
+status: active
+started_at: "2026-12-12T09:38:29Z"
 ended_at: —
 review: agent
 preview: none
