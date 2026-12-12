@@ -2,6 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
+- [ ] T0450 [needs: T0448] Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [ ] T0449 [needs: T0448] Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [x] T0447 Remove the doubled divider lines between task editor Configuration sections.
 - [x] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
@@ -18,7 +19,6 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Backlog
 - [ ] T0451 [needs: T0448] Add a secondary Cancel before Create on the new list draft.
-- [ ] T0450 [needs: T0448] Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
