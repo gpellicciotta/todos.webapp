@@ -5,7 +5,7 @@ session: claude-20261212-1d0851
 needs: []
 branch: task/T0451-add-a-secondary-cancel-before-create-on-the
 worktree: .plan/work/T0451-add-a-secondary-cancel-before-create-on-the
-status: active
+status: suspended
 started_at: "2026-12-12T09:50:11Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 843.3, input: 142, output: 32240, cache_read: 7281673, cache_write: 129958}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T10:04:29Z"
 ---
 # T0451: Add a secondary Cancel before Create on the new list draft
 
@@ -63,4 +66,7 @@ See the technical spec for behavior, tests, and files.
   Before and after screenshots at 390 and 1280 px in both themes, plus the wireframe state, are linked from validation-proof.md.
   - [after-1280-light.png](T0451-add-a-secondary-cancel-before-create-on-the/after-1280-light.png).
   - [after-390-dark.png](T0451-add-a-secondary-cancel-before-create-on-the/after-390-dark.png).
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: human).
 
