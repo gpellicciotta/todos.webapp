@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 116.8, input: 34, output: 9251, cache_read: 951607, cache_write: 55695}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T16:27:13Z"
 ---
 # T0454: Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules
 
@@ -45,4 +48,7 @@ See [technical-spec.md](T0454-fix-the-stale-close-control-rules-and-the/technica
   - Files touched: 1.
   - Lines touched: 17.
   - Reopenings: 0.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: agent).
 
