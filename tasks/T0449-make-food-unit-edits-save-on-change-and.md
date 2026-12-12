@@ -96,3 +96,9 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Doc]**
   Added the duplicate unit name rule to the ui-design.md Foods section.
 
+- [2026-12-12] **[Verify]**
+  Size note: review rework pushed the task past the typical line; the duplicate fix belongs to the same save-on-change behavior, so it stays here.
+  - Files touched: 6.
+  - Lines touched: 494.
+  - Reopenings: 0.
+
