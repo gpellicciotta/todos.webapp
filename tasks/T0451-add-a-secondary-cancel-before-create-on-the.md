@@ -5,7 +5,7 @@ session: claude-20261212-1d0851
 needs: []
 branch: task/T0451-add-a-secondary-cancel-before-create-on-the
 worktree: .plan/work/T0451-add-a-secondary-cancel-before-create-on-the
-status: suspended
+status: active
 started_at: "2026-12-12T09:50:11Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 843.3, input: 142, output: 32240, cache_read: 7281673, cache_write: 129958}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-12T10:04:29Z"
 work_duration: 859.2
+reviewed_by: "@gpellicciotta"
 ---
 # T0451: Add a secondary Cancel before Create on the new list draft
 
@@ -31,7 +32,7 @@ See the technical spec for behavior, tests, and files.
 - [x] **[Implement]** Add `Cancel` before `Create` and the changed-draft guard in `list-editor.js`.
 - [x] **[Verify]**    Run the tests at 390 and 1280 px with geometry checks and screenshots in both themes.
 - [x] **[Doc]**       Update `ui-design.md`, the new list wireframe state, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
@@ -70,4 +71,7 @@ See the technical spec for behavior, tests, and files.
 
 - [2026-12-12] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-12] **[Review]**
+  Round 1 approved by @gpellicciotta: The new list draft pairs Cancel with Create and asks before discarding typed changes.
 
