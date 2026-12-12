@@ -56,3 +56,8 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Implement]**
   Touched two undeclared files: list.spec.js now saves its chip removal, and design-system.test.js allows the bar's sticky warning.
 
+- [2026-12-12] **[Implement]**
+  Size note: about 1,476 counted lines in 8 files exceed the 700-line estimate; the draft rewrite and its rewritten tests cannot split.
+  - task-editor.js: 492 added, 345 deleted.
+  - editor-panel.js needed no change.
+
