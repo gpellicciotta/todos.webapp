@@ -19,6 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-12T16:27:13Z"
 reviewed_by: "@claude"
 review_session: claude-20261212-357603
+work_duration: 229.5
 ---
 # T0454: Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules
 
