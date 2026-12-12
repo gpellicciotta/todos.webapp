@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 732.2, input: 104, output: 26614, cache_read: 4362557, cache_write: 94906}
 ---
 # T0455: Replace the non-glyph halvings in app stylesheets with tokens, and make tokens.test.js catch parenthesized halving
 
