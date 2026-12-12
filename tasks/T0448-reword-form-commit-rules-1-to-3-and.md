@@ -37,20 +37,10 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
   Specified from the owner's 2026-12-12 decisions after cancelling T0444; code follow-ups are T0449, T0450, and T0451.
 
 - [2026-12-12] **[Implement]**
-  Reworded Rules 1 to 3: close-to-cancel forms, one commit style per form, and Cancel on new-item panel drafts.
-  - Sources: T0444 cancel reason, T0449, T0450, T0451.
-  - Re-audited nine rows; T0449 to T0451 now own the breaks.
-
-- [2026-12-12] **[Verify]**
-  Wireframe doc-link unit tests passed and git diff --check was clean; output is in validation-proof.md.
-  - [validation-proof.md](T0448-reword-form-commit-rules-1-to-3-and/validation-proof.md).
+  A first draft inferred the wording before the technical spec arrived; it was replaced by the spec wording.
 
 - [2026-12-12] **[Doc]**
-  Added a CHANGELOG entry; T0449 and T0450 will update the Foods and Task Configuration spec lines that cite Rule 2.
-
-- [2026-12-12] **[Verify]**
-  Recorded task outcomes.
-  - Files touched: 1.
-  - Lines touched: 45.
-  - Reopenings: 0.
+  Replaced Rules 1 to 3 with the spec wording, added the Task Configuration Draft section, and applied the audit verdicts.
+  - Trimmed three spec sentences to 20 words.
+  - Removed the rejected due picker Cancel from the wireframe.
 
