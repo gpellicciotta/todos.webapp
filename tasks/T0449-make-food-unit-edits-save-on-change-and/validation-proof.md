@@ -216,3 +216,76 @@ Before used the round-1 `foods.js`; both runs had HTTP 200 and no console, page,
 | 1280 px | [light](before-duplicate-unit-1280-light.png), [dark](before-duplicate-unit-1280-dark.png) | [light](after-duplicate-unit-1280-light.png), [dark](after-duplicate-unit-1280-dark.png) |
 
 Before shows no error on `Piece`; after shows "Unit names must be unique…" under it, and the row stays unsaved.
+
+## Rework for Review Round 2: Unit Error Text Alignment
+
+### Summary
+- `.food-units` sets `--food-units-text-inset: calc(var(--space-3) + var(--border-width))`, the field text inset.
+- Unit row `.field__error` lines take it as `padding-inline`, as `.field` message lines do; the column heads reuse it.
+- **[Decided]** `--_field-text-inset` itself is not reused: the design-system conformance test rejects package internal tokens in app CSS.
+- The units-wide line (`Provide 0 to 20 units.`) concerns the whole table, not one field, so it keeps its start.
+
+### Red phase
+`npx playwright test tests/e2e/foods.spec.js -g "duplicate unit name" | Select-String -Pattern "✓|✘|passed|failed|Expected|Received|Error:"`, exit code 1:
+
+```text
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:646:3 › shows a duplicate unit name on the new unit and saves nothing at 
+390px (2.1s)
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:646:3 › shows a duplicate unit name on the new unit and saves nothing at 
+1280px (2.2s)
+    Error: expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 1
+    Received:    13
+    Error: expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 1
+    Received:    13
+  2 failed
+```
+
+The first CSS attempt reused `--_field-text-inset`; `npx vitest run tests/unit/design-system.test.js` then failed, exit code 1:
+
+```text
+AssertionError: expected [ Array(1) ] to deeply equal []
+- Expected
++   "src/css/views.css: package internal token --_field-text-inset",
+```
+
+### Green phase
+`npx vitest run; npx eslint .; node scripts/check-sw-version.mjs; npx playwright test tests/e2e/foods.spec.js`, after the rename to `--food-units-text-inset`:
+
+```text
+ Test Files  96 passed (96)
+      Tests  2826 passed (2826)
+   Duration  82.56s (tests 54%, environment 35%, import 8%, transform 2%, worker 1%, setup 1%)
+vitest=0
+lint=0
+  33 passed (26.1s)
+e2e=0
+```
+
+The worker check then failed only because the hash file held the earlier CSS; regenerating it passed, exit code 0:
+
+```text
+OK: wrote 185 hashes for VERSION 2026-12-12.6 to C:\Dev-Projects\todos.webapp\.plan\work\T0449-make-food-unit-edits-save-on-change-and\scripts\sw-precache-hashes.json
+OK: 185 precached files match VERSION 2026-12-12.6.
+exit=0
+```
+
+`npx playwright test tests/e2e/foods.spec.js tests/e2e/quick-log-food.spec.js tests/e2e/editor-spacing.spec.js`, with the first CSS variant, exit code 0:
+
+```text
+  49 passed (1.1m)
+e2e=0
+```
+
+### Screenshots
+Add unit, type `Piece`, Tab, `-1`, Tab, on a food with `piece` at 50 kcal; the shots crop the units table.
+Before used the round-2 CSS; after used the first variant, whose computed inset equals the final one.
+Every run had HTTP 200 and no console, page, or network errors.
+
+| Width   | Before                                                                               | After                                                                              |
+| :------ | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| 390 px  | [light](before-unit-errors-390-light.png), [dark](before-unit-errors-390-dark.png)   | [light](after-unit-errors-390-light.png), [dark](after-unit-errors-390-dark.png)   |
+| 1280 px | [light](before-unit-errors-1280-light.png), [dark](before-unit-errors-1280-dark.png) | [light](after-unit-errors-1280-light.png), [dark](after-unit-errors-1280-dark.png) |
+
+Before, both error lines start at the field edge; after, they start under `Piece` and `-1`'s text inset.
