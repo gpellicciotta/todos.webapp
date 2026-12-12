@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 116.8, input: 34, output: 9251, cache_read: 951607, cache_write: 55695}
 ---
 # T0454: Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules
 
