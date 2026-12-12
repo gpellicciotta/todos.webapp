@@ -7,21 +7,34 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
 ## Goals
-Make food unit edits save on change and remove the unit Cancel and Save pair.
+In the existing food editor, make each unit field save on change once its unit is valid, under Form Commit Rule 1.
+Remove the unit `Cancel` and `Save` pair, its own Escape handling, and its "Discard changes?" guard that T0439 added.
+Keep the new food draft unchanged: units stay part of the draft, with `Cancel` and `Create`.
+See the technical spec for behavior, tests, and files.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0449.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, `foods.js` unit code, and the Form Commit rules after T0448.
+- [ ] **[Implement]** Change unit and e2e tests to expect save on change and no unit pair.
+- [ ] **[Verify]**    Run the foods unit and e2e tests and confirm the changed tests fail.
+- [ ] **[Implement]** Remove the unit pair and its guards from `foods.js`, saving each valid unit on change.
+- [ ] **[Verify]**    Run foods, quick log, and task editor tests at 390 and 1280 px with screenshots.
+- [ ] **[Doc]**       Update `ui-design.md`, the foods wireframe unit-edit state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Doc]**
+  Specified from the owner's 2026-12-12 decision: the unit pair is overkill, since the row's remove button offers Undo.
+
+- [2026-12-12] **[Review]**
+  Review raised from agent to human.
+
