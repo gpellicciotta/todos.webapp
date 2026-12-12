@@ -47,3 +47,8 @@ See the technical spec for the design, tests, and files.
   Added the generated review dataset, scripts/review-data.mjs, serve.mjs --review-data, the app.js hook, and devops review start|stop.
   - Generator kept in review-dataset-generator.mjs in the companion folder.
 
+- [2026-12-12] **[Decided]**
+  The loader lives in scripts/, served only at __review/review-data.js; app.js imports it only under the injected todos-review meta.
+  - Probing the path would 404 on every published page.
+  - Keeps service-worker.js and index.html unchanged.
+
