@@ -16,10 +16,14 @@ protocol: standard
 
 ## Goals
 Replace the non-glyph halvings in app stylesheets with tokens, and make tokens.test.js catch parenthesized halving.
+Computed values stay the same, so the change shows no visual difference.
+See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/technical-spec.md) and [validation-proof.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/validation-proof.md).
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0455.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
+- [x] **[Implement]** Widen the bare-number check in tokens.test.js and add detector cases.
+- [ ] **[Verify]**    Run tokens.test.js and record the nine failing halvings.
+- [ ] **[Implement]** Add target offset and inset tokens and use them in the app stylesheets.
+- [ ] **[Verify]**    Run unit tests, lint, and the affected browser specs until all pass.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
