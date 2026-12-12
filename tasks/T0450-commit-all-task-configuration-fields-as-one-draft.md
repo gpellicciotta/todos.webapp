@@ -21,7 +21,7 @@ Follow the decided design that T0448 records in `docs/specs/ui-design.md`; the t
 Size note: one draft replaces both group drafts and must ship with its tests, so it cannot split.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, T0448's rule text, and `draftGroup` in `task-editor.js`.
+- [x] **[Read]**      Read the technical spec, T0448's rule text, and `draftGroup` in `task-editor.js`.
 - [ ] **[Implement]** Add failing unit and e2e tests for the single draft, the fixed bar, Escape, and tab switching.
 - [ ] **[Verify]**    Run task editor unit and e2e tests and confirm the new tests fail.
 - [ ] **[Implement]** Build the single draft and the fixed bar, removing the per-group pairs.
