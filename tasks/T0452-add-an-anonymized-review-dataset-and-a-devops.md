@@ -26,7 +26,7 @@ See the technical spec for the design, tests, and files.
 - [x] **[Implement]** Add failing unit, pytest, and e2e tests for the dataset, the loader, and the review command.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Write the dataset, the date-shifting loader, the serve.mjs review mode, and the devops review command.
-- [ ] **[Verify]**    Start a review instance, check it at 390 and 1280 px with screenshots, and run all tests.
+- [x] **[Verify]**    Start a review instance, check it at 390 and 1280 px with screenshots, and run all tests.
 - [ ] **[Doc]**       Update `docs/devops.md`, `backup-format.md` if needed, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
