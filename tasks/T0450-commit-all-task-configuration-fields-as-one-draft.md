@@ -26,7 +26,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [x] **[Verify]**    Run task editor unit and e2e tests and confirm the new tests fail.
 - [x] **[Implement]** Build the single draft and the fixed bar, removing the per-group pairs.
 - [x] **[Verify]**    Run unit and e2e tests at 390 and 1280 px, with geometry checks and screenshots in both themes.
-- [ ] **[Doc]**       Update `ui-design.md`, the Configuration wireframe editing state, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update `ui-design.md`, the Configuration wireframe editing state, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
