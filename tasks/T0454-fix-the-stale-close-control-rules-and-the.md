@@ -14,14 +14,21 @@ protocol: standard
 # T0454: Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules
 
 ## Goals
-Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
+Replace the three utility close-control rules, stale since T0440 moved the button into the top bar, with one rule that matches the code.
+Resolve the conflict between the bare-number scaling decision and the icon-button `/ 2` rule.
+Replace accessibility rules that repeat dev-guidelines with one link, keeping the app-specific ones.
+See [technical-spec.md](T0454-fix-the-stale-close-control-rules-and-the/technical-spec.md).
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0454.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the style guide's Decisions, Layout and Alignment, and Accessibility sections, and the T0440 change.
+- [ ] **[Doc]**       Rewrite the close-control rules, resolve the halving conflict, and replace duplicated accessibility rules.
+- [ ] **[Verify]**    Check every changed relative link resolves, and confirm no rule names a missing class.
+- [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Doc]**
+  Specified at the owner's request from an audit of the visual style guide rules.
