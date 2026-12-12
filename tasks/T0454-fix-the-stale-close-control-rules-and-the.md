@@ -23,7 +23,7 @@ See [technical-spec.md](T0454-fix-the-stale-close-control-rules-and-the/technica
 ## Task Execution Steps
 - [x] **[Read]**      Read the style guide's Decisions, Layout and Alignment, and Accessibility sections, and the T0440 change.
 - [x] **[Doc]**       Rewrite the close-control rules, resolve the halving conflict, and replace duplicated accessibility rules.
-- [ ] **[Verify]**    Check every changed relative link resolves, and confirm no rule names a missing class.
+- [x] **[Verify]**    Check every changed relative link resolves, and confirm no rule names a missing class.
 - [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
