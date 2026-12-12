@@ -42,3 +42,8 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Verify]**
   Red phase: 45 of 207 unit tests and the 6 new or reworded e2e tests fail before the draft exists.
 
+- [2026-12-12] **[Implement]**
+  Built one Configuration draft and a sticky Cancel and Save bar, removing the Goal and Recurrence pairs and every per-field save.
+  - Save: one rule edit, then description, then lists.
+  - When overdue follows radio change events, not :checked.
+
