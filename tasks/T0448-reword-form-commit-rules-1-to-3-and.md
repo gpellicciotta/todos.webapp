@@ -21,7 +21,7 @@ Record the decided Task Configuration draft design, and update every Form Commit
 Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new findings.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, the Form Commit Controls section, and the audit table.
+- [x] **[Read]**      Read the technical spec, the Form Commit Controls section, and the audit table.
 - [ ] **[Doc]**       Replace Rules 1 to 3 with the technical spec wording, keeping each sentence at most 20 words.
 - [ ] **[Doc]**       Add the decided Task Configuration draft design under the rules.
 - [ ] **[Doc]**       Update the audit rows to the listed verdicts and fix sections that still cite T0444.
