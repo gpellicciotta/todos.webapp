@@ -4,7 +4,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 ## Next Milestone
 - [ ] T0452 Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it.
 - [x] T0451 Add a secondary Cancel before Create on the new list draft.
-- [~] T0450 [owner: @claude] Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
+- [x] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [!] T0449 [reason: awaiting human review] [owner: @claude] Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [x] T0447 Remove the doubled divider lines between task editor Configuration sections.
 - [x] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.

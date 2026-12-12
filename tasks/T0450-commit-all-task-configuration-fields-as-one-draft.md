@@ -5,9 +5,9 @@ session: claude-20261212-6d0804
 needs: []
 branch: task/T0450-commit-all-task-configuration-fields-as-one-draft
 worktree: .plan/work/T0450-commit-all-task-configuration-fields-as-one-draft
-status: active
+status: completed
 started_at: "2026-12-12T10:04:47Z"
-ended_at: —
+ended_at: "2026-12-12T10:57:17Z"
 review: human
 preview: none
 protocol: standard
@@ -22,6 +22,7 @@ size_approved: 8 files, 1476 lines
 size_approved_by: "@gpellicciotta"
 size_approved_at: "2026-12-12T10:47:46Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: c0a55d026f408f14233a2857424763a4af7c7b64
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
@@ -90,4 +91,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Verify]**
   Merged main to fix the integration conflict; unit, lint, and affected e2e suites pass on the merged tree.
   - Service worker VERSION bumped to 2026-12-12.2.
+
+- [2026-12-12] **[Complete]**
+  Task completed successfully.
 
