@@ -50,3 +50,8 @@ See the technical spec for behavior, tests, and files.
   Units of an existing food save on change once valid; new rows become saved in place, keeping focus. Removed the unit pair, its Escape, and its discard guard.
   - Undeclared file: src/css/views.css, dropping the dead hidden rule.
 
+- [2026-12-12] **[Verify]**
+  Foods unit tests, full fast suite, lint, and foods, quick log, task editor, and wireframes e2e pass.
+  - Screenshots: before-unit-edit-*.png and after-unit-edit-*.png.
+  - Evidence in validation-proof.md.
+
