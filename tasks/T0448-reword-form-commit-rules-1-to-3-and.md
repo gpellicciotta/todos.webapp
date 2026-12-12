@@ -25,7 +25,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
 - [x] **[Doc]**       Replace Rules 1 to 3 with the technical spec wording, keeping each sentence at most 20 words.
 - [x] **[Doc]**       Add the decided Task Configuration draft design under the rules.
 - [x] **[Doc]**       Update the audit rows to the listed verdicts and fix sections that still cite T0444.
-- [ ] **[Verify]**    Run markdownlint on ui-design.md and check every rule link and anchor still resolves.
+- [x] **[Verify]**    Run markdownlint on ui-design.md and check every rule link and anchor still resolves.
 - [ ] **[Doc]**       Add a CHANGELOG.md entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
