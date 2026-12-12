@@ -30,3 +30,7 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Implement]**
+  Widened the bare-number check and moved nine halvings into six target offset and inset tokens in tokens.css.
+
