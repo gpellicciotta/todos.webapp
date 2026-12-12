@@ -1,6 +1,7 @@
 ---
 id: T0450
 owner: "@claude"
+session: claude-20261212-6d0804
 needs: []
 branch: task/T0450-commit-all-task-configuration-fields-as-one-draft
 worktree: .plan/work/T0450-commit-all-task-configuration-fields-as-one-draft
