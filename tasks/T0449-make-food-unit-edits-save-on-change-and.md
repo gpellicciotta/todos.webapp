@@ -39,3 +39,6 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-12] **[Read]**
+  Read the spec, the T0439 unit pair code, the pre-T0439 save-on-change handler, and Form Commit Rules after T0448.
+
