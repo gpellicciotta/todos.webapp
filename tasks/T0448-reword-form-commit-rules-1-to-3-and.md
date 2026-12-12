@@ -44,3 +44,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
   - Trimmed three spec sentences to 20 words.
   - Removed the rejected due picker Cancel from the wireframe.
 
+- [2026-12-12] **[Verify]**
+  Markdownlint adds only house-style findings; anchors resolve; wireframe unit and browser tests pass.
+  - [validation-proof.md](T0448-reword-form-commit-rules-1-to-3-and/validation-proof.md).
+
