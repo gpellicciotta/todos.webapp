@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 486.8, input: 98, output: 35715, cache_read: 4235695, cache_write: 106508}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T09:46:52Z"
 ---
 # T0448: Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match
 
@@ -55,4 +58,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
   - Files touched: 2.
   - Lines touched: 71.
   - Reopenings: 0.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: agent).
 
