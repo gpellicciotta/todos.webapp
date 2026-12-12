@@ -65,3 +65,6 @@ See the technical spec for the design, tests, and files.
   - Lines touched: 467.
   - Reopenings: 0.
 
+- [2026-12-12] **[Visual]**
+  Screenshots: [before](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/before-dev-server-1280.png), [All tasks](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/tasks-390.png), [Stats](T0452-add-an-anonymized-review-dataset-and-a-devops/screenshots/stats-390.png); the full set is in validation-proof.md.
+
