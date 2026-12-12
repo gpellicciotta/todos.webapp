@@ -41,3 +41,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
   - Sources: T0444 cancel reason, T0449, T0450, T0451.
   - Re-audited nine rows; T0449 to T0451 now own the breaks.
 
+- [2026-12-12] **[Verify]**
+  Wireframe doc-link unit tests passed and git diff --check was clean; output is in validation-proof.md.
+  - [validation-proof.md](T0448-reword-form-commit-rules-1-to-3-and/validation-proof.md).
+
