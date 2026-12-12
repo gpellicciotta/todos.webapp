@@ -22,7 +22,7 @@ Combined task: the dataset, its loader, and the command only make sense together
 See the technical spec for the design, tests, and files.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, `backup-format.md`, `backup.js`, `serve.mjs`, `devops.py`, and `docs/devops.md`.
+- [x] **[Read]**      Read the technical spec, `backup-format.md`, `backup.js`, `serve.mjs`, `devops.py`, and `docs/devops.md`.
 - [ ] **[Implement]** Add failing unit, pytest, and e2e tests for the dataset, the loader, and the review command.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Write the dataset, the date-shifting loader, the serve.mjs review mode, and the devops review command.
