@@ -5,9 +5,9 @@ session: claude-20261212-720995
 needs: []
 branch: task/T0452-add-an-anonymized-review-dataset-and-a-devops
 worktree: .plan/work/T0452-add-an-anonymized-review-dataset-and-a-devops
-status: active
+status: completed
 started_at: "2026-12-12T10:57:38Z"
-ended_at: —
+ended_at: "2026-12-12T11:34:19Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 1
 review_requested_at: "2026-12-12T11:17:47Z"
 work_duration: 1211.4
 reviewed_by: "@gpellicciotta"
+completion-commit: 23fb68dc14005c9ad42f83abb3ee237fa6eace91
 ---
 # T0452: Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it
 
@@ -80,4 +81,7 @@ See the technical spec for the design, tests, and files.
 
 - [2026-12-12] **[Review]**
   Round 1 approved by @gpellicciotta: devops review start serves a local instance preloaded with an invented dataset that restores at each server start.
+
+- [2026-12-12] **[Complete]**
+  Task completed successfully.
 
