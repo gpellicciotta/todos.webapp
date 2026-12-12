@@ -5,7 +5,7 @@ session: claude-20261212-ab0c49
 needs: []
 branch: task/T0449-make-food-unit-edits-save-on-change-and
 worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
-status: active
+status: suspended
 started_at: "2026-12-12T10:34:45Z"
 ended_at: —
 review: human
@@ -13,11 +13,10 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1769.0, input: 234, output: 73173, cache_read: 17621678, cache_write: 209632}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-12T11:34:00Z"
+review_status: pending
+review_round: 3
+review_requested_at: "2026-12-12T12:17:48Z"
 work_duration: 1302.9
-reviewed_by: "@gpellicciotta"
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
@@ -124,4 +123,7 @@ See the technical spec for behavior, tests, and files.
   - Files touched: 6.
   - Lines touched: 528.
   - Reopenings: 0.
+
+- [2026-12-12] **[Review]**
+  Round 3 requested (mode: human).
 

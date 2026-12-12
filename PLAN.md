@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [ ] T0453 [needs: T0449] Start every field hint, error, counter, and status line where the text inside its field starts.
-- [~] T0449 [owner: @claude] Make food unit edits save on change and remove the unit Cancel and Save pair.
+- [!] T0449 [reason: awaiting human review] [owner: @claude] Make food unit edits save on change and remove the unit Cancel and Save pair.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
