@@ -55,3 +55,6 @@ See the technical spec for behavior, tests, and files.
   - Screenshots: before-unit-edit-*.png and after-unit-edit-*.png.
   - Evidence in validation-proof.md.
 
+- [2026-12-12] **[Doc]**
+  Updated ui-design.md Foods and Form Commit Audit, the foods wireframe unit-edit state, and CHANGELOG.md.
+
