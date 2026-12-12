@@ -5,7 +5,7 @@ session: claude-20261212-ab0c49
 needs: []
 branch: task/T0449-make-food-unit-edits-save-on-change-and
 worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
-status: active
+status: suspended
 started_at: "2026-12-12T10:34:45Z"
 ended_at: —
 review: human
@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 920.1, input: 140, output: 45335, cache_read: 8237147, cache_write: 150197}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T10:50:20Z"
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
@@ -70,4 +73,7 @@ See the technical spec for behavior, tests, and files.
   Checked unit-edit screenshots at 390 and 1280 px in light and dark; the pair is gone.
   - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-unit-edit-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-unit-edit-390-light.png).
   - [Before 1280](T0449-make-food-unit-edits-save-on-change-and/before-unit-edit-1280-dark.png), [after 1280](T0449-make-food-unit-edits-save-on-change-and/after-unit-edit-1280-dark.png).
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: human).
 
