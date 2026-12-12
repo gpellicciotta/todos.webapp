@@ -13,6 +13,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0443 Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [-] T0444 [reason: Owner decision: Rule 1 already covers entries and the due picker, since the close button cancels and Undo or delete reverts.] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
 - [x] T0445 Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
+- [ ] T0448 Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
