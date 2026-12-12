@@ -87,3 +87,7 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Review]**
   Round 1 approved by @gpellicciotta: All Task Configuration fields now commit as one draft through one fixed Cancel and Save bar.
 
+- [2026-12-12] **[Verify]**
+  Merged main to fix the integration conflict; unit, lint, and affected e2e suites pass on the merged tree.
+  - Service worker VERSION bumped to 2026-12-12.2.
+
