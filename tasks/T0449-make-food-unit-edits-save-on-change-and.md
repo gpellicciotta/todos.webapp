@@ -109,3 +109,8 @@ See the technical spec for behavior, tests, and files.
   Round 2 rejected by @gpellicciotta: Unit error text must start where the text inside its field starts.
   - Findings: [review-findings-2.md](T0449-make-food-unit-edits-save-on-change-and/review-findings-2.md).
 
+- [2026-12-12] **[Implement]**
+  Round 2 rework: unit error lines now start where their field text starts, through a units-table inset shared with the column heads.
+  - Design-system conformance forbids --_field-text-inset in app CSS; used --food-units-text-inset.
+  - Worker VERSION bumped to 2026-12-12.6.
+
