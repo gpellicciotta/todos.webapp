@@ -5,9 +5,9 @@ session: claude-20261212-1d0851
 needs: []
 branch: task/T0451-add-a-secondary-cancel-before-create-on-the
 worktree: .plan/work/T0451-add-a-secondary-cancel-before-create-on-the
-status: active
+status: completed
 started_at: "2026-12-12T09:50:11Z"
-ended_at: —
+ended_at: "2026-12-12T10:50:42Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 1
 review_requested_at: "2026-12-12T10:04:29Z"
 work_duration: 859.2
 reviewed_by: "@gpellicciotta"
+completion-commit: db271db21ebaabb6a0711c84a1972fd4b381e40a
 ---
 # T0451: Add a secondary Cancel before Create on the new list draft
 
@@ -74,4 +75,7 @@ See the technical spec for behavior, tests, and files.
 
 - [2026-12-12] **[Review]**
   Round 1 approved by @gpellicciotta: The new list draft pairs Cancel with Create and asks before discarding typed changes.
+
+- [2026-12-12] **[Complete]**
+  Task completed successfully.
 
