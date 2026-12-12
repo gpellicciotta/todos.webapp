@@ -40,3 +40,8 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Implement]**
   Added a secondary Cancel before Create and a draft-only hasChanges guard in list-editor.js; Cancel closes through panel.close without asking.
 
+- [2026-12-12] **[Implement]**
+  Touched undeclared src/css/views.css to replace the lone Create rule with a right-aligned .list-editor__actions row.
+  - Counted files: 6, within the typical line.
+  - Mechanical: check-sw-version --update after the VERSION bump.
+
