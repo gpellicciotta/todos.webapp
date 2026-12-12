@@ -7,21 +7,35 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: agent
+review: human
 preview: none
 protocol: standard
 ---
 # T0452: Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it
 
 ## Goals
-Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it.
+Add an invented, anonymized review dataset of lists, tasks, entries, notes, and foods in the backup format.
+Add `python scripts/devops.py review start|stop`, which serves the app on its own port and loads the dataset at every start.
+Production and the normal dev server never fetch or load the dataset.
+Combined task: the dataset, its loader, and the command only make sense together and cannot merge separately.
+See the technical spec for the design, tests, and files.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0452.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, `backup-format.md`, `backup.js`, `serve.mjs`, `devops.py`, and `docs/devops.md`.
+- [ ] **[Implement]** Add failing unit, pytest, and e2e tests for the dataset, the loader, and the review command.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Write the dataset, the date-shifting loader, the serve.mjs review mode, and the devops review command.
+- [ ] **[Verify]**    Start a review instance, check it at 390 and 1280 px with screenshots, and run all tests.
+- [ ] **[Doc]**       Update `docs/devops.md`, `backup-format.md` if needed, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-12] **[Doc]**
+  Specified from the owner's 2026-12-12 request for a preloaded local instance to review UI work.
+
+- [2026-12-12] **[Review]**
+  Review raised from agent to human.
+
