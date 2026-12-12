@@ -39,3 +39,6 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-12] **[Verify]**
+  Red phase: 45 of 207 unit tests and the 6 new or reworded e2e tests fail before the draft exists.
+
