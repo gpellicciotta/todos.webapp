@@ -37,3 +37,6 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-12] **[Implement]**
+  Added a secondary Cancel before Create and a draft-only hasChanges guard in list-editor.js; Cancel closes through panel.close without asking.
+
