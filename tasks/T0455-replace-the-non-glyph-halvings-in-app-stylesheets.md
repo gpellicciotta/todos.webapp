@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-12T16:41:35Z"
 reviewed_by: "@claude"
 review_session: claude-20261212-df384d
-work_duration: 1206.8
+work_duration: 1208.4
 ---
 # T0455: Replace the non-glyph halvings in app stylesheets with tokens, and make tokens.test.js catch parenthesized halving
 
