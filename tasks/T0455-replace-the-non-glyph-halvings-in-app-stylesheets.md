@@ -34,3 +34,9 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 - [2026-12-12] **[Implement]**
   Widened the bare-number check and moved nine halvings into six target offset and inset tokens in tokens.css.
 
+- [2026-12-12] **[Verify]**
+  Recorded red and green runs, the fast suite, lint, and 291 affected browser tests in validation-proof.md.
+  - Files touched: 6.
+  - Lines touched: 85.
+  - Reopenings: 0.
+
