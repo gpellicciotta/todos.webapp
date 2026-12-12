@@ -45,3 +45,6 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
   Wireframe doc-link unit tests passed and git diff --check was clean; output is in validation-proof.md.
   - [validation-proof.md](T0448-reword-form-commit-rules-1-to-3-and/validation-proof.md).
 
+- [2026-12-12] **[Doc]**
+  Added a CHANGELOG entry; T0449 and T0450 will update the Foods and Task Configuration spec lines that cite Rule 2.
+
