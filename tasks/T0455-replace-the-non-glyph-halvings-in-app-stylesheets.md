@@ -21,7 +21,7 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 
 ## Task Execution Steps
 - [x] **[Implement]** Widen the bare-number check in tokens.test.js and add detector cases.
-- [ ] **[Verify]**    Run tokens.test.js and record the nine failing halvings.
+- [x] **[Verify]**    Run tokens.test.js and record the nine failing halvings.
 - [ ] **[Implement]** Add target offset and inset tokens and use them in the app stylesheets.
 - [ ] **[Verify]**    Run unit tests, lint, and the affected browser specs until all pass.
 - [ ] **[Doc]**       Update documentation and CHANGELOG.md.
