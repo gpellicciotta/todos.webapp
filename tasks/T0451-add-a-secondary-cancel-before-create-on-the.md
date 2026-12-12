@@ -57,3 +57,8 @@ See the technical spec for behavior, tests, and files.
   - Lines touched: 178.
   - Reopenings: 0.
 
+- [2026-12-12] **[Visual]**
+  Before and after screenshots at 390 and 1280 px in both themes, plus the wireframe state, are linked from validation-proof.md.
+  - [after-1280-light.png](T0451-add-a-secondary-cancel-before-create-on-the/after-1280-light.png).
+  - [after-390-dark.png](T0451-add-a-secondary-cancel-before-create-on-the/after-390-dark.png).
+
