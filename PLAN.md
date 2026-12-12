@@ -5,7 +5,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [!] T0449 [reason: awaiting human review] [owner: @claude] Make food unit edits save on change and remove the unit Cancel and Save pair.
 
 ## Backlog
-- [ ] T0453 Start every field hint, error, counter, and status line where the text inside its field starts.
+- [ ] T0453 [needs: T0449] Start every field hint, error, counter, and status line where the text inside its field starts.
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
 - [ ] T0418 [needs: T0417] Show a mic button in the add field when voice input is on and available.
 - [ ] T0419 [needs: T0418] Add an on-device only voice option that downloads the language pack.
