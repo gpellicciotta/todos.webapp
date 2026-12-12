@@ -1,11 +1,11 @@
 ---
 id: T0451
-owner: ~
-needs: ['T0448']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0451-add-a-secondary-cancel-before-create-on-the
+worktree: .plan/work/T0451-add-a-secondary-cancel-before-create-on-the
+status: active
+started_at: "2026-12-12T09:50:11Z"
 ended_at: —
 review: human
 preview: none

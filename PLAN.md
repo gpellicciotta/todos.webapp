@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0451 Add a secondary Cancel before Create on the new list draft.
+- [~] T0451 [owner: @claude] Add a secondary Cancel before Create on the new list draft.
 - [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
 - [ ] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [x] T0447 Remove the doubled divider lines between task editor Configuration sections.
