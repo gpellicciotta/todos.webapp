@@ -51,3 +51,9 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Decided]**
   A URL-opened draft has no opener, so Cancel returns focus to #main, exactly as Close does; the e2e test asserts that parity.
 
+- [2026-12-12] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 6.
+  - Lines touched: 178.
+  - Reopenings: 0.
+
