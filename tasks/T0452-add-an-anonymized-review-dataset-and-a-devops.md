@@ -55,3 +55,7 @@ See the technical spec for the design, tests, and files.
 - [2026-12-12] **[Verify]**
   Lint, devops test, the review spec, and affected e2e specs pass; screenshots at 390 and 1280 px in validation-proof.md.
 
+- [2026-12-12] **[Doc]**
+  Size note: 7 counted files, 467 lines, above the typical line; tests take 213 lines and the combined task cannot split.
+  - Undeclared counted file: tests/unit/serve.test.js, for serve.mjs review mode.
+
