@@ -40,3 +40,6 @@ See the technical spec for the design, tests, and files.
 - [2026-12-12] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-12] **[Verify]**
+  Confirmed the new unit, pytest, and e2e tests fail before implementation; output in validation-proof.md.
+
