@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-12T10:04:29Z"
-work_duration: 859.2
+work_duration: 843.3
 ---
 # T0451: Add a secondary Cancel before Create on the new list draft
 
