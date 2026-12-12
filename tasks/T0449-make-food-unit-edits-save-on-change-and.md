@@ -88,3 +88,8 @@ See the technical spec for behavior, tests, and files.
   - Tests: new duplicate, upper rename, and draft unit tests; duplicate e2e at 390/1280.
   - Worker VERSION bumped to 2026-12-12.4.
 
+- [2026-12-12] **[Verify]**
+  Duplicate tests failed first; full fast suite, lint, sw check, foods and quick log e2e now pass.
+  - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-duplicate-unit-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-duplicate-unit-390-light.png).
+  - Evidence appended to validation-proof.md.
+
