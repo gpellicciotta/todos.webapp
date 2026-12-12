@@ -155,3 +155,16 @@ A push reaches the site only through a passing Pages run, and the browser then w
 - Closing every tab of the app also lets it activate on the next visit.
 
 Details: [service-worker.js](../src/service-worker.js) and [devops.md](devops.md#deployment).
+
+## Reviews
+
+### How do I try a task awaiting review by hand?
+Serve its worktree with the review dataset, then open the app.
+- Run `python scripts/devops.py review start --background` in `.plan/work/{{task-id}}-{{slug}}`.
+- Open `http://127.0.0.1:8090/`; lists, tasks, history, foods, and the bin are filled with invented data.
+- Changes survive reloads; the next `review start` restores the dataset.
+- Check each width at 390 and 1280 px, such as with the browser's device toolbar.
+- Run `python scripts/devops.py review stop` in the same worktree when done.
+- The worktree needs main at or after T0452; merge main first when it lacks `review start`.
+
+Details: [devops.md](devops.md#review-instance).
