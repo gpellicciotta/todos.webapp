@@ -33,3 +33,8 @@ See [technical-spec.md](T0454-fix-the-stale-close-control-rules-and-the/technica
 
 - [2026-12-12] **[Doc]**
   Specified at the owner's request from an audit of the visual style guide rules.
+
+- [2026-12-12] **[Doc]**
+  Rewrote the three rule groups; reworded the decision's test scope, since tokens.test.js checks all three app stylesheets.
+  - Follow-up T0455: non-glyph halvings the test regex misses.
+
