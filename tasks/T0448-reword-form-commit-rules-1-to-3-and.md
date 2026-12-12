@@ -26,7 +26,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
 - [x] **[Doc]**       Add the decided Task Configuration draft design under the rules.
 - [x] **[Doc]**       Update the audit rows to the listed verdicts and fix sections that still cite T0444.
 - [x] **[Verify]**    Run markdownlint on ui-design.md and check every rule link and anchor still resolves.
-- [ ] **[Doc]**       Add a CHANGELOG.md entry.
+- [x] **[Doc]**       Add a CHANGELOG.md entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
