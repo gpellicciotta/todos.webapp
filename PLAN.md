@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0454 Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
+- [~] T0454 [owner: @claude] Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
 - [ ] T0453 [needs: T0449] Start every field hint, error, counter, and status line where the text inside its field starts.
 - [!] T0449 [reason: awaiting human review] [owner: @claude] Make food unit edits save on change and remove the unit Cancel and Save pair.
 

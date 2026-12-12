@@ -1,11 +1,11 @@
 ---
 id: T0454
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0454-fix-the-stale-close-control-rules-and-the
+worktree: .plan/work/T0454-fix-the-stale-close-control-rules-and-the
+status: active
+started_at: "2026-12-12T16:24:30Z"
 ended_at: —
 review: agent
 preview: none
