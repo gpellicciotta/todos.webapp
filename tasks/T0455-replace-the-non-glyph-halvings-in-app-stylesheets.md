@@ -43,3 +43,6 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 - [2026-12-12] **[Verify]**
   The widened check failed on the nine halvings before the stylesheet change, as validation-proof.md records.
 
+- [2026-12-12] **[Doc]**
+  Documented the target offset and inset tokens and the widened check in the visual style guide and CHANGELOG.md.
+
