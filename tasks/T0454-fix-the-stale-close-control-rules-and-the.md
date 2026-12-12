@@ -38,3 +38,9 @@ See [technical-spec.md](T0454-fix-the-stale-close-control-rules-and-the/technica
   Rewrote the three rule groups; reworded the decision's test scope, since tokens.test.js checks all three app stylesheets.
   - Follow-up T0455: non-glyph halvings the test regex misses.
 
+- [2026-12-12] **[Verify]**
+  Checked changed links resolve and named classes exist in src; proof in validation-proof.md.
+  - Files touched: 1.
+  - Lines touched: 17.
+  - Reopenings: 0.
+
