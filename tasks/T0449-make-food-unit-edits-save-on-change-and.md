@@ -1,6 +1,7 @@
 ---
 id: T0449
 owner: "@claude"
+session: claude-20261212-ab0c49
 needs: []
 branch: task/T0449-make-food-unit-edits-save-on-change-and
 worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
