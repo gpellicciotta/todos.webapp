@@ -16,6 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-12T11:17:47Z"
+work_duration: 1211.4
 ---
 # T0452: Add an anonymized review dataset and a devops review command that starts a local instance preloaded with it
 
