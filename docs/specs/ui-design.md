@@ -890,7 +890,7 @@ Decided on 2026-12-12; T0450 builds it.
 | :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
 | Task Configuration: all fields                  | [task-editor.js](../../src/js/views/task-editor.js)     | On change; Goal and Recurrence pairs            | Escape or set back; section `Cancel`                  | Breaks Rule 2: one draft, one pair (T0450)               |
 | Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back or Escape restores                     | Follows Rule 1 (T0442)                                   |
-| New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Create` or Enter (`LST-1`)                     | Delete goes to bin with Undo; close drops draft       | Breaks Rule 3: add `Cancel` before `Create` (T0451)      |
+| New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rule 3 (T0451)                                   |
 | Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back or Escape restores; Delete offers Undo | Follows Rule 1 (T0442)                                   |
 | Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Breaks Rule 1: save on change; drop the pair (T0449)     |
 | New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rule 3 (T0439)                                   |
@@ -1422,9 +1422,13 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - **[Decided]** The list editor opens where the task editor opens, and behaves the same way.
 - Wide layouts open it as the right panel; compact layouts open it as a full screen.
 - Edit list in the list header opens it, and so does Add in the Search or add a list bar for the list it creates (`LST-1`, `LST-2`, `LST-4`).
-- Name and description save on change, like the task editor; there are no Save or Cancel buttons.
+- An existing list's name and description save on change, like the task editor, without Save or Cancel buttons.
 - A duplicate or empty name shows a field error and is not saved (`LST-3`).
-- On `#/lists/new`, `Create` or Enter in Name creates the list; closing before that discards the draft (`LST-1`).
+- On `#/lists/new`, `Create` or Enter in Name creates the list (`LST-1`).
+- **[Decided]** A secondary `Cancel` comes before the primary `Create`, like the new food draft (Rule 3).
+  `Cancel` drops the draft without asking and closes the panel.
+- Closing a changed draft, with Close or Escape, asks `"Discard changes?"` first; an untouched draft closes silently.
+- `Cancel` and `Create` sit right-aligned with the fields, below the rule under them, and hide once the list exists.
 - Details show the creation time and, when connected, the owner.
 - A role below editor sees the name and description read-only under a banner naming the owner (`SHR-4`).
 - A Sharing section follows the details; see below.

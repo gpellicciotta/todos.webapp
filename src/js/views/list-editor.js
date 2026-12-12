@@ -2,8 +2,8 @@
  * List editor: explicit creation for drafts, and save-on-change editing (`LST-1`, `LST-2`, `LST-4`).
  *
  * It opens in the editor panel, like the task editor. A duplicate or empty name shows a field error and saves
- * nothing (`LST-3`). On `#/lists/new`, Create or Enter in the name field creates the list; closing discards
- * the draft. Details show the creation time and, when connected, the owner. The Sharing section is in sharing.js.
+ * nothing (`LST-3`). On `#/lists/new`, Create or Enter in the name field creates the list. A secondary Cancel before
+ * Create drops the draft and closes; closing a changed draft asks "Discard changes?" first (Rules 2 and 3). Details show the creation time and, when connected, the owner. The Sharing section is in sharing.js.
  * A role below editor sees the fields read-only under a banner naming the owner, and only the owner may delete (`SHR-4`).
  * The panel shows once the list, its Sharing section, and its calendar feed are filled; server reads get `SERVER_WAIT`.
  * Delete list sits last, in a Danger zone under its note. It asks first, stating that the tasks stay, then opens All
@@ -23,7 +23,7 @@ import { within } from '../ui/dom.js';
 /** Editor strings, for the strings module of TEC-13 to absorb. */
 const STRINGS = Object.freeze({
   title: 'List', newTitle: 'New list', name: 'Name', description: 'Description',
-  create: 'Create',
+  create: 'Create', cancel: 'Cancel',
   counter: (count) => `${count} / ${DESCRIPTION_MAX}`, details: 'Details', created: 'Created ',
   sharing: 'Sharing', owner: ' · Owner: ', readOnly: (owner) => `You cannot edit this list${owner ? `. Its owner is ${owner}` : ''}.`,
   danger: 'Danger zone', delete: 'Delete list',
@@ -95,7 +95,7 @@ export async function confirmListDelete({ parent, opener, list, store, toaster, 
 
 /**
  * Mount the list editor of `#/lists/{{list-id}}/edit` or `#/lists/new` into an editor panel.
- * @param {{body: HTMLElement, document: Document, setTitle: Function}} panel the panel
+ * @param {{body: HTMLElement, document: Document, setTitle: Function, close: Function}} panel the panel
  * @param {{params: {listId?: string}}} route the editor route; no list identifier means a new list
  * @param {object} context the editor context
  * @param {object} context.store the store facade
@@ -106,7 +106,7 @@ export async function confirmListDelete({ parent, opener, list, store, toaster, 
  * @param {{send: Function}} [context.api] the API client of the Sharing section
  * @param {object} [context.sync] the sync engine, which tells when the connection is lost
  * @returns {{ready: Promise<void>, reveal: (options: {focus: boolean}) => void, idle: () => Promise<void>,
- *   returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
+ *   hasChanges: () => boolean, returnFocus: () => HTMLElement|null, destroy: () => void}} the editor
  */
 export function mountListEditor(panel, route, { store, toaster, navigate, locale, session = LOCAL_SESSION, api, sync }) {
   const doc = panel.document;
@@ -151,11 +151,16 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   const columns = el(doc, 'div', 'editor-columns');
   columns.append(name.element, description.element);
   section('fields').append(columns);
+  // A draft commits with the primary Create after a secondary Cancel, like the new food draft (Rule 3).
+  const draftActions = el(doc, 'div', 'list-editor__actions');
+  draftActions.hidden = Boolean(listId);
+  const cancel = el(doc, 'button', 'button button--secondary', STRINGS.cancel);
+  cancel.type = 'button';
   const create = el(doc, 'button', 'button', STRINGS.create);
   create.type = 'button';
   create.disabled = true;
-  create.hidden = Boolean(listId);
-  root.append(create);
+  draftActions.append(cancel, create);
+  root.append(draftActions);
   const details = el(doc, 'p', 'editor-panel__details');
   const detailsSection = section('details', STRINGS.details);
   detailsSection.append(details);
@@ -307,7 +312,7 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
         }
         list = await store.createList(draft);
         listId = list.id;
-        create.hidden = true;
+        draftActions.hidden = true;
         panel.setTitle(STRINGS.title);
         name.setError(null);
         description.setError(null);
@@ -333,6 +338,8 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
   }
 
   create.addEventListener('click', submit);
+  // Cancel is an explicit choice to drop the draft, so it closes without asking.
+  cancel.addEventListener('click', () => panel.close());
   name.control.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing && !listId) {
       event.preventDefault();
@@ -406,6 +413,8 @@ export function mountListEditor(panel, route, { store, toaster, navigate, locale
       }
     },
     idle: () => ready.then(() => chain),
+    // Only a draft holds unsaved edits: an existing list saves typed values on change and on close.
+    hasChanges: () => !listId && !creating && Boolean(name.control.value.trim() || description.control.value.trim()),
     returnFocus: () => (route.params.listId ? doc.querySelector('.list-view__more') : null),
     destroy() {
       // Closing, such as with Back, fires no change event, so typed values save here, also a fixed invalid one.

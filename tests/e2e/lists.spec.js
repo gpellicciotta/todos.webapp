@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
-import { expectLeftAligned, expectStackedBelow } from './geometry.js';
+import { expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The Lists overview and the list editor: counts, Search or add a list, editing, and deleting a list.
 
@@ -131,7 +131,14 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await name.press('Tab');
   await expect(create).toBeEnabled();
   await expect(rows).toHaveText(['Home', 'Work']);
+  // A changed draft asks before Escape discards it (Rule 2).
+  const discard = page.getByRole('dialog', { name: 'Discard changes?' });
   await page.keyboard.press('Escape');
+  await expect(discard).toBeVisible();
+  await discard.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(name).toHaveValue('Discarded with Escape');
+  await page.keyboard.press('Escape');
+  await discard.getByRole('button', { name: 'Discard' }).click();
   await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL(/#\/lists$/);
   await expect(rows).toHaveText(['Home', 'Work']);
@@ -140,8 +147,16 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await name.fill('Discarded with close');
   await panel.getByRole('textbox', { name: 'Description' }).fill('Never saved');
   await panel.getByRole('button', { name: 'Close the list editor' }).click();
+  await discard.getByRole('button', { name: 'Discard' }).click();
   await expect(panel).toHaveCount(0);
   await expect(rows).toHaveText(['Home', 'Work']);
+
+  // An untouched draft closes without asking.
+  await page.goto('/#/lists/new');
+  await expect(name).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(discard).toHaveCount(0);
 
   await page.goto('/#/lists/new');
   await expect(name).toBeFocused();
@@ -166,6 +181,44 @@ test('New list creates only through Create and discards drafts on close (LST-1, 
   await expect(page.locator('.app__sidebar .nav-item--list .nav-item__label')).toHaveText(['Garden', 'Home', 'Work']);
   expect(problems).toEqual([]);
 });
+
+for (const width of [390, 1280]) {
+  test(`New list shows Cancel before Create, and Cancel closes without a list or a question at ${width}px (Rule 3)`, async ({ page }) => {
+    const problems = watch(page);
+    await seed(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/#/lists');
+    const rows = page.locator('.lists-view .list-row__name');
+    await expect(rows).toHaveText(['Home', 'Work']);
+    await page.goto('/#/lists/new');
+    const panel = page.locator('[data-editor-slot] .editor-panel');
+    const actions = panel.locator('.list-editor__actions');
+    await expect(actions.getByRole('button')).toHaveText(['Cancel', 'Create']);
+    const cancel = actions.getByRole('button', { name: 'Cancel', exact: true });
+    const create = actions.getByRole('button', { name: 'Create', exact: true });
+    await expect(cancel).toHaveClass('button button--secondary');
+    const name = panel.getByRole('textbox', { name: 'Name', exact: true });
+    await name.fill('Garden');
+    await name.press('Tab');
+    await expect(create).toBeEnabled();
+    await expectTopAligned(cancel, create);
+    await expectRightAligned(create, name);
+    await expectStackedBelow(panel.getByRole('textbox', { name: 'Description' }), create);
+    expect((await cancel.boundingBox()).x + (await cancel.boundingBox()).width).toBeLessThan((await create.boundingBox()).x);
+    await cancel.click();
+    await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toHaveCount(0);
+    await expect(panel).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/lists$/);
+    // Opened by its URL, the draft has no opener, so focus goes where Close sends it: the main region.
+    await expect(page.locator('#main')).toBeFocused();
+    await expect(rows).toHaveText(['Home', 'Work']);
+    await page.goto('/#/lists/new');
+    await panel.getByRole('button', { name: 'Close the list editor' }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(page.locator('#main')).toBeFocused();
+    expect(problems).toEqual([]);
+  });
+}
 
 test('dragging a list handle reorders the Lists screen, and the sidebar and a reload keep the order', async ({ page }) => {
   const problems = watch(page);

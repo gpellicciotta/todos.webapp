@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Gave new list drafts a secondary Cancel before Create, and asked "Discard changes?" before closing a changed draft.
 - Docs: Narrowed form commit Rule 2 to put Rule 1 first, specified the one-draft Task Configuration, and re-audited every form.
 - FrontEnd: Asked for confirmation before sending sharing invitations or revoking access.
 - FrontEnd: Added Cancel and Save buttons to Task Configuration Goal and Recurrence, with Escape cancel and dirty-close confirmation.

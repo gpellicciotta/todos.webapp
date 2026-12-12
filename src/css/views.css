@@ -1605,12 +1605,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Create of a new list sits at the right, below the rule under the fields. */
-.list-editor > .button:not([hidden]) {
+/* Cancel and Create of a new list sit at the right, below the rule under the fields. */
+.list-editor__actions {
   display: flex;
-  inline-size: fit-content;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
   margin-block-start: var(--space-4);
-  margin-inline-start: auto;
+}
+
+.list-editor__actions[hidden] {
+  display: none;
 }
 
 /* A new list hides its later sections, so the fields end the editor without a divider. */

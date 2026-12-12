@@ -168,6 +168,67 @@ describe('mountListEditor', () => {
     expect(await store.listLists()).toEqual([]);
   });
 
+  it('shows a secondary Cancel before Create that drops the draft and closes the panel (Rule 3)', async () => {
+    const { name, description } = await mount({ name: 'list-new', params: {} });
+    const actions = panel.body.querySelector('.list-editor__actions');
+    expect(actions).not.toBeNull();
+    const [cancel, create] = actions.querySelectorAll('button');
+    expect([cancel.textContent, create.textContent]).toEqual(['Cancel', 'Create']);
+    expect(cancel.className).toBe('button button--secondary');
+    expect(create.className).toBe('button');
+    expect(cancel.type).toBe('button');
+    change(name, 'Garden');
+    change(description, 'Flowers');
+    await editor.idle();
+    expect(create.disabled).toBe(false);
+    cancel.click();
+    expect(panel.close).toHaveBeenCalledTimes(1);
+    const closing = editor;
+    editor = null;
+    closing.destroy();
+    await closing.idle();
+    expect(await store.listLists()).toEqual([]);
+  });
+
+  it('hides Cancel and Create once the draft is created, and shows neither for an existing list', async () => {
+    const { name } = await mount({ name: 'list-new', params: {} });
+    change(name, 'Garden');
+    await editor.idle();
+    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await editor.idle();
+    expect(panel.body.querySelector('.list-editor__actions').hidden).toBe(true);
+    editor.destroy();
+    const home = await store.createList({ name: 'Home' });
+    panel = fakePanel();
+    await mount({ name: 'list-edit', params: { listId: home.id } });
+    expect(panel.body.querySelector('.list-editor__actions').hidden).toBe(true);
+  });
+
+  it('reports unsaved changes only for a changed draft that is not created yet (Rule 2)', async () => {
+    const { name, description } = await mount({ name: 'list-new', params: {} });
+    expect(editor.hasChanges()).toBe(false);
+    name.value = '   ';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(editor.hasChanges()).toBe(false);
+    description.value = 'Flowers';
+    description.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(editor.hasChanges()).toBe(true);
+    description.value = '';
+    name.value = 'Garden';
+    expect(editor.hasChanges()).toBe(true);
+    change(name, 'Garden');
+    await editor.idle();
+    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await editor.idle();
+    expect(editor.hasChanges()).toBe(false);
+    editor.destroy();
+    const home = await store.createList({ name: 'Home' });
+    panel = fakePanel();
+    const fields = await mount({ name: 'list-edit', params: { listId: home.id } });
+    fields.name.value = 'House';
+    expect(editor.hasChanges()).toBe(false);
+  });
+
   it('creates on Enter in the name field, but not on ordinary draft changes', async () => {
     const { name } = await mount({ name: 'list-new', params: {} });
     change(name, 'Garden');
@@ -191,7 +252,7 @@ describe('mountListEditor', () => {
       await gate;
       return write(draft);
     });
-    panel.body.querySelector('button').click();
+    [...panel.body.querySelectorAll('button')].find((button) => button.textContent === 'Create').click();
     expect(name.disabled).toBe(true);
     expect(description.disabled).toBe(true);
     release();
@@ -212,7 +273,7 @@ describe('mountListEditor', () => {
     change(description, 'x'.repeat(1001));
     await editor.idle();
     expect(errorOf(description)).toMatch(/1000/);
-    expect(panel.body.querySelector('button').disabled).toBe(true);
+    expect([...panel.body.querySelectorAll('button')].find((button) => button.textContent === 'Create').disabled).toBe(true);
     expect(await store.listLists()).toEqual([]);
   });
 
