@@ -126,3 +126,93 @@ It asserted HTTP 200 and no console errors, page errors, failed requests, or HTT
 | 1280 px | [light](before-unit-edit-1280-light.png), [dark](before-unit-edit-1280-dark.png) | [light](after-unit-edit-1280-light.png), [dark](after-unit-edit-1280-dark.png) |
 
 Before shows the unit `Cancel` and `Save` pair with 55 unsaved; after shows no pair and the catalogue row at 55 kcal.
+
+## Rework for Review Round 1: Duplicate Unit Names
+
+### Summary
+- `candidate(changed)` now moves a duplicate unit name error onto the changed unit (`claimDuplicateName`).
+- `validateFood` flags the later of two equal names, which could be the saved unit the changed one copies.
+- The new food draft uses the same mapping, so a duplicate on its new top row shows too.
+
+### Red phase
+`npx vitest run tests/unit/foods-view.test.js | Select-String -Pattern "×|FAIL|AssertionError|Tests |Test Files"`, exit code 1:
+
+```text
+ ❯ tests/unit/foods-view.test.js (23 tests | 2 failed) 364ms
+     × shows a duplicate unit name on the changed unit and saves nothing 12ms
+     × shows a duplicate name on an upper unit renamed like a lower one 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/foods-view.test.js > food editor commit controls (Rules 1 and 3) > shows a duplicate unit name on 
+the changed unit and saves nothing
+AssertionError: expected '' to contain 'Unit names must be unique'
+ FAIL  tests/unit/foods-view.test.js > food editor commit controls (Rules 1 and 3) > shows a duplicate name on an 
+upper unit renamed like a lower one
+AssertionError: expected '' to contain 'Unit names must be unique'
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 passed (23)
+   Duration  1.52s (environment 54%, tests 28%, transform 10%, import 6%, setup 1%)
+exit=1
+```
+
+`npx playwright test tests/e2e/foods.spec.js -g "duplicate unit name" | Select-String -Pattern "✓|✘|passed|failed|Error:"`, exit code 1:
+
+```text
+  ✘  1 [chromium] › tests\e2e\foods.spec.js:646:3 › shows a duplicate unit name on the new unit and saves nothing at 
+390px (6.6s)
+  ✘  2 [chromium] › tests\e2e\foods.spec.js:646:3 › shows a duplicate unit name on the new unit and saves nothing at 
+1280px (6.9s)
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Error: expect(locator).toHaveAttribute(expected) failed
+  2 failed
+```
+
+The draft test then failed alone before the draft handlers passed the changed unit, exit code 1:
+
+```text
+ ❯ tests/unit/foods-view.test.js (24 tests | 1 failed) 614ms
+     × shows a duplicate unit name on the new row of a draft and keeps Create disabled 23ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/foods-view.test.js > food editor commit controls (Rules 1 and 3) > shows a duplicate unit name on 
+the new row of a draft and keeps Create disabled
+AssertionError: expected '' to contain 'Unit names must be unique'
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Duration  1.78s (environment 44%, tests 38%, transform 10%, import 7%, setup 1%, worker 1%)
+exit=1
+```
+
+### Green phase
+`npx vitest run; node scripts/check-sw-version.mjs`, exit codes 0 and 0:
+
+```text
+ Test Files  95 passed (95)
+      Tests  2805 passed (2805)
+   Duration  62.18s (tests 58%, environment 30%, import 8%, transform 2%, setup 1%, worker 1%)
+vitest=0
+OK: 185 precached files match VERSION 2026-12-12.4.
+sw=0
+```
+
+`npx eslint .`, exit code 0, no output.
+
+`npx playwright test tests/e2e/foods.spec.js tests/e2e/quick-log-food.spec.js`, exit code 0:
+
+```text
+  ✓  33 [chromium] › tests\e2e\foods.spec.js:646:3 › shows a duplicate unit name on the new unit and saves nothing at 
+1280px (1.3s)
+[... 32 passing foods tests and 10 passing quick log tests omitted ...]
+
+  44 passed (51.4s)
+e2e=0
+```
+
+### Screenshots
+The same temporary spec flow: Add unit, type `Piece`, Tab, `70`, Tab, on a food with `piece` at 50 kcal.
+Before used the round-1 `foods.js`; both runs had HTTP 200 and no console, page, or network errors.
+
+| Width   | Before                                                                                     | After                                                                                    |
+| :------ | :----------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| 390 px  | [light](before-duplicate-unit-390-light.png), [dark](before-duplicate-unit-390-dark.png)   | [light](after-duplicate-unit-390-light.png), [dark](after-duplicate-unit-390-dark.png)   |
+| 1280 px | [light](before-duplicate-unit-1280-light.png), [dark](before-duplicate-unit-1280-dark.png) | [light](after-duplicate-unit-1280-light.png), [dark](after-duplicate-unit-1280-dark.png) |
+
+Before shows no error on `Piece`; after shows "Unit names must be unique…" under it, and the row stays unsaved.
