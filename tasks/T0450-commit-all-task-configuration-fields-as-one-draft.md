@@ -16,6 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-12T10:34:27Z"
+work_duration: 1782.1
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
