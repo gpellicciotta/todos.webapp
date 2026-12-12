@@ -64,3 +64,8 @@ See the technical spec for behavior, tests, and files.
   - Lines touched: 394.
   - Reopenings: 0.
 
+- [2026-12-12] **[Visual]**
+  Checked unit-edit screenshots at 390 and 1280 px in light and dark; the pair is gone.
+  - [Before 390](T0449-make-food-unit-edits-save-on-change-and/before-unit-edit-390-light.png), [after 390](T0449-make-food-unit-edits-save-on-change-and/after-unit-edit-390-light.png).
+  - [Before 1280](T0449-make-food-unit-edits-save-on-change-and/before-unit-edit-1280-dark.png), [after 1280](T0449-make-food-unit-edits-save-on-change-and/after-unit-edit-1280-dark.png).
+
