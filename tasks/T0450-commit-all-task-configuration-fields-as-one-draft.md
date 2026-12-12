@@ -50,3 +50,6 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
 - [2026-12-12] **[Decided]**
   Closing the editor by a route change, such as Back, drops the draft silently; only Close and Escape ask first.
 
+- [2026-12-12] **[Decided]**
+  Cancel focuses Description; Save returns the focus to the control focused before it, as specified.
+
