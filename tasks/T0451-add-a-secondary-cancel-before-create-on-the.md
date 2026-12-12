@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 843.3, input: 142, output: 32240, cache_read: 7281673, cache_write: 129958}
 ---
 # T0451: Add a secondary Cancel before Create on the new list draft
 
