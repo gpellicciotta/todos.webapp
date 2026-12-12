@@ -37,6 +37,9 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 - [2026-12-12] **[Verify]**
   Recorded red and green runs, the fast suite, lint, and 291 affected browser tests in validation-proof.md.
   - Files touched: 6.
-  - Lines touched: 85.
+  - Lines touched: 83.
   - Reopenings: 0.
+
+- [2026-12-12] **[Verify]**
+  The widened check failed on the nine halvings before the stylesheet change, as validation-proof.md records.
 
