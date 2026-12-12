@@ -646,7 +646,7 @@ const taskView = (rows, head = '', classes = '') => `<div class="task-view${clas
 function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false, picker = false } = {}) {
   const id = nextId();
   const dueField = (label, type, hint) => `<label class="due-picker__field"><span class="due-picker__label">${label}</span><input class="field__control due-picker__control" type="${type}" aria-label="${label} (${hint})"></label>`;
-  const pickerBox = (label, fields) => `<div class="due-picker" role="group" aria-label="${label}">${fields}<button class="button button--secondary" type="button">Cancel</button><button class="button due-picker__set" type="button">Set</button></div>`;
+  const pickerBox = (label, fields) => `<div class="due-picker" role="group" aria-label="${label}">${fields}<button class="button due-picker__set" type="button">Set</button></div>`;
   const duePicker = pickerBox('Due date and time', dueField('Date', 'date', 'yyyy-mm-dd') + dueField('Time', 'time', 'hh:mm'));
   const datePicker = pickerBox('Repeat date', dueField('Date', 'date', 'yyyy-mm-dd'));
   const pickerOptions = (words) => words.map((word) => `<div class="add-bar__option" role="option">${word}</div>`).join('');
