@@ -52,3 +52,6 @@ See the technical spec for the design, tests, and files.
   - Probing the path would 404 on every published page.
   - Keeps service-worker.js and index.html unchanged.
 
+- [2026-12-12] **[Verify]**
+  Lint, devops test, the review spec, and affected e2e specs pass; screenshots at 390 and 1280 px in validation-proof.md.
+
