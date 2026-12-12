@@ -35,3 +35,9 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
 
 - [2026-12-12] **[Doc]**
   Specified from the owner's 2026-12-12 decisions after cancelling T0444; code follow-ups are T0449, T0450, and T0451.
+
+- [2026-12-12] **[Implement]**
+  Reworded Rules 1 to 3: close-to-cancel forms, one commit style per form, and Cancel on new-item panel drafts.
+  - Sources: T0444 cancel reason, T0449, T0450, T0451.
+  - Re-audited nine rows; T0449 to T0451 now own the breaks.
+
