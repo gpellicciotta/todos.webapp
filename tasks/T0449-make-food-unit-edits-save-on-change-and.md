@@ -46,3 +46,7 @@ See the technical spec for behavior, tests, and files.
   Red phase: 5 of 21 foods unit tests and 5 of 31 foods e2e tests fail against the unit pair.
   - Escape and Enter e2e tests already pass; they guard regressions.
 
+- [2026-12-12] **[Implement]**
+  Units of an existing food save on change once valid; new rows become saved in place, keeping focus. Removed the unit pair, its Escape, and its discard guard.
+  - Undeclared file: src/css/views.css, dropping the dead hidden rule.
+
