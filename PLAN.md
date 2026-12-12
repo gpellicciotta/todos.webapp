@@ -16,6 +16,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [~] T0448 [owner: @claude] Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match.
 - [ ] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
+- [ ] T0451 Add a secondary Cancel before Create on the new list draft.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
