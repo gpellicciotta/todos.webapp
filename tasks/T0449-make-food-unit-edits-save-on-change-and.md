@@ -42,3 +42,7 @@ See the technical spec for behavior, tests, and files.
 - [2026-12-12] **[Read]**
   Read the spec, the T0439 unit pair code, the pre-T0439 save-on-change handler, and Form Commit Rules after T0448.
 
+- [2026-12-12] **[Verify]**
+  Red phase: 5 of 21 foods unit tests and 5 of 31 foods e2e tests fail against the unit pair.
+  - Escape and Enter e2e tests already pass; they guard regressions.
+
