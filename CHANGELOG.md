@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Made every task Configuration field one draft, committed or reverted by a single Cancel and Save bar fixed to the panel bottom.
 - FrontEnd: Gave new list drafts a secondary Cancel before Create, and asked "Discard changes?" before closing a changed draft.
 - Docs: Narrowed form commit Rule 2 to put Rule 1 first, specified the one-draft Task Configuration, and re-audited every form.
 - FrontEnd: Asked for confirmation before sending sharing invitations or revoking access.

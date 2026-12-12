@@ -961,15 +961,17 @@ function headingSelect(label, options, value) {
 
 function configurationTab(o) {
   const editing = ['editing', 'discard'].includes(o.state);
-  const actions = editing ? `<div class="task-editor__actions">${button('Cancel', 'button--secondary', 'data-wf-go="task-editor-configuration/repeating"')}${button('Save', '', 'data-wf-go="task-editor-configuration/repeating"')}</div>` : '';
+  // One draft for the whole tab (T0450): a single bar, stuck to the bottom of the panel, while the draft has changes.
+  const bar = editing ? '<div class="task-editor__draft-bar"><div class="task-editor__draft-buttons">'
+    + `${button('Cancel', 'button--secondary', 'data-wf-go="task-editor-configuration/repeating"')}${button('Save', '', 'data-wf-go="task-editor-configuration/repeating"')}</div></div>` : '';
   const lists = `${sectionTitle('Lists')}<div class="combo-box">${listField(['Home', 'Work'])}</div>`;
   const goal = `${headingSelect('Goal', ['Check', 'At least', 'At most'], 'At least')}<div class="task-editor__part">${field('Measure', 'Time spent', { control: ['Check count', 'Time spent', 'Amount (sum)', 'Latest value'] })}</div>`
-    + `<div class="task-editor__part">${duration('Target', '3', '20')}</div>${details('Each week succeeds at 3 h 20 min or more.')}${actions}`;
+    + `<div class="task-editor__part">${duration('Target', editing ? '4' : '3', editing ? '0' : '20')}</div>${details(editing ? 'Each week succeeds at 4 h or more.' : 'Each week succeeds at 3 h 20 min or more.')}`;
   const recurrence = `${headingSelect('Recurrence', ['Never', 'Day', 'Week', 'Month', 'Year'], 'Week')}<div class="task-editor__recurrence">`
     + field('Every', '1', { type: 'number', hint: 'How many days, weeks, months, or years each period spans.' })
     + field('Ends on', '', { type: 'date', hint: 'No period starts after this date.' })
     + field('Ends after', '', { type: 'number', hint: 'The number of periods, whatever their outcome.' })
-    + field('Timezone', 'Europe/Brussels', { hint: 'Periods start at midnight in this timezone.' }) + `</div>${actions}`;
+    + field('Timezone', 'Europe/Brussels', { hint: 'Periods start at midnight in this timezone.' }) + '</div>';
   const time = `${sectionTitle('Time window')}<p class="task-editor__part">Starts ${when(15, '00:00')}</p>${details('Each week ends the window, so Due hides.')}`;
   const danger = `${sectionTitle('Danger zone')}<div class="editor-panel__danger">${button('Cancel task', 'button--secondary')}${button(`${icon('bin')}Delete task`, 'button--danger')}</div>`;
   const id = nextId();
@@ -978,8 +980,8 @@ function configurationTab(o) {
       + '<div class="dialog__body"><p>You have unsaved changes to this task. Closing discards them.</p></div>'
       + `<div class="dialog__actions">${button('Keep editing', 'button--secondary', 'data-wf-go="task-editor-configuration/editing"')}${button('Discard', 'button--danger', 'data-wf-go="all-tasks"')}</div></dialog>` : '';
   return taskEditor(o, 'Configuration', 'Sport', '<fieldset class="task-editor__fields">'
-    + [section(field('Description', 'Sport', { control: 'textarea' }), 'description'), section(lists), section(goal), section(recurrence), section(time)].join(RULE)
-    + `</fieldset>${RULE}${section(danger, 'danger')}`) + dialog;
+    + [section(field('Description', editing ? 'Sport and stretching' : 'Sport', { control: 'textarea' }), 'description'), section(lists), section(goal), section(recurrence), section(time)].join(RULE)
+    + `</fieldset>${RULE}${section(danger, 'danger')}${bar}`) + dialog;
 }
 
 const isoDay = (back) => new Date(Date.UTC(2026, 10, 17 - back)).toISOString().slice(0, 10);
@@ -2334,7 +2336,7 @@ const SCREENS = [
     states: [state('today', 'Today'), state('adding', 'Adding an entry'), state('editing', 'Editing an entry'), state('yesterday', 'Yesterday'), state('verdict', 'Edit changes a verdict'), state('select', 'Select several'), state('week', 'Last week: time goal'), state('time-only', 'Time without checking off'), state('edit-run', 'Editing a run'), state('edit-gone', 'Food left the catalogue'), state('edit-legacy', 'Old merged food entry'), state('actions', 'Actions')], render: statusTab,
   },
   { id: 'task-editor-notes', caption: 'The note thread, newest first, with the add and search field and inline note edit.', states: [state('thread', 'Notes'), state('editing', 'Editing a note'), state('empty', 'No notes')], render: notesTab },
-  { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; coupled Goal and Recurrence groups commit with Save and Cancel.', states: [state('repeating', 'Repeating time goal'), state('editing', 'Editing goal & recurrence'), state('discard', 'Discard changes?')], render: configurationTab },
+  { id: 'task-editor-configuration', caption: 'Description, Lists, Goal, Recurrence, Time window, and the Danger zone; every field joins one draft that one Cancel and Save bar at the panel bottom commits.', states: [state('repeating', 'Repeating time goal'), state('editing', 'Editing the draft'), state('discard', 'Discard changes?')], render: configurationTab },
   {
     id: 'task-editor-history', caption: 'The summary, ending in Stats on recurring tasks and Refresh, and folded occurrences in a date range, newest first, 20 per page; each holds its changes, live entries, notes, and Edit entries opening Status at that period. Stats opens the task in the Stats view.',
     states: [state('daily', 'Daily goal'), state('weekly', 'Weekly goal'), state('long', 'Long range')], render: historyTab,

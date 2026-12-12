@@ -76,6 +76,11 @@ function change(control, value) {
   control.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+/** Click Save on the bar of the Configuration draft (T0450). */
+function saveDraft() {
+  document.querySelector('[data-part="config-actions"] [data-action="save-config"]').click();
+}
+
 /**
  * Tell the error text a control's `aria-describedby` points to, if it is marked invalid.
  * @param {HTMLElement} control the control
@@ -611,7 +616,7 @@ describe('mountTaskEditor', () => {
     expect(document.querySelector('[data-part="heading"]').textContent).toContain('Completed');
   });
 
-  it('focuses the Status tab once the task loaded, and shows no Save button until a goal or recurrence edit', () => {
+  it('focuses the Status tab once the task loaded, and shows no Save button until a Configuration edit', () => {
     const description = document.querySelector('textarea[name="description"]');
     expect(description.value).toBe('Buy paint');
     expect(document.activeElement).toBe(document.querySelector('[role="tab"][aria-selected="true"]'));
@@ -621,7 +626,7 @@ describe('mountTaskEditor', () => {
     document.querySelector('[role="tab"][id$="-configuration"]').click();
     expect(saves()).toEqual([]);
     change(document.querySelector('select[name="goal-mode"]'), 'at-least');
-    expect(saves().map((button) => button.closest('[data-section]').dataset.section)).toEqual(['goal']);
+    expect(saves().map((button) => button.closest('[data-part]').dataset.part)).toEqual(['config-actions']);
   });
 
   it('builds its fields from the vendored field.js skeleton, with the error icon from the look sprite', () => {
@@ -653,10 +658,13 @@ describe('mountTaskEditor', () => {
     expect(store.updateTask).not.toHaveBeenCalled();
   });
 
-  it('saves a valid description, trimmed, and clears the error', async () => {
+  it('saves a valid description, trimmed, with Save, and clears the error', async () => {
     const description = document.querySelector('textarea[name="description"]');
     change(description, '');
     change(description, '  Buy blue paint ');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(store.updateTask).not.toHaveBeenCalled();
+    saveDraft();
     await vi.waitFor(() => expect(store.updateTask).toHaveBeenCalledWith('t1', { description: 'Buy blue paint' }));
     expect(errorOf(description)).toBeNull();
   });
@@ -664,6 +672,7 @@ describe('mountTaskEditor', () => {
   it('shows a field error for a due time without a date and saves nothing (TSK-5)', async () => {
     const date = document.querySelector('input[name="due-date"]');
     typeAndLeave(document.querySelector('input[name="due-clock"]'), '10:00');
+    saveDraft();
     await vi.waitFor(() => expect(errorOf(date)).toBe('Enter a date to set a time.'));
     expect(store.updateRules).not.toHaveBeenCalled();
   });
@@ -672,11 +681,13 @@ describe('mountTaskEditor', () => {
     const overdue = document.querySelector('[data-part="overdue"]');
     expect(overdue.hidden).toBe(true);
     typeAndLeave(document.querySelector('input[name="due-date"]'), '2026-11-08');
+    expect(overdue.hidden).toBe(false);
+    saveDraft();
     await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'due-time': '2026-11-08' }));
     expect(store.updateTask).not.toHaveBeenCalled();
   });
 
-  it('saves the due date and time only when the field is left, not on each change while typing', async () => {
+  it('writes the due date and time only on Save, not on each change while typing or when focus leaves them', async () => {
     const date = document.querySelector('input[name="due-date"]');
     const time = document.querySelector('input[name="due-clock"]');
     date.focus();
@@ -687,6 +698,9 @@ describe('mountTaskEditor', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(store.updateRules).not.toHaveBeenCalled();
     time.blur();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(store.updateRules).not.toHaveBeenCalled();
+    saveDraft();
     await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledTimes(1));
     expect(store.updateRules.mock.calls[0][1]).toEqual({ 'due-time': new Date(2026, 4, 11, 18, 0).toISOString() });
   });
@@ -767,8 +781,234 @@ describe('mountTaskEditor', () => {
      * @param {'Save'|'Cancel'} name the button text
      * @returns {HTMLButtonElement|undefined} the button
      */
-    const groupButton = (group, name) => [...part(`${group}-actions`).querySelectorAll('button')].find((button) => button.textContent === name);
-    const key = (control, name) => control.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    const groupButton = (group, name) => draftButton(name);
+    /**
+     * Find a button of the Save and Cancel bar of the Configuration draft.
+     * @param {'Save'|'Cancel'} name the button text
+     * @returns {HTMLButtonElement|undefined} the button
+     */
+    const draftButton = (name) => [...part('config-actions').querySelectorAll('button')].find((button) => button.textContent === name);
+    const bar = () => part('config-actions');
+    const key = (control, name) => {
+      const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
+      control.dispatchEvent(event);
+      return event;
+    };
+    const tabOf = (name) => [...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === name);
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    describe('one Configuration draft (T0450)', () => {
+      const LISTS = [{ id: 'l1', name: 'Home' }, { id: 'l2', name: 'Work' }];
+
+      beforeEach(async () => {
+        store.listLists.mockImplementation(async () => LISTS);
+        store.listsOfTask.mockImplementation(async () => ['l1']);
+        store.addToList = vi.fn(async () => ({}));
+        store.removeFromList = vi.fn(async () => ({}));
+        store.createList = vi.fn(async ({ name }) => ({ id: 'l3', name }));
+        store.deleteTask = vi.fn(async () => ({}));
+        store.restoreTask = vi.fn(async () => ({}));
+        await refillWith();
+        tabOf('Configuration').click();
+      });
+
+      it('writes nothing while Description, a list chip, Goal, and Recurrence change, then writes them all with Save', async () => {
+        const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        expect(bar().hidden).toBe(true);
+        typeAndLeave(control('description'), 'Buy blue paint');
+        document.querySelector('.chip__remove[aria-label="Remove from Home"]').click();
+        const input = control('add-to-list');
+        input.focus();
+        input.value = 'Work';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        key(input, 'Enter');
+        expect([...document.querySelectorAll('.chip--removable')].map((chip) => chip.textContent)).toEqual(['Work']);
+        choose('goal-mode', 'at-least');
+        change(control('goal-target'), '3');
+        choose('recurrence-unit', 'week');
+        await settle();
+        expect([store.updateTask, store.updateRules, store.addToList, store.removeFromList].map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0, 0]);
+        expect(bar().hidden).toBe(false);
+        expect(editor.hasChanges()).toBe(true);
+        // Cancel is secondary and comes first; Save is the primary button.
+        expect([...bar().querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
+          ['Cancel', 'button button--secondary'], ['Save', 'button'],
+        ]);
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(store.addToList).toHaveBeenCalledWith('t1', 'l2'));
+        expect(store.updateRules).toHaveBeenCalledTimes(1);
+        expect(store.updateRules).toHaveBeenCalledWith('t1', {
+          'goal-target': 3, 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: browserZone,
+        });
+        expect(store.updateTask).toHaveBeenCalledWith('t1', { description: 'Buy blue paint' });
+        expect(store.removeFromList).toHaveBeenCalledWith('t1', 'l1');
+        expect(bar().hidden).toBe(true);
+      });
+
+      it('holds the due date, Starts, and When overdue in the draft, writing them in one rule edit on Save', async () => {
+        await refillWith({ 'due-time': new Date(2026, 10, 8, 23, 59).toISOString() });
+        typeAndLeave(control('due-date'), '2026-11-09');
+        typeAndLeave(control('due-clock'), '18:00');
+        typeAndLeave(control('start-time'), '2026-11-05T09:30');
+        choose('overdue', 'fail');
+        await settle();
+        expect(store.updateRules).not.toHaveBeenCalled();
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledTimes(1));
+        expect(store.updateRules).toHaveBeenCalledWith('t1', {
+          'start-time': new Date(2026, 10, 5, 9, 30).toISOString(), 'due-time': new Date(2026, 10, 9, 18, 0).toISOString(), 'overdue-handling': 'fail',
+        });
+      });
+
+      it('restores every field with Cancel, and hides the bar once the fields match the stored values again', async () => {
+        change(control('description'), 'Buy blue paint');
+        choose('goal-mode', 'at-least');
+        typeAndLeave(control('due-date'), '2026-11-09');
+        document.querySelector('.chip__remove[aria-label="Remove from Home"]').click();
+        expect(bar().hidden).toBe(false);
+        draftButton('Cancel').click();
+        expect([control('description').value, checked('goal-mode'), control('due-date').value]).toEqual(['Buy paint', 'check', '']);
+        expect([...document.querySelectorAll('.chip--removable')].map((chip) => chip.textContent)).toEqual(['Home']);
+        expect(bar().hidden).toBe(true);
+        expect(editor.hasChanges()).toBe(false);
+        expect(document.activeElement).toBe(control('description'));
+        change(control('description'), 'Buy blue paint');
+        expect(bar().hidden).toBe(false);
+        change(control('description'), 'Buy paint');
+        expect(bar().hidden).toBe(true);
+        await settle();
+        expect([store.updateTask, store.updateRules, store.removeFromList].map((spy) => spy.mock.calls.length)).toEqual([0, 0, 0]);
+      });
+
+      it('restores only the changed field on Escape in it, and asks "Discard changes?" on Escape elsewhere', async () => {
+        const description = control('description');
+        const target = control('goal-target');
+        choose('goal-mode', 'at-least');
+        target.focus();
+        target.value = '4';
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(key(target, 'Escape').defaultPrevented).toBe(true);
+        expect([target.value, checked('goal-mode')]).toEqual(['1', 'at-least']);
+        expect(document.querySelector('dialog')).toBeNull();
+        expect(bar().hidden).toBe(false);
+        description.focus();
+        key(description, 'Escape');
+        expect(document.querySelector('dialog')?.open).toBe(true);
+        document.querySelector('dialog [data-dialog-close="cancel"]').click();
+        await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
+        expect(close).not.toHaveBeenCalled();
+        expect(checked('goal-mode')).toBe('at-least');
+      });
+
+      it('keeps the draft across tabs, shows the bar on Configuration only, and asks before Close drops it', async () => {
+        change(control('description'), 'Buy blue paint');
+        tabOf('Status').click();
+        expect(bar().closest('[hidden]')).not.toBeNull();
+        tabOf('Notes').click();
+        tabOf('Configuration').click();
+        expect([control('description').value, bar().closest('[hidden]')]).toEqual(['Buy blue paint', null]);
+        // The header keeps the stored description until Save.
+        expect(document.querySelector('.task-editor__heading-text').textContent).toBe('Buy paint');
+        document.querySelector('.editor-panel__header button[aria-label="Close the task editor"]').click();
+        expect(document.querySelector('dialog')?.open).toBe(true);
+        document.querySelector('dialog [data-dialog-close="cancel"]').click();
+        await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
+        expect(control('description').value).toBe('Buy blue paint');
+        panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
+        await settle();
+        expect([store.updateTask, store.updateRules].map((spy) => spy.mock.calls.length)).toEqual([0, 0]);
+      });
+
+      it('saves with Enter in a single-line field, and adds a line with Enter in Description', async () => {
+        const description = control('description');
+        description.focus();
+        change(description, 'Buy blue paint');
+        expect(key(description, 'Enter').defaultPrevented).toBe(false);
+        await settle();
+        expect(store.updateTask).not.toHaveBeenCalled();
+        const interval = control('recurrence-interval');
+        choose('recurrence-unit', 'day');
+        interval.focus();
+        change(interval, '2');
+        expect(key(interval, 'Enter').defaultPrevented).toBe(true);
+        await vi.waitFor(() => expect(store.updateTask).toHaveBeenCalledWith('t1', { description: 'Buy blue paint' }));
+        expect(store.updateRules.mock.calls[0][1]).toMatchObject({ 'recurrence-unit': 'day', 'recurrence-interval': 2 });
+        expect(document.activeElement).toBe(interval);
+      });
+
+      it('returns the focus after Save to the control focused before it', async () => {
+        const unit = control('goal-unit');
+        choose('goal-mode', 'at-least');
+        change(control('goal-measure'), 'amount');
+        unit.focus();
+        change(unit, 'kcal');
+        draftButton('Save').focus();
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledTimes(1));
+        expect(document.activeElement).toBe(unit);
+      });
+
+      it('describes the draft in the goal line and the window note', () => {
+        expect(part('goal-line').textContent).toBe('The task succeeds at 1 check or more.');
+        choose('goal-mode', 'at-least');
+        change(control('goal-target'), '3');
+        expect(part('goal-line').textContent).toBe('The task succeeds at 3 checks or more.');
+        choose('recurrence-unit', 'week');
+        expect(part('goal-line').textContent).toBe('Each week succeeds at 3 checks or more.');
+        expect([part('window-note').hidden, part('window-note').textContent]).toEqual([false, 'Each week ends the window, so Due hides.']);
+        expect(part('due').hidden).toBe(true);
+      });
+
+      it('keeps the draft and shows the error near the bar when Save fails', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        store.updateTask.mockRejectedValueOnce(new Error('offline'));
+        change(control('description'), 'Buy blue paint');
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(part('config-error').textContent).toBe('That change could not be saved.'));
+        expect(part('config-error').closest('[data-part="config-actions"]')).toBe(bar());
+        expect([control('description').value, bar().hidden, editor.hasChanges()]).toEqual(['Buy blue paint', false, true]);
+        expect(toaster.show).not.toHaveBeenCalled();
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(store.updateTask).toHaveBeenCalledTimes(2));
+        await vi.waitFor(() => expect(part('config-error').textContent).toBe(''));
+      });
+
+      it('keeps the draft over a store change, while unchanged fields follow it', async () => {
+        choose('goal-mode', 'at-least');
+        change(control('goal-target'), '7');
+        store.getTask.mockImplementation(async () => {
+          const next = shapeTask({ ...TASK, description: 'Buy white paint' });
+          next['lifecycle-rules'] = { ...next['lifecycle-rules'], 'goal-target': 5 };
+          return next;
+        });
+        store.listeners.forEach((listener) => listener({ operation: 'updateTask', remote: true }));
+        await vi.waitFor(() => expect(control('description').value).toBe('Buy white paint'));
+        expect(control('goal-target').value).toBe('7');
+        draftButton('Cancel').click();
+        expect(control('goal-target').value).toBe('5');
+      });
+
+      it('keeps Delete task immediate, with the Undo toast, while a draft is open', async () => {
+        change(control('description'), 'Buy blue paint');
+        [...document.querySelectorAll('.editor-panel__danger button')].find((button) => button.textContent === 'Delete task').click();
+        await vi.waitFor(() => expect(store.deleteTask).toHaveBeenCalledWith('t1'));
+        await vi.waitFor(() => expect(toaster.show).toHaveBeenCalledWith('Task moved to the recycle bin.', expect.objectContaining({ undo: true })));
+        expect(store.updateTask).not.toHaveBeenCalled();
+      });
+
+      it('holds a new list in the draft, creating it only on Save', async () => {
+        const input = control('add-to-list');
+        input.focus();
+        input.value = 'Garden';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        key(input, 'Enter');
+        expect([...document.querySelectorAll('.chip--removable')].map((chip) => chip.textContent)).toEqual(['Garden', 'Home']);
+        expect(store.createList).not.toHaveBeenCalled();
+        draftButton('Save').click();
+        await vi.waitFor(() => expect(store.addToList).toHaveBeenCalledWith('t1', 'l3'));
+        expect(store.createList).toHaveBeenCalledWith({ name: 'Garden' });
+      });
+    });
 
     describe('goal', () => {
       it('offers Check, At least, and At most, opens on Check, and hides measure, target, and unit then', () => {
@@ -778,7 +1018,7 @@ describe('mountTaskEditor', () => {
         expect(checked('goal-mode')).toBe('check');
         expect(['goal-measure', 'goal-target', 'goal-unit'].map((name) => control(name).closest('[data-part]').hidden)).toEqual([true, true, true]);
         expect(part('goal-line').textContent).toBe('The task succeeds at 1 check or more.');
-        expect(part('goal-actions').hidden).toBe(true);
+        expect(bar().hidden).toBe(true);
       });
 
       it('shows measure and target for At least without saving, and the goal fields of the rules', async () => {
@@ -814,23 +1054,23 @@ describe('mountTaskEditor', () => {
 
       it('saves nothing until Save, then saves the changed goal fields in one rule edit (Rule 2)', async () => {
         await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'checks', 'goal-target': 3 });
-        expect(part('goal-actions').hidden).toBe(true);
+        expect(bar().hidden).toBe(true);
         change(control('goal-measure'), 'amount');
         change(control('goal-target'), '1600.5');
         typeAndLeave(control('goal-unit'), ' kcal ');
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
-        expect(part('goal-actions').hidden).toBe(false);
+        expect(bar().hidden).toBe(false);
         // Cancel is secondary and comes first; Save is the primary button.
-        expect([...part('goal-actions').querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
+        expect([...bar().querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
           ['Cancel', 'button button--secondary'], ['Save', 'button'],
         ]);
         groupButton('goal', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'goal-measure': 'amount', 'goal-target': 1600.5, 'goal-unit': 'kcal' }));
         expect(store.updateRules).toHaveBeenCalledTimes(1);
         expect(store.updateTask).not.toHaveBeenCalled();
-        expect(part('goal-actions').hidden).toBe(true);
-        expect(document.activeElement).toBe(control('goal-mode'));
+        expect(bar().hidden).toBe(true);
+        expect(document.activeElement).toBe(control('goal-unit'));
         await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'amount', 'goal-target': 1600.5, 'goal-unit': 'kcal' });
         typeAndLeave(control('goal-unit'), '');
         groupButton('goal', 'Save').click();
@@ -849,7 +1089,7 @@ describe('mountTaskEditor', () => {
         expect(close).not.toHaveBeenCalled();
       });
 
-      it('restores every goal field with Cancel or Escape, saving nothing and keeping the panel open', async () => {
+      it('restores every goal field with Cancel, saving nothing and keeping the panel open', async () => {
         await refillWith({ 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 12000 });
         change(control('goal-hours'), '5');
         change(control('goal-minutes'), '75');
@@ -857,15 +1097,14 @@ describe('mountTaskEditor', () => {
         groupButton('goal', 'Cancel').click();
         expect([control('goal-hours').value, control('goal-minutes').value]).toEqual(['3', '20']);
         expect(errorOf(control('goal-minutes'))).toBeNull();
-        expect(part('goal-actions').hidden).toBe(true);
-        expect(document.activeElement).toBe(control('goal-mode'));
+        expect(bar().hidden).toBe(true);
+        expect(document.activeElement).toBe(control('description'));
         choose('goal-mode', 'at-most');
         change(control('goal-measure'), 'amount');
-        control('goal-measure').focus();
-        key(control('goal-measure'), 'Escape');
+        draftButton('Cancel').click();
         expect([checked('goal-mode'), control('goal-measure').value]).toEqual(['at-least', 'time']);
         expect([part('goal-time').hidden, part('target').hidden]).toEqual([false, true]);
-        expect(part('goal-actions').hidden).toBe(true);
+        expect(bar().hidden).toBe(true);
         expect(close).not.toHaveBeenCalled();
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
@@ -978,14 +1217,14 @@ describe('mountTaskEditor', () => {
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(store.updateRules).not.toHaveBeenCalled();
         expect(checked('goal-mode')).toBe('at-least');
-        expect(part('goal-actions').hidden).toBe(true);
+        expect(bar().hidden).toBe(true);
       });
 
       it('saves At most only with a due time or a recurrence, and says so otherwise', async () => {
         choose('goal-mode', 'at-most');
         groupButton('goal', 'Save').click();
         expect(goalError().textContent).toBe('At most needs a due time or a recurrence.');
-        expect(part('goal-actions').hidden).toBe(false);
+        expect(bar().hidden).toBe(false);
         groupButton('goal', 'Cancel').click();
         expect(goalError().textContent).toBe('');
         expect(store.updateRules).not.toHaveBeenCalled();
@@ -1001,7 +1240,9 @@ describe('mountTaskEditor', () => {
         await refillWith({ 'goal-direction': 'at-most', 'due-time': new Date(2026, 10, 8, 23, 59).toISOString() });
         const date = control('due-date');
         typeAndLeave(date, '');
+        draftButton('Save').click();
         await vi.waitFor(() => expect(errorOf(date)).toBe('At most needs a due time or a recurrence.'));
+        draftButton('Cancel').click();
         await refillWith({ 'goal-direction': 'at-most', 'recurrence-unit': 'week', 'recurrence-interval': 1, timezone: 'UTC' });
         choose('recurrence-unit', '');
         groupButton('recurrence', 'Save').click();
@@ -1028,6 +1269,7 @@ describe('mountTaskEditor', () => {
       it('saves When overdue as keep or fail, and reads a stored cancel as Fail', async () => {
         await refillWith({ 'due-time': '2026-11-08T22:59:00.000Z' });
         choose('overdue', 'fail');
+        draftButton('Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'overdue-handling': 'fail' }));
         await refillWith({ 'due-time': '2026-11-08T22:59:00.000Z', 'overdue-handling': 'cancel' });
         expect(checked('overdue')).toBe('fail');
@@ -1050,15 +1292,20 @@ describe('mountTaskEditor', () => {
       it('saves Starts as a time and clears it, and keeps it before the due time and the end date', async () => {
         const start = control('start-time');
         typeAndLeave(start, '2030-05-06T09:30');
+        draftButton('Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'start-time': new Date(2030, 4, 6, 9, 30).toISOString() }));
         await refillWith({ 'start-time': new Date(2030, 4, 6, 9, 30).toISOString() });
         typeAndLeave(control('start-time'), '');
+        draftButton('Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenLastCalledWith('t1', { 'start-time': null }));
         await refillWith({ 'due-time': '2030-05-05T09:00:00.000Z' });
         typeAndLeave(control('start-time'), '2030-05-06T10:00');
+        draftButton('Save').click();
         expect(errorOf(control('start-time'))).toBe('Starts must be before the due time.');
+        draftButton('Cancel').click();
         await refillWith({ 'recurrence-unit': 'day', 'recurrence-interval': 1, timezone: 'UTC', 'recurrence-end-date': '2030-05-01' });
         typeAndLeave(control('start-time'), '2030-05-06T11:00');
+        draftButton('Save').click();
         expect(errorOf(control('start-time'))).toBe('Starts must be before the recurrence end date.');
         expect(store.updateRules).toHaveBeenCalledTimes(2);
       });
@@ -1103,7 +1350,7 @@ describe('mountTaskEditor', () => {
         ]);
         expect(checked('recurrence-unit')).toBe('');
         expect(details().hidden).toBe(true);
-        expect(part('recurrence-actions').hidden).toBe(true);
+        expect(bar().hidden).toBe(true);
       });
 
       it('makes a one-off task yearly in the browser timezone once saved', async () => {
@@ -1112,14 +1359,14 @@ describe('mountTaskEditor', () => {
         expect(details().hidden).toBe(false);
         expect([control('recurrence-interval').value, control('timezone').value]).toEqual(['1', browserZone]);
         expect(store.updateRules).not.toHaveBeenCalled();
-        expect([...part('recurrence-actions').querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
+        expect([...bar().querySelectorAll('button')].map((button) => [button.textContent, button.className])).toEqual([
           ['Cancel', 'button button--secondary'], ['Save', 'button'],
         ]);
         groupButton('recurrence', 'Save').click();
         await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', {
           'recurrence-unit': 'year', 'recurrence-interval': 1, timezone: browserZone,
         }));
-        expect(document.activeElement).toBe(control('recurrence-unit'));
+        expect(document.activeElement).toBe(control('description'));
       });
 
       it('fills the details of a recurring task and saves their changes together with Save', async () => {
@@ -1162,19 +1409,18 @@ describe('mountTaskEditor', () => {
         expect(store.updateRules).not.toHaveBeenCalled();
       });
 
-      it('restores every recurrence field with Cancel or Escape, saving nothing and keeping the panel open', async () => {
+      it('restores every recurrence field with Cancel, saving nothing and keeping the panel open', async () => {
         await refillWeekly();
         change(control('recurrence-interval'), '5');
         choose('recurrence-unit', 'month');
         groupButton('recurrence', 'Cancel').click();
         expect([checked('recurrence-unit'), control('recurrence-interval').value]).toEqual(['week', '2']);
-        expect(part('recurrence-actions').hidden).toBe(true);
-        expect(document.activeElement).toBe(control('recurrence-unit'));
+        expect(bar().hidden).toBe(true);
+        expect(document.activeElement).toBe(control('description'));
+        change(control('recurrence-end-count'), '3');
         choose('recurrence-unit', '');
         expect(details().hidden).toBe(true);
-        change(control('recurrence-end-count'), '3');
-        control('recurrence-unit').focus();
-        key(control('recurrence-unit'), 'Escape');
+        draftButton('Cancel').click();
         expect([checked('recurrence-unit'), control('recurrence-end-count').value, details().hidden]).toEqual(['week', '10', false]);
         expect(close).not.toHaveBeenCalled();
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -1243,6 +1489,7 @@ describe('mountTaskEditor', () => {
   it('shows a field error for a year with fewer than four digits and saves nothing', async () => {
     const date = document.querySelector('input[name="due-date"]');
     typeAndLeave(date, '0202-05-11');
+    saveDraft();
     await vi.waitFor(() => expect(errorOf(date)).toBe('Enter a four-digit year.'));
     expect(store.updateRules).not.toHaveBeenCalled();
   });
@@ -1456,7 +1703,7 @@ describe('mountTaskEditor', () => {
     expect(toaster.show).not.toHaveBeenCalled();
   });
 
-  it('asks "Discard changes?" before Close drops a goal or recurrence draft, and saves neither draft on close (Rule 2)', async () => {
+  it('asks "Discard changes?" before Close drops the Configuration draft, and writes nothing on close (Rule 2)', async () => {
     const closeButton = document.querySelector('.editor-panel__header button[aria-label="Close the task editor"]');
     const dialog = () => document.querySelector('dialog');
     for (const [name, value] of [['goal-mode', 'at-least'], ['recurrence-unit', 'week']]) {
@@ -1469,9 +1716,8 @@ describe('mountTaskEditor', () => {
       await vi.waitFor(() => expect(dialog()).toBeNull());
       expect(close).not.toHaveBeenCalled();
       expect(select.value).toBe(value);
-      // Escape in the field cancels the draft only, so the next Close does not ask.
-      select.focus();
-      select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      // Cancel drops the draft, so the next Close does not ask.
+      document.querySelector('[data-part="config-actions"] [data-action="cancel-config"]').click();
       expect(editor.hasChanges()).toBe(false);
     }
     document.querySelector('input[name="goal-target"]').value = '9';
@@ -1481,17 +1727,15 @@ describe('mountTaskEditor', () => {
     expect(store.updateRules).not.toHaveBeenCalled();
   });
 
-  it('saves a typed due date and description when the editor closes before focus leaves them', async () => {
+  it('writes neither a typed due date nor a description when the editor closes before Save', async () => {
     const date = document.querySelector('input[name="due-date"]');
-    document.querySelector('textarea[name="description"]').value = 'Buy blue paint';
+    change(document.querySelector('textarea[name="description"]'), 'Buy blue paint');
     date.focus();
     date.value = '2026-11-08';
     panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
-    await vi.waitFor(() => expect(store.updateRules).toHaveBeenCalledWith('t1', { 'due-time': '2026-11-08' }));
-    expect(store.updateTask).toHaveBeenCalledWith('t1', { description: 'Buy blue paint' });
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(store.updateTask).toHaveBeenCalledTimes(1);
-    expect(store.updateRules).toHaveBeenCalledTimes(1);
+    expect(store.updateTask).not.toHaveBeenCalled();
+    expect(store.updateRules).not.toHaveBeenCalled();
   });
 
   it('restores the on-focus description and due time on Escape without saving or closing (Rule 1)', async () => {
@@ -1515,24 +1759,6 @@ describe('mountTaskEditor', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(store.updateTask).not.toHaveBeenCalled();
     expect(store.updateRules).not.toHaveBeenCalled();
-  });
-
-  it('saves an edited description once when the editor closes after its change saved it', async () => {
-    const description = document.querySelector('textarea[name="description"]');
-    // Leaving the field fires its change event, which saves it, then the panel closes.
-    change(description, 'Buy blue paint');
-    panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(store.updateTask).toHaveBeenCalledTimes(1);
-  });
-
-  it('saves a field fixed after an error when the editor closes without a change event', async () => {
-    const description = document.querySelector('textarea[name="description"]');
-    change(description, '');
-    expect(errorOf(description)).toBe('Enter a description.');
-    description.value = 'Buy blue paint';
-    panel.update({ name: 'tasks', view: 'tasks', editor: null, params: {} });
-    await vi.waitFor(() => expect(store.updateTask).toHaveBeenCalledWith('t1', { description: 'Buy blue paint' }));
   });
 
   it('shows a field error for an empty note and adds nothing (NOT-1)', () => {
@@ -1699,7 +1925,9 @@ describe('mountTaskEditor', () => {
         const heading = panelOf('Configuration').querySelector(`[data-section="${name}"] .editor-panel__section-title`);
         expect([heading.tagName, heading.textContent]).toEqual([['goal', 'recurrence'].includes(name) ? 'LABEL' : 'H3', title]);
       }
-      expect(panelOf('Configuration').lastElementChild.dataset.section).toBe('danger');
+      // The draft bar ends the tab, after the Danger zone (T0450).
+      expect(panelOf('Configuration').lastElementChild.dataset.part).toBe('config-actions');
+      expect(panelOf('Configuration').lastElementChild.previousElementSibling.dataset.section).toBe('danger');
       expect(panelOf('Configuration').querySelector('[data-part="due"] label').textContent).toBe('Due date');
     });
 
@@ -1743,7 +1971,7 @@ describe('mountTaskEditor', () => {
       change(document.querySelector('select[name="goal-mode"]'), 'at-least');
       const target = document.querySelector('input[name="goal-target"]');
       change(target, '5');
-      document.querySelector('[data-part="goal-actions"] button:last-child').click();
+      document.querySelector('[data-part="config-actions"] button:last-child').click();
       await vi.waitFor(() => expect(reject).toBeTypeOf('function'));
       tab('Status').click();
       reject(Object.assign(new Error('The target is too high.'), { name: 'ValidationError' }));
@@ -1752,7 +1980,7 @@ describe('mountTaskEditor', () => {
       expect(errorOf(target)).toBe('The target is too high.');
       // A refused Save keeps the draft, with its Save and Cancel.
       expect(target.value).toBe('5');
-      expect(document.querySelector('[data-part="goal-actions"]').hidden).toBe(false);
+      expect(document.querySelector('[data-part="config-actions"]').hidden).toBe(false);
       expect(editor.hasChanges()).toBe(true);
     });
 
@@ -1782,7 +2010,7 @@ describe('mountTaskEditor', () => {
       const rule = zone.previousElementSibling;
       const remove = () => [...zone.querySelectorAll('button')].find((button) => button.textContent === 'Delete task');
       expect([rule.tagName, zone.hidden, rule.hidden]).toEqual(['HR', false, false]);
-      expect(panelOf('Configuration').lastElementChild).toBe(zone);
+      expect(panelOf('Configuration').lastElementChild.previousElementSibling).toBe(zone);
       store.getTask.mockImplementation(async () => ({ ...TASK, 'deletion-time': '2026-11-05T09:00:00.000Z' }));
       store.listeners.forEach((listener) => listener({ operation: 'deleteTask', remote: true }));
       await vi.waitFor(() => expect(zone.hidden).toBe(true));

@@ -843,8 +843,8 @@ Alternatives:
   It sits between the top bar and the bottom bar, has no scrim, and is not modal; a route change cancels it.
 
 ### Form Commit Controls
-Wireframes: [Goal and recurrence](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Unit edit](../design/ui-wireframes.html#foods/unit-edit), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
-The Goal and recurrence and Unit edit states show today's pairs, which T0450 and T0449 replace.
+Wireframes: [Configuration draft](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Unit edit](../design/ui-wireframes.html#foods/unit-edit), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
+The Unit edit state shows today's pair, which T0449 replaces.
 
 Three plain rules decide when a form saves on change, asks first, or shows `Save` and `Cancel`.
 On 2026-12-12 the owner narrowed Rule 2: Rule 1 comes first.
@@ -872,10 +872,18 @@ On 2026-12-12 the owner narrowed Rule 2: Rule 1 comes first.
     Examples: `Log`, `Add note`, and `Add`.
 
 #### Task Configuration Draft
-Decided on 2026-12-12; T0450 builds it.
+Decided on 2026-12-12 and built in T0450 by [task-editor.js](../../src/js/views/task-editor.js).
 - **[Decided]** All Task Configuration fields form one draft with one `Save` and `Cancel` pair.
   This covers Description, Lists, Goal, Time target, Recurrence, the Time window, and Overdue.
 - **[Decided]** The pair sits in a bar fixed to the bottom of the editor panel, shown only while the draft has changes.
+  - The bar ends the Configuration tab and sticks to the bottom of the panel body while the tab scrolls.
+  - `Save` ends at the fields' right edge, after a secondary `Cancel`.
+  - A failed save keeps the draft and names the error above the buttons.
+- **[Decided]** Nothing is stored until `Save`, which commits the rules in one edit, then the description and the lists.
+  `Cancel` restores every field and puts the focus on Description.
+  After `Save`, the focus returns to the control that had it, or to Description.
+- **[Decided]** A new list from Add to list is created on `Save`; the header shows the stored description until then.
+- **[Decided]** Closing the editor by a route change, such as Back, drops the draft without asking.
 - **[Decided]** Escape in a changed field restores that field (Rule 1).
   Escape elsewhere with changes asks `"Discard changes?"`.
 - **[Decided]** Switching to Status, Notes, or History keeps the draft; the bar shows on Configuration only.
@@ -888,7 +896,7 @@ Decided on 2026-12-12; T0450 builds it.
 #### Form Commit Audit
 | Form or editor                                  | View                                                    | Commits today                                   | Reverts or asks                                       | Rule verdict                                             |
 | :---------------------------------------------- | :------------------------------------------------------ | :---------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------- |
-| Task Configuration: all fields                  | [task-editor.js](../../src/js/views/task-editor.js)     | On change; Goal and Recurrence pairs            | Escape or set back; section `Cancel`                  | Breaks Rule 2: one draft, one pair (T0450)               |
+| Task Configuration: all fields                  | [task-editor.js](../../src/js/views/task-editor.js)     | One `Cancel` + `Save` bar for the whole tab     | `Cancel`, Escape per field; dirty close asks          | Follows Rule 2: one draft, one pair (T0450)              |
 | Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back or Escape restores                     | Follows Rule 1 (T0442)                                   |
 | New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rule 3 (T0451)                                   |
 | Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back or Escape restores; Delete offers Undo | Follows Rule 1 (T0442)                                   |
@@ -1336,10 +1344,9 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
     It is disabled on a closed occurrence, such as a finished one-off task, since the service refuses `cancel` there.
     Its tooltip then reads "A finished task cannot be cancelled."
   - Delete task moves the task to the recycle bin and shows the Undo toast (`TSK-11`).
-- Goal, recurrence, start time, due time, and overdue behavior save as lifecycle rule edits.
-  Today Goal and Recurrence hold drafts until `Save` or Enter, each with its own pair.
-  [Task Configuration Draft](#task-configuration-draft) replaces them with one draft for all fields (T0450).
-  `Cancel` or Escape restores every field, and closing the panel with unsaved edits asks `"Discard changes?"`.
+- Goal, recurrence, start time, due time, and overdue behavior save as one lifecycle rule edit.
+  Every Configuration field holds a [Task Configuration Draft](#task-configuration-draft) until `Save` or Enter (T0450).
+  `Cancel` restores every field, and closing the panel with unsaved edits asks `"Discard changes?"`.
   Past its period end, the status shows Ready with progress 0 until the task rolls over.
   A Latest value goal shows the carried value instead, such as "79.8 kg (carried)".
 
@@ -1409,7 +1416,7 @@ Wireframes: [Status](../design/ui-wireframes.html#task-editor), [Notes](../desig
   The panel asks `"Discard changes?"` before Close or Escape drops a dirty edit; a note edit is the first (T0437).
   Escape inside an open Status Add entry form or inline entry edit cancels that form first without closing the editor.
 - A due time without a date shows "Enter a date to set a time." on the date field.
-- The due date and time save once focus leaves both, not per digit; a year below 1000 is an error.
+- The due date and time save with the draft on `Save`; a year below 1000 is an error.
   A due time of exactly 23:59 shows as date-only (`TSK-6`); field errors also go to a polite live region.
 - Escape in a note's edit field cancels that edit only; a typed new note stays as a draft for the session.
 - Add to list matches lists by name, and offers Create list "{{name}}" for a new name.
@@ -1422,7 +1429,7 @@ Wireframe: [List editor](../design/ui-wireframes.html#list-editor).
 - **[Decided]** The list editor opens where the task editor opens, and behaves the same way.
 - Wide layouts open it as the right panel; compact layouts open it as a full screen.
 - Edit list in the list header opens it, and so does Add in the Search or add a list bar for the list it creates (`LST-1`, `LST-2`, `LST-4`).
-- An existing list's name and description save on change, like the task editor, without Save or Cancel buttons.
+- An existing list's name and description save on change, without Save or Cancel buttons, unlike task Configuration.
 - A duplicate or empty name shows a field error and is not saved (`LST-3`).
 - On `#/lists/new`, `Create` or Enter in Name creates the list (`LST-1`).
 - **[Decided]** A secondary `Cancel` comes before the primary `Create`, like the new food draft (Rule 3).

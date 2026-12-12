@@ -479,6 +479,27 @@
 .task-editor__panel .chip__remove > .icon { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
 .task-editor__panel .chip__remove::after { content: ''; position: absolute; inset: calc((var(--space-6) - var(--target-min)) / 2); }
 
+/*
+ * The Configuration draft bar (T0450): Cancel and Save for every Configuration field, shown while the draft has changes.
+ * It ends the tab and sticks to the bottom of the scrolling panel body, so it stays in view while the tab scrolls.
+ * It reaches the body's edges for its background and rule, and its padding keeps Save at the fields' right edge.
+ */
+.task-editor__draft-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--layer-sticky);
+  display: grid;
+  gap: var(--space-2);
+  margin-inline: calc(0px - var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+  background-color: var(--color-surface);
+}
+.task-editor__draft-bar[hidden] { display: none; }
+.task-editor__draft-bar > [data-part='config-error'] { margin: 0; text-align: end; }
+.task-editor__draft-bar > [data-part='config-error']:empty { display: none; }
+.task-editor__draft-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+
 .task-editor__panel .duration-field > .duration-field__parts { grid-row: 1; }
 .duration-field__parts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 .duration-field__part.field__control { inline-size: calc(3ch + var(--space-2) + var(--space-2) + var(--space-5)); padding-inline: var(--space-2); text-align: end; font-variant-numeric: tabular-nums; }

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
 import { assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
-// The task editor: fields that save on change, lists, notes, delete, and the read-only deleted task.
+// The task editor: the Configuration draft with its Save bar, lists, notes, delete, and the read-only deleted task.
 
 const COMPACT = { width: 390, height: 844 };
 const WIDE = { width: 1440, height: 900 };
@@ -123,15 +123,16 @@ async function seed(page) {
 }
 
 /**
- * Open the editor of "Buy paint" from its row.
+ * Open the editor of a task from its row, "Buy paint" by default.
  * @param {import('@playwright/test').Page} page the page
+ * @param {string} [name] the task description
  * @returns {Promise<import('@playwright/test').Locator>} the editor panel
  */
-async function openEditor(page) {
-  await page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__open').click();
+async function openEditor(page, name = 'Buy paint') {
+  await page.locator('.task-row', { hasText: name }).locator('.task-row__open').click();
   const panel = page.locator('[data-editor-slot] .editor-panel');
   await expect(panel).toBeVisible();
-  await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
+  await expect(panel.getByLabel('Description')).toHaveValue(name);
   return panel;
 }
 
@@ -283,7 +284,12 @@ async function pick(panel, name) {
   const section = ['Check', 'At least', 'At most'].includes(name) ? 'goal' : 'recurrence';
   await panel.locator(`[data-section="${section}"] select`).first().selectOption({ label: name });
 }
-const saveGroup = (panel, group) => panel.locator(`[data-section="${group}"]`).getByRole('button', { name: 'Save', exact: true }).click();
+/**
+ * Click Save on the bar of the Configuration draft, which commits every changed Configuration field (T0450).
+ * @param {import('@playwright/test').Locator} panel the editor panel
+ * @returns {Promise<void>} resolves once clicked
+ */
+const saveDraft = (panel) => panel.locator('[data-part="config-actions"]').getByRole('button', { name: 'Save', exact: true }).click();
 /**
  * Set the goal to at least a number of checks on Configuration, which also shows the Target field.
  * @param {import('@playwright/test').Locator} panel the editor panel
@@ -295,7 +301,7 @@ async function setTarget(panel, count) {
   await pick(panel, 'At least');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill(count);
-  await saveGroup(panel, 'goal');
+  await saveDraft(panel);
   return target;
 }
 
@@ -407,13 +413,14 @@ for (const viewport of [COMPACT, WIDE]) {
     await expect(panel.locator('[role="tabpanel"]:not([hidden]) hr')).toHaveCount(1);
     await panel.getByLabel('Description').fill('Buy blue paint');
     await panel.getByLabel('Description').blur();
-    const row = page.locator('.task-row', { hasText: 'Buy blue paint' });
-    await expect(row).toHaveCount(1);
-    await expect(row).toHaveAttribute('data-status', 'in-progress');
+    await expect(page.locator('.task-row', { hasText: 'Buy blue paint' })).toHaveCount(0);
     await pick(panel, 'At least');
     const target = panel.getByRole('textbox', { name: 'Target', exact: true });
     await target.fill('3');
-    await saveGroup(panel, 'goal');
+    await saveDraft(panel);
+    const row = page.locator('.task-row', { hasText: 'Buy blue paint' });
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveAttribute('data-status', 'in-progress');
     await expect(row.locator('.task-row__count')).toHaveText('0/3');
 
     // History: Details, then History; the history loads when its tab first shows.
@@ -539,7 +546,6 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await showTab(panel, 'Configuration');
     await pick(panel, 'At least');
     await panel.getByRole('textbox', { name: 'Target', exact: true }).fill('4');
-    await saveGroup(panel, 'goal');
     await panel.getByRole('combobox', { name: 'Add to list' }).fill('Home');
     await panel.getByRole('combobox', { name: 'Add to list' }).press('Enter');
     await expect(panel.locator('.chip-list .chip')).toHaveCount(1);
@@ -547,11 +553,13 @@ for (const [width, viewport, panelRem] of [['compact', COMPACT, null], ['wide', 
     await panel.getByLabel('Due time', { exact: true }).focus();
     await panel.getByRole('textbox', { name: 'Target', exact: true }).focus();
     await expect(panel.getByRole('group', { name: 'When overdue' })).toBeVisible();
+    await saveDraft(panel);
+    await expect(panel.locator('[data-part="config-actions"]')).toBeHidden();
     await expectColumns(panel, ['Description', 'Add to list', 'Goal', 'Measure', 'Target', 'Recurrence', 'Starts', 'Due date', 'Due time', 'When overdue'],
       ['.combo-box .field__control', '[data-section="window"] .button', '[data-action="cancel-task"] ~ button']);
 
     await pick(panel, 'Month');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await expect(panel.getByLabel('Timezone')).toBeVisible();
     await expectColumns(panel, ['Description', 'Add to list', 'Goal', 'Measure', 'Target', 'Recurrence', 'Every', 'Ends on', 'Ends after', 'Timezone', 'Starts'],
       ['[data-action="cancel-task"] ~ button']);
@@ -751,7 +759,7 @@ test('a click on the row of the open task closes the editor, and another row swi
   expect(problems).toEqual([]);
 });
 
-test('every field saves on change without a Save button, and the changes survive a reload (TSK-1 to TSK-7)', async ({ page }) => {
+test('every Configuration field waits for Save, and the saved changes survive a reload (TSK-1 to TSK-7)', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
   const id = await seed(page);
@@ -766,16 +774,18 @@ test('every field saves on change without a Save button, and the changes survive
   await description.fill('Buy blue paint');
   await description.blur();
   await expect(description).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('.task-row__description', { hasText: 'Buy blue paint' })).toHaveCount(1);
+  await expect(page.locator('.task-row__description', { hasText: 'Buy blue paint' })).toHaveCount(0);
   await showTab(panel, 'Status');
   await panel.getByRole('button', { name: 'Mark started', exact: true }).click();
   await showTab(panel, 'Configuration');
+  await expect(description).toHaveValue('Buy blue paint');
   await expect(panel.getByRole('group', { name: 'When overdue' })).toBeHidden();
   await panel.getByLabel('Due date', { exact: true }).fill('2030-05-06');
   await panel.getByLabel('Due time', { exact: true }).fill('18:00');
   await panel.getByLabel('Due time', { exact: true }).blur();
   await expect(panel.getByRole('group', { name: 'When overdue' })).toBeVisible();
   await panel.getByText('Fail', { exact: true }).click();
+  await saveDraft(panel);
   await expect(page.locator('.task-row', { hasText: 'Buy blue paint' })).toHaveAttribute('data-status', 'in-progress');
   // The save is asynchronous, so wait until it is stored; reloading earlier can drop it.
   await expect.poll(() => page.evaluate(async (taskId) => {
@@ -797,6 +807,8 @@ test('every field saves on change without a Save button, and the changes survive
   await panel.getByRole('button', { name: 'Clear the due date' }).click();
   await expect(panel.getByLabel('Due date', { exact: true })).toHaveValue('');
   await expect(panel.getByRole('group', { name: 'When overdue' })).toBeHidden();
+  await saveDraft(panel);
+  await expect(panel.locator('[data-part="config-actions"]')).toBeHidden();
   expect(problems).toEqual([]);
 });
 
@@ -815,7 +827,7 @@ test('a time target takes 60 or more minutes without hours and shows them as hou
   await expect(hours).toHaveValue('2');
   await expect(minutes).toHaveValue('15');
   await expect(minutes).not.toHaveAttribute('aria-invalid', 'true');
-  await saveGroup(panel, 'goal');
+  await saveDraft(panel);
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('2 h 15 min');
   expect(problems).toEqual([]);
 });
@@ -871,7 +883,7 @@ for (const width of [390, 1280]) {
     }
     await hours.fill('1');
     await minutes.fill('15');
-    await saveGroup(panel, 'goal');
+    await saveDraft(panel);
     await expect(error).toHaveCount(0);
     await expect(panel.locator('[data-part="goal-line"]')).toContainText('1 h 15 min');
     expect(problems).toEqual([]);
@@ -879,90 +891,111 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1280]) {
-  test(`Goal and Recurrence commit with Save, cancel with Cancel or Escape, and ask before a dirty close (Rule 2) at ${width}px`, async ({ page }) => {
+  test(`all Configuration fields form one draft with one Save and Cancel bar fixed to the panel bottom (T0450) at ${width}px`, async ({ page }) => {
     const problems = watch(page);
     await page.setViewportSize({ width, height: 900 });
     await seed(page);
     const panel = await openEditor(page);
     await showTab(panel, 'Configuration');
-    const goal = panel.locator('[data-section="goal"]');
-    const recurrence = panel.locator('[data-section="recurrence"]');
-    const goalLine = goal.locator('[data-part="goal-line"]');
-    const target = goal.getByRole('textbox', { name: 'Target', exact: true });
-    const actionsOf = (group) => ({ cancel: group.getByRole('button', { name: 'Cancel', exact: true }), save: group.getByRole('button', { name: 'Save', exact: true }) });
-    const goalButtons = actionsOf(goal);
-    const recurrenceButtons = actionsOf(recurrence);
-    await expect(goalButtons.save).toBeHidden();
-    await expect(recurrenceButtons.save).toBeHidden();
+    const body = panel.locator('.editor-panel__body');
+    const bar = panel.locator('[data-part="config-actions"]');
+    const cancel = bar.getByRole('button', { name: 'Cancel', exact: true });
+    const save = bar.getByRole('button', { name: 'Save', exact: true });
+    const goalLine = panel.locator('[data-part="goal-line"]');
+    const target = panel.getByRole('textbox', { name: 'Target', exact: true });
+    const every = panel.getByLabel('Every', { exact: true });
+    const description = panel.getByLabel('Description');
+    await expect(bar).toBeHidden();
+    await expect(panel.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
 
-    // Editing shows Cancel, secondary, then Save, primary, on one row under the group, ending at its fields' right edge.
+    // One draft: Description, Goal, and Recurrence change; the hints follow the draft, and nothing is stored yet.
+    await description.fill('Buy blue paint');
     await pick(panel, 'At least');
     await target.fill('4');
     await pick(panel, 'Week');
-    const every = recurrence.getByLabel('Every', { exact: true });
     await every.fill('2');
-    const zone = recurrence.getByLabel('Timezone', { exact: true });
-    for (const theme of ['light', 'dark']) {
-      if (process.env.SCREENSHOTS) {
+    await expect(goalLine).toHaveText('Each week succeeds at 4 checks or more.');
+    await expect(panel.locator('[data-part="window-note"]')).toHaveText('Each week ends the window, so Due hides.');
+    await expect(page.locator('.task-row', { hasText: 'Buy blue paint' })).toHaveCount(0);
+    await expect(panel.locator('.task-editor__heading-text')).toHaveText('Buy paint');
+    await expect(bar).toBeVisible();
+
+    // The bar stays at the bottom of the panel while the tab scrolls: Cancel, secondary, then Save, primary.
+    for (const position of ['top', 'bottom']) {
+      await body.evaluate((element, where) => element.scrollTo(0, where === 'top' ? 0 : element.scrollHeight), position);
+      const [barBox, bodyBox] = await Promise.all([bar.boundingBox(), body.boundingBox()]);
+      expect(Math.abs(barBox.y + barBox.height - (bodyBox.y + bodyBox.height)), position).toBeLessThanOrEqual(2);
+      await expect(save).toBeInViewport();
+    }
+    await expect(cancel).toHaveClass('button button--secondary');
+    await expect(save).toHaveClass('button');
+    await expectTopAligned(cancel, save);
+    expect((await cancel.boundingBox()).x).toBeLessThan((await save.boundingBox()).x);
+    await expectRightAligned(save, description);
+    await expectRightAligned(save, panel.getByLabel('Goal', { exact: true }));
+    // The two buttons sit closer to each other than the bar's top edge sits to the content above it.
+    const [cancelBox, saveBox, barBox] = await Promise.all([cancel.boundingBox(), save.boundingBox(), bar.boundingBox()]);
+    expect(saveBox.x - (cancelBox.x + cancelBox.width)).toBeLessThan(barBox.width / 4);
+    if (process.env.SCREENSHOTS) {
+      for (const theme of ['light', 'dark']) {
         await page.evaluate((value) => {
           document.documentElement.dataset.theme = value;
         }, theme);
-        await goal.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${process.env.SCREENSHOTS}-goal-${width}-${theme}.png` });
-        await zone.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: `${process.env.SCREENSHOTS}-recurrence-${width}-${theme}.png` });
+        await body.evaluate((element) => element.scrollTo(0, 0));
+        await page.screenshot({ path: `${process.env.SCREENSHOTS}-${width}-${theme}-top.png` });
+        await body.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+        await page.screenshot({ path: `${process.env.SCREENSHOTS}-${width}-${theme}-bottom.png` });
       }
+      await page.evaluate(() => delete document.documentElement.dataset.theme);
     }
-    await page.evaluate(() => delete document.documentElement.dataset.theme);
-    for (const [group, buttons, last] of [[goal, goalButtons, goalLine], [recurrence, recurrenceButtons, zone]]) {
-      await expect(buttons.cancel).toHaveClass('button button--secondary');
-      await expect(buttons.save).toHaveClass('button');
-      await expectTopAligned(buttons.cancel, buttons.save);
-      await expectStackedBelow(last, buttons.save);
-      expect((await buttons.cancel.boundingBox()).x).toBeLessThan((await buttons.save.boundingBox()).x);
-      await expectRightAligned(buttons.save, group.locator('select').first());
-    }
-    await expectRightAligned(goalButtons.save, target);
-    await expectCloserThan(goalLine, goalButtons.save, recurrence.getByLabel('Recurrence', { exact: true }));
 
-    // Nothing saves until Save; the goal line still describes the stored goal.
-    await expect(goalLine).toHaveText('The task succeeds at 1 check or more.');
-    await goalButtons.save.click();
-    await expect(goalLine).toHaveText('The task succeeds at 4 checks or more.');
-    await expect(goalButtons.save).toBeHidden();
-    await expect(panel.getByLabel('Goal', { exact: true })).toBeFocused();
-
-    // Enter in a field saves the recurrence; the Time window then names the period.
-    await every.press('Enter');
-    await expect(recurrenceButtons.save).toBeHidden();
-    await expect(panel.locator('[data-part="window-note"]')).toBeVisible();
-
-    // Cancel and Escape restore the group and keep the panel open.
-    await target.fill('9');
-    await goalButtons.cancel.click();
+    // Other tabs keep the draft and hide the bar.
+    await showTab(panel, 'Status');
+    await expect(bar).toBeHidden();
+    await showTab(panel, 'Configuration');
     await expect(target).toHaveValue('4');
-    await expect(goalButtons.save).toBeHidden();
+    await expect(bar).toBeVisible();
+
+    // Escape in a changed field restores that field only; Escape elsewhere asks first.
     await every.fill('5');
     await every.press('Escape');
     await expect(every).toHaveValue('2');
-    await expect(recurrenceButtons.save).toBeHidden();
+    await expect(bar).toBeVisible();
     await expect(panel).toBeVisible();
-
-    // Closing the panel with a draft asks first; Keep editing keeps it, Discard drops it.
-    await target.fill('7');
-    const close = panel.getByRole('button', { name: 'Close the task editor' });
-    await close.click();
+    await panel.getByLabel('Goal', { exact: true }).press('Escape');
     const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Keep editing' }).click();
     await expect(dialog).toHaveCount(0);
+
+    // Save stores every change at once and hides the bar; focus returns to the field focused before.
+    await every.focus();
+    await save.click();
+    await expect(bar).toBeHidden();
+    await expect(every).toBeFocused();
+    await expect(page.locator('.task-row', { hasText: 'Buy blue paint' })).toHaveCount(1);
+    await expect(panel.locator('.task-editor__heading-text')).toHaveText('Buy blue paint');
+
+    // Cancel restores every field; closing with changes asks, and Discard drops them.
+    await target.fill('9');
+    await description.fill('Buy red paint');
+    await cancel.click();
+    await expect(target).toHaveValue('4');
+    await expect(description).toHaveValue('Buy blue paint');
+    await expect(bar).toBeHidden();
+    await target.fill('7');
+    const close = panel.getByRole('button', { name: 'Close the task editor' });
+    await close.click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Keep editing' }).click();
     await expect(target).toHaveValue('7');
     await close.click();
     await dialog.getByRole('button', { name: 'Discard' }).click();
     await expect(panel).toHaveCount(0);
 
-    // The saved goal and recurrence stay; the discarded target does not, and an unchanged editor closes at once.
-    const reopened = await openEditor(page);
+    // The saved draft survives a reload; the discarded target does not.
+    await page.reload();
+    const reopened = await openEditor(page, 'Buy blue paint');
     await showTab(reopened, 'Configuration');
     await expect(reopened.getByRole('textbox', { name: 'Target', exact: true })).toHaveValue('4');
     await expect(reopened.getByLabel('Recurrence', { exact: true })).toHaveValue('week');
@@ -1001,6 +1034,7 @@ test('ticks a target-3 task to 3/3 and edits its deadline through the lifecycle 
   await panel.getByLabel('Due date', { exact: true }).fill('2030-05-06');
   await panel.getByLabel('Due time', { exact: true }).fill('18:00');
   await panel.getByLabel('Due time', { exact: true }).blur();
+  await saveDraft(panel);
   const due = new Date(2030, 4, 6, 18, 0).toISOString();
   const read = () => page.evaluate(async (taskId) => {
     const { openStore } = await import('/js/store/db.js');
@@ -1146,27 +1180,21 @@ for (const width of [390, 1280]) {
 test('logs kcal past an at-most limit, sees the orange box, undoes the entry, and sees it clear (TSK-21, TSK-22)', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
-  const taskId = await seed(page);
+  await seed(page);
   const panel = await openEditor(page);
   await showTab(panel, 'Configuration');
   const dueDate = panel.getByLabel('Due date', { exact: true });
   await dueDate.fill('2030-05-06');
   await panel.getByLabel('Due time', { exact: true }).fill('18:00');
   await panel.getByLabel('Due time', { exact: true }).blur();
-  await expect.poll(() => page.evaluate(async (id) => {
-    const { openStore } = await import('/js/store/db.js');
-    const store = await openStore();
-    const task = await store.getTask(id);
-    store.close();
-    return task['lifecycle-rules']['due-time'];
-  }, taskId)).not.toBeNull();
+  // The due time and the At most goal it allows commit together in one draft.
   await pick(panel, 'At most');
   await panel.getByLabel('Measure').selectOption('amount');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600');
   const unit = panel.getByLabel('Unit', { exact: true });
   await unit.fill('kcal');
-  await saveGroup(panel, 'goal');
+  await saveDraft(panel);
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('kcal or less.');
 
   await showTab(panel, 'Status');
@@ -1240,7 +1268,7 @@ test('logs kcal past an at-most limit, sees the orange box, undoes the entry, an
   expect(problems).toEqual([]);
 });
 
-test('typing a due date by keyboard saves nothing until focus leaves the due fields', async ({ page }) => {
+test('typing a due date by keyboard writes nothing until Save, not even once focus leaves the due fields', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
   const id = await seed(page);
@@ -1263,12 +1291,15 @@ test('typing a due date by keyboard saves nothing until focus leaves the due fie
   const [year, month, day] = (await date.inputValue()).split('-').map(Number);
   expect(year).toBe(2026);
   await panel.getByLabel('Description').focus();
+  await page.waitForTimeout(300);
+  expect(await stored()).toBeNull();
+  await saveDraft(panel);
   const expected = await page.evaluate(([y, m, d]) => new Date(y, m - 1, d, 9, 30).toISOString(), [year, month, day]);
   await expect.poll(stored).toBe(expected);
   expect(problems).toEqual([]);
 });
 
-test('the Add to list box adds the task to an existing list or a new one, and chips remove it (TSK-8)', async ({ page }) => {
+test('the Add to list box drafts adding the task to an existing list or a new one, and chips removing it, until Save (TSK-8)', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(WIDE);
   await seed(page);
@@ -1285,9 +1316,14 @@ test('the Add to list box adds the task to an existing list or a new one, and ch
   await box.fill('Garden');
   await panel.getByRole('option', { name: 'Create list "Garden"' }).click();
   await expect(chips).toHaveText(['Garden', 'Home']);
-  await expect(page.locator('.app__sidebar .nav-item--list', { hasText: 'Garden' })).toHaveCount(1);
+  const garden = page.locator('.app__sidebar .nav-item--list', { hasText: 'Garden' });
+  await expect(garden).toHaveCount(0);
   await panel.getByRole('button', { name: 'Remove from Home' }).click();
   await expect(chips).toHaveText(['Garden']);
+  await expect(box).toBeFocused();
+  await saveDraft(panel);
+  await expect(garden).toHaveCount(1);
+  await expect(panel.locator('[data-part="config-actions"]')).toBeHidden();
   await page.reload();
   await showTab(panel, 'Configuration');
   await expect(panel.locator('.chip-list .chip')).toHaveText(['Garden']);
@@ -1526,21 +1562,22 @@ test('a weekly at-most kcal goal with a start time saves as lifecycle rules and 
   const panel = await openEditor(page);
   await showTab(panel, 'Configuration');
   await pick(panel, 'At most');
-  await saveGroup(panel, 'goal');
+  await saveDraft(panel);
   await expect(panel.getByText('At most needs a due time or a recurrence.')).toBeVisible();
   await pick(panel, 'Year');
   await pick(panel, 'Week');
-  await saveGroup(panel, 'recurrence');
+  await saveDraft(panel);
   await pick(panel, 'At most');
   await panel.getByLabel('Measure').selectOption('amount');
   const target = panel.getByRole('textbox', { name: 'Target', exact: true });
   await target.fill('1600.5');
   const unit = panel.getByLabel('Unit', { exact: true });
   await unit.fill('kcal');
-  await saveGroup(panel, 'goal');
+  await saveDraft(panel);
   const start = panel.getByLabel('Starts', { exact: true });
   await start.fill('2030-05-06T09:30');
   await start.blur();
+  await saveDraft(panel);
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('Each week succeeds at');
   await expect(panel.locator('[data-part="goal-line"]')).toContainText('kcal or less.');
   await expect(panel.getByLabel('Due date', { exact: true })).toBeHidden();
@@ -1612,7 +1649,7 @@ test.describe('recurring tasks in local mode', () => {
     await showTab(panel, 'Configuration');
     await pick(panel, 'Week');
     await expect(panel.getByLabel('Timezone')).toHaveValue('Europe/Brussels');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Weekly');
     await showTab(panel, 'Status');
     await panel.getByRole('button', { name: 'Check off', exact: true }).click();
@@ -1646,7 +1683,7 @@ test.describe('note links in local mode', () => {
     const panel = await openEditor(page);
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await expect(page.locator('.task-row', { hasText: 'Buy paint' }).locator('.task-row__repeat')).toHaveText('Daily');
     await showTab(panel, 'Notes');
     for (const text of ['Watered the roses.', 'Pruned the hedge.']) {
@@ -1704,7 +1741,7 @@ for (const width of [390, 1280]) {
     const panel = await openEditor(page);
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await showTab(panel, 'Notes');
 
     const source = [
@@ -2708,12 +2745,12 @@ test.describe('History Stats button of a recurring task (STAT-1)', () => {
     // Setting a Recurrence adds the button; Never removes it again.
     await showTab(panel, 'Configuration');
     await pick(panel, 'Day');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await showTab(panel, 'History');
     await expect(summary.getByRole('link', { name: 'Stats', exact: true })).toBeVisible();
     await showTab(panel, 'Configuration');
     await pick(panel, 'Never');
-    await saveGroup(panel, 'recurrence');
+    await saveDraft(panel);
     await showTab(panel, 'History');
     await expect(panel.getByRole('link', { name: 'Stats', exact: true })).toHaveCount(0);
     expect(problems).toEqual([]);

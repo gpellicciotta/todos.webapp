@@ -329,7 +329,7 @@ test.describe('List screen', () => {
     expect(problems).toEqual([]);
   });
 
-  test('the Lists section of the editor Configuration tab removes a task from the list, and its row leaves (TSK-8)', async ({ page }) => {
+  test('the Lists section of the editor Configuration tab removes a task from the list on Save, and its row leaves (TSK-8)', async ({ page }) => {
     const problems = watch(page);
     const listId = await openList(page);
     const row = page.locator('.list-view .task-row', { hasText: 'Buy paint' });
@@ -338,6 +338,8 @@ test.describe('List screen', () => {
     await expect(panel.getByLabel('Description')).toHaveValue('Buy paint');
     await panel.getByRole('tab', { name: 'Configuration' }).click();
     await panel.getByRole('button', { name: 'Remove from Home' }).click();
+    await expect(row).toHaveCount(1);
+    await panel.locator('[data-part="config-actions"]').getByRole('button', { name: 'Save', exact: true }).click();
     await expect(row).toHaveCount(0);
     expect(await rows(page)).toEqual(['Clean the gutters', 'Fix the door']);
     const members = await page.evaluate(async (id) => {

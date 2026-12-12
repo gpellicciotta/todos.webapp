@@ -1,7 +1,7 @@
 import { listFoods } from '../core/foods.js';
 import { readFoodCatalogue } from '../core/preferences.js';
 /**
- * Task editor: every field of one task, saved on change, with no Save button.
+ * Task editor: every field of one task. Status, Notes, and History act at once; Configuration holds one draft.
  *
  * Four tabs under the header split the sections, with the vendored tabs.js; each open starts on Status (`TSK-18`).
  * Status: period navigation (`‹`, `›`, `Today`) on recurring tasks (`TSK-25`), the progress box with its meter and verdict,
@@ -19,18 +19,21 @@ import { readFoodCatalogue } from '../core/preferences.js';
  * Edit entries button opens Status at that period with focus on the period title (`TSK-17`, `TSK-25`).
  * Above the tabs, the description heads every tab (`TSK-23`).
  * A field error on a hidden tab, such as a late validation failure, selects that tab.
+ * Every Configuration field belongs to one draft (T0450): nothing is stored until Save, and Cancel restores every field.
+ * Save and Cancel sit in a bar fixed to the bottom of the panel, shown on Configuration while the draft has changes.
+ * Enter in a single-line field saves; Escape in a changed field restores it, and elsewhere the panel asks first.
+ * The goal line and the window note describe the draft; the Danger zone still acts at once.
  * Goal, recurrence, start, due, and overdue behavior edit the lifecycle rules. The goal is a plain check, or at least or
  * at most a target of checks, time, an amount, or a reading; At most needs a due time or a recurrence.
  * Recurrence makes the task recurring by day, week, month, or year in the browser's timezone; a recurring task then
  * shows its interval, end date, end count, and timezone, and Never stops it. Past its period end, the status shows
  * the display rule's `ready` with count 0 until the roll-over. History lists the occurrences and events on request.
- * An invalid value shows a field error and saves nothing.
+ * An invalid value shows a field error, and Save then stores nothing.
  * A deleted task opens read-only with a Restore banner (`BIN-6`); an unknown task closes with a toast.
  * A viewer sees every field read-only under a banner naming the list owner, and only the task owner or the owner of a
  * list holding the task may cancel or delete it; the lists offered follow the roles (`SHR-4`, `SHR-5`).
- * Store changes, also from other tabs, fill the fields again, except a focused or invalid one;
- * a focused field left unchanged then shows the newest value. The due date and time save once focus leaves them,
- * since a date field changes on each typed digit, such as year 0202 on the way to 2026.
+ * Store changes, also from other tabs, fill the fields again, except a drafted, focused, or invalid one;
+ * a focused field left unchanged then shows the newest value once it loses the focus.
  * The panel shows once the task, its lists, notes, and entries are filled; server reads get `SERVER_WAIT` to answer,
  * after which local data shows and a late reply updates it in place.
  * Once shown, the editor focuses the selected tab, except while the add field holds the focus on a wide screen:
@@ -275,19 +278,46 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   let destroyed = false;
   // At least with a plain check goal looks like Check, so the choice of At least is kept until the goal differs.
   let pickedAtLeast = false;
+  // The stored value each Configuration control shows; a control whose value differs holds a draft.
   const shown = new Map();
-  // The values each save helper last handled, so closing never saves them again, such as after Escape.
-  const saved = new Map();
+  // The newest stored value of a focused control left unchanged, which it shows once it loses the focus.
+  const latest = new Map();
+  // Save is storing the draft: its values count as shown, so a fill meanwhile keeps them.
+  let saving = false;
 
   /**
-   * Put a stored value into a control, remembering it, so leaving the control unchanged can show a newer one.
-   * @param {HTMLInputElement|HTMLTextAreaElement} control the control
+   * Put a stored value into a control, remembering it, so a different value reads as a draft.
+   * @param {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement} control the control
    * @param {string} value the value
    */
   const put = (control, value) => {
     control.value = value;
     shown.set(control, value);
-    saved.delete(control);
+    latest.delete(control);
+  };
+
+  /**
+   * Fill a control with a newer stored value, keeping a drafted, focused, or invalid value in place.
+   * A drafted value then compares with the newer stored one; a focused one shows it once it loses the focus.
+   * @param {HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement} control the control
+   * @param {string} value the stored value
+   */
+  const refill = (control, value) => {
+    if (saving) {
+      return;
+    }
+    if (!shown.has(control)) {
+      put(control, value);
+    }
+    else if (control.value !== shown.get(control) || control.getAttribute('aria-invalid') === 'true') {
+      shown.set(control, value);
+    }
+    else if (control === doc.activeElement) {
+      latest.set(control, value);
+    }
+    else {
+      put(control, value);
+    }
   };
 
   /**
@@ -297,28 +327,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   function fail(error) {
     console.error('Task editor change failed:', error);
     toaster.show(STRINGS.failed);
-  }
-
-  /**
-   * Store task changes; a validation failure shows on the field, other failures in a toast.
-   * @param {object} changes the changed fields
-   * @param {{setError: Function}} [field] the field that shows a validation failure
-   * @param {'updateTask'|'updateRules'} [operation] the store method: task fields or lifecycle rules
-   * @returns {Promise<void>}
-   */
-  async function save(changes, field, operation = 'updateTask') {
-    try {
-      await store[operation](taskId, changes);
-      field?.setError(null);
-    }
-    catch (error) {
-      if (error?.name === 'ValidationError' && field) {
-        field.setError(error.message);
-      }
-      else {
-        fail(error);
-      }
-    }
   }
 
   const banner = el(doc, 'div', 'banner');
@@ -427,22 +435,16 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
 
   const description = createEditorField(doc, { label: STRINGS.description, name: 'description', tag: 'textarea' });
   descriptionSection.append(description.element);
-  /** Save the description; an empty or too long one is a field error. */
-  function saveDescription() {
-    saved.set(description.control, description.control.value);
+  /**
+   * Check the drafted description.
+   * @returns {string|null} the error of an empty or too long description, or null
+   */
+  function descriptionError() {
     const value = description.control.value.trim();
-    const error = !value ? STRINGS.required : value.length > DESCRIPTION_MAX ? STRINGS.tooLong : null;
-    description.setError(error);
-    if (!error) {
-      save({ description: value }, description);
-    }
+    return !value ? STRINGS.required : value.length > DESCRIPTION_MAX ? STRINGS.tooLong : null;
   }
-  description.control.addEventListener('change', saveDescription);
-  description.control.addEventListener('blur', () => {
-    if (task && description.control.value === shown.get(description.control)) {
-      put(description.control, task.description);
-    }
-  });
+  // The error shows once the field changes; Save checks it again.
+  description.control.addEventListener('change', () => description.setError(descriptionError()));
 
   const statusLine = el(doc, 'h2', 'task-editor__status');
   statusLine.tabIndex = -1;
@@ -936,110 +938,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    */
   const changedRules = (rules, next) => Object.fromEntries(Object.entries(next).filter(([name, value]) => (rules[name] ?? null) !== value));
 
-  /**
-   * Make a group of coupled fields commit with Save and Cancel (Rule 2). Its controls hold a draft until Save or Enter
-   * stores it in one rule edit; Cancel or Escape restores every field. Cancel and Save show while it holds a change.
-   * @param {object} options the group
-   * @param {string} options.name the group name, which names the button row `{{name}}-actions`
-   * @param {HTMLElement[]} options.controls the controls whose values form the draft
-   * @param {HTMLElement} options.first the control that gets the focus once the buttons hide
-   * @param {() => object|null} options.read checks the draft: its rule changes, or null once it showed the errors
-   * @param {() => void} options.restore shows the stored values again, without errors
-   * @param {(error: Error) => {setError: Function}} options.fieldOf the field that shows a validation failure of the store
-   * @param {() => void} [options.show] shows the parts the draft needs, after any change of it
-   * @returns {{element: HTMLElement, busy: () => boolean, dirty: () => boolean, update: () => void}} the group
-   */
-  function draftGroup({ name, controls, first, read, restore, fieldOf, show = () => {} }) {
-    const element = part(`${name}-actions`);
-    element.classList.add('task-editor__actions');
-    element.hidden = true;
-    const cancel = el(doc, 'button', 'button button--secondary', STRINGS.cancel);
-    const save = el(doc, 'button', 'button', STRINGS.save);
-    for (const [button, action] of [[cancel, 'cancel'], [save, 'save']]) {
-      button.type = 'button';
-      button.dataset.action = `${action}-${name}`;
-    }
-    element.append(cancel, save);
-    let saving = false;
-    const visibleControl = (control) => !control.closest('[data-part][hidden], .task-editor__recurrence[hidden]');
-    const dirty = () => Boolean(task) && !readOnly && !saving && controls.some((control) => visibleControl(control) && shown.has(control) && control.value !== shown.get(control));
-    const update = () => {
-      element.hidden = !dirty();
-    };
-    // A button that hides, or a part that a restored mode hides, passes the focus to the first control.
-    const refocus = (fromButton = false) => {
-      const focused = doc.activeElement;
-      if (fromButton || !focused || focused === doc.body || element.contains(focused) || focused.closest('[hidden]')) {
-        first.focus();
-      }
-    };
-    const undo = (fromButton = false) => {
-      restore();
-      show();
-      update();
-      refocus(fromButton);
-    };
-    async function commit(fromButton = false) {
-      if (!dirty()) {
-        return;
-      }
-      const changes = read();
-      if (!changes) {
-        return;
-      }
-      // The store saves the draft as the shown value, so a fill keeps it meanwhile; a refused one comes back as a draft.
-      const before = controls.map((control) => shown.get(control));
-      for (const control of controls) {
-        shown.set(control, control.value);
-      }
-      saving = true;
-      update();
-      refocus(fromButton);
-      if (Object.keys(changes).length === 0) {
-        saving = false;
-        show();
-        return;
-      }
-      try {
-        await store.updateRules(taskId, changes);
-        saving = false;
-        refresh();
-      }
-      catch (error) {
-        saving = false;
-        controls.forEach((control, index) => shown.set(control, before[index]));
-        update();
-        if (error?.name === 'ValidationError') {
-          fieldOf(error).setError(error.message);
-        }
-        else {
-          fail(error);
-        }
-      }
-    }
-    cancel.addEventListener('click', () => undo(true));
-    save.addEventListener('click', () => commit(true));
-    for (const control of [...controls, cancel, save]) {
-      control.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && dirty()) {
-          // The panel skips a handled Escape, so only the draft goes.
-          event.preventDefault();
-          undo();
-        }
-        else if (event.key === 'Enter' && controls.includes(control) && !event.isComposing) {
-          event.preventDefault();
-          commit();
-        }
-      });
-    }
-    for (const type of ['input', 'change']) {
-      for (const control of controls) {
-        control.addEventListener(type, update);
-      }
-    }
-    return { element, busy: () => saving || dirty(), dirty, update };
-  }
-
   // Goal: a drop-down of Check, At least, and At most, then measure, target, and unit for the last two.
   const goalMode = createEditorField(doc, { label: STRINGS.goal, name: 'goal-mode', tag: 'select', choices: [['check', STRINGS.check], ['at-least', STRINGS.atLeast], ['at-most', STRINGS.atMost]].map(([value, label]) => ({ value, label })) });
   goalMode.element.querySelector('.field__label').classList.add('editor-panel__section-title');
@@ -1090,35 +988,54 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return rules['goal-direction'] === 'at-most' ? 'at-most' : plain && !pickedAtLeast ? 'check' : 'at-least';
   }
 
-  /** Show the goal parts the drafted mode and measure need, and what the stored goal succeeds at. */
-  function showGoal() {
+  /**
+   * Read the goal that the draft describes; a target the draft cannot hold yet leaves the stored goal.
+   * @returns {{kind: string, amount: number, unitName: string, atMost: boolean}} the goal
+   */
+  function draftGoal() {
     const rules = task['lifecycle-rules'];
+    const stored = { kind: rules['goal-measure'] ?? 'checks', amount: rules['goal-target'], unitName: rules['goal-unit']?.trim() ?? '',
+      atMost: rules['goal-direction'] === 'at-most' };
+    const mode = goalMode.control.value;
+    if (mode === 'check') {
+      return { kind: 'checks', amount: 1, unitName: '', atMost: false };
+    }
+    const kind = measure.control.value;
+    const typed = targetOf(kind);
+    const amount = kind === 'time' ? draftSeconds() : typed.error ? null : typed.value;
+    if (amount === null) {
+      return stored;
+    }
+    return { kind, amount, unitName: ['amount', 'reading'].includes(kind) ? unit.control.value.trim() : '', atMost: mode === 'at-most' };
+  }
+
+  /** Show the goal parts the drafted mode and measure need, and what the drafted goal succeeds at. */
+  function showGoal() {
     const detailed = goalMode.control.value !== 'check';
     const kind = measure.control.value;
     measurePart.hidden = !detailed;
     targetPart.hidden = !detailed || kind === 'time';
     timePart.hidden = !detailed || kind !== 'time';
     unitPart.hidden = !detailed || !['amount', 'reading'].includes(kind);
-    const stored = rules['goal-measure'] ?? 'checks';
-    const amount = rules['goal-target'];
-    const unitName = rules['goal-unit']?.trim() ?? '';
-    const words = stored === 'checks' ? STRINGS.checkWord(amount) : stored === 'time' ? durationWords(amount)
-      : `${amount.toLocaleString(locale, { maximumFractionDigits: 3 })}${unitName ? ` ${unitName}` : ''}`;
-    goalLine.textContent = STRINGS.succeeds(STRINGS.subject(isRecurring(rules) ? rules['recurrence-unit'] : ''), words, rules['goal-direction'] === 'at-most');
+    const goal = draftGoal();
+    const words = goal.kind === 'checks' ? STRINGS.checkWord(goal.amount) : goal.kind === 'time' ? durationWords(goal.amount)
+      : `${goal.amount.toLocaleString(locale, { maximumFractionDigits: 3 })}${goal.unitName ? ` ${goal.unitName}` : ''}`;
+    goalLine.textContent = STRINGS.succeeds(STRINGS.subject(recurrenceUnit.control.value), words, goal.atMost);
   }
 
   /**
    * Put the stored goal into its controls.
    * @param {object} rules the lifecycle rules
+   * @param {typeof put} set puts a value, or refills it around a draft
    */
-  function fillGoal(rules) {
+  function fillGoal(rules, set) {
     const amount = rules['goal-target'];
-    put(goalMode.control, modeOf(rules));
-    put(measure.control, rules['goal-measure'] ?? 'checks');
-    put(target.control, String(amount));
-    put(hours.control, String(Math.floor(amount / 3600)));
-    put(minutes.control, String(Math.floor((amount % 3600) / 60)));
-    put(unit.control, rules['goal-unit']?.trim() ?? '');
+    set(goalMode.control, modeOf(rules));
+    set(measure.control, rules['goal-measure'] ?? 'checks');
+    set(target.control, String(amount));
+    set(hours.control, String(Math.floor(amount / 3600)));
+    set(minutes.control, String(Math.floor((amount % 3600) / 60)));
+    set(unit.control, rules['goal-unit']?.trim() ?? '');
   }
 
   /**
@@ -1154,17 +1071,22 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Check the goal draft; a field error or an At most without a window end stops it.
+   * Read a drafted time target as seconds, without moving minutes or showing errors.
+   * @returns {number|null} the seconds, or null for a target that Save would refuse
+   */
+  function draftSeconds() {
+    const [h, m] = [hours.control.value.trim() || '0', minutes.control.value.trim() || '0'].map((text) => (/^\d+$/.test(text) ? Number(text) : NaN));
+    const value = h * 3600 + m * 60;
+    return (h === 0 || m <= 59) && targetFits('time', value) ? value : null;
+  }
+
+  /**
+   * Check the goal draft; a field error stops it. Save checks that an At most goal has a window end.
    * @returns {object|null} the changed rule fields, or null
    */
   function readGoal() {
     const rules = task['lifecycle-rules'];
     const mode = goalMode.control.value;
-    goalError.textContent = '';
-    if (mode === 'at-most' && !hasWindowEnd(rules)) {
-      goalError.textContent = STRINGS.atMostNeedsWindow;
-      return null;
-    }
     if (mode === 'check') {
       pickedAtLeast = false;
       return changedRules(rules, CHECK_GOAL);
@@ -1186,27 +1108,10 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     return changedRules(rules, { 'goal-direction': mode, 'goal-measure': kind, 'goal-target': value, ...(withUnit ? { 'goal-unit': unitName || null } : {}) });
   }
 
-  const goalGroup = draftGroup({
-    name: 'goal',
-    controls: [goalMode.control, measure.control, target.control, hours.control, minutes.control, unit.control],
-    first: goalMode.control,
-    read: readGoal,
-    restore() {
-      goalError.textContent = '';
-      for (const field of [measure, target, hours, minutes, unit]) {
-        field.setError(null);
-      }
-      fillGoal(task['lifecycle-rules']);
-    },
-    fieldOf: (error) => ({ 'goal-measure': measure, 'goal-unit': unit })[error.field] ?? (measure.control.value === 'time' ? minutes : target),
-    show: showGoal,
-  });
-  goalSection.append(goalMode.element, measurePart, targetPart, timePart, unitPart, goalLine, goalError, goalGroup.element);
+  goalSection.append(goalMode.element, measurePart, targetPart, timePart, unitPart, goalLine, goalError);
 
   goalMode.control.addEventListener('change', () => {
     goalError.textContent = '';
-    showGoal();
-    goalGroup.update();
   });
   // A target that the new measure cannot hold goes back to 1.
   measure.control.addEventListener('change', () => {
@@ -1214,8 +1119,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       target.control.value = '1';
       target.setError(null);
     }
-    showGoal();
-    goalGroup.update();
   });
   target.control.addEventListener('change', () => target.setError(targetOf(measure.control.value).error));
   hours.control.addEventListener('change', timeOf);
@@ -1278,28 +1181,24 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   /**
    * Put the stored recurrence into its controls.
    * @param {object} rules the lifecycle rules
+   * @param {typeof put} set puts a value, or refills it around a draft
    */
-  function fillRecurrence(rules) {
-    put(recurrenceUnit.control, rules['recurrence-unit'] ?? '');
+  function fillRecurrence(rules, set) {
+    set(recurrenceUnit.control, rules['recurrence-unit'] ?? '');
     for (const [field, name] of [[interval, 'recurrence-interval'], [endDate, 'recurrence-end-date'], [endCount, 'recurrence-end-count'], [zone, 'timezone']]) {
-      put(field.control, String(rules[name] ?? ''));
+      set(field.control, String(rules[name] ?? ''));
     }
   }
 
   /**
-   * Check the recurrence draft. Never stops the recurrence, unless an At most goal needs it; a first unit also sets
-   * interval 1 and the browser's timezone, which the unit change fills in.
+   * Check the recurrence draft. Never stops the recurrence; a first unit also sets interval 1 and the browser's
+   * timezone, which the unit change fills in. Save checks that an At most goal keeps a window end.
    * @returns {object|null} the changed rule fields, or null
    */
   function readRecurrence() {
     const rules = task['lifecycle-rules'];
     const value = recurrenceUnit.control.value || null;
-    goalError.textContent = '';
     if (!value) {
-      if (rules['goal-direction'] === 'at-most' && !rules['due-time']) {
-        goalError.textContent = STRINGS.atMostNeedsWindow;
-        return null;
-      }
       return changedRules(rules, { 'recurrence-unit': null });
     }
     const values = recurrenceChecks.map(([field, read, message]) => {
@@ -1316,23 +1215,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     });
   }
 
-  const recurrenceGroup = draftGroup({
-    name: 'recurrence',
-    controls: [recurrenceUnit.control, interval.control, endDate.control, endCount.control, zone.control],
-    first: recurrenceUnit.control,
-    read: readRecurrence,
-    restore() {
-      goalError.textContent = '';
-      for (const field of [recurrenceUnit, interval, endDate, endCount, zone]) {
-        field.setError(null);
-      }
-      fillRecurrence(task['lifecycle-rules']);
-    },
-    fieldOf: (error) => ({ 'recurrence-interval': interval, 'recurrence-end-date': endDate, 'recurrence-end-count': endCount, timezone: zone })[error.field]
-      ?? recurrenceUnit,
-    show: showRecurrence,
-  });
-  recurrenceSection.append(recurrenceUnit.element, recurrence, recurrenceGroup.element);
+  recurrenceSection.append(recurrenceUnit.element, recurrence);
 
   // A first unit of a one-off task starts every 1, in the browser's timezone, unless the draft already set them.
   recurrenceUnit.control.addEventListener('change', () => {
@@ -1344,8 +1227,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     }
     goalError.textContent = '';
-    showRecurrence();
-    recurrenceGroup.update();
   });
   interval.control.addEventListener('change', () => interval.setError(wholeOf(interval, intervalValid) === undefined ? STRINGS.intervalRange : null));
   endCount.control.addEventListener('change', () => endCount.setError(wholeOf(endCount, endCountValid) === undefined ? STRINGS.endCountRange : null));
@@ -1374,43 +1255,27 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   windowNote.hidden = true;
   windowSection.append(startPart, startText, duePart, overduePart, windowNote);
 
-  /** Save the start time once focus leaves it; a short year, or a start not before the due time or end date, is a field error. */
-  function saveStart() {
+  /**
+   * Check the drafted start time; a short year is a field error. Save checks it against the due time and end date.
+   * @returns {object|null} the start time rule, or null
+   */
+  function readStart() {
     const value = start.control.value;
-    saved.set(start.control, value);
-    const rules = task['lifecycle-rules'];
-    const year = Number(value.split('-')[0]);
-    const error = value && year < 1000 ? STRINGS.fullYear
-      : value && rules['due-time'] && new Date(value).getTime() >= Date.parse(rules['due-time']) ? STRINGS.startsFirst
-        : value && rules['recurrence-end-date'] && value.slice(0, 10) > rules['recurrence-end-date'] ? STRINGS.startsEnd : null;
+    const error = value && Number(value.split('-')[0]) < 1000 ? STRINGS.fullYear : null;
     start.setError(error);
-    if (!error) {
-      save({ 'start-time': value ? new Date(value).toISOString() : null }, start, 'updateRules');
-    }
+    return error ? null : { 'start-time': value ? new Date(value).toISOString() : null };
   }
-  start.control.addEventListener('blur', () => {
-    if (!task) {
-      return;
-    }
-    if (start.control.value === shown.get(start.control)) {
-      put(start.control, startValue(task['lifecycle-rules']['start-time']));
-    }
-    else if (start.control.value !== saved.get(start.control)) {
-      saveStart();
-    }
-  });
 
-  /** Save the due date and time; a time without a date or a year below 1000 is a field error. */
-  function saveDue() {
+  /**
+   * Check the drafted due date and time; a time without a date or a year below 1000 is a field error.
+   * @returns {object|null} the due time rule, a date alone for a date-only due time, or null
+   */
+  function readDue() {
     const [day, clock] = [date.control.value, time.control.value];
-    saved.set(date.control, day);
-    saved.set(time.control, clock);
-    const rules = task['lifecycle-rules'];
-    const error = !day && clock ? STRINGS.dateFirst : day && Number(day.split('-')[0]) < 1000 ? STRINGS.fullYear
-      : !day && rules['goal-direction'] === 'at-most' && !isRecurring(rules) ? STRINGS.atMostNeedsWindow : null;
+    const error = !day && clock ? STRINGS.dateFirst : day && Number(day.split('-')[0]) < 1000 ? STRINGS.fullYear : null;
     date.setError(error);
     if (error) {
-      return;
+      return null;
     }
     let value = day || null;
     if (day && clock) {
@@ -1418,30 +1283,31 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       const [hoursOfDay, minutesOfDay] = clock.split(':').map(Number);
       value = new Date(year, month - 1, dayOfMonth, hoursOfDay, minutesOfDay).toISOString();
     }
-    save({ 'due-time': value }, date, 'updateRules');
+    return { 'due-time': value };
   }
-  dueRow.addEventListener('focusout', () => setTimeout(() => {
-    if (destroyed || dueRow.contains(doc.activeElement) || !task) {
-      return;
-    }
-    if (date.control.value === shown.get(date.control) && time.control.value === shown.get(time.control)) {
-      const due = dueParts(task['lifecycle-rules']['due-time']);
-      put(date.control, due.date);
-      put(time.control, due.time);
-      date.setError(null);
-    }
-    else {
-      saveDue();
-    }
-  }));
   clear.addEventListener('click', () => {
     date.control.value = '';
     time.control.value = '';
-    saveDue();
+    date.setError(null);
     date.control.focus();
+    updateDraft();
   });
 
-  overdue.addEventListener('change', (event) => save({ 'overdue-handling': event.target.value }, null, 'updateRules'));
+  // The drafted and the stored When overdue choice, keep or fail; the radio that last changed holds the draft.
+  let draftOverdue = 'keep';
+  let shownOverdue = 'keep';
+  const overdueValue = () => draftOverdue;
+  overdue.addEventListener('change', (event) => {
+    draftOverdue = event.target.value;
+  });
+  /**
+   * Check a When overdue choice, as the draft.
+   * @param {string} value keep or fail
+   */
+  const checkOverdue = (value) => {
+    draftOverdue = value;
+    overdue.querySelector(`input[value="${value}"]`).checked = true;
+  };
 
   const chips = el(doc, 'ul', 'chip-list');
   const combo = createEditorField(doc, { label: STRINGS.addToList, name: 'add-to-list' });
@@ -1463,6 +1329,55 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   listsSection.append(comboBox);
   let options = [];
   let active = -1;
+  // The drafted list changes: lists to join, by id or by the name of a list to create, and lists to leave.
+  const listDraft = { adds: [], removes: new Set() };
+
+  /**
+   * Name the lists the draft holds the task in.
+   * @returns {string[]} the list ids, without the lists to create
+   */
+  function draftMembers() {
+    const ids = members.filter((id) => !listDraft.removes.has(id));
+    for (const add of listDraft.adds) {
+      if (add.id && !ids.includes(add.id)) {
+        ids.push(add.id);
+      }
+    }
+    return ids;
+  }
+
+  /** Show a chip for each list of the draft, the lists to create included, by name. */
+  function renderChips() {
+    const held = draftMembers();
+    const joined = [
+      ...lists.filter((list) => held.includes(list.id)).map((list) => ({ list, name: list.name })),
+      ...listDraft.adds.filter((add) => !add.id).map((add) => ({ add, name: add.create })),
+    ].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    chips.replaceChildren(...joined.map(({ list, add, name }) => {
+      const item = doc.createElement('li');
+      const chip = el(doc, 'span', 'chip chip--removable', name);
+      const button = el(doc, 'button', 'chip__remove');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${STRINGS.removeFrom}${name}`);
+      button.disabled = Boolean(list) && !can(listRole(list), 'remove-from-list');
+      button.append(spriteIcon(doc, 'close'));
+      button.addEventListener('click', () => {
+        const drafted = add ?? listDraft.adds.find((candidate) => candidate.id === list.id);
+        if (drafted) {
+          listDraft.adds.splice(listDraft.adds.indexOf(drafted), 1);
+        }
+        else {
+          listDraft.removes.add(list.id);
+        }
+        renderChips();
+        input.focus();
+        updateDraft();
+      });
+      chip.append(button);
+      item.append(chip);
+      return item;
+    }));
+  }
 
   /**
    * Show or hide the options that match the typed text: free lists, then Create list for a new name.
@@ -1471,9 +1386,11 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   function showOptions(show) {
     const text = input.value.trim();
     const lower = text.toLocaleLowerCase();
-    options = lists.filter((list) => !members.includes(list.id) && can(listRole(list), 'add-to-list') && list.name.toLocaleLowerCase().includes(lower))
+    const held = draftMembers();
+    options = lists.filter((list) => !held.includes(list.id) && can(listRole(list), 'add-to-list') && list.name.toLocaleLowerCase().includes(lower))
       .map((list) => ({ list, label: list.name }));
-    if (text && !lists.some((list) => list.name.trim().toLocaleLowerCase() === lower)) {
+    const named = (name) => name.trim().toLocaleLowerCase() === lower;
+    if (text && !lists.some((list) => named(list.name)) && !listDraft.adds.some((add) => add.create && named(add.create))) {
       options.push({ create: text, label: STRINGS.createList(text) });
     }
     active = Math.min(active, options.length - 1);
@@ -1497,27 +1414,22 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Add the task to a chosen list, creating the list first for a new name.
+   * Draft adding the task to a chosen list; a new name drafts creating the list too, which Save does first.
    * @param {{list?: object, create?: string}} option the chosen option
-   * @returns {Promise<void>}
    */
-  async function choose(option) {
-    try {
-      const listId = option.list?.id ?? (await store.createList({ name: option.create })).id;
-      await store.addToList(taskId, listId);
-      input.value = '';
-      active = -1;
-      combo.setError(null);
-      showOptions(false);
+  function choose(option) {
+    if (option.list && listDraft.removes.has(option.list.id)) {
+      listDraft.removes.delete(option.list.id);
     }
-    catch (error) {
-      if (error?.name === 'ValidationError') {
-        combo.setError(error.message);
-      }
-      else {
-        fail(error);
-      }
+    else {
+      listDraft.adds.push(option.list ? { id: option.list.id } : { create: option.create });
     }
+    input.value = '';
+    active = -1;
+    combo.setError(null);
+    showOptions(false);
+    renderChips();
+    updateDraft();
   }
 
   input.addEventListener('input', () => {
@@ -1591,6 +1503,277 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }, fail));
   danger.append(cancelTask, remove);
   dangerSection.append(danger);
+
+  // The Configuration draft (T0450): its Save and Cancel bar ends the tab and sticks to the bottom of the panel body.
+  const bar = part('config-actions');
+  bar.classList.add('task-editor__draft-bar');
+  bar.hidden = true;
+  const saveError = part('config-error', 'p');
+  saveError.classList.add('field__error');
+  saveError.setAttribute('role', 'status');
+  const barButtons = el(doc, 'div', 'task-editor__draft-buttons');
+  // Cancel is secondary and comes first, so the primary Save ends on the right.
+  const cancelDraftButton = el(doc, 'button', 'button button--secondary', STRINGS.cancel);
+  const saveDraftButton = el(doc, 'button', 'button', STRINGS.save);
+  for (const [button, action] of [[cancelDraftButton, 'cancel-config'], [saveDraftButton, 'save-config']]) {
+    button.type = 'button';
+    button.dataset.action = action;
+  }
+  barButtons.append(cancelDraftButton, saveDraftButton);
+  bar.append(saveError, barButtons);
+  panels.configuration.append(bar);
+
+  const goalControls = [goalMode.control, measure.control, target.control, hours.control, minutes.control, unit.control];
+  const recurrenceControls = [recurrenceUnit.control, interval.control, endDate.control, endCount.control, zone.control];
+  const draftControls = [description.control, ...goalControls, ...recurrenceControls, start.control, date.control, time.control];
+  const draftFields = [description, measure, target, hours, minutes, unit, recurrenceUnit, interval, endDate, endCount, zone, start, date, time, combo];
+  // The Configuration control that last had the focus, which gets it back after Save.
+  let lastFocused = null;
+
+  /**
+   * Tell whether a control holds a change: it differs from the stored value and shows, since a hidden part drops out.
+   * @param {HTMLElement} control the control
+   * @returns {boolean} true for a drafted value
+   */
+  const changed = (control) => shown.has(control) && control.value !== shown.get(control)
+    && !control.closest('[data-part][hidden], .task-editor__recurrence[hidden]');
+  const overdueChanged = () => !overduePart.hidden && overdueValue() !== shownOverdue;
+  const listsChanged = () => listDraft.adds.length > 0 || listDraft.removes.size > 0;
+
+  /**
+   * Tell whether the draft holds a change that Save would store.
+   * @returns {boolean} true while the bar shows
+   */
+  const dirty = () => Boolean(task) && !readOnly && !saving && (draftControls.some(changed) || overdueChanged() || listsChanged());
+
+  /** Show the Time window parts that the drafted recurrence, due date, and goal leave, and name the drafted period. */
+  function showWindow() {
+    const unitValue = recurrenceUnit.control.value;
+    duePart.hidden = Boolean(unitValue);
+    overduePart.hidden = Boolean(unitValue) || !date.control.value || goalMode.control.value === 'at-most';
+    windowNote.hidden = !unitValue;
+    windowNote.textContent = unitValue ? STRINGS.windowNote(unitValue) : '';
+  }
+
+  /** Follow a change of the draft: the parts and hints it shows, and the bar while it holds a change. */
+  function updateDraft() {
+    if (!task) {
+      return;
+    }
+    showGoal();
+    showRecurrence();
+    showWindow();
+    bar.hidden = !dirty();
+  }
+
+  /**
+   * Check every drafted rule, also against each other: an At most goal needs a window end, and Starts comes before
+   * the due time and the recurrence end date.
+   * @returns {object|null} the changed rule fields, or null once the errors show
+   */
+  function readRules() {
+    const rules = task['lifecycle-rules'];
+    goalError.textContent = '';
+    const parts = [
+      goalControls.some(changed) ? readGoal() : {},
+      recurrenceControls.some(changed) ? readRecurrence() : {},
+      changed(start.control) ? readStart() : {},
+      changed(date.control) || changed(time.control) ? readDue() : {},
+      overdueChanged() ? { 'overdue-handling': overdueValue() } : {},
+    ];
+    if (parts.includes(null)) {
+      return null;
+    }
+    const changes = changedRules(rules, Object.assign({}, ...parts));
+    const next = { ...rules, ...changes };
+    if (next['goal-direction'] === 'at-most' && !hasWindowEnd(next)) {
+      if ('due-time' in changes) {
+        date.setError(STRINGS.atMostNeedsWindow);
+      }
+      else {
+        goalError.textContent = STRINGS.atMostNeedsWindow;
+      }
+      return null;
+    }
+    if ('start-time' in changes && next['start-time']) {
+      const startDay = start.control.value.slice(0, 10);
+      // A date-only due time ends at 23:59 local time.
+      const dueTime = next['due-time']?.length === 10 ? new Date(`${next['due-time']}T23:59`).getTime() : Date.parse(next['due-time']);
+      const error = next['due-time'] && Date.parse(next['start-time']) >= dueTime ? STRINGS.startsFirst
+        : next['recurrence-end-date'] && startDay > next['recurrence-end-date'] ? STRINGS.startsEnd : null;
+      start.setError(error);
+      if (error) {
+        return null;
+      }
+    }
+    return changes;
+  }
+
+  /**
+   * Check the drafted description.
+   * @returns {object|null} the description change, empty when unchanged, or null once its error shows
+   */
+  function readDescription() {
+    if (!changed(description.control)) {
+      return {};
+    }
+    const error = descriptionError();
+    description.setError(error);
+    if (error) {
+      return null;
+    }
+    const value = description.control.value.trim();
+    return value === task.description ? {} : { description: value };
+  }
+
+  /**
+   * Find the field that shows a validation failure of the store.
+   * @param {Error & {field?: string}} error the failure
+   * @param {'rules'|'description'|'lists'} step the save step that failed
+   * @returns {{setError: Function}} the field
+   */
+  function fieldOf(error, step) {
+    if (step !== 'rules') {
+      return step === 'description' ? description : combo;
+    }
+    const goalTarget = measure.control.value === 'time' ? minutes : target;
+    const named = {
+      'goal-direction': goalTarget, 'goal-measure': measure, 'goal-target': goalTarget, 'goal-unit': unit, 'recurrence-unit': recurrenceUnit,
+      'recurrence-interval': interval, 'recurrence-end-date': endDate, 'recurrence-end-count': endCount, timezone: zone, 'start-time': start, 'due-time': date,
+    }[error.field];
+    return named ?? (goalControls.some(changed) ? goalTarget : recurrenceControls.some(changed) ? recurrenceUnit : date);
+  }
+
+  /**
+   * Give the focus back once the bar hides: to the control focused before Save, or to Description after Cancel.
+   * @param {boolean} fromButton whether a bar button had the focus
+   * @param {boolean} [toFirst] whether the first field gets it, as after Cancel
+   */
+  function refocus(fromButton, toFirst = false) {
+    const focused = doc.activeElement;
+    if (!fromButton && focused && focused !== doc.body && !bar.contains(focused) && !focused.closest('[hidden]')) {
+      return;
+    }
+    const back = !toFirst && lastFocused?.isConnected && !lastFocused.disabled
+      && !lastFocused.closest('[data-part][hidden], .task-editor__recurrence[hidden]') ? lastFocused : description.control;
+    back.focus();
+  }
+
+  /**
+   * Store the draft: the rules in one edit, then the description, then the lists. A failure keeps what did not save as
+   * a draft, with a field error or the error near the bar.
+   * @param {boolean} [fromButton] whether Save was clicked
+   * @returns {Promise<void>} resolves once settled
+   */
+  async function saveDraft(fromButton = false) {
+    if (!dirty()) {
+      return;
+    }
+    saveError.textContent = '';
+    const descriptionChange = readDescription();
+    const ruleChanges = readRules();
+    if (!descriptionChange || !ruleChanges) {
+      return;
+    }
+    const before = new Map(draftControls.map((control) => [control, shown.get(control)]));
+    const beforeOverdue = shownOverdue;
+    for (const control of draftControls) {
+      if (shown.has(control)) {
+        shown.set(control, control.value);
+      }
+    }
+    shownOverdue = overdueValue();
+    saving = true;
+    bar.hidden = true;
+    refocus(fromButton);
+    let step = 'rules';
+    try {
+      if (Object.keys(ruleChanges).length > 0) {
+        await store.updateRules(taskId, ruleChanges);
+      }
+      step = 'description';
+      if ('description' in descriptionChange) {
+        await store.updateTask(taskId, descriptionChange);
+      }
+      step = 'lists';
+      for (const add of [...listDraft.adds]) {
+        // A created list keeps its id in the draft, so a fill before the join shows it once.
+        add.id ??= (await store.createList({ name: add.create })).id;
+        await store.addToList(taskId, add.id);
+        listDraft.adds.splice(listDraft.adds.indexOf(add), 1);
+      }
+      for (const id of [...listDraft.removes]) {
+        await store.removeFromList(taskId, id);
+        listDraft.removes.delete(id);
+      }
+      saving = false;
+    }
+    catch (error) {
+      saving = false;
+      // What a later step holds comes back as a draft; the steps before it stay stored.
+      const undone = step === 'rules' ? draftControls : step === 'description' ? [description.control] : [];
+      for (const control of undone) {
+        shown.set(control, before.get(control));
+      }
+      if (step === 'rules') {
+        shownOverdue = beforeOverdue;
+      }
+      if (error?.name === 'ValidationError') {
+        fieldOf(error, step).setError(error.message);
+      }
+      else {
+        console.error('Task editor change failed:', error);
+        saveError.textContent = STRINGS.failed;
+      }
+      updateDraft();
+    }
+    refresh();
+  }
+
+  /** Drop the draft: every field shows the stored values again, without errors. */
+  function cancelDraft() {
+    listDraft.adds.length = 0;
+    listDraft.removes.clear();
+    saveError.textContent = '';
+    goalError.textContent = '';
+    for (const field of draftFields) {
+      field.setError(null);
+    }
+    fillConfig(put);
+    showOptions(false);
+    updateDraft();
+    refocus(true, true);
+  }
+
+  cancelDraftButton.addEventListener('click', cancelDraft);
+  saveDraftButton.addEventListener('click', () => saveDraft(true));
+  for (const type of ['input', 'change']) {
+    configFields.addEventListener(type, () => {
+      saveError.textContent = '';
+      updateDraft();
+    });
+  }
+  // Enter in a single-line field saves; a text area adds a line, and the list box picks its option.
+  configFields.addEventListener('keydown', (event) => {
+    const control = event.target;
+    if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented || !['input', 'select'].includes(control.localName)
+      || control.getAttribute('role') === 'combobox' || ['button', 'checkbox'].includes(control.type)) {
+      return;
+    }
+    event.preventDefault();
+    saveDraft();
+  });
+  configFields.addEventListener('focusin', (event) => {
+    lastFocused = event.target;
+  });
+  // A control left unchanged shows the newest stored value once it loses the focus.
+  configFields.addEventListener('blur', (event) => {
+    const control = event.target;
+    if (latest.has(control) && control.value === shown.get(control)) {
+      put(control, latest.get(control));
+      updateDraft();
+    }
+  }, true);
   // The description names the panel in its header, in one line over the status words, on every tab (`TSK-23`).
   const heading = el(doc, 'div', 'task-editor__heading');
   heading.dataset.part = 'heading';
@@ -2436,8 +2619,6 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
    * @param {HTMLElement} control the control
    * @returns {boolean} true when the fill skips it
    */
-  const busy = (control) => control === doc.activeElement || control.getAttribute('aria-invalid') === 'true';
-
   /**
    * Tell whether the start time may change: period 1 is the only period, open, and free of user events.
    * @returns {boolean} true while Starts is editable
@@ -2448,38 +2629,32 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
   }
 
   /**
-   * Fill the goal, recurrence, and time window from the rules.
-   * @param {object} rules the lifecycle rules
+   * Fill every Configuration field from the stored task: a fill refills around the draft, and Cancel puts every value.
+   * @param {typeof put} set puts a value, or refills it around a draft
    */
-  function fillRules(rules) {
-    // A goal or recurrence draft stays over a store change until Save or Cancel ends it.
-    if (!goalGroup.busy()) {
-      fillGoal(rules);
-    }
-    showGoal();
-    const recurring = isRecurring(rules);
-    if (!recurrenceGroup.busy()) {
-      fillRecurrence(rules);
-    }
-    showRecurrence();
+  function fillConfig(set) {
+    const rules = task['lifecycle-rules'];
+    set(description.control, task.description);
+    fillGoal(rules, set);
+    fillRecurrence(rules, set);
     const editable = startEditable();
     startPart.hidden = !editable;
     startText.hidden = editable;
-    if (!busy(start.control)) {
-      put(start.control, startValue(rules['start-time']));
-    }
+    set(start.control, startValue(rules['start-time']));
     startText.replaceChildren('Starts ', editorTime(doc, rules['start-time'] ?? task['current-occurrence']['start-time'], { ...dayOptions(), lower: true }));
     const due = dueParts(rules['due-time']);
-    if (!busy(date.control) && !busy(time.control)) {
-      put(date.control, due.date);
-      put(time.control, due.time);
-    }
-    duePart.hidden = recurring;
+    set(date.control, due.date);
+    set(time.control, due.time);
     const handling = overdueHandlingOf(task) ?? 'keep';
-    overduePart.hidden = recurring || !rules['due-time'] || rules['goal-direction'] === 'at-most';
-    overdue.querySelector(`input[value="${handling === 'cancel' ? 'fail' : handling}"]`).checked = true;
-    windowNote.hidden = !recurring;
-    windowNote.textContent = recurring ? STRINGS.windowNote(rules['recurrence-unit']) : '';
+    const stored = handling === 'cancel' ? 'fail' : handling;
+    if (!saving) {
+      const drafted = set === refill && overdueValue() !== shownOverdue;
+      shownOverdue = stored;
+      if (!drafted) {
+        checkOverdue(stored);
+      }
+    }
+    renderChips();
   }
 
   /**
@@ -2504,25 +2679,9 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
     }
     dangerSection.hidden = deleted || !canTrashTask(task, held, userId);
     dangerRule.hidden = dangerSection.hidden;
-    if (!busy(description.control)) {
-      put(description.control, task.description);
-    }
     fillStatus();
-    fillRules(task['lifecycle-rules']);
-    const joined = lists.filter((list) => members.includes(list.id));
-    chips.replaceChildren(...joined.map((list) => {
-      const item = doc.createElement('li');
-      const chip = el(doc, 'span', 'chip chip--removable', list.name);
-      const button = el(doc, 'button', 'chip__remove');
-      button.type = 'button';
-      button.setAttribute('aria-label', `${STRINGS.removeFrom}${list.name}`);
-      button.disabled = !can(listRole(list), 'remove-from-list');
-      button.append(spriteIcon(doc, 'close'));
-      button.addEventListener('click', () => store.removeFromList(taskId, list.id).then(() => input.focus(), fail));
-      chip.append(button);
-      item.append(chip);
-      return item;
-    }));
+    fillConfig(refill);
+    updateDraft();
     showOptions(!listbox.hidden);
     // The task holds the newest copy of its current occurrence; the store may lack the earlier ones while connected.
     const current = task['current-occurrence'];
@@ -2641,7 +2800,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       }
     },
     idle: () => ready,
-    hasChanges: () => thread.hasChanges() || goalGroup.dirty() || recurrenceGroup.dirty(),
+    hasChanges: () => thread.hasChanges() || dirty(),
     returnFocus: () => [...doc.querySelectorAll('.task-row')].find((row) => row.dataset.taskId === taskId)
       ?.querySelector('[data-role="open"]') ?? null,
     destroy() {
@@ -2651,19 +2810,7 @@ export function mountTaskEditor(panel, route, { store, toaster, locale, api = nu
       closeEditEntry(false);
       flushRemovals();
       doc.defaultView?.removeEventListener('pagehide', flushRemovals);
-      // Closing, such as with Back, fires no change or focusout, so typed values save here, also a fixed invalid one.
-      // A goal or recurrence draft is dropped instead: Close and Escape asked first through hasChanges (Rule 2).
-      const typed = (control) => task && !readOnly && control.value !== shown.get(control)
-        && control.value !== saved.get(control);
-      if (typed(description.control)) {
-        saveDescription();
-      }
-      if (typed(date.control) || typed(time.control)) {
-        saveDue();
-      }
-      if (typed(start.control)) {
-        saveStart();
-      }
+      // The Configuration draft is dropped: Close and Escape asked first through hasChanges (Rule 2).
       destroyed = true;
       unsubscribe();
       thread.destroy();
