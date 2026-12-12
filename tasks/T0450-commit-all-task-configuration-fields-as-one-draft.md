@@ -11,6 +11,8 @@ ended_at: —
 review: human
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1767.1, input: 246, output: 105488, cache_read: 28189186, cache_write: 319310}
 ---
 # T0450: Commit all Task Configuration fields as one draft with a single Save and Cancel bar
 
