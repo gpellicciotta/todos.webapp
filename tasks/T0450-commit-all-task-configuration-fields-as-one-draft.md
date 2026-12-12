@@ -61,3 +61,6 @@ Size note: one draft replaces both group drafts and must ship with its tests, so
   - task-editor.js: 492 added, 345 deleted.
   - editor-panel.js needed no change.
 
+- [2026-12-12] **[Verify]**
+  Unit, e2e, and wireframe suites pass; screenshots at 390 and 1280 px in both themes are linked in validation-proof.md.
+
