@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 732.2, input: 104, output: 26614, cache_read: 4362557, cache_write: 94906}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-12T16:41:35Z"
 ---
 # T0455: Replace the non-glyph halvings in app stylesheets with tokens, and make tokens.test.js catch parenthesized halving
 
@@ -47,4 +50,7 @@ See [technical-spec.md](T0455-replace-the-non-glyph-halvings-in-app-stylesheets/
 
 - [2026-12-12] **[Doc]**
   Documented the target offset and inset tokens and the widened check in the visual style guide and CHANGELOG.md.
+
+- [2026-12-12] **[Review]**
+  Round 1 requested (mode: agent).
 
