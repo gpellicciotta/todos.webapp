@@ -1,6 +1,7 @@
 ---
 id: T0451
 owner: "@claude"
+session: claude-20261212-1d0851
 needs: []
 branch: task/T0451-add-a-secondary-cancel-before-create-on-the
 worktree: .plan/work/T0451-add-a-secondary-cancel-before-create-on-the
