@@ -1,11 +1,11 @@
 ---
 id: T0455
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0455-replace-the-non-glyph-halvings-in-app-stylesheets
+worktree: .plan/work/T0455-replace-the-non-glyph-halvings-in-app-stylesheets
+status: active
+started_at: "2026-12-12T16:29:09Z"
 ended_at: —
 review: agent
 preview: none
