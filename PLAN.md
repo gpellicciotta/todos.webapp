@@ -2,9 +2,9 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0451 [needs: T0448] Add a secondary Cancel before Create on the new list draft.
-- [ ] T0450 [needs: T0448] Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
-- [ ] T0449 [needs: T0448] Make food unit edits save on change and remove the unit Cancel and Save pair.
+- [ ] T0451 Add a secondary Cancel before Create on the new list draft.
+- [ ] T0450 Commit all Task Configuration fields as one draft with a single Save and Cancel bar.
+- [ ] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
 - [x] T0447 Remove the doubled divider lines between task editor Configuration sections.
 - [x] T0434 Show pulsing skeleton placeholders instead of the spinner while views and editor panels load.
 - [x] T0435 Audit Save buttons across forms and specify one rule for when a form shows Save.
@@ -16,7 +16,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [x] T0443 Add Save and Cancel buttons to Goal and Recurrence in Task Configuration.
 - [-] T0444 [reason: Owner decision: Rule 1 already covers entries and the due picker, since the close button cancels and Undo or delete reverts.] Add Cancel to Add entry and due picker forms and guard dirty entry edits on panel close.
 - [x] T0445 Ask to confirm before sending a sharing invitation or stopping sharing in list Sharing.
-- [~] T0448 [owner: @claude] Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match.
+- [x] T0448 Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.

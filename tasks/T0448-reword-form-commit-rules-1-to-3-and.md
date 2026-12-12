@@ -5,9 +5,9 @@ session: claude-20261212-7e5f81
 needs: []
 branch: task/T0448-reword-form-commit-rules-1-to-3-and
 worktree: .plan/work/T0448-reword-form-commit-rules-1-to-3-and
-status: active
+status: completed
 started_at: "2026-12-12T09:38:29Z"
-ended_at: —
+ended_at: "2026-12-12T09:49:53Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-12T09:46:52Z"
 reviewed_by: "@claude"
 review_session: claude-20261212-75b4e7
 work_duration: 682.5
+completion-commit: c9d8903a357e1ac5720b934791f58543aa27ce37
 ---
 # T0448: Reword Form Commit Rules 1 to 3 and update the Form Commit Audit table to match
 
@@ -69,4 +70,7 @@ Completion check: `npx markdownlint-cli2 docs/specs/ui-design.md` reports no new
 - [2026-12-12] **[Review]**
   Round 1 approved by @claude: The work meets every goal of the technical spec; approved with no blocking findings.
   - Findings: [review-findings-1.md](T0448-reword-form-commit-rules-1-to-3-and/review-findings-1.md).
+
+- [2026-12-12] **[Complete]**
+  Task completed successfully.
 
