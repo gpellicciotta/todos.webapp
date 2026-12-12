@@ -1,11 +1,11 @@
 ---
 id: T0449
-owner: ~
-needs: ['T0448']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0449-make-food-unit-edits-save-on-change-and
+worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
+status: active
+started_at: "2026-12-12T10:34:45Z"
 ended_at: —
 review: human
 preview: none
