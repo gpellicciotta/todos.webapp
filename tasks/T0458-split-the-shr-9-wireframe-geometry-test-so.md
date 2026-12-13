@@ -14,12 +14,22 @@ protocol: standard
 # T0458: Split the SHR-9 wireframe geometry test so it stops timing out under parallel load
 
 ## Goals
-Split the SHR-9 wireframe geometry test so it stops timing out under parallel load.
+The SHR-9 test at `tests/e2e/wireframes.spec.js:1056` takes 26 s alone against a 30 s timeout.
+On 2026-12-13 it timed out in a full run at `locator.boundingBox` on the phone preview's `.sharing__people`.
+Split it into one test per width, like the comment at line 73 advises, keeping every assertion.
+Test-only change: no CHANGELOG entry.
+Completion check: `npx playwright test tests/e2e/wireframes.spec.js -g "SHR-9"` passes, each test under 15 s.
+Size estimate: 1 files, 60 lines
+### Declared Files
+- tests/e2e/wireframes.spec.js
+### Tests
+- Unit: none (test-only change to one e2e spec)
+- Integration: the split SHR-9 tests pass at 390 and 1280 px.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0458.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Verify]**    Time the current SHR-9 test alone and record the duration.
+- [ ] **[Implement]** Split the test into one test per width, keeping every assertion.
+- [ ] **[Verify]**    Run the split tests and the full wireframes spec; record durations.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
