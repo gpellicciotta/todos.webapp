@@ -1,5 +1,5 @@
 ## Walkthrough & Validation
-Documentation change to [Form Commit Controls](../../../docs/specs/ui-design.md#form-commit-controls), following [technical-spec.md](technical-spec.md).
+Documentation change to [Form Commit Controls](../../../../docs/specs/ui-design.md#form-commit-controls), following [technical-spec.md](technical-spec.md).
 
 ### Key Changes
 - Rules 1 to 3 use the owner's 2026-12-12 wording; Rule 1 keeps its Escape restore sub-bullets.

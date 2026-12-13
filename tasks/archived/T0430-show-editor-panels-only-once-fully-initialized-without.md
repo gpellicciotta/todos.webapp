@@ -27,8 +27,8 @@ Opening the task editor shows "This task is in the recycle bin." and no entries 
 Show every editor panel only once it is fully initialized: task, list, food, and view options.
 Show a small loading indicator when that takes longer than 300 ms.
 
-Cause: [task-editor.js](../../src/js/views/task-editor.js) creates the recycle bin banner visible and hides it only in `fill()`.
-`fill()` waits in `refresh()` for the server events of the task, and [editor-panel.js](../../src/js/views/editor-panel.js) shows the panel at once.
+Cause: [task-editor.js](../../../src/js/views/task-editor.js) creates the recycle bin banner visible and hides it only in `fill()`.
+`fill()` waits in `refresh()` for the server events of the task, and [editor-panel.js](../../../src/js/views/editor-panel.js) shows the panel at once.
 
 ## Task Execution Steps
 - [x] **[Implement]** Author the failing unit and end-to-end tests of the technical specification.

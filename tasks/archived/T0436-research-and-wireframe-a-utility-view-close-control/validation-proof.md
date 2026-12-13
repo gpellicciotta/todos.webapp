@@ -1,7 +1,7 @@
 ## Walkthrough & Validation
 Researched utility view exit patterns across Material Design 3, Apple HIG, NN/g, GitHub Primer, IBM Carbon, and Google Calendar.
 Wireframed three top-bar options (Option A: `×` icon before Account; Option B: `× Close` secondary button before Account; Option C: leading `<` back icon before title) beside the current in-view `.utility-close` baseline on Settings, Help, Recycle bin, and Stats at 390 px and 1280 px in light and dark themes.
-Recommended Option A pending owner approval and recorded all findings, measurements, and verified sources in [ui-design.md](../../../docs/specs/ui-design.md).
+Recommended Option A pending owner approval and recorded all findings, measurements, and verified sources in [ui-design.md](../../../../docs/specs/ui-design.md).
 
 ### Screenshots
 - Before (current in-view `.utility-close` baseline): [before-settings-light.png](before-settings-light.png)

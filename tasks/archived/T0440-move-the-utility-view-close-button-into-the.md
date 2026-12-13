@@ -23,7 +23,7 @@ completion-commit: e7c98946c73f38dd8aede613334eb315cde29c88
 # T0440: Move the utility view close button into the top bar before the account button (T0436 Option A)
 
 ## Goals
-The owner chose Option A of T0436's [Exit Control Research and Options](../../docs/specs/ui-design.md#exit-control-research-and-options) on 2026-12-11.
+The owner chose Option A of T0436's [Exit Control Research and Options](../../../docs/specs/ui-design.md#exit-control-research-and-options) on 2026-12-11.
 Utility views close from a borderless `×` icon button in the top bar, so the exit never scrolls away.
 
 ## Requirements
