@@ -37,3 +37,11 @@ See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/te
 
 - [2026-12-12] **[Doc]**
   Specified from the owner's T0449 review remark that field error and hint text must start with the field's text.
+
+- [2026-12-13] **[Read]**
+  Audited every field message line; goal error, time target error, and quick-log comment counter are misaligned.
+  - Goal error: 13 px left of the goal select text.
+  - Time target error: 25 to 34 px left of the hours text.
+  - Comment counter: 13 px past the text end; above Log at 1280.
+  - Aligned via .field: server URL, import file, list counter, digest, foods.
+
