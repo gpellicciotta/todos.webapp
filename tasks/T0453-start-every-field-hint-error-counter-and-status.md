@@ -1,6 +1,7 @@
 ---
 id: T0453
 owner: "@claude"
+session: claude-20261213-2eb855
 needs: []
 branch: task/T0453-start-every-field-hint-error-counter-and-status
 worktree: .plan/work/T0453-start-every-field-hint-error-counter-and-status
