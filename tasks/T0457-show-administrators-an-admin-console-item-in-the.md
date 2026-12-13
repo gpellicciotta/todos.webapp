@@ -12,7 +12,7 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 4, duration_s: 1861.5, input: 186, output: 44521, cache_read: 11818596, cache_write: 171077}
+  worker: {turns: 5, duration_s: 1885.3, input: 200, output: 46153, cache_read: 13174238, cache_write: 175938}
 work_duration: 2059.0
 ---
 # T0457: Show administrators an Admin Console item in the user menu
