@@ -12,7 +12,7 @@ review: agent
 preview: none
 protocol: standard
 usage:
-  worker: {turns: 1, duration_s: 267.2, input: 32, output: 7670, cache_read: 918618, cache_write: 57918}
+  worker: {turns: 2, duration_s: 280.5, input: 40, output: 8390, cache_read: 1244877, cache_write: 66219}
 work_duration: 2717.6
 ---
 # T0458: Split the SHR-9 wireframe geometry test so it stops timing out under parallel load
