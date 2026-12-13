@@ -41,3 +41,8 @@ See the technical spec for the details and tests.
   - Undeclared file: src/demo/visual-style-gallery.css, one specimen rule.
   - Mechanical: check-sw-version.mjs --update rewrote sw-precache-hashes.json.
 
+- [2026-12-13] **[Verify]**
+  Unit, lint, service worker check, and the full e2e suite passed; see validation-proof.md.
+  - Vitest: 2831 passed; Playwright: 638 passed.
+  - Rerun after the gallery CSS rule: 210 passed.
+
