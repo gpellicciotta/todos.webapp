@@ -52,3 +52,10 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Doc]**
   Updated ui-design.md, the style guide, the wireframes, the gallery specimen, and CHANGELOG.md.
 
+- [2026-12-13] **[Verify]**
+  Recorded the task outcomes.
+  - Files touched: 12.
+  - Lines touched: 116.
+  - Reopenings: 0.
+  - Size note: 12 files, above the typical line; see technical-spec.md.
+
