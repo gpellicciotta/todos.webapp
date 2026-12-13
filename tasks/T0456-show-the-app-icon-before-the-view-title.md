@@ -32,3 +32,7 @@ See the technical spec for the details and tests.
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Decided]**
+  Kept the icon box, not the hexagon art, on the content column, as hiscores does; the art's own margin stays inside the box.
+
