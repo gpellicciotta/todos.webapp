@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1582.3, input: 28, output: 6295, cache_read: 1959537, cache_write: 14888}
 ---
 # T0456: Show the app icon before the view title in the top bar
 
