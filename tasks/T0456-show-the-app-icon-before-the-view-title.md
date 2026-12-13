@@ -20,7 +20,7 @@ This follows the owner's general rule that every app shows its icon beside its m
 See the technical spec for the details and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, `layout.js`, `app-chrome.css`, and the top bar rules of the style guide.
+- [x] **[Read]**      Read the technical spec, `layout.js`, `app-chrome.css`, and the top bar rules of the style guide.
 - [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the icon to the top bar.
