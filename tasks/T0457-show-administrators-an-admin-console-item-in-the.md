@@ -54,3 +54,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Verify]**
   New tests failed as expected: 11 unit failures and 2 e2e failures; see validation-proof.md.
 
+- [2026-12-13] **[Implement]**
+  Kept the admin role in the session, read it once for older sessions on pull, and added the menu item and icon.
+
