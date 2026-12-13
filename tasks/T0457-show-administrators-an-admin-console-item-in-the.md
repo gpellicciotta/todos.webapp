@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 7, duration_s: 1945.0, input: 222, output: 49903, cache_read: 15390738, cache_write: 186792}
 work_duration: 45.0
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T10:17:52Z"
 ---
 # T0457: Show administrators an Admin Console item in the user menu
 
@@ -87,4 +90,7 @@ See the technical spec for the details and tests.
   - Lint and worker check passed.
   - 2,843 unit tests passed.
   - Connect, shell, inbox, and wireframes e2e: 149 passed.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
