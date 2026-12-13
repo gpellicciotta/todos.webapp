@@ -1,0 +1,18 @@
+{"schema": 1,
+ "completed": [
+  {"item": "Audit of field message lines; 3 misaligned surfaces found, skips logged", "evidence": "Execution Log [Read] and [Decide] entries"},
+  {"item": "expectTextStartAligned and expectTextEndAligned with unit tests", "evidence": "commit 4f8e8e47; vitest tests/unit/geometry.test.js 9 passed"},
+  {"item": "Failing browser assertions at 390 and 1280 px", "evidence": "commit 055cb903; 6 failed before the CSS fix (goal error, time target error, comment counter)"},
+  {"item": "CSS insets for goal line, goal error, time target error, comment counter", "evidence": "uncommitted views.css, app-components.css, tokens.css; the 6 T0453 assertions passed after the fix"},
+  {"item": "Style guide rule, CHANGELOG, service worker version bump", "evidence": "uncommitted docs/specs/visual-style-guide.md, CHANGELOG.md, src/service-worker.js"},
+  {"item": "Lint and full unit suite", "evidence": "npx eslint . exit 0; npx vitest run 2830 passed"},
+  {"item": "Before and after screenshots at 390 and 1280 px", "evidence": "companion dir before-*.png and after-*.png"}
+ ],
+ "remaining": [
+  "Commit the uncommitted CSS, docs, and test changes",
+  "Finish the affected browser specs; the last run was interrupted at 216 of 243 with no failures",
+  "Write validation-proof.md, link screenshots, check steps 5-8, run plan tasks validate --completion"
+ ],
+ "next_action": "Commit the working tree, then rerun task-editor, list, lists, foods, wireframes, editor-spacing, and quick-log-food specs under plan tasks supervise.",
+ "blocker": null,
+ "scope": null}
