@@ -14,12 +14,19 @@ protocol: standard
 # T0457: Show administrators an Admin Console item in the user menu
 
 ## Goals
-Show administrators an Admin Console item in the user menu.
+Show signed-in administrators an Admin Console item in the user menu, directly above Help.
+It opens the Admin Console of the server the account is connected to.
+Nobody else sees the item.
+See the technical spec for the details and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0457.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, `user-menu.js`, `session.js`, `auth.js`, and the User Menu section of `ui-design.md`.
+- [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Keep the admin role in the session and show the menu item.
+- [ ] **[Verify]**    Run all unit and e2e tests and the service worker version check.
+- [ ] **[Visual]**    Take before and after screenshots of the menu at 390 and 1280 px, light and dark.
+- [ ] **[Doc]**       Update the requirements, the UI design, the wireframes, the gallery, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
