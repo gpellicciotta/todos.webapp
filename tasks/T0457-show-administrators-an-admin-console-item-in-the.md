@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 5, duration_s: 1885.3, input: 200, output: 46153, cache_read: 13174238, cache_write: 175938}
-work_duration: 2082.8
+work_duration: 2110.8
 ---
 # T0457: Show administrators an Admin Console item in the user menu
 
