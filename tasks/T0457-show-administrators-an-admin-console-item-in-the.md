@@ -57,3 +57,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Implement]**
   Kept the admin role in the session, read it once for older sessions on pull, and added the menu item and icon.
 
+- [2026-12-13] **[Doc]**
+  Updated requirements (CON-15, HLP-1), the UI design User Menu, the wireframes, the gallery specimen, and CHANGELOG.md.
+
