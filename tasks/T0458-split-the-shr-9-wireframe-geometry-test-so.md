@@ -1,11 +1,11 @@
 ---
 id: T0458
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0458-split-the-shr-9-wireframe-geometry-test-so
+worktree: .plan/work/T0458-split-the-shr-9-wireframe-geometry-test-so
+status: active
+started_at: "2026-12-13T10:51:14Z"
 ended_at: —
 review: agent
 preview: none

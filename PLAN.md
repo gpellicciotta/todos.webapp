@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [ ] T0458 Split the SHR-9 wireframe geometry test so it stops timing out under parallel load.
+- [~] T0458 [owner: @claude] Split the SHR-9 wireframe geometry test so it stops timing out under parallel load.
 - [x] T0456 Show the app icon before the view title in the top bar
 - [x] T0457 Show administrators an Admin Console item in the user menu
 - [x] T0454 Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
