@@ -14,12 +14,18 @@ protocol: standard
 # T0456: Show the app icon before the view title in the top bar
 
 ## Goals
-Show the app icon before the view title in the top bar.
+Show the ToDo's app icon directly before the view title in the top bar, on every view and at every width.
+This follows the owner's general rule that every app shows its icon beside its main title.
+See the technical spec for the details and tests.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0456.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Read]**      Read the technical spec, `layout.js`, `app-chrome.css`, and the top bar rules of the style guide.
+- [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
+- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [ ] **[Implement]** Add the icon to the top bar.
+- [ ] **[Verify]**    Run all unit and e2e tests and the service worker version check.
+- [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
+- [ ] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
