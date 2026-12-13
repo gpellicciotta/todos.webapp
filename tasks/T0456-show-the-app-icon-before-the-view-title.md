@@ -1,7 +1,7 @@
 ---
 id: T0456
 owner: "@claude"
-session: claude-20261213-cbf6a5
+session: claude-20261213-32db11
 needs: []
 branch: task/T0456-show-the-app-icon-before-the-view-title
 worktree: .plan/work/T0456-show-the-app-icon-before-the-view-title
