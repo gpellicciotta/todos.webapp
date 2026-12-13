@@ -69,3 +69,7 @@ See the technical spec for the details and tests.
   - Lines touched: 355.
   - Reopenings: 0.
 
+- [2026-12-13] **[Verify]**
+  Started the full e2e suite under plan tasks supervise; verification 20261213T092452-28488-8bfbc1, PID 28712.
+  - Command: npx playwright test --reporter=line.
+
