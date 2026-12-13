@@ -1,6 +1,7 @@
 ---
 id: T0457
 owner: "@claude"
+session: claude-20261213-12213e
 needs: []
 branch: task/T0457-show-administrators-an-admin-console-item-in-the
 worktree: .plan/work/T0457-show-administrators-an-admin-console-item-in-the
