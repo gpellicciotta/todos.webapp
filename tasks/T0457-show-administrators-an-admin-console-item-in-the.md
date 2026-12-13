@@ -82,3 +82,9 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Verify]**
   Full e2e run: 639 passed, 1 failed; wireframes SHR-9 timed out on the sharing preview and passed when rerun alone.
 
+- [2026-12-13] **[Verify]**
+  Merged main with T0456, kept both changelog lines, and bumped the worker to 2026-12-13.3.
+  - Lint and worker check passed.
+  - 2,843 unit tests passed.
+  - Connect, shell, inbox, and wireframes e2e: 149 passed.
+
