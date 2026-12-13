@@ -5,9 +5,9 @@ session: claude-20261213-12213e
 needs: []
 branch: task/T0457-show-administrators-an-admin-console-item-in-the
 worktree: .plan/work/T0457-show-administrators-an-admin-console-item-in-the
-status: active
+status: completed
 started_at: "2026-12-13T08:51:34Z"
-ended_at: —
+ended_at: "2026-12-13T10:20:06Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 1
 review_requested_at: "2026-12-13T10:17:52Z"
 reviewed_by: "@claude"
 review_session: claude-20261213-2d37a2
+completion-commit: cdeb1e4a7230dd79f23c467d5bfbea7b73e8a553
 ---
 # T0457: Show administrators an Admin Console item in the user menu
 
@@ -100,4 +101,7 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Review]**
   Round 1 approved by @claude: Approved: the work meets every goal and spec item, and the relevant tests pass.
   - Findings: [review-findings-1.md](T0457-show-administrators-an-admin-console-item-in-the/review-findings-1.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
