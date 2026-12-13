@@ -22,6 +22,7 @@ Add the owner's rule to the visual style guide: text that relates to an editable
 Audit every hint, error, counter, and status line that sits outside a `.field` wrapper, and inset it to match.
 Add a geometry assertion for text starts and use it in the browser tests of every fixed surface.
 See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/technical-spec.md).
+Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint-error-counter-and-status/validation-proof.md#screenshots).
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the field message inset rules in the vendored field.css and every listed surface.
@@ -55,4 +56,9 @@ See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/te
   - Foods import error: dialog-level, no field.
   - Import no-settings hint: under radio choices, not a text field.
   - Add-bar counter: sits inside its control.
+
+- [2026-12-13] **[Implement]**
+  Inset the goal line, goal error, and time target error, and ended the comment counter under its text, with a new --field-text-inset token.
+  - Goal line added: it serves as the Target field's hint.
+  - Time target error now wraps under the hours and minutes pair.
 
