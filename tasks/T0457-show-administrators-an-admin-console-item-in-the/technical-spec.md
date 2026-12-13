@@ -57,3 +57,5 @@ It comes last, or directly above Help when the menu has Help (dev-guidelines T02
 Completion check: npx playwright test connect.spec.js
 Size estimate: 13 files, 200 lines
 Size note: the role has to travel from the sign-in to the menu; the rest is tests and documentation.
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
