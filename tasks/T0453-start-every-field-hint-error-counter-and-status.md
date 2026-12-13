@@ -71,3 +71,6 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
   - Commands: eslint, vitest run, playwright on seven specs.
   - settings.spec.js does not exist; no settings surface needed a fix.
 
+- [2026-12-13] **[Doc]**
+  Added the field text start rule and the --field-text-inset token to the visual style guide, and two CHANGELOG bullets.
+
