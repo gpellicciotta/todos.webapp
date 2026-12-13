@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 280.5, input: 40, output: 8390, cache_read: 1244877, cache_write: 66219}
 work_duration: 2717.6
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T11:37:08Z"
 ---
 # T0458: Split the SHR-9 wireframe geometry test so it stops timing out under parallel load
 
@@ -55,4 +58,7 @@ Size estimate: 1 files, 60 lines
   - Files touched: 1.
   - Lines touched: 69.
   - Reopenings: 0.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
