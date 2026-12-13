@@ -5,9 +5,9 @@ session: claude-20261213-32db11
 needs: []
 branch: task/T0456-show-the-app-icon-before-the-view-title
 worktree: .plan/work/T0456-show-the-app-icon-before-the-view-title
-status: active
+status: completed
 started_at: "2026-12-13T09:27:06Z"
-ended_at: —
+ended_at: "2026-12-13T10:11:31Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-13T09:54:01Z"
 work_duration: 317.8
 reviewed_by: "@claude"
 review_session: claude-20261213-94ce39
+completion-commit: 2313163821e89f83804bc95fc820cec46d16fb80
 ---
 # T0456: Show the app icon before the view title in the top bar
 
@@ -75,4 +76,7 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Review]**
   Round 1 approved by @claude: Approved: the app icon now precedes the view title on every view and width, as the spec asks.
   - Findings: [review-findings-1.md](T0456-show-the-app-icon-before-the-view-title/review-findings-1.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
