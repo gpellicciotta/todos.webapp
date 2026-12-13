@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1800.4, input: 2, output: 163}
-work_duration: 1816.5
+work_duration: 3182.5
 ---
 # T0453: Start every field hint, error, counter, and status line where the text inside its field starts
 
