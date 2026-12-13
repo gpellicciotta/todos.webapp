@@ -49,3 +49,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Visual]**
   Compared before and after screenshots at 390 and 1280 px, light and dark, in T0456-show-the-app-icon-before-the-view-title/validation-proof.md.
 
+- [2026-12-13] **[Doc]**
+  Updated ui-design.md, the style guide, the wireframes, the gallery specimen, and CHANGELOG.md.
+
