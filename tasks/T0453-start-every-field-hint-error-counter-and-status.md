@@ -21,7 +21,7 @@ Add a geometry assertion for text starts and use it in the browser tests of ever
 See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/technical-spec.md).
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the field message inset rules in the vendored field.css and every listed surface.
+- [x] **[Read]**      Read the field message inset rules in the vendored field.css and every listed surface.
 - [ ] **[Implement]** Add `expectTextStartAligned` to geometry.js with a unit test of its pure helper.
 - [ ] **[Implement]** Write failing browser assertions for each misaligned surface at 390 and 1280 px.
 - [ ] **[Verify]**    Run the new assertions and record their failure output.
