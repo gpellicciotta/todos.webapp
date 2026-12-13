@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createApi } from '../../src/js/sync/api.js';
 import { AuthError, exchangeCode, readReturn, signInUrl } from '../../src/js/sync/auth.js';
+import { createPull } from '../../src/js/sync/pull.js';
 import { createSession } from '../../src/js/sync/session.js';
 import { freshStore } from './store-helpers.js';
 
@@ -22,10 +24,11 @@ function memoryStorage() {
 
 /**
  * Create a fake fetch that answers like Auth and ToDo's, and records every call.
- * @param {{callbackStatus?: number, fail?: boolean, json?: boolean}} [options] the callback status, a network failure, or a JSON callback answer
+ * @param {{callbackStatus?: number, fail?: boolean, json?: boolean, realms?: string[]}} [options] the callback status, a network failure,
+ *   a JSON callback answer, or the realms of the user
  * @returns {Function & {calls: {url: string, init: object}[]}} the fetch
  */
-function fakeFetch({ callbackStatus = 200, fail = false, json = false } = {}) {
+function fakeFetch({ callbackStatus = 200, fail = false, json = false, realms = ['user'] } = {}) {
   const calls = [];
   const answer = (status, body = {}, url = '') => ({ ok: status < 300, status, url, json: async () => body });
   const fetch = async (url, init = {}) => {
@@ -46,7 +49,10 @@ function fakeFetch({ callbackStatus = 200, fail = false, json = false } = {}) {
       return answer(200, { id: 7, 'bearer-token': 'session-1', 'expiration-time': '2026-11-05T09:00:00Z', 'user-id': 3, email: 'jane@example.com' });
     }
     if (pathname === '/api/users/me') {
-      return answer(200, { id: 3, name: 'Jane Doe', email: 'jane@example.com' });
+      return answer(200, { id: 3, name: 'Jane Doe', email: 'jane@example.com', realms });
+    }
+    if (pathname === '/api/changes') {
+      return answer(200, { cursor: 'c1', 'has-more': false, lists: [], tasks: [], memberships: [], notes: [], tombstones: [], protocol: 1 });
     }
     return answer(204);
   };
@@ -100,7 +106,7 @@ describe('the Auth adapter', () => {
   it('exchanges the code at the callback, then signs in with the one-time passcode', async () => {
     const fetch = fakeFetch();
     const result = await exchangeCode(SERVER, 'auth-code-1', fetch);
-    expect(result).toEqual({ token: 'session-1', expiry: '2026-11-05T09:00:00Z', user: { name: 'Jane Doe', email: 'jane@example.com' } });
+    expect(result).toEqual({ token: 'session-1', expiry: '2026-11-05T09:00:00Z', user: { name: 'Jane Doe', email: 'jane@example.com', isAdmin: false } });
     expect(fetch.calls[0].url).toBe(`${SERVER}/api/auth-token/callback?authorization-code=auth-code-1`);
     expect(fetch.calls[1].init.headers.Authorization).toBe(`Basic ${btoa('jane@example.com:123456')}`);
     expect(fetch.calls[2].init.headers.Authorization).toBe('Bearer session-1');
@@ -109,7 +115,7 @@ describe('the Auth adapter', () => {
   it('reads the one-time passcode from the JSON answer of the callback', async () => {
     const fetch = fakeFetch({ json: true });
     const result = await exchangeCode(SERVER, 'auth-code-1', fetch);
-    expect(result).toEqual({ token: 'session-1', expiry: '2026-11-05T09:00:00Z', user: { name: 'Jane Doe', email: 'jane@example.com' } });
+    expect(result).toEqual({ token: 'session-1', expiry: '2026-11-05T09:00:00Z', user: { name: 'Jane Doe', email: 'jane@example.com', isAdmin: false } });
     expect(fetch.calls[1].init.headers.Authorization).toBe(`Basic ${btoa('jane@example.com:123456')}`);
     await expect(exchangeCode(SERVER, 'c', fakeFetch({ json: true, callbackStatus: 403 }))).rejects.toMatchObject({ reason: 'not-invited' });
   });
@@ -137,14 +143,14 @@ describe('the session', () => {
     expect(url.searchParams.get('app-redirect-url')).toBe('https://app.example/#/connect');
     const changes = [];
     session.subscribe((state) => changes.push(state));
-    await expect(session.complete('auth-code-1', url.searchParams.get('app-state'))).resolves.toEqual({ name: 'Jane Doe', email: 'jane@example.com', server: SERVER });
+    await expect(session.complete('auth-code-1', url.searchParams.get('app-state'))).resolves.toEqual({ name: 'Jane Doe', email: 'jane@example.com', server: SERVER, isAdmin: false });
     expect(session.state()).toBe('connected');
     expect(session.token()).toBe('session-1');
     expect(changes).toEqual(['connected']);
     const again = setup({ storage, fetch }).session;
     expect(again.state()).toBe('connected');
     expect(again.token()).toBe('session-1');
-    expect(again.account()).toEqual({ name: 'Jane Doe', email: 'jane@example.com', server: SERVER });
+    expect(again.account()).toEqual({ name: 'Jane Doe', email: 'jane@example.com', server: SERVER, isAdmin: false });
   });
 
   it('accepts a returned code only after a sign-in started on this device within 15 minutes', async () => {
@@ -266,5 +272,93 @@ describe('the session', () => {
     expect(win.location.hash).toBe('#/connect');
     await expect(session.finish()).resolves.toMatchObject({ email: 'jane@example.com' });
     expect(session.finish()).toBeNull();
+  });
+});
+
+describe('the administrator role', () => {
+  const OLDER = { token: 'session-1', expiry: '2099-01-01T00:00:00Z', name: 'Jane Doe', email: 'jane@example.com', server: SERVER };
+
+  /**
+   * Count the account reads a fetch made.
+   * @param {{calls: {url: string}[]}} fetch the fetch
+   * @returns {number} the number of `GET /api/users/me` calls
+   */
+  const reads = (fetch) => fetch.calls.filter((call) => new URL(call.url).pathname === '/api/users/me').length;
+
+  it('keeps the role of an administrator from the sign-in, also in a new session', async () => {
+    const { session, storage, fetch } = setup({ fetch: fakeFetch({ realms: ['user', 'admin'] }) });
+    await expect(signIn(session)).resolves.toMatchObject({ isAdmin: true });
+    expect(session.needsRole()).toBe(false);
+    expect(setup({ storage, fetch }).session.account().isAdmin).toBe(true);
+  });
+
+  it('tells the Auth adapter result whether the user is an administrator', async () => {
+    const admin = await exchangeCode(SERVER, 'auth-code-1', fakeFetch({ realms: ['admin'] }));
+    const normal = await exchangeCode(SERVER, 'auth-code-1', fakeFetch({ realms: ['user'] }));
+    const older = await exchangeCode(SERVER, 'auth-code-1', fakeFetch({ realms: undefined }));
+    expect([admin.user.isAdmin, normal.user.isAdmin, older.user.isAdmin]).toEqual([true, false, false]);
+  });
+
+  it('counts a normal user, local mode, and a stored session without the role as no administrator', async () => {
+    const { session } = setup();
+    expect(session.needsRole()).toBe(false);
+    await signIn(session);
+    expect(session.account().isAdmin).toBe(false);
+    const storage = memoryStorage();
+    storage.setItem('todos.session', JSON.stringify(OLDER));
+    const older = setup({ storage }).session;
+    expect(older.account().isAdmin).toBe(false);
+    expect(older.needsRole()).toBe(true);
+  });
+
+  it('learns the role of an older session from the account, and tells the listeners', () => {
+    const storage = memoryStorage();
+    storage.setItem('todos.session', JSON.stringify(OLDER));
+    const { session } = setup({ storage });
+    const changes = [];
+    session.subscribe((state) => changes.push(state));
+    session.learnRole({ id: 3, realms: ['admin'] });
+    expect(session.account().isAdmin).toBe(true);
+    expect(session.needsRole()).toBe(false);
+    expect(changes).toEqual(['connected']);
+    expect(JSON.parse(storage.getItem('todos.session'))).toMatchObject({ token: 'session-1', admin: true });
+  });
+
+  it('reads the account once for an older session, on the next sync, even with a known user', async () => {
+    const { store } = await freshStore();
+    await store.queue.setState('user-id', 3);
+    const storage = memoryStorage();
+    storage.setItem('todos.session', JSON.stringify(OLDER));
+    const fetch = fakeFetch({ realms: ['user', 'admin'] });
+    const { session } = setup({ storage, fetch });
+    const pull = createPull({ store, session, api: createApi({ session, fetch }) });
+    await pull.pullOnce();
+    await pull.pullOnce();
+    expect(reads(fetch)).toBe(1);
+    expect(session.account().isAdmin).toBe(true);
+    store.close();
+  });
+
+  it('reads no account for a session that knows its role', async () => {
+    const { store } = await freshStore();
+    await store.queue.setState('user-id', 3);
+    const storage = memoryStorage();
+    storage.setItem('todos.session', JSON.stringify({ ...OLDER, admin: false }));
+    const fetch = fakeFetch();
+    const { session } = setup({ storage, fetch });
+    await createPull({ store, session, api: createApi({ session, fetch }) }).pullOnce();
+    expect(reads(fetch)).toBe(0);
+    store.close();
+  });
+
+  it('keeps the role while sign in is needed, and drops it on disconnect', async () => {
+    const { session, clock } = setup({ fetch: fakeFetch({ realms: ['admin'] }) });
+    await signIn(session);
+    clock.now = Date.parse('2026-11-05T09:00:01Z');
+    expect(session.state()).toBe('sign-in-needed');
+    expect(session.account().isAdmin).toBe(true);
+    await session.disconnect();
+    expect(session.account()).toBeNull();
+    expect(session.needsRole()).toBe(false);
   });
 });

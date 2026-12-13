@@ -4,6 +4,7 @@
  * Auth returns the code to `#/connect`; the ToDo's callback trades it for a one-time passcode (JSON), then a session.
  * The sign-in sends a random `app-state`; Auth returns it as `state`, and the session rejects a mismatch (login CSRF).
  * A `403` from the callback means the account has no invitation for ToDo's (`CON-3`).
+ * The account's `realms` name its roles; `admin` marks an administrator, which only shows the Admin Console link.
  */
 
 export const AUTH_URL = 'https://auth.pellicciotta.com';
@@ -68,6 +69,15 @@ export function readReturn(hash) {
 }
 
 /**
+ * Tell whether a user object of `GET /api/users/me` belongs to an administrator.
+ * @param {{realms?: string[]}|null|undefined} user the user object
+ * @returns {boolean} true when its realms hold `admin`
+ */
+export function isAdminUser(user) {
+  return Array.isArray(user?.realms) && user.realms.includes('admin');
+}
+
+/**
  * Encode `user:password` for a Basic header, UTF-8 safe.
  * @param {string} user the user
  * @param {string} password the password
@@ -99,7 +109,7 @@ async function send(fetch, url, init) {
  * @param {string} server the server URL, without a trailing slash
  * @param {string} code the authorization code
  * @param {Function} fetch the fetch function
- * @returns {Promise<{token: string, expiry: string|null, user: {name: string|null, email: string}}>} the session
+ * @returns {Promise<{token: string, expiry: string|null, user: {name: string|null, email: string, isAdmin: boolean}}>} the session
  */
 export async function exchangeCode(server, code, fetch) {
   const callback = await send(fetch, `${server}/api/auth-token/callback?authorization-code=${encodeURIComponent(code)}`, {});
@@ -122,7 +132,7 @@ export async function exchangeCode(server, code, fetch) {
   }
   const me = await send(fetch, `${server}/api/users/me`, { headers: { Authorization: `Bearer ${token}` } });
   const user = me.ok ? await me.json() : {};
-  return { token, expiry: body['expiration-time'] ?? body['expiry-time'] ?? null, user: { name: user.name ?? null, email: user.email ?? email } };
+  return { token, expiry: body['expiration-time'] ?? body['expiry-time'] ?? null, user: { name: user.name ?? null, email: user.email ?? email, isAdmin: isAdminUser(user) } };
 }
 
 /**

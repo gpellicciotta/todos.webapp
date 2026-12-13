@@ -325,6 +325,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - CON-12: The server URL defaults to the production service and can be changed in the settings.
 - CON-13: An expired session keeps the app usable, queues changes, and asks the user to sign in again.
 - CON-14: While connected, Delete account marks the account for deletion on the service, then disconnects and keeps the local data.
+- CON-15: An administrator's user menu opens the Admin Console of the account's server; nobody else sees the item.
 
 ### Sync
 - SYN-1: While connected, every change applies locally first and syncs to the service in the background.
@@ -383,6 +384,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 
 ### Help
 - HLP-1: The user menu has a Help item, after Settings, that opens the Help screen at `#/help`.
+  For an administrator, Admin Console sits between Settings and Help (`CON-15`).
 - HLP-2: Help shows Application Info & Support, Welcome to ToDo's, Getting Started Tutorial, FAQ, and Release notes, in this order.
 - HLP-3: A search field and topic chips filter the panels, a search opens the FAQ entries that match, and `#/help?q=` and `#/help?topic=` links set the filters.
 - HLP-4: The docs and the changelog load when Help opens, a failed file offers Retry in its own panel, and Help works offline after one visit.

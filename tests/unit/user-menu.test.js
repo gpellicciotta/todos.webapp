@@ -261,3 +261,50 @@ describe('attachUserMenu session changes', () => {
     expect(button.title).toBe('ada@example.com');
   });
 });
+
+describe('attachUserMenu for an administrator', () => {
+  const ADMIN = { ...ACCOUNT, admin: true };
+
+  it('shows Admin Console directly above Help, linking to the Admin Console of the account server', () => {
+    const { slot } = mount(ADMIN);
+    const { items } = parts(slot);
+    expect(items.map((item) => item.textContent.trim())).toEqual(['Connected', 'Stats', 'Recycle bin', 'Settings', 'Admin Console', 'Help']);
+    const admin = items[4];
+    expect(admin.getAttribute('href')).toBe('https://todos.example.com/admin/');
+    expect(admin.getAttribute('role')).toBe('menuitem');
+    expect(admin.classList.contains('menu__item')).toBe(true);
+    expect(admin.hasAttribute('data-nav')).toBe(false);
+    expect(admin.querySelector('svg.icon use').getAttribute('href')).toBe('img/icons.svg#admin');
+  });
+
+  it('keeps Admin Console while sign in is needed, since the Admin Console has its own sign-in', () => {
+    const { slot } = mount({ ...ADMIN, expiry: '2000-01-01T00:00:00Z' });
+    expect(parts(slot).items.map((item) => item.textContent.trim())).toContain('Admin Console');
+  });
+
+  it('shows no Admin Console to a normal user, a local user, or a session without the role', () => {
+    for (const record of [{ ...ACCOUNT, admin: false }, null, ACCOUNT]) {
+      document.body.replaceChildren();
+      const { slot } = mount(record);
+      expect(parts(slot).items.map((item) => item.textContent.trim())).not.toContain('Admin Console');
+    }
+  });
+
+  it('adds Admin Console once the session learns the role, and removes it on disconnect, without a reload', async () => {
+    const { slot, session } = mount(ACCOUNT);
+    session.learnRole({ realms: ['admin'] });
+    expect(parts(slot).items.map((item) => item.textContent.trim())).toEqual(['Connected', 'Stats', 'Recycle bin', 'Settings', 'Admin Console', 'Help']);
+    await session.disconnect();
+    expect(parts(slot).items.map((item) => item.textContent.trim())).toEqual(['Local only', 'Stats', 'Recycle bin', 'Settings', 'Help']);
+  });
+
+  it('reaches Admin Console with the arrow keys', () => {
+    const { slot } = mount(ADMIN);
+    const { button, items } = parts(slot);
+    click(button);
+    for (let step = 0; step < 4; step += 1) {
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    }
+    expect(document.activeElement).toBe(items[4]);
+  });
+});

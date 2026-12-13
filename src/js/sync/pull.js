@@ -53,16 +53,24 @@ export function createPull({ store, session, api, onLostAccess = () => {}, pageS
 
   /**
    * Find the connected user: remembered, then asked from the service.
+   * The service is also asked once when the session lacks the role, as one saved before the role was kept.
    * @returns {Promise<number|string|null>} the user identifier
    */
   async function findUser() {
     const saved = await queue.getState('user-id');
-    if (saved !== null) {
+    const needsRole = session.needsRole?.() ?? false;
+    if (saved !== null && !needsRole) {
       return saved;
     }
     const response = await api.send('GET', '/api/users/me');
-    const id = judge(response) === 'done' ? response.body?.id ?? null : null;
-    if (id !== null) {
+    if (judge(response) !== 'done') {
+      return saved;
+    }
+    if (needsRole) {
+      session.learnRole(response.body);
+    }
+    const id = saved ?? response.body?.id ?? null;
+    if (saved === null && id !== null) {
       await queue.setState('user-id', id);
     }
     return id;

@@ -234,6 +234,10 @@ a { color: var(--wf-accent) }
     <rect x="10" y="4" width="4" height="16" rx="1"/>
     <rect x="16" y="9" width="4" height="11" rx="1"/>
   </symbol>
+  <symbol id="app-admin" viewBox="0 0 24 24">
+    <path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6Z"/>
+    <path d="M9 12l2 2 4-4"/>
+  </symbol>
   <symbol id="app-icon-nav-menu" viewBox="0 0 24 24">
     <path d="M4 6h16M4 12h16M4 18h16"/>
   </symbol>
@@ -521,7 +525,10 @@ function topBar(o) {
     : '<p class="sync-panel__state">Local only</p><p class="sync-panel__time">Your data stays on this device.</p>'
       + '<div class="sync-panel__actions"><a class="button" href="#/connect">Connect</a></div>';
   const account = [['#/connect', o.connected ? 'icon-sync-synced' : 'icon-sync-local', o.connected ? 'Connected' : 'Local only'],
-    ['#/stats', 'icon-stats', 'Stats'], ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'], ['#/help', 'icon-help', 'Help']];
+    ['#/stats', 'icon-stats', 'Stats'], ['#/bin', 'icon-bin', 'Recycle bin'], ['#/settings', 'icon-settings', 'Settings'],
+    // An administrator also gets Admin Console, a plain link to the server's `/admin/`, directly above Help.
+    ...(o.admin ? [['/admin/', 'icon-admin', 'Admin Console']] : []), ['#/help', 'icon-help', 'Help']];
+  const APP_GLYPHS = new Set(['icon-stats', 'icon-admin']);
   const actions = o.actions
     ? `<div class="app__view-actions">${iconButton('more-vertical', `${o.actions.label}`, `aria-expanded="false" aria-controls="view-menu" popovertarget="view-menu" aria-haspopup="menu"${o.actions.go ? ` data-wf-go="${o.actions.go}"` : ''}`, 'view-header__more')}${menu('view-menu', o.actions.label, o.actions.entries, o.actions.open)}</div>`
     : '';
@@ -543,7 +550,7 @@ function topBar(o) {
     + (o.connected ? '<span class="avatar avatar--sm avatar--initials" aria-hidden="true">JD</span>' : `<span class="avatar avatar--sm" aria-hidden="true">${look('icon-user')}</span>`)
     + '</button>'
     + `<div class="menu account-menu__panel" id="user-panel" role="menu" popover="auto"${o.userOpen ? ' data-wf-open' : ''}><p class="account-menu__name" aria-hidden="true">${user}</p>`
-    + account.map(([href, glyph, text]) => `<a class="menu__item" role="menuitem" href="${href}">${glyph === 'icon-stats' ? icon('stats') : look(glyph)}${text}</a>`).join('')
+    + account.map(([href, glyph, text]) => `<a class="menu__item" role="menuitem" href="${href}">${APP_GLYPHS.has(glyph) ? icon(glyph.slice('icon-'.length)) : look(glyph)}${text}</a>`).join('')
     + '</div></div></div></header>';
 }
 
@@ -2280,9 +2287,9 @@ const SCREENS = [
     },
   },
   {
-    id: 'user-menu', caption: 'The user button ends the top bar; its panel holds the name, the state, Recycle bin, Foods, Settings, and Help. The sync button explains the state.',
-    states: [state('local', 'Local user'), state('connected', 'Connected'), state('sync', 'Sync state')],
-    render: (o) => allTasks(o, { connected: o.state !== 'local', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
+    id: 'user-menu', caption: 'The user button ends the top bar; its panel holds the name, the state, Stats, Recycle bin, Settings, and Help. An administrator also gets Admin Console above Help. The sync button explains the state.',
+    states: [state('local', 'Local user'), state('connected', 'Connected'), state('admin', 'Administrator'), state('sync', 'Sync state')],
+    render: (o) => allTasks(o, { connected: o.state !== 'local', admin: o.state === 'admin', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
     id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all and the selected count stays at the top; checked rows take its Mark read and Discard. Wide, each notification is a card.',

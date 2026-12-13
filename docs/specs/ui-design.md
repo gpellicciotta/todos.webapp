@@ -257,6 +257,14 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
   The menu hangs under the button, its end edge lined up with the button's.
 - ArrowUp and ArrowDown move between the items; Escape, an outside click, Tab, or choosing an item closes the menu.
 - The menu shows the user name, then connection state, Stats, Recycle bin, Settings, and Help with icons.
+- An administrator also sees Admin Console, with the `admin` shield icon, directly above Help (`CON-15`).
+  - It links to `/admin/` on the account's server, outside the app's routes, so it is never the current item.
+  - The session keeps the role from the `realms` of `GET /api/users/me`; `admin` marks an administrator.
+  - A session saved without the role reads the account once, on the next sync; until then it shows no item.
+  - Local mode shows no item and sends no request.
+  - An expired session keeps the item, since the Admin Console has its own sign-in.
+  - The item appears once the session learns the role and goes on disconnect, without a reload.
+  - It only hides a link: the server checks the role on every admin endpoint.
 - The state item reads "Local only", "Connected", or "Sign in needed" (`CON-13`) and opens Settings at the Connection section.
   The item of the current route is marked; Settings is current on `#/settings` and `#/connect`, Stats on `#/stats`, and Help on `#/help`.
 - Expired session: the menu says Sign in needed; the Sign in button sits in the session banner (see Sync Indicator).

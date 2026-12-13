@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectCenterAligned, expectLeftAligned, expectStackedBelow } from './geometry.js';
 
 // The connect flow against mocks of Auth and the ToDo's service: sign-in, invitation only, disconnect, and local mode.
 // The mocked service sits on the app's own origin: Playwright does not intercept the request a mocked redirect
@@ -11,10 +12,10 @@ const SESSION = { token: 'session-1', expiry: '2099-01-01T00:00:00Z', name: 'Jan
 /**
  * Answer Auth with a redirect back to the connect route, and the service like the ToDo's server.
  * @param {import('@playwright/test').Page} page the page
- * @param {{callbackStatus?: number}} [options] the status of the code exchange
+ * @param {{callbackStatus?: number, realms?: string[]}} [options] the status of the code exchange, and the realms of the user
  * @returns {Promise<{url: string, method: string, authorization: string}[]>} the service requests, filled as they happen
  */
-async function mockServices(page, { callbackStatus = 302 } = {}) {
+async function mockServices(page, { callbackStatus = 302, realms = ['user'] } = {}) {
   const calls = [];
   await page.addInitScript((server) => localStorage.setItem('todos.server-url', JSON.stringify(server)), SERVER);
   await page.route(`${AUTH}/**`, (route) => {
@@ -43,7 +44,7 @@ async function mockServices(page, { callbackStatus = 302 } = {}) {
       return json({ id: 7, 'bearer-token': 'session-1', 'expiration-time': '2099-01-01T00:00:00Z', 'user-id': 3, email: 'jane@example.com' });
     }
     if (pathname === '/api/users/me') {
-      return json({ id: 3, name: 'Jane Doe', email: 'jane@example.com' });
+      return json({ id: 3, name: 'Jane Doe', email: 'jane@example.com', realms });
     }
     return route.fulfill({ status: 204 });
   });
@@ -105,6 +106,71 @@ test('signing in from Settings returns through #/connect and lands in Settings, 
   expect(calls[1].authorization).toBe(`Basic ${Buffer.from('jane@example.com:123456').toString('base64')}`);
   expect(await storedSession(page)).toMatchObject({ token: 'session-1', email: 'jane@example.com', server: SERVER });
   await expect(page.getByRole('button', { name: 'Done' })).toHaveCount(0);
+});
+
+/**
+ * Sign in from Settings and open the user menu.
+ * @param {import('@playwright/test').Page} page the page
+ * @returns {Promise<import('@playwright/test').Locator>} the open menu
+ */
+async function signInAndOpenMenu(page) {
+  await open(page, '#/settings');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Signed in as Jane Doe (jane@example.com)')).toBeVisible();
+  await page.getByRole('button', { name: 'Jane Doe' }).click();
+  const menu = page.locator('.account-menu__panel');
+  await expect(menu).toBeVisible();
+  return menu;
+}
+
+test('an administrator sees Admin Console above Help, linking to the server Admin Console', async ({ page }) => {
+  await mockServices(page, { realms: ['user', 'admin'] });
+  const menu = await signInAndOpenMenu(page);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Connected', 'Stats', 'Recycle bin', 'Settings', 'Admin Console', 'Help']);
+  const admin = menu.getByRole('menuitem', { name: 'Admin Console' });
+  await expect(admin).toHaveAttribute('href', `${SERVER}/admin/`);
+  await expect(admin).not.toHaveAttribute('aria-current', 'page');
+  expect(await storedSession(page)).toMatchObject({ admin: true });
+});
+
+test('a session saved before the role learns it on the next sync, and shows Admin Console without a reload', async ({ page }) => {
+  await mockServices(page, { realms: ['admin'] });
+  await page.addInitScript((record) => localStorage.setItem('todos.session', JSON.stringify(record)), SESSION);
+  await open(page, '#/tasks');
+  await expect.poll(async () => (await storedSession(page)).admin).toBe(true);
+  await page.getByRole('button', { name: 'Jane Doe' }).click();
+  await expect(page.locator('.account-menu__panel').getByRole('menuitem', { name: 'Admin Console' })).toBeVisible();
+});
+
+for (const width of [390, 1280]) {
+  test(`Admin Console lines up with the other user menu items at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await mockServices(page, { realms: ['admin'] });
+    const menu = await signInAndOpenMenu(page);
+    const [settings, admin, help] = ['Settings', 'Admin Console', 'Help'].map((name) => menu.getByRole('menuitem', { name }));
+    for (const other of [settings, help]) {
+      await expectLeftAligned(admin.locator('svg'), other.locator('svg'), { label: 'icon edges' });
+      await expectLeftAligned(admin, other, { label: 'item edges' });
+    }
+    await expectCenterAligned(admin.locator('svg'), admin, { label: 'icon and its item' });
+    await expectStackedBelow(settings, admin);
+    await expectStackedBelow(admin, help);
+    const textStart = (item) => item.evaluate((element) => {
+      const range = element.ownerDocument.createRange();
+      range.selectNodeContents(element.lastChild);
+      return range.getBoundingClientRect().left;
+    });
+    expect(Math.abs(await textStart(admin) - await textStart(help))).toBeLessThanOrEqual(1);
+    const [settingsBox, adminBox, helpBox] = await Promise.all([settings, admin, help].map((item) => item.boundingBox()));
+    expect(Math.abs(adminBox.height - helpBox.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs((adminBox.y - settingsBox.y - settingsBox.height) - (helpBox.y - adminBox.y - adminBox.height))).toBeLessThanOrEqual(1);
+  });
+}
+
+test('a normal user sees no Admin Console in the user menu', async ({ page }) => {
+  await mockServices(page);
+  const menu = await signInAndOpenMenu(page);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Connected', 'Stats', 'Recycle bin', 'Settings', 'Help']);
 });
 
 test('an uninvited user sees that access is by invitation only, and stays local', async ({ page }) => {

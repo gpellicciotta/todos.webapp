@@ -1,7 +1,8 @@
 /**
  * Session: the connection to one account on one server, kept per device (`CON-11`, `CON-13`, `TEC-18`).
  *
- * `todos.session` in `localStorage` holds the token, its expiry, the account, and the server.
+ * `todos.session` in `localStorage` holds the token, its expiry, the account, the server, and `admin`, the role.
+ * A record saved before the role was kept has no `admin`: it counts as no administrator until a sync reads the account.
  * States: `local` without a record, `connected` with a live token, and `sign-in-needed` once it expired.
  * An expired token is removed from the storage once read, and the account kept, so local work and the queue go on.
  * Local mode sends nothing; only completing a sign-in and disconnecting reach the server (`LOC-3`).
@@ -11,7 +12,7 @@
  */
 
 import { readPreference, readServerUrl, writePreference } from '../core/preferences.js';
-import { AuthError, endSession, exchangeCode, randomState, readReturn, signInUrl } from './auth.js';
+import { AuthError, endSession, exchangeCode, isAdminUser, randomState, readReturn, signInUrl } from './auth.js';
 
 const RECORD = 'session';
 const PENDING = 'sign-in';
@@ -92,12 +93,32 @@ export function createSession({ getStorage = () => globalThis.localStorage, fetc
     },
 
     /**
-     * Return the connected account.
-     * @returns {{name: string|null, email: string, server: string}|null} the account, or null when local
+     * Return the connected account, with whether it is an administrator.
+     * @returns {{name: string|null, email: string, server: string, isAdmin: boolean}|null} the account, or null when local
      */
     account() {
       const current = record();
-      return current ? { name: current.name ?? null, email: current.email, server: current.server } : null;
+      return current ? { name: current.name ?? null, email: current.email, server: current.server, isAdmin: current.admin === true } : null;
+    },
+
+    /**
+     * Tell whether the connected account's role is unknown, as in a record saved before the role was kept.
+     * @returns {boolean} true when a live session lacks the role
+     */
+    needsRole() {
+      const current = record();
+      return Boolean(current?.token) && typeof current.admin !== 'boolean';
+    },
+
+    /**
+     * Keep the role from the account's user object, and tell the listeners.
+     * @param {{realms?: string[]}} user the user object of `GET /api/users/me`
+     */
+    learnRole(user) {
+      const current = record();
+      if (current) {
+        save({ ...current, admin: isAdminUser(user) });
+      }
     },
 
     /**
@@ -125,7 +146,7 @@ export function createSession({ getStorage = () => globalThis.localStorage, fetc
      * The started sign-in is used up; a state that is missing or differs from the one sent rejects it.
      * @param {string} code the authorization code
      * @param {string|null} state the state Auth returned
-     * @returns {Promise<{name: string|null, email: string, server: string}>} the account
+     * @returns {Promise<{name: string|null, email: string, server: string, isAdmin: boolean}>} the account
      */
     async complete(code, state) {
       const pending = readPreference(PENDING, null, getStorage);
@@ -137,7 +158,7 @@ export function createSession({ getStorage = () => globalThis.localStorage, fetc
         throw new AuthError('state-mismatch');
       }
       const { token, expiry, user } = await exchangeCode(pending.server, code, fetch);
-      save({ token, expiry, name: user.name, email: user.email, server: pending.server });
+      save({ token, expiry, name: user.name, email: user.email, server: pending.server, admin: user.isAdmin });
       return session.account();
     },
 

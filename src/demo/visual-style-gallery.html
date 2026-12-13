@@ -1114,19 +1114,25 @@
         </ul>
 
         <h3>Menu</h3>
-        <p>The name line, then the connection state, Recycle bin, and Settings. The current destination takes <code>aria-current</code>.</p>
+        <p>The name line, then the connection state, Stats, Recycle bin, Settings, and Help. The current destination takes <code>aria-current</code>.</p>
+        <p>An administrator also gets Admin Console, a plain link to the server's <code>/admin/</code>, directly above Help.</p>
         <div class="stage">
           <div class="menu account-menu__panel" role="menu" aria-label="Account, local mode">
             <p class="account-menu__name" aria-hidden="true">Local User</p>
             <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-sync-local"/></svg>Local only</a>
+            <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#stats"/></svg>Stats</a>
             <a class="menu__item" role="menuitem" href="#user-menu" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-bin"/></svg>Recycle bin</a>
             <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-settings"/></svg>Settings</a>
+            <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-help"/></svg>Help</a>
           </div>
-          <div class="menu account-menu__panel" role="menu" aria-label="Account, connected">
+          <div class="menu account-menu__panel" role="menu" aria-label="Account, administrator">
             <p class="account-menu__name" aria-hidden="true">Jane Doe</p>
             <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-sync-synced"/></svg>Connected</a>
+            <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#stats"/></svg>Stats</a>
             <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-bin"/></svg>Recycle bin</a>
             <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-settings"/></svg>Settings</a>
+            <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#admin"/></svg>Admin Console</a>
+            <a class="menu__item" role="menuitem" href="#user-menu"><svg class="icon" aria-hidden="true" focusable="false"><use href="../vendor/design/looks/neutral/icons.svg#icon-help"/></svg>Help</a>
           </div>
         </div>
 

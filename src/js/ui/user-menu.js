@@ -2,6 +2,8 @@
  * User menu: the vendored account menu at the end of the top bar, kept current with the session.
  *
  * The menu holds the account, Stats, Recycle bin, Settings, and Help; Foods lives in the navigation when its setting is on.
+ * An administrator also sees Admin Console above Help: a plain link to `/admin/` on the account's server, never current.
+ * It follows the session's role, so it shows once a sync learns the role and goes on disconnect, without a reload.
  * Local mode shows the person icon named Local User. A connected account shows its initials and its name.
  * The button's hover text and accessible name are the user name. The menu shows the name, then five items,
  * each with its icon: the connection state, which opens Connect, then Stats, Recycle bin, Settings, and Help.
@@ -26,6 +28,7 @@ export const USER_STRINGS = Object.freeze({
   bin: 'Recycle bin',
   foods: 'Foods',
   settings: 'Settings',
+  adminConsole: 'Admin Console',
   help: 'Help',
 });
 
@@ -76,19 +79,21 @@ function appIcon(doc, id) {
 /**
  * Describe what the user menu shows for the session state.
  * @param {object} session the session
- * @returns {{account: {name: string}|null, status: string, icon: string}} the view
+ * @returns {{account: {name: string}|null, status: string, icon: string, admin: string|null}} the view, with the Admin Console URL for an administrator
  */
 function describe(session) {
   const state = session.state();
   const account = session.account();
   if (state === 'local' || !account) {
-    return { account: null, status: USER_STRINGS.localOnly, icon: 'sync-local' };
+    return { account: null, status: USER_STRINGS.localOnly, icon: 'sync-local', admin: null };
   }
   const isConnected = state === 'connected';
   return {
     account: { name: account.name?.trim() || account.email },
     status: isConnected ? USER_STRINGS.connected : USER_STRINGS.signInNeeded,
     icon: isConnected ? 'sync-synced' : 'sync-sign-in',
+    // An expired session keeps the link, since the Admin Console has its own sign-in.
+    admin: account.isAdmin ? `${account.server.replace(/\/+$/, '')}/admin/` : null,
   };
 }
 
@@ -121,6 +126,11 @@ export function attachUserMenu(slot, { session }) {
     link.append(app ? appIcon(doc, app) : createIcon(doc, icon), doc.createTextNode(label));
     return link;
   });
+  // Admin Console carries no `data-nav`: it leaves the app, so it is never the current item.
+  const admin = make(doc, 'a', 'menu__item');
+  admin.setAttribute('role', 'menuitem');
+  admin.append(appIcon(doc, 'admin'), doc.createTextNode(USER_STRINGS.adminConsole));
+  const help = links.at(-1);
   panel.append(name, status, ...links);
   root.append(button, panel);
   slot.append(root);
@@ -138,6 +148,13 @@ export function attachUserMenu(slot, { session }) {
       menu?.setAccount(view.account);
     }
     status.replaceChildren(createIcon(doc, view.icon), doc.createTextNode(view.status));
+    if (view.admin) {
+      admin.href = view.admin;
+      help.before(admin);
+    }
+    else {
+      admin.remove();
+    }
   }
 
   refresh();
