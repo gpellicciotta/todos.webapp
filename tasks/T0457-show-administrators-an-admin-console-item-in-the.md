@@ -40,3 +40,8 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Decided]**
   New requirement CON-15 holds the item; HLP-1 now places Admin Console between Settings and Help.
 
+- [2026-12-13] **[Visual]**
+  Captured the menu of a seeded administrator at 390 and 1280 px, light and dark, with no console errors.
+  - Before: before-menu-{390,1280}-{light,dark}.png.
+  - After: after-menu-{390,1280}-{light,dark}.png.
+
