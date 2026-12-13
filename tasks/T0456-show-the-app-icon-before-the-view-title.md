@@ -47,7 +47,8 @@ See the technical spec for the details and tests.
   - Rerun after the gallery CSS rule: 210 passed.
 
 - [2026-12-13] **[Visual]**
-  Compared before and after screenshots at 390 and 1280 px, light and dark, in T0456-show-the-app-icon-before-the-view-title/validation-proof.md.
+  Compared before and after screenshots at 390 and 1280 px, light and dark; see the [visual verification](T0456-show-the-app-icon-before-the-view-title/validation-proof.md#visual-verification).
+  - Example: [before](T0456-show-the-app-icon-before-the-view-title/before-390-light.png), [after](T0456-show-the-app-icon-before-the-view-title/after-390-light.png).
 
 - [2026-12-13] **[Doc]**
   Updated ui-design.md, the style guide, the wireframes, the gallery specimen, and CHANGELOG.md.

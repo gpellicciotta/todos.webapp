@@ -33,6 +33,7 @@ The general rule is on its way into the UI guidelines (dev-guidelines T0202).
 - `docs/specs/visual-style-guide.md`
 - `docs/design/ui-wireframes.html`
 - `src/demo/visual-style-gallery.html`
+- `src/demo/visual-style-gallery.css` (added during execution: the top bar specimen spans its stage)
 
 ### Tests
 - Unit: `layout.test.js` checks that the icon precedes the heading, has an empty `alt`, and leaves the heading text unchanged.
@@ -41,4 +42,6 @@ The general rule is on its way into the UI guidelines (dev-guidelines T0202).
 
 Completion check: npx playwright test shell.spec.js inbox.spec.js wireframes.spec.js
 Size estimate: 11 files, 120 lines
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
 Size note: one small change to the top bar; most files are its tests, documentation, and specimens.
