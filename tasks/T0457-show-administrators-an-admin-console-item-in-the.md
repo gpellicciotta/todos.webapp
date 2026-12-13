@@ -73,3 +73,6 @@ See the technical spec for the details and tests.
   Started the full e2e suite under plan tasks supervise; verification 20261213T092452-28488-8bfbc1, PID 28712.
   - Command: npx playwright test --reporter=line.
 
+- [2026-12-13] **[Verify]**
+  Supervised e2e run never started: npx is a .cmd shim, and CreateProcess raised WinError 2. Rerun through node and the Playwright CLI.
+
