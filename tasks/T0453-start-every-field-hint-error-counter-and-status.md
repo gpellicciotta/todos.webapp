@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2256.2, input: 42, output: 11767, cache_read: 3860933, cache_write: 29217}
 work_duration: 30.8
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T08:37:09Z"
 ---
 # T0453: Start every field hint, error, counter, and status line where the text inside its field starts
 
@@ -82,4 +85,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
   - Files touched: 9.
   - Lines touched: 209.
   - Reopenings: 0.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
