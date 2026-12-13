@@ -48,3 +48,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Read]**
   Read the technical spec, user-menu.js, session.js, auth.js, pull.js, and the User Menu section of ui-design.md.
 
+- [2026-12-13] **[Implement]**
+  Added failing session, user menu, and connect e2e tests, including geometry checks at 390 and 1280 px.
+
