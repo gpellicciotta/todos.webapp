@@ -1,11 +1,11 @@
 ---
 id: T0456
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0456-show-the-app-icon-before-the-view-title
+worktree: .plan/work/T0456-show-the-app-icon-before-the-view-title
+status: active
+started_at: "2026-12-13T09:27:06Z"
 ended_at: —
 review: agent
 preview: none
