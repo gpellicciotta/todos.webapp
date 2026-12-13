@@ -734,6 +734,7 @@
   .entry-form__fields--measure .entry-form__comment > .entry-form__label, .entry-form__fields--edit .entry-form__comment > .entry-form__label { grid-column: 2; grid-row: 1; }
   .entry-form__fields--measure .entry-form__controls, .entry-form__fields--edit .entry-form__controls { grid-column: 1; grid-row: 2; margin-inline-start: 0; }
   .entry-form__fields--measure .entry-form__comment > .field__control, .entry-form__fields--edit .entry-form__comment > .field__control { grid-column: 2; grid-row: 2; }
+  .entry-form__fields--measure .entry-form__comment > .entry-form__counter, .entry-form__fields--edit .entry-form__comment > .entry-form__counter { grid-column: 2; grid-row: 3; }
   .entry-form__fields--measure .entry-form__submit, .entry-form__fields--edit > .entry-form__submit { grid-column: 3; grid-row: 2; }
   .entry-form__fields--food { grid-template-columns: minmax(12rem, 1fr) auto; column-gap: var(--space-3); align-items: start; }
   .entry-form__fields--food > .entry-form__value-row { display: grid; gap: var(--space-1); }

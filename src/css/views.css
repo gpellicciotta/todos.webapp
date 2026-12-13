@@ -371,9 +371,9 @@
 .editor-columns .field,
 .task-editor__panel :is([data-section='lists'], [data-section='goal'], [data-section='recurrence'], [data-section='window']),
 .task-editor__panel [data-part='overdue'] > .segmented {
-  grid-template-columns:
-    clamp(var(--width-field-label-min), calc(100% - var(--width-text-min) - var(--space-3)), var(--width-field-label))
-    minmax(0, 1fr);
+  --editor-label-column: clamp(var(--width-field-label-min), calc(100% - var(--width-text-min) - var(--space-3)), var(--width-field-label));
+
+  grid-template-columns: var(--editor-label-column) minmax(0, 1fr);
 }
 
 .editor-columns .field > :not(.field__label) {
@@ -457,6 +457,11 @@
   grid-column: 2;
 }
 
+/* The goal line and error sit outside `.field`, so they take the field text inset to start with the goal fields' text. */
+.task-editor__panel [data-section='goal'] > :is([data-part='goal-line'], [data-part='goal-error']) {
+  padding-inline: var(--field-text-inset);
+}
+
 .task-editor__panel :is([data-section='goal'], [data-section='recurrence']) > .segmented {
   grid-column: 2;
   grid-row: 1;
@@ -503,6 +508,13 @@
 .task-editor__draft-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); }
 
 .task-editor__panel .duration-field > .duration-field__parts { grid-row: 1; }
+/*
+ * The hours and minutes pair hugs the column end, so its error shares the pair's own column and wraps within it.
+ * The error does not size that column, and it insets like the parts' text, so it starts with the text box of Hours.
+ */
+.task-editor__panel .duration-field { grid-template-columns: var(--editor-label-column) minmax(0, 1fr) auto; }
+.task-editor__panel .duration-field > :is(.duration-field__parts, .field__error) { grid-column: 3; }
+.task-editor__panel .duration-field > .field__error { contain: inline-size; padding-inline: calc(var(--space-2) + var(--border-width)); }
 .duration-field__parts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-1) var(--space-2); }
 .duration-field__part.field__control { inline-size: calc(3ch + var(--space-2) + var(--space-2) + var(--space-5)); padding-inline: var(--space-2); text-align: end; font-variant-numeric: tabular-nums; }
 .duration-field__unit { color: var(--color-text-muted); font-size: var(--text-sm); }
@@ -587,7 +599,8 @@
 }
 .entry-form__check { display: flex; min-block-size: var(--target-min); align-items: center; }
 .entry-form__controls > .filter-chip { white-space: nowrap; }
-.entry-form__counter { justify-self: end; }
+/* The comment counter ends where the comment's text ends. */
+.entry-form__counter { justify-self: end; padding-inline-end: var(--field-text-inset); }
 .entry-form__counter[hidden] { display: none; }
 .when-popover { gap: var(--space-2); padding: var(--space-2); }
 .when-popover__presets { display: grid; }

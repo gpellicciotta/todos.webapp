@@ -5,12 +5,16 @@ import {
   assertLeftAligned,
   assertRightAligned,
   assertStackedBelow,
+  assertTextEndAligned,
+  assertTextStartAligned,
   assertTopAligned,
   expectCenterAligned,
   expectCloserThan,
   expectLeftAligned,
   expectRightAligned,
   expectStackedBelow,
+  expectTextEndAligned,
+  expectTextStartAligned,
   expectTopAligned,
 } from '../e2e/geometry.js';
 
@@ -108,6 +112,35 @@ describe('UI geometry assertions', () => {
       locator({ x: 0, y: 22, width: 160, height: 20 }),
       locator({ x: 0, y: 52, width: 80, height: 20 }),
     );
+  });
+
+  it('verifies a message line starts where the text inside its field starts, within 1 px', async () => {
+    assertTextStartAligned(169.4, 169);
+    assertTextStartAligned(168, 169);
+    // Catches a hint or error outside `.field`, which starts at the field's border edge, 13 px left of its text.
+    expect(() => assertTextStartAligned(156, 169)).toThrow(/text starts within 1px, got message 156px vs field 169px \(delta 13px\)/i);
+    expect(() => assertTextStartAligned(170.5, 169, { label: 'goal error start' })).toThrow(/goal error start within 1px/);
+    assertTextStartAligned(165, 169, { tolerance: 4 });
+
+    // The wrapper reads the message's text box and the control's content box from the page.
+    const message = { evaluate: async () => ({ x: 169.2, y: 0, width: 130.8, height: 20 }) };
+    const control = { evaluate: async () => ({ x: 169, y: 0, width: 192, height: 20 }) };
+    await expectTextStartAligned(message, control);
+    await expect(expectTextStartAligned({ evaluate: async () => ({ x: 156, y: 0, width: 144, height: 20 }) }, control)).rejects.toThrow(/156px vs field 169px/);
+  });
+
+  it('verifies an end-aligned counter ends where the text inside its field ends, within 1 px', async () => {
+    assertTextEndAligned(345.6, 345);
+    expect(() => assertTextEndAligned(358, 345)).toThrow(/text ends within 1px, got message 358px vs field 345px \(delta 13px\)/i);
+
+    const control = { evaluate: async () => ({ x: 45, y: 0, width: 300, height: 20 }) };
+    await expectTextEndAligned({ evaluate: async () => ({ x: 290, y: 0, width: 55, height: 20 }) }, control);
+    await expect(expectTextEndAligned({ evaluate: async () => ({ x: 290, y: 0, width: 68, height: 20 }) }, control)).rejects.toThrow(/358px vs field 345px/);
+  });
+
+  it('fails clearly when a message line shows no text', async () => {
+    const control = { evaluate: async () => ({ x: 45, y: 0, width: 300, height: 20 }) };
+    await expect(expectTextStartAligned({ evaluate: async () => null }, control)).rejects.toThrow(/message to show text/i);
   });
 
   it('fails clearly when a locator is hidden or detached', async () => {

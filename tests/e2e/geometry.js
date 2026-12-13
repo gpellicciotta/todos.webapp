@@ -41,6 +41,51 @@ async function readUnionBox(locator, name) {
 }
 
 /**
+ * Read the box that encloses the rendered contents of a message line, such as its icon and text, from a DOM range.
+ * The element's own box can be wider or carry padding, so only its contents show where its text starts.
+ * @param {import('@playwright/test').Locator} locator the message line
+ * @returns {Promise<{x: number, y: number, width: number, height: number}>} the contents box
+ */
+async function textStartBox(locator) {
+  const box = await locator.evaluate((element) => {
+    const range = element.ownerDocument.createRange();
+    range.selectNodeContents(element);
+    const rects = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+    if (rects.length === 0) {
+      return null;
+    }
+    const left = Math.min(...rects.map((rect) => rect.left));
+    const top = Math.min(...rects.map((rect) => rect.top));
+    const right = Math.max(...rects.map((rect) => rect.right));
+    const bottom = Math.max(...rects.map((rect) => rect.bottom));
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  });
+  if (!box) {
+    throw new Error('Expected the message to show text, got no rendered contents.');
+  }
+  return box;
+}
+
+/**
+ * Read the content box of a field control, inside its border and inline padding, where the text inside it sits.
+ * @param {import('@playwright/test').Locator} locator the control
+ * @returns {Promise<{x: number, y: number, width: number, height: number}>} the content box
+ */
+async function controlTextStart(locator) {
+  const box = await locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const left = rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
+    const right = rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight);
+    return { x: left, y: rect.top, width: right - left, height: rect.height };
+  });
+  if (!box || box.width <= 0) {
+    throw new Error(`Expected the field control to have a visible content box, got ${JSON.stringify(box)}.`);
+  }
+  return box;
+}
+
+/**
  * Assert that two boxes share the same top edge within `tolerance` CSS pixels.
  * @param {{x: number, y: number, width: number, height: number}} firstBox first box
  * @param {{x: number, y: number, width: number, height: number}} secondBox second box
@@ -145,6 +190,32 @@ export function assertCloserThan(headBox, detailBox, nextItemBox, { label = 'int
 }
 
 /**
+ * Assert that a message line starts where the text inside its field starts, within `tolerance` CSS pixels.
+ * @param {number} messageStart the x position where the message's contents start
+ * @param {number} controlStart the x position where the control's text starts, inside its border and padding
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertTextStartAligned(messageStart, controlStart, { tolerance = 1, label = 'text starts' } = {}) {
+  const delta = Math.abs(messageStart - controlStart);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got message ${round(messageStart)}px vs field ${round(controlStart)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
+ * Assert that an end-aligned message line, such as a counter, ends where the text inside its field ends.
+ * @param {number} messageEnd the x position where the message's contents end
+ * @param {number} controlEnd the x position where the control's text ends, inside its border and padding
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export function assertTextEndAligned(messageEnd, controlEnd, { tolerance = 1, label = 'text ends' } = {}) {
+  const delta = Math.abs(messageEnd - controlEnd);
+  if (delta > tolerance) {
+    throw new Error(`Expected ${label} within ${tolerance}px, got message ${round(messageEnd)}px vs field ${round(controlEnd)}px (delta ${round(delta)}px).`);
+  }
+}
+
+/**
  * Verify that two Playwright locators share the same top edge.
  * @param {import('@playwright/test').Locator} first first locator
  * @param {import('@playwright/test').Locator} second second locator
@@ -224,4 +295,26 @@ export async function expectCloserThan(head, detail, nextItem, options) {
     readBox(nextItem, 'next item'),
   ]);
   assertCloserThan(headBox, detailBox, nextBox, options);
+}
+
+/**
+ * Verify that a hint, error, counter, or status line starts where the text inside its field starts.
+ * @param {import('@playwright/test').Locator} message the message line
+ * @param {import('@playwright/test').Locator} control the field control it describes
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectTextStartAligned(message, control, options) {
+  const [messageBox, controlBox] = await Promise.all([textStartBox(message), controlTextStart(control)]);
+  assertTextStartAligned(messageBox.x, controlBox.x, options);
+}
+
+/**
+ * Verify that an end-aligned message line, such as a counter, ends where the text inside its field ends.
+ * @param {import('@playwright/test').Locator} message the message line
+ * @param {import('@playwright/test').Locator} control the field control it describes
+ * @param {{tolerance?: number, label?: string}} [options] comparison options
+ */
+export async function expectTextEndAligned(message, control, options) {
+  const [messageBox, controlBox] = await Promise.all([textStartBox(message), controlTextStart(control)]);
+  assertTextEndAligned(messageBox.x + messageBox.width, controlBox.x + controlBox.width, options);
 }

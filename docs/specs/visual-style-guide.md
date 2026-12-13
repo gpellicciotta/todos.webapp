@@ -182,6 +182,7 @@ Signal values and their lowest contrast ratios, checked by [tokens.test.js](../.
 - Control minimums: `--width-menu` for menus and popovers; the package sets the narrowest segmented option.
 - `--width-chip-max`: the widest list chip in a task row; longer list names truncate.
 - `--width-field-label` and `--width-field-label-min`: the label column of the task editor, in wide and narrow panels.
+- `--field-text-inset`: where the text inside a field control starts, for message lines outside a `.field` wrapper.
 - `--width-help-shot`: a screenshot in the help, the width of the phone it was taken on.
 - Stats: `--size-chart-plot` sets the plot height of the bar chart.
   Its value axis column fits the widest label, mirrored on the right so the plot centers.
@@ -511,6 +512,13 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
 - Show a `.duration-field` error once under its whole row, never inside the hours or minutes part.
+- Start every hint, error, counter, and status line of an editable field where the text inside the field starts.
+- End an end-aligned counter where the text inside its field ends.
+- Inset the messages of an end-aligned numeric field by the same amount on the end side.
+- Put such lines in a `.field` wrapper, or inset them with `--field-text-inset`; never with a new magic number.
+- Start a `.duration-field` error at the hours text, so it wraps under the hours and minutes pair.
+- Skip the inset only on lines that serve no single field, such as a form-level or dialog-level error.
+- Assert each line with `expectTextStartAligned` or `expectTextEndAligned` from [geometry.js](../../tests/e2e/geometry.js).
 - Stack narrow form fields with labels on the inline start and controls aligned on a shared right-hand column.
 - Use `editor-columns` for the shared label column in task, list, and food editors.
 - Compact food units share one grid row for handle, unit, kcal, and remove controls at every width.

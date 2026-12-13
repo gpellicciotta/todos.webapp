@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectTopAligned, expectLeftAligned } from './geometry.js';
+import { expectLeftAligned, expectStackedBelow, expectTextEndAligned, expectTopAligned } from './geometry.js';
 
 test('list editor aligns labels and fields at 1280px', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
@@ -685,3 +685,29 @@ test('logs from a row past an at-most limit, shows the marks, and undoes the ent
   await expect(row.locator('.status-button')).toHaveAttribute('data-track', 'on-track');
   expect(problems).toEqual([]);
 });
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  test(`the quick log comment counter sits under the comment and ends where its text ends at ${viewport.width}px (T0453)`, async ({ page }) => {
+    const problems = watch(page);
+    const listId = await openList(page);
+    await page.setViewportSize(viewport);
+    await page.evaluate(async (id) => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const task = await store.createTask({ description: 'Sport', 'due-time': new Date(Date.now() + 20 * 3_600_000).toISOString() }, { lists: [id] });
+      await store.updateRules(task.id, { 'goal-direction': 'at-least', 'goal-measure': 'time', 'goal-target': 3600 });
+      store.close();
+    }, listId);
+    const row = page.locator('.list-view .task-row', { hasText: 'Sport' });
+    await row.getByRole('button', { name: /^Log time for Sport/ }).click();
+    const quick = row.locator('.quick-log');
+    const comment = quick.getByRole('textbox', { name: 'Comment' });
+    const counter = quick.locator('.entry-form__counter');
+    // The counter shows from 80 % of the 500 character limit.
+    await comment.fill('Ran along the river and back over the old bridge. '.repeat(9));
+    await expect(counter).toHaveText('450 / 500');
+    await expectStackedBelow(comment, counter);
+    await expectTextEndAligned(counter, comment, { label: 'comment counter end' });
+    expect(problems).toEqual([]);
+  });
+}

@@ -18,6 +18,8 @@
   --width-field-label: 8rem;
   --width-field-label-min: 6rem;
   --width-text-min: 12rem;
+  /* Field text: where the text inside a field control starts, past its border and inline padding, for message lines outside `.field`. */
+  --field-text-inset: calc(var(--space-3) + var(--border-width));
   --width-help-shot: 24.375rem;
   --size-meter: 0.5rem;
   /*

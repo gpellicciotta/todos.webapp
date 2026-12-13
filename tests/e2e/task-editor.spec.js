@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { installFocusIndicator } from './focus-indicator.js';
-import { assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertLeftAligned, assertRightAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTextStartAligned, expectTopAligned } from './geometry.js';
 
 // The task editor: the Configuration draft with its Save bar, lists, notes, delete, and the read-only deleted task.
 
@@ -879,6 +879,8 @@ for (const width of [390, 1280]) {
       await expectStackedBelow(parts, error);
       await expectLeftAligned(parts, error);
       await expectRightAligned(parts, units.last());
+      // T0453: the error starts where the hours text box starts, not at the column edge left of the pair.
+      await expectTextStartAligned(error, hours, { label: 'time target error start' });
       await expectCloserThan(parts, error, panel.locator('[data-part="goal-line"]'));
     }
     await hours.fill('1');
@@ -886,6 +888,24 @@ for (const width of [390, 1280]) {
     await saveDraft(panel);
     await expect(error).toHaveCount(0);
     await expect(panel.locator('[data-part="goal-line"]')).toContainText('1 h 15 min');
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`the At most goal error starts where the goal choice text starts at ${width}px (T0453)`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page);
+    const panel = await openEditor(page);
+    await showTab(panel, 'Configuration');
+    await pick(panel, 'At most');
+    await saveDraft(panel);
+    const error = panel.locator('[data-part="goal-error"]');
+    await expect(error).toHaveText('At most needs a due time or a recurrence.');
+    await expectTextStartAligned(error, panel.locator('[data-section="goal"] select').first(), { label: 'goal error start' });
+    // The goal line above it works as the Target field's hint, so it starts with the Target text too.
+    await expectTextStartAligned(panel.locator('[data-part="goal-line"]'), panel.getByRole('textbox', { name: 'Target', exact: true }), { label: 'goal line start' });
     expect(problems).toEqual([]);
   });
 }
