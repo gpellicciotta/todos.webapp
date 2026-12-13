@@ -72,6 +72,35 @@ Command: `npm run check:sw` (exit code 0, tail), after `node scripts/check-sw-ve
 OK: 185 precached files match VERSION 2026-12-13.2.
 ```
 
+Command: `plan tasks supervise T0457 --timeout 1h -- "C:/Program Files/nodejs/node.exe" C:/Dev-Projects/todos.webapp/node_modules/@playwright/test/cli.js test --reporter=line` (verification `20261213T092624-10940-63feda`, exit code 1)
+
+```text
+  1) [chromium] › tests\e2e\wireframes.spec.js:1056:1 › People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9) 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.boundingBox: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('iframe[title="Phone preview"]').contentFrame().locator('.sharing__people').first()
+
+
+       at geometry.js:18
+[... 33 lines omitted ...]
+  1 failed
+    [chromium] › tests\e2e\wireframes.spec.js:1056:1 › People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9) 
+  639 passed (14.6m)
+```
+
+The one failure waited for the sharing wireframe, which this task did not change, late in a 14.6-minute run.
+Rerun alone, it passed, so it is a load-dependent timeout, not a regression.
+
+Command: `npx playwright test wireframes.spec.js -g "People with access rows" --reporter=line` (exit code 0, tail)
+
+```text
+[1/1] [chromium] › tests\e2e\wireframes.spec.js:1056:1 › People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9)
+  1 passed (11.9s)
+```
+
 ### Visual Verification
 A temporary capture spec seeded an administrator session and opened the menu; it failed on console errors, page errors, and HTTP 400 or higher.
 
