@@ -36,3 +36,8 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Decided]**
   Kept the icon box, not the hexagon art, on the content column, as hiscores does; the art's own margin stays inside the box.
 
+- [2026-12-13] **[Implement]**
+  Added the icon to the top bar, wireframes, and gallery, bumped the service worker version, and updated the docs.
+  - Undeclared file: src/demo/visual-style-gallery.css, one specimen rule.
+  - Mechanical: check-sw-version.mjs --update rewrote sw-precache-hashes.json.
+
