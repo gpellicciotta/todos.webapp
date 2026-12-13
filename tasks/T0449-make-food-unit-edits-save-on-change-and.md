@@ -5,9 +5,9 @@ session: claude-20261212-ab0c49
 needs: []
 branch: task/T0449-make-food-unit-edits-save-on-change-and
 worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
-status: active
+status: completed
 started_at: "2026-12-12T10:34:45Z"
-ended_at: —
+ended_at: "2026-12-13T07:35:42Z"
 review: human
 preview: none
 protocol: standard
@@ -18,6 +18,7 @@ review_round: 3
 review_requested_at: "2026-12-12T12:17:48Z"
 work_duration: 1769.0
 reviewed_by: "@gpellicciotta"
+completion-commit: 70673e619385305af19d426bbda8b994f6549d63
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
@@ -130,4 +131,7 @@ See the technical spec for behavior, tests, and files.
 
 - [2026-12-13] **[Review]**
   Round 3 approved by @gpellicciotta: Food unit edits save on change once valid, and unit errors start where the text inside their field starts.
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
