@@ -17,7 +17,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-13T09:54:01Z"
-work_duration: 1582.3
+work_duration: 1885.1
 ---
 # T0456: Show the app icon before the view title in the top bar
 
