@@ -74,3 +74,6 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 - [2026-12-13] **[Doc]**
   Added the field text start rule and the --field-text-inset token to the visual style guide, and two CHANGELOG bullets.
 
+- [2026-12-13] **[Visual]**
+  Captured before and after screenshots of the goal error, time target error, and comment counter at 390 and 1280 px.
+
