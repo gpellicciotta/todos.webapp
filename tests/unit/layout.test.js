@@ -146,7 +146,7 @@ describe('renderShell navigation', () => {
     expect(root.querySelector('.app__more')).toBeNull();
     expect(root.querySelector('.app__top-bar .menu:not(.account-menu__panel)')).toBeNull();
     expect(root.querySelector('.app__top-bar .icon-button:not(.app__nav-toggle, [data-view-close][hidden])')).toBeNull();
-    expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'H1', 'DIV']);
+    expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'IMG', 'H1', 'DIV']);
   });
 
   it('keeps Stats, Recycle bin, Settings, and Help out of the sidebar and the bottom bar', () => {
@@ -171,6 +171,22 @@ describe('renderShell navigation', () => {
 });
 
 describe('renderShell', () => {
+  it('shows the app icon right before the view title, as a mark outside the heading that leaves its text alone', () => {
+    const { root } = render();
+    const title = root.querySelector('#app-title');
+    const logo = title.previousElementSibling;
+    expect(logo.tagName).toBe('IMG');
+    expect(logo.className).toBe('app__brand-logo');
+    expect(logo.getAttribute('src')).toBe('img/todos-icon.svg');
+    expect(logo.getAttribute('alt')).toBe('');
+    expect([logo.getAttribute('width'), logo.getAttribute('height')]).toEqual(['32', '32']);
+    expect(logo.closest('a, button')).toBeNull();
+    expect(title.querySelector('img')).toBeNull();
+    expect(logo.previousElementSibling.classList.contains('app__nav-toggle')).toBe(true);
+    expect(root.querySelectorAll('.app__brand-logo')).toHaveLength(1);
+    expect(root.querySelector('.app__sidebar .app__brand-logo')).toBeNull();
+  });
+
   it('announces a lasting notice through the polite live region, not a status role made with its text', async () => {
     // The vendored live region is shared per document and keeps the timers of its first owner, so the test waits.
     const root = document.body.appendChild(document.createElement('div'));
@@ -202,11 +218,11 @@ describe('renderShell inbox', () => {
     return { root, shell };
   }
 
-  it('puts the bell before the user button, and keeps the top bar at the nav toggle, a title, and one menu slot', () => {
+  it('puts the bell before the user button, and keeps the top bar at the nav toggle, the app icon, a title, and one menu slot', () => {
     const { root } = connected([]);
     const slot = root.querySelector('.app__top-bar').lastElementChild;
     expect(slot.querySelector('.app__notifications-button').compareDocumentPosition(slot.querySelector('.account-menu__button')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'H1', 'DIV']);
+    expect([...root.querySelector('.app__top-bar').children].map((child) => child.tagName)).toEqual(['BUTTON', 'IMG', 'H1', 'DIV']);
   });
 
   it('shows the broadcast banner in the full-width bar under the top bar, apart from a lasting notice', async () => {

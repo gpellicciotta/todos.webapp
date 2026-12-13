@@ -1,12 +1,12 @@
 {
-  "version": "2026-12-13.1",
+  "version": "2026-12-13.2",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "8f7f3993d9ae918f044a50f74ff91ae70f6ad67003b25effe965f7cf107c991f",
     "css/app-components.css": "2e97cf835cda8d7b19e8103b744937c37af40df8e8abdb4497342fc0da79bf9c",
-    "css/app-chrome.css": "9f0edc087d4d5762faabeaef27cdfdea7adf9aa9cfde622190b094e53246f326",
+    "css/app-chrome.css": "07b9e8a0666d4c324ada11d6f489531cc40a21cb9bba2e7f83c22b651134e2a0",
     "css/views.css": "a6091cadcdf2338e447bdd8f4e1c226f040c2c3d4387aa82ebeea73b2f340778",
     "img/icons.svg": "4266499f7e5d0b4975b5d1a47a2bb5ba098ae3dca999a3ff4adf9a88753b69bf",
     "favicon.ico": "b96599914f178b58d7ceb0e1cd75225aef583d5f6ca19dfb30df1d9d1ff47525",
@@ -66,7 +66,7 @@
     "js/ui/dom.js": "de121e85f1e376c04cb68b323221615d8a22163fdc4135fed59a1e2c48f30785",
     "js/ui/field-restore.js": "9d133135b05d58dd689e69be963230b07babb8fd9fefce314e7638034578398c",
     "js/ui/inbox.js": "e71c57254809b8a8ddfa55d62cce7f85379657f4a91d238f502421e2a0a238fa",
-    "js/ui/layout.js": "ceea3ee3fe5fcad58519e01f156a31605992b46cc6fa0363dc1d8d1b83a231d4",
+    "js/ui/layout.js": "d5fc634c0aaa4ee3e3803d6a27cf9d3652a9c4ab17313cc3ba3dbacccacaee2b",
     "js/ui/markdown.js": "be11b69dd411f1b3f31ffbea493fd3839b7cc3271eb605cbfc8cc67f99f8c0bf",
     "js/ui/panel-resize.js": "dd3761b101e7a1edd52fe4e0c99b9ffb4a66598db21c0083b1388ec84aa01c0d",
     "js/ui/router.js": "e4d40bcc737f6c7fa3af530eb8f013648d76a2d98310944f98a95cb43a606762",

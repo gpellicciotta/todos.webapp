@@ -153,7 +153,7 @@ for (const width of [390, 1280]) {
       await expectLeftAligned(page.locator('.app__nav-toggle .icon'), banner.locator(':scope > .icon'), { label: 'banner icon under the nav glyph' });
     }
     else {
-      await expectLeftAligned(page.locator('#app-title'), banner, { tolerance: 1, label: 'banner edge under the title' });
+      await expectLeftAligned(page.locator('.app__top-bar > .app__brand-logo'), banner, { tolerance: 1, label: 'banner edge under the app icon' });
     }
     await banner.getByRole('link', { name: 'View all 2 alerts' }).click();
     await expect(page).toHaveURL(/#\/inbox$/);

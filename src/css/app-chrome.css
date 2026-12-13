@@ -576,7 +576,7 @@
  * Deviation from the vendored shell.css, whose banners sit above the main column (see visual-style-guide.md).
  * The bar is a surface like the top bar and the sidebar; the banner sits inset in it, as the nav items sit in the sidebar.
  * Wide, the banner's edge lines up with the current nav item's bar, and its icon with the nav glyphs.
- * Compact, the banner lines up with the top bar's title and the content.
+ * Compact, the banner lines up with the top bar's app icon and the content.
  * Without a broadcast the bar is hidden, and the shell keeps its own rows.
  */
 .app:has(> .app__broadcast-bar:not([hidden])) {

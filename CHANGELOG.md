@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Showed the app icon right before the view title in the top bar, on every view and at every width.
 - FrontEnd: Started the goal line, goal error, and time target error with their field text, and ended the comment counter under its text.
 - Docs: Added the field text start rule to the style guide, with `expectTextStartAligned` and `expectTextEndAligned` geometry checks.
 - FrontEnd: Made food unit edits save on change once valid, dropping the unit Cancel and Save and their discard prompt.

@@ -86,8 +86,12 @@ Never edit the vendored copy: `node src/vendor/design/bin/check.mjs` fails on an
   Wide, the banner's colored edge lines up with the current nav item's bar (T0358 review, round 2).
   Rejected: the vendored banners area, which sits above the main column only (T0358 review).
   The sidebar starts with All tasks, without a logo or app name, which would not be clickable.
-  The top bar starts with the `app__nav-toggle` and the route title.
+  The top bar starts with the `app__nav-toggle`, the app icon, and the route title.
   From 64rem the toggle cycles the sidebar through open, an icon rail, and hidden; below 64rem the bottom bar navigates.
+- **[Decided]** The 32 px app icon comes right before the route title, as in the hiscores app (T0456).
+  It is `img/todos-icon.svg` in the shell's `app__brand-logo`, on the title's center line on every view and width.
+  It is a mark: an empty `alt`, outside the `h1`, and no link, so the title stays the main column's name.
+  Its box starts on the content column below 64rem, so a compact broadcast banner lines up with the icon.
 - **[Decided]** The rail shows each list as a `.nav-item__mark` monogram tile in the glyph column.
   The tile is `--icon-md` square on `--color-surface-sunken`, in muted text, or `--color-primary` for the current list.
   Rejected: an empty rail below All tasks and Lists, which the shell's label clipping alone would give.
@@ -352,7 +356,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   `aria-expanded="false"` turns the chevron to point at the inline end; the group's rows leave the list.
   Hover takes the hover ground and the text color; the focus glow sits inside the row.
   The name truncates with an ellipsis, and the count never wraps.
-- [Navigation](../../src/demo/visual-style-gallery.html#navigation): the wide `.sidebar` and the compact `.bottom-nav`.
+- [Navigation](../../src/demo/visual-style-gallery.html#navigation): the top bar start, the wide `.sidebar`, and the compact `.bottom-nav`.
   Both mark the current route with `aria-current="page"`: a signal edge, a signal icon, and semibold text.
   The sidebar edge sits on the inline start; the current item keeps hover and active grounds.
   The app's sidebar holds All tasks, Lists, and each list with its open count; a zero count shows nothing.

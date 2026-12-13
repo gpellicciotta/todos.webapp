@@ -1009,6 +1009,17 @@
           </nav>
         </div>
 
+        <h3>Top bar start</h3>
+        <p>The top bar starts with the nav toggle, shown from 64rem. The 32 px app icon and the view title follow on one center line.</p>
+        <p>The icon is a mark with an empty <code>alt</code>, outside the heading and not a link. A long title truncates before any button moves.</p>
+        <div class="stage">
+          <header class="app__top-bar">
+            <button class="app__nav-toggle icon-button" type="button" aria-expanded="true" aria-label="Collapse navigation"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#icon-nav-collapse"/></svg></button>
+            <img class="app__brand-logo" src="../img/todos-icon.svg" alt="" width="32" height="32">
+            <p class="app__title">All tasks</p>
+          </header>
+        </div>
+
         <h3>Nav toggle and icon rail</h3>
         <p>From 64rem the top bar's nav toggle cycles the sidebar through open, this icon rail, and hidden; its label names the next step.</p>
         <p>The rail clips the labels and counts, and each list shows the first letter of its name. Work is current, Travel shows hover, and Errands shows focus-visible.</p>

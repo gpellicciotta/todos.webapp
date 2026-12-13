@@ -584,6 +584,11 @@
   max-inline-size: calc(var(--width-sidebar) * 1.5);
 }
 
+/* The top bar specimen spans the stage, as the real bar spans the window. */
+.stage > .app__top-bar {
+  flex: 1 1 100%;
+}
+
 .stage--panels .editor-panel {
   flex: 1 1 var(--width-sidebar);
 }

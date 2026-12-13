@@ -29,6 +29,7 @@
  * From 64rem, separators resize the sidebar and the editor panel and the widths stay on the device (see panel-resize.js).
  * The top bar opens with the vendored nav toggle (app-nav.js): from 64rem each press cycles the sidebar through open,
  * an icon rail, and hidden, and the state stays on the device (`todos.view.nav`); below 64rem the bottom bar navigates.
+ * The app icon follows the toggle as a mark with an empty alt, outside the heading, so the view title stays its name.
  * The rail shows each list as a monogram of its first letter; entering it clears the find text, which the rail hides.
  * Each icon button and floating button shows its name in the vendored label tooltip on mouse hover and keyboard focus.
  * A control whose `title` holds a hint beyond its name, such as a task status button, keeps the title and skips the tooltip.
@@ -223,6 +224,7 @@ export function renderShell(root, { session = createSession(), navMedia, closeVi
     <header class="app__top-bar">
       <button class="app__nav-toggle icon-button" type="button" popovertarget="app-nav" aria-controls="app-nav"
         aria-expanded="true" aria-label="${STRINGS.nav.collapse}" data-app-nav-toggle>${icon('icon-nav-collapse')}</button>
+      <img class="app__brand-logo" src="img/todos-icon.svg" alt="" width="32" height="32">
       <h1 class="app__title" id="app-title"></h1>
       <div class="app__top-actions" data-user-menu></div>
     </header>

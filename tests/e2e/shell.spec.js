@@ -443,6 +443,51 @@ for (const [viewport, compact] of [[COMPACT, true], [{ width: 1023, height: 800 
   });
 }
 
+for (const width of [360, 390, 1280]) {
+  test(`the app icon starts the title on one center line, and a long title truncates without moving a button, at ${width} px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await ready(page);
+    const bar = page.locator('.app__top-bar');
+    const logo = bar.locator(':scope > img.app__brand-logo');
+    const title = bar.locator(':scope > #app-title');
+    const account = bar.locator('.account-menu__button');
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute('alt', '');
+    expect(await logo.evaluate((image) => image.complete && image.naturalWidth > 0)).toBe(true);
+    await expect(title).toHaveText('All tasks');
+    await expect(page.locator('.app__main')).toHaveAccessibleName('All tasks');
+    await expectCenterAligned(logo, title, { label: 'icon and title center line' });
+    const [shortLogo, shortTitle, shortAccount] = await Promise.all([logo.boundingBox(), title.boundingBox(), account.boundingBox()]);
+    expect(shortLogo.width).toBe(32);
+    expect(shortLogo.height).toBe(32);
+    // The icon sits right before the title, one top bar gap away.
+    expect(shortTitle.x - (shortLogo.x + shortLogo.width)).toBeGreaterThanOrEqual(0);
+    expect(shortTitle.x - (shortLogo.x + shortLogo.width)).toBeLessThanOrEqual(8.5);
+    if (width < 1024) {
+      // Compact: the toggle is hidden, so the icon starts the bar on the content column.
+      const gutter = await page.locator('.app__main').evaluate((element) => parseFloat(getComputedStyle(element).paddingInlineStart));
+      expect(Math.abs(shortLogo.x - gutter)).toBeLessThanOrEqual(1);
+    }
+    else {
+      const toggle = await bar.locator('.app__nav-toggle').boundingBox();
+      expect(shortLogo.x).toBeGreaterThanOrEqual(toggle.x + toggle.width);
+    }
+    // Wide capitals near the 100 character name limit overflow even the 1280 px top bar.
+    const id = await createList(page, 'WEEKEND WORK: MOW THE MEADOW, WASH WINDOWS, MOP WOODEN FLOORS, AND MEND THE WOBBLY WARDROBE DOORS');
+    await page.goto(`/#/lists/${id}`);
+    await expect(title).toHaveText(/^WEEKEND WORK/);
+    const [longLogo, longAccount] = await Promise.all([logo.boundingBox(), account.boundingBox()]);
+    expect(longLogo).toEqual(shortLogo);
+    expect(longAccount).toEqual(shortAccount);
+    expect(await title.evaluate((heading) => heading.scrollWidth > heading.clientWidth)).toBe(true);
+    await expectCenterAligned(logo, title, { label: 'icon and long title center line' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(problems).toEqual([]);
+  });
+}
+
 test('navigation marks the current route, and back and forward move between routes', async ({ page }) => {
   const problems = watch(page);
   await page.setViewportSize(COMPACT);

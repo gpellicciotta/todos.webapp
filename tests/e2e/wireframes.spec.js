@@ -940,8 +940,8 @@ test('the broadcast bar spans the screen under the top bar, with the most severe
         await expectLeftAligned(frame.locator('.app__nav-toggle .icon'), banner.locator(':scope > .icon'), { label: `${tag} icon under the nav glyph` });
       }
       else {
-        // The phone has no sidebar: the banner lines up with the top bar's title and the task list.
-        await expectLeftAligned(frame.locator('.app__title'), banner, { tolerance: 1, label: `${tag} edge under the title` });
+        // The phone has no sidebar: the banner lines up with the top bar's app icon and the task list.
+        await expectLeftAligned(frame.locator('.app__top-bar > .app__brand-logo'), banner, { tolerance: 1, label: `${tag} edge under the app icon` });
         await expectLeftAligned(frame.locator('.task-list-frame'), banner, { tolerance: 1, label: `${tag} edge over the task list` });
       }
     }

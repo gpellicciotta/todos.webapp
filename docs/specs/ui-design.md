@@ -28,7 +28,7 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 ### Compact Layout
 ```text
 +--------------------------------------+
-| Title                          (o)   |  top bar
+| [#] Title                      (o)   |  top bar
 +--------------------------------------+
 | ( ) Buy paint            Tomorrow    |
 | (/) Call plumber         Overdue  !  |  task rows
@@ -40,11 +40,12 @@ The [visual-style-guide.md](visual-style-guide.md) defines the look; this docume
 | Tasks                    Lists       |  bottom navigation
 +--------------------------------------+
 ```
+- `[#]` marks the app icon before the view title, and `[=]` the nav toggle, shown from 64rem.
 
 ### Wide Layout
 ```text
 +--------------+-------------------------------+---------------------+
-| [=] ToDo's   | All tasks            [...] (o)| Task, list, or view |
+| [=] [#] All tasks                   [...] (o)| Task, list, or view |
 |              +-------------------------------+ Description         |
 | All tasks 24 | ( ) Buy paint      Tomorrow   | Status              |
 | Lists        | (/) Call plumber   Overdue !  | Due time            |
@@ -161,7 +162,10 @@ Settings and the Sync log stay in a centered `--width-main` column.
   A skip link opens the page; it focuses the main column without changing the route.
 - The action bar holds the add block of the task views; it joins the page only while a view puts content in it.
 - The overlay layer holds the toast region.
-- The top bar holds the nav toggle from 64rem, the route title, and the account button.
+- The top bar holds the nav toggle from 64rem, the app icon, the route title, and the account button.
+  The 32 px app icon comes right before the title, on its center line, on every view and width (T0456).
+  It is a mark with an empty `alt`, outside the `h1`, and not a link.
+  A long title truncates before any top bar button moves.
   On All tasks, a list, the Food catalogue, and the Recycle bin, it also holds the view actions button, a vertical three-dot icon button before the account button.
   On Stats, the button shows only while the overview has no column headers; see [Stats](#stats).
   The inbox bell and the sync indicator precede it.
@@ -288,7 +292,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 - An unread notification marked as a banner also shows a banner, in the broadcast bar under the top bar (`NTF-3`).
   The bar spans the whole screen, above the sidebar and the main column, and shows only while it holds a banner.
   The banner sits inset in the bar: wide, its colored edge meets the current nav item's bar, and its icon the nav glyphs.
-  On a phone, the banner lines up with the title and the content.
+  On a phone, the banner lines up with the top bar's app icon and the content.
   Session banners and app notices stay above the main column.
 - Only one banner shows at a time: the most severe, then the newest. Dismissing it shows the next.
   It holds the title, the message, Open for a safe link, and Dismiss, which marks the notification read.
