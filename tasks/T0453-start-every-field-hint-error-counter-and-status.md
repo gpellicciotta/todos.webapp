@@ -22,7 +22,7 @@ See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/te
 
 ## Task Execution Steps
 - [x] **[Read]**      Read the field message inset rules in the vendored field.css and every listed surface.
-- [ ] **[Implement]** Add `expectTextStartAligned` to geometry.js with a unit test of its pure helper.
+- [x] **[Implement]** Add `expectTextStartAligned` to geometry.js with a unit test of its pure helper.
 - [ ] **[Implement]** Write failing browser assertions for each misaligned surface at 390 and 1280 px.
 - [ ] **[Verify]**    Run the new assertions and record their failure output.
 - [ ] **[Implement]** Inset the misaligned message lines with the field text inset in app CSS.
