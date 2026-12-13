@@ -1,6 +1,7 @@
 ---
 id: T0458
 owner: "@claude"
+session: claude-20261213-60e311
 needs: []
 branch: task/T0458-split-the-shr-9-wireframe-geometry-test-so
 worktree: .plan/work/T0458-split-the-shr-9-wireframe-geometry-test-so
