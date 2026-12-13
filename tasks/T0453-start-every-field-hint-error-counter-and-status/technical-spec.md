@@ -54,6 +54,13 @@ New test files (not counted): `tests/unit/geometry.test.js` if absent.
 Fixes may land in CSS alone; touch the view modules only to add a missing `.field` wrapper.
 If the audit finds more surfaces than listed, log each and recount against the size lines.
 
+Actual files, logged at execution: the audit moved the fixes to other files than declared.
+- src/css/tokens.css, src/css/app-components.css, src/service-worker.js, tests/unit/geometry.test.js, tests/e2e/list.spec.js
+- Not touched: src/js/views/settings.js, src/js/views/import-dialog.js, tests/e2e/settings.spec.js, tests/e2e/lists.spec.js
+
+Mechanical command: node scripts/check-sw-version.mjs --update
+Mechanical files: scripts/sw-precache-hashes.json
+
 ### Tests
 - Unit: `assertTextStartAligned` passes within 1 px and throws a message naming both x positions beyond it.
 - Integration: for each fixed surface, a browser test shows its message and asserts `expectTextStartAligned` at 390 and 1280 px.
