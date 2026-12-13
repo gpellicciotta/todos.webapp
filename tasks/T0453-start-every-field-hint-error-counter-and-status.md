@@ -30,7 +30,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 - [x] **[Implement]** Write failing browser assertions for each misaligned surface at 390 and 1280 px.
 - [x] **[Verify]**    Run the new assertions and record their failure output.
 - [x] **[Implement]** Inset the misaligned message lines with the field text inset in app CSS.
-- [ ] **[Verify]**    Run lint, unit tests, and the affected browser specs until all pass.
+- [x] **[Verify]**    Run lint, unit tests, and the affected browser specs until all pass.
 - [ ] **[Doc]**       Add the rule to the visual style guide and update CHANGELOG.md.
 - [ ] **[Visual]**    Capture before and after screenshots of the fixed surfaces at both widths.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
