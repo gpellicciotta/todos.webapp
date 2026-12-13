@@ -23,7 +23,7 @@ See the technical spec for the details and tests.
 - [x] **[Read]**      Read the technical spec, `layout.js`, `app-chrome.css`, and the top bar rules of the style guide.
 - [x] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
-- [ ] **[Implement]** Add the icon to the top bar.
+- [x] **[Implement]** Add the icon to the top bar.
 - [ ] **[Verify]**    Run all unit and e2e tests and the service worker version check.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [ ] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
