@@ -21,7 +21,7 @@ Nobody else sees the item.
 See the technical spec for the details and tests.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Read the technical spec, `user-menu.js`, `session.js`, `auth.js`, and the User Menu section of `ui-design.md`.
+- [x] **[Read]**      Read the technical spec, `user-menu.js`, `session.js`, `auth.js`, and the User Menu section of `ui-design.md`.
 - [ ] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Keep the admin role in the session and show the menu item.
