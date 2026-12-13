@@ -5,9 +5,9 @@ session: claude-20261213-2eb855
 needs: []
 branch: task/T0453-start-every-field-hint-error-counter-and-status
 worktree: .plan/work/T0453-start-every-field-hint-error-counter-and-status
-status: active
+status: completed
 started_at: "2026-12-13T07:35:47Z"
-ended_at: —
+ended_at: "2026-12-13T08:43:41Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 2
 review_requested_at: "2026-12-13T08:41:45Z"
 review_session: codex-20261213-dffaaa
 reviewed_by: "@codex"
+completion-commit: f1708904aa333bf3aa46127b6bc2115c69d2b311
 ---
 # T0453: Start every field hint, error, counter, and status line where the text inside its field starts
 
@@ -106,4 +107,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 - [2026-12-13] **[Review]**
   Round 2 approved by @codex: The style guide now includes the required end-side inset rule for messages of end-aligned numeric fields.
   - Findings: [review-findings-2.md](T0453-start-every-field-hint-error-counter-and-status/review-findings-2.md).
+
+- [2026-12-13] **[Complete]**
+  Task completed successfully.
 
