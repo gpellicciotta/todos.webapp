@@ -1,11 +1,11 @@
 ---
 id: T0453
-owner: ~
-needs: ['T0449']
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@claude"
+needs: []
+branch: task/T0453-start-every-field-hint-error-counter-and-status
+worktree: .plan/work/T0453-start-every-field-hint-error-counter-and-status
+status: active
+started_at: "2026-12-13T07:35:47Z"
 ended_at: —
 review: agent
 preview: none
