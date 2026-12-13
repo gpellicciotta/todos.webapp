@@ -26,7 +26,7 @@ See the technical spec for the details and tests.
 - [x] **[Implement]** Add the icon to the top bar.
 - [x] **[Verify]**    Run all unit and e2e tests and the service worker version check.
 - [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
-- [ ] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
