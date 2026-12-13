@@ -40,3 +40,6 @@ Size estimate: 1 files, 60 lines
 - [2026-12-13] **[Verify]**
   Timed the original SHR-9 test alone at 10.8 s on an idle machine.
 
+- [2026-12-13] **[Implement]**
+  Split SHR-9 into phone and desktop tests, keeping every assertion; committed 13e4c10c.
+
