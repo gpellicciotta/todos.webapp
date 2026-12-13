@@ -46,3 +46,6 @@ See the technical spec for the details and tests.
   - Vitest: 2831 passed; Playwright: 638 passed.
   - Rerun after the gallery CSS rule: 210 passed.
 
+- [2026-12-13] **[Visual]**
+  Compared before and after screenshots at 390 and 1280 px, light and dark, in T0456-show-the-app-icon-before-the-view-title/validation-proof.md.
+
