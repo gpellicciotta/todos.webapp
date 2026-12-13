@@ -29,7 +29,7 @@ Size estimate: 1 files, 60 lines
 
 ## Task Execution Steps
 - [x] **[Verify]**    Time the current SHR-9 test alone and record the duration.
-- [ ] **[Implement]** Split the test into one test per width, keeping every assertion.
+- [x] **[Implement]** Split the test into one test per width, keeping every assertion.
 - [ ] **[Verify]**    Run the split tests and the full wireframes spec; record durations.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
