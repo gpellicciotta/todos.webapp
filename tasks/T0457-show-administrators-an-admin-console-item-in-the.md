@@ -1,11 +1,11 @@
 ---
 id: T0457
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0457-show-administrators-an-admin-console-item-in-the
+worktree: .plan/work/T0457-show-administrators-an-admin-console-item-in-the
+status: active
+started_at: "2026-12-13T08:51:34Z"
 ended_at: —
 review: agent
 preview: none
