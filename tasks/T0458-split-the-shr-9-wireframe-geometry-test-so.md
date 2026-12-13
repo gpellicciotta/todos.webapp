@@ -36,3 +36,7 @@ Size estimate: 1 files, 60 lines
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Verify]**
+  Timed the original SHR-9 test alone at 10.8 s on an idle machine.
+
