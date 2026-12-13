@@ -96,3 +96,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
   Round 1 rejected by @codex: Focused geometry unit tests, six affected browser tests, and the service worker check passed.
   - Findings: [review-findings-1.md](T0453-start-every-field-hint-error-counter-and-status/review-findings-1.md).
 
+- [2026-12-13] **[Doc]**
+  Addressed review round 1: added the end-side inset rule for messages of end-aligned numeric fields to the style guide.
+  - Commit 5c80120f; documentation only.
+
