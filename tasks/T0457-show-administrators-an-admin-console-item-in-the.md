@@ -42,6 +42,9 @@ See the technical spec for the details and tests.
 
 - [2026-12-13] **[Visual]**
   Captured the menu of a seeded administrator at 390 and 1280 px, light and dark, with no console errors.
-  - Before: before-menu-{390,1280}-{light,dark}.png.
-  - After: after-menu-{390,1280}-{light,dark}.png.
+  - Before: [390 light](T0457-show-administrators-an-admin-console-item-in-the/before-menu-390-light.png), [390 dark](T0457-show-administrators-an-admin-console-item-in-the/before-menu-390-dark.png), [1280 light](T0457-show-administrators-an-admin-console-item-in-the/before-menu-1280-light.png), [1280 dark](T0457-show-administrators-an-admin-console-item-in-the/before-menu-1280-dark.png).
+  - After: [390 light](T0457-show-administrators-an-admin-console-item-in-the/after-menu-390-light.png), [390 dark](T0457-show-administrators-an-admin-console-item-in-the/after-menu-390-dark.png), [1280 light](T0457-show-administrators-an-admin-console-item-in-the/after-menu-1280-light.png), [1280 dark](T0457-show-administrators-an-admin-console-item-in-the/after-menu-1280-dark.png).
+
+- [2026-12-13] **[Read]**
+  Read the technical spec, user-menu.js, session.js, auth.js, pull.js, and the User Menu section of ui-design.md.
 
