@@ -24,7 +24,7 @@ See the technical spec for the details and tests.
 - [x] **[Implement]** Add the failing unit and e2e tests of the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Add the icon to the top bar.
-- [ ] **[Verify]**    Run all unit and e2e tests and the service worker version check.
+- [x] **[Verify]**    Run all unit and e2e tests and the service worker version check.
 - [ ] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [ ] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
