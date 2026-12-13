@@ -45,3 +45,11 @@ See [technical-spec.md](T0453-start-every-field-hint-error-counter-and-status/te
   - Comment counter: 13 px past the text end; above Log at 1280.
   - Aligned via .field: server URL, import file, list counter, digest, foods.
 
+- [2026-12-13] **[Decide]**
+  Skipped lines that relate to no single editable field, keeping each surface's current inset.
+  - Quick-log error: one line for amount, time, and comment errors.
+  - Configuration save error: covers the whole draft.
+  - Foods import error: dialog-level, no field.
+  - Import no-settings hint: under radio choices, not a text field.
+  - Add-bar counter: sits inside its control.
+
