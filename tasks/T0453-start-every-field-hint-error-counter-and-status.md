@@ -31,7 +31,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 - [x] **[Verify]**    Run the new assertions and record their failure output.
 - [x] **[Implement]** Inset the misaligned message lines with the field text inset in app CSS.
 - [x] **[Verify]**    Run lint, unit tests, and the affected browser specs until all pass.
-- [ ] **[Doc]**       Add the rule to the visual style guide and update CHANGELOG.md.
+- [x] **[Doc]**       Add the rule to the visual style guide and update CHANGELOG.md.
 - [ ] **[Visual]**    Capture before and after screenshots of the fixed surfaces at both widths.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
