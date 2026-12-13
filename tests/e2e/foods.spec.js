@@ -118,11 +118,13 @@ for (const width of [390, 1280]) {
     const first = page.locator('.food-units__row').first();
     await expect(first.getByLabel('Unit name')).toBeFocused();
     await first.getByLabel('Unit name').fill('slice');
+    await first.getByLabel('Unit name').blur();
+    await expect(page.locator('.food-row__unit')).toHaveText(['piece']);
     await first.getByLabel('kcal').fill('20');
     await first.getByLabel('kcal').blur();
-    await expect(page.locator('.food-row__unit')).toHaveText(['piece']);
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.locator('.food-row__unit')).toHaveText(['slice', 'piece']);
+    await expect(first.locator('.food-units__handle')).toHaveCount(1);
+    await expectTopAligned(first.getByLabel('Unit name'), first.getByLabel('kcal'));
   });
   test(`food editor aligns compact units without a Note column or field at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -148,7 +150,7 @@ for (const width of [390, 1280]) {
   });
 }
 
-test('saves a unit with the units Save button', async ({ page }) => {
+test('saves a new unit on Enter in its kcal field', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('todos.food-catalogue', 'true');
     localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [] }));
@@ -253,7 +255,8 @@ test('manages foods from navigation', async ({ page }) => {
   await page.getByRole('button', { name: 'Add unit' }).click();
   await page.getByLabel('Unit name').first().fill('100g boiled');
   await page.getByLabel('kcal').first().fill('93');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByLabel('kcal').first().blur();
+  await expect(page.locator('.food-units__row[data-saved]')).toHaveCount(2);
   await page.getByLabel('Name', { exact: true }).first().fill('Sweet potato');
   await page.getByLabel('Name', { exact: true }).first().blur();
   await page.getByRole('button', { name: 'Close the food editor' }).click();
@@ -569,61 +572,57 @@ test('asks before closing a changed food draft and cancels without saving', asyn
 });
 
 for (const width of [390, 1280]) {
-  test(`saves or cancels coupled unit edits at ${width}px`, async ({ page }) => {
+  test(`saves unit edits on change without a unit Save or Cancel at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('todos.food-catalogue', 'true');
-      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+      if (!localStorage.getItem('todos.food.a')) {
+        localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+      }
     });
     await page.goto('/#/foods/a');
-    const actions = page.locator('.foods-editor__actions[data-role="units"]');
-    await expect(actions).toBeHidden();
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units);
     const kcal = page.getByLabel('kcal').first();
     await kcal.fill('55');
     await kcal.blur();
-    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units);
-    expect(await stored()).toEqual([{ name: 'piece', kcal: 50 }]);
-    await expect(actions.getByRole('button')).toHaveText(['Cancel', 'Save']);
-    const save = actions.getByRole('button', { name: 'Save' });
-    await expectTopAligned(actions.getByRole('button', { name: 'Cancel' }), save);
-    await expectRightAligned(save, page.locator('.food-units'));
-    await expectStackedBelow(page.locator('.food-units'), save);
-    await kcal.focus();
-    await page.keyboard.press('Escape');
-    await expect(kcal).toHaveValue('50');
-    await expect(actions).toBeHidden();
-    await expect(page.locator('.foods-editor')).toHaveCount(1);
-    await kcal.fill('55');
-    await kcal.press('Enter');
-    await expect(actions).toBeHidden();
+    await expect.poll(stored).toEqual([{ name: 'piece', kcal: 55 }]);
     await expect(page.locator('.food-row__kcal')).toHaveText('55 kcal');
-    await kcal.fill('60');
+    await expect(page.locator('.foods-editor__actions')).toHaveCount(0);
+    await expect(page.locator('.foods-editor').getByRole('button', { name: /^(Save|Cancel)$/ })).toHaveCount(0);
+    const name = page.getByLabel('Unit name').first();
+    await name.fill('large piece');
+    await name.press('Enter');
+    await expect.poll(stored).toEqual([{ name: 'large piece', kcal: 55 }]);
+    await expect(name).toBeFocused();
+    const row = page.locator('.food-units__row').first();
+    await expectTopAligned(row.getByLabel('Unit name'), row.getByLabel('kcal'));
+    await expectRightAligned(row.locator('.food-units__remove svg'), page.locator('.food-units'));
+    await page.reload();
+    await expect(page.getByLabel('Unit name').first()).toHaveValue('large piece');
+    await expect(page.getByLabel('kcal').first()).toHaveValue('55');
+    await page.getByLabel('kcal').first().fill('60');
     await page.getByRole('button', { name: 'Close the food editor' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Discard changes?' });
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Discard' }).click();
     await expect(page.locator('.foods-editor')).toHaveCount(0);
-    expect(await stored()).toEqual([{ name: 'piece', kcal: 55 }]);
+    await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toHaveCount(0);
+    expect(await stored()).toEqual([{ name: 'large piece', kcal: 60 }]);
   });
 }
 
 for (const width of [390, 1280]) {
-  test(`cancels unit edits with one Escape while the field still holds typing at ${width}px`, async ({ page }) => {
+  test(`restores a unit field with one Escape and closes the editor with a second at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.addInitScript(() => {
       localStorage.setItem('todos.food-catalogue', 'true');
       localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
     });
     await page.goto('/#/foods/a');
-    const actions = page.locator('.foods-editor__actions[data-role="units"]');
     const kcal = page.getByLabel('kcal').first();
     await kcal.click();
     await kcal.press('ControlOrMeta+a');
     await page.keyboard.type('55');
-    await expect(actions).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(kcal).toHaveValue('50');
-    await expect(actions).toBeHidden();
+    await expect(kcal).toBeFocused();
     await expect(page.locator('.foods-editor')).toHaveCount(1);
     const name = page.getByLabel('Unit name').first();
     await name.click();
@@ -632,8 +631,65 @@ for (const width of [390, 1280]) {
     await expect(name).toHaveValue('pieces');
     await page.keyboard.press('Escape');
     await expect(name).toHaveValue('piece');
-    await expect(actions).toBeHidden();
     await expect(page.locator('.foods-editor')).toHaveCount(1);
+    const row = page.locator('.food-units__row').first();
+    await expectTopAligned(row.getByLabel('Unit name'), row.getByLabel('kcal'));
+    await expect(row.locator('.field__error').first()).toBeEmpty();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.foods-editor')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toHaveCount(0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units)).toEqual([{ name: 'piece', kcal: 50 }]);
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`shows a duplicate unit name on the new unit and saves nothing at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('todos.food-catalogue', 'true');
+      localStorage.setItem('todos.food.a', JSON.stringify({ name: 'Apple', units: [{ name: 'piece', kcal: 50 }] }));
+    });
+    await page.goto('/#/foods/a');
+    await page.getByRole('button', { name: 'Add unit' }).click();
+    const first = page.locator('.food-units__row').first();
+    const name = first.getByLabel('Unit name');
+    await expect(name).toBeFocused();
+    await page.keyboard.type('Piece');
+    await page.keyboard.press('Tab');
+    await page.keyboard.type('70');
+    await page.keyboard.press('Tab');
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(first.locator('.food-units__unit .field__error')).toContainText('Unit names must be unique');
+    await expect(first.locator('.food-units__kcal .field__error')).toBeEmpty();
+    await expect(first).not.toHaveAttribute('data-saved');
+    await expectTopAligned(name, first.getByLabel('kcal'));
+    // Error text starts where the text inside its field starts, measured on the text, not the element box.
+    const nameError = first.locator('.food-units__unit .field__error');
+    expect(Math.abs(await textStart(nameError) - await textStart(name))).toBeLessThanOrEqual(1);
+    const kcal = first.getByLabel('kcal');
+    await kcal.fill('-1');
+    await kcal.press('Tab');
+    const kcalError = first.locator('.food-units__kcal .field__error');
+    await expect(kcalError).toContainText('Calories must be');
+    expect(Math.abs(await textStart(kcalError) - await textStart(kcal))).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('todos.food.a')).units)).toEqual([{ name: 'piece', kcal: 50 }]);
+  });
+}
+
+/**
+ * The x where the text of a field or message line starts.
+ * An input's text starts after its border and inline padding; a message line's text is measured with a range box.
+ * @param {import('@playwright/test').Locator} locator an input or a message line
+ * @returns {Promise<number>} the x of the text start, in CSS pixels
+ */
+function textStart(locator) {
+  return locator.evaluate((element) => {
+    if (element.localName === 'input') {
+      const style = getComputedStyle(element);
+      return element.getBoundingClientRect().left + parseFloat(style.borderInlineStartWidth) + parseFloat(style.paddingInlineStart);
+    }
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return range.getBoundingClientRect().left;
   });
 }

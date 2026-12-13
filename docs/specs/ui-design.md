@@ -844,7 +844,6 @@ Alternatives:
 
 ### Form Commit Controls
 Wireframes: [Configuration draft](../design/ui-wireframes.html#task-editor-configuration/editing), [Discard changes?](../design/ui-wireframes.html#task-editor-configuration/discard), [Editing a note](../design/ui-wireframes.html#task-editor-notes/editing), [New food draft](../design/ui-wireframes.html#foods/draft), [Unit edit](../design/ui-wireframes.html#foods/unit-edit), [Confirm invitation](../design/ui-wireframes.html#list-editor/invite-confirm), and [Due picker](../design/ui-wireframes.html#all-tasks/due-picker).
-The Unit edit state shows today's pair, which T0449 replaces.
 
 Three plain rules decide when a form saves on change, asks first, or shows `Save` and `Cancel`.
 On 2026-12-12 the owner narrowed Rule 2: Rule 1 comes first.
@@ -900,7 +899,7 @@ Decided on 2026-12-12 and built in T0450 by [task-editor.js](../../src/js/views/
 | Existing list editor (`Name`, `Description`)    | [list-editor.js](../../src/js/views/list-editor.js)     | On change (flushes on close)                    | Set field back or Escape restores                     | Follows Rule 1 (T0442)                                   |
 | New list draft (`#/lists/new`)                  | [list-editor.js](../../src/js/views/list-editor.js)     | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rule 3 (T0451)                                   |
 | Existing food editor (`Name`, `Info link`)      | [foods.js](../../src/js/views/foods.js)                 | On change                                       | Set field back or Escape restores; Delete offers Undo | Follows Rule 1 (T0442)                                   |
-| Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Save` (primary)         | `Cancel`/Escape restores; dirty close asks            | Breaks Rule 1: save on change; drop the pair (T0449)     |
+| Existing food editor: `Units` (`Name` + `kcal`) | [foods.js](../../src/js/views/foods.js)                 | On change, once the unit is valid               | Set field back or Escape restores; remove offers Undo | Follows Rule 1 (T0449)                                   |
 | New food draft (`#/foods/new`, with units)      | [foods.js](../../src/js/views/foods.js)                 | `Cancel` (secondary) + `Create` (primary)       | `Cancel` drops the draft; dirty close asks            | Follows Rule 3 (T0439)                                   |
 | Settings (all preferences, `Server URL`)        | [settings.js](../../src/js/views/settings.js)           | On change                                       | Toggle/set back; Escape restores text and time fields | Follows Rule 1 (T0442)                                   |
 | View options and in-view filters / search       | [view-controls.js](../../src/js/views/view-controls.js) | On change / input                               | Toggle back, Escape clears search, or `Reset`         | Follows Rule 1 (also bin, history, stats, help, nav)     |
@@ -1685,17 +1684,17 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 - Add creates a food without units, or opens a matching food, and opens its editor.
 - The empty state explains how to add or import foods.
 - The editor keeps Name and Info link in a shared label column; on an existing food, each saves on change.
-- `#/foods/new` opens a "New food" draft that saves nothing until Create (Rules 2 and 3).
+- `#/foods/new` opens a "New food" draft that saves nothing until Create (Rule 3).
   It ends with a secondary Cancel and a primary Create, which stays disabled until the draft is valid.
   Blank unit rows drop out; Enter in any field creates, and Cancel drops the draft.
   Escape closes the panel like its close button, so it asks first once the draft has changes.
   Create opens the new food's editor at `#/foods/{{food-id}}` in place of the draft route.
-- Today unit edits of an existing food commit Unit name and kcal together.
-  Under the narrowed [Rule 2](#form-commit-controls), units will save on change instead (T0449).
-  While a unit has unsaved edits, a secondary Cancel and a primary Save appear below the units.
-  Enter in a unit field saves, and Escape there or Cancel restores the saved units and drops new rows.
+- On an existing food, each unit saves on change once it has a name and a valid kcal ([Rule 1](#form-commit-controls)).
+  An invalid unit shows its error and saves nothing; a new row becomes saved in place, keeping the focus.
+  Escape in a changed unit field restores its on-focus value; a second Escape closes the panel.
   A unit error shows on the changed field only and clears while typing.
-- Closing a draft or an existing food with unsaved unit edits asks "Discard changes?" first.
+  A unit named like another, ignoring case and accents, shows the duplicate error on the changed unit's name.
+- Only a changed draft asks "Discard changes?" before closing; an existing food has nothing unsaved to discard.
 - After an edited Info link saves, the editor probes it once (`fetch` with `no-cors`, `credentials: 'omit'`, `cache: 'no-store'`, 8 s timeout).
   Reachable links show a `check` icon and "Link works" in the success color, announced politely.
   Unreachable links show muted "Could not reach this link. It is saved anyway.", never as an error, and stay saved.

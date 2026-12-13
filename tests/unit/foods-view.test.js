@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFood, listFoods } from '../../src/js/core/foods.js';
+import { createEditorPanel } from '../../src/js/views/editor-panel.js';
 import { mountFoodEditor, mountFoods } from '../../src/js/views/foods.js';
 
 afterEach(() => {
@@ -300,7 +301,7 @@ describe('foods screen', () => {
   });
 });
 
-describe('food editor commit controls (Rules 2 and 3)', () => {
+describe('food editor commit controls (Rules 1 and 3)', () => {
   const key = (target, name) => {
     const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true });
     target.dispatchEvent(event);
@@ -328,8 +329,24 @@ describe('food editor commit controls (Rules 2 and 3)', () => {
     const food = createFood({ name: 'Apple', units });
     const panel = { body, document, setTitle: vi.fn(), close: vi.fn() };
     const editor = mountFoodEditor(panel, { params: { foodId: food.id } }, { toaster: { show: vi.fn() }, navigate: vi.fn() });
-    const actions = () => body.querySelector('.foods-editor__actions[data-role="units"]');
-    return { body, editor, id: food.id, actions, stored: () => listFoods().find((item) => item.id === food.id).food.units };
+    return { body, editor, id: food.id, stored: () => listFoods().find((item) => item.id === food.id).food.units };
+  }
+  /** Mount an existing food in a real editor panel, which owns Escape restore and the "Discard changes?" guard. */
+  function mountInPanel(units = [{ name: 'piece', kcal: 50 }]) {
+    const slot = document.createElement('div');
+    slot.hidden = true;
+    document.body.append(slot);
+    const food = createFood({ name: 'Apple', units });
+    const close = vi.fn();
+    const panel = createEditorPanel({ slot, close, editors: {
+      food: (view, route) => mountFoodEditor(view, route, { toaster: { show: vi.fn() }, navigate: vi.fn() }),
+    } });
+    panel.update({ name: 'food', view: 'foods', editor: 'food', params: { foodId: food.id } });
+    return { slot, close, stored: () => listFoods().find((item) => item.id === food.id).food.units,
+      finish() {
+        panel.destroy();
+        slot.remove();
+      } };
   }
 
   it('shows a secondary Cancel and a primary Create, disabled until the draft is valid', () => {
@@ -386,66 +403,154 @@ describe('food editor commit controls (Rules 2 and 3)', () => {
     body.remove();
   });
 
-  it('commits coupled unit edits only with Save, and Cancel restores them', () => {
-    const { body, editor, actions, stored } = mountExisting();
-    expect(actions().hidden).toBe(true);
+  it('saves a valid unit edit on change, with no unit Save or Cancel and nothing to discard', () => {
+    const { body, editor, stored } = mountExisting();
     const kcal = body.querySelector('input[aria-label="kcal"]');
+    kcal.focus();
     type(kcal, '55');
-    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
-    expect(actions().hidden).toBe(false);
-    expect(editor.hasChanges()).toBe(true);
-    const [cancel, save] = actions().querySelectorAll('button');
-    expect([cancel.textContent, save.textContent]).toEqual(['Cancel', 'Save']);
-    expect(cancel.className).toBe('button button--secondary');
-    expect(save.className).toBe('button');
-    cancel.click();
-    expect(body.querySelector('input[aria-label="kcal"]').value).toBe('50');
-    expect(actions().hidden).toBe(true);
-    expect(editor.hasChanges()).toBe(false);
+    expect(stored()).toEqual([{ name: 'piece', kcal: 55 }]);
+    expect(document.activeElement).toBe(kcal);
     type(body.querySelector('input[aria-label="Unit name"]'), 'large piece');
-    type(body.querySelector('input[aria-label="kcal"]'), '70');
-    actions().querySelectorAll('button')[1].click();
-    expect(stored()).toEqual([{ name: 'large piece', kcal: 70 }]);
-    expect(actions().hidden).toBe(true);
+    expect(stored()).toEqual([{ name: 'large piece', kcal: 55 }]);
+    expect(body.querySelector('.foods-editor__actions')).toBeNull();
+    const labels = [...body.querySelectorAll('button')].map((button) => button.textContent);
+    expect(labels).not.toContain('Save');
+    expect(labels).not.toContain('Cancel');
+    expect(editor.hasChanges()).toBe(false);
     editor.destroy();
     body.remove();
   });
 
-  it('saves unit edits on Enter, cancels them on Escape, and rejects invalid values', () => {
-    const { body, editor, actions, stored } = mountExisting();
+  it('saves a new unit once it has a name and a valid kcal, keeping its row and the focus', () => {
+    const { body, editor, stored } = mountExisting();
     body.querySelector('.food-units__header button').click();
-    const name = body.querySelector('input[aria-label="Unit name"]');
+    const row = body.querySelector('.food-units__row');
+    const [name, kcal] = row.querySelectorAll('input');
     type(name, 'slice');
     expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
-    expect(key(name, 'Enter').defaultPrevented).toBe(true);
-    expect(body.textContent).toContain('Calories must be');
-    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
-    const escape = key(body.querySelector('input[aria-label="Unit name"]'), 'Escape');
-    expect(escape.defaultPrevented).toBe(true);
-    expect([...body.querySelectorAll('input[aria-label="Unit name"]')].map((input) => input.value)).toEqual(['piece']);
-    expect(actions().hidden).toBe(true);
-    const kcal = body.querySelector('input[aria-label="kcal"]');
-    type(kcal, '45');
-    key(kcal, 'Enter');
-    expect(stored()).toEqual([{ name: 'piece', kcal: 45 }]);
-    expect(key(body.querySelector('input[aria-label="kcal"]'), 'Escape').defaultPrevented).toBe(false);
+    expect(kcal.nextElementSibling.textContent).toBe('');
+    expect(editor.hasChanges()).toBe(false);
+    kcal.focus();
+    type(kcal, '20');
+    expect(stored()).toEqual([{ name: 'slice', kcal: 20 }, { name: 'piece', kcal: 50 }]);
+    expect(row.isConnected).toBe(true);
+    expect(row.dataset.saved).toBe('true');
+    expect(row.querySelector('.food-units__handle')).not.toBeNull();
+    expect(document.activeElement).toBe(kcal);
+    type(name, 'thin slice');
+    expect(stored()).toEqual([{ name: 'thin slice', kcal: 20 }, { name: 'piece', kcal: 50 }]);
     editor.destroy();
     body.remove();
   });
 
-  it('cancels typed unit edits with one Escape, even when the replaced field fires change afterwards', () => {
-    const { body, editor, actions, stored } = mountExisting();
-    const kcal = body.querySelector('input[aria-label="kcal"]');
+  it('saves nothing while a unit is invalid, and saves it once it is valid again', () => {
+    const { body, editor, stored } = mountExisting();
+    const [name, kcal] = body.querySelector('.food-units__row').querySelectorAll('input');
+    type(kcal, '-1');
+    expect(kcal.nextElementSibling.textContent).toContain('Calories must be');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    expect(editor.hasChanges()).toBe(false);
+    type(name, '');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    type(kcal, '40');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    type(name, 'wedge');
+    expect(stored()).toEqual([{ name: 'wedge', kcal: 40 }]);
+    expect([name, kcal].map((input) => input.getAttribute('aria-invalid'))).toEqual(['false', 'false']);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('shows a duplicate unit name on the changed unit and saves nothing', () => {
+    const { body, editor, stored } = mountExisting();
+    body.querySelector('.food-units__header button').click();
+    const row = body.querySelector('.food-units__row');
+    const [name, kcal] = row.querySelectorAll('input');
+    type(name, 'Piece');
+    expect(name.nextElementSibling.textContent).toContain('Unit names must be unique');
+    expect(name.getAttribute('aria-invalid')).toBe('true');
+    type(kcal, '70');
+    expect(name.nextElementSibling.textContent).toContain('Unit names must be unique');
+    expect(kcal.nextElementSibling.textContent).toBe('');
+    expect(row.dataset.saved).toBeUndefined();
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    name.value = 'Piece!';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(name.nextElementSibling.textContent).toBe('');
+    editor.destroy();
+    body.remove();
+  });
+
+  it('shows a duplicate unit name on the new row of a draft and keeps Create disabled', () => {
+    const { body, editor, create, name } = mountDraft();
+    type(name, 'Plum');
+    type(body.querySelector('input[aria-label="Unit name"]'), 'piece');
+    type(body.querySelector('input[aria-label="kcal"]'), '30');
+    body.querySelector('.food-units__header button').click();
+    const unitName = body.querySelector('input[aria-label="Unit name"]');
+    type(unitName, 'Piece');
+    expect(unitName.nextElementSibling.textContent).toContain('Unit names must be unique');
+    expect(create.disabled).toBe(true);
+    expect(listFoods()).toHaveLength(0);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('shows a duplicate name on an upper unit renamed like a lower one', () => {
+    const { body, editor, stored } = mountExisting([{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }]);
+    const [upper, lower] = body.querySelectorAll('.food-units__row');
+    const name = upper.querySelector('input[aria-label="Unit name"]');
+    type(name, 'Slice');
+    expect(name.nextElementSibling.textContent).toContain('Unit names must be unique');
+    expect(lower.querySelector('input[aria-label="Unit name"]').nextElementSibling.textContent).toBe('');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }, { name: 'slice', kcal: 20 }]);
+    editor.destroy();
+    body.remove();
+  });
+
+  it('restores a changed unit field with one Escape and closes the panel with a second', () => {
+    const { slot, close, stored, finish } = mountInPanel();
+    const kcal = slot.querySelector('input[aria-label="kcal"]');
     kcal.focus();
     kcal.value = '55';
     kcal.dispatchEvent(new Event('input', { bubbles: true }));
     expect(key(kcal, 'Escape').defaultPrevented).toBe(true);
-    // Browsers fire change on a focused input that a redraw removes.
-    kcal.dispatchEvent(new Event('change', { bubbles: true }));
-    expect(body.querySelector('input[aria-label="kcal"]').value).toBe('50');
-    expect(actions().hidden).toBe(true);
-    expect(editor.hasChanges()).toBe(false);
+    expect(kcal.value).toBe('50');
+    expect(kcal.isConnected).toBe(true);
+    expect(document.activeElement).toBe(kcal);
+    expect(close).not.toHaveBeenCalled();
     expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    type(kcal, '55');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 55 }]);
+    key(kcal, 'Escape');
+    expect(kcal.value).toBe('50');
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    expect(close).not.toHaveBeenCalled();
+    key(kcal, 'Escape');
+    expect(slot.querySelector('dialog')).toBeNull();
+    expect(close).toHaveBeenCalledTimes(1);
+    finish();
+  });
+
+  it('closes without asking "Discard changes?" after unit edits', () => {
+    const { slot, close, stored, finish } = mountInPanel();
+    const kcal = slot.querySelector('input[aria-label="kcal"]');
+    kcal.focus();
+    type(kcal, '-1');
+    slot.querySelector('.editor-panel__header button').click();
+    expect(slot.querySelector('dialog')).toBeNull();
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(stored()).toEqual([{ name: 'piece', kcal: 50 }]);
+    finish();
+  });
+
+  it('keeps unit values in a new food draft until Create, as a change to discard', () => {
+    const { body, editor } = mountDraft();
+    type(body.querySelector('input[aria-label="Unit name"]'), 'piece');
+    type(body.querySelector('input[aria-label="kcal"]'), '30');
+    expect(listFoods()).toHaveLength(0);
+    expect(editor.hasChanges()).toBe(true);
+    expect(body.querySelectorAll('.foods-editor__actions')).toHaveLength(1);
     editor.destroy();
     body.remove();
   });

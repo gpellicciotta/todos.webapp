@@ -259,11 +259,10 @@ const text = (value) => (value === undefined || value === null ? '' : String(val
 
 /**
  * Mount a food editor.
- * Name and Info link of an existing food save on change, while unit edits couple a unit's name and kcal,
- * so they commit with a primary Save after a secondary Cancel (Rule 2).
- * On `#/foods/new`, nothing saves until Create, the primary button after a secondary Cancel (Rules 2 and 3).
- * Enter saves or creates; Escape in a changed unit cancels the unit edits.
- * The panel asks before closing while `hasChanges` reports an unsaved edit.
+ * On an existing food, Name, Info link, and each unit save on change once valid (Rule 1).
+ * Escape in a changed field restores it through the editor panel, and removing a unit offers Undo.
+ * On `#/foods/new`, nothing saves until Create, the primary button after a secondary Cancel (Rule 3).
+ * Enter creates the draft, and the panel asks before closing while `hasChanges` reports a changed draft.
  */
 export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } = {}) {
   const { body, document: doc } = panel;
@@ -468,27 +467,54 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     return units.filter((unit) => unit.saved).map((unit) => ({ ...unit.saved }));
   }
 
-  /** Tell whether a unit row differs from its saved values, or is a new row with any value. */
-  function unitDirty(unit) {
-    if (unit.saved) {
-      return text(unit.name) !== text(unit.saved.name) || text(unit.kcal) !== text(unit.saved.kcal);
-    }
+  /** Tell whether a unit row holds any typed value; a draft writes only such rows. */
+  function filled(unit) {
     return Boolean(text(unit.name).trim() || text(unit.kcal).trim());
   }
 
+  /** A unit row as written: kcal as a number, NaN when blank, without its saved copy. */
+  function written(unit) {
+    const value = { ...unit, kcal: text(unit.kcal).trim() === '' ? NaN : Number(unit.kcal) };
+    delete value.saved;
+    return value;
+  }
+
   /**
-   * Build the food that a Save or Create writes: saved units with their edits and filled new rows; blank rows drop out.
+   * Build the food that a change or Create writes.
+   * A draft writes its filled unit rows; blank rows drop out.
+   * An existing food writes its saved units, with the changed unit in its place among them.
+   * A duplicate name error moves onto the changed unit, the one whose fields show errors.
+   * @param {object|null} [changed] the changed unit row
    * @returns {{rows: object[], value: object, errors: object}} the unit rows in written order, the food, and its errors
    */
-  function candidate() {
-    const rows = units.filter((unit) => unit.saved || unitDirty(unit));
-    const list = rows.map((unit) => {
-      const clean = { ...unit, kcal: text(unit.kcal).trim() === '' ? NaN : Number(unit.kcal) };
-      delete clean.saved;
-      return clean;
-    });
+  function candidate(changed = null) {
+    const rows = isDraft ? units.filter(filled) : units.filter((unit) => unit.saved || unit === changed);
+    const list = rows.map((unit) => (isDraft || unit === changed ? written(unit) : { ...unit.saved }));
     const value = isDraft ? { ...food, name: name.value, 'info-url': url.value, units: list } : { ...food, units: list };
-    return { rows, value, errors: validateFood(value).errors ?? {} };
+    const errors = validateFood(value).errors ?? {};
+    if (changed) {
+      claimDuplicateName(errors, list, rows.indexOf(changed));
+    }
+    return { rows, value, errors };
+  }
+
+  /**
+   * Move a duplicate unit name error onto the changed unit.
+   * `validateFood` flags the later of two equal names, which can be the saved unit that the changed one copies;
+   * only the changed unit's fields show errors, so the error has to sit there.
+   * @param {object} errors errors of the candidate food, changed in place
+   * @param {object[]} list the written units
+   * @param {number} position the changed unit's position in `list`
+   */
+  function claimDuplicateName(errors, list, position) {
+    const folded = foldText(text(list[position]?.name).trim());
+    const other = list.findIndex((unit, index) => index !== position && errors[`units.${index}.name`]
+      && foldText(text(unit.name).trim()) === folded);
+    if (!folded || other < 0) {
+      return;
+    }
+    errors[`units.${position}.name`] ??= errors[`units.${other}.name`];
+    delete errors[`units.${other}.name`];
   }
 
   /**
@@ -513,49 +539,49 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     }
   }
 
-  /** Where focus sits in the unit rows, by row position in `rows` and input position, to restore after a redraw. */
-  function focusSpot(from, rows) {
-    const row = from?.closest?.('.food-units__row');
-    if (!row) {
-      return null;
-    }
-    return { index: rows.indexOf(units[Number(row.dataset.unitIndex)]), control: [...row.querySelectorAll('input')].indexOf(from) };
+  /** The drag handle of a saved unit row. */
+  function gripHandle() {
+    const handle = make(doc, 'span', 'food-units__handle');
+    handle.setAttribute('aria-hidden', 'true');
+    handle.append(spriteIcon(doc, 'grip'));
+    return handle;
   }
 
-  function refocus(spot) {
-    const target = spot && spot.index >= 0
-      ? area.querySelectorAll('.food-units__row')[spot.index]?.querySelectorAll('input')[spot.control] : null;
-    (target ?? add).focus();
-  }
-
-  /** Save every unit edit of an existing food at once, or show why it cannot. */
-  function saveUnits(from = null) {
-    const { rows, value, errors } = candidate();
-    showUnitErrors(errors, rows);
-    if (Object.keys(errors).length || !persist(value)) {
+  /**
+   * Save one unit of an existing food on change once its name and kcal are valid (Rule 1).
+   * A new row becomes saved in place, so neither the row nor the focus moves.
+   * @param {object} unit the changed unit row
+   * @param {HTMLElement} row its row element
+   * @param {HTMLInputElement} input the changed input
+   */
+  function saveUnit(unit, row, input) {
+    const { rows, value, errors } = candidate(unit);
+    const clearRow = () => {
+      for (const control of row.querySelectorAll('input')) {
+        showUnitErrors({}, rows, control);
+      }
+    };
+    // A new row emptied again is not a unit yet, so it shows no error.
+    if (!unit.saved && !filled(unit)) {
+      clearRow();
       return;
     }
-    const spot = focusSpot(from, rows);
-    units = food.units.map((unit) => ({ ...unit, saved: { ...unit } }));
-    if (!units.length) {
-      units.push({ saved: false });
+    if (Object.keys(errors).length) {
+      showUnitErrors(errors, rows, input);
+      return;
     }
-    drawUnits();
-    refocus(spot);
-  }
-
-  /** Restore every saved unit and drop new rows. */
-  function cancelUnits(from = null) {
-    const kept = units.filter((unit) => unit.saved);
-    const spot = focusSpot(from, kept);
-    for (const unit of kept) {
-      unit.name = unit.saved.name;
-      unit.kcal = unit.saved.kcal;
+    if (!persist(value)) {
+      return;
     }
-    units = kept.length ? kept : [{ saved: false }];
-    unitsError.textContent = '';
-    drawUnits();
-    refocus(spot);
+    clearRow();
+    const wasNew = !unit.saved;
+    unit.saved = { ...food.units[rows.indexOf(unit)] };
+    Object.assign(unit, unit.saved);
+    if (wasNew) {
+      row.dataset.saved = 'true';
+      row.prepend(gripHandle());
+      area.querySelector('.food-units__empty')?.remove();
+    }
   }
 
   /** Create the draft food when valid, then open it as an existing food. */
@@ -575,13 +601,10 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     navigate(formatRoute('food', { foodId: result.id }), { replace: true });
   }
 
-  /** Enable Create for a valid draft, and show the unit Save and Cancel while units have edits. */
+  /** Enable Create for a valid draft. */
   function updateState() {
     if (isDraft) {
       create.disabled = Object.keys(candidate().errors).length > 0 || Boolean(duplicateOf(name.value));
-    }
-    else {
-      unitActions.hidden = !units.some(unitDirty);
     }
   }
 
@@ -597,12 +620,6 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     commit.addEventListener('click', onCommit);
     element.append(cancel, commit);
     return { element, commit };
-  }
-  const unitBar = isDraft ? null : commitActions('units', 'Save', () => saveUnits(), () => cancelUnits());
-  const unitActions = unitBar?.element ?? null;
-  if (unitActions) {
-    unitActions.hidden = true;
-    unitsSection.append(unitActions);
   }
   const draftBar = isDraft ? commitActions('draft', 'Create', submitDraft, () => panel.close()) : null;
   const create = draftBar?.commit ?? null;
@@ -630,10 +647,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
       row.dataset.unitIndex = String(index);
       if (unit.saved) {
         row.dataset.saved = 'true';
-        const handle = make(doc, 'span', 'food-units__handle');
-        handle.setAttribute('aria-hidden', 'true');
-        handle.append(spriteIcon(doc, 'grip'));
-        row.append(handle);
+        row.append(gripHandle());
       }
       for (const [label, prop, part] of [['Unit name', 'name', 'unit'], ['kcal', 'kcal', 'kcal']]) {
         const wrap = make(doc, 'div', `food-units__${part}`);
@@ -655,7 +669,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
           unit[prop] = input.value;
           // A shown error follows the typing, so it clears before the field loses focus.
           if (input.getAttribute('aria-invalid') === 'true') {
-            const { rows, errors } = candidate();
+            const { rows, errors } = candidate(unit);
             showUnitErrors(errors, rows, input);
           }
           if (prop === 'name') {
@@ -664,13 +678,17 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
             remove.setAttribute('aria-label', label);
           }
         });
-        // A unit edit only validates; Save or Create writes it.
+        // A draft unit only validates, since Create writes it; a unit of an existing food saves once valid.
         input.addEventListener('change', () => {
           if (redrawing || !input.isConnected) {
             return;
           }
           unit[prop] = input.value;
-          const { rows, errors } = candidate();
+          if (!isDraft) {
+            saveUnit(unit, row, input);
+            return;
+          }
+          const { rows, errors } = candidate(unit);
           showUnitErrors(errors, rows, input);
         });
       }
@@ -765,21 +783,9 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
     if (event.defaultPrevented || event.isComposing) {
       return;
     }
-    const inUnits = Boolean(event.target.closest?.('.food-units__row, .foods-editor__actions[data-role="units"]'));
-    if (event.key === 'Enter' && event.target.tagName === 'INPUT') {
-      if (isDraft) {
-        event.preventDefault();
-        submitDraft();
-      }
-      else if (inUnits) {
-        event.preventDefault();
-        saveUnits(event.target);
-      }
-    }
-    // The panel skips a handled Escape, so only the unit edits end; without edits, Escape closes the panel.
-    else if (event.key === 'Escape' && !isDraft && inUnits && units.some(unitDirty)) {
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT' && isDraft) {
       event.preventDefault();
-      cancelUnits(event.target);
+      submitDraft();
     }
   });
   body.replaceChildren(root);
@@ -788,7 +794,7 @@ export function mountFoodEditor(panel, route, { toaster, navigate, getStorage } 
       (name.value ? (url.value ? name : url) : name).focus();
     }
   },
-  hasChanges: () => !committed && (units.some(unitDirty) || (isDraft && Boolean(name.value.trim() || url.value.trim()))),
+  hasChanges: () => !committed && isDraft && Boolean(name.value.trim() || url.value.trim() || units.some(filled)),
   destroy() {
     destroyed = true;
     cancelProbe();

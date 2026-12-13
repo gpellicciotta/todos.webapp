@@ -393,7 +393,8 @@
 
 /* Compact food units share headings across a single row of handle, unit, kcal, and remove controls. */
 .food-units__header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.food-units { display: grid; gap: var(--space-2); }
+/* Unit fields sit outside `.field`, so the table mirrors its private text inset (border plus inline padding) for heads and errors. */
+.food-units { --food-units-text-inset: calc(var(--space-3) + var(--border-width)); display: grid; gap: var(--space-2); }
 .food-units__head, .food-units__row {
   display: grid;
   grid-template-columns: var(--icon-md) minmax(0, 1fr) calc(5ch + var(--space-6)) var(--target-min);
@@ -401,7 +402,9 @@
   gap: var(--space-2);
   align-items: start;
 }
-.food-units__head > span { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); padding-inline-start: calc(var(--space-3) + var(--border-width)); }
+.food-units__head > span { color: var(--color-text-muted); font-size: var(--text-xs); font-weight: var(--weight-medium); padding-inline-start: var(--food-units-text-inset); }
+/* A unit error starts and ends where the text inside its field does. */
+.food-units__row .field__error { padding-inline: var(--food-units-text-inset); }
 .food-units__unit { grid-area: unit; min-inline-size: 0; }
 .food-units__row { position: relative; }
 .food-units__handle { position: relative; grid-area: handle; cursor: grab; visibility: hidden; color: var(--color-text-muted); padding-block-start: var(--space-2); touch-action: none; }
@@ -419,9 +422,8 @@
 /* The glyph sits at the button's end, so it meets the content edge while the 44 px target stays inside the row. */
 .food-units__remove { grid-area: remove; justify-self: end; place-items: center end; color: var(--color-text-muted); }
 .food-units__empty { margin: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
-/* Unit edits and a new food draft commit with a secondary Cancel and a primary Save or Create at the end (Rules 2 and 3). */
+/* A new food draft ends with a secondary Cancel and a primary Create (Rule 3). */
 .foods-editor__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-3); }
-.foods-editor__actions[hidden] { display: none; }
 
 /* A field with a hidden label has one column, so its control fills the room it gets. */
 .task-editor__panel .field:has(> .field__label--hidden) {

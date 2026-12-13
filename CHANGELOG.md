@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.0-pre
+- FrontEnd: Made food unit edits save on change once valid, dropping the unit Cancel and Save and their discard prompt.
 - FrontEnd: Moved nine target-centering halvings into `--target-offset-*` and `--target-inset-*` tokens; the bare-number check now catches `) / 2`.
 - DevOps: Added `devops.py review start|stop`, which serves a local instance preloaded with an invented review dataset at each start.
 - FrontEnd: Made every task Configuration field one draft, committed or reverted by a single Cancel and Save bar fixed to the panel bottom.
