@@ -5,7 +5,7 @@ session: claude-20261212-ab0c49
 needs: []
 branch: task/T0449-make-food-unit-edits-save-on-change-and
 worktree: .plan/work/T0449-make-food-unit-edits-save-on-change-and
-status: suspended
+status: active
 started_at: "2026-12-12T10:34:45Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1769.0, input: 234, output: 73173, cache_read: 17621678, cache_write: 209632}
-review_status: pending
+review_status: approved
 review_round: 3
 review_requested_at: "2026-12-12T12:17:48Z"
 work_duration: 1769.0
+reviewed_by: "@gpellicciotta"
 ---
 # T0449: Make food unit edits save on change and remove the unit Cancel and Save pair
 
@@ -33,7 +34,7 @@ See the technical spec for behavior, tests, and files.
 - [x] **[Implement]** Remove the unit pair and its guards from `foods.js`, saving each valid unit on change.
 - [x] **[Verify]**    Run foods, quick log, and task editor tests at 390 and 1280 px with screenshots.
 - [x] **[Doc]**       Update `ui-design.md`, the foods wireframe unit-edit state, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-12] **[Doc]**
@@ -126,4 +127,7 @@ See the technical spec for behavior, tests, and files.
 
 - [2026-12-12] **[Review]**
   Round 3 requested (mode: human).
+
+- [2026-12-13] **[Review]**
+  Round 3 approved by @gpellicciotta: Food unit edits save on change once valid, and unit errors start where the text inside their field starts.
 
