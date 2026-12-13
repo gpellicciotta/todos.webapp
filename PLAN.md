@@ -3,7 +3,7 @@ An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
 - [ ] T0456 Show the app icon before the view title in the top bar
-- [~] T0457 [process: pid=28712, started=2026-12-13T10:24:52, timeout=1h] [owner: @claude] Show administrators an Admin Console item in the user menu
+- [~] T0457 [owner: @claude] Show administrators an Admin Console item in the user menu
 - [x] T0454 Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
 - [x] T0453 Start every field hint, error, counter, and status line where the text inside its field starts.
 - [x] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
