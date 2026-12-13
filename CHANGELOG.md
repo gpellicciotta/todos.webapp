@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.4.0-pre
+## v1.4.0 [released: 2026-12-13]
 - FrontEnd: Showed administrators an Admin Console item above Help in the user menu, linking to their server's `/admin/`.
 - FrontEnd: Showed the app icon right before the view title in the top bar, on every view and at every width.
 - FrontEnd: Started the goal line, goal error, and time target error with their field text, and ended the comment counter under its text.
