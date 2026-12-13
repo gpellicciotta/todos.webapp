@@ -51,3 +51,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Implement]**
   Added failing session, user menu, and connect e2e tests, including geometry checks at 390 and 1280 px.
 
+- [2026-12-13] **[Verify]**
+  New tests failed as expected: 11 unit failures and 2 e2e failures; see validation-proof.md.
+
