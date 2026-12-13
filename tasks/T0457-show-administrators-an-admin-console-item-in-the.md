@@ -79,3 +79,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Verify]**
   Reran the full e2e suite supervised through node and the Playwright CLI; verification 20261213T092624-10940-63feda, PID 17944.
 
+- [2026-12-13] **[Verify]**
+  Full e2e run: 639 passed, 1 failed; wireframes SHR-9 timed out on the sharing preview and passed when rerun alone.
+
