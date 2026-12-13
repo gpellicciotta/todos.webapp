@@ -111,3 +111,14 @@ The fixed surfaces' tests live in `task-editor.spec.js` and `list.spec.js`.
 | Comment counter    | [before](before-comment-counter-390.png)              | [after](after-comment-counter-390.png)              | [before](before-comment-counter-1280.png)              | [after](after-comment-counter-1280.png)              |
 
 The after goal screenshots show both the goal line and the goal error inset.
+
+### Review round 1 rework
+`git diff HEAD~1 -- docs/specs/visual-style-guide.md`, exit 0 (commit 5c80120f):
+
+```text
+ - End an end-aligned counter where the text inside its field ends.
++- Inset the messages of an end-aligned numeric field by the same amount on the end side.
+ - Put such lines in a `.field` wrapper, or inset them with `--field-text-inset`; never with a new magic number.
+```
+
+No test parses the style guide; the change is documentation only, so code checks above still hold.
