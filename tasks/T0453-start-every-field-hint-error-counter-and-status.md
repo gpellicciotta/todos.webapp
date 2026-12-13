@@ -15,10 +15,9 @@ usage:
   worker: {turns: 4, duration_s: 2308.3, input: 60, output: 14165, cache_read: 5777487, cache_write: 41283}
   review: {turns: 1, duration_s: 62.3, input: 27445, output: 1510, cache_read: 248320, cache_write: 0}
 work_duration: 559.8
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-13T08:37:09Z"
-reviewed_by: "@codex"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-13T08:41:45Z"
 review_session: codex-20261213-83f24e
 ---
 # T0453: Start every field hint, error, counter, and status line where the text inside its field starts
@@ -99,4 +98,7 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 - [2026-12-13] **[Doc]**
   Addressed review round 1: added the end-side inset rule for messages of end-aligned numeric fields to the style guide.
   - Commit 5c80120f; documentation only.
+
+- [2026-12-13] **[Review]**
+  Round 2 requested (mode: agent).
 
