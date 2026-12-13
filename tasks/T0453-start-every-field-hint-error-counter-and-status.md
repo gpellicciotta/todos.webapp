@@ -14,9 +14,11 @@ protocol: standard
 usage:
   worker: {turns: 3, duration_s: 2256.2, input: 42, output: 11767, cache_read: 3860933, cache_write: 29217}
 work_duration: 30.8
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-13T08:37:09Z"
+reviewed_by: "@codex"
+review_session: codex-20261213-83f24e
 ---
 # T0453: Start every field hint, error, counter, and status line where the text inside its field starts
 
@@ -88,4 +90,8 @@ Before and after screenshots: [validation-proof.md](T0453-start-every-field-hint
 
 - [2026-12-13] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-13] **[Review]**
+  Round 1 rejected by @codex: Focused geometry unit tests, six affected browser tests, and the service worker check passed.
+  - Findings: [review-findings-1.md](T0453-start-every-field-hint-error-counter-and-status/review-findings-1.md).
 
