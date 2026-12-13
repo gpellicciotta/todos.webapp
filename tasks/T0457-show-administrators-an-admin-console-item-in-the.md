@@ -27,7 +27,7 @@ See the technical spec for the details and tests.
 - [x] **[Implement]** Keep the admin role in the session and show the menu item.
 - [ ] **[Verify]**    Run all unit and e2e tests and the service worker version check.
 - [x] **[Visual]**    Take before and after screenshots of the menu at 390 and 1280 px, light and dark.
-- [ ] **[Doc]**       Update the requirements, the UI design, the wireframes, the gallery, and `CHANGELOG.md`.
+- [x] **[Doc]**       Update the requirements, the UI design, the wireframes, the gallery, and `CHANGELOG.md`.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
