@@ -14,10 +14,12 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1598.8, input: 38, output: 7476, cache_read: 2138091, cache_write: 38992}
   review: {turns: 1, duration_s: 262.2, input: 23744, output: 1584, cache_read: 402432, cache_write: 0}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-13T09:54:01Z"
 work_duration: 1885.1
+reviewed_by: "@claude"
+review_session: claude-20261213-94ce39
 ---
 # T0456: Show the app icon before the view title in the top bar
 
@@ -34,7 +36,7 @@ See the technical spec for the details and tests.
 - [x] **[Verify]**    Run all unit and e2e tests and the service worker version check.
 - [x] **[Visual]**    Compare before and after screenshots at 390 and 1280 px, light and dark.
 - [x] **[Doc]**       Update the UI design, the style guide, the wireframes, the gallery, and `CHANGELOG.md`.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-13] **[Doc]**
@@ -69,4 +71,8 @@ See the technical spec for the details and tests.
 
 - [2026-12-13] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-13] **[Review]**
+  Round 1 approved by @claude: Approved: the app icon now precedes the view title on every view and width, as the spec asks.
+  - Findings: [review-findings-1.md](T0456-show-the-app-icon-before-the-view-title/review-findings-1.md).
 
