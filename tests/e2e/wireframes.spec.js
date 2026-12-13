@@ -1053,13 +1053,14 @@ test('Stats tiles, chart, table, and rows align at a phone and a desktop width',
   expect(problems).toEqual([]);
 });
 
-test('People with access rows are one compact row, aligned and in proximity, at a phone and a desktop width (SHR-9)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const problems = await open(page);
-  for (const theme of ['light', 'dark']) {
-    for (const state of ['shared', 'editing', 'confirming', 'long-email']) {
-      await show(page, 'list-editor', state, theme);
-      for (const title of ['Phone preview', 'Desktop preview']) {
+// One test per width: a test that walks both previews exceeds its timeout under parallel load.
+for (const [width, title] of [['phone', 'Phone preview'], ['desktop', 'Desktop preview']]) {
+  test(`People with access rows are one compact row, aligned and in proximity, at a ${width} width (SHR-9)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const problems = await open(page);
+    for (const theme of ['light', 'dark']) {
+      for (const state of ['shared', 'editing', 'confirming', 'long-email']) {
+        await show(page, 'list-editor', state, theme);
         const tag = `list-editor/${state}/${theme} ${title}`;
         const frame = page.frameLocator(`iframe[title="${title}"]`);
         const people = frame.locator('.sharing__people').first();
@@ -1118,33 +1119,33 @@ test('People with access rows are one compact row, aligned and in proximity, at 
         expect(overflow, `${tag} no sideways scrolling`).toBeLessThanOrEqual(0);
       }
     }
-  }
-  // The pending invitation uses the same row shape, with one action.
-  await show(page, 'list-editor', 'shared', 'light');
-  for (const title of ['Phone preview', 'Desktop preview']) {
-    const frame = page.frameLocator(`iframe[title="${title}"]`);
-    const pending = frame.locator('.sharing__people').nth(1).locator('.sharing__person');
-    await expect(pending, `${title} one pending invitation`).toHaveCount(1);
-    await expect(pending.locator('.sharing__group .icon-button'), `${title} one action`).toHaveAttribute('aria-label', 'Cancel the invitation of carol@example.com');
-    await expect(pending.locator('.sharing__role'), `${title} pending role`).toHaveText('Invited as Viewer · Today');
-  }
-  // A long address wraps inside its row and never truncates; its label tooltip keeps words whole and ends in an ellipsis.
-  await show(page, 'list-editor', 'long-email', 'light');
-  for (const title of ['Phone preview', 'Desktop preview']) {
-    const frame = page.frameLocator(`iframe[title="${title}"]`);
-    const long = frame.locator('.sharing__person', { hasText: 'montgomery' });
-    const [email, group] = [long.locator('.sharing__email'), long.locator('.sharing__group')];
-    await expectStackedBelow(email, group, { label: `${title} long address, then its group` });
-    const wrap = await email.evaluate((node) => ({ overflow: node.scrollWidth - node.clientWidth, wrap: getComputedStyle(node).overflowWrap }));
-    expect(wrap.overflow, `${title} the address is not clipped`).toBeLessThanOrEqual(0);
-    expect(wrap.wrap, `${title} the address may wrap anywhere`).toBe('anywhere');
-    const tip = frame.locator('.tooltip--label');
-    await expect(tip, `${title} the tooltip is drawn`).toHaveCount(1);
-    const style = await tip.evaluate((node) => ({ ...(({ textOverflow, whiteSpace, overflowWrap }) => ({ textOverflow, whiteSpace, overflowWrap }))(getComputedStyle(node)), clipped: node.scrollWidth > node.clientWidth }));
-    expect(style, `${title} tooltip never breaks inside a word`).toMatchObject({ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflowWrap: 'normal', clipped: true });
-  }
-  expect(problems).toEqual([]);
-});
+    // The pending invitation uses the same row shape, with one action.
+    await show(page, 'list-editor', 'shared', 'light');
+    {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const pending = frame.locator('.sharing__people').nth(1).locator('.sharing__person');
+      await expect(pending, `${title} one pending invitation`).toHaveCount(1);
+      await expect(pending.locator('.sharing__group .icon-button'), `${title} one action`).toHaveAttribute('aria-label', 'Cancel the invitation of carol@example.com');
+      await expect(pending.locator('.sharing__role'), `${title} pending role`).toHaveText('Invited as Viewer · Today');
+    }
+    // A long address wraps inside its row and never truncates; its label tooltip keeps words whole and ends in an ellipsis.
+    await show(page, 'list-editor', 'long-email', 'light');
+    {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const long = frame.locator('.sharing__person', { hasText: 'montgomery' });
+      const [email, group] = [long.locator('.sharing__email'), long.locator('.sharing__group')];
+      await expectStackedBelow(email, group, { label: `${title} long address, then its group` });
+      const wrap = await email.evaluate((node) => ({ overflow: node.scrollWidth - node.clientWidth, wrap: getComputedStyle(node).overflowWrap }));
+      expect(wrap.overflow, `${title} the address is not clipped`).toBeLessThanOrEqual(0);
+      expect(wrap.wrap, `${title} the address may wrap anywhere`).toBe('anywhere');
+      const tip = frame.locator('.tooltip--label');
+      await expect(tip, `${title} the tooltip is drawn`).toHaveCount(1);
+      const style = await tip.evaluate((node) => ({ ...(({ textOverflow, whiteSpace, overflowWrap }) => ({ textOverflow, whiteSpace, overflowWrap }))(getComputedStyle(node)), clipped: node.scrollWidth > node.clientWidth }));
+      expect(style, `${title} tooltip never breaks inside a word`).toMatchObject({ textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflowWrap: 'normal', clipped: true });
+    }
+    expect(problems).toEqual([]);
+  });
+}
 
 const CALENDAR_DAYS = ['Overdue', 'Earlier', 'Today', 'Tomorrow', 'Fri 20 Nov', 'Sun 22 Nov', 'Mon 4 Jan 2027', 'No due date'];
 const CALENDAR_STATES = {
