@@ -33,3 +33,7 @@ See the technical spec for the details and tests.
 ## Execution Log
 - [2026-12-13] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-13] **[Decided]**
+  Session keeps admin in its record; pull reads GET /api/users/me once when a live session lacks it, even with a known user-id.
+
