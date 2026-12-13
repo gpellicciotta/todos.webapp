@@ -37,3 +37,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Decided]**
   Session keeps admin in its record; pull reads GET /api/users/me once when a live session lacks it, even with a known user-id.
 
+- [2026-12-13] **[Decided]**
+  New requirement CON-15 holds the item; HLP-1 now places Admin Console between Settings and Help.
+
