@@ -76,3 +76,6 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Verify]**
   Supervised e2e run never started: npx is a .cmd shim, and CreateProcess raised WinError 2. Rerun through node and the Playwright CLI.
 
+- [2026-12-13] **[Verify]**
+  Reran the full e2e suite supervised through node and the Playwright CLI; verification 20261213T092624-10940-63feda, PID 17944.
+
