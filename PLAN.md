@@ -2,13 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-- [x] T0458 Split the SHR-9 wireframe geometry test so it stops timing out under parallel load.
-- [x] T0456 Show the app icon before the view title in the top bar
-- [x] T0457 Show administrators an Admin Console item in the user menu
-- [x] T0454 Fix the stale close-control rules and the halving contradiction in the visual style guide, and link shared accessibility rules.
-- [x] T0453 Start every field hint, error, counter, and status line where the text inside its field starts.
-- [x] T0449 Make food unit edits save on change and remove the unit Cancel and Save pair.
-- [x] T0455 Replace the non-glyph halvings in app stylesheets with tokens, and make tokens.test.js catch parenthesized halving.
+*(Currently no tasks)*
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.

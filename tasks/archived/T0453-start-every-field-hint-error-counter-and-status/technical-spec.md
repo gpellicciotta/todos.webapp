@@ -34,7 +34,7 @@ Skip food unit rows; T0449 owns them.
 Skip the `.duration-field` error, which spans the hours and minutes pair, unless it is misaligned with the hours text.
 
 ### Geometry helper
-Add to [geometry.js](../../../tests/e2e/geometry.js):
+Add to [geometry.js](../../../../tests/e2e/geometry.js):
 - `textStartBox(locator)`: the bounding box of the element's text, from a DOM `Range` over its contents.
 - `controlTextStart(locator)`: the control's left edge plus its left border and left padding.
 - `expectTextStartAligned(message, control, { tolerance = 1 })`, asserting the two starts within tolerance, with a clear message.
