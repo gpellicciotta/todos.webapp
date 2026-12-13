@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1582.3, input: 28, output: 6295, cache_read: 1959537, cache_write: 14888}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-13T09:54:01Z"
 ---
 # T0456: Show the app icon before the view title in the top bar
 
@@ -61,4 +64,7 @@ See the technical spec for the details and tests.
   - Lines touched: 116.
   - Reopenings: 0.
   - Size note: 12 files, above the typical line; see technical-spec.md.
+
+- [2026-12-13] **[Review]**
+  Round 1 requested (mode: agent).
 
