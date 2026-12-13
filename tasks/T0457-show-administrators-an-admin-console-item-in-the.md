@@ -60,3 +60,9 @@ See the technical spec for the details and tests.
 - [2026-12-13] **[Doc]**
   Updated requirements (CON-15, HLP-1), the UI design User Menu, the wireframes, the gallery specimen, and CHANGELOG.md.
 
+- [2026-12-13] **[Implement]**
+  Size note: 355 counted lines against a 200-line estimate; tests grew with geometry and older-session cases.
+  - Files touched: 13.
+  - Lines touched: 355.
+  - Reopenings: 0.
+
