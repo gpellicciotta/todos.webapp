@@ -19,7 +19,7 @@ This hits the list names, the `due:` and `repeat:` suggestions, and the due pick
 Keep the popup open while the search runs, until the user chooses, presses Escape, or leaves the field.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Author a failing unit test and a failing list view browser test at 390 and 1280 px.
+- [x] **[Implement]** Author a failing unit test and a failing list view browser test at 390 and 1280 px.
 - [ ] **[Verify]**    Run both tests and confirm that they fail because the popup closes.
 - [ ] **[Implement]** Let `setViewer` close the popups only when the role changes.
 - [ ] **[Verify]**    Run the unit suite, the add bar browser tests, and the linter.
