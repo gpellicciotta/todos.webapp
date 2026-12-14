@@ -24,7 +24,7 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
 - [x] **[Implement]** Let `setViewer` close the popups only when the role changes.
 - [x] **[Verify]**    Run the unit suite, the add bar browser tests, and the linter.
 - [x] **[Visual]**    Capture the list view popup before and after at 390 and 1280 px.
-- [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
+- [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
