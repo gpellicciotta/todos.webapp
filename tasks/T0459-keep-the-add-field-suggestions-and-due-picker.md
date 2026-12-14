@@ -39,3 +39,9 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
   - Root cause: list renders call setViewer, which closed the popup.
   - Fix: setViewer returns early for an unchanged role.
 
+- [2026-12-15] **[Verify]**
+  Recorded red and green runs, lint, service worker check, and before and after screenshots in validation-proof.md.
+  - Files touched: 4.
+  - Lines touched: 73.
+  - Reopenings: 0.
+
