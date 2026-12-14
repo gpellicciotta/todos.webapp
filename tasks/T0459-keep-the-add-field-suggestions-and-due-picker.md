@@ -34,3 +34,8 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
 - [2026-12-15] **[Decided]**
   Work happens in the worktree work/T0459-keep-the-add-field-suggestions-and-due-picker on branch task/T0459-keep-the-add-field-suggestions-and-due-picker, which keeps the primary checkout free for other sessions.
 
+- [2026-12-15] **[Implement]**
+  Fixed on branch task/T0459-keep-the-add-field-suggestions-and-due-picker, commit e285ae77, in worktree work/T0459-keep-the-add-field-suggestions-and-due-picker; reviewers read the work there.
+  - Root cause: list renders call setViewer, which closed the popup.
+  - Fix: setViewer returns early for an unchanged role.
+
