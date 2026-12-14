@@ -2,7 +2,7 @@
 An overview of all tasks and their planning, possibly split by milestone.
 
 ## Next Milestone
-*(Currently no tasks)*
+- [ ] T0459 Keep the add field suggestions and due picker open in a list view when the search runs.
 
 ## Backlog
 - [ ] T0417 Add voice input settings, off by default, with a language choice and availability detection.
