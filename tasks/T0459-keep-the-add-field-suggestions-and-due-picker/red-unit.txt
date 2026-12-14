@@ -1,0 +1,32 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/work/T0459-keep-the-add-field-suggestions-and-due-picker
+
+ ❯ tests/unit/add-bar.test.js (60 tests | 1 failed) 1011ms
+   ❯ createAddBar (56)
+     ❯ viewer mode (VO-14) (3)
+       × keeps the suggestions, the active option, and the due picker while the role stays the same 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/add-bar.test.js > createAddBar > viewer mode (VO-14) > keeps the suggestions, the active option, and the due picker while the role stays the same
+AssertionError: expected 'false' to be 'true' // Object.is equality
+
+Expected: "true"
+Received: "false"
+
+ ❯ tests/unit/add-bar.test.js:695:51
+    693|       // A list view repeats the role on every render, also right afte…
+    694|       bar.setViewer(false);
+    695|       expect(input.getAttribute('aria-expanded')).toBe('true');
+       |                                                   ^
+    696|       expect(input.getAttribute('aria-activedescendant')).toBe(active);
+    697|       expect(picker.hidden).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 59 passed (60)
+   Start at  23:52:07
+   Duration  2.50s (tests 44%, environment 34%, transform 17%, import 5%)
+

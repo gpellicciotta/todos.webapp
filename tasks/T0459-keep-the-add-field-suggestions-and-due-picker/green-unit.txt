@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 C:/Dev-Projects/todos.webapp/work/T0459-keep-the-add-field-suggestions-and-due-picker
+
+
+ Test Files  96 passed (96)
+      Tests  2844 passed (2844)
+   Start at  23:53:58
+   Duration  60.99s (tests 57%, environment 29%, import 8%, transform 4%, setup 1%, worker 1%)
+
+    Isolate  96 workers spawned · ~484ms startup each (spawn + environment, per file)
+             at least ~22.74s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,62 @@
+
+Running 2 tests using 2 workers
+
+  x  1 [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 390px (1.9s)
+  x  2 [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 1280px (1.8s)
+
+
+  1) [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 390px 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      452 |       // The search ran once the row that does not match is gone; its render must leave the popup alone.
+      453 |       await expect(row).toBeHidden();
+    > 454 |       expect(await list.isVisible()).toBe(true);
+          |                                      ^
+      455 |       expect(await picker.isVisible()).toBe(opensPicker);
+      456 |       await expectLeftAligned(input, list);
+      457 |       await expectStackedBelow(list, input);
+        at C:\Dev-Projects\todos.webapp\work\T0459-keep-the-add-field-suggestions-and-due-picker\tests\e2e\add-bar-lists.spec.js:454:38
+
+    Error Context: test-results\add-bar-lists-keeps-the-su-6bd8b-ter-the-search-ran-at-390px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\add-bar-lists-keeps-the-su-6bd8b-ter-the-search-ran-at-390px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\add-bar-lists-keeps-the-su-6bd8b-ter-the-search-ran-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 1280px 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      452 |       // The search ran once the row that does not match is gone; its render must leave the popup alone.
+      453 |       await expect(row).toBeHidden();
+    > 454 |       expect(await list.isVisible()).toBe(true);
+          |                                      ^
+      455 |       expect(await picker.isVisible()).toBe(opensPicker);
+      456 |       await expectLeftAligned(input, list);
+      457 |       await expectStackedBelow(list, input);
+        at C:\Dev-Projects\todos.webapp\work\T0459-keep-the-add-field-suggestions-and-due-picker\tests\e2e\add-bar-lists.spec.js:454:38
+
+    Error Context: test-results\add-bar-lists-keeps-the-su-e12d5-er-the-search-ran-at-1280px-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\add-bar-lists-keeps-the-su-e12d5-er-the-search-ran-at-1280px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\add-bar-lists-keeps-the-su-e12d5-er-the-search-ran-at-1280px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 390px 
+    [chromium] › tests\e2e\add-bar-lists.spec.js:428:3 › keeps the suggestions and the picker open in a list view after the search ran at 1280px 

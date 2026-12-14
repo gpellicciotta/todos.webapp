@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-14T23:58:01Z"
 ---
 # T0459: Keep the add field suggestions and due picker open in a list view when the search runs
 
@@ -44,4 +47,7 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
   - Files touched: 4.
   - Lines touched: 73.
   - Reopenings: 0.
+
+- [2026-12-15] **[Review]**
+  Round 1 requested (mode: agent).
 
