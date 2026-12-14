@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.1-pre
+- FrontEnd: Kept the list, due, and repeat suggestions and the due picker open in list views while the search runs.
 
 ## v1.4.0 [released: 2026-12-13]
 - FrontEnd: Showed administrators an Admin Console item above Help in the user menu, linking to their server's `/admin/`.

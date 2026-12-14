@@ -566,6 +566,7 @@ Home                                                              3
   When the caret is inside a closed name, the selection replaces the whole bracketed name.
   Arrow keys move the selection, and Enter or Tab chooses it.
   Escape closes suggestions without clearing the field; focus leaving the field also closes them.
+  Searching while the user types leaves the suggestions and the due picker open, in All tasks and in list views.
   With suggestions closed, Enter and Escape retain their usual field behavior.
 - **[Decided]** The same suggestions help with the other tags (`TSK-14`):
   - After `[`, the addable lists come first, then the keywords `due:`, `repeat:`, and `list:`, filtered by the typed text.
