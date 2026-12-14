@@ -1,11 +1,11 @@
 ---
 id: T0459
-owner: ~
+owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-14T23:51:48Z"
 ended_at: —
 review: agent
 preview: none
@@ -14,14 +14,23 @@ protocol: standard
 # T0459: Keep the add field suggestions and due picker open in a list view when the search runs
 
 ## Goals
-Keep the add field suggestions and due picker open in a list view when the search runs.
+In a list view, the popup of the add field closes 150 ms after typing pauses, before the user can click it.
+This hits the list names, the `due:` and `repeat:` suggestions, and the due picker.
+Keep the popup open while the search runs, until the user chooses, presses Escape, or leaves the field.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0459.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Implement]** Author a failing unit test and a failing list view browser test at 390 and 1280 px.
+- [ ] **[Verify]**    Run both tests and confirm that they fail because the popup closes.
+- [ ] **[Implement]** Let `setViewer` close the popups only when the role changes.
+- [ ] **[Verify]**    Run the unit suite, the add bar browser tests, and the linter.
+- [ ] **[Visual]**    Capture the list view popup before and after at 390 and 1280 px.
+- [ ] **[Doc]**       Update ui-design.md and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-15] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-15] **[Decided]**
+  Work happens in the worktree work/T0459-keep-the-add-field-suggestions-and-due-picker on branch task/T0459-keep-the-add-field-suggestions-and-due-picker, which keeps the primary checkout free for other sessions.
+
