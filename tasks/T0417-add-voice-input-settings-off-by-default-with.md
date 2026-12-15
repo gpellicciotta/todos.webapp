@@ -117,3 +117,6 @@ This task adds no microphone button.
 - [2026-12-16] **[Doc]**
   Added VOI-9 to VOI-12 to requirements, ui-design, and CHANGELOG; the review page now holds M-1 to M-3.
 
+- [2026-12-16] **[Decided]**
+  Listening shows as a pressed toggle with no status text; screen readers hear the polite announcement T0418 adds.
+
