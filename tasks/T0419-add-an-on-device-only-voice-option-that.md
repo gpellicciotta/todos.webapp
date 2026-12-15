@@ -8,7 +8,7 @@ status: ready
 started_at: —
 ended_at: —
 review: agent
-preview: agent
+preview: none
 protocol: standard
 ---
 # T0419: Add an on-device only voice option that downloads the language pack
@@ -18,7 +18,6 @@ Let users require speech recognition on the device, so audio never leaves it.
 Offer the language pack download where the browser supports it.
 
 ## Task Execution Steps
-- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
 - [ ] **[Read]**      Check current MDN support for processLocally, available(), and install().
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
@@ -39,4 +38,7 @@ Offer the language pack download where the browser supports it.
 
 - [2026-12-16] **[Preview]**
   Preview raised from none to agent by @gpellicciotta: Agent preview suffices.
+
+- [2026-12-16] **[Preview]**
+  Preview lowered from agent to none by @gpellicciotta: No preview needed.
 
