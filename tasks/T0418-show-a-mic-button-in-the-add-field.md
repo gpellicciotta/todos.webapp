@@ -1,11 +1,11 @@
 ---
 id: T0418
-owner: ~
-needs: [T0417]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0418-show-a-mic-button-in-the-add-field
+worktree: .plan/work/T0418-show-a-mic-button-in-the-add-field
+status: active
+started_at: "2026-12-15T23:41:32Z"
 ended_at: —
 review: agent
 preview: none
