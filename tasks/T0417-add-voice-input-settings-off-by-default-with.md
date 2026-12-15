@@ -1,6 +1,7 @@
 ---
 id: T0417
 owner: "@gemini"
+session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
