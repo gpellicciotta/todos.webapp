@@ -5,7 +5,7 @@ session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
-status: suspended
+status: active
 started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1347.8, input: 785027, output: 88159, cache_read: 28936305}
-review_status: pending
+review_status: rejected
 review_round: 2
 review_requested_at: "2026-12-15T18:29:42Z"
 work_duration: 1347.8
+reviewed_by: "@gpellicciotta"
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
@@ -94,4 +95,10 @@ This task adds no microphone button.
 
 - [2026-12-15] **[Review]**
   Round 2 requested (mode: human).
+
+- [2026-12-16] **[Review]**
+  Round 2 rejected by @gpellicciotta: Also wireframe how the search and add bar looks when voice input is enabled.
+  - Add voice-enabled idle and listening states for the search and add bar in ui-wireframes.html.
+  - Show the trailing microphone toggle button inside the field matching T0418.
+  - Include the new search and add bar wireframe states in the local UI review page.
 
