@@ -41,3 +41,6 @@ This task adds no microphone button.
 - [2026-12-15] **[Decided]**
   Kept both keys out of SYNCED_SETTINGS; a stored-on switch stays enabled so it can turn off when unsupported.
 
+- [2026-12-15] **[Doc]**
+  Added VOI requirements, Settings spec bullet, FAQ entry, and CHANGELOG bullet; undeclared file docs/specs/ui-design.md also touched.
+
