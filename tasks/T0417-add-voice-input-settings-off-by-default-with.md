@@ -5,7 +5,7 @@ session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
-status: active
+status: suspended
 started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
@@ -13,11 +13,10 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1347.8, input: 785027, output: 88159, cache_read: 28936305}
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-15T08:00:47Z"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-15T18:29:42Z"
 work_duration: 700.8
-reviewed_by: "@gpellicciotta"
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
@@ -92,4 +91,7 @@ This task adds no microphone button.
 
 - [2026-12-15] **[Visual]**
   After: Voice input sits between them ([phone](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-settings-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-settings-desktop.png), [app](T0417-add-voice-input-settings-off-by-default-with/after-app-voice-390-light.png)).
+
+- [2026-12-15] **[Review]**
+  Round 2 requested (mode: human).
 
