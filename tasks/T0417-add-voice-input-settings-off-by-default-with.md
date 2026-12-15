@@ -5,7 +5,7 @@ session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
-status: suspended
+status: active
 started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 687.8, input: 234547, output: 52392, cache_read: 16098437}
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-15T08:00:47Z"
 work_duration: 700.8
+reviewed_by: "@gpellicciotta"
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
@@ -61,4 +62,10 @@ This task adds no microphone button.
 
 - [2026-12-15] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-15] **[Review]**
+  Round 1 rejected by @gpellicciotta: Add the Voice input section to ui-wireframes.html and capture screenshots for human review.
+  - Update docs/design/ui-wireframes.html with the Voice input Settings section.
+  - Capture 390 and 1280 px light and dark screenshots and link them.
+  - Prepare a local side-by-side UI review page per ui-guidelines.
 
