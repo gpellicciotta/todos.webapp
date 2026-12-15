@@ -23,7 +23,7 @@ This task adds no microphone button.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Add the device preferences and the availability module.
-- [ ] **[Implement]** Add the Voice input section to Settings.
+- [x] **[Implement]** Add the Voice input section to Settings.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
