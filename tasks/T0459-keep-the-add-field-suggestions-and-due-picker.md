@@ -4,15 +4,18 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-14T23:51:48Z"
-ended_at: —
+ended_at: "2026-12-15T00:00:26Z"
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-14T23:58:01Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261215-3a9870
+completion-commit: eb10e3bec08284ebe67fe55ebb6b5a0c65e185f1
 ---
 # T0459: Keep the add field suggestions and due picker open in a list view when the search runs
 
@@ -28,7 +31,7 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
 - [x] **[Verify]**    Run the unit suite, the add bar browser tests, and the linter.
 - [x] **[Visual]**    Capture the list view popup before and after at 390 and 1280 px.
 - [x] **[Doc]**       Update ui-design.md and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-15] **[Doc]**
@@ -50,4 +53,11 @@ Keep the popup open while the search runs, until the user chooses, presses Escap
 
 - [2026-12-15] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-15] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0459-keep-the-add-field-suggestions-and-due-picker/review-findings-1.md).
+
+- [2026-12-15] **[Complete]**
+  Task completed successfully.
 
