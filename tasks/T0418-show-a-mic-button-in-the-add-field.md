@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 ---
@@ -33,4 +33,7 @@ Voice never adds a task by itself.
 
 - [2026-12-09] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-16] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Agent review suffices.
 
