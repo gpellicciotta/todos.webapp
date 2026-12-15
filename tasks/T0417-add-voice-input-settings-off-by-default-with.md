@@ -25,7 +25,7 @@ This task adds no microphone button.
 - [x] **[Implement]** Add the device preferences and the availability module.
 - [x] **[Implement]** Add the Voice input section to Settings.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
-- [ ] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
+- [x] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
