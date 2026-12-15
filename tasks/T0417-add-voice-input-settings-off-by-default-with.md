@@ -81,3 +81,6 @@ This task adds no microphone button.
   Built the local side-by-side review page; it and its 42 screenshots stay out of version control.
   - Open T0417-add-voice-input-settings-off-by-default-with/review/index.html as a file.
 
+- [2026-12-15] **[Implement]**
+  Added the Voice input block and three states to ui-wireframes.html, with a wireframe geometry test.
+
