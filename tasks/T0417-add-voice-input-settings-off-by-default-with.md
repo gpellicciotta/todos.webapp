@@ -108,3 +108,6 @@ This task adds no microphone button.
 - [2026-12-16] **[Visual]**
   Before: the add bar had no microphone ([phone](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-addbar-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-addbar-desktop.png)).
 
+- [2026-12-16] **[Visual]**
+  After: the microphone toggle idle on desktop and listening on a phone ([desktop](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-addbar-idle-desktop.png), [phone](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-addbar-listening-phone.png)). The review page shows all states.
+
