@@ -90,3 +90,6 @@ This task adds no microphone button.
 - [2026-12-15] **[Visual]**
   Before: Settings wireframe went from Reminders to the digest ([phone](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-settings-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-settings-desktop.png)).
 
+- [2026-12-15] **[Visual]**
+  After: Voice input sits between them ([phone](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-settings-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-settings-desktop.png), [app](T0417-add-voice-input-settings-off-by-default-with/after-app-voice-390-light.png)).
+
