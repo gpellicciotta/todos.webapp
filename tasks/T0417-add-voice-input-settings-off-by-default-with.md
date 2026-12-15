@@ -36,6 +36,7 @@ This task adds no microphone button.
 - [x] **[Implement]** Write a failing wireframe test for the Voice input Settings section.
 - [x] **[Implement]** Add the Voice input section and its states to ui-wireframes.html.
 - [x] **[Visual]**    Capture 390 and 1280 px light and dark screenshots; build the local review page.
+- [ ] **[Implement]** Write failing tests for the add bar microphone wireframe states.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
