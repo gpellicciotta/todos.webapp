@@ -87,3 +87,6 @@ This task adds no microphone button.
 - [2026-12-15] **[Verify]**
   Wireframe suite passes (84 tests) and eslint is clean after the caption fix; no new app code changed.
 
+- [2026-12-15] **[Visual]**
+  Before: Settings wireframe went from Reminders to the digest ([phone](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-settings-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-settings-desktop.png)).
+
