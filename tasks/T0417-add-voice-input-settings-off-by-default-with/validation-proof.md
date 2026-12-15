@@ -90,3 +90,48 @@ Exit code: 0
 ```
 
 Geometry (390 and 1280 px) is asserted in `tests/e2e/voice-settings.spec.js`: stacking, left edges, status alignment, and switch/hint proximity.
+
+### Review round 1 rework: wireframe
+
+Command: `npx playwright test wireframes -g "Voice input section" --reporter=line` (before the wireframe change)
+Exit code: 1
+
+```text
+Running 4 tests using 2 workers
+    Error: Phone preview: after Reminders
+    Expected: 4
+    Received: -1
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "settings/voice-on/light"
+    Received: "settings/local/light"
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "settings/voice-unsupported/dark"
+[... filtered to the error lines; the Voice input section did not exist yet ...]
+```
+
+Command: `npx playwright test wireframes -g "Voice input section" --reporter=line` (after)
+Exit code: 0
+
+```text
+Running 4 tests using 2 workers
+  4 passed (5.5s)
+```
+
+Command: `npx playwright test wireframes --reporter=line` (whole wireframe suite, after shortening the Settings caption)
+Exit code: 0
+
+```text
+[84/84] [chromium] › tests\e2e\wireframes.spec.js:1375:1 › loading skeletons hold still under reduced motion (T0433)
+  84 passed (2.0m)
+```
+
+The first whole-suite run failed one existing test, because the longer Settings caption pushed the phone preview down; shortening the caption fixed it.
+
+Command: `npx eslint .`
+Exit code: 0
+
+```text
+(no output)
+```
+
+Screenshots (390 and 1280 px, light and dark) and the review page are in `review/` of this folder; the page is `review/index.html`.

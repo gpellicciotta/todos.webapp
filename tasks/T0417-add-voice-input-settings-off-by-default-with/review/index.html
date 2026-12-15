@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T0417 review: Voice input in Settings</title>
+<style>
+  :root { color-scheme: light dark; --gap: 16px; --line: #8885; --accent: #2563eb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px var(--gap); background: Canvas; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 17px; }
+  header .hint { color: GrayText; font-size: 13px; }
+  main { padding: var(--gap); display: grid; gap: 24px; max-width: 1500px; margin: 0 auto; }
+  article { border: 1px solid var(--line); border-radius: 10px; padding: var(--gap); display: grid; gap: 12px; }
+  article.current { outline: 2px solid var(--accent); }
+  article h2 { margin: 0; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+  .id { font-family: ui-monospace, monospace; }
+  .sev { font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select, textarea { font: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: ButtonFace; color: ButtonText; padding: 4px 12px; min-height: 32px; }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--gap); align-items: start; }
+  figure { margin: 0; display: grid; gap: 6px; }
+  figcaption { font-size: 13px; color: GrayText; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  .stack { display: grid; gap: 8px; }
+  iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 6px; background: Canvas; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .decide { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; }
+  .decide textarea { flex: 1 1 280px; min-height: 56px; }
+  #export { display: grid; gap: 8px; padding: var(--gap); }
+  #export textarea { width: 100%; min-height: 220px; font: 13px/1.4 ui-monospace, monospace; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>T0417 review: Voice input in Settings</h1>
+  <span class="hint">Keys: <kbd>j</kbd>/<kbd>k</kbd> step, <kbd>a</kbd> Accept, <kbd>c</kbd> Change, <kbd>d</kbd> Drop, <kbd>s</kbd> Discuss. Decisions stay in this browser.</span>
+  <button type="button" id="show-export">Export decisions as Markdown</button>
+  <span id="tally" class="hint" role="status"></span>
+</header>
+<main id="entries"></main>
+<section id="export" hidden aria-label="Exported decisions">
+  <label for="export-text">Decisions as Markdown (select all and copy, or download)</label>
+  <textarea id="export-text" readonly></textarea>
+  <div><button type="button" id="copy">Copy</button> <button type="button" id="download">Download .md</button> <span id="copy-note" class="hint" role="status"></span></div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var STORE = 'review.T0417.round1.decisions';
+  var WIREFRAME = '../../../work/T0417-add-voice-input-settings-off-by-default-with/docs/design/ui-wireframes.html';
+  var VARIANTS = [
+    { id: '390-light', label: '390 px, light', app: '390-light', size: 'phone', theme: 'light' },
+    { id: '390-dark', label: '390 px, dark', app: '390-dark', size: 'phone', theme: 'dark' },
+    { id: '1280-light', label: '1280 px, light', app: '1280-light', size: 'desktop', theme: 'light' },
+    { id: '1280-dark', label: '1280 px, dark', app: '1280-dark', size: 'desktop', theme: 'dark' }
+  ];
+  var ENTRIES = [
+    { id: 'V-1', title: 'Default: off, language disabled, no status line', severity: 'Info', state: 'off', wf: 'local',
+      observed: 'The switch is off and the Language list is disabled at Browser default. No status line shows, since this browser can use voice input. In the running app the deep link focuses the section heading, which shows its focus ring.',
+      proposed: 'None. The running app matches the wireframe state Local.' },
+    { id: 'V-2', title: 'On with a language chosen', severity: 'Info', state: 'on', wf: 'voice-on',
+      observed: 'The switch is on and the Language list is enabled with Dutch (Belgium) chosen. The hint reads "Your browser may send what you say to its speech service."',
+      proposed: 'None. The running app matches the wireframe state Voice input on.' },
+    { id: 'V-3', title: 'Unsupported browser: switch disabled, reason shown', severity: 'Info', state: 'unsupported', wf: 'voice-unsupported',
+      observed: 'The section stays visible. The switch and the Language list are disabled, and the status line says "This browser does not support voice input." It starts at the left edge of the hint.',
+      proposed: 'None. The running app matches the wireframe state Voice input unsupported.' },
+    { id: 'V-4', title: 'Offline: switch usable, status line names the reason', severity: 'Low', state: 'offline', wf: 'voice-offline',
+      observed: 'The switch stays usable while offline, and the status line says "You are offline, and the browser needs a connection for voice input." The app capture shows English (United Kingdom), the wireframe Dutch (Belgium), only because each picked a different example language. The app capture also shows the tinted switch row of a just-clicked switch.',
+      proposed: 'None for the layout. Decide whether offline should disable the switch; the spec leaves it usable.' }
+  ];
+  var NEIGHBORS = {
+    id: 'W-1', title: 'Wireframe change: Voice input between Reminders and Daily email digest', severity: 'Info',
+    observed: 'ui-wireframes.html gains a Voice input block after Reminders, with the states Voice input on, Voice input unsupported, and Voice input on, offline. The caption names the section.',
+    proposed: 'Accept the new block and its three states, or ask for changes.'
+  };
+
+  var decisions = {};
+  try { decisions = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { decisions = {}; }
+  var variant = {};
+  var cards = [];
+  var current = 0;
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (key) {
+      if (key === 'text') { node.textContent = attrs[key]; } else { node.setAttribute(key, attrs[key]); }
+    });
+    (children || []).forEach(function (child) { node.append(child); });
+    return node;
+  }
+  function figure(src, caption) {
+    var img = el('img', { src: src, alt: caption, loading: 'lazy' });
+    return el('figure', {}, [img, el('figcaption', { text: caption })]);
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(decisions)); } catch (e) { /* storage blocked: decisions last for this visit */ }
+    var count = Object.keys(decisions).filter(function (id) { return decisions[id].verdict; }).length;
+    document.getElementById('tally').textContent = count + ' of ' + cards.length + ' decided';
+  }
+  function frame(hash) {
+    var iframe = el('iframe', { title: 'Live wireframe at ' + hash, src: WIREFRAME + hash, loading: 'lazy' });
+    return el('details', {}, [el('summary', { text: 'Live wireframe (click through)' }), iframe]);
+  }
+
+  function renderPair(entry, holder) {
+    var v = variant[entry.id];
+    holder.replaceChildren();
+    if (entry.neighbors) {
+      var old = el('div', { 'class': 'stack' }, [
+        figure('img/wf-old-reminders-' + v.size + '-light.png', 'Before: Reminders'),
+        figure('img/wf-old-digest-' + v.size + '-light.png', 'Before: Daily email digest')
+      ]);
+      var fresh = el('div', { 'class': 'stack' }, [
+        figure('img/wf-new-reminders-' + v.size + '-light.png', 'After: Reminders'),
+        figure('img/wf-new-voice-' + v.size + '-light.png', 'After: Voice input (new)'),
+        figure('img/wf-new-digest-' + v.size + '-light.png', 'After: Daily email digest')
+      ]);
+      holder.append(el('div', {}, [el('strong', { text: 'Old wireframe (' + v.size + ', light)' }), old]), el('div', {}, [el('strong', { text: 'New wireframe (' + v.size + ', light)' }), fresh]));
+      return;
+    }
+    holder.append(
+      figure('img/app-' + entry.state + '-' + v.app + '.png', 'Running app, ' + v.label),
+      figure('img/wf-' + entry.state + '-voice-' + v.size + '-' + v.theme + '.png', 'Wireframe ' + entry.wf + ', ' + v.size + ' preview, ' + v.theme)
+    );
+  }
+
+  function build(entry) {
+    var holder = el('div', { 'class': 'pair' });
+    var tabs = el('div', { 'class': 'tabs', role: 'group', 'aria-label': 'Width and theme' });
+    variant[entry.id] = VARIANTS[0];
+    VARIANTS.forEach(function (v) {
+      var tab = el('button', { type: 'button', 'aria-pressed': String(v === variant[entry.id]), text: entry.neighbors ? v.size + ' preview' : v.label });
+      if (entry.neighbors && v.theme === 'dark') { return; }
+      tab.addEventListener('click', function () {
+        variant[entry.id] = v;
+        tabs.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === tab)); });
+        renderPair(entry, holder);
+      });
+      tabs.append(tab);
+    });
+    if (entry.neighbors) { variant[entry.id] = VARIANTS[0]; }
+    renderPair(entry, holder);
+
+    var note = el('textarea', { 'aria-label': 'Note for ' + entry.id, placeholder: 'Note (optional)' });
+    note.value = (decisions[entry.id] || {}).note || '';
+    note.addEventListener('input', function () {
+      decisions[entry.id] = Object.assign({}, decisions[entry.id], { note: note.value });
+      save();
+    });
+    var buttons = el('div', { 'class': 'tabs', role: 'group', 'aria-label': 'Decision for ' + entry.id });
+    ['Accept', 'Change', 'Drop', 'Discuss'].forEach(function (verdict) {
+      var button = el('button', { type: 'button', 'data-verdict': verdict, text: verdict, 'aria-pressed': String((decisions[entry.id] || {}).verdict === verdict) });
+      button.addEventListener('click', function () { decide(entry.id, verdict); });
+      buttons.append(button);
+    });
+    var details = el('dl', {}, [
+      el('dt', { text: 'Severity' }), el('dd', { text: entry.severity }),
+      el('dt', { text: 'Observed' }), el('dd', { text: entry.observed }),
+      el('dt', { text: 'Proposed' }), el('dd', { text: entry.proposed })
+    ]);
+    var card = el('article', { id: entry.id, 'aria-labelledby': entry.id + '-h' }, [
+      el('h2', { id: entry.id + '-h' }, [el('span', { 'class': 'id', text: entry.id }), el('span', { text: entry.title }), el('span', { 'class': 'sev', text: entry.severity })]),
+      details, tabs, holder,
+      frame('#settings/' + (entry.neighbors ? 'local' : entry.wf)),
+      el('div', { 'class': 'decide' }, [buttons, note])
+    ]);
+    card.entry = entry;
+    return card;
+  }
+
+  function decide(id, verdict) {
+    var next = (decisions[id] || {}).verdict === verdict ? '' : verdict;
+    decisions[id] = Object.assign({}, decisions[id], { verdict: next });
+    var card = document.getElementById(id);
+    card.querySelectorAll('[data-verdict]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-verdict') === next)); });
+    save();
+  }
+
+  function step(delta) {
+    current = Math.max(0, Math.min(cards.length - 1, current + delta));
+    cards.forEach(function (card, i) { card.classList.toggle('current', i === current); });
+    cards[current].scrollIntoView({ block: 'start' });
+  }
+
+  function markdown() {
+    var lines = ['# Review decisions: T0417, round 1', ''];
+    cards.forEach(function (card) {
+      var entry = card.entry;
+      var d = decisions[entry.id] || {};
+      lines.push('## ' + entry.id + ': ' + entry.title, '', '- Severity: ' + entry.severity, '- Decision: ' + (d.verdict || 'Undecided'));
+      if (d.note) { lines.push('- Note: ' + d.note.replace(/\n+/g, ' ')); }
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  var main = document.getElementById('entries');
+  ENTRIES.concat([Object.assign({ neighbors: true }, NEIGHBORS)]).forEach(function (entry) {
+    var card = build(entry);
+    cards.push(card);
+    main.append(card);
+  });
+  save();
+  step(0);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || /^(TEXTAREA|INPUT|SELECT)$/.test(event.target.tagName)) { return; }
+    var map = { a: 'Accept', c: 'Change', d: 'Drop', s: 'Discuss' };
+    if (event.key === 'j') { step(1); }
+    else if (event.key === 'k') { step(-1); }
+    else if (map[event.key]) { decide(cards[current].entry.id, map[event.key]); }
+  });
+
+  var panel = document.getElementById('export');
+  var text = document.getElementById('export-text');
+  document.getElementById('show-export').addEventListener('click', function () {
+    text.value = markdown();
+    panel.hidden = false;
+    text.focus();
+    text.select();
+    panel.scrollIntoView();
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var note = document.getElementById('copy-note');
+    text.select();
+    var done = function () { note.textContent = 'Copied.'; };
+    var fallback = function () { try { note.textContent = document.execCommand('copy') ? 'Copied.' : 'Select the text and copy it by hand.'; } catch (e) { note.textContent = 'Select the text and copy it by hand.'; } };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text.value).then(done, fallback); } else { fallback(); }
+  });
+  document.getElementById('download').addEventListener('click', function () {
+    var link = el('a', { href: 'data:text/markdown;charset=utf-8,' + encodeURIComponent(text.value), download: 'T0417-review-decisions.md' });
+    document.body.append(link);
+    link.click();
+    link.remove();
+  });
+}());
+</script>
+</body>
+</html>
