@@ -5,7 +5,7 @@ session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
-status: active
+status: suspended
 started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
@@ -13,11 +13,10 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1913.5, input: 1190500, output: 130653, cache_read: 46782569}
-review_status: rejected
-review_round: 2
-review_requested_at: "2026-12-15T18:29:42Z"
+review_status: pending
+review_round: 3
+review_requested_at: "2026-12-15T23:09:53Z"
 work_duration: 1347.8
-reviewed_by: "@gpellicciotta"
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
@@ -119,4 +118,7 @@ This task adds no microphone button.
 
 - [2026-12-16] **[Decided]**
   Listening shows as a pressed toggle with no status text; screen readers hear the polite announcement T0418 adds.
+
+- [2026-12-16] **[Review]**
+  Round 3 requested (mode: human).
 
