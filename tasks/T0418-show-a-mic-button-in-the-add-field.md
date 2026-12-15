@@ -8,7 +8,7 @@ status: ready
 started_at: —
 ended_at: —
 review: agent
-preview: agent
+preview: none
 protocol: standard
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
@@ -19,7 +19,6 @@ Speech fills the field, so it searches the view and previews the new task.
 Voice never adds a task by itself.
 
 ## Task Execution Steps
-- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the microphone button, recognition handling, and errors to the add bar.
@@ -40,4 +39,7 @@ Voice never adds a task by itself.
 
 - [2026-12-16] **[Preview]**
   Preview raised from none to agent by @gpellicciotta: Agent preview suffices.
+
+- [2026-12-16] **[Preview]**
+  Preview lowered from agent to none by @gpellicciotta: No preview needed.
 
