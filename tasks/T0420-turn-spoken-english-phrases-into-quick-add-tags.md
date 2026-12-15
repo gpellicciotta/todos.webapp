@@ -8,7 +8,7 @@ status: ready
 started_at: —
 ended_at: —
 review: agent
-preview: human
+preview: agent
 protocol: standard
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
@@ -33,4 +33,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
 
 - [2026-12-09] **[Preview]**
   Preview raised from none to human.
+
+- [2026-12-16] **[Preview]**
+  Preview lowered from human to agent by @gpellicciotta: Agent preview suffices.
 
