@@ -47,3 +47,9 @@ This task adds no microphone button.
 - [2026-12-15] **[Verify]**
   Size note: undeclared ui-design.md and its 10 lines pushed the task past the typical line; the pieces cannot merge apart.
 
+- [2026-12-15] **[Verify]**
+  Recorded task outcomes.
+  - Files touched: 10.
+  - Lines touched: 420.
+  - Reopenings: 0.
+
