@@ -135,3 +135,39 @@ Exit code: 0
 ```
 
 Screenshots (390 and 1280 px, light and dark) and the review page are in `review/` of this folder; the page is `review/index.html`.
+
+### Review round 2 rework: add bar microphone wireframe
+
+Command: `npx playwright test wireframes -g "add bar microphone|no microphone" --reporter=line` (before the wireframe change)
+Exit code: 1
+
+```text
+    Error: expect(locator).toHaveAttribute(expected) failed
+    Expected: "all-tasks/mic-listening/light"
+    Received: "all-tasks/rows/light"
+    Expected: "all-tasks/mic-idle/light"
+    Received: "all-tasks/rows/light"
+[... filtered to the error lines ...]
+```
+
+Command: `npx vitest run tests/unit/wireframes.test.js` (before)
+Exit code: 1
+
+```text
+ ❯ tests/unit/wireframes.test.js (19 tests | 1 failed) 144ms
+     × specifies the add bar microphone: idle, listening, and result states, with proposal-only styles (T0418) 15ms
+AssertionError: all-tasks state mic-idle: expected 'id: \'all-tasks\', caption: \'Rows sh…' to contain 'state(\'mic-idle\','
+```
+
+Command: `npx eslint .; npx vitest run tests/unit/wireframes.test.js tests/unit/precache.test.js; npx playwright test wireframes --reporter=line` (after)
+Exit code: 0
+
+```text
+eslint exit: 0
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+  89 passed (2.1m)
+pw exit: 0
+```
+
+The new geometry test measures each preview at its own scale. It asserts the toggle's touch size, its place inside the field, the glyph inset against the text inset, the text stopping before the button, and shared center lines with the field and Add.

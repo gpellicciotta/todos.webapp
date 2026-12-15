@@ -78,6 +78,17 @@
       observed: 'The switch stays usable while offline, and the status line says "You are offline, and the browser needs a connection for voice input." The app capture shows English (United Kingdom), the wireframe Dutch (Belgium), only because each picked a different example language. The app capture also shows the tinted switch row of a just-clicked switch.',
       proposed: 'None for the layout. Decide whether offline should disable the switch; the spec leaves it usable.' }
   ];
+  var ADDBAR = [
+    { id: 'M-1', title: 'Add bar with voice input on: idle microphone', severity: 'Info', addbar: 'mic-idle', wf: 'all-tasks/mic-idle',
+      observed: 'With voice input on and available, a microphone toggle sits at the trailing edge inside the search and add field, named Start voice input and not pressed. The field text stops before it. The Add button keeps its place.',
+      proposed: 'Accept the toggle as a plain icon button inside the field, with its glyph as far from the edge as the text is from the start.' },
+    { id: 'M-2', title: 'Add bar while listening: pressed toggle, text streaming', severity: 'Info', addbar: 'mic-listening', wf: 'all-tasks/mic-listening',
+      observed: 'The toggle is pressed and named Stop voice input, drawn with the selected ground inside its touch target and a primary border and glyph. The interim text Buy pai fills the field and the list already shows 1 of 9 tasks.',
+      proposed: 'Accept. Listening has no extra status text; screen readers hear a polite announcement instead (T0418).' },
+    { id: 'M-3', title: 'Add bar after dictation: text in the field, nothing added', severity: 'Info', addbar: 'mic-result', wf: 'all-tasks/mic-result',
+      observed: 'Listening has ended, the toggle is back to Start voice input, and the final text Buy paint (trailing period dropped) sits in the field. The list stays filtered and Add waits for a click or Enter.',
+      proposed: 'Accept. Speech never adds a task by itself.' }
+  ];
   var NEIGHBORS = {
     id: 'W-1', title: 'Wireframe change: Voice input between Reminders and Daily email digest', severity: 'Info',
     observed: 'ui-wireframes.html gains a Voice input block after Reminders, with the states Voice input on, Voice input unsupported, and Voice input on, offline. The caption names the section.',
@@ -128,6 +139,13 @@
       holder.append(el('div', {}, [el('strong', { text: 'Old wireframe (' + v.size + ', light)' }), old]), el('div', {}, [el('strong', { text: 'New wireframe (' + v.size + ', light)' }), fresh]));
       return;
     }
+    if (entry.addbar) {
+      holder.append(
+        figure('img/wf-addbar-rows-' + v.size + '-' + v.theme + '.png', 'Before: voice input off, ' + v.size + ' preview, ' + v.theme),
+        figure('img/wf-addbar-' + entry.addbar + '-' + v.size + '-' + v.theme + '.png', 'After: ' + entry.addbar + ', ' + v.size + ' preview, ' + v.theme)
+      );
+      return;
+    }
     holder.append(
       figure('img/app-' + entry.state + '-' + v.app + '.png', 'Running app, ' + v.label),
       figure('img/wf-' + entry.state + '-voice-' + v.size + '-' + v.theme + '.png', 'Wireframe ' + entry.wf + ', ' + v.size + ' preview, ' + v.theme)
@@ -139,7 +157,7 @@
     var tabs = el('div', { 'class': 'tabs', role: 'group', 'aria-label': 'Width and theme' });
     variant[entry.id] = VARIANTS[0];
     VARIANTS.forEach(function (v) {
-      var tab = el('button', { type: 'button', 'aria-pressed': String(v === variant[entry.id]), text: entry.neighbors ? v.size + ' preview' : v.label });
+      var tab = el('button', { type: 'button', 'aria-pressed': String(v === variant[entry.id]), text: entry.neighbors ? v.size + ' preview' : (entry.addbar ? v.size + ' preview, ' + v.theme : v.label) });
       if (entry.neighbors && v.theme === 'dark') { return; }
       tab.addEventListener('click', function () {
         variant[entry.id] = v;
@@ -171,7 +189,7 @@
     var card = el('article', { id: entry.id, 'aria-labelledby': entry.id + '-h' }, [
       el('h2', { id: entry.id + '-h' }, [el('span', { 'class': 'id', text: entry.id }), el('span', { text: entry.title }), el('span', { 'class': 'sev', text: entry.severity })]),
       details, tabs, holder,
-      frame('#settings/' + (entry.neighbors ? 'local' : entry.wf)),
+      frame(entry.addbar ? '#' + entry.wf : '#settings/' + (entry.neighbors ? 'local' : entry.wf)),
       el('div', { 'class': 'decide' }, [buttons, note])
     ]);
     card.entry = entry;
@@ -205,7 +223,7 @@
   }
 
   var main = document.getElementById('entries');
-  ENTRIES.concat([Object.assign({ neighbors: true }, NEIGHBORS)]).forEach(function (entry) {
+  ENTRIES.concat([Object.assign({ neighbors: true }, NEIGHBORS)], ADDBAR).forEach(function (entry) {
     var card = build(entry);
     cards.push(card);
     main.append(card);
