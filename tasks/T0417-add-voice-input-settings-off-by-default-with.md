@@ -38,6 +38,7 @@ This task adds no microphone button.
 - [x] **[Visual]**    Capture 390 and 1280 px light and dark screenshots; build the local review page.
 - [ ] **[Implement]** Write failing tests for the add bar microphone wireframe states.
 - [ ] **[Implement]** Draw the mic idle, listening, and result states in ui-wireframes.html.
+- [ ] **[Doc]**       Specify VOI-9 to VOI-12; add the new states to the review page.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
