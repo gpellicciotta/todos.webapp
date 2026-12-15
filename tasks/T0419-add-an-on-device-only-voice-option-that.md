@@ -7,7 +7,7 @@ worktree: —
 status: ready
 started_at: —
 ended_at: —
-review: human
+review: agent
 preview: none
 protocol: standard
 ---
@@ -32,4 +32,7 @@ Offer the language pack download where the browser supports it.
 
 - [2026-12-09] **[Review]**
   Review raised from agent to human.
+
+- [2026-12-16] **[Review]**
+  Review lowered from human to agent by @gpellicciotta: Agent review suffices.
 
