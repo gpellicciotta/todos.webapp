@@ -423,3 +423,53 @@ for (const width of [390, 1280]) {
     await context.close();
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`keeps the suggestions and the picker open in a list view after the search ran at ${width}px`, async ({ browser }) => {
+    const { context, page, errors, input } = await openAddField(browser, width);
+    const listId = await page.evaluate(async () => {
+      const { openStore } = await import('/js/store/db.js');
+      const store = await openStore({ broadcast: true });
+      const home = await store.createList({ name: 'Home' });
+      await store.createList({ name: 'Garden' });
+      await store.createTask({ description: 'Paint the hallway' }, { lists: [home.id] });
+      store.close();
+      return home.id;
+    });
+    await page.goto(`/#/lists/${listId}`);
+    const row = page.getByText('Paint the hallway', { exact: true });
+    const list = page.getByRole('listbox');
+    const picker = page.getByRole('group', { name: 'Due date and time' });
+    const cases = [
+      { typed: 'Pay [due:', option: 'tomorrow', written: 'Pay [due: tomorrow] ', opensPicker: true },
+      { typed: 'Pay [repeat:', option: 'weekly', written: 'Pay [repeat: weekly] ' },
+      { typed: 'Pay [gar', option: 'Garden', written: 'Pay [Garden] ' },
+    ];
+    for (const { typed, option, written, opensPicker = false } of cases) {
+      await expect(row).toBeVisible();
+      await input.click();
+      await input.pressSequentially(typed);
+      // The search ran once the row that does not match is gone; its render must leave the popup alone.
+      await expect(row).toBeHidden();
+      expect(await list.isVisible()).toBe(true);
+      expect(await picker.isVisible()).toBe(opensPicker);
+      await expectLeftAligned(input, list);
+      await expectStackedBelow(list, input);
+      const choice = list.getByRole('option', { name: option, exact: true });
+      if (width === 390) {
+        await choice.tap();
+      }
+      else {
+        await choice.click();
+      }
+      await expect(input).toHaveValue(written);
+      await expect(input).toBeFocused();
+      await expect(list).toBeHidden();
+      await expect(picker).toBeHidden();
+      await input.press('Escape');
+      await expect(input).toHaveValue('');
+    }
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}

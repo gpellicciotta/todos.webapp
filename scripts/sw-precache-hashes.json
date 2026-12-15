@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-13.5",
+  "version": "2026-12-15.1",
   "files": {
     "index.html": "e1ce044cf3e328c90d51c281cb405049c01d57103f1a14befd2da73657765d59",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -73,7 +73,7 @@
     "js/ui/skeleton.js": "952b3e30fe84a25f090a8ad75fdba19ebf56784ff7a116fb1f95b4b42b5bab93",
     "js/ui/user-menu.js": "34250f839c44fa3a10af68b49f5dc9637d3d169a6da1a81cba87a498a26975ea",
     "js/ui/view-actions.js": "cfcaee775e0a2369ba321f71a285dc60f0b7cad326ea74903fe1683bdcdf59cc",
-    "js/views/add-bar.js": "d0218f871a661e4b711b265c1a233be32bd01a63d91742c28a868c60725bddb9",
+    "js/views/add-bar.js": "2029c1849aa078fcd4c6eea1451fab249f4d4fcd5c5fab1be48b1baa1bd7b4f7",
     "js/views/due-picker.js": "fbbf80f52df727d33ddf4e2d4cd285429f8ef4e36c5a8f9333978897e6ddca23",
     "js/views/calendar-feed.js": "69385e2fcadb7b84910ae81c527688b882952610712a211a1ad383d10c4918bf",
     "js/views/all-tasks.js": "93204da88f7a454b452c6278d989c9e55ee480c28781307d8c9c813a5cf5f149",

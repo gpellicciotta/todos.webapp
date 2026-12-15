@@ -682,6 +682,24 @@ describe('createAddBar', () => {
       expect(input.placeholder).toBe('Search or add a task');
     });
 
+    it('keeps the suggestions, the active option, and the due picker while the role stays the same', () => {
+      const picker = bar.element.querySelector('.due-picker');
+      input.focus();
+      type('Pay [due:');
+      press('ArrowDown');
+      const active = input.getAttribute('aria-activedescendant');
+      expect(active).toBeTruthy();
+      expect(picker.hidden).toBe(false);
+      // A list view repeats the role on every render, also right after its search ran.
+      bar.setViewer(false);
+      expect(input.getAttribute('aria-expanded')).toBe('true');
+      expect(input.getAttribute('aria-activedescendant')).toBe(active);
+      expect(picker.hidden).toBe(false);
+      bar.setViewer(true);
+      expect(input.getAttribute('aria-expanded')).toBe('false');
+      expect(picker.hidden).toBe(true);
+    });
+
     it('starts in viewer mode when created for a viewer', () => {
       document.body.innerHTML = '';
       const viewer = createAddBar({ document, onAdd, onSearch, viewer: true });

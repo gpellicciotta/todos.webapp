@@ -425,9 +425,13 @@ export function createAddBar({
 
     /**
      * Switch between the add bar and the search-only field of a viewer (`VO-14`).
+     * A list view repeats the role on every render, so an unchanged role leaves the popup open.
      * @param {boolean} next whether the user cannot add tasks
      */
     setViewer(next) {
+      if (next === readOnly) {
+        return;
+      }
       readOnly = next;
       closeOptions();
       picker.close();
