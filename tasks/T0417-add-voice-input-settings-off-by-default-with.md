@@ -35,3 +35,6 @@ This task adds no microphone button.
 - [2026-12-09] **[Review]**
   Review raised from agent to human.
 
+- [2026-12-15] **[Implement]**
+  Added voice.js availability, device voice preferences, and the Voice input Settings section after Reminders.
+
