@@ -44,3 +44,6 @@ This task adds no microphone button.
 - [2026-12-15] **[Doc]**
   Added VOI requirements, Settings spec bullet, FAQ entry, and CHANGELOG bullet; undeclared file docs/specs/ui-design.md also touched.
 
+- [2026-12-15] **[Verify]**
+  Size note: undeclared ui-design.md and its 10 lines pushed the task past the typical line; the pieces cannot merge apart.
+
