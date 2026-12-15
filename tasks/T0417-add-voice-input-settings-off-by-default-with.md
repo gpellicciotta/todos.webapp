@@ -20,7 +20,7 @@ Report whether this device can use voice input now, and why not.
 This task adds no microphone button.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the device preferences and the availability module.
 - [ ] **[Implement]** Add the Voice input section to Settings.
