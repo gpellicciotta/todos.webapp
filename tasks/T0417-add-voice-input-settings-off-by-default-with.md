@@ -111,3 +111,6 @@ This task adds no microphone button.
 - [2026-12-16] **[Visual]**
   After: the microphone toggle idle on desktop and listening on a phone ([desktop](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-addbar-idle-desktop.png), [phone](T0417-add-voice-input-settings-off-by-default-with/after-wireframe-addbar-listening-phone.png)). The review page shows all states.
 
+- [2026-12-16] **[Implement]**
+  Drew mic-idle, mic-listening, and mic-result in All tasks, with proposal-only VOICE_CSS and a scale-aware geometry test.
+
