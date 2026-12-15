@@ -20,7 +20,7 @@ Speech fills the field, so it searches the view and previews the new task.
 Voice never adds a task by itself.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the microphone button, recognition handling, and errors to the add bar.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
