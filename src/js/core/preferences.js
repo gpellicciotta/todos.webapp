@@ -3,12 +3,13 @@
  *
  * Values are stored as JSON, apart from the plain `theme` that the vendored theme-boot.js reads. Storage that is missing, blocked, or full never throws:
  * reads return the fallback and writes report failure, so the app works in private windows.
- * The views store their filters, grouping, and sort here (`TV-12`), All tasks once and each list on its own; Settings stores `theme`, `enter-adds`, and `server-url`.
+ * The views store their filters, grouping, and sort here (`TV-12`), All tasks once and each list on its own; Settings stores `theme`, `enter-adds`, `server-url`, and `voice.enabled` and `voice.language`.
  * The names in `SYNCED_SETTINGS` follow the account while connected (`SYN-13`); sync/settings.js uploads and downloads them.
  * Each write or removal of one records its edit time and marks it pending; every other key stays on this device.
  */
 
 import { isValidTimezone } from './periods.js';
+import { VOICE_LANGUAGES } from './voice.js';
 
 export const PREFIX = 'todos.';
 
@@ -421,6 +422,45 @@ export function readReminderLead(getStorage = () => globalThis.localStorage) {
  */
 export function writeReminderLead(minutes, getStorage) {
   return REMINDER_LEADS.includes(minutes) && writePreference('reminder-lead', minutes, getStorage);
+}
+
+/**
+ * Read whether voice input is on for this device; it is off unless stored on.
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when voice input is on
+ */
+export function readVoiceEnabled(getStorage = () => globalThis.localStorage) {
+  return readPreference('voice.enabled', false, getStorage) === true;
+}
+
+/**
+ * Store whether voice input is on for this device; availability differs per device, so it stays out of the account sync.
+ * @param {boolean} value true when voice input is on
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored
+ */
+export function writeVoiceEnabled(value, getStorage) {
+  return writePreference('voice.enabled', value === true, getStorage);
+}
+
+/**
+ * Read the voice input language of this device.
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {string} a language code of `VOICE_LANGUAGES`, or the empty string for the browser language
+ */
+export function readVoiceLanguage(getStorage = () => globalThis.localStorage) {
+  const value = readPreference('voice.language', '', getStorage);
+  return VOICE_LANGUAGES.some((language) => language.code === value) ? value : '';
+}
+
+/**
+ * Store the voice input language of this device.
+ * @param {string} code a language code of `VOICE_LANGUAGES`, or the empty string for the browser language
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored; false for an unlisted code or a failed write
+ */
+export function writeVoiceLanguage(code, getStorage) {
+  return VOICE_LANGUAGES.some((language) => language.code === code) && writePreference('voice.language', code, getStorage);
 }
 
 /** Default, minimum, and maximum widths of the side panels in rem; panel-resize.js holds the same limits. */

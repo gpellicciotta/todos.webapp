@@ -114,6 +114,13 @@ A task with a date only reminds at 9:00 that day.
 While you are connected, reminders also arrive with ToDo's closed, up to 1 hour before the task is due; the notification names the due time.
 On an iPhone or iPad this needs ToDo's added to the Home Screen.
 
+## How do I turn on voice input?
+Voice input is off by default and stays on the device where you turn it on.
+Turn on **Voice input** in [Settings, Voice input](https://todos.pellicciotta.com/#/settings?section=voice) and pick a **Language**; turning it on asks for nothing, and your browser asks for the microphone on first use.
+Settings says when this device cannot use voice input: the browser does not support it, the page is not on a secure connection, the microphone is blocked, or you are offline.
+Voice input has no microphone button yet.
+Your browser may send what you say to its speech service.
+
 ## How does the daily email digest work?
 The daily email digest is off by default and requires a connected account.
 Turn on **Send a daily email digest** in [Settings, Daily email digest](https://todos.pellicciotta.com/#/settings?section=daily-digest).

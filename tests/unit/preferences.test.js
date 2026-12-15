@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_DAILY_DIGEST_TIME, DEFAULT_SERVER_URL, isSyncedSetting, parseServerUrl, readAccountTimezone, readDailyDigest,
   readEditTimes, readEnterAdds, readNavState, readPanelWidths, readPendingSettings, readPreference, readServerUrl,
-  readTheme, writeAccountTimezone, writeDailyDigest, writeEnterAdds, writeNavState, writePanelWidths, writePreference,
-  writeServerUrl, writeTheme,
+  readTheme, readVoiceEnabled, readVoiceLanguage, writeAccountTimezone, writeDailyDigest, writeEnterAdds, writeNavState,
+  writePanelWidths, writePreference, writeServerUrl, writeTheme, writeVoiceEnabled, writeVoiceLanguage,
 } from '../../src/js/core/preferences.js';
 import { BUILD_DATE, VERSION } from '../../src/js/version.js';
 
@@ -269,6 +269,59 @@ describe('account timezone preference', () => {
     expect(writeAccountTimezone('', () => storage)).toBe(false);
     expect(readAccountTimezone(() => storage)).toBe('Europe/Brussels');
     expect(writeAccountTimezone('UTC', () => throwing)).toBe(false);
+  });
+});
+
+describe('voice input preferences', () => {
+  it('is off by default, with the browser language, when storage is empty, throws, or holds junk', () => {
+    const storage = memoryStorage();
+    expect(readVoiceEnabled(() => storage)).toBe(false);
+    expect(readVoiceLanguage(() => storage)).toBe('');
+    expect(readVoiceEnabled(() => throwing)).toBe(false);
+    expect(readVoiceLanguage(() => throwing)).toBe('');
+    storage.setItem('todos.voice.enabled', '{bad');
+    storage.setItem('todos.voice.language', JSON.stringify('xx-XX'));
+    expect(readVoiceEnabled(() => storage)).toBe(false);
+    expect(readVoiceLanguage(() => storage)).toBe('');
+    storage.setItem('todos.voice.enabled', JSON.stringify('yes'));
+    storage.setItem('todos.voice.language', JSON.stringify(7));
+    expect(readVoiceEnabled(() => storage)).toBe(false);
+    expect(readVoiceLanguage(() => storage)).toBe('');
+  });
+
+  it('round-trips the switch and each listed language under todos.voice keys', () => {
+    const storage = memoryStorage();
+    expect(writeVoiceEnabled(true, () => storage)).toBe(true);
+    expect(storage.data.get('todos.voice.enabled')).toBe('true');
+    expect(readVoiceEnabled(() => storage)).toBe(true);
+    expect(writeVoiceEnabled(false, () => storage)).toBe(true);
+    expect(readVoiceEnabled(() => storage)).toBe(false);
+    for (const code of ['en-US', 'en-GB', 'nl-BE', 'nl-NL', 'fr-FR', 'de-DE', 'it-IT', 'es-ES', '']) {
+      expect(writeVoiceLanguage(code, () => storage), code).toBe(true);
+      expect(readVoiceLanguage(() => storage), code).toBe(code);
+    }
+    expect(storage.data.get('todos.voice.language')).toBe('""');
+  });
+
+  it('refuses an unlisted language and reports a failed write', () => {
+    const storage = memoryStorage();
+    writeVoiceLanguage('nl-BE', () => storage);
+    for (const bad of ['xx-XX', 'nl-be', null, undefined, 7]) {
+      expect(writeVoiceLanguage(bad, () => storage)).toBe(false);
+    }
+    expect(readVoiceLanguage(() => storage)).toBe('nl-BE');
+    expect(writeVoiceEnabled(true, () => throwing)).toBe(false);
+    expect(writeVoiceLanguage('en-US', () => throwing)).toBe(false);
+  });
+
+  it('keeps both keys on this device, out of the account sync', () => {
+    const storage = memoryStorage();
+    expect(isSyncedSetting('todos.voice.enabled')).toBe(false);
+    expect(isSyncedSetting('todos.voice.language')).toBe(false);
+    writeVoiceEnabled(true, () => storage);
+    writeVoiceLanguage('de-DE', () => storage);
+    expect(readPendingSettings(() => storage)).toEqual([]);
+    expect(readEditTimes(() => storage)).toEqual({});
   });
 });
 

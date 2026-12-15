@@ -695,6 +695,124 @@ test('the view options wireframe draws a curly brace from Completed, Failed, and
   expect(problems).toEqual([]);
 });
 
+for (const [state, theme] of [['local', 'light'], ['voice-on', 'light'], ['voice-unsupported', 'dark'], ['voice-offline', 'light']]) {
+  test(`Settings draws the Voice input section after Reminders, aligned and in proximity (${state}, ${theme}, VOI-1 to VOI-4)`, async ({ page }) => {
+    const problems = await open(page);
+    await show(page, 'settings', state, theme);
+    const on = ['voice-on', 'voice-offline'].includes(state);
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const section = frame.locator('#settings-voice').locator('..');
+      const switchControl = section.getByRole('switch', { name: 'Voice input' });
+      const language = section.getByLabel('Language');
+      const status = section.locator('[data-voice="status"]');
+      const hint = section.locator('.settings__hint').first();
+      const order = await frame.locator('.settings__section > h2').allTextContents();
+      expect(order.indexOf('Voice input'), `${title}: after Reminders`).toBe(order.indexOf('Reminders') + 1);
+      expect(order.indexOf('Daily email digest'), `${title}: before Daily email digest`).toBe(order.indexOf('Voice input') + 1);
+      await expect(section).toContainText('Your browser may send what you say to its speech service.');
+      await expect(switchControl).toBeVisible();
+      await expect(switchControl).toBeChecked({ checked: on });
+      await expect(switchControl).toBeEnabled({ enabled: state !== 'voice-unsupported' });
+      await expect(language).toBeEnabled({ enabled: on });
+      await expect(status).toHaveCount(['voice-unsupported', 'voice-offline'].includes(state) ? 1 : 0);
+      await expectStackedBelow(section.locator('.switch'), hint, { label: `${title} ${state}: hint below the switch` });
+      await expectLeftAligned(section.locator('.switch'), hint, { label: `${title} ${state}: hint and switch left edges` });
+      await expectStackedBelow(hint, language, { label: `${title} ${state}: language below the hint` });
+      await expectLeftAligned(hint, language, { label: `${title} ${state}: language and hint left edges` });
+      await expectCloserThan(section.locator('.switch'), hint, frame.locator('#settings-daily-digest'), { label: `${title} ${state}: hint nearer its switch` });
+      if (state === 'voice-on') {
+        await expect(language).toHaveValue('Dutch (Belgium)');
+      }
+      if (state === 'voice-unsupported') {
+        await expect(status).toContainText('This browser does not support voice input.');
+      }
+      if (state === 'voice-offline') {
+        await expect(status).toContainText('You are offline');
+      }
+      if (await status.count()) {
+        await expectStackedBelow(language, status, { label: `${title} ${state}: status below the language` });
+        await expectLeftAligned(hint, status, { label: `${title} ${state}: status and hint left edges` });
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+/**
+ * Measure the microphone button of the add bar inside one preview.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {string} title the title of the preview iframe
+ * @returns {Promise<{field: object, mic: object, glyph: object, add: object, textInset: number, padEnd: number}>} the boxes and insets, in CSS pixels of the preview, whatever its scale
+ */
+async function measureMic(page, title) {
+  const frame = page.frameLocator(`iframe[title="${title}"]`);
+  const holder = page.locator(`iframe[title="${title}"]`);
+  const [shown, natural] = await Promise.all([holder.boundingBox(), holder.evaluate((node) => Number(node.dataset.width))]);
+  const scale = shown.width / natural;
+  const control = frame.locator('.add-bar__field .field__control');
+  const mic = frame.locator('.add-bar__mic');
+  const [field, micBox, glyph, add, insets] = await Promise.all([
+    control.boundingBox(), mic.boundingBox(), mic.locator('svg').boundingBox(), frame.locator('.add-bar > .button').boundingBox(),
+    control.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { textInset: parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth), padEnd: parseFloat(style.paddingRight) + parseFloat(style.borderRightWidth) };
+    }),
+  ]);
+  const unscale = (box) => ({ x: box.x / scale, y: box.y / scale, width: box.width / scale, height: box.height / scale });
+  return { field: unscale(field), mic: unscale(micBox), glyph: unscale(glyph), add: unscale(add), ...insets };
+}
+
+for (const [state, theme, pressed] of [['mic-idle', 'light', false], ['mic-listening', 'light', true], ['mic-listening', 'dark', true], ['mic-result', 'dark', false]]) {
+  test(`All tasks draws the add bar microphone, aligned and in proximity (${state}, ${theme}, VOI-9 to VOI-12)`, async ({ page }) => {
+    const problems = await open(page);
+    await show(page, 'all-tasks', state, theme);
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      const tag = `${title} ${state}`;
+      const field = frame.getByRole('textbox', { name: 'Search or add a task' });
+      const mic = frame.getByRole('button', { name: pressed ? 'Stop voice input' : 'Start voice input' });
+      await expect(mic, `${tag}: one toggle button`).toHaveCount(1);
+      await expect(mic).toHaveAttribute('aria-pressed', String(pressed));
+      await expect(mic).toHaveAttribute('type', 'button');
+      await expect(field).toBeVisible();
+      await expect(frame.getByRole('button', { name: 'Add', exact: true }), `${tag}: Add stays`).toBeVisible();
+      if (state === 'mic-listening') {
+        await expect(field).toHaveValue('Buy pai');
+        await expect(frame.locator('.task-row'), `${tag}: the list follows the interim text`).toHaveCount(1);
+      }
+      if (state === 'mic-result') {
+        await expect(field).toHaveValue('Buy paint');
+        await expect(frame.locator('.task-row'), `${tag}: the list follows the dictated text`).toHaveCount(1);
+      }
+      const measured = await measureMic(page, title);
+      expect(measured.mic.width, `${tag}: touch width`).toBeGreaterThanOrEqual(43.5);
+      expect(measured.mic.height, `${tag}: touch height`).toBeGreaterThanOrEqual(43.5);
+      expect(measured.mic.x, `${tag}: inside the field, start`).toBeGreaterThanOrEqual(measured.field.x);
+      expect(measured.mic.x + measured.mic.width, `${tag}: inside the field, end`).toBeLessThanOrEqual(measured.field.x + measured.field.width + 0.5);
+      // The glyph, not its touch target, sits as far from the trailing edge as the text starts from the leading one (optical edge).
+      const glyphInset = (measured.field.x + measured.field.width) - (measured.glyph.x + measured.glyph.width);
+      expect(Math.abs(glyphInset - measured.textInset), `${tag}: glyph inset ${glyphInset} vs text inset ${measured.textInset}`).toBeLessThanOrEqual(2);
+      expect(measured.padEnd, `${tag}: text stops before the button`).toBeGreaterThanOrEqual(measured.mic.width - 0.5);
+      await expectCenterAligned(mic, frame.locator('.add-bar__field .field__control'), { tolerance: 1, label: `${tag}: mic and field share a center line` });
+      await expectCenterAligned(frame.locator('.add-bar > .button'), frame.locator('.add-bar__field .field__control'), { tolerance: 1, label: `${tag}: Add and field share a center line` });
+      expect(measured.add.x, `${tag}: Add right of the field`).toBeGreaterThanOrEqual(measured.field.x + measured.field.width);
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test('All tasks draws no microphone while voice input is off', async ({ page }) => {
+  const problems = await open(page);
+  await show(page, 'all-tasks', 'rows', 'light');
+  for (const title of ['Phone preview', 'Desktop preview']) {
+    const frame = page.frameLocator(`iframe[title="${title}"]`);
+    await expect(frame.locator('.add-bar__mic')).toHaveCount(0);
+    await expect(frame.getByRole('textbox', { name: 'Search or add a task' })).toBeVisible();
+  }
+  expect(problems).toEqual([]);
+});
+
 test('shows ended and empty-list choices in their review states', async ({ page }) => {
   const problems = await open(page);
   await show(page, 'view-options', 'grouped', 'light');
@@ -732,7 +850,7 @@ for (const screen of SCREENS) {
         for (const preview of seen) {
           const tag = `${screen}/${state} ${theme} ${preview.width}`;
           const proposalScreens = ['loading-skeletons', 'row-clicks', 'quick-entry', 'task-editor', 'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'stats', 'list-editor'];
-          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) || state.startsWith('calendar') ? ['<style>'] : [])]);
+          expect(preview.sheets, tag).toEqual(['../../src/css/style.css', ...(proposalScreens.includes(screen) || state.startsWith('calendar') || (screen === 'all-tasks' && state.startsWith('mic')) ? ['<style>'] : [])]);
           expect(preview.styled, `${tag} the app shell`).toBe('grid');
           expect(preview.theme, tag).toBe(theme);
           expect(preview.overflow, `${tag} sideways scrolling`).toBeLessThanOrEqual(0);
@@ -741,7 +859,7 @@ for (const screen of SCREENS) {
           expect(preview.text, tag).toBeGreaterThan(10);
           const proposed = proposalScreens.includes(screen)
             ? /^(?:qe(?:[-_].+)?|entry(?:[-_].+)?|entries(?:[-_].+)?|period-nav(?:[-_].+)?|add-entry|history-edit|task-history__group-head(?:--only)?|wf-note|wf-block|stats(?:[-_].+)?|stat-tiles?(?:[-_].+)?|sharing__(?:group|confirm|tip)(?:--.+)?|sharing__person--owner|skeleton(?:[-_].+)?)$/
-            : /$a/;
+            : screen === 'all-tasks' && state.startsWith('mic') ? /^add-bar__(?:mic|field--voice)$/ : /$a/;
           expect(preview.classes.filter((name) => !isKnown(name) && !proposed.test(name)), `${tag} classes the app does not know`).toEqual([]);
           backgrounds.add(`${theme} ${preview.background}`);
         }

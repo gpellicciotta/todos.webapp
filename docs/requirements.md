@@ -212,6 +212,20 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - DIG-5: Enabling the digest stores the device time zone as account `timezone` when unset; users can change it there.
 - DIG-6: The `todos.daily-digest` setting and account `timezone` follow the account across connected devices (`SYN-13`).
 
+### Voice Input
+- VOI-1: Voice input is off by default; Settings turns it on and off, and turning it on asks for no permission, since the browser asks on first use.
+- VOI-2: Users pick the language: Browser default, `en-US`, `en-GB`, `nl-BE`, `nl-NL`, `fr-FR`, `de-DE`, `it-IT`, or `es-ES`; the language is disabled while voice input is off.
+- VOI-3: Settings says whether this device can use voice input now, and names the reason when it cannot: `unsupported`, `insecure`, `blocked`, or `offline`, in this order.
+- VOI-4: Without speech recognition or a secure context the switch is disabled, and the section stays visible.
+- VOI-5: A denied microphone permission is `blocked`, and no connection is `offline`; a permission that is `prompt`, or that the browser cannot report, counts as available.
+- VOI-6: The status follows changes in the connection and the microphone permission while Settings is open.
+- VOI-7: The switch and the language stay on this device, since availability differs per device (`todos.voice.enabled`, `todos.voice.language`); they never sync.
+- VOI-8: The engine is the browser's Web Speech API alone, with no third-party service, API key, or model download; the hint says the browser may send speech to its speech service.
+- VOI-9: While voice input is on and available, the add field shows a microphone toggle at its trailing edge, inside the field; it appears and disappears at once when the setting or the status changes, also for viewers of a shared list.
+- VOI-10: The toggle is named Start voice input or Stop voice input and carries `aria-pressed`; listening shows as a pressed button, and the start and end of listening are announced politely.
+- VOI-11: Dictated text streams into the field after the existing text, so search and preview follow as for typed text; Enter and Add behave as before, and speech never adds a task.
+- VOI-12: One press records one utterance in the Voice input language, else the browser language; a second click, Escape, a closed view, or a hidden page stops it, and focus returns to the field.
+
 ### List View
 - LV-1: The list view shows all tasks of one list, with the list name and description.
 - LV-2: The list view shows tasks in the list's manual order by default.

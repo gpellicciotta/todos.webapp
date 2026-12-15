@@ -1,11 +1,13 @@
 /**
- * Settings screen: Appearance, Adding tasks, Reminders, Data, and Connection sections on one page.
+ * Settings screen: Appearance, Adding tasks, Reminders, Voice input, Data, and Connection sections on one page.
  *
  * The theme choice applies at once and persists on this device (`todos.theme`).
  * The Make Enter add switch, on by default, sets whether Enter in the add field adds; it persists as `todos.enter-adds`,
  * which follows the account while connected (`SYN-13`), so a choice made on another device shows at once.
  * The Reminders switch is off by default; turning it on asks for notification permission, and a denial or missing
  * support leaves it off with the reason. The lead time persists as `todos.reminder-lead` (`REM-1` to `REM-3`).
+ * The Voice input switch is off by default and persists, with its language, on this device only (`VOI-1`, `VOI-2`, `VOI-7`).
+ * A status line names why voice input is unavailable here; without recognition or a secure context the switch is disabled (`VOI-3`, `VOI-4`).
  * Export backup saves the backup file at once and names it in a toast (`BAK-1`, `BAK-4`); Import backup opens its dialog.
  * In local mode the Connection section explains connected mode, and Connect opens the connect screen.
  * The server URL is kept per device and checked on change (`CON-12`); an empty field restores the default.
@@ -22,9 +24,11 @@ import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import {
   DAILY_DIGEST_TIME_RULE, DEFAULT_DAILY_DIGEST_TIME, DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl,
   readAccountTimezone, readDailyDigest, readEnterAdds, readFoodCatalogue, readHideEmptyLists, readReminderLead,
-  readReminders, readServerUrl, readTheme, touchesSetting, writeAccountTimezone, writeDailyDigest, writeEnterAdds,
-  writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders, writeServerUrl, writeTheme,
+  readReminders, readServerUrl, readTheme, readVoiceEnabled, readVoiceLanguage, touchesSetting, writeAccountTimezone,
+  writeDailyDigest, writeEnterAdds, writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders,
+  writeServerUrl, writeTheme, writeVoiceEnabled, writeVoiceLanguage,
 } from '../core/preferences.js';
+import { VOICE_LANGUAGES, watchVoice } from '../core/voice.js';
 import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { downloadJson } from '../../vendor/design/js/file-download.js';
@@ -62,6 +66,16 @@ const STRINGS = Object.freeze({
   pushUnavailable: 'The service cannot send reminders to a closed app right now. Reminders still work while ToDo\'s is open.',
   pushUnsupported: 'This browser cannot receive reminders while ToDo\'s is closed.',
   pushIos: 'On iPhone and iPad, reminders with ToDo\'s closed need ToDo\'s on the Home Screen: choose Share, then Add to Home Screen.',
+  voice: 'Voice input',
+  voiceHint: 'Your browser may send what you say to its speech service.',
+  voiceLanguage: 'Language',
+  voiceNotSaved: 'The voice input choice could not be saved on this device, so it stays as it was.',
+  voiceReasons: Object.freeze({
+    unsupported: 'This browser does not support voice input.',
+    insecure: 'Voice input needs a secure connection (https).',
+    blocked: 'The microphone is blocked for this site. Allow it in the browser settings to use voice input.',
+    offline: 'You are offline, and the browser needs a connection for voice input.',
+  }),
   dailyDigest: 'Daily email digest',
   dailyDigestSwitch: 'Send a daily email digest',
   dailyDigestHint: 'Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. Skips days with none.',
@@ -140,7 +154,7 @@ const STRINGS = Object.freeze({
 });
 
 /** The sections that a link such as `#/settings?section=data` may name. */
-const SECTIONS = Object.freeze(['appearance', 'adding', 'sidebar', 'reminders', 'daily-digest', 'foods', 'data', 'connection']);
+const SECTIONS = Object.freeze(['appearance', 'adding', 'sidebar', 'reminders', 'voice', 'daily-digest', 'foods', 'data', 'connection']);
 
 /**
  * Create a settings section with its heading.
@@ -426,6 +440,78 @@ function remindersSection(doc, getStorage, toaster, notification, now, push) {
   showPush(push?.status());
   element.append(label, hint, field, problem, pushLine);
   return { element, destroy: push?.subscribe(showPush) ?? (() => {}) };
+}
+
+/**
+ * Create the Voice input section: an opt-in switch, the language, and the reason when this device cannot use voice input.
+ * Turning the switch on asks for nothing; the browser asks for the microphone on first use.
+ * @param {Document} doc the document
+ * @param {() => Storage} [getStorage] returns the storage of the preferences
+ * @param {{show: (message: string) => void}} [toaster] reports a choice that could not be saved
+ * @param {object} voiceEnv the window that offers speech recognition, the connection, and the permission query
+ * @returns {{element: HTMLElement, destroy: () => void}} the section, and how to stop following the availability
+ */
+function voiceSection(doc, getStorage, toaster, voiceEnv) {
+  const element = section(doc, 'voice', STRINGS.voice);
+  const label = make(doc, 'label', 'switch');
+  const control = doc.createElement('input');
+  control.className = 'switch__control';
+  control.type = 'checkbox';
+  control.setAttribute('role', 'switch');
+  control.dataset.voice = 'switch';
+  control.checked = readVoiceEnabled(getStorage);
+  const hint = make(doc, 'p', 'settings__hint', STRINGS.voiceHint);
+  hint.id = 'settings-voice-hint';
+  control.setAttribute('aria-describedby', hint.id);
+  label.append(control, doc.createTextNode(STRINGS.voice));
+
+  const language = doc.createElement('select');
+  language.className = 'field__control';
+  language.dataset.voice = 'language';
+  language.id = 'settings-voice-language';
+  for (const { code, label: text } of VOICE_LANGUAGES) {
+    const option = doc.createElement('option');
+    option.value = code;
+    option.textContent = text;
+    language.append(option);
+  }
+  language.value = readVoiceLanguage(getStorage);
+  const languageLabel = make(doc, 'label', 'field__label', STRINGS.voiceLanguage);
+  languageLabel.htmlFor = language.id;
+  const field = make(doc, 'div', 'field');
+  field.append(languageLabel, language);
+
+  const problem = make(doc, 'p', 'settings__hint');
+  problem.dataset.voice = 'status';
+  problem.setAttribute('role', 'status');
+  problem.hidden = true;
+
+  // Without recognition or a secure context nothing can turn it on; a device that stored it on can still turn it off.
+  const show = (status) => {
+    const text = status.reason ? STRINGS.voiceReasons[status.reason] : '';
+    problem.textContent = text;
+    problem.hidden = !text;
+    control.disabled = (status.reason === 'unsupported' || status.reason === 'insecure') && !control.checked;
+    language.disabled = !control.checked;
+  };
+  const watcher = watchVoice(show, voiceEnv);
+  show(watcher.status());
+
+  control.addEventListener('change', () => {
+    if (!writeVoiceEnabled(control.checked, getStorage)) {
+      control.checked = !control.checked;
+      toaster?.show(STRINGS.voiceNotSaved);
+    }
+    show(watcher.status());
+  });
+  language.addEventListener('change', () => {
+    if (!writeVoiceLanguage(language.value, getStorage)) {
+      language.value = readVoiceLanguage(getStorage);
+      toaster?.show(STRINGS.voiceNotSaved);
+    }
+  });
+  element.append(label, hint, field, problem);
+  return { element, destroy: watcher.stop };
 }
 
 /**
@@ -1201,12 +1287,13 @@ function connectionSection(doc, { getStorage, session, sync, toaster, assign, st
  * @param {{permission: string, requestPermission: () => Promise<string>}|null} [options.notification] the Notification API, which `globalThis.Notification` supplies by default
  * @param {() => number} [options.now] the clock in Unix milliseconds
  * @param {{status: () => string, subscribe: Function}|null} [options.push] the push subscription, for the reminder state with the app closed
+ * @param {object} [options.voiceEnv] the window that offers speech recognition for Voice input, `globalThis` by default
  * @param {{createObjectURL: Function, revokeObjectURL: Function}} [options.url] the URL API for the backup, global `URL` by default
  * @returns {{update: (route?: object) => void, destroy: () => void}} the screen
  */
 export function mountSettings(view, {
   getStorage, store, toaster, session = createSession({ getStorage }), sync, assign, api, url, push = null,
-  notification = globalThis.Notification ?? null, now = Date.now, deviceTimezone = browserTimezone,
+  notification = globalThis.Notification ?? null, now = Date.now, deviceTimezone = browserTimezone, voiceEnv = globalThis,
   navigate = (hash, { replace = false } = {}) => {
     const { location } = view.ownerDocument.defaultView;
     if (replace) {
@@ -1224,12 +1311,13 @@ export function mountSettings(view, {
   const adding = addingSection(doc, getStorage, toaster);
   const sidebar = sidebarSection(doc, getStorage, toaster);
   const reminders = remindersSection(doc, getStorage, toaster, notification, now, push);
+  const voice = voiceSection(doc, getStorage, toaster, voiceEnv);
   const dailyDigest = dailyDigestSection(doc, { getStorage, session, toaster, deviceTimezone });
   const appearance = appearanceSection(doc, getStorage, toaster);
   const foods = foodsSection(doc, getStorage, toaster);
   const calendar = section(doc, 'calendar-feed', 'Calendar feed');
   const calendarFeed = mountCalendarFeed(calendar, { session, sync, api, toaster });
-  root.append(appearance.element, adding.element, sidebar.element, reminders.element, dailyDigest.element, calendar, foods.element, data.element, connection.element);
+  root.append(appearance.element, adding.element, sidebar.element, reminders.element, voice.element, dailyDigest.element, calendar, foods.element, data.element, connection.element);
   // Escape in a changed text or time field restores its on-focus value (Rule 1); dialogs keep their own Escape.
   const fields = attachFieldRestore(root);
   root.addEventListener('keydown', (event) => {
@@ -1273,6 +1361,7 @@ export function mountSettings(view, {
       adding.destroy();
       sidebar.destroy();
       reminders.destroy();
+      voice.destroy();
       dailyDigest.destroy();
       calendarFeed.destroy();
       foods.destroy();

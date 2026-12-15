@@ -651,7 +651,7 @@ function taskList(label, tasks, options) {
 
 const taskView = (rows, head = '', classes = '') => `<div class="task-view${classes}"><div class="view-header">${head}</div><div class="task-list-frame">${rows}</div></div>`;
 
-function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false, picker = false } = {}) {
+function addBar({ value = '', info = '9 tasks', reset = false, preview = '', placeholder = 'Search or add a task', suggestions = false, picker = false, voice = '' } = {}) {
   const id = nextId();
   const dueField = (label, type, hint) => `<label class="due-picker__field"><span class="due-picker__label">${label}</span><input class="field__control due-picker__control" type="${type}" aria-label="${label} (${hint})"></label>`;
   const pickerBox = (label, fields) => `<div class="due-picker" role="group" aria-label="${label}">${fields}<button class="button due-picker__set" type="button">Set</button></div>`;
@@ -661,8 +661,10 @@ function addBar({ value = '', info = '9 tasks', reset = false, preview = '', pla
   const popup = picker === 'date' ? `<div class="add-bar__popup">${datePicker}<div class="add-bar__options" role="listbox">${pickerOptions(['every month until'])}</div></div>`
     : picker ? `<div class="add-bar__popup">${duePicker}<div class="add-bar__options" role="listbox">${pickerOptions(['today', 'tomorrow', 'thursday', 'friday'])}</div></div>`
     : suggestions ? '<div class="add-bar__popup"><div class="add-bar__options" role="listbox"><div class="add-bar__option" role="option">Design</div><div class="add-bar__option" role="option">Dev &amp; AI</div></div></div>' : '';
+  const listening = voice === 'listening';
+  const mic = voice ? `<button class="icon-button add-bar__mic" type="button" aria-pressed="${listening}" aria-label="${listening ? 'Stop voice input' : 'Start voice input'}">${icon('mic')}</button>` : '';
   return '<div class="add-block"><form class="add-bar">'
-    + `<div class="field add-bar__field"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}">${popup}</div>`
+    + `<div class="field add-bar__field${voice ? ' add-bar__field--voice' : ''}"><label class="field__label visually-hidden" for="${id}">${esc(placeholder)}</label><input class="field__control" id="${id}" type="text" placeholder="${esc(placeholder)}" value="${esc(value)}">${mic}${popup}</div>`
     + `<button class="button" type="button">${icon('plus')}<span class="add-bar__label">Add</span></button>`
     + `${preview ? `<p class="add-bar__preview">${esc(preview)}</p>` : ''}</form>`
     + `${info ? `<div class="info-line"><p class="info-line__text">${esc(info)}</p>${reset ? button('Reset', 'button--quiet info-line__reset') : ''}</div>` : ''}</div>`;
@@ -1626,8 +1628,14 @@ function settings(o) {
   const connected = ['connected', 'digest-on'].includes(o.state);
   const digestOn = o.state === 'digest-on';
   const block = (id, title, body) => `<section class="settings__section" aria-labelledby="settings-${id}"><h2 class="settings__title" id="settings-${id}">${title}</h2>${body}</section>`;
-  const toggle = (text, on) => `<label class="switch"><input class="switch__control" type="checkbox" role="switch"${on ? ' checked' : ''}>${text}</label>`;
+  const toggle = (text, on, disabled = false) => `<label class="switch"><input class="switch__control" type="checkbox" role="switch"${on ? ' checked' : ''}${disabled ? ' disabled' : ''}>${text}</label>`;
   const hint = (text) => `<p class="settings__hint">${text}</p>`;
+  const voiceOn = ['voice-on', 'voice-offline'].includes(o.state);
+  const voiceReason = { 'voice-unsupported': 'This browser does not support voice input.', 'voice-offline': 'You are offline, and the browser needs a connection for voice input.' }[o.state];
+  const voiceLanguages = ['Browser default', 'English (United States)', 'English (United Kingdom)', 'Dutch (Belgium)', 'Dutch (Netherlands)', 'French (France)', 'German (Germany)', 'Italian (Italy)', 'Spanish (Spain)'];
+  const voice = `${toggle('Voice input', voiceOn, o.state === 'voice-unsupported')}${hint('Your browser may send what you say to its speech service.')}`
+    + `${field('Language', voiceOn ? 'Dutch (Belgium)' : 'Browser default', { control: voiceLanguages, disabled: !voiceOn })}`
+    + `${voiceReason ? `<p class="settings__hint" data-voice="status" role="status">${voiceReason}</p>` : ''}`;
   const digest = connected
     ? `${toggle('Send a daily email digest', digestOn)}`
       + `${hint('Emails your overdue tasks and tasks due today, tomorrow, and within 7 days. Skips days with none.')}`
@@ -1643,6 +1651,7 @@ function settings(o) {
     + block('adding', 'Adding tasks', `${toggle('Make Enter add', true)}${hint('Shift+Enter and Alt+Enter always add. When this is off, Enter only searches.')}`)
     + block('sidebar', 'Sidebar', `${toggle('Hide lists without open tasks', o.state === 'sidebar-hidden')}${hint('The current list stays visible. Find a list can still find hidden lists.')}`)
     + block('reminders', 'Reminders', `${toggle('Remind me when tasks come due', connected)}${hint("Notifies while ToDo's is open in a browser tab. A task with a date only reminds at 9:00 on that day.")}${field('Remind me', 'When the task comes due', { control: ['When the task comes due', '5 minutes before', '15 minutes before', '30 minutes before', '60 minutes before'] })}${connected ? hint("While you are connected, reminders also arrive on this device with ToDo's closed, up to 1 hour before they are due.") : ''}`)
+    + block('voice', 'Voice input', voice)
     + block('daily-digest', 'Daily email digest', digest)
     + block('calendar-feed', 'Calendar feed', calendarFeed(connected))
     + block('foods', 'Food catalogue', `${toggle('Use a food catalogue', o.state === 'foods-on')}${hint('Shows Foods in the sidebar and the bottom bar. The Food catalogue keeps foods with their kcal per unit. Logging calories can then fill in the amount from a food.')}`)
@@ -1941,6 +1950,18 @@ const SHARING_CSS = `/*
 .sharing__person--owner .sharing__group, .sharing__group--bare { padding-inline-end: calc(2 * var(--target-min) + var(--icon-md) / 2 - var(--target-min) / 2); }
 .sharing__confirm { flex: 1 0 100%; margin-block: var(--space-1); }
 .sharing__tip { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 1; }
+`;
+
+const VOICE_CSS = `/*
+ * Voice input in the add bar (proposed, T0418), loaded after the app stylesheet in the microphone states.
+ * The microphone toggle sits at the trailing edge inside the field; its glyph keeps the text's inset from the edge.
+ * Listening is the pressed icon button of the app: its selected ground, its primary border, and its primary color.
+ * The field is as tall as the button, so the pressed ground sits inside the touch target, clear of the field's border. The text stops before the button.
+ */
+.add-bar__field--voice .field__control { padding-inline-end: var(--target-min); }
+.add-bar__mic { position: absolute; isolation: isolate; inset-block-start: 50%; inset-inline-end: calc(var(--space-3) + var(--border-width) - (var(--target-min) - var(--icon-md)) / 2); translate: 0 -50%; }
+.add-bar__mic[aria-pressed='true'] { border-color: transparent; background-color: transparent; }
+.add-bar__mic[aria-pressed='true']::before { content: ''; position: absolute; z-index: -1; inset: var(--space-1); border: var(--border-width) solid var(--color-primary); border-radius: var(--radius-button); background-color: var(--color-surface-selected); }
 `;
 
 const CALENDAR_CSS = `/*
@@ -2260,10 +2281,11 @@ const SCREENS = [
     }),
   },
   {
-    id: 'all-tasks', caption: 'Rows show status, count badge or goal meter, and meta line; a tap ticks or logs, and a row opens the editor. Grouped by Calendar day, each day is a card in date order.',
+    id: 'all-tasks', caption: 'Rows show status, count badge or goal meter, and meta line; a tap ticks or logs, and a row opens the editor. Grouped by Calendar day, each day is a card in date order. With voice input on, a microphone toggle ends the add field.',
     states: [
       state('rows', 'Tasks'), state('search', 'Searching'), state('suggestions', 'List suggestions'), state('due-picker', 'Due picker'), state('date-picker', 'Repeat date picker'), state('ticked', 'After a tick'),
       state('calendar-day', 'Calendar day'), state('calendar-collapsed', 'Calendar day, Tomorrow collapsed'), state('calendar-past', 'Calendar day, past days'), state('calendar-empty', 'Calendar day, no due dates'),
+      state('mic-idle', 'Voice input on: microphone'), state('mic-listening', 'Voice input: listening'), state('mic-result', 'Voice input: dictated text'),
     ],
     render: (o) => {
       if (o.state?.startsWith('calendar')) {
@@ -2277,6 +2299,14 @@ const SCREENS = [
       }
       if (o.state === 'date-picker') {
         return allTasks(o, { action: addBar({ value: 'Water plants [repeat: every month until ', picker: 'date' }) });
+      }
+      if (o.state === 'mic-idle') {
+        return allTasks(o, { action: addBar({ voice: 'idle' }) });
+      }
+      if (o.state === 'mic-listening' || o.state === 'mic-result') {
+        const typed = o.state === 'mic-listening' ? 'Buy pai' : 'Buy paint';
+        const found = TASKS.filter((task) => task.text.toLowerCase().includes(typed.toLowerCase()));
+        return allTasks(o, { view: taskView(taskList('All tasks', found)), action: addBar({ value: typed, info: `${found.length} of 9 tasks`, voice: o.state === 'mic-listening' ? 'listening' : 'idle' }) });
       }
       if (o.state === 'search') {
         const found = TASKS.filter((task) => task.text.toLowerCase().includes('paint'));
@@ -2360,7 +2390,7 @@ const SCREENS = [
   { id: 'recycle-bin', caption: 'Deleted lists and tasks stay 30 days. Each task shows its status and lists; select rows to restore or permanently delete them together.', states: [state('entries', 'Entries'), state('menu', 'Actions menu'), state('confirm', 'Emptying'), state('selected', 'Selection'), state('selected-confirm', 'Deleting the selection'), state('empty', 'Empty'), state('connected', 'Connected: bell, actions, and close')], render: recycleBin },
   { id: 'stats', caption: 'A utility view from the user menu: every recurring task with its completion rate, streak, and last 12 periods, the weakest first by default. Column headers, or the Stats actions menu on a phone, sort the rows by any column. The search field filters the rows, and a row opens the stats of its task, which Back to Stats closes: a range, four tiles, and progress by period as a chart or a table. The chart and its key center in the column, and no line closes the last section. The target or limit is a line; hover, focus, or the table gives each value.', states: [state('rows', 'Recurring tasks'), state('sorted', 'Sorted by streak'), state('menu', 'Stats actions'), state('no-match', 'No match'), state('task', 'One task: weekly time goal'), state('daily', 'One task: daily limit, 30 days'), state('tooltip', 'One task: column hovered'), state('table', 'One task: table view'), state('new', 'One task: not enough history'), state('empty', 'No recurring tasks')], render: statsView },
   { id: 'foods', caption: 'The personal food catalogue, with an editor that saves name and unit changes on change, and an explicit Create button for new food drafts.', states: [state('entries', 'Foods'), state('none', 'No match'), state('new', 'Added from search'), state('draft', 'New food draft'), state('menu', 'Menu'), state('editor', 'Editor'), state('unit-edit', 'Unit edit'), state('removed', 'Unit removed'), state('empty', 'Empty')], render: foods },
-  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden')], render: settings },
+  { id: 'settings', caption: 'Appearance, adding tasks, sidebar, reminders, voice input, daily email digest, calendar feed, food catalogue, data, and the connection.', states: [state('local', 'Local'), state('connected', 'Connected (digest off)'), state('digest-on', 'Daily email digest on'), state('foods-on', 'Food catalogue on'), state('sidebar-hidden', 'Lists hidden'), state('voice-on', 'Voice input on'), state('voice-unsupported', 'Voice input unsupported'), state('voice-offline', 'Voice input on, offline')], render: settings },
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },
@@ -2473,6 +2503,12 @@ async function draw(frame, screen, stateId) {
     styles.textContent = CALENDAR_CSS;
     doc.head.append(styles);
   }
+  if (screen.id === 'all-tasks' && stateId?.startsWith('mic')) {
+    const styles = doc.createElement('style');
+    styles.id = 'wf-entry-styles';
+    styles.textContent = VOICE_CSS;
+    doc.head.append(styles);
+  }
   if (screen.id === 'loading-skeletons') {
     const styles = doc.createElement('style');
     styles.id = 'wf-entry-styles';
@@ -2485,7 +2521,7 @@ async function draw(frame, screen, stateId) {
     styles.textContent = ENTRY_CSS + (screen.id === 'stats' ? STATS_CSS : '');
     doc.head.append(styles);
   }
-  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="app-stats" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
+  doc.body.innerHTML = '<svg aria-hidden="true" style="display:none"><symbol id="app-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="app-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol><symbol id="app-stats" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol><symbol id="app-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol></svg>' + document.getElementById('wf-sprite').innerHTML
     + screen.render({ wide: Number(frame.dataset.width) >= 1024, state: stateId });
   const sortMenu = doc.getElementById('list-sort-preview');
   if (sortMenu) {

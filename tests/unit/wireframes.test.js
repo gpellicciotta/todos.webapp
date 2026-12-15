@@ -187,6 +187,22 @@ describe('the UI wireframe page', () => {
     expect(html).toContain('Back to Stats');
   });
 
+  it('specifies the add bar microphone: idle, listening, and result states, with proposal-only styles (T0418)', () => {
+    const html = page();
+    const tasks = html.slice(html.indexOf("id: 'all-tasks'"), html.indexOf("id: 'user-menu'"));
+    for (const id of ['mic-idle', 'mic-listening', 'mic-result']) {
+      expect(tasks, `all-tasks state ${id}`).toContain(`state('${id}',`);
+    }
+    expect(html).toContain('const VOICE_CSS');
+    expect(html).toContain('Start voice input');
+    expect(html).toContain('Stop voice input');
+    expect(html).toContain('add-bar__mic');
+    expect(text('docs/specs/ui-design.md')).toContain('VOI-9');
+    for (const number of [9, 10, 11, 12]) {
+      expect(text('docs/requirements.md'), `VOI-${number} is required`).toContain(`- VOI-${number}:`);
+    }
+  });
+
   it('lists every screen once, with an anchor that specifications can link to', () => {
     const ids = [...page().matchAll(/<li id="([a-z0-9-]+)"><a href="#\1">/g)].map((match) => match[1]);
     expect(ids).toEqual(SCREENS);

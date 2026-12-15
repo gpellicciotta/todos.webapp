@@ -226,7 +226,7 @@ Settings and the Sync log stay in a centered `--width-main` column.
   [preferences.js](../../src/js/core/preferences.js) reads and writes these keys; blocked storage falls back to defaults.
 - While connected, some settings follow the account through the service's user settings routes (`SYN-13`).
   - Synced: view options, Lists sort, list order, Make Enter add, sidebar visibility, foods, daily email digest, and account timezone.
-  - Kept on the device: the theme, the server URL, the panel widths, the sidebar state, and reminders.
+  - Kept on the device: the theme, the server URL, the panel widths, the sidebar state, reminders, and voice input with its language.
   - Each setting merges by edit time, so the latest change wins, also after an offline period.
   - [settings.js](../../src/js/sync/settings.js) runs in each sync run, after the feed pull.
   - A download redraws the screens that show the setting at once.
@@ -1809,6 +1809,16 @@ Settings is one page with these sections:
   While connected with reminders on, a second line (`data-reminders="push"`) says how pushes to a closed app stand (`REM-11` to `REM-14`):
   on (reminders also arrive with ToDo's closed, up to 1 hour early), the service cannot push right now, the browser cannot receive pushes,
   or, on iPhone and iPad, ToDo's must be on the Home Screen. It stays hidden while push is off.
+- Voice input: sits after Reminders and before Daily email digest, reachable via `#/settings?section=voice` (`VOI-1` to `VOI-8`).
+  - A Voice input switch, off by default, with the hint "Your browser may send what you say to its speech service." Turning it on asks for no permission.
+  - A Language list: Browser default, `en-US`, `en-GB`, `nl-BE`, `nl-NL`, `fr-FR`, `de-DE`, `it-IT`, `es-ES`; disabled while the switch is off.
+  - A status line (`data-voice="status"`) names why voice input is unavailable: unsupported, insecure, blocked, or offline. It stays hidden while available.
+  - With `unsupported` or `insecure` the switch is disabled and the section stays visible; `blocked` and `offline` leave it usable.
+  - Both choices stay on this device and never sync. The Settings section has no microphone button.
+  - The add bar microphone (`VOI-9` to `VOI-12`, T0418) is wireframed in All tasks as Voice input on: microphone, Voice input: listening, and Voice input: dictated text.
+    The toggle is a plain `.icon-button` at the trailing edge inside the field; its glyph sits as far from the edge as the text sits from the start.
+    Listening is the pressed toggle: the app's selected ground, inset in the touch target and clear of the field border, with a primary border and glyph; the interim text streams into the field and the list filters as for typed text.
+    With voice input off, or unavailable, the field has no toggle and no reserved space.
 
 - Daily email digest: sits after Reminders and before Calendar feed, reachable via `#/settings?section=daily-digest` (`DIG-1` to `DIG-6`).
   - **[Decided]** Local mode shows the section with a brief hint and a Connect link to `#/connect` (`DIG-2`).
@@ -1888,7 +1898,7 @@ Help is the vendored help page in the centered `--width-main` column, with a clo
   - Rejected: HTML docs, which would need markup in the page that the renderer never builds from text.
   - A link under the app's public address, such as `https://todos.pellicciotta.com/#/bin`, opens that screen in place.
     Outside the app the same link opens the live app.
-  - `#/settings?section=data` opens Settings at that section and focuses its heading; `adding`, `reminders`, and `daily-digest` work too.
+  - `#/settings?section=data` opens Settings at that section and focuses its heading; `adding`, `reminders`, `voice`, and `daily-digest` work too.
   - An icon draws the app's own symbol in its status color; the files in `docs/tutorial/img/icons` show it elsewhere.
   - A screenshot shows at phone width, in the light or dark theme of the app.
   A task that adds a shortcut updates the FAQ answer in [faq.md](../tutorial/faq.md).

@@ -102,6 +102,170 @@ describe('Reminders in Settings', () => {
   });
 });
 
+describe('Voice input in Settings', () => {
+  /**
+   * Build a window stand-in for the availability check.
+   * @param {object} [options] what the browser offers
+   * @returns {{env: EventTarget, permission: EventTarget}} the window and its microphone permission status
+   */
+  function makeVoiceEnv({ recognition = true, secure = true, online = true, state = 'prompt' } = {}) {
+    const env = new EventTarget();
+    const permission = Object.assign(new EventTarget(), { state });
+    if (recognition) {
+      env.webkitSpeechRecognition = function Recognition() {};
+    }
+    env.isSecureContext = secure;
+    env.navigator = { onLine: online, permissions: { query: vi.fn(async () => permission) } };
+    return { env, permission };
+  }
+
+  /**
+   * Mount Settings in local mode over in-memory storage and a browser stand-in.
+   * @param {object} [browser] the options of `makeVoiceEnv`
+   * @param {Record<string, string>} [stored] preferences stored before the mount
+   * @returns {object} the parts
+   */
+  function mountVoice(browser = {}, stored = {}, failWrites = false) {
+    const view = document.body.appendChild(document.createElement('div'));
+    const data = new Map(Object.entries(stored));
+    const storage = {
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => {
+        if (failWrites) {
+          throw new Error('full');
+        }
+        data.set(key, value);
+      },
+      removeItem: (key) => data.delete(key),
+    };
+    const session = { state: () => 'local', account: () => null, serverUrl: () => 'https://todos.example.com', subscribe: () => () => {} };
+    const toaster = { show: vi.fn() };
+    const { env, permission } = makeVoiceEnv(browser);
+    const screen = mountSettings(view, { session, toaster, getStorage: () => storage, notification: null, voiceEnv: env });
+    return { view, data, toaster, env, permission, screen };
+  }
+
+  const switchOf = (view) => view.querySelector('[data-voice="switch"]');
+  const languageOf = (view) => view.querySelector('[data-voice="language"]');
+  const statusOf = (view) => view.querySelector('[data-voice="status"]');
+
+  it('adds a Voice input section after Reminders, with the switch, its hint, and the language', () => {
+    const { view } = mountVoice();
+    const section = view.querySelector('section[aria-labelledby="settings-voice"]');
+    expect(section.querySelector('h2').textContent).toBe('Voice input');
+    expect(section.previousElementSibling.getAttribute('aria-labelledby')).toBe('settings-reminders');
+    expect(section.textContent).toContain('Voice input');
+    expect(section.textContent).toContain('Your browser may send what you say to its speech service.');
+    expect(switchOf(view).getAttribute('role')).toBe('switch');
+    expect(section.querySelector('label[for="' + languageOf(view).id + '"]').textContent).toBe('Language');
+  });
+
+  it('is off by default, with the language off the table until it is on', () => {
+    const { view, data } = mountVoice();
+    expect(switchOf(view).checked).toBe(false);
+    expect(switchOf(view).disabled).toBe(false);
+    expect(languageOf(view).disabled).toBe(true);
+    expect(languageOf(view).value).toBe('');
+    expect([...languageOf(view).options].map((option) => option.value)).toEqual(['', 'en-US', 'en-GB', 'nl-BE', 'nl-NL', 'fr-FR', 'de-DE', 'it-IT', 'es-ES']);
+    expect(languageOf(view).options[0].textContent).toBe('Browser default');
+    expect(statusOf(view).hidden).toBe(true);
+    expect(data.size).toBe(0);
+  });
+
+  it('turns on from the click without asking for the microphone, and remembers it', async () => {
+    const { view, data, env } = mountVoice();
+    env.navigator.mediaDevices = { getUserMedia: vi.fn() };
+    switchOf(view).click();
+    await settle();
+    expect(switchOf(view).checked).toBe(true);
+    expect(languageOf(view).disabled).toBe(false);
+    expect(data.get('todos.voice.enabled')).toBe('true');
+    expect(env.navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('remembers the language, and shows the stored choices after a mount', () => {
+    const first = mountVoice({}, { 'todos.voice.enabled': 'true' });
+    languageOf(first.view).value = 'nl-BE';
+    languageOf(first.view).dispatchEvent(new Event('change'));
+    expect(first.data.get('todos.voice.language')).toBe('"nl-BE"');
+    const second = mountVoice({}, Object.fromEntries(first.data));
+    expect(switchOf(second.view).checked).toBe(true);
+    expect(languageOf(second.view).value).toBe('nl-BE');
+    expect(languageOf(second.view).disabled).toBe(false);
+  });
+
+  it('turns off again and disables the language', async () => {
+    const { view, data } = mountVoice({}, { 'todos.voice.enabled': 'true' });
+    switchOf(view).click();
+    await settle();
+    expect(data.get('todos.voice.enabled')).toBe('false');
+    expect(languageOf(view).disabled).toBe(true);
+  });
+
+  it('keeps the old choice and says so when a choice cannot be saved', () => {
+    const { view, toaster, data } = mountVoice({}, {}, true);
+    switchOf(view).click();
+    expect(switchOf(view).checked).toBe(false);
+    expect(languageOf(view).disabled).toBe(true);
+    expect(toaster.show).toHaveBeenCalledWith(expect.stringContaining('could not be saved'));
+    expect(data.size).toBe(0);
+  });
+
+  it('keeps the old language and says so when the language cannot be saved', () => {
+    const { view, toaster } = mountVoice({}, { 'todos.voice.enabled': 'true' }, true);
+    languageOf(view).value = 'fr-FR';
+    languageOf(view).dispatchEvent(new Event('change'));
+    expect(languageOf(view).value).toBe('');
+    expect(toaster.show).toHaveBeenCalledWith(expect.stringContaining('could not be saved'));
+  });
+
+  it.each([
+    ['unsupported', { recognition: false }, 'does not support'],
+    ['insecure', { secure: false }, 'secure'],
+  ])('names the reason and disables the switch when voice input is %s', (reason, browser, text) => {
+    const { view } = mountVoice(browser);
+    expect(view.querySelector('section[aria-labelledby="settings-voice"]')).not.toBeNull();
+    expect(switchOf(view).disabled).toBe(true);
+    expect(languageOf(view).disabled).toBe(true);
+    expect(statusOf(view).hidden).toBe(false);
+    expect(statusOf(view).textContent).toContain(text);
+  });
+
+  it.each([
+    ['blocked', { state: 'denied' }, 'blocked'],
+    ['offline', { online: false }, 'offline'],
+  ])('names the reason but keeps the switch usable when voice input is %s', async (reason, browser, text) => {
+    const { view } = mountVoice(browser);
+    await settle();
+    expect(switchOf(view).disabled).toBe(false);
+    expect(statusOf(view).hidden).toBe(false);
+    expect(statusOf(view).textContent).toContain(text);
+  });
+
+  it('follows the browser: the line appears and goes when the availability changes', async () => {
+    const { view, env, permission } = mountVoice();
+    await settle();
+    expect(statusOf(view).hidden).toBe(true);
+    env.navigator.onLine = false;
+    env.dispatchEvent(new Event('offline'));
+    expect(statusOf(view).textContent).toContain('offline');
+    env.navigator.onLine = true;
+    env.dispatchEvent(new Event('online'));
+    expect(statusOf(view).hidden).toBe(true);
+    permission.state = 'denied';
+    permission.dispatchEvent(new Event('change'));
+    expect(statusOf(view).textContent).toContain('blocked');
+  });
+
+  it('stops following the browser once the screen is destroyed', () => {
+    const { view, env, screen } = mountVoice();
+    screen.destroy();
+    env.navigator.onLine = false;
+    env.dispatchEvent(new Event('offline'));
+    expect(statusOf(view).hidden).toBe(true);
+  });
+});
+
 describe('Reminders with the app closed in Settings', () => {
   /**
    * Mount Settings with a push status stand-in.
@@ -502,7 +666,7 @@ describe('Connection section phases', () => {
     expect(section.scrollIntoView).toHaveBeenCalled();
   });
 
-  it.each(['appearance', 'adding', 'reminders', 'data'])('scrolls to the section that a link names, such as %s, and replaces the address', async (key) => {
+  it.each(['appearance', 'adding', 'reminders', 'voice', 'data'])('scrolls to the section that a link names, such as %s, and replaces the address', async (key) => {
     const { view, navigate } = mount();
     const heading = view.querySelector(`#settings-${key}`);
     const section = heading.closest('section');
@@ -1113,9 +1277,9 @@ describe('sections that moved to Help', () => {
     return view;
   }
 
-  it('keeps Appearance, Adding tasks, Reminders, Daily email digest, Data, and Connection, with no Keyboard shortcuts or About section', () => {
+  it('keeps Appearance, Adding tasks, Reminders, Voice input, Daily email digest, Data, and Connection, with no Keyboard shortcuts or About section', () => {
     const titles = [...mountScreen().querySelectorAll('section > h2')].map((heading) => heading.textContent);
-    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Sidebar', 'Reminders', 'Daily email digest', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
+    expect(titles).toEqual(['Appearance', 'Adding tasks', 'Sidebar', 'Reminders', 'Voice input', 'Daily email digest', 'Calendar feed', 'Food catalogue', 'Data', 'Connection']);
   });
 
   it('shows no shortcut list, version line, add field syntax, or source link', () => {

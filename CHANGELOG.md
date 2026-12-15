@@ -5,6 +5,9 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.4.1-pre
+- FrontEnd: Added a Voice input section to Settings: a switch, off by default, a language choice, and the reason when this device cannot use voice input.
+- Docs: Added the Voice input section and its three states to the Settings wireframe.
+- Docs: Wireframed the add bar microphone toggle: idle, listening, and dictated text, with VOI-9 to VOI-12.
 - FrontEnd: Kept the list, due, and repeat suggestions and the due picker open in list views while the search runs.
 
 ## v1.4.0 [released: 2026-12-13]

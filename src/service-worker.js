@@ -20,7 +20,7 @@
  * of the vendored design system, it requires exactly the files that css/style.css and the app modules load.
  */
 
-const VERSION = '2026-12-15.1';
+const VERSION = '2026-12-15.2';
 const CACHE = `todos-shell-${VERSION}`;
 const PREFIX = 'todos-shell-';
 const HTML_ENTRIES = ['./', 'index.html'];
@@ -65,6 +65,7 @@ const PRECACHE = [
   'js/core/stats.js',
   'js/core/quick-add.js',
   'js/core/reminders.js',
+  'js/core/voice.js',
   'js/lib/fractional-index.js',
   'js/lib/uuid7.js',
   'js/store/bin.js',
