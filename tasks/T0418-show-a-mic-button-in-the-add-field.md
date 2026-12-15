@@ -1,6 +1,7 @@
 ---
 id: T0418
 owner: "@gemini"
+session: antigravity-20261216-39309e
 needs: []
 branch: task/T0418-show-a-mic-button-in-the-add-field
 worktree: .plan/work/T0418-show-a-mic-button-in-the-add-field
