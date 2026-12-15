@@ -35,6 +35,7 @@ This task adds no microphone button.
 - [x] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
 - [ ] **[Implement]** Write a failing wireframe test for the Voice input Settings section.
 - [ ] **[Implement]** Add the Voice input section and its states to ui-wireframes.html.
+- [ ] **[Visual]**    Capture 390 and 1280 px light and dark screenshots; build the local review page.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
