@@ -34,7 +34,7 @@ This task adds no microphone button.
 - [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [x] **[Doc]**       Add Voice Input requirements, a Help entry, and a CHANGELOG entry.
 - [x] **[Implement]** Write a failing wireframe test for the Voice input Settings section.
-- [ ] **[Implement]** Add the Voice input section and its states to ui-wireframes.html.
+- [x] **[Implement]** Add the Voice input section and its states to ui-wireframes.html.
 - [ ] **[Visual]**    Capture 390 and 1280 px light and dark screenshots; build the local review page.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
