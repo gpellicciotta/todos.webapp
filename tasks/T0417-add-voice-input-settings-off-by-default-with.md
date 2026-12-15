@@ -114,3 +114,6 @@ This task adds no microphone button.
 - [2026-12-16] **[Implement]**
   Drew mic-idle, mic-listening, and mic-result in All tasks, with proposal-only VOICE_CSS and a scale-aware geometry test.
 
+- [2026-12-16] **[Doc]**
+  Added VOI-9 to VOI-12 to requirements, ui-design, and CHANGELOG; the review page now holds M-1 to M-3.
+
