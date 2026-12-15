@@ -1,11 +1,11 @@
 ---
 id: T0417
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0417-add-voice-input-settings-off-by-default-with
+worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
+status: active
+started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
 preview: none
