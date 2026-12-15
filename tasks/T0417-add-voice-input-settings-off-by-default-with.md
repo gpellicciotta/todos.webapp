@@ -16,7 +16,7 @@ usage:
 review_status: pending
 review_round: 1
 review_requested_at: "2026-12-15T08:00:47Z"
-work_duration: 700.8
+work_duration: 687.8
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
