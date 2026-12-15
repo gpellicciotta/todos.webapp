@@ -5,7 +5,7 @@ session: antigravity-20261215-d42b7f
 needs: []
 branch: task/T0417-add-voice-input-settings-off-by-default-with
 worktree: .plan/work/T0417-add-voice-input-settings-off-by-default-with
-status: suspended
+status: active
 started_at: "2026-12-15T07:49:08Z"
 ended_at: —
 review: human
@@ -13,10 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 3, duration_s: 1913.5, input: 1190500, output: 130653, cache_read: 46782569}
-review_status: pending
+review_status: approved
 review_round: 3
 review_requested_at: "2026-12-15T23:09:53Z"
 work_duration: 1913.5
+reviewed_by: "@gpellicciotta"
 ---
 # T0417: Add voice input settings, off by default, with a language choice and availability detection
 
@@ -38,7 +39,7 @@ This task adds no microphone button.
 - [x] **[Implement]** Write failing tests for the add bar microphone wireframe states.
 - [x] **[Implement]** Draw the mic idle, listening, and result states in ui-wireframes.html.
 - [x] **[Doc]**       Specify VOI-9 to VOI-12; add the new states to the review page.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-09] **[Doc]**
@@ -121,4 +122,7 @@ This task adds no microphone button.
 
 - [2026-12-16] **[Review]**
   Round 3 requested (mode: human).
+
+- [2026-12-16] **[Review]**
+  Round 3 approved by @gpellicciotta.
 
