@@ -77,3 +77,7 @@ This task adds no microphone button.
   - App, unsupported, 390 dark: T0417-add-voice-input-settings-off-by-default-with/review/img/app-unsupported-390-dark.png.
   - Wireframe, on, desktop, light: T0417-add-voice-input-settings-off-by-default-with/review/img/wf-on-voice-desktop-light.png.
 
+- [2026-12-15] **[Visual]**
+  Built the local side-by-side review page; it and its 42 screenshots stay out of version control.
+  - Open T0417-add-voice-input-settings-off-by-default-with/review/index.html as a file.
+
