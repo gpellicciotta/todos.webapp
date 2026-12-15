@@ -84,3 +84,6 @@ This task adds no microphone button.
 - [2026-12-15] **[Implement]**
   Added the Voice input block and three states to ui-wireframes.html, with a wireframe geometry test.
 
+- [2026-12-15] **[Verify]**
+  Wireframe suite passes (84 tests) and eslint is clean after the caption fix; no new app code changed.
+
