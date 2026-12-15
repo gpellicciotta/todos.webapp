@@ -72,3 +72,8 @@ This task adds no microphone button.
   - Capture 390 and 1280 px light and dark screenshots and link them.
   - Prepare a local side-by-side UI review page per ui-guidelines.
 
+- [2026-12-15] **[Visual]**
+  Captured Voice input screenshots at 390 and 1280 px, light and dark, app and wireframe.
+  - App, unsupported, 390 dark: T0417-add-voice-input-settings-off-by-default-with/review/img/app-unsupported-390-dark.png.
+  - Wireframe, on, desktop, light: T0417-add-voice-input-settings-off-by-default-with/review/img/wf-on-voice-desktop-light.png.
+
