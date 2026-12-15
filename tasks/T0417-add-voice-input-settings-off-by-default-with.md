@@ -105,3 +105,6 @@ This task adds no microphone button.
   - Show the trailing microphone toggle button inside the field matching T0418.
   - Include the new search and add bar wireframe states in the local UI review page.
 
+- [2026-12-16] **[Visual]**
+  Before: the add bar had no microphone ([phone](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-addbar-phone.png), [desktop](T0417-add-voice-input-settings-off-by-default-with/before-wireframe-addbar-desktop.png)).
+
