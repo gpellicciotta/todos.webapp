@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 704.7, input: 285786, output: 54527, cache_read: 9902243}
 ---
 # T0419: Add an on-device only voice option that downloads the language pack
 
