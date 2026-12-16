@@ -51,3 +51,9 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
   - [before-1280-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-1280-light.png) and [after-1280-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-1280-light.png).
   - [before-1280-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-1280-dark.png) and [after-1280-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-1280-dark.png).
 
+- [2026-12-16] **[Verify]**
+  Verified unit tests, Playwright specs, ESLint, and service worker precache hashes.
+  - Files touched: 12.
+  - Lines touched: 489.
+  - Reopenings: 0.
+
