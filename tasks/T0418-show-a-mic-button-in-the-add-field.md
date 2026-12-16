@@ -5,9 +5,9 @@ session: antigravity-20261216-39309e
 needs: []
 branch: task/T0418-show-a-mic-button-in-the-add-field
 worktree: .plan/work/T0418-show-a-mic-button-in-the-add-field
-status: active
+status: completed
 started_at: "2026-12-15T23:41:32Z"
-ended_at: —
+ended_at: "2026-12-16T07:46:17Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_round: 2
 review_requested_at: "2026-12-16T07:43:24Z"
 review_session: antigravity-20261216-0899cc
 reviewed_by: "@gemini"
+completion-commit: cd2a9310f57932c8cc2a162ee671b6271ce2d594
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
 
@@ -87,4 +88,7 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Review]**
   Round 2 approved by @gemini: All round 1 Required Rework items and the round 1 formatting gap are resolved in commit `0acb60d9`, with no defects.
   - Findings: [review-findings-2.md](T0418-show-a-mic-button-in-the-add-field/review-findings-2.md).
+
+- [2026-12-16] **[Complete]**
+  Task completed successfully.
 
