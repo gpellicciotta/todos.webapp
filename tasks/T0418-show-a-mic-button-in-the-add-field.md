@@ -23,7 +23,7 @@ Voice never adds a task by itself.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Add the microphone button, recognition handling, and errors to the add bar.
-- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px.
 - [ ] **[Doc]**       Update requirements, gallery, style guide, Help, and CHANGELOG.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
