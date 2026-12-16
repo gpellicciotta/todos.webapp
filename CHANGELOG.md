@@ -13,6 +13,7 @@ All notable changes to this project are documented here.
 - Docs: Added VOI-13, the microphone error toasts, and the add field microphone to the style guide, gallery, and Help.
 - FrontEnd: Converted trailing spoken English list, due, and repeat clauses from final voice input into editable quick-add tags.
 - FrontEnd: Added an On this device only voice option with language pack downloads and offline dictation.
+- DevOps: Made `devops.py versions VERSION` set the `-pre` version in package-lock.json, version.js, and the service worker too.
 
 ## v1.4.0 [released: 2026-12-13]
 - FrontEnd: Showed administrators an Admin Console item above Help in the user menu, linking to their server's `/admin/`.
