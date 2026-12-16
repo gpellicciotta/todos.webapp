@@ -5,9 +5,9 @@ session: antigravity-20261216-2abcd1
 needs: []
 branch: task/T0420-turn-spoken-english-phrases-into-quick-add-tags
 worktree: .plan/work/T0420-turn-spoken-english-phrases-into-quick-add-tags
-status: active
+status: completed
 started_at: "2026-12-16T07:49:18Z"
-ended_at: —
+ended_at: "2026-12-16T08:00:54Z"
 review: agent
 preview: agent
 protocol: standard
@@ -25,6 +25,7 @@ review_round: 1
 review_requested_at: "2026-12-16T07:58:17Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261216-97a65c
+completion-commit: 13a4d32e432fc02b338dd13a62c49aa3d6012ecf
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
 
@@ -81,4 +82,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
 - [2026-12-16] **[Review]**
   Round 1 approved by @gemini: Approved T0420 for completion.
   - Findings: [review-findings-1.md](T0420-turn-spoken-english-phrases-into-quick-add-tags/review-findings-1.md).
+
+- [2026-12-16] **[Complete]**
+  Task completed successfully.
 
