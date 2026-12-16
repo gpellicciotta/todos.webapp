@@ -191,6 +191,15 @@
   padding-inline-end: calc(var(--space-9) + var(--space-9));
 }
 
+/* With the microphone toggle at the field's end, the counter and the text make room for it (`VOI-9`). */
+.add-bar__field--voice .add-bar__counter {
+  inset-inline-end: calc(var(--space-3) + var(--target-min));
+}
+
+.add-bar__field--voice:has(.add-bar__counter:not([hidden])) .field__control {
+  padding-inline-end: calc(var(--space-9) + var(--space-9) + var(--target-min));
+}
+
 /* A first launch centers its empty state in the view. */
 .task-view[data-state='first-launch'] > .empty-state {
   flex: 1 0 auto;

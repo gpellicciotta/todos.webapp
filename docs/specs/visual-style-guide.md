@@ -444,6 +444,9 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   The `.info-line` wraps to two lines, then truncates; its quiet Reset button shows only while an option differs from its default.
   Below 64rem the bar stays one line, with a square plus button and no info line.
   `.add-bar__label` keeps the button text as its accessible name.
+  While voice input is on and available, a `.icon-button.add-bar__mic` toggle with an `aria-pressed` state sits inside the field at its trailing edge (`VOI-9`).
+  Its glyph keeps the text's inset from the edge (the one documented glyph inset), the text and the counter stop before it, and listening shows as the pressed icon button.
+  The field gets `add-bar__field--voice` only while the toggle exists, so it reserves no space otherwise.
 - View options: the editor panel with Reset at the top, a `.view-options__row` accordion of filters, Group by, and Sort by.
   Each row shows its value at the end, and opening one row closes the other.
   Group by is a native select; Sort by is a native select with a segmented Ascending and Descending toggle.

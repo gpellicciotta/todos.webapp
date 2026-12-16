@@ -225,6 +225,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - VOI-10: The toggle is named Start voice input or Stop voice input and carries `aria-pressed`; listening shows as a pressed button, and the start and end of listening are announced politely.
 - VOI-11: Dictated text streams into the field after the existing text, so search and preview follow as for typed text; Enter and Add behave as before, and speech never adds a task.
 - VOI-12: One press records one utterance in the Voice input language, else the browser language; a second click, Escape, a closed view, or a hidden page stops it, and focus returns to the field.
+- VOI-13: A refused microphone (`not-allowed`, `service-not-allowed`) or a `network` error shows a toast, and a refusal also checks the availability again; `no-speech` and `aborted` stay silent, and any other error shows a general toast.
 
 ### List View
 - LV-1: The list view shows all tasks of one list, with the list name and description.

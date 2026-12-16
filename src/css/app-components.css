@@ -1402,6 +1402,39 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
 }
 
 /*
+ * Voice input (VOI-9 to VOI-12): the microphone toggle sits at the trailing edge inside the field.
+ * Its glyph keeps the text's inset from the edge, and the text stops before the button.
+ * Listening is the pressed icon button of the app: its selected ground, its primary border, and its primary color.
+ * The field is as tall as the button, so the pressed ground sits inside the touch target, clear of the field's border.
+ */
+.add-bar__field--voice .field__control {
+  padding-inline-end: var(--target-min);
+}
+
+.add-bar__mic {
+  position: absolute;
+  isolation: isolate;
+  inset-block-start: 50%;
+  inset-inline-end: calc(var(--space-3) + var(--border-width) - (var(--target-min) - var(--icon-md)) / 2);
+  translate: 0 -50%;
+}
+
+.add-bar__mic[aria-pressed='true'] {
+  border-color: transparent;
+  background-color: transparent;
+}
+
+.add-bar__mic[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--space-1);
+  border: var(--border-width) solid var(--color-primary);
+  border-radius: var(--radius-button);
+  background-color: var(--color-surface-selected);
+}
+
+/*
  * Compact layouts keep the add block to one line: a square plus button whose text stays its accessible name,
  * and no info line, since the view options show and reset every option.
  */

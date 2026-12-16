@@ -1441,6 +1441,27 @@
             <button class="button" type="button">Add</button>
           </div>
         </div>
+        <p>While voice input is on and available, a microphone toggle sits inside the field at its trailing edge; listening shows it pressed.</p>
+        <div class="pattern-frame">
+          <div class="add-bar">
+            <div class="field add-bar__field add-bar__field--voice">
+              <label class="field__label visually-hidden" for="pattern-voice-idle">Search or add a task</label>
+              <input class="field__control" id="pattern-voice-idle" type="text" placeholder="Search or add a task" maxlength="500">
+              <button class="icon-button add-bar__mic" type="button" aria-pressed="false" aria-label="Start voice input"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#mic"/></svg></button>
+            </div>
+            <button class="button" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#plus"/></svg><span class="add-bar__label">Add</span></button>
+          </div>
+        </div>
+        <div class="pattern-frame">
+          <div class="add-bar">
+            <div class="field add-bar__field add-bar__field--voice">
+              <label class="field__label visually-hidden" for="pattern-voice-listening">Search or add a task</label>
+              <input class="field__control" id="pattern-voice-listening" type="text" value="Buy pai" maxlength="500">
+              <button class="icon-button add-bar__mic" type="button" aria-pressed="true" aria-label="Stop voice input"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#mic"/></svg></button>
+            </div>
+            <button class="button" type="button"><svg class="icon" aria-hidden="true" focusable="false"><use href="../img/icons.svg#plus"/></svg><span class="add-bar__label">Add</span></button>
+          </div>
+        </div>
         <div class="pattern-frame">
           <div class="task-view">
             <div class="view-header">

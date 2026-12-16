@@ -118,7 +118,10 @@ On an iPhone or iPad this needs ToDo's added to the Home Screen.
 Voice input is off by default and stays on the device where you turn it on.
 Turn on **Voice input** in [Settings, Voice input](https://todos.pellicciotta.com/#/settings?section=voice) and pick a **Language**; turning it on asks for nothing, and your browser asks for the microphone on first use.
 Settings says when this device cannot use voice input: the browser does not support it, the page is not on a secure connection, the microphone is blocked, or you are offline.
-Voice input has no microphone button yet.
+While voice input is on and available, a microphone button sits at the end of the add field.
+Press it and say your task, and your words fill the field after the text already there; the list filters as if you had typed them.
+Press it again or press Escape to stop; one press listens for one phrase.
+Speech never adds a task: check the text and press **Add**.
 Your browser may send what you say to its speech service.
 
 ## How does the daily email digest work?

@@ -18,21 +18,32 @@
  * choosing writes the date and time into the tag.
  * A preview line under the field names what they set and warns about each tag that stays text, and the search keeps
  * the raw text. After an add, one toast names the tags left as text.
+ *
+ * While Voice input is on and available, a microphone toggle sits at the trailing edge inside the field, also for a viewer
+ * (`VOI-9`). One press listens for one utterance in the Voice input language, else the browser language (`VOI-12`);
+ * the interim and final text stream into the field after the existing text, separated by one space, and search and
+ * preview follow as for typed text; speech never adds a task (`VOI-11`). A second press, Escape, typing, a closed view, or a
+ * hidden page stops listening, and the focus returns to the field. The toggle follows the setting and the availability at
+ * once, and a denied microphone, a lost connection, and any other failure show a toast (`VOI-10`, `VOI-13`).
  */
 
-import { readEnterAdds } from '../core/preferences.js';
+import { readEnterAdds, readVoiceEnabled, readVoiceLanguage } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
 import {
   describeLeftAsText, describeQuickAdd, describeWarnings, parseQuickAdd, pickerAt, suggestTags, tagExtent, writePick,
 } from '../core/quick-add.js';
 import { browserTimezone } from '../core/periods.js';
+import { watchVoice } from '../core/voice.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
+import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { createDuePicker } from './due-picker.js';
 import { spriteIcon } from './task-list.js';
 import { describeFilters } from './view-controls.js';
 
 const COUNTER_FROM = 450;
 const SEARCH_DELAY_MS = 150;
+/** The storage key of the Voice input switch, which another tab can change. */
+const VOICE_KEY = 'todos.voice.enabled';
 /** Below 64rem the task editor covers the add field, so an add opens no editor there (`TSK-13`). */
 const COMPACT = '(width < 64rem)';
 let instances = 0;
@@ -50,6 +61,13 @@ const STRINGS = Object.freeze({
   noMatch: 'No task matches. Add creates it.',
   creates: (text) => `Add creates a new task “${text}”.`,
   hidden: (parts) => `Task added. ${parts} hides it.`,
+  startVoice: 'Start voice input',
+  stopVoice: 'Stop voice input',
+  listening: 'Listening.',
+  stoppedListening: 'Stopped listening.',
+  voiceBlocked: 'The microphone is blocked. Allow it in the browser settings to use voice input.',
+  voiceNetwork: 'Voice input needs a connection. Check it and try again.',
+  voiceFailed: 'Voice input did not work. Try again.',
 });
 
 /**
@@ -65,13 +83,15 @@ const STRINGS = Object.freeze({
  * @param {string} [options.text] the starting text
  * @param {boolean} [options.viewer] whether the user cannot add tasks (`VO-14`)
  * @param {() => Date} [options.now] the clock, for typed dates and times
- * @param {() => Storage} [options.getStorage] returns the storage of the Make Enter add preference
+ * @param {() => Storage} [options.getStorage] returns the storage of the Make Enter add preference and of Voice input
+ * @param {object} [options.voiceEnv] the window that offers speech recognition, the connection, and the microphone
+ *   permission, `globalThis` by default
  * @returns {{element: HTMLFormElement, input: HTMLInputElement, setText: Function, setKnown: Function,
  *   setViewer: Function, setLists: Function, descriptionOf: Function, destroy: Function}} the add bar
  */
 export function createAddBar({
   document: doc = globalThis.document, onAdd, onSearch = () => {}, text = '', viewer = false, now = () => new Date(), toaster = null,
-  getStorage = () => globalThis.localStorage,
+  getStorage = () => globalThis.localStorage, voiceEnv = globalThis,
 }) {
   const id = `add-bar-${(instances += 1)}`;
   const element = doc.createElement('form');
@@ -90,8 +110,18 @@ export function createAddBar({
   const input = element.querySelector('input');
   const label = element.querySelector('label');
   const counter = element.querySelector('.field__counter');
-  const button = element.querySelector('button');
+  const button = element.querySelector('button[type="submit"]');
   const preview = element.querySelector('.add-bar__preview');
+  const field = element.querySelector('.add-bar__field');
+  // The microphone toggle joins the field only while voice input is on and available.
+  const mic = doc.createElement('button');
+  mic.className = 'icon-button add-bar__mic';
+  mic.type = 'button';
+  mic.append(spriteIcon(doc, 'mic'));
+  let watcher = null;
+  // The listening session, `{recognition, base}`, or null while idle; `base` is the field text before the speech.
+  let session = null;
+  let announcer = null;
   // Compact layouts hide the text visually, leaving a square plus button that keeps it as its name.
   const buttonText = doc.createElement('span');
   buttonText.className = 'add-bar__label';
@@ -297,6 +327,204 @@ export function createAddBar({
     emit();
   }
 
+  /**
+   * Put dictated text in the field and report it like typing does, without the suggestions, which belong to a caret.
+   * @param {string} value the whole text
+   */
+  function show(value) {
+    input.value = value.slice(0, DESCRIPTION_MAX);
+    closeOptions();
+    picker.close();
+    updateCounter();
+    updateLabels();
+    clearTimeout(timer);
+    timer = setTimeout(emit, SEARCH_DELAY_MS);
+  }
+
+  /**
+   * Announce the start or the end of listening politely, since the focus sits on the toggle or the field.
+   * @param {string} message the message
+   */
+  function say(message) {
+    announcer ??= createLiveRegion({ document: doc });
+    announcer.announce(message);
+  }
+
+  /** Name the microphone toggle for what a press does, and show whether it listens. */
+  function updateMic() {
+    const on = session !== null;
+    mic.setAttribute('aria-pressed', String(on));
+    mic.setAttribute('aria-label', on ? STRINGS.stopVoice : STRINGS.startVoice);
+    mic.title = on ? STRINGS.stopVoice : STRINGS.startVoice;
+  }
+
+  /**
+   * Bring the microphone in line with the setting and the availability: follow the status while the setting is on, and
+   * show the toggle only while it is available; listening ends with the toggle.
+   */
+  function syncVoice() {
+    const enabled = readVoiceEnabled(getStorage);
+    if (enabled && !watcher) {
+      watcher = watchVoice(syncVoice, voiceEnv);
+    }
+    else if (!enabled && watcher) {
+      watcher.stop();
+      watcher = null;
+    }
+    if (watcher?.status().available) {
+      if (!mic.isConnected) {
+        field.append(mic);
+        field.classList.add('add-bar__field--voice');
+      }
+      updateMic();
+      return;
+    }
+    stopListening({ abort: true });
+    mic.remove();
+    field.classList.remove('add-bar__field--voice');
+  }
+
+  /** Ask the browser again whether voice input can work, after it refused the microphone. */
+  function recheckVoice() {
+    if (watcher) {
+      watcher.stop();
+      watcher = watchVoice(syncVoice, voiceEnv);
+      syncVoice();
+    }
+  }
+
+  /**
+   * Name what ended a listening session in a toast; a silence or a stop of our own says nothing.
+   * @param {string} error the `error` of the recognition error event
+   */
+  function reportVoiceError(error) {
+    if (error === 'no-speech' || error === 'aborted') {
+      return;
+    }
+    if (error === 'not-allowed' || error === 'service-not-allowed') {
+      toaster?.show(STRINGS.voiceBlocked);
+      recheckVoice();
+    }
+    else {
+      toaster?.show(error === 'network' ? STRINGS.voiceNetwork : STRINGS.voiceFailed);
+    }
+  }
+
+  /**
+   * Take the end of a listening session: show the idle toggle, announce it, and give the focus back to the field.
+   * @param {object} ended the session that ended
+   * @param {boolean} refocus whether the field takes the focus, which a closed view must not do
+   */
+  function endSession(ended, refocus) {
+    if (session !== ended) {
+      return;
+    }
+    session = null;
+    updateMic();
+    say(STRINGS.stoppedListening);
+    if (refocus) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }
+
+  /**
+   * Stop listening. A stop lets the engine finish what it heard and report the end itself; an abort ends at once.
+   * @param {{abort?: boolean}} [how] `abort` drops what the engine has not reported, and leaves the focus alone
+   */
+  function stopListening({ abort = false } = {}) {
+    const stopping = session;
+    if (!stopping) {
+      return;
+    }
+    // An abort ends the session first, so the engine's own end event, which may follow at once, takes no focus.
+    if (abort) {
+      endSession(stopping, false);
+    }
+    try {
+      stopping.recognition[abort ? 'abort' : 'stop']();
+    }
+    catch {
+      // The engine already ended; its end event finishes the session.
+    }
+  }
+
+  /** Listen for one utterance and stream it into the field, after the text already there. */
+  function startListening() {
+    const Recognition = voiceEnv.SpeechRecognition ?? voiceEnv.webkitSpeechRecognition;
+    if (!Recognition || session) {
+      return;
+    }
+    const started = { recognition: null, base: input.value };
+    try {
+      const recognition = new Recognition();
+      started.recognition = recognition;
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = readVoiceLanguage(getStorage) || voiceEnv.navigator?.language || '';
+      recognition.onresult = (event) => {
+        if (session !== started) {
+          return;
+        }
+        let heard = '';
+        let final = true;
+        for (let index = 0; index < event.results.length; index += 1) {
+          heard += event.results[index][0].transcript;
+          final &&= event.results[index].isFinal;
+        }
+        heard = final ? heard.trimEnd().replace(/\.$/, '') : heard;
+        const head = started.base.trimEnd();
+        const spoken = heard.trim();
+        show(spoken === '' ? started.base : (head === '' ? spoken : `${head} ${spoken}`));
+      };
+      recognition.onerror = (event) => {
+        if (session === started) {
+          reportVoiceError(event.error);
+        }
+      };
+      recognition.onend = () => endSession(started, true);
+      session = started;
+      recognition.start();
+    }
+    catch {
+      session = null;
+      return;
+    }
+    updateMic();
+    say(STRINGS.listening);
+  }
+
+  mic.addEventListener('click', () => {
+    if (session) {
+      stopListening();
+    }
+    else {
+      startListening();
+    }
+  });
+  // Escape ends listening first, before it can clear the field or close anything around the add bar.
+  element.addEventListener('keydown', (event) => {
+    if (session && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      stopListening();
+    }
+  }, true);
+  // A hidden page cannot hear, and the browser would end the session unannounced.
+  const onVisibility = () => {
+    if (doc.hidden) {
+      stopListening();
+    }
+  };
+  doc.addEventListener('visibilitychange', onVisibility);
+  // The setting lives in the storage, so another tab changes it through the storage event.
+  const onStorage = (event) => {
+    if (event.key === null || event.key === VOICE_KEY) {
+      syncVoice();
+    }
+  };
+  voiceEnv.addEventListener?.('storage', onStorage);
+
   /** Create the task from the parsed text, once at a time; the Add button and its shortcuts share this path. */
   async function add() {
     const parsed = parse(input.value);
@@ -304,6 +532,8 @@ export function createAddBar({
     if (!description || busy || readOnly) {
       return;
     }
+    // A session still running would refill the field once the task is added.
+    stopListening({ abort: true });
     busy = true;
     try {
       await onAdd(description, { due, listIds: tagged.map((list) => list.id), recurrence });
@@ -328,6 +558,8 @@ export function createAddBar({
   });
   // Typing reports the text once it pauses, so a word runs one query, not one per key (`TEC-16`).
   input.addEventListener('input', () => {
+    // Typing while listening ends the session at once, so a trailing result never overwrites the typing.
+    stopListening({ abort: true });
     updateCounter();
     updateLabels();
     reopen();
@@ -335,7 +567,10 @@ export function createAddBar({
     timer = setTimeout(emit, SEARCH_DELAY_MS);
   });
   // Settings may change the choice while this view stays mounted, so focus reads it again.
-  input.addEventListener('focus', updateShortcuts);
+  input.addEventListener('focus', () => {
+    updateShortcuts();
+    syncVoice();
+  });
   input.addEventListener('click', reopen);
   input.addEventListener('keyup', (event) => {
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
@@ -396,6 +631,7 @@ export function createAddBar({
   updateCounter();
   updateLabels();
   updateShortcuts();
+  syncVoice();
 
   return {
     element, input,
@@ -408,6 +644,8 @@ export function createAddBar({
       clearTimeout(timer);
       timer = null;
       if (input.value !== next) {
+        // A session still running would write its old text over the new one.
+        stopListening({ abort: true });
         input.value = next;
         updateCounter();
         updateLabels();
@@ -463,6 +701,13 @@ export function createAddBar({
 
     /** Report text still waiting, so the session keeps it. */
     destroy() {
+      stopListening({ abort: true });
+      watcher?.stop();
+      watcher = null;
+      doc.removeEventListener('visibilitychange', onVisibility);
+      voiceEnv.removeEventListener?.('storage', onStorage);
+      announcer?.destroy();
+      announcer = null;
       if (timer !== null) {
         emit();
       }

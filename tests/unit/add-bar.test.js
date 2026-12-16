@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseQuickAdd, suggestTags } from '../../src/js/core/quick-add.js';
+import { writeVoiceEnabled, writeVoiceLanguage } from '../../src/js/core/preferences.js';
 import { createAddBar, createAddHint, newTaskInput } from '../../src/js/views/add-bar.js';
 
 describe('createAddBar', () => {
@@ -736,5 +737,528 @@ describe('newTaskInput', () => {
     });
     expect(newTaskInput('Water', { due: null, recurrence: { unit: 'day', interval: 1, startDate: null, endDate: null, endCount: 3 } }))
       .toEqual({ description: 'Water', 'lifecycle-rules': { 'recurrence-unit': 'day', 'recurrence-interval': 1, 'recurrence-end-count': 3, timezone: zone } });
+  });
+});
+
+/** A recognition that a test drives by hand: it records its settings and calls, and says only what the test makes it say. */
+class FakeRecognition {
+  static instances = [];
+
+  static startError = null;
+
+  /** Whether `stop` and `abort` leave the end to the test, as a real engine does, which finalizes what it heard first. */
+  static deferEnd = false;
+
+  constructor() {
+    this.stopCalls = 0;
+    this.abortCalls = 0;
+    this.startCalls = 0;
+    FakeRecognition.instances.push(this);
+  }
+
+  start() {
+    if (FakeRecognition.startError) {
+      throw FakeRecognition.startError;
+    }
+    this.startCalls += 1;
+  }
+
+  stop() {
+    this.stopCalls += 1;
+    if (!FakeRecognition.deferEnd) {
+      this.end();
+    }
+  }
+
+  abort() {
+    this.abortCalls += 1;
+    if (!FakeRecognition.deferEnd) {
+      this.end();
+    }
+  }
+
+  /** Report what is heard so far: one `{transcript, isFinal}` per result. */
+  say(...heard) {
+    const results = heard.map(({ transcript, isFinal }) => Object.assign([{ transcript }], { isFinal }));
+    this.onresult?.({ resultIndex: 0, results });
+  }
+
+  fail(error) {
+    this.onerror?.({ error });
+  }
+
+  end() {
+    this.onend?.();
+  }
+}
+
+describe('createAddBar voice input (VOI-9 to VOI-12)', () => {
+  let onAdd;
+  let onSearch;
+  let toaster;
+  let env;
+  let permission;
+  let queries;
+  let bar;
+
+  /** A window-like target with speech recognition, a connection, and a microphone permission the test can change. */
+  function makeEnv({ recognition = FakeRecognition, secure = true, online = true, language = 'en-GB' } = {}) {
+    const target = new EventTarget();
+    permission = Object.assign(new EventTarget(), { state: 'prompt' });
+    queries = 0;
+    return Object.assign(target, {
+      SpeechRecognition: recognition,
+      isSecureContext: secure,
+      navigator: {
+        onLine: online,
+        language,
+        permissions: {
+          query: async () => {
+            queries += 1;
+            return permission;
+          },
+        },
+      },
+    });
+  }
+
+  function make(options = {}) {
+    document.body.innerHTML = '';
+    bar = createAddBar({ document, onAdd, onSearch, toaster, voiceEnv: env, ...options });
+    document.body.append(bar.element);
+    return bar;
+  }
+
+  const mic = () => bar.element.querySelector('.add-bar__mic');
+  const recognition = () => FakeRecognition.instances.at(-1);
+  const polite = () => document.querySelector('[data-live-region="polite"]')?.textContent;
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  beforeEach(() => {
+    localStorage.clear();
+    FakeRecognition.instances = [];
+    FakeRecognition.startError = null;
+    FakeRecognition.deferEnd = false;
+    onAdd = vi.fn(async () => {});
+    onSearch = vi.fn();
+    toaster = { show: vi.fn() };
+    env = makeEnv();
+    writeVoiceEnabled(true);
+  });
+
+  afterEach(() => {
+    bar?.destroy();
+    document.body.innerHTML = '';
+  });
+
+  describe('visibility', () => {
+    it('shows no microphone while voice input is off, whatever the browser offers', () => {
+      localStorage.clear();
+      make();
+      expect(mic()).toBeNull();
+      expect(bar.element.querySelector('.add-bar__field--voice')).toBeNull();
+      expect(queries).toBe(0);
+    });
+
+    it('shows a toggle at the trailing edge of the field while voice input is on and available', () => {
+      make();
+      const button = mic();
+      expect(button).not.toBeNull();
+      expect(button.closest('.add-bar__field')).toBe(bar.element.querySelector('.add-bar__field'));
+      expect(button.closest('.add-bar__field').classList.contains('add-bar__field--voice')).toBe(true);
+      expect(button.type).toBe('button');
+      expect(button.classList.contains('icon-button')).toBe(true);
+      expect(button.getAttribute('aria-label')).toBe('Start voice input');
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      expect(button.querySelector('svg use').getAttribute('href')).toMatch(/icons\.svg#mic$/);
+    });
+
+    it('keeps the Add button the submit button of the form', () => {
+      make();
+      expect(bar.element.querySelector('button[type="submit"]').textContent.trim()).toBe('Add');
+      expect(bar.element.querySelector('button[type="submit"]')).not.toBe(mic());
+    });
+
+    it.each([
+      ['no speech recognition', () => makeEnv({ recognition: null })],
+      ['an insecure page', () => makeEnv({ secure: false })],
+      ['no connection', () => makeEnv({ online: false })],
+    ])('shows no microphone with %s', (_name, build) => {
+      env = build();
+      make();
+      expect(mic()).toBeNull();
+    });
+
+    it('hides the microphone at once when the connection drops, and shows it again when it returns', () => {
+      make();
+      expect(mic()).not.toBeNull();
+      env.navigator.onLine = false;
+      env.dispatchEvent(new Event('offline'));
+      expect(mic()).toBeNull();
+      expect(bar.element.querySelector('.add-bar__field--voice')).toBeNull();
+      env.navigator.onLine = true;
+      env.dispatchEvent(new Event('online'));
+      expect(mic()).not.toBeNull();
+    });
+
+    it('hides the microphone when the permission is denied, and shows it when it is allowed again', async () => {
+      make();
+      await flush();
+      permission.state = 'denied';
+      permission.dispatchEvent(new Event('change'));
+      expect(mic()).toBeNull();
+      permission.state = 'granted';
+      permission.dispatchEvent(new Event('change'));
+      expect(mic()).not.toBeNull();
+    });
+
+    it('follows the setting at once when another tab changes it', () => {
+      localStorage.clear();
+      make();
+      expect(mic()).toBeNull();
+      writeVoiceEnabled(true);
+      env.dispatchEvent(Object.assign(new Event('storage'), { key: 'todos.voice.enabled' }));
+      expect(mic()).not.toBeNull();
+      writeVoiceEnabled(false);
+      env.dispatchEvent(Object.assign(new Event('storage'), { key: 'todos.voice.enabled' }));
+      expect(mic()).toBeNull();
+    });
+
+    it('reads the setting again when the field takes the focus', () => {
+      localStorage.clear();
+      make();
+      writeVoiceEnabled(true);
+      bar.input.dispatchEvent(new Event('focus'));
+      expect(mic()).not.toBeNull();
+    });
+
+    it('shows the microphone to a viewer, who can search by voice (VO-14)', () => {
+      make({ viewer: true });
+      expect(mic()).not.toBeNull();
+      bar.setViewer(false);
+      expect(mic()).not.toBeNull();
+    });
+  });
+
+  describe('listening', () => {
+    it('starts one utterance with interim results in the voice language', () => {
+      writeVoiceLanguage('nl-BE');
+      make();
+      mic().click();
+      const heard = recognition();
+      expect(FakeRecognition.instances).toHaveLength(1);
+      expect(heard.startCalls).toBe(1);
+      expect(heard.continuous).toBe(false);
+      expect(heard.interimResults).toBe(true);
+      expect(heard.lang).toBe('nl-BE');
+    });
+
+    it('falls back to the browser language', () => {
+      make();
+      mic().click();
+      expect(recognition().lang).toBe('en-GB');
+    });
+
+    it('shows a pressed toggle named Stop voice input, and announces the start politely', async () => {
+      make();
+      mic().click();
+      expect(mic().getAttribute('aria-pressed')).toBe('true');
+      expect(mic().getAttribute('aria-label')).toBe('Stop voice input');
+      await vi.waitFor(() => expect(polite()).toBe('Listening.'));
+      expect(document.querySelector('[data-live-region="polite"]').getAttribute('aria-live')).toBe('polite');
+    });
+
+    it('stops with a second click, and announces the end politely', async () => {
+      make();
+      mic().click();
+      mic().click();
+      expect(recognition().stopCalls).toBe(1);
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      expect(mic().getAttribute('aria-label')).toBe('Start voice input');
+      await vi.waitFor(() => expect(polite()).toBe('Stopped listening.'));
+    });
+
+    it('stops with Escape, keeps the dictated text, and does not clear the field', () => {
+      make();
+      bar.input.focus();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: false });
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      bar.input.dispatchEvent(escape);
+      expect(recognition().stopCalls).toBe(1);
+      expect(escape.defaultPrevented).toBe(true);
+      expect(bar.input.value).toBe('buy paint');
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      bar.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(bar.input.value).toBe('');
+    });
+
+    it('stops with Escape from the microphone button too', () => {
+      make();
+      mic().focus();
+      mic().click();
+      mic().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      expect(recognition().stopCalls).toBe(1);
+    });
+
+    it('returns the focus to the field when listening ends, with the caret at the end', () => {
+      make();
+      mic().focus();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      recognition().end();
+      expect(document.activeElement).toBe(bar.input);
+      expect(bar.input.selectionStart).toBe('buy paint'.length);
+    });
+
+    it('aborts when the user types while listening, so a trailing result never overwrites the typing or moves the caret', () => {
+      FakeRecognition.deferEnd = true;
+      make();
+      bar.input.focus();
+      mic().click();
+      recognition().say({ transcript: 'buy pa', isFinal: false });
+      bar.input.value = 'typed';
+      bar.input.setSelectionRange(2, 2);
+      bar.input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(recognition().abortCalls).toBe(1);
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('typed');
+      expect(bar.input.selectionStart).toBe(2);
+    });
+
+    it('aborts when Add is pressed while listening, so a trailing result never refills the cleared field', async () => {
+      FakeRecognition.deferEnd = true;
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: false });
+      bar.element.querySelector('button[type="submit"]').click();
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(bar.input.value).toBe(''));
+      expect(recognition().abortCalls).toBe(1);
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('');
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('aborts when Enter adds while listening', async () => {
+      FakeRecognition.deferEnd = true;
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: false });
+      bar.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      await vi.waitFor(() => expect(bar.input.value).toBe(''));
+      expect(recognition().abortCalls).toBe(1);
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      expect(bar.input.value).toBe('');
+    });
+
+    it('keeps listening when Add is pressed with nothing to add', () => {
+      make();
+      mic().click();
+      bar.element.querySelector('button[type="submit"]').click();
+      expect(recognition().abortCalls).toBe(0);
+      expect(mic().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('aborts when the text is set from outside while listening, so a trailing result never overwrites a Reset', () => {
+      FakeRecognition.deferEnd = true;
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy', isFinal: false });
+      bar.setText('other');
+      expect(recognition().abortCalls).toBe(1);
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('other');
+    });
+
+    it('keeps listening when the view sets the text it already shows', () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy', isFinal: false });
+      bar.setText('buy');
+      expect(recognition().abortCalls).toBe(0);
+      expect(mic().getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('stops when the view closes, without taking the focus', () => {
+      make();
+      const other = document.body.appendChild(document.createElement('button'));
+      mic().click();
+      other.focus();
+      const heard = recognition();
+      bar.destroy();
+      expect(heard.abortCalls + heard.stopCalls).toBe(1);
+      expect(document.activeElement).toBe(other);
+    });
+
+    it('stops when the page is hidden', () => {
+      make();
+      mic().click();
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+      try {
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(recognition().stopCalls).toBe(1);
+      }
+      finally {
+        delete document.hidden;
+      }
+    });
+
+    it('stops when voice input turns off or becomes unavailable, and removes the microphone', () => {
+      make();
+      mic().click();
+      env.navigator.onLine = false;
+      env.dispatchEvent(new Event('offline'));
+      expect(recognition().abortCalls + recognition().stopCalls).toBe(1);
+      expect(mic()).toBeNull();
+    });
+
+    it('stays idle when the browser refuses to start', () => {
+      FakeRecognition.startError = new DOMException('already started', 'InvalidStateError');
+      make();
+      mic().click();
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+      expect(toaster.show).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('dictated text', () => {
+    it('streams interim text into an empty field', () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy pai', isFinal: false });
+      expect(bar.input.value).toBe('buy pai');
+      recognition().say({ transcript: 'buy paint', isFinal: false });
+      expect(bar.input.value).toBe('buy paint');
+    });
+
+    it('puts the speech after the existing text, separated by one space, and replaces it as it grows', () => {
+      make({ text: 'Call Sam ' });
+      mic().click();
+      recognition().say({ transcript: ' tomorrow', isFinal: false });
+      expect(bar.input.value).toBe('Call Sam tomorrow');
+      recognition().say({ transcript: ' tomorrow at noon', isFinal: false });
+      expect(bar.input.value).toBe('Call Sam tomorrow at noon');
+    });
+
+    it('joins several results of one utterance', () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: true }, { transcript: ' and brushes', isFinal: false });
+      expect(bar.input.value).toBe('buy paint and brushes');
+    });
+
+    it('drops one trailing period from the final text only', () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint.', isFinal: false });
+      expect(bar.input.value).toBe('buy paint.');
+      recognition().say({ transcript: 'buy paint.', isFinal: true });
+      expect(bar.input.value).toBe('buy paint');
+      recognition().end();
+      mic().click();
+      recognition().say({ transcript: 'wait...', isFinal: true });
+      expect(bar.input.value).toBe('buy paint wait..');
+    });
+
+    it('stops at 500 characters', () => {
+      make({ text: 'a'.repeat(495) });
+      mic().click();
+      recognition().say({ transcript: 'bbbbbbbbbb', isFinal: true });
+      expect(bar.input.value).toHaveLength(500);
+      expect(bar.input.value.endsWith(' bbbb')).toBe(true);
+      expect(bar.element.querySelector('.add-bar__counter').textContent).toBe('500 / 500');
+    });
+
+    it('searches and previews like typed text, once the speech pauses', async () => {
+      make({ text: 'Pay [due: tomorrow]' });
+      expect(bar.element.querySelector('.add-bar__preview').textContent).toContain('Due');
+      mic().click();
+      recognition().say({ transcript: 'rent', isFinal: false });
+      expect(bar.input.value).toBe('Pay [due: tomorrow] rent');
+      expect(bar.element.querySelector('.add-bar__preview').textContent).toContain('Due');
+      expect(onSearch).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(onSearch).toHaveBeenCalledWith('Pay [due: tomorrow] rent'));
+      expect(onSearch).toHaveBeenCalledTimes(1);
+    });
+
+    it('never adds a task, not even for a final result or when listening ends', async () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: true });
+      recognition().end();
+      await flush();
+      expect(onAdd).not.toHaveBeenCalled();
+      expect(bar.input.value).toBe('buy paint');
+    });
+
+    it('adds the dictated task only when Add is pressed, as for typed text', async () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint.', isFinal: true });
+      recognition().end();
+      bar.element.querySelector('button[type="submit"]').click();
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
+      expect(onAdd).toHaveBeenCalledWith('buy paint', { due: null, listIds: [], recurrence: null });
+    });
+  });
+
+  describe('errors', () => {
+    it.each(['not-allowed', 'service-not-allowed'])('shows a toast for %s and checks the availability again', async (error) => {
+      make();
+      await flush();
+      const before = queries;
+      mic().click();
+      permission.state = 'denied';
+      recognition().fail(error);
+      recognition().end();
+      await vi.waitFor(() => expect(queries).toBeGreaterThan(before));
+      expect(toaster.show).toHaveBeenCalledTimes(1);
+      expect(toaster.show.mock.calls[0][0]).toMatch(/microphone/i);
+      await vi.waitFor(() => expect(mic()).toBeNull());
+    });
+
+    it('shows a toast for a network error', () => {
+      make();
+      mic().click();
+      recognition().fail('network');
+      recognition().end();
+      expect(toaster.show).toHaveBeenCalledTimes(1);
+      expect(toaster.show.mock.calls[0][0]).toMatch(/connection/i);
+      expect(mic()).not.toBeNull();
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it.each(['no-speech', 'aborted'])('stays silent for %s', (error) => {
+      make();
+      mic().click();
+      recognition().fail(error);
+      recognition().end();
+      expect(toaster.show).not.toHaveBeenCalled();
+      expect(mic().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('shows a general toast for any other error, so a failure is never silent', () => {
+      make();
+      mic().click();
+      recognition().fail('audio-capture');
+      recognition().end();
+      expect(toaster.show).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the text that was dictated before an error', () => {
+      make();
+      mic().click();
+      recognition().say({ transcript: 'buy paint', isFinal: false });
+      recognition().fail('network');
+      recognition().end();
+      expect(bar.input.value).toBe('buy paint');
+    });
   });
 });

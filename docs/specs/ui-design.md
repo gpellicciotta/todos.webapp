@@ -1819,6 +1819,7 @@ Settings is one page with these sections:
     The toggle is a plain `.icon-button` at the trailing edge inside the field; its glyph sits as far from the edge as the text sits from the start.
     Listening is the pressed toggle: the app's selected ground, inset in the touch target and clear of the field border, with a primary border and glyph; the interim text streams into the field and the list filters as for typed text.
     With voice input off, or unavailable, the field has no toggle and no reserved space.
+    A refused microphone, a lost connection, and any other failure show a toast (`VOI-13`); a silence stays quiet.
 
 - Daily email digest: sits after Reminders and before Calendar feed, reachable via `#/settings?section=daily-digest` (`DIG-1` to `DIG-6`).
   - **[Decided]** Local mode shows the section with a brief hint and a Connect link to `#/connect` (`DIG-2`).
