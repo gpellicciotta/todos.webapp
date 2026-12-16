@@ -29,3 +29,18 @@ Screenshots in screenshots/: before-{390,1280}.png (voice off), after-idle-*, af
 
 ## Manual
 Real speech playback cannot be automated; the reviewer tries Chrome and a phone.
+
+## Review round 1 rework
+```text
+$ npx vitest run tests/unit/add-bar.test.js  (new tests against the old code)
+      Tests  4 failed | 99 passed (103)
+$ npx vitest run  (with the fix)
+ Test Files  97 passed (97)
+      Tests  2921 passed (2921)
+$ npx playwright test voice-input add-bar-lists all-tasks list.spec
+  100 passed (1.8m)
+$ npx eslint .
+(no output, exit 0)
+$ node scripts/check-sw-version.mjs
+OK: 186 precached files match VERSION 2026-12-16.2.
+```
