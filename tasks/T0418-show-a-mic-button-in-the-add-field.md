@@ -14,6 +14,9 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1240.1, input: 508508, output: 69401, cache_read: 15551768}
 work_duration: 23.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-16T07:31:40Z"
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
 
@@ -61,4 +64,7 @@ Voice never adds a task by itself.
 
 - [2026-12-16] **[Visual]**
   Before: add field without a microphone ([390](T0418-show-a-mic-button-in-the-add-field/screenshots/before-390.png), [1280](T0418-show-a-mic-button-in-the-add-field/screenshots/before-1280.png)). After: idle and listening ([390 idle](T0418-show-a-mic-button-in-the-add-field/screenshots/after-idle-390.png), [1280 idle](T0418-show-a-mic-button-in-the-add-field/screenshots/after-idle-1280.png), [390 listening](T0418-show-a-mic-button-in-the-add-field/screenshots/after-listening-390.png), [1280 listening](T0418-show-a-mic-button-in-the-add-field/screenshots/after-listening-1280.png)).
+
+- [2026-12-16] **[Review]**
+  Round 1 requested (mode: agent).
 
