@@ -16,6 +16,7 @@ usage:
   preview: {turns: 1, duration_s: 169.4, input: 118765, output: 13914, cache_read: 1224973}
 previewed_by: "@gemini"
 preview_session: antigravity-20261216-b388f2
+work_duration: 174.4
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
 
