@@ -62,3 +62,9 @@ The owner confirms the phrase rules in the technical spec before work starts.
 - [2026-12-16] **[Doc]**
   Documented VOI-14 in requirements, updated Help FAQ voice section, and recorded the change in CHANGELOG.
 
+- [2026-12-16] **[Verify]**
+  All affected unit tests, Playwright voice-input tests, ESLint, and service worker checks passed; recorded proof.
+  - Files touched: 8.
+  - Lines touched: 119.
+  - Reopenings: 0.
+
