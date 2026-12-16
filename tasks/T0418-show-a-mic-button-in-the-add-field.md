@@ -47,3 +47,6 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Verify]**
   Unit tests 2916 passed, all 668 Playwright tests passed, lint clean, service worker check OK; proof in validation-proof.md.
 
+- [2026-12-16] **[Visual]**
+  Saved before and after screenshots at 390 and 1280 px in the companion screenshots folder.
+
