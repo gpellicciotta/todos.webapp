@@ -5,9 +5,9 @@ session: antigravity-20261216-b28c44
 needs: []
 branch: task/T0460-keep-hover-active-pressed-and-focus-states-of
 worktree: .plan/work/T0460-keep-hover-active-pressed-and-focus-states-of
-status: active
+status: completed
 started_at: "2026-12-16T08:50:56Z"
-ended_at: —
+ended_at: "2026-12-16T09:23:03Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-16T09:18:21Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261216-2e253b
 work_duration: 1926.2
+completion-commit: 3c1de21621babdee25bc192ec4dad968b04e780d
 ---
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
@@ -75,4 +76,7 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 - [2026-12-16] **[Review]**
   Round 1 approved by @gemini: Approved.
   - Findings: [review-findings-1.md](T0460-keep-hover-active-pressed-and-focus-states-of/review-findings-1.md).
+
+- [2026-12-16] **[Complete]**
+  Task completed successfully.
 
