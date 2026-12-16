@@ -230,6 +230,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
   Each clause converts only when `parseQuickAdd` reads the tag cleanly and a `list` clause names an addable list.
   Conversion normalizes `a.m.` and `p.m.`, drops `at`, reads number words one to twelve, and ignores commas and periods.
   Interim text, viewers, and non-English languages stay plain dictation; converted text stays editable and shows the quick-add preview.
+- VOI-15: Where `SpeechRecognition.available` exists, Settings adds an **On this device only** switch (`todos.voice.on-device`, off by default, never synced).
+  When on, recognition sets `processLocally` to `true`, never falls back to a server, and keeps working offline.
+  The microphone shows only when `available()` answers `available` for the chosen language.
+  Settings shows `Ready`, a **Download language** button calling `install()`, `Download in progress`, or `This language cannot run on this device`.
 
 ### List View
 - LV-1: The list view shows all tasks of one list, with the list name and description.

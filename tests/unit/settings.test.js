@@ -108,14 +108,26 @@ describe('Voice input in Settings', () => {
    * @param {object} [options] what the browser offers
    * @returns {{env: EventTarget, permission: EventTarget}} the window and its microphone permission status
    */
-  function makeVoiceEnv({ recognition = true, secure = true, online = true, state = 'prompt' } = {}) {
+  function makeVoiceEnv({ recognition = true, secure = true, online = true, state = 'prompt', language = 'en-US', available = null, install = null } = {}) {
     const env = new EventTarget();
     const permission = Object.assign(new EventTarget(), { state });
     if (recognition) {
-      env.webkitSpeechRecognition = function Recognition() {};
+      if (available !== null || install !== null) {
+        class Recognition {}
+        if (available !== null) {
+          Recognition.available = available;
+        }
+        if (install !== null) {
+          Recognition.install = install;
+        }
+        env.SpeechRecognition = Recognition;
+      }
+      else {
+        env.webkitSpeechRecognition = function Recognition() {};
+      }
     }
     env.isSecureContext = secure;
-    env.navigator = { onLine: online, permissions: { query: vi.fn(async () => permission) } };
+    env.navigator = { onLine: online, language, permissions: { query: vi.fn(async () => permission) } };
     return { env, permission };
   }
 
@@ -261,6 +273,121 @@ describe('Voice input in Settings', () => {
     const { view, env, screen } = mountVoice();
     screen.destroy();
     env.navigator.onLine = false;
+    env.dispatchEvent(new Event('offline'));
+    expect(statusOf(view).hidden).toBe(true);
+  });
+
+  const onDeviceOf = (view) => view.querySelector('[data-voice="on-device"]');
+  const packStatusOf = (view) => view.querySelector('[data-voice="pack-status"]');
+  const downloadOf = (view) => view.querySelector('[data-voice="download"]');
+
+  it('hides On this device only where SpeechRecognition.available does not exist', () => {
+    const { view } = mountVoice();
+    expect(onDeviceOf(view)).toBeNull();
+  });
+
+  it('shows On this device only off by default, disabled until voice input is on, and stores todos.voice.on-device', async () => {
+    const available = vi.fn(async () => 'available');
+    const { view, data } = mountVoice({ available });
+    expect(onDeviceOf(view)).not.toBeNull();
+    expect(onDeviceOf(view).getAttribute('role')).toBe('switch');
+    expect(onDeviceOf(view).checked).toBe(false);
+    expect(onDeviceOf(view).disabled).toBe(true);
+    expect(packStatusOf(view).hidden).toBe(true);
+    expect(downloadOf(view).closest('.settings__actions').hidden).toBe(true);
+
+    switchOf(view).click();
+    expect(onDeviceOf(view).disabled).toBe(false);
+    onDeviceOf(view).click();
+    await settle();
+    expect(onDeviceOf(view).checked).toBe(true);
+    expect(data.get('todos.voice.on-device')).toBe('true');
+    expect(data.has('settings.pending')).toBe(false);
+    expect(packStatusOf(view).hidden).toBe(false);
+    expect(packStatusOf(view).textContent).toBe('Ready');
+  });
+
+  it.each([
+    ['available', 'Ready', false],
+    ['downloadable', '', true],
+    ['downloading', 'Download in progress', false],
+    ['unavailable', 'This language cannot run on this device', false],
+  ])('shows the language pack UI for available() = %s', async (state, text, showDownload) => {
+    const available = vi.fn(async () => state);
+    const { view } = mountVoice({ available, install: vi.fn(async () => true) }, {
+      'todos.voice.enabled': 'true',
+      'todos.voice.on-device': 'true',
+      'todos.voice.language': '"en-US"',
+    });
+    await settle();
+    expect(available).toHaveBeenCalledWith({ langs: ['en-US'], processLocally: true });
+    expect(packStatusOf(view).hidden).toBe(!text);
+    if (text) {
+      expect(packStatusOf(view).textContent).toBe(text);
+    }
+    expect(downloadOf(view).closest('.settings__actions').hidden).toBe(!showDownload);
+    expect(downloadOf(view).textContent).toBe('Download language');
+  });
+
+  it('downloads the language pack on click and moves from Download in progress to Ready', async () => {
+    let state = 'downloadable';
+    let finishInstall;
+    const available = vi.fn(async () => state);
+    const install = vi.fn(() => new Promise((resolve) => {
+      finishInstall = resolve;
+    }));
+    const { view } = mountVoice({ available, install }, {
+      'todos.voice.enabled': 'true',
+      'todos.voice.on-device': 'true',
+      'todos.voice.language': '"nl-BE"',
+    });
+    await settle();
+    downloadOf(view).click();
+    expect(install).toHaveBeenCalledWith({ langs: ['nl-BE'], processLocally: true });
+    expect(packStatusOf(view).hidden).toBe(false);
+    expect(packStatusOf(view).textContent).toBe('Download in progress');
+    expect(downloadOf(view).closest('.settings__actions').hidden).toBe(true);
+
+    state = 'available';
+    finishInstall(true);
+    await settle();
+    expect(packStatusOf(view).textContent).toBe('Ready');
+    expect(downloadOf(view).closest('.settings__actions').hidden).toBe(true);
+  });
+
+  it('shows a toast and restores Download language when install() fails or rejects', async () => {
+    for (const install of [vi.fn(async () => false), vi.fn(async () => {
+      throw new Error('disk full');
+    })]) {
+      document.body.replaceChildren();
+      const { view, toaster } = mountVoice({ available: vi.fn(async () => 'downloadable'), install }, {
+        'todos.voice.enabled': 'true',
+        'todos.voice.on-device': 'true',
+        'todos.voice.language': '"en-US"',
+      });
+      await settle();
+      downloadOf(view).click();
+      await settle();
+      expect(toaster.show).toHaveBeenCalledWith(expect.stringContaining('could not be downloaded'));
+      expect(downloadOf(view).closest('.settings__actions').hidden).toBe(false);
+      expect(packStatusOf(view).hidden).toBe(true);
+    }
+  });
+
+  it('rechecks language pack availability when the language changes and hides offline status while on-device is on', async () => {
+    const available = vi.fn(async ({ langs }) => (langs[0] === 'fr-FR' ? 'unavailable' : 'available'));
+    const { view, env } = mountVoice({ available, online: false }, {
+      'todos.voice.enabled': 'true',
+      'todos.voice.on-device': 'true',
+      'todos.voice.language': '"en-US"',
+    });
+    await settle();
+    expect(statusOf(view).hidden).toBe(true);
+    expect(packStatusOf(view).textContent).toBe('Ready');
+    languageOf(view).value = 'fr-FR';
+    languageOf(view).dispatchEvent(new Event('change'));
+    await settle();
+    expect(packStatusOf(view).textContent).toBe('This language cannot run on this device');
     env.dispatchEvent(new Event('offline'));
     expect(statusOf(view).hidden).toBe(true);
   });

@@ -12,6 +12,7 @@ All notable changes to this project are documented here.
 - FrontEnd: Added a microphone toggle inside the add field while voice input is on and available; one press dictates one phrase into the field, and speech never adds a task.
 - Docs: Added VOI-13, the microphone error toasts, and the add field microphone to the style guide, gallery, and Help.
 - FrontEnd: Converted trailing spoken English list, due, and repeat clauses from final voice input into editable quick-add tags.
+- FrontEnd: Added an On this device only voice option with language pack downloads and offline dictation.
 
 ## v1.4.0 [released: 2026-12-13]
 - FrontEnd: Showed administrators an Admin Console item above Help in the user menu, linking to their server's `/admin/`.

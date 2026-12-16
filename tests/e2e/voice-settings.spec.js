@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectCloserThan, expectLeftAligned, expectStackedBelow } from './geometry.js';
+import { expectCloserThan, expectLeftAligned, expectRightAligned, expectStackedBelow } from './geometry.js';
 
 // Settings, Voice input: off by default, a language choice that persists, and the reason when this device cannot use it.
 
@@ -134,6 +134,141 @@ for (const width of [390, 1280]) {
     await expectStackedBelow(field.locator('label'), field.locator('select'), { label: 'select below its label' });
     await expectLeftAligned(field.locator('label'), field.locator('select'), { label: 'label and select share the left edge' });
     await expectCloserThan(section.locator('.switch'), hint, page.locator('section[aria-labelledby="settings-daily-digest"]'), { label: 'hint closer to its switch than the next section' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(problems).toEqual([]);
+  });
+}
+
+/**
+ * Install a fake SpeechRecognition with on-device available()/install() and dictation recording.
+ * @param {import('@playwright/test').Page} page the page
+ * @param {Record<string, string>} initial initial pack states by language code
+ */
+async function stubOnDeviceRecognition(page, initial) {
+  await page.addInitScript((states) => {
+    const key = 'fake-voice-packs';
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, JSON.stringify(states));
+    }
+    const readStates = () => JSON.parse(sessionStorage.getItem(key) ?? '{}');
+    const writeStates = (next) => sessionStorage.setItem(key, JSON.stringify(next));
+    window.recognitions = [];
+    window.SpeechRecognition = class FakeOnDeviceRecognition {
+      constructor() {
+        this.processLocally = false;
+        window.recognitions.push(this);
+      }
+
+      static async available({ langs }) {
+        const lang = langs?.[0] ?? '';
+        return readStates()[lang] ?? 'unavailable';
+      }
+
+      static async install({ langs }) {
+        const lang = langs?.[0] ?? '';
+        const next = readStates();
+        next[lang] = 'available';
+        writeStates(next);
+        return true;
+      }
+
+      start() {}
+
+      stop() {
+        this.onend?.();
+      }
+
+      abort() {
+        this.onend?.();
+      }
+
+      say(transcript, isFinal) {
+        this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript }], { isFinal })] });
+      }
+    };
+    window.webkitSpeechRecognition = window.SpeechRecognition;
+  }, initial);
+}
+
+test('hides On this device only when SpeechRecognition.available is absent', async ({ page }) => {
+  const problems = watch(page);
+  await stubRecognition(page, true);
+  const section = await openVoice(page);
+  await expect(section.getByRole('switch', { name: 'On this device only' })).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+test('downloads a language pack in Settings, then dictates on device while offline', async ({ page, context }) => {
+  const problems = watch(page);
+  await stubOnDeviceRecognition(page, { 'en-US': 'downloadable', 'fr-FR': 'downloading', 'de-DE': 'unavailable' });
+  const section = await openVoice(page);
+  await section.getByRole('switch', { name: 'Voice input' }).click();
+  await section.getByLabel('Language').selectOption('en-US');
+  const onDevice = section.getByRole('switch', { name: 'On this device only' });
+  await expect(onDevice).toBeVisible();
+  await onDevice.click();
+
+  const download = section.getByRole('button', { name: 'Download language' });
+  await expect(download).toBeVisible();
+  await section.getByLabel('Language').selectOption('fr-FR');
+  await expect(section.locator('[data-voice="pack-status"]')).toHaveText('Download in progress');
+  await section.getByLabel('Language').selectOption('de-DE');
+  await expect(section.locator('[data-voice="pack-status"]')).toHaveText('This language cannot run on this device');
+  await section.getByLabel('Language').selectOption('en-US');
+  await expect(download).toBeVisible();
+
+  await download.click();
+  await expect(section.locator('[data-voice="pack-status"]')).toHaveText('Ready');
+  await expect(download).toBeHidden();
+  expect(await page.evaluate(() => [localStorage.getItem('todos.voice.on-device'), localStorage.getItem('settings.pending')])).toEqual(['true', null]);
+
+  await context.setOffline(true);
+  await expect(section.locator('[data-voice="status"]')).toBeHidden();
+
+  await page.evaluate(() => {
+    location.hash = '#/tasks';
+  });
+  const field = page.getByRole('combobox', { name: 'Search or add a task' });
+  await expect(field).toBeVisible();
+  const mic = page.getByRole('button', { name: 'Start voice input' });
+  await expect(mic).toBeVisible();
+  await mic.click();
+  await page.evaluate(() => {
+    const rec = window.recognitions.at(-1);
+    rec.say('Buy milk.', true);
+    rec.stop();
+  });
+  await expect(field).toHaveValue('Buy milk');
+  expect(await page.evaluate(() => ({
+    processLocally: window.recognitions.at(-1).processLocally,
+    lang: window.recognitions.at(-1).lang,
+  }))).toEqual({ processLocally: true, lang: 'en-US' });
+  await context.setOffline(false);
+  expect(problems).toEqual([]);
+});
+
+for (const width of [390, 1280]) {
+  test(`On this device only controls align at ${width}px`, async ({ page }) => {
+    const problems = watch(page);
+    await page.setViewportSize({ width, height: 900 });
+    await stubOnDeviceRecognition(page, { 'en-US': 'downloadable' });
+    const section = await openVoice(page);
+    await section.getByRole('switch', { name: 'Voice input' }).click();
+    await section.getByLabel('Language').selectOption('en-US');
+    await section.getByRole('switch', { name: 'On this device only' }).click();
+    const onDeviceRow = section.locator('.switch').nth(1);
+    const onDeviceHint = section.locator('#settings-voice-on-device-hint');
+    const download = section.getByRole('button', { name: 'Download language' });
+    const field = section.locator('.field');
+    await expect(download).toBeVisible();
+    await expectStackedBelow(field, onDeviceRow, { label: 'on-device switch below language' });
+    await expectLeftAligned(field, onDeviceRow, { label: 'on-device switch shares left edge with language' });
+    await expectStackedBelow(onDeviceRow, onDeviceHint, { label: 'on-device hint below its switch' });
+    await expectLeftAligned(onDeviceRow, onDeviceHint, { label: 'on-device hint shares left edge with switch' });
+    await expectStackedBelow(onDeviceHint, download, { label: 'download button below hint' });
+    await expectRightAligned(field, download, { label: 'download button right-aligned with section field' });
+    await expectCloserThan(onDeviceRow, onDeviceHint, page.locator('section[aria-labelledby="settings-daily-digest"]'), { label: 'on-device hint closer to switch than next section' });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(problems).toEqual([]);

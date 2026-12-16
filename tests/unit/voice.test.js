@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { VOICE_LANGUAGES, voiceStatus, watchVoice } from '../../src/js/core/voice.js';
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isSyncedSetting, readVoiceOnDevice, writeVoiceEnabled, writeVoiceLanguage, writeVoiceOnDevice } from '../../src/js/core/preferences.js';
+import {
+  VOICE_LANGUAGES, installVoiceLanguage, onDeviceAvailability, supportsOnDeviceVoice, voiceStatus, watchVoice,
+} from '../../src/js/core/voice.js';
+import { createAddBar } from '../../src/js/views/add-bar.js';
 
 /** @returns {Promise<void>} resolves once pending promises have run */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -158,5 +163,155 @@ describe('VOICE_LANGUAGES', () => {
     expect(VOICE_LANGUAGES.map((language) => language.code)).toEqual(['', 'en-US', 'en-GB', 'nl-BE', 'nl-NL', 'fr-FR', 'de-DE', 'it-IT', 'es-ES']);
     expect(VOICE_LANGUAGES[0].label).toBe('Browser default');
     expect(VOICE_LANGUAGES.every((language) => typeof language.label === 'string' && language.label.length > 0)).toBe(true);
+  });
+});
+
+describe('on-device voice input', () => {
+  afterEach(() => {
+    localStorage.clear();
+    document.body.innerHTML = '';
+  });
+
+  function makeOnDeviceEnv({ online = true, permission = 'prompt', language = 'en-US', available = async () => 'available', install = async () => true } = {}) {
+    const env = new EventTarget();
+    const perm = Object.assign(new EventTarget(), { state: permission });
+    const instances = [];
+    class Recognition {
+      constructor() {
+        this.processLocally = false;
+        this.startCalls = 0;
+        instances.push(this);
+      }
+
+      start() {
+        this.startCalls += 1;
+      }
+
+      stop() {
+        this.onend?.();
+      }
+
+      abort() {
+        this.onend?.();
+      }
+    }
+    if (available) {
+      Recognition.available = vi.fn(available);
+    }
+    if (install) {
+      Recognition.install = vi.fn(install);
+    }
+    env.SpeechRecognition = Recognition;
+    env.isSecureContext = true;
+    env.navigator = { onLine: online, language, permissions: { query: vi.fn(async () => perm) } };
+    return { env, perm, Recognition, instances };
+  }
+
+  it('detects SpeechRecognition.available only when it is a function', () => {
+    expect(supportsOnDeviceVoice(makeOnDeviceEnv().env)).toBe(true);
+    expect(supportsOnDeviceVoice(makeEnv().env)).toBe(false);
+    expect(supportsOnDeviceVoice(makeEnv({ recognition: false }).env)).toBe(false);
+  });
+
+  it.each(['available', 'downloadable', 'downloading', 'unavailable'])('returns %s from SpeechRecognition.available', async (state) => {
+    const { env, Recognition } = makeOnDeviceEnv({ available: async () => state });
+    expect(await onDeviceAvailability('nl-BE', env)).toBe(state);
+    expect(Recognition.available).toHaveBeenCalledWith({ langs: ['nl-BE'], processLocally: true });
+  });
+
+  it('falls back to navigator.language and treats missing or rejecting available() as unavailable', async () => {
+    const { env, Recognition } = makeOnDeviceEnv({ language: 'de-DE', available: async () => 'available' });
+    expect(await onDeviceAvailability('', env)).toBe('available');
+    expect(Recognition.available).toHaveBeenCalledWith({ langs: ['de-DE'], processLocally: true });
+    expect(await onDeviceAvailability('en-US', makeEnv().env)).toBe('unavailable');
+    const failing = makeOnDeviceEnv({ available: async () => {
+      throw new Error('blocked');
+    } });
+    expect(await onDeviceAvailability('en-US', failing.env)).toBe('unavailable');
+    const unknown = makeOnDeviceEnv({ available: async () => 'mystery' });
+    expect(await onDeviceAvailability('en-US', unknown.env)).toBe('unavailable');
+  });
+
+  it('calls SpeechRecognition.install and returns false when install fails, rejects, or is missing', async () => {
+    const ok = makeOnDeviceEnv({ install: async () => true });
+    expect(await installVoiceLanguage('fr-FR', ok.env)).toBe(true);
+    expect(ok.Recognition.install).toHaveBeenCalledWith({ langs: ['fr-FR'], processLocally: true });
+
+    const nope = makeOnDeviceEnv({ install: async () => false });
+    expect(await installVoiceLanguage('fr-FR', nope.env)).toBe(false);
+
+    const rejected = makeOnDeviceEnv({ install: async () => {
+      throw new DOMException('blocked', 'NotAllowedError');
+    } });
+    expect(await installVoiceLanguage('fr-FR', rejected.env)).toBe(false);
+
+    const missing = makeOnDeviceEnv({ install: null });
+    expect(await installVoiceLanguage('fr-FR', missing.env)).toBe(false);
+  });
+
+  it('keeps on-device voice available while offline and unavailable unless the pack is available', () => {
+    const { env } = makeOnDeviceEnv({ online: false });
+    expect(voiceStatus(env, 'prompt', { onDevice: true, pack: 'available' })).toEqual({ available: true, reason: null });
+    for (const pack of ['downloadable', 'downloading', 'unavailable']) {
+      expect(voiceStatus(env, 'prompt', { onDevice: true, pack })).toEqual({ available: false, reason: pack });
+    }
+    expect(voiceStatus(env, 'denied', { onDevice: true, pack: 'available' })).toEqual({ available: false, reason: 'blocked' });
+    expect(voiceStatus(makeEnv().env, 'prompt', { onDevice: true, pack: 'available' })).toEqual({ available: false, reason: 'unavailable' });
+  });
+
+  it('watches on-device availability, stays available offline, and refreshes via recheck()', async () => {
+    let state = 'downloadable';
+    const { env } = makeOnDeviceEnv({ online: false, available: async () => state });
+    const listener = vi.fn();
+    const watcher = watchVoice(listener, env, { onDevice: true, language: 'en-US' });
+    expect(watcher.status().available).toBe(false);
+    await settle();
+    expect(watcher.status()).toEqual({ available: false, reason: 'downloadable' });
+    expect(watcher.pack()).toBe('downloadable');
+
+    state = 'available';
+    await watcher.recheck();
+    expect(watcher.status()).toEqual({ available: true, reason: null });
+    expect(watcher.pack()).toBe('available');
+    env.dispatchEvent(new Event('offline'));
+    expect(watcher.status()).toEqual({ available: true, reason: null });
+    watcher.stop();
+  });
+
+  it('stores todos.voice.on-device off by default and out of account sync', () => {
+    const data = new Map();
+    const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: (k) => data.delete(k) };
+    expect(readVoiceOnDevice(() => storage)).toBe(false);
+    expect(isSyncedSetting('todos.voice.on-device')).toBe(false);
+    expect(writeVoiceOnDevice(true, () => storage)).toBe(true);
+    expect(data.get('todos.voice.on-device')).toBe('true');
+    expect(readVoiceOnDevice(() => storage)).toBe(true);
+    expect(writeVoiceOnDevice(false, () => storage)).toBe(true);
+    expect(readVoiceOnDevice(() => storage)).toBe(false);
+  });
+
+  it('sets processLocally on the add bar recognizer and shows the mic offline only when the pack is available', async () => {
+    writeVoiceEnabled(true);
+    writeVoiceLanguage('en-US');
+    writeVoiceOnDevice(true);
+
+    const downloadable = makeOnDeviceEnv({ online: false, available: async () => 'downloadable' });
+    const barHidden = createAddBar({ document, onAdd: vi.fn(), voiceEnv: downloadable.env });
+    document.body.append(barHidden.element);
+    await settle();
+    expect(barHidden.element.querySelector('.add-bar__mic')).toBeNull();
+    barHidden.destroy();
+
+    const ready = makeOnDeviceEnv({ online: false, available: async () => 'available' });
+    const bar = createAddBar({ document, onAdd: vi.fn(), voiceEnv: ready.env });
+    document.body.append(bar.element);
+    await settle();
+    const mic = bar.element.querySelector('.add-bar__mic');
+    expect(mic).not.toBeNull();
+    mic.click();
+    expect(ready.instances).toHaveLength(1);
+    expect(ready.instances[0].processLocally).toBe(true);
+    expect(ready.instances[0].lang).toBe('en-US');
+    bar.destroy();
   });
 });

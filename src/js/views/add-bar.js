@@ -29,13 +29,13 @@
  * once, and a denied microphone, a lost connection, and any other failure show a toast (`VOI-10`, `VOI-13`).
  */
 
-import { readEnterAdds, readVoiceEnabled, readVoiceLanguage } from '../core/preferences.js';
+import { readEnterAdds, readVoiceEnabled, readVoiceLanguage, readVoiceOnDevice } from '../core/preferences.js';
 import { hidingFilters, normalizeDescription } from '../core/query.js';
 import {
   describeLeftAsText, describeQuickAdd, describeWarnings, parseQuickAdd, pickerAt, suggestTags, tagExtent, writePick,
 } from '../core/quick-add.js';
 import { browserTimezone } from '../core/periods.js';
-import { watchVoice } from '../core/voice.js';
+import { resolveVoiceLanguage, watchVoice } from '../core/voice.js';
 import { voiceToQuickAdd } from '../core/voice-tags.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { createLiveRegion } from '../../vendor/design/js/live-region.js';
@@ -45,8 +45,8 @@ import { describeFilters } from './view-controls.js';
 
 const COUNTER_FROM = 450;
 const SEARCH_DELAY_MS = 150;
-/** The storage key of the Voice input switch, which another tab can change. */
-const VOICE_KEY = 'todos.voice.enabled';
+/** The storage keys of the Voice input choices, which another tab can change. */
+const VOICE_KEYS = new Set(['todos.voice.enabled', 'todos.voice.language', 'todos.voice.on-device']);
 /** Below 64rem the task editor covers the add field, so an add opens no editor there (`TSK-13`). */
 const COMPACT = '(width < 64rem)';
 let instances = 0;
@@ -122,6 +122,7 @@ export function createAddBar({
   mic.type = 'button';
   mic.append(spriteIcon(doc, 'mic'));
   let watcher = null;
+  let watcherConfig = null;
   // The listening session, `{recognition, base}`, or null while idle; `base` is the field text before the speech.
   let session = null;
   let announcer = null;
@@ -367,12 +368,20 @@ export function createAddBar({
    */
   function syncVoice() {
     const enabled = readVoiceEnabled(getStorage);
-    if (enabled && !watcher) {
-      watcher = watchVoice(syncVoice, voiceEnv);
+    const onDevice = readVoiceOnDevice(getStorage);
+    const language = readVoiceLanguage(getStorage);
+    const sameConfig = watcherConfig !== null
+      && watcherConfig.onDevice === onDevice
+      && watcherConfig.language === language;
+    if (enabled && (!watcher || !sameConfig)) {
+      watcher?.stop();
+      watcherConfig = { onDevice, language };
+      watcher = watchVoice(syncVoice, voiceEnv, watcherConfig);
     }
     else if (!enabled && watcher) {
       watcher.stop();
       watcher = null;
+      watcherConfig = null;
     }
     if (watcher?.status().available) {
       if (!mic.isConnected) {
@@ -391,7 +400,8 @@ export function createAddBar({
   function recheckVoice() {
     if (watcher) {
       watcher.stop();
-      watcher = watchVoice(syncVoice, voiceEnv);
+      watcher = null;
+      watcherConfig = null;
       syncVoice();
     }
   }
@@ -454,7 +464,10 @@ export function createAddBar({
 
   /** Listen for one utterance and stream it into the field, after the text already there. */
   function startListening() {
-    const Recognition = voiceEnv.SpeechRecognition ?? voiceEnv.webkitSpeechRecognition;
+    const onDevice = readVoiceOnDevice(getStorage);
+    const Recognition = onDevice
+      ? voiceEnv.SpeechRecognition
+      : (voiceEnv.SpeechRecognition ?? voiceEnv.webkitSpeechRecognition);
     if (!Recognition || session) {
       return;
     }
@@ -464,7 +477,10 @@ export function createAddBar({
       started.recognition = recognition;
       recognition.continuous = false;
       recognition.interimResults = true;
-      recognition.lang = readVoiceLanguage(getStorage) || voiceEnv.navigator?.language || '';
+      recognition.lang = resolveVoiceLanguage(readVoiceLanguage(getStorage), voiceEnv);
+      if (onDevice) {
+        recognition.processLocally = true;
+      }
       recognition.onresult = (event) => {
         if (session !== started) {
           return;
@@ -527,7 +543,7 @@ export function createAddBar({
   doc.addEventListener('visibilitychange', onVisibility);
   // The setting lives in the storage, so another tab changes it through the storage event.
   const onStorage = (event) => {
-    if (event.key === null || event.key === VOICE_KEY) {
+    if (event.key === null || VOICE_KEYS.has(event.key)) {
       syncVoice();
     }
   };
@@ -712,6 +728,7 @@ export function createAddBar({
       stopListening({ abort: true });
       watcher?.stop();
       watcher = null;
+      watcherConfig = null;
       doc.removeEventListener('visibilitychange', onVisibility);
       voiceEnv.removeEventListener?.('storage', onStorage);
       announcer?.destroy();

@@ -24,11 +24,11 @@ import { browserTimezone, isValidTimezone } from '../core/periods.js';
 import {
   DAILY_DIGEST_TIME_RULE, DEFAULT_DAILY_DIGEST_TIME, DEFAULT_SERVER_URL, onSettingsChange, parseServerUrl,
   readAccountTimezone, readDailyDigest, readEnterAdds, readFoodCatalogue, readHideEmptyLists, readReminderLead,
-  readReminders, readServerUrl, readTheme, readVoiceEnabled, readVoiceLanguage, touchesSetting, writeAccountTimezone,
+  readReminders, readServerUrl, readTheme, readVoiceEnabled, readVoiceLanguage, readVoiceOnDevice, touchesSetting, writeAccountTimezone,
   writeDailyDigest, writeEnterAdds, writeFoodCatalogue, writeHideEmptyLists, writeReminderLead, writeReminders,
-  writeServerUrl, writeTheme, writeVoiceEnabled, writeVoiceLanguage,
+  writeServerUrl, writeTheme, writeVoiceEnabled, writeVoiceLanguage, writeVoiceOnDevice,
 } from '../core/preferences.js';
-import { VOICE_LANGUAGES, watchVoice } from '../core/voice.js';
+import { VOICE_LANGUAGES, installVoiceLanguage, supportsOnDeviceVoice, watchVoice } from '../core/voice.js';
 import { createSession } from '../sync/session.js';
 import { confirmDialog } from '../../vendor/design/js/dialog.js';
 import { downloadJson } from '../../vendor/design/js/file-download.js';
@@ -69,6 +69,15 @@ const STRINGS = Object.freeze({
   voice: 'Voice input',
   voiceHint: 'Your browser may send what you say to its speech service.',
   voiceLanguage: 'Language',
+  voiceOnDevice: 'On this device only',
+  voiceOnDeviceHint: 'Audio stays on this device and works offline.',
+  voiceDownload: 'Download language',
+  voiceInstallFailed: 'The language pack could not be downloaded. Try again.',
+  voicePackStates: Object.freeze({
+    available: 'Ready',
+    downloading: 'Download in progress',
+    unavailable: 'This language cannot run on this device',
+  }),
   voiceNotSaved: 'The voice input choice could not be saved on this device, so it stays as it was.',
   voiceReasons: Object.freeze({
     unsupported: 'This browser does not support voice input.',
@@ -481,26 +490,94 @@ function voiceSection(doc, getStorage, toaster, voiceEnv) {
   const field = make(doc, 'div', 'field');
   field.append(languageLabel, language);
 
+  const onDeviceSupported = supportsOnDeviceVoice(voiceEnv);
+  let onDeviceControl = null;
+  let onDeviceParts = [];
+  let packStatus = null;
+  let downloadRow = null;
+  let downloadButton = null;
+  let installing = false;
+  let installRun = 0;
+  let destroyed = false;
+
+  if (onDeviceSupported) {
+    const onDeviceLabel = make(doc, 'label', 'switch');
+    onDeviceControl = doc.createElement('input');
+    onDeviceControl.className = 'switch__control';
+    onDeviceControl.type = 'checkbox';
+    onDeviceControl.setAttribute('role', 'switch');
+    onDeviceControl.dataset.voice = 'on-device';
+    onDeviceControl.checked = readVoiceOnDevice(getStorage);
+    const onDeviceHint = make(doc, 'p', 'settings__hint', STRINGS.voiceOnDeviceHint);
+    onDeviceHint.id = 'settings-voice-on-device-hint';
+    onDeviceControl.setAttribute('aria-describedby', onDeviceHint.id);
+    onDeviceLabel.append(onDeviceControl, doc.createTextNode(STRINGS.voiceOnDevice));
+
+    packStatus = make(doc, 'p', 'settings__hint');
+    packStatus.dataset.voice = 'pack-status';
+    packStatus.setAttribute('role', 'status');
+    packStatus.hidden = true;
+
+    downloadRow = make(doc, 'div', 'settings__actions');
+    downloadRow.hidden = true;
+    downloadButton = button(doc, 'button button--secondary', STRINGS.voiceDownload);
+    downloadButton.dataset.voice = 'download';
+    downloadRow.append(downloadButton);
+    onDeviceParts = [onDeviceLabel, onDeviceHint, packStatus, downloadRow];
+  }
+
   const problem = make(doc, 'p', 'settings__hint');
   problem.dataset.voice = 'status';
   problem.setAttribute('role', 'status');
   problem.hidden = true;
 
+  let watcher = null;
+  const renderPack = () => {
+    if (!onDeviceSupported) {
+      return;
+    }
+    if (!control.checked || !onDeviceControl.checked) {
+      packStatus.textContent = '';
+      packStatus.hidden = true;
+      downloadRow.hidden = true;
+      return;
+    }
+    const state = installing ? 'downloading' : watcher?.pack();
+    const text = STRINGS.voicePackStates[state] ?? '';
+    packStatus.textContent = text;
+    packStatus.hidden = !text;
+    downloadRow.hidden = installing || state !== 'downloadable';
+  };
+
   // Without recognition or a secure context nothing can turn it on; a device that stored it on can still turn it off.
   const show = (status) => {
-    const text = status.reason ? STRINGS.voiceReasons[status.reason] : '';
+    const text = status.reason ? (STRINGS.voiceReasons[status.reason] ?? '') : '';
     problem.textContent = text;
     problem.hidden = !text;
     control.disabled = (status.reason === 'unsupported' || status.reason === 'insecure') && !control.checked;
     language.disabled = !control.checked;
+    if (onDeviceControl) {
+      onDeviceControl.disabled = !control.checked;
+    }
+    renderPack();
   };
-  const watcher = watchVoice(show, voiceEnv);
-  show(watcher.status());
+
+  const restartWatcher = () => {
+    watcher?.stop();
+    const onDevice = onDeviceSupported && onDeviceControl.checked;
+    watcher = watchVoice(show, voiceEnv, { onDevice, language: language.value });
+    show(watcher.status());
+  };
+  restartWatcher();
 
   control.addEventListener('change', () => {
     if (!writeVoiceEnabled(control.checked, getStorage)) {
       control.checked = !control.checked;
       toaster?.show(STRINGS.voiceNotSaved);
+    }
+    if (!control.checked) {
+      installing = false;
+      installRun += 1;
     }
     show(watcher.status());
   });
@@ -508,10 +585,55 @@ function voiceSection(doc, getStorage, toaster, voiceEnv) {
     if (!writeVoiceLanguage(language.value, getStorage)) {
       language.value = readVoiceLanguage(getStorage);
       toaster?.show(STRINGS.voiceNotSaved);
+      return;
+    }
+    if (onDeviceSupported && onDeviceControl.checked) {
+      installing = false;
+      installRun += 1;
+      restartWatcher();
     }
   });
-  element.append(label, hint, field, problem);
-  return { element, destroy: watcher.stop };
+  if (onDeviceSupported) {
+    onDeviceControl.addEventListener('change', () => {
+      if (!writeVoiceOnDevice(onDeviceControl.checked, getStorage)) {
+        onDeviceControl.checked = !onDeviceControl.checked;
+        toaster?.show(STRINGS.voiceNotSaved);
+        return;
+      }
+      installing = false;
+      installRun += 1;
+      restartWatcher();
+    });
+    downloadButton.addEventListener('click', async () => {
+      if (installing) {
+        return;
+      }
+      const run = (installRun += 1);
+      installing = true;
+      renderPack();
+      const ok = await installVoiceLanguage(language.value, voiceEnv);
+      if (destroyed || run !== installRun) {
+        return;
+      }
+      if (!ok) {
+        toaster?.show(STRINGS.voiceInstallFailed);
+      }
+      await watcher.recheck();
+      if (destroyed || run !== installRun) {
+        return;
+      }
+      installing = false;
+      renderPack();
+    });
+  }
+  element.append(label, hint, field, ...onDeviceParts, problem);
+  return {
+    element,
+    destroy() {
+      destroyed = true;
+      watcher?.stop();
+    },
+  };
 }
 
 /**

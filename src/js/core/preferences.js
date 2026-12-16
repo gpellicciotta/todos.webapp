@@ -3,7 +3,7 @@
  *
  * Values are stored as JSON, apart from the plain `theme` that the vendored theme-boot.js reads. Storage that is missing, blocked, or full never throws:
  * reads return the fallback and writes report failure, so the app works in private windows.
- * The views store their filters, grouping, and sort here (`TV-12`), All tasks once and each list on its own; Settings stores `theme`, `enter-adds`, `server-url`, and `voice.enabled` and `voice.language`.
+ * The views store their filters, grouping, and sort here (`TV-12`), All tasks once and each list on its own; Settings stores `theme`, `enter-adds`, `server-url`, and `voice.enabled`, `voice.language`, and `voice.on-device`.
  * The names in `SYNCED_SETTINGS` follow the account while connected (`SYN-13`); sync/settings.js uploads and downloads them.
  * Each write or removal of one records its edit time and marks it pending; every other key stays on this device.
  */
@@ -461,6 +461,25 @@ export function readVoiceLanguage(getStorage = () => globalThis.localStorage) {
  */
 export function writeVoiceLanguage(code, getStorage) {
   return VOICE_LANGUAGES.some((language) => language.code === code) && writePreference('voice.language', code, getStorage);
+}
+
+/**
+ * Read whether voice input must stay on this device; it is off unless stored on.
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when on-device only is on
+ */
+export function readVoiceOnDevice(getStorage = () => globalThis.localStorage) {
+  return readPreference('voice.on-device', false, getStorage) === true;
+}
+
+/**
+ * Store whether voice input must stay on this device; capabilities differ per device, so it stays out of the account sync.
+ * @param {boolean} value true when on-device only is on
+ * @param {() => Storage} [getStorage] returns the storage, `localStorage` by default
+ * @returns {boolean} true when stored
+ */
+export function writeVoiceOnDevice(value, getStorage) {
+  return writePreference('voice.on-device', value === true, getStorage);
 }
 
 /** Default, minimum, and maximum widths of the side panels in rem; panel-resize.js holds the same limits. */

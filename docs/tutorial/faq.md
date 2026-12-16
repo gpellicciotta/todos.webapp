@@ -126,6 +126,8 @@ For example, "Water plants list home due tomorrow at 9 a.m." becomes `Water plan
 Other languages keep plain dictation, and clauses the app cannot read stay as spoken words.
 Speech never adds a task: check the text and press **Add**.
 Your browser may send what you say to its speech service.
+Where your browser supports on-device speech, turn on **On this device only** so audio never leaves your device.
+If the chosen language needs a language pack, choose **Download language** in Settings; once **Ready**, dictation works offline too.
 
 ## How does the daily email digest work?
 The daily email digest is off by default and requires a connected account.
