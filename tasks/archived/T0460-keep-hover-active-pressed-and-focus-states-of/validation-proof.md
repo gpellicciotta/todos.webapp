@@ -5,8 +5,8 @@
 ### Summary of Changes
 - Kept the `44 px` outer hit boxes of `.add-bar__mic`, `.entry__edit`, `.entry__remove`, `.info-line__reset`, and `.quick-log__close` transparent in every state and drew hover, active, pressed, and focus states on inset `::before` boxes with forced-colors outlines and thicker pressed borders.
 - Scoped hovered/selected `.task-row` icon-button step-up to direct `> .icon-button` children so `.quick-log` controls never inherit a `44 px` outer fill, and switched tight row/cell controls (`.task-row > .icon-button`, `.stats-row__open`, `.stats-table__period`, `.list-item__more`, `.group-header__toggle`, `.list-row`) to `--focus-glow-inset`.
-- Added `assertNoBorderOverlap` and `expectNoBorderOverlap` to [geometry.js](../../../tests/e2e/geometry.js), unit tests to [geometry.test.js](../../../tests/unit/geometry.test.js), and browser assertions across gallery, voice-input, and wireframe specs.
-- Updated [visual-style-gallery.html](../../../src/demo/visual-style-gallery.html), [visual-style-guide.md](../../../docs/specs/visual-style-guide.md), [CHANGELOG.md](../../../CHANGELOG.md), and precache version `2026-12-16.6`.
+- Added `assertNoBorderOverlap` and `expectNoBorderOverlap` to [geometry.js](../../../../tests/e2e/geometry.js), unit tests to [geometry.test.js](../../../../tests/unit/geometry.test.js), and browser assertions across gallery, voice-input, and wireframe specs.
+- Updated [visual-style-gallery.html](../../../../src/demo/visual-style-gallery.html), [visual-style-guide.md](../../../../docs/specs/visual-style-guide.md), [CHANGELOG.md](../../../../CHANGELOG.md), and precache version `2026-12-16.6`.
 
 ### Visual Verification (Before and After)
 - 390 px light: [before-390-light.png](before-390-light.png) -> [after-390-light.png](after-390-light.png)
