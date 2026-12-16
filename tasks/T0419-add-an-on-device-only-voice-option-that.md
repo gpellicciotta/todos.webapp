@@ -1,6 +1,7 @@
 ---
 id: T0419
 owner: "@gemini"
+session: antigravity-20261216-9d9bf2
 needs: []
 branch: task/T0419-add-an-on-device-only-voice-option-that
 worktree: .plan/work/T0419-add-an-on-device-only-voice-option-that
