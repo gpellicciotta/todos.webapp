@@ -15,6 +15,7 @@ preview_status: approved
 preview_requested_at: "2026-12-16T07:46:21Z"
 usage:
   preview: {turns: 1, duration_s: 169.4, input: 118765, output: 13914, cache_read: 1224973}
+  worker: {turns: 1, duration_s: 528.2, input: 221937, output: 47859, cache_read: 4647787}
 previewed_by: "@gemini"
 preview_session: antigravity-20261216-b388f2
 work_duration: 174.4
