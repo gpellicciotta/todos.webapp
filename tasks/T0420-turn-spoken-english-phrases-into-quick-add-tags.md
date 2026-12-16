@@ -56,3 +56,6 @@ The owner confirms the phrase rules in the technical spec before work starts.
   Confirmed red-phase failures for new voice-tags unit, add-bar wiring, and Playwright tests.
   - Added undeclared tests/unit/add-bar.test.js (8 counted files, within typical line).
 
+- [2026-12-16] **[Implement]**
+  Added pure voice-tags converter, wired final English voice results in add-bar, and updated preload and service worker.
+
