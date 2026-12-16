@@ -10,10 +10,12 @@ ended_at: —
 review: agent
 preview: agent
 protocol: standard
-preview_status: pending
+preview_status: approved
 preview_requested_at: "2026-12-16T07:46:21Z"
 usage:
   preview: {turns: 1, duration_s: 169.4, input: 118765, output: 13914, cache_read: 1224973}
+previewed_by: "@gemini"
+preview_session: antigravity-20261216-b388f2
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
 
@@ -23,7 +25,7 @@ Other languages keep plain dictation.
 The owner confirms the phrase rules in the technical spec before work starts.
 
 ## Task Execution Steps
-- [ ] **[Preview]**   Obtain preview approval of the task definition before work starts.
+- [x] **[Preview]**   Obtain preview approval of the task definition before work starts.
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the pure converter and apply it to final voice results.
@@ -43,4 +45,8 @@ The owner confirms the phrase rules in the technical spec before work starts.
 
 - [2026-12-16] **[Preview]**
   Preview requested (mode: agent).
+
+- [2026-12-16] **[Preview]**
+  Preview approved by @gemini: Approved T0420 for implementation.
+  - Findings: [preview-findings.md](T0420-turn-spoken-english-phrases-into-quick-add-tags/preview-findings.md).
 
