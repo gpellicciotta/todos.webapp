@@ -57,3 +57,6 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
   - Lines touched: 489.
   - Reopenings: 0.
 
+- [2026-12-16] **[Doc]**
+  Documented the inset control border-clearance rule in visual-style-guide.md and updated CHANGELOG.md.
+
