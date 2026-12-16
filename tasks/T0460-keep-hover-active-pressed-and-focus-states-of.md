@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 1631.0, input: 434324, output: 109135, cache_read: 22793025}
 ---
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
