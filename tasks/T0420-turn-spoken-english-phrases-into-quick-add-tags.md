@@ -19,6 +19,9 @@ usage:
 previewed_by: "@gemini"
 preview_session: antigravity-20261216-b388f2
 work_duration: 174.4
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-16T07:58:17Z"
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
 
@@ -68,4 +71,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
   - Files touched: 8.
   - Lines touched: 119.
   - Reopenings: 0.
+
+- [2026-12-16] **[Review]**
+  Round 1 requested (mode: agent).
 
