@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1631.0, input: 434324, output: 109135, cache_read: 22793025}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-16T09:18:21Z"
 ---
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
@@ -61,4 +64,7 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 
 - [2026-12-16] **[Doc]**
   Documented the inset control border-clearance rule in visual-style-guide.md and updated CHANGELOG.md.
+
+- [2026-12-16] **[Review]**
+  Round 1 requested (mode: agent).
 
