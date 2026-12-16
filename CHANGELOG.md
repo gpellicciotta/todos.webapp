@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.4.1-pre
+## v1.5.0-pre
 - FrontEnd: Added a Voice input section to Settings: a switch, off by default, a language choice, and the reason when this device cannot use voice input.
 - Docs: Added the Voice input section and its three states to the Settings wireframe.
 - Docs: Wireframed the add bar microphone toggle: idle, listening, and dictated text, with VOI-9 to VOI-12.
