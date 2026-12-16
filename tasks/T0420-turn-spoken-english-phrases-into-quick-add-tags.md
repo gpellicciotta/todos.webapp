@@ -19,7 +19,7 @@ usage:
   review: {turns: 1, duration_s: 141.0, input: 66018, output: 13081, cache_read: 468441}
 previewed_by: "@gemini"
 preview_session: antigravity-20261216-b388f2
-work_duration: 871.7
+work_duration: 702.6
 review_status: approved
 review_round: 1
 review_requested_at: "2026-12-16T07:58:17Z"
