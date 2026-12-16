@@ -1,14 +1,9 @@
 {
   "plan-version": "3.1.19-pre",
   "work-agents": [
-    "claude",
-    "antigravity",
-    "codex"
+    "antigravity"
   ],
   "work-agent-max-usage": {
     "claude-code": "week=55%"
-  },
-  "work-agent-default-models": {
-    "antigravity": "claude-sonnet-5-5-high"
   }
 }
