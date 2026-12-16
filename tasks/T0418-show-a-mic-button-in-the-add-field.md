@@ -56,3 +56,6 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Doc]**
   Updated requirements VOI-13, style guide, gallery, ui-design, FAQ Help text, and CHANGELOG; bumped service worker VERSION to 2026-12-16.1.
 
+- [2026-12-16] **[Visual]**
+  Before: add field without a microphone ([390](T0418-show-a-mic-button-in-the-add-field/screenshots/before-390.png), [1280](T0418-show-a-mic-button-in-the-add-field/screenshots/before-1280.png)). After: idle and listening ([390 idle](T0418-show-a-mic-button-in-the-add-field/screenshots/after-idle-390.png), [1280 idle](T0418-show-a-mic-button-in-the-add-field/screenshots/after-idle-1280.png), [390 listening](T0418-show-a-mic-button-in-the-add-field/screenshots/after-listening-390.png), [1280 listening](T0418-show-a-mic-button-in-the-add-field/screenshots/after-listening-1280.png)).
+
