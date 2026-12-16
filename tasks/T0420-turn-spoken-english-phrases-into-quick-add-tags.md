@@ -10,6 +10,10 @@ ended_at: —
 review: agent
 preview: agent
 protocol: standard
+preview_status: pending
+preview_requested_at: "2026-12-16T07:46:21Z"
+usage:
+  preview: {turns: 1, duration_s: 169.4, input: 118765, output: 13914, cache_read: 1224973}
 ---
 # T0420: Turn spoken English phrases into quick-add tags during voice input
 
@@ -36,4 +40,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
 
 - [2026-12-16] **[Preview]**
   Preview lowered from human to agent by @gpellicciotta: Agent preview suffices.
+
+- [2026-12-16] **[Preview]**
+  Preview requested (mode: agent).
 
