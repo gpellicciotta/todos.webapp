@@ -78,3 +78,6 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Implement]**
   Review round 1: typing, Add, Enter, and setText with changed text now abort the listening session, so trailing speech results cannot overwrite typing or refill the field; fixed return formatting.
 
+- [2026-12-16] **[Verify]**
+  Added 5 unit tests with a deferred-end fake recognition (4 failed on old code); 2921 unit and 100 related Playwright tests pass, lint and service worker check clean (VERSION 2026-12-16.2).
+
