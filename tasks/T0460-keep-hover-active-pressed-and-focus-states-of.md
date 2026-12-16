@@ -13,9 +13,11 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 1631.0, input: 434324, output: 109135, cache_read: 22793025}
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-16T09:18:21Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261216-2e253b
 ---
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
@@ -32,7 +34,7 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 - [x] **[Verify]**    Run unit tests, affected Playwright specs, ESLint, and the service-worker version check.
 - [x] **[Visual]**    Save before and after screenshots at 390 and 1280 px in light and dark themes.
 - [x] **[Doc]**       Document the inset control rule in the visual style guide and update [CHANGELOG.md](../../CHANGELOG.md).
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-16] **[Doc]**
@@ -67,4 +69,8 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 
 - [2026-12-16] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-16] **[Review]**
+  Round 1 approved by @gemini: Approved.
+  - Findings: [review-findings-1.md](T0460-keep-hover-active-pressed-and-focus-states-of/review-findings-1.md).
 
