@@ -13,7 +13,7 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1240.1, input: 508508, output: 69401, cache_read: 15551768}
-work_duration: 28036.3
+work_duration: 28052.6
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
 
