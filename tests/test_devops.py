@@ -1178,3 +1178,98 @@ def test_cli_help_lists_the_review_action():
     result = run_cli("help", "--verbose")
     assert "review" in result.stdout
     assert "--dataset" in result.stdout
+
+
+# --- Versions VERSION --------------------------------------------------------------------------
+
+
+def files_of(root):
+    """Return the text of every version file of a scratch project, by name."""
+    return {name: (root / name).read_text(encoding="utf-8") for name in devops.VERSION_FILES}
+
+
+def worker_version(root):
+    """Return the VERSION of the service worker of a scratch project."""
+    return re.search(r"const VERSION = '([^']+)';", (root / devops.SERVICE_WORKER).read_text(encoding="utf-8"))[1]
+
+
+def run_scratch_cli(root, *args):
+    """Run the devops script of a scratch project in that project."""
+    return run_cli(*args, cwd=root, script=root / "scripts/devops.py")
+
+
+@needs_node
+@pytest.mark.parametrize("version", ["0.2.0", "0.2.0-pre"])
+def test_cli_versions_sets_every_version_file_and_bumps_the_worker(project, version):
+    result = run_scratch_cli(project, "versions", version)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads((project / "package.json").read_text(encoding="utf-8"))["version"] == "0.2.0-pre"
+    lock = json.loads((project / "package-lock.json").read_text(encoding="utf-8"))
+    assert (lock["version"], lock["packages"][""]["version"]) == ("0.2.0-pre", "0.2.0-pre")
+    assert lock["packages"]["node_modules/other"]["version"] == "1.2.3"
+    version_js = (project / devops.VERSION_JS).read_text(encoding="utf-8")
+    assert "export const VERSION = '0.2.0-pre';" in version_js
+    assert "export const BUILD_DATE = '2026-11-06';" in version_js
+    changelog = (project / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert "## v0.2.0-pre\n- FrontEnd: Added a thing." in changelog
+    assert "0.1.3" not in changelog
+    assert worker_version(project) != "2026-01-01.1"
+    assert subprocess.run([NODE, devops.SW_CHECK], cwd=project, check=False).returncode == 0
+    assert run_scratch_cli(project, "versions").returncode == 0
+    assert git(project, "rev-parse", "HEAD") == git(project, "rev-parse", "origin/main")
+
+
+@needs_node
+def test_cli_versions_dry_run_names_the_changes_and_writes_nothing(project):
+    before = snapshot(project)
+    result = run_scratch_cli(project, "versions", "0.2.0", "--dry-run")
+    assert result.returncode == 0, result.stdout + result.stderr
+    output = result.stdout + result.stderr
+    for name in ("package-lock.json", devops.VERSION_JS, devops.SERVICE_WORKER):
+        assert name in output
+    assert "0.2.0-pre" in output
+    assert snapshot(project) == before
+
+
+@needs_node
+@pytest.mark.parametrize("version", ["0.1.0", "0.0.9"])
+def test_cli_versions_refuses_a_version_not_above_the_last_release(project, version):
+    before = snapshot(project)
+    result = run_scratch_cli(project, "versions", version)
+    assert result.returncode == 1
+    assert "0.1.0" in result.stdout + result.stderr
+    assert snapshot(project) == before
+
+
+@needs_node
+def test_cli_versions_refuses_a_changelog_without_a_top_pre_heading(project):
+    (project / "CHANGELOG.md").write_text(CHANGELOG.replace("## v0.1.3-pre\n", "## v0.1.3\n"), encoding="utf-8")
+    git(project, "commit", "-q", "-am", "Released the heading.")
+    before = snapshot(project)
+    assert run_scratch_cli(project, "versions", "0.2.0").returncode == 1
+    assert snapshot(project) == before
+
+
+@needs_node
+def test_versions_keeps_the_worker_when_version_js_already_holds_the_version(project):
+    (project / "CHANGELOG.md").write_text(CHANGELOG.replace("v0.1.3-pre", "v0.1.4-pre"), encoding="utf-8")
+    (project / devops.VERSION_JS).write_text(VERSION_JS.replace("0.1.3-pre", "0.1.4-pre"), encoding="utf-8")
+    result = run_scratch_cli(project, "versions", "0.1.4")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert worker_version(project) == "2026-01-01.1"
+    assert json.loads((project / "package.json").read_text(encoding="utf-8"))["version"] == "0.1.4-pre"
+
+
+def test_versions_restores_every_file_when_the_worker_bump_fails(project, monkeypatch):
+    before = files_of(project)
+    monkeypatch.setattr(devops, "run", lambda command, root: False)
+    assert devops.TodosProject(project).set_version("0.2.0") is False
+    assert files_of(project) == before
+
+
+def test_cli_versions_dry_run_needs_a_version_and_help_names_every_file():
+    assert run_cli("versions", "--dry-run").returncode == 2
+    result = run_cli("help", "--verbose")
+    assert "[VERSION] [--dry-run]" in result.stdout
+    for name in ("package-lock.json", "src/js/version.js", "service worker"):
+        assert name in result.stdout

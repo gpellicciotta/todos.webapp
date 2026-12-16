@@ -67,6 +67,7 @@ REVIEW_PORT = 8090
 REVIEW_DATASET_PATH = "tests/fixtures/review-dataset.json"
 REVIEW_DATASET = REPO_ROOT / REVIEW_DATASET_PATH
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
+DEVELOPMENT_VERSION = re.compile(r"(\d+\.\d+\.\d+)(?:-pre)?")
 HEADING = re.compile(r"^## v(\d+\.\d+\.\d+)(-pre)?(?=[ \t\r\n]|$)([^\r\n]*)", re.MULTILINE)
 VERSION_JS = "src/js/version.js"
 SERVICE_WORKER = "src/service-worker.js"
@@ -226,6 +227,23 @@ class TodosProject(NodeProject):
             return False
         return all(self.run_command(command) for command in commands)
 
+    def set_version(self, version: str, *, dry_run: bool = False) -> bool:
+        """Set the -pre version in every version file, and bump the service worker when version.js changes.
+
+        Accept MAJOR.MINOR.PATCH with or without -pre; above the last release, with a -pre top heading.
+        Validate everything before writing; a failed step restores every version file. Return whether it succeeded.
+        """
+        try:
+            target, changed = set_development_version(self.root, version, dry_run=dry_run)
+        except (ReleaseError, OSError) as error:
+            self.logger.error(str(error))
+            return False
+        if not changed:
+            self.logger.info(f"Every version file already holds {target}; nothing changed.")
+        else:
+            self.logger.info(f"{'Would set' if dry_run else 'Set'} {target} in {', '.join(changed)}.")
+        return True
+
     def action_summaries(self) -> dict[str, str]:
         """Describe the actions as this project runs them."""
         return {
@@ -234,6 +252,7 @@ class TodosProject(NodeProject):
             "test": "run Vitest, then pytest; --slow runs the Playwright tests",
             "build": "do nothing: the app has no build step",
             "check": "run the Pages test job checks, then Ruff and pytest",
+            "versions": "compare package.json with the CHANGELOG.md heading, or set a -pre version in every version file",
             "release": "cut a release: version files, service worker, tag, atomic push, plan push, GitHub release",
         }
 
@@ -511,10 +530,67 @@ def check_rewritable(root: Path) -> None:
         path = root / name
         if not path.exists():
             if required:
-                raise ReleaseError(f"{name} does not exist; the release cannot rewrite it.")
+                raise ReleaseError(f"{name} does not exist; it cannot be rewritten.")
             continue
         if not re.search(pattern, read_text(path), re.MULTILINE):
-            raise ReleaseError(f"{name} has no text matching {pattern}; the release cannot rewrite it.")
+            raise ReleaseError(f"{name} has no text matching {pattern}; it cannot be rewritten.")
+
+
+def set_pre_heading(changelog: str, version: str) -> str:
+    """Rename the single -pre heading to a plain MAJOR.MINOR.PATCH version, keeping its -pre suffix."""
+    top_pre_version(changelog)
+    match = HEADING.search(changelog)
+    return changelog[: match.start(1)] + version + changelog[match.end(1) :]
+
+
+def set_development_version(root: Path, version: str, *, dry_run: bool = False) -> tuple[str, list[str]]:
+    """Set VERSION-pre in every version file; return it and the files it changes, or would change in a dry run.
+
+    The service worker VERSION and its hash manifest change only when version.js changes, since it is precached.
+    BUILD_DATE keeps the date of the last release. Raise ReleaseError before writing when a precondition fails;
+    a failure while writing restores every version file.
+    """
+    match = DEVELOPMENT_VERSION.fullmatch(version)
+    if match is None:
+        raise ReleaseError(f"'{version}' is not a version like 1.5.0 or 1.5.0-pre, without a v prefix.")
+    target = f"{match.group(1)}-pre"
+    changelog_path = root / "CHANGELOG.md"
+    changelog = read_text(changelog_path)
+    last = latest_released(changelog)
+    if last is not None and parse_version(match.group(1)) <= parse_version(last):
+        raise ReleaseError(f"Version {target} is not above the last release, {last}.")
+    check_rewritable(root)
+    before = {name: read_text(root / name) for name in existing(root, VERSION_FILES)}
+    planned = {
+        "CHANGELOG.md": set_pre_heading(changelog, match.group(1)),
+        "package.json": re.sub(
+            PACKAGE_PATTERN, rf"\g<1>{target}\g<2>", before["package.json"], count=1, flags=re.MULTILINE
+        ),
+        VERSION_JS: re.sub(VERSION_PATTERN, rf"\g<1>{target}\g<2>", before[VERSION_JS], count=1),
+    }
+    if "package-lock.json" in before:
+        planned["package-lock.json"] = re.sub(LOCK_PATTERN, rf"\g<1>{target}\g<2>", before["package-lock.json"])
+    changed = [name for name in VERSION_FILES if name in planned and planned[name] != before[name]]
+    bump_worker = VERSION_JS in changed
+    if bump_worker:
+        tool("node")
+        changed += [name for name in (SERVICE_WORKER, SW_MANIFEST) if name in before]
+    if dry_run:
+        return target, changed
+    try:
+        for name in changed:
+            if name in planned:
+                write_text(root / name, planned[name])
+        if bump_worker:
+            bump_service_worker(root, today_iso())
+            if not verify_service_worker(root):
+                raise ReleaseError("the service worker check failed")
+    except (Exception, KeyboardInterrupt) as error:
+        for name, text in before.items():
+            write_text(root / name, text)
+        reason = str(error) or type(error).__name__
+        raise ReleaseError(f"Setting the version failed: {reason}. The version files were restored.") from error
+    return target, changed
 
 
 # --- Release -----------------------------------------------------------------------------------
@@ -834,6 +910,14 @@ def configure_release(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def configure_versions(parser: argparse.ArgumentParser) -> None:
+    """Add the optional version operand and --dry-run of the versions action."""
+    parser.add_argument(
+        "target_version", nargs="?", metavar="VERSION", help="version to set, such as 1.5.0 or 1.5.0-pre; -pre is added"
+    )
+    parser.add_argument("--dry-run", action="store_true", help="name the files VERSION would change, write nothing")
+
+
 def configure_server(parser: argparse.ArgumentParser) -> None:
     """Add the server operation, port, and background options."""
     parser.add_argument("operation", choices=SERVER_OPERATIONS, help="start or stop the dev server")
@@ -911,6 +995,31 @@ def build_cli(root: Path = REPO_ROOT) -> DevopsCli:
         )
         return 0 if released else 1
 
+    compare_versions = cli._versions
+
+    def versions(args, logger) -> int:
+        """Compare the versions, or set VERSION-pre in every version file through TodosProject.set_version."""
+        project.logger = logger
+        if args.target_version is None:
+            if args.dry_run:
+                logger.error("--dry-run needs a VERSION")
+                return 2
+            return compare_versions(args, logger)
+        return 0 if project.set_version(args.target_version, dry_run=args.dry_run) else 1
+
+    cli.add_action(
+        "versions",
+        project.action_summaries()["versions"],
+        versions,
+        detail=(
+            "Without VERSION, compare the package.json version with the CHANGELOG.md top heading; exit 1 when they differ.\n"
+            "With VERSION, such as 1.5.0 or 1.5.0-pre, set VERSION-pre in the -pre heading of CHANGELOG.md, package.json,\n"
+            "package-lock.json, and src/js/version.js, and bump the service worker VERSION and hash manifest when\n"
+            "version.js changes. VERSION must be above the last release. It commits nothing; --dry-run writes nothing."
+        ),
+        usage_suffix="[VERSION] [--dry-run]",
+        configure_parser=configure_versions,
+    )
     cli.add_action("e2e", "run the Playwright end-to-end tests, like test --slow", e2e, usage_suffix="")
     cli.add_action(
         "server",

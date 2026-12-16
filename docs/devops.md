@@ -54,6 +54,7 @@ python scripts/devops.py test tests/test_devops.py -k lint   # a .py selection r
 python scripts/devops.py e2e       # Playwright end-to-end tests; same as test --slow
 python scripts/devops.py check     # everything the Pages test job runs, plus Ruff and pytest
 python scripts/devops.py versions  # compare the package.json version with the CHANGELOG.md heading
+python scripts/devops.py versions 1.5.0 [--dry-run]  # set 1.5.0-pre in every version file
 python scripts/devops.py server start [--background] [--port 8080]  # serve src/
 python scripts/devops.py server stop [--port 8080]                  # stop the server that start began
 python scripts/devops.py review start [--background] [--port 8090] [--dataset FILE]  # serve src/ with review data
@@ -63,7 +64,11 @@ python scripts/devops.py help --verbose   # every action and option
 ```
 
 - `build` does nothing, since the app has no build step; `clean` removes a stray `dist/`.
-- `versions VERSION` sets only `package.json` and the `-pre` heading; a release sets every version file.
+- `versions VERSION` renames the `-pre` development version, such as from `1.4.1-pre` to `1.5.0-pre`.
+  It sets `VERSION-pre` in the `-pre` heading, `package.json`, `package-lock.json`, and `src/js/version.js`.
+  When `version.js` changes, it also bumps the service worker `VERSION` and rewrites the hash manifest.
+  `VERSION` takes an optional `-pre` and must be above the last release; `BUILD_DATE` keeps the release date.
+  It commits nothing, and `--dry-run` only names the files it would change.
 
 - [serve.mjs](../scripts/serve.mjs) uses Node.js built-ins only and disables caching; pass `--port` or `--root` to change them.
 - `server start` runs serve.mjs in the foreground until Ctrl+C; with `--background` it detaches and prints the PID.
