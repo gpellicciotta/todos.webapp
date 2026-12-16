@@ -15,10 +15,9 @@ usage:
   worker: {turns: 3, duration_s: 1497.5, input: 762530, output: 76252, cache_read: 18736393}
   review: {turns: 1, duration_s: 313.9, input: 172025, output: 22340, cache_read: 2362996}
 work_duration: 729.7
-review_status: rejected
-review_round: 1
-review_requested_at: "2026-12-16T07:31:40Z"
-reviewed_by: "@gemini"
+review_status: pending
+review_round: 2
+review_requested_at: "2026-12-16T07:43:24Z"
 review_session: antigravity-20261216-e43735
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
@@ -80,4 +79,7 @@ Voice never adds a task by itself.
 
 - [2026-12-16] **[Verify]**
   Added 5 unit tests with a deferred-end fake recognition (4 failed on old code); 2921 unit and 100 related Playwright tests pass, lint and service worker check clean (VERSION 2026-12-16.2).
+
+- [2026-12-16] **[Review]**
+  Round 2 requested (mode: agent).
 
