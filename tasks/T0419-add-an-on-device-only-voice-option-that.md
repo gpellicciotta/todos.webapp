@@ -19,7 +19,7 @@ Let users require speech recognition on the device, so audio never leaves it.
 Offer the language pack download where the browser supports it.
 
 ## Task Execution Steps
-- [ ] **[Read]**      Check current MDN support for processLocally, available(), and install().
+- [x] **[Read]**      Check current MDN support for processLocally, available(), and install().
 - [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the option, the download button, and on-device availability.
