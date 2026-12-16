@@ -58,3 +58,9 @@ Offer the language pack download where the browser supports it.
   - Lines touched: 761.
   - Reopenings: 0.
 
+- [2026-12-16] **[Visual]**
+  Captured before and after Settings Voice input screenshots in light 1280px and dark 390px with zero console or HTTP errors.
+  - [before-voice-settings.png](T0419-add-an-on-device-only-voice-option-that/before-voice-settings.png).
+  - [after-voice-settings.png](T0419-add-an-on-device-only-voice-option-that/after-voice-settings.png).
+  - [after-voice-settings-dark-390.png](T0419-add-an-on-device-only-voice-option-that/after-voice-settings-dark-390.png).
+
