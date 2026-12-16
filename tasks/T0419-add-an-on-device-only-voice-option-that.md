@@ -21,7 +21,7 @@ Offer the language pack download where the browser supports it.
 ## Task Execution Steps
 - [x] **[Read]**      Check current MDN support for processLocally, available(), and install().
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
-- [ ] **[Verify]**    Run the new tests and confirm they fail.
+- [x] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the option, the download button, and on-device availability.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Doc]**       Update requirements, Help, and CHANGELOG.
