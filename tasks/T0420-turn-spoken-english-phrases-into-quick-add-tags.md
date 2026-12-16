@@ -52,3 +52,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
   Preview approved by @gemini: Approved T0420 for implementation.
   - Findings: [preview-findings.md](T0420-turn-spoken-english-phrases-into-quick-add-tags/preview-findings.md).
 
+- [2026-12-16] **[Verify]**
+  Confirmed red-phase failures for new voice-tags unit, add-bar wiring, and Playwright tests.
+  - Added undeclared tests/unit/add-bar.test.js (8 counted files, within typical line).
+
