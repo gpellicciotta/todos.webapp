@@ -64,3 +64,6 @@ Offer the language pack download where the browser supports it.
   - [after-voice-settings.png](T0419-add-an-on-device-only-voice-option-that/after-voice-settings.png).
   - [after-voice-settings-dark-390.png](T0419-add-an-on-device-only-voice-option-that/after-voice-settings-dark-390.png).
 
+- [2026-12-16] **[Doc]**
+  Updated docs/requirements.md (VOI-15), docs/tutorial/faq.md, and CHANGELOG.md. Size note: option, availability checks, Settings pack UI, and tests form one indivisible unit.
+
