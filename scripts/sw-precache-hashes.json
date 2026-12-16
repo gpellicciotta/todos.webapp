@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-16.2",
+  "version": "2026-12-16.3",
   "files": {
-    "index.html": "4b0c948f8a525c581c9e3b9f9f45d261086ae656c07dbf8a2be4c00ae2c62066",
+    "index.html": "89432f15fa63b45f404a0f92a54ebe0ff48e91ac391f448d878813e3757d67ee",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
     "css/style.css": "a3d0c3b32ac129d6aa3ff1799eae8b8fee68af9986afc32743fda11f8e16379a",
     "css/tokens.css": "8f7f3993d9ae918f044a50f74ff91ae70f6ad67003b25effe965f7cf107c991f",
@@ -40,6 +40,7 @@
     "js/core/quick-add.js": "a854948f9e8a0bed04aa01ed50a41efd285ab6b6faafb0d91c22d97dde6a2ab3",
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",
     "js/core/voice.js": "517245b6ae14cf16d76c8ccdb81e880fad6891cbcaa2b1de76a912757dad6612",
+    "js/core/voice-tags.js": "80b292580740834b77f66985d60a57fc85e8656f5c77745c64380d643067f60a",
     "js/lib/fractional-index.js": "e39a5ed6180057968b422dd56afff61094024e7c70e1854accb5b381efb64cbe",
     "js/lib/uuid7.js": "322ecbe38746791eceef7c0803004be2affc47eb342efa33009fccfc0c40813c",
     "js/store/bin.js": "dc608a59dfb924f52d302d620147c18592d31607044052e3b1fc0e62bb5d234e",
@@ -74,7 +75,7 @@
     "js/ui/skeleton.js": "952b3e30fe84a25f090a8ad75fdba19ebf56784ff7a116fb1f95b4b42b5bab93",
     "js/ui/user-menu.js": "34250f839c44fa3a10af68b49f5dc9637d3d169a6da1a81cba87a498a26975ea",
     "js/ui/view-actions.js": "cfcaee775e0a2369ba321f71a285dc60f0b7cad326ea74903fe1683bdcdf59cc",
-    "js/views/add-bar.js": "c395879d2568fe3bad313c804bfe14b70f7bc1bb48e1004ead7b9100cb84d16b",
+    "js/views/add-bar.js": "609ea0dd5bc71ba31be9a644bd8e883f38dc1f46cc6ac0059cd14379dfa22ff7",
     "js/views/due-picker.js": "fbbf80f52df727d33ddf4e2d4cd285429f8ef4e36c5a8f9333978897e6ddca23",
     "js/views/calendar-feed.js": "69385e2fcadb7b84910ae81c527688b882952610712a211a1ad383d10c4918bf",
     "js/views/all-tasks.js": "93204da88f7a454b452c6278d989c9e55ee480c28781307d8c9c813a5cf5f149",

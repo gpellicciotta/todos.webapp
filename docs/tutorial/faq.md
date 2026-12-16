@@ -121,6 +121,9 @@ Settings says when this device cannot use voice input: the browser does not supp
 While voice input is on and available, a microphone button sits at the end of the add field.
 Press it and say your task, and your words fill the field after the text already there; the list filters as if you had typed them.
 Press it again or press Escape to stop; one press listens for one phrase.
+In English, trailing `list`, `due`, and `repeat` clauses turn into quick-add tags once you stop speaking.
+For example, "Water plants list home due tomorrow at 9 a.m." becomes `Water plants [Home] [due: tomorrow 9am]`.
+Other languages keep plain dictation, and clauses the app cannot read stay as spoken words.
 Speech never adds a task: check the text and press **Add**.
 Your browser may send what you say to its speech service.
 

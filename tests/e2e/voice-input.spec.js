@@ -122,6 +122,53 @@ test('dictate, see the filter and the preview, then add by hand', async ({ page 
   expect(problems).toEqual([]);
 });
 
+test('dictate English spoken clauses into quick-add tags and add a task with those values', async ({ page }) => {
+  const problems = watch(page);
+  await fakeRecognition(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('todos.voice.language', 'en-US');
+  });
+  const field = await openTasks(page);
+  const homeId = await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore({ broadcast: true });
+    const home = await store.createList({ name: 'Home' });
+    store.close();
+    return home.id;
+  });
+  await expect(page.locator('nav').getByText('Home')).toBeVisible();
+  await page.getByRole('button', { name: 'Start voice input' }).click();
+  await say(page, 'Water plants list home due tomorrow at 9 a.m.', false);
+  await expect(field).toHaveValue('Water plants list home due tomorrow at 9 a.m.');
+  await say(page, 'Water plants list home due tomorrow at 9 a.m.', true);
+  await page.evaluate(() => window.recognitions.at(-1).stop());
+  await expect(field).toHaveValue('Water plants [Home] [due: tomorrow 9am]');
+  await expect(field).toBeFocused();
+  await expect(page.locator('.add-bar__preview')).toContainText('Due tomorrow 09:00');
+  await expect(page.locator('.add-bar__preview')).toContainText('List: Home');
+  await page.locator('.add-bar button[type="submit"]').click();
+  await expect(field).toHaveValue('');
+  const stored = await page.evaluate(async () => {
+    const { openStore } = await import('/js/store/db.js');
+    const store = await openStore();
+    const task = (await store.listTasks()).find((item) => item.description === 'Water plants');
+    const lists = task ? await store.listsOfTask(task.id) : [];
+    store.close();
+    return { task, lists };
+  });
+  expect(stored.task).toBeTruthy();
+  expect(stored.lists).toEqual([homeId]);
+  const due = new Date(stored.task['lifecycle-rules']['due-time']);
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  expect(due.getFullYear()).toBe(tomorrow.getFullYear());
+  expect(due.getMonth()).toBe(tomorrow.getMonth());
+  expect(due.getDate()).toBe(tomorrow.getDate());
+  expect(due.getHours()).toBe(9);
+  expect(due.getMinutes()).toBe(0);
+  expect(problems).toEqual([]);
+});
+
 test('Escape stops listening and keeps the text; a second Escape clears it', async ({ page }) => {
   await fakeRecognition(page);
   const field = await openTasks(page);

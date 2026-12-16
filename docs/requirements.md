@@ -226,6 +226,10 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - VOI-11: Dictated text streams into the field after the existing text, so search and preview follow as for typed text; Enter and Add behave as before, and speech never adds a task.
 - VOI-12: One press records one utterance in the Voice input language, else the browser language; a second click, Escape, a closed view, or a hidden page stops it, and focus returns to the field.
 - VOI-13: A refused microphone (`not-allowed`, `service-not-allowed`) or a `network` error shows a toast, and a refusal also checks the availability again; `no-speech` and `aborted` stay silent, and any other error shows a general toast.
+- VOI-14: For English voice input (`en*`), final results turn trailing spoken `list`, `due`, and `repeat` clauses into quick-add tags.
+  Each clause converts only when `parseQuickAdd` reads the tag cleanly and a `list` clause names an addable list.
+  Conversion normalizes `a.m.` and `p.m.`, drops `at`, reads number words one to twelve, and ignores commas and periods.
+  Interim text, viewers, and non-English languages stay plain dictation; converted text stays editable and shows the quick-add preview.
 
 ### List View
 - LV-1: The list view shows all tasks of one list, with the list name and description.

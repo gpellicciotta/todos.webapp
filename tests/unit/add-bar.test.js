@@ -1207,6 +1207,46 @@ describe('createAddBar voice input (VOI-9 to VOI-12)', () => {
       await vi.waitFor(() => expect(onAdd).toHaveBeenCalledTimes(1));
       expect(onAdd).toHaveBeenCalledWith('buy paint', { due: null, listIds: [], recurrence: null });
     });
+
+    it('keeps interim text raw and converts final English clauses into editable tags with preview', () => {
+      const now = new Date(2026, 10, 16, 10, 0);
+      make({ now: () => now });
+      bar.setLists([{ id: 'home', name: 'Home' }]);
+      mic().click();
+      recognition().say({ transcript: 'Water plants list home due tomorrow at 9 a.m.', isFinal: false });
+      expect(bar.input.value).toBe('Water plants list home due tomorrow at 9 a.m.');
+      recognition().say({ transcript: 'Water plants list home due tomorrow at 9 a.m.', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('Water plants [Home] [due: tomorrow 9am]');
+      expect(bar.element.querySelector('.add-bar__preview').textContent).toBe('Due tomorrow 09:00 · List: Home');
+    });
+
+    it('keeps final dictation raw for non-English languages and for a viewer', () => {
+      writeVoiceLanguage('nl-BE');
+      make();
+      bar.setLists([{ id: 'home', name: 'Home' }]);
+      mic().click();
+      recognition().say({ transcript: 'Water plants list home due tomorrow at 9 a.m.', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('Water plants list home due tomorrow at 9 a.m');
+
+      writeVoiceLanguage('en-US');
+      make({ viewer: true });
+      bar.setLists([{ id: 'home', name: 'Home' }]);
+      mic().click();
+      recognition().say({ transcript: 'Water plants list home due tomorrow.', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('Water plants list home due tomorrow');
+    });
+
+    it('converts only the new final utterance after existing field text', () => {
+      make({ text: 'Water plants list home' });
+      bar.setLists([{ id: 'home', name: 'Home' }]);
+      mic().click();
+      recognition().say({ transcript: 'due tomorrow at 9 a.m.', isFinal: true });
+      recognition().end();
+      expect(bar.input.value).toBe('Water plants list home [due: tomorrow 9am]');
+    });
   });
 
   describe('errors', () => {

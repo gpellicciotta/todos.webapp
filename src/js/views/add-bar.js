@@ -22,7 +22,9 @@
  * While Voice input is on and available, a microphone toggle sits at the trailing edge inside the field, also for a viewer
  * (`VOI-9`). One press listens for one utterance in the Voice input language, else the browser language (`VOI-12`);
  * the interim and final text stream into the field after the existing text, separated by one space, and search and
- * preview follow as for typed text; speech never adds a task (`VOI-11`). A second press, Escape, typing, a closed view, or a
+ * preview follow as for typed text; speech never adds a task (`VOI-11`). When the language starts with `en` and the
+ * user can add tasks, trailing spoken `list`, `due`, and `repeat` clauses in final text become quick-add tags (`VOI-14`).
+ * A second press, Escape, typing, a closed view, or a
  * hidden page stops listening, and the focus returns to the field. The toggle follows the setting and the availability at
  * once, and a denied microphone, a lost connection, and any other failure show a toast (`VOI-10`, `VOI-13`).
  */
@@ -34,6 +36,7 @@ import {
 } from '../core/quick-add.js';
 import { browserTimezone } from '../core/periods.js';
 import { watchVoice } from '../core/voice.js';
+import { voiceToQuickAdd } from '../core/voice-tags.js';
 import { DESCRIPTION_MAX } from '../store/tasks.js';
 import { createLiveRegion } from '../../vendor/design/js/live-region.js';
 import { createDuePicker } from './due-picker.js';
@@ -472,9 +475,14 @@ export function createAddBar({
           heard += event.results[index][0].transcript;
           final &&= event.results[index].isFinal;
         }
-        heard = final ? heard.trimEnd().replace(/\.$/, '') : heard;
         const head = started.base.trimEnd();
-        const spoken = heard.trim();
+        let spoken = heard.trim();
+        if (final) {
+          if (!readOnly && spoken !== '') {
+            spoken = voiceToQuickAdd(spoken, { language: recognition.lang, lists, now: now(), base: head });
+          }
+          spoken = spoken.replace(/\.$/, '');
+        }
         show(spoken === '' ? started.base : (head === '' ? spoken : `${head} ${spoken}`));
       };
       recognition.onerror = (event) => {
