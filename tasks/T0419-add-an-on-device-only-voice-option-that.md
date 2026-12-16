@@ -43,3 +43,6 @@ Offer the language pack download where the browser supports it.
 - [2026-12-16] **[Preview]**
   Preview lowered from agent to none by @gpellicciotta: No preview needed.
 
+- [2026-12-16] **[Read]**
+  Verified MDN Web Speech on-device APIs: processLocally (Chrome 139+), available({ langs, processLocally: true }) returning four states, and install({ langs, processLocally: true }) returning Promise<boolean>.
+
