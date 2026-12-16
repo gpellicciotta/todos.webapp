@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.5.0-pre
+## v1.5.0 [released: 2026-12-16]
 - FrontEnd: Kept hover, active, pressed, and focus states of inset controls clear of surrounding borders, with global border-overlap checks.
 - FrontEnd: Added a Voice input section to Settings: a switch, off by default, a language choice, and the reason when this device cannot use voice input.
 - Docs: Added the Voice input section and its three states to the Settings wireframe.
