@@ -23,7 +23,7 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 ## Task Execution Steps
 - [x] **[Implement]** Author failing unit and Playwright border-overlap tests in geometry, gallery, wireframe, and voice specs.
 - [x] **[Verify]**    Run the new tests and confirm they catch the existing border overlaps.
-- [ ] **[Implement]** Move hover, active, pressed, and focus visuals onto inset pseudo-elements for overhanging controls.
+- [x] **[Implement]** Move hover, active, pressed, and focus visuals onto inset pseudo-elements for overhanging controls.
 - [ ] **[Verify]**    Run unit tests, affected Playwright specs, ESLint, and the service-worker version check.
 - [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px in light and dark themes.
 - [ ] **[Doc]**       Document the inset control rule in the visual style guide and update [CHANGELOG.md](../../CHANGELOG.md).
