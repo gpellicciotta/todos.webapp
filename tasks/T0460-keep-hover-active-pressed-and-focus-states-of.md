@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-16T09:18:21Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261216-2e253b
-work_duration: 1924.8
+work_duration: 1926.2
 ---
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
