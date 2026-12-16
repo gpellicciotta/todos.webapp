@@ -49,3 +49,6 @@ Offer the language pack download where the browser supports it.
 - [2026-12-16] **[Verify]**
   Confirmed red phase before implementation: 19 new unit tests and 3 new Playwright tests failed.
 
+- [2026-12-16] **[Implement]**
+  Added todos.voice.on-device preference, on-device availability and install helpers, Settings switch and pack UI, and add-bar processLocally support.
+
