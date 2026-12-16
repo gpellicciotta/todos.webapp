@@ -23,7 +23,7 @@ Offer the language pack download where the browser supports it.
 - [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [x] **[Verify]**    Run the new tests and confirm they fail.
 - [x] **[Implement]** Add the option, the download button, and on-device availability.
-- [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
+- [x] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
 - [ ] **[Doc]**       Update requirements, Help, and CHANGELOG.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
