@@ -16,6 +16,7 @@ preview_requested_at: "2026-12-16T07:46:21Z"
 usage:
   preview: {turns: 1, duration_s: 169.4, input: 118765, output: 13914, cache_read: 1224973}
   worker: {turns: 1, duration_s: 528.2, input: 221937, output: 47859, cache_read: 4647787}
+  review: {turns: 1, duration_s: 141.0, input: 66018, output: 13081, cache_read: 468441}
 previewed_by: "@gemini"
 preview_session: antigravity-20261216-b388f2
 work_duration: 174.4
