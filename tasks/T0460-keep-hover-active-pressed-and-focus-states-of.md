@@ -1,11 +1,11 @@
 ---
 id: T0460
-owner: ~
+owner: "@gemini"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0460-keep-hover-active-pressed-and-focus-states-of
+worktree: .plan/work/T0460-keep-hover-active-pressed-and-focus-states-of
+status: active
+started_at: "2026-12-16T08:50:56Z"
 ended_at: —
 review: agent
 preview: none
