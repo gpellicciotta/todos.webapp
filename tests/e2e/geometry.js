@@ -318,3 +318,257 @@ export async function expectTextEndAligned(message, control, options) {
   const [messageBox, controlBox] = await Promise.all([textStartBox(message), controlTextStart(control)]);
   assertTextEndAligned(messageBox.x + messageBox.width, controlBox.x + controlBox.width, options);
 }
+
+/**
+ * Assert that a control's painted box stays clear of every surrounding border band.
+ * @param {{x: number, y: number, width: number, height: number}} paintedBox painted visual box of the control
+ * @param {Array<{x: number, y: number, width: number, height: number, side?: 'top'|'right'|'bottom'|'left', owner?: string}>} borderBands visible border strips in the same stacking layer
+ * @param {{minClearance?: number, label?: string}} [options] comparison options
+ */
+export function assertNoBorderOverlap(paintedBox, borderBands, { minClearance = 0, label = 'painted control' } = {}) {
+  for (const band of borderBands) {
+    const horiz = band.side === 'top' || band.side === 'bottom' || (!band.side && band.width >= band.height);
+    const [a0, a1, b0, b1] = horiz
+      ? [paintedBox.x, paintedBox.x + paintedBox.width, band.x, band.x + band.width]
+      : [paintedBox.y, paintedBox.y + paintedBox.height, band.y, band.y + band.height];
+    if (Math.min(a1, b1) - Math.max(a0, b0) <= 0) {
+      continue;
+    }
+    const clearance = horiz
+      ? Math.max(paintedBox.y - (band.y + band.height), band.y - (paintedBox.y + paintedBox.height))
+      : Math.max(paintedBox.x - (band.x + band.width), band.x - (paintedBox.x + paintedBox.width));
+    if (clearance < minClearance - 0.05) {
+      const target = [band.owner, band.side ?? (horiz ? 'horizontal' : 'vertical'), 'border'].filter(Boolean).join(' ');
+      const detail = clearance < 0
+        ? `overlaps ${target} by ${round(-clearance)}px`
+        : `clears ${target} by ${round(clearance)}px (need at least ${minClearance}px)`;
+      throw new Error(`Expected ${label} clear of container borders, but it ${detail}.`);
+    }
+  }
+}
+
+const DEFAULT_BORDER_SKIP = '[popover], .menu, .add-bar__popup, .combo-box__list, .toast, dialog, .sync-indicator';
+const INTERACTIVE_SELECTOR = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"]';
+
+/**
+ * Verify that every visible interactive control under `root` keeps its default, hover, active,
+ * and focus painted chrome clear of surrounding same-layer borders under reduced motion.
+ * @param {import('@playwright/test').Page | import('@playwright/test').FrameLocator | import('@playwright/test').Locator} root page, frame, or container locator
+ * @param {{minClearance?: number, label?: string, skip?: string, states?: Array<'default'|'hover'|'active'|'focus'>}} [options] check options
+ */
+export async function expectNoBorderOverlap(root, {
+  minClearance = 0,
+  label = 'page',
+  skip = '',
+  states = ['default', 'hover', 'active', 'focus'],
+} = {}) {
+  const target = typeof root.mainFrame === 'function' || typeof root.evaluate !== 'function' ? root.locator('body') : root;
+  const skipSelector = skip ? `${DEFAULT_BORDER_SKIP}, ${skip}` : DEFAULT_BORDER_SKIP;
+  const findings = await target.evaluate((container, config) => {
+    const doc = container.ownerDocument;
+    const win = doc.defaultView;
+    const freeze = doc.createElement('style');
+    freeze.textContent = '*, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }';
+    doc.head.append(freeze);
+
+    const isTransparent = (color) => !color || color === 'transparent'
+      || (/rgba?\(([^)]+)\)/.test(color) && parseFloat(color.match(/rgba?\(([^)]+)\)/)[1].split(/[\s,/]+/).filter(Boolean)[3]) === 0);
+    const COLOR_FN = /(?:rgba?|hsla?|color|oklch|oklab|lab|lch|hwb)\([^)]*\)/g;
+    const SIDES = [['top', 'Top'], ['right', 'Right'], ['bottom', 'Bottom'], ['left', 'Left']];
+    const CLIP = new Set(['hidden', 'clip', 'auto', 'scroll']);
+
+    const parseShadow = (boxShadow) => {
+      const out = { top: 0, right: 0, bottom: 0, left: 0, painted: false };
+      if (!boxShadow || boxShadow === 'none') {
+        return out;
+      }
+      for (const layer of boxShadow.split(/,(?![^(]*\))/)) {
+        const colors = layer.match(COLOR_FN);
+        if (colors && isTransparent(colors[0])) {
+          continue;
+        }
+        out.painted = true;
+        if (/\binset\b/.test(layer)) {
+          continue;
+        }
+        const [ox = 0, oy = 0, blur = 0, spread = 0] = [...layer.replace(COLOR_FN, '').matchAll(/-?\d+(?:\.\d+)?px/g)].map((m) => parseFloat(m[0]));
+        const reach = spread + blur / 2;
+        out.left = Math.max(out.left, reach - ox);
+        out.right = Math.max(out.right, reach + ox);
+        out.top = Math.max(out.top, reach - oy);
+        out.bottom = Math.max(out.bottom, reach + oy);
+      }
+      return out;
+    };
+
+    const describe = (el) => {
+      const cls = [...el.classList].filter((c) => !['is-hover', 'is-active', 'is-focus'].includes(c)).slice(0, 3).map((c) => `.${c}`).join('');
+      const aria = el.getAttribute('aria-label') ? `[aria-label="${el.getAttribute('aria-label')}"]` : '';
+      const pressed = el.getAttribute('aria-pressed') ? `[aria-pressed="${el.getAttribute('aria-pressed')}"]` : '';
+      return `${el.tagName.toLowerCase()}${cls}${aria}${pressed}`;
+    };
+
+    const layerRoot = (el) => {
+      for (let n = el; n && n !== doc.body && n !== doc.documentElement; n = n.parentElement) {
+        const s = win.getComputedStyle(n);
+        if (s.position === 'fixed' || s.position === 'sticky' || (Number(s.zIndex) > 0)) {
+          return n;
+        }
+      }
+      return doc.body;
+    };
+
+    const clipBounds = (el) => {
+      let [left, top, right, bottom] = [-Infinity, -Infinity, Infinity, Infinity];
+      for (let p = el.parentElement; p && p !== doc.documentElement; p = p.parentElement) {
+        const s = win.getComputedStyle(p);
+        if (CLIP.has(s.overflowX) || CLIP.has(s.overflowY)) {
+          const r = p.getBoundingClientRect();
+          if (CLIP.has(s.overflowX)) {
+            left = Math.max(left, r.left + parseFloat(s.borderLeftWidth));
+            right = Math.min(right, r.right - parseFloat(s.borderRightWidth));
+          }
+          if (CLIP.has(s.overflowY)) {
+            top = Math.max(top, r.top + parseFloat(s.borderTopWidth));
+            bottom = Math.min(bottom, r.bottom - parseFloat(s.borderBottomWidth));
+          }
+        }
+      }
+      return { left, top, right, bottom };
+    };
+
+    const intersect = (box, clip) => {
+      const [x, y, r, b] = [Math.max(box.x, clip.left), Math.max(box.y, clip.top), Math.min(box.x + box.width, clip.right), Math.min(box.y + box.height, clip.bottom)];
+      return r > x && b > y ? { ...box, x, y, width: r - x, height: b - y } : null;
+    };
+
+    const isVisible = (el) => (!el.checkVisibility || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
+      && Boolean(intersect({ x: el.getBoundingClientRect().left, y: el.getBoundingClientRect().top, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height }, clipBounds(el)));
+
+    const hasOutline = (s) => parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== 'none' && !isTransparent(s.outlineColor);
+    const hasBorder = (s) => SIDES.some(([, k]) => parseFloat(s[`border${k}Width`]) > 0 && s[`border${k}Style`] !== 'none' && !isTransparent(s[`border${k}Color`]));
+    const expand = (box, s, sh) => {
+      const out = hasOutline(s) ? Math.max(0, parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth)) : 0;
+      const [t, r, b, l] = [Math.max(sh.top, out), Math.max(sh.right, out), Math.max(sh.bottom, out), Math.max(sh.left, out)];
+      return { x: box.x - l, y: box.y - t, width: box.width + l + r, height: box.height + t + b };
+    };
+
+    const pseudoBox = (el, name) => {
+      const p = win.getComputedStyle(el, name);
+      if (!p.content || p.content === 'none' || p.content === 'normal') {
+        return null;
+      }
+      const sh = parseShadow(p.boxShadow);
+      if (isTransparent(p.backgroundColor) && p.backgroundImage === 'none' && !hasBorder(p) && !sh.painted && !hasOutline(p)) {
+        return null;
+      }
+      const er = el.getBoundingClientRect();
+      const es = win.getComputedStyle(el);
+      const cb = { left: er.left + parseFloat(es.borderLeftWidth), top: er.top + parseFloat(es.borderTopWidth), right: er.right - parseFloat(es.borderRightWidth), bottom: er.bottom - parseFloat(es.borderBottomWidth) };
+      const [l, t, r, b, w0, h0] = [p.left, p.top, p.right, p.bottom, p.width, p.height].map(parseFloat);
+      const padH = p.boxSizing === 'content-box' ? parseFloat(p.paddingLeft) + parseFloat(p.paddingRight) + parseFloat(p.borderLeftWidth) + parseFloat(p.borderRightWidth) : 0;
+      const padV = p.boxSizing === 'content-box' ? parseFloat(p.paddingTop) + parseFloat(p.paddingBottom) + parseFloat(p.borderTopWidth) + parseFloat(p.borderBottomWidth) : 0;
+      const x = Number.isFinite(l) ? cb.left + l : (Number.isFinite(r) && Number.isFinite(w0) ? cb.right - r - w0 - padH : cb.left);
+      const y = Number.isFinite(t) ? cb.top + t : (Number.isFinite(b) && Number.isFinite(h0) ? cb.bottom - b - h0 - padV : cb.top);
+      const width = Number.isFinite(l) && Number.isFinite(r) ? cb.right - r - (cb.left + l) : (Number.isFinite(w0) ? w0 + padH : 0);
+      const height = Number.isFinite(t) && Number.isFinite(b) ? cb.bottom - b - (cb.top + t) : (Number.isFinite(h0) ? h0 + padV : 0);
+      return width > 0 && height > 0 ? expand({ x, y, width, height }, p, sh) : null;
+    };
+
+    const paintedBox = (el) => {
+      const s = win.getComputedStyle(el);
+      const sh = parseShadow(s.boxShadow);
+      const paints = !isTransparent(s.backgroundColor) || s.backgroundImage !== 'none' || hasBorder(s) || sh.painted || hasOutline(s);
+      const r = el.getBoundingClientRect();
+      const raw = paints ? expand({ x: r.left, y: r.top, width: r.width, height: r.height }, s, sh) : (pseudoBox(el, '::before') ?? pseudoBox(el, '::after'));
+      return raw ? intersect(raw, clipBounds(el)) : null;
+    };
+
+    try {
+      const owners = [];
+      for (const el of container.querySelectorAll('*')) {
+        if (el.closest(config.skipSelector) || !isVisible(el)) {
+          continue;
+        }
+        const s = win.getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const clip = clipBounds(el);
+        const owner = describe(el);
+        const bands = [];
+        for (const [side, key] of SIDES) {
+          const w = parseFloat(s[`border${key}Width`]);
+          if (w <= 0 || s[`border${key}Style`] === 'none' || s[`border${key}Style`] === 'hidden' || isTransparent(s[`border${key}Color`])) {
+            continue;
+          }
+          const raw = side === 'top' ? { x: r.left, y: r.top, width: r.width, height: w }
+            : side === 'bottom' ? { x: r.left, y: r.bottom - w, width: r.width, height: w }
+              : side === 'left' ? { x: r.left, y: r.top, width: w, height: r.height }
+                : { x: r.right - w, y: r.top, width: w, height: r.height };
+          const clipped = intersect({ ...raw, side, owner }, clip);
+          if (clipped) {
+            bands.push(clipped);
+          }
+        }
+        if (bands.length > 0) {
+          owners.push({ el, layer: layerRoot(el), bands });
+        }
+      }
+
+      const samples = [];
+      const stateClass = { default: null, hover: 'is-hover', active: 'is-active', focus: 'is-focus' };
+      for (const control of container.querySelectorAll(config.interactiveSelector)) {
+        if (control.closest(config.skipSelector) || !isVisible(control)) {
+          continue;
+        }
+        const layer = layerRoot(control);
+        const bands = owners.filter((o) => o.layer === layer && o.el !== control && !control.contains(o.el)).flatMap((o) => o.bands);
+        if (bands.length === 0) {
+          continue;
+        }
+        const disabled = control.matches(':disabled') || control.getAttribute('aria-disabled') === 'true';
+        const desc = describe(control);
+        for (const state of config.states) {
+          if (state !== 'default' && disabled && !(state === 'focus' && !control.matches(':disabled'))) {
+            continue;
+          }
+          const cls = stateClass[state];
+          const add = cls && !control.classList.contains(cls);
+          if (add) {
+            control.classList.add(cls);
+          }
+          const box = paintedBox(control);
+          if (add) {
+            control.classList.remove(cls);
+          }
+          if (box) {
+            samples.push({ label: `${config.label}: ${desc} (${state})`, paintedBox: box, bands });
+          }
+        }
+      }
+      return samples;
+    }
+    finally {
+      freeze.remove();
+    }
+  }, { interactiveSelector: INTERACTIVE_SELECTOR, skipSelector, label, states });
+
+  const errors = [];
+  const seen = new Set();
+  for (const sample of findings) {
+    try {
+      assertNoBorderOverlap(sample.paintedBox, sample.bands, { minClearance, label: sample.label });
+    }
+    catch (error) {
+      const key = error.message.replace(/\[aria-label="[^"]*"\]/g, '');
+      if (!seen.has(key)) {
+        seen.add(key);
+        errors.push(error.message);
+      }
+    }
+  }
+  if (errors.length > 0) {
+    const shown = errors.slice(0, 40).join('\n');
+    const extra = errors.length > 40 ? `\n... and ${errors.length - 40} more unique` : '';
+    throw new Error(`${errors.length} unique border overlap(s) detected:\n${shown}${extra}`);
+  }
+}

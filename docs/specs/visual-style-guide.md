@@ -516,6 +516,11 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
 - Align borderless `.icon-button` controls at container edges by their `--icon-md` glyph rather than their `--target-min` hit box.
 - Apply `margin-inline-end: calc((var(--icon-md) - var(--target-min)) / 2)` on trailing borderless icon buttons, or expand hit targets via `::after`.
   This glyph inset is the one documented exception to the bare-number decision under Decisions.
+- Keep the `--target-min` hit box of overhanging inset controls transparent in every state.
+  Paint hover, active, pressed, and focus states on an inset `::before` box clear of surrounding borders.
+- Preserve forced-colors focus outlines (`Highlight`) and thicker pressed borders (`--border-width-strong`) on that inset `::before` box, using semantic tokens only.
+- Use `--focus-glow-inset` on controls whose `44 px` box sits tight against a row or cell divider.
+- Assert border clearance globally in browser specs with `expectNoBorderOverlap` from [geometry.js](../../tests/e2e/geometry.js).
 - Keep spacing inside a multi-line item strictly smaller than spacing between sibling items; never let `--target-min` inflate line-one height.
 - Reuse one canonical control per data type across surfaces: durations always use `.duration-field` (`h` and `min` trailing units).
 - Show a `.duration-field` error once under its whole row, never inside the hours or minutes part.

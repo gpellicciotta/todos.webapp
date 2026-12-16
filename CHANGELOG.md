@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.5.0-pre
+- FrontEnd: Kept hover, active, pressed, and focus states of inset controls clear of surrounding borders, with global border-overlap checks.
 - FrontEnd: Added a Voice input section to Settings: a switch, off by default, a language choice, and the reason when this device cannot use voice input.
 - Docs: Added the Voice input section and its three states to the Settings wireframe.
 - Docs: Wireframed the add bar microphone toggle: idle, listening, and dictated text, with VOI-9 to VOI-12.

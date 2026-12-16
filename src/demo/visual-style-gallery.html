@@ -974,7 +974,14 @@
             <div class="quick-log__head"><p class="quick-log__title">Log for Sport</p><button class="icon-button quick-log__close" type="button" aria-label="Close the quick log" title="Close"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button></div>
             <div class="quick-log__part quick-log__time field duration-field" role="group" aria-label="Time spent"><span class="field__label">Time spent</span><span class="duration-field__parts"><input class="field__control duration-field__part" type="number" aria-label="Hours"><span class="duration-field__unit">h</span><input class="field__control duration-field__part" type="number" aria-label="Minutes"><span class="duration-field__unit">min</span></span></div>
             <div class="quick-log__part quick-log__wide"><label class="quick-log__field">Comment<textarea class="field__control" rows="2"></textarea></label></div>
-            <div class="quick-log__actions"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
+            <div class="entry-form__submit"><button class="button button--secondary" type="button">Check &amp; Log</button><button class="button button--primary" type="button">Log</button></div>
+            <div class="qe-entries">
+              <p class="qe-entries__title">This week · 50 min of 1 h</p>
+              <ul class="entries">
+                <li class="entry"><span class="entry__time">Wed, 09:00</span><span class="entry__body"><span class="entry__value">30 min</span><span class="entry__comment">Morning run in the park</span></span><button class="icon-button entry__edit" type="button" aria-label="Edit 30 min"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#edit"/></svg></button><button class="icon-button entry__remove" type="button" aria-label="Remove 30 min"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button></li>
+                <li class="entry"><span class="entry__time">Tue, 08:15</span><span class="entry__body"><span class="entry__value">20 min</span></span><button class="icon-button entry__edit" type="button" aria-label="Edit 20 min"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#edit"/></svg></button><button class="icon-button entry__remove" type="button" aria-label="Remove 20 min"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button></li>
+              </ul>
+            </div>
           </form>
           <ul class="records task-editor__entries"><li class="record"><span class="record__time"><time title="Tue 3 Nov 2026, 07:15">07:15</time><span class="record__who"> · You</span></span><button class="icon-button task-editor__entry-remove" type="button" aria-label="Remove 30 min" title="Remove this entry"><svg class="icon" aria-hidden="true"><use href="../img/icons.svg#close"/></svg></button><span class="record__text">30 min</span><span class="record__comment">Morning run in the park</span></li></ul>
         </div>
@@ -1441,7 +1448,7 @@
             <button class="button" type="button">Add</button>
           </div>
         </div>
-        <p>While voice input is on and available, a microphone toggle sits inside the field at its trailing edge; listening shows it pressed.</p>
+        <p>While voice input is on and available, a microphone toggle sits inside the field at its trailing edge; listening shows it pressed, and hover, active, pressed, and focus states paint on an inset box clear of the field border.</p>
         <div class="pattern-frame">
           <div class="add-bar">
             <div class="field add-bar__field add-bar__field--voice">

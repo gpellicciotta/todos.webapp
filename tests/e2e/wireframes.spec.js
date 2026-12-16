@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { assertCenterAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectHorizontallyCentered, expectLeftAligned, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
+import { assertCenterAligned, assertTopAligned, expectCenterAligned, expectCloserThan, expectHorizontallyCentered, expectLeftAligned, expectNoBorderOverlap, expectRightAligned, expectStackedBelow, expectTopAligned } from './geometry.js';
 
 // The wireframe page as a viewer opens it, from the checkout as a file: every screen and state, on a phone and a desktop,
 // in light and dark, draws with the app's stylesheet and classes, without errors, network requests, or sideways scrolling.
@@ -1458,5 +1458,32 @@ test('loading skeletons hold still under reduced motion (T0433)', async ({ page 
       expect(names, `${state} ${title} still placeholders`).toEqual(['none']);
     }
   }
+  expect(problems).toEqual([]);
+});
+
+test('inset controls keep hover, active, pressed, and focus states clear of container borders on key screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1100 });
+  const problems = await open(page);
+  const cases = [
+    ['all-tasks', 'mic-idle'],
+    ['all-tasks', 'mic-listening'],
+    ['task-editor', 'today'],
+    ['quick-entry', 'time'],
+    ['lists-many', 'name'],
+  ];
+  const failures = [];
+  for (const [screen, state] of cases) {
+    await show(page, screen, state, 'light');
+    for (const title of ['Phone preview', 'Desktop preview']) {
+      const frame = page.frameLocator(`iframe[title="${title}"]`);
+      try {
+        await expectNoBorderOverlap(frame, { label: `${screen}/${state} ${title}` });
+      }
+      catch (error) {
+        failures.push(error.message);
+      }
+    }
+  }
+  expect(failures).toEqual([]);
   expect(problems).toEqual([]);
 });

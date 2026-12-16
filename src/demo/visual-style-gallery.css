@@ -587,6 +587,7 @@
 /* The top bar specimen spans the stage, as the real bar spans the window. */
 .stage > .app__top-bar {
   flex: 1 1 100%;
+  min-block-size: calc(var(--target-min) + var(--space-3));
 }
 
 .stage--panels .editor-panel {

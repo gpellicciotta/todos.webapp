@@ -143,7 +143,7 @@
 }
 
 /* The glow sits inside the row, which spans the list. */
-.group-header__toggle:focus-visible {
+.group-header__toggle:is(:focus-visible, .is-focus) {
   outline-offset: var(--focus-ring-offset-inset);
   box-shadow: var(--focus-glow-inset);
 }
@@ -1607,6 +1607,11 @@
   color: var(--color-text-muted);
 }
 
+.list-item__more:is(:focus-visible, .is-focus) {
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
+}
+
 .list-row {
   display: grid;
   flex: 1 1 auto;
@@ -1621,7 +1626,7 @@
 }
 
 /* The glow sits inside the row, so the rows around it never cover it. */
-.list-row:focus-visible {
+.list-row:is(:focus-visible, .is-focus) {
   outline-offset: var(--focus-ring-offset-inset);
   box-shadow: var(--focus-glow-inset);
 }

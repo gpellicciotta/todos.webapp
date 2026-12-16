@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectCenterAligned } from './geometry.js';
+import { expectCenterAligned, expectNoBorderOverlap } from './geometry.js';
 
 // The add bar microphone (VOI-9 to VOI-12): a fake recognition says what the test tells it to, since real speech cannot be played back.
 
@@ -259,6 +259,32 @@ for (const width of [390, 1280]) {
       await expectCenterAligned(add, field, { label: `${tag}: Add and field share a center line` });
       // Proximity: the microphone belongs to the field, so it is nearer the field's edge than the Add button.
       expect(addBox.x - (micBox.x + micBox.width), `${tag}: mic closer to the field edge than to Add`).toBeGreaterThan(fieldBox.x + fieldBox.width - (micBox.x + micBox.width) - 0.5);
+      await expectNoBorderOverlap(page, { label: `voice ${tag}` });
+      if (listening) {
+        // Move the pointer off the button so base reflects aria-pressed alone, then verify hover and active fills on ::before.
+        await page.mouse.move(0, 0);
+        const fills = await mic.evaluate((node) => {
+          const freeze = document.createElement('style');
+          freeze.textContent = '.add-bar__mic::before { transition-duration: 0s !important; }';
+          document.head.append(freeze);
+          try {
+            const bg = () => getComputedStyle(node, '::before').backgroundColor;
+            const base = bg();
+            node.classList.add('is-hover');
+            const hover = bg();
+            node.classList.remove('is-hover');
+            node.classList.add('is-active');
+            const active = bg();
+            node.classList.remove('is-active');
+            return { base, hover, active };
+          }
+          finally {
+            freeze.remove();
+          }
+        });
+        expect(fills.hover, `${tag}: pressed hover distinct from pressed base`).not.toBe(fills.base);
+        expect(fills.active, `${tag}: pressed active distinct from pressed hover`).not.toBe(fills.hover);
+      }
     }
     // A long dictation keeps its counter clear of the button.
     await say(page, 'a'.repeat(460), false);

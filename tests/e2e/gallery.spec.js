@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectNoBorderOverlap } from './geometry.js';
 
 const GALLERY = '/demo/visual-style-gallery.html';
 const FONT_FILE = '/vendor/design/looks/neutral/fonts/InterVariable.woff2';
@@ -98,6 +99,7 @@ for (const viewport of VIEWPORTS) {
 
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(scrollWidth).toBeLessThanOrEqual(viewport.width);
+      await expectNoBorderOverlap(page.locator('main'), { label: `gallery ${viewport.width}px ${theme.name}` });
       expect(problems).toEqual([]);
     });
   }

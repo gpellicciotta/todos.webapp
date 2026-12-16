@@ -3,6 +3,7 @@ import {
   assertCenterAligned,
   assertCloserThan,
   assertLeftAligned,
+  assertNoBorderOverlap,
   assertRightAligned,
   assertStackedBelow,
   assertTextEndAligned,
@@ -148,5 +149,37 @@ describe('UI geometry assertions', () => {
       .rejects.toThrow(/visible bounding box/i);
     await expect(expectRightAligned(locator({ x: 0, y: 0, width: 0, height: 0 }), locator({ x: 0, y: 0, width: 20, height: 20 })))
       .rejects.toThrow(/visible bounding box/i);
+  });
+
+  it('rejects top, right, bottom, and left border overlaps and accepts inset boxes with positive clearance', () => {
+    const bands = [
+      { x: 100, y: 50, width: 200, height: 1, side: 'top', owner: 'input.field__control' },
+      { x: 299, y: 50, width: 1, height: 44, side: 'right', owner: 'input.field__control' },
+      { x: 100, y: 93, width: 200, height: 1, side: 'bottom', owner: 'input.field__control' },
+      { x: 100, y: 50, width: 1, height: 44, side: 'left', owner: 'input.field__control' },
+    ];
+    // Inset ::before box (4 px inside a 44 px control inside the field) clears every border with >= 3 px.
+    assertNoBorderOverlap({ x: 259, y: 54, width: 36, height: 36 }, bands, { label: 'mic ::before' });
+
+    // Top overlap and zero-clearance touch with explicit positive minClearance.
+    expect(() => assertNoBorderOverlap({ x: 255, y: 50, width: 44, height: 36 }, bands, { label: 'mic hover' }))
+      .toThrow(/mic hover.*overlaps input\.field__control top border by 1px/i);
+    expect(() => assertNoBorderOverlap({ x: 255, y: 51, width: 36, height: 36 }, bands, { minClearance: 0.5, label: 'close touch' }))
+      .toThrow(/close touch.*clears input\.field__control top border by 0px/i);
+
+    // Right overlap.
+    expect(() => assertNoBorderOverlap({ x: 265, y: 55, width: 36, height: 34 }, bands, { label: 'right overhang' }))
+      .toThrow(/right overhang.*overlaps input\.field__control right border by 2px/i);
+
+    // Bottom overlap.
+    expect(() => assertNoBorderOverlap({ x: 259, y: 58, width: 36, height: 38 }, bands, { label: 'entry hover' }))
+      .toThrow(/entry hover.*overlaps input\.field__control bottom border by 3px/i);
+
+    // Left overlap.
+    expect(() => assertNoBorderOverlap({ x: 98, y: 55, width: 36, height: 34 }, bands, { label: 'left overhang' }))
+      .toThrow(/left overhang.*overlaps input\.field__control left border by 3px/i);
+
+    // Borders outside the control's span are ignored.
+    assertNoBorderOverlap({ x: 350, y: 50, width: 36, height: 44 }, bands, { label: 'outside span' });
   });
 });

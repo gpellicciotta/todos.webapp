@@ -348,8 +348,8 @@
  * Icon buttons on a hovered or selected row step up one ground, so their own hover stays visible.
  * A disabled button, such as the status button of a read-only row, stays flat.
  */
-.task-row:is(:hover, .is-hover) .icon-button:not(:disabled):is(:hover, .is-hover),
-.task-row:has(.task-row__open[aria-current='page']) .icon-button:not(:disabled):is(:hover, .is-hover) {
+.task-row:is(:hover, .is-hover) > .icon-button:not(:disabled):is(:hover, .is-hover),
+.task-row:has(.task-row__open[aria-current='page']) > .icon-button:not(:disabled):is(:hover, .is-hover) {
   background-color: var(--color-surface-active);
 }
 
@@ -389,6 +389,11 @@
 .task-row > .icon-button {
   flex: none;
   margin-block-start: var(--target-offset-row);
+}
+
+.task-row > .icon-button:is(:focus-visible, .is-focus) {
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
 }
 
 /*
@@ -454,7 +459,7 @@
 }
 
 /* The row draws the glow for its open link, so the link draws none of its own. */
-.task-row__open:focus-visible {
+.task-row__open:is(:focus-visible, .is-focus) {
   outline: none;
   box-shadow: none;
 }
@@ -1345,20 +1350,8 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
   cursor: pointer;
 }
 
-.button.info-line__reset:hover,
-.button.info-line__reset.is-hover,
-.info-line__reset:hover,
-.info-line__reset.is-hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-link);
-  text-decoration: none;
-}
-
-.button.info-line__reset:active,
-.button.info-line__reset.is-active,
-.info-line__reset:active,
-.info-line__reset.is-active {
-  background-color: var(--color-surface-active);
+.button.info-line__reset:is(:hover, .is-hover, :active, .is-active),
+.info-line__reset:is(:hover, .is-hover, :active, .is-active) {
   color: var(--color-link);
   text-decoration: none;
 }
@@ -1413,25 +1406,95 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
 
 .add-bar__mic {
   position: absolute;
-  isolation: isolate;
   inset-block-start: 50%;
   inset-inline-end: calc(var(--space-3) + var(--border-width) - (var(--target-min) - var(--icon-md)) / 2);
   translate: 0 -50%;
 }
 
-.add-bar__mic[aria-pressed='true'] {
-  border-color: transparent;
-  background-color: transparent;
+/*
+ * Inset state chrome: overhanging 44 px touch targets stay transparent in every state and paint hover, active,
+ * pressed, and focus visuals on an inset ::before box clear of surrounding container borders.
+ */
+.entry__edit,
+.entry__remove,
+.info-line__reset,
+.quick-log__close {
+  position: relative;
 }
 
-.add-bar__mic[aria-pressed='true']::before {
+:is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close) {
+  isolation: isolate;
+}
+
+:is(.add-bar__mic, .entry__edit, .entry__remove, .button.info-line__reset, .info-line__reset, .quick-log__close):is(
+  :hover,
+  .is-hover,
+  :active,
+  .is-active,
+  :focus-visible,
+  .is-focus,
+  [aria-pressed='true']
+) {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+:is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close)::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: var(--space-1);
-  border: var(--border-width) solid var(--color-primary);
+  border: var(--border-width) solid transparent;
   border-radius: var(--radius-button);
+  background-color: transparent;
+  pointer-events: none;
+  transition-property: background-color, border-color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+.info-line__reset::before {
+  inset-block: calc(var(--space-2) + var(--border-width));
+  inset-inline: 0;
+}
+
+:is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close):not(:disabled, [aria-disabled='true']):is(:hover, .is-hover)::before {
+  background-color: var(--color-surface-hover);
+}
+
+:is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close):not(:disabled, [aria-disabled='true']):is(:active, .is-active)::before {
+  background-color: var(--color-surface-active);
+}
+
+.add-bar__mic[aria-pressed='true']::before {
+  border-color: var(--color-primary);
   background-color: var(--color-surface-selected);
+}
+
+.add-bar__mic[aria-pressed='true']:not(:disabled, [aria-disabled='true']):is(:hover, .is-hover)::before {
+  background-color: var(--color-surface-hover);
+}
+
+.add-bar__mic[aria-pressed='true']:not(:disabled, [aria-disabled='true']):is(:active, .is-active)::before {
+  background-color: var(--color-surface-active);
+}
+
+:is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close):is(:focus-visible, .is-focus)::before {
+  outline: var(--focus-ring-width) solid transparent;
+  outline-offset: var(--focus-ring-offset-inset);
+  box-shadow: var(--focus-glow-inset);
+}
+
+@media (forced-colors: active) {
+  :is(.add-bar__mic, .entry__edit, .entry__remove, .info-line__reset, .quick-log__close):is(:focus-visible, .is-focus)::before {
+    outline-color: Highlight;
+  }
+
+  .add-bar__mic[aria-pressed='true']::before {
+    border-width: var(--border-width-strong);
+  }
 }
 
 /*
@@ -1526,17 +1589,19 @@ textarea.field__control.log-comment { box-sizing: border-box; min-block-size: va
 .stats-key--line { inline-size: var(--space-4); block-size: var(--border-width); border-radius: 0; background-color: var(--color-text); }
 /* The table view: the same values, newest first, each period opening Status at it. */
 .stats-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-.stats-table :is(th, td) { padding: 0 var(--space-2) 0 0; border-block-end: var(--border-width) solid var(--color-border); text-align: start; vertical-align: middle; }
+.stats-table :is(th, td) { padding: var(--border-width) var(--space-2) var(--border-width) 0; border-block-end: var(--border-width) solid var(--color-border); text-align: start; vertical-align: middle; }
 .stats-table tbody :is(th, td) { block-size: var(--target-min); }
 .stats-table thead th { padding-block: var(--space-1); color: var(--color-text-muted); font-weight: var(--weight-medium); }
 .stats-table tbody th { font-weight: var(--weight-regular); }
 .stats-table__period { display: inline-flex; align-items: center; min-block-size: var(--target-min); }
+.stats-table__period:is(:focus-visible, .is-focus) { outline-offset: var(--focus-ring-offset-inset); box-shadow: var(--focus-glow-inset); }
 /* The overview: one row per recurring task; two lines and a dot strip narrow, one line wide. */
 .stats-rows { container: stats-rows / inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
 .stats-row { border-block-end: var(--border-width) solid var(--color-border); }
 .stats-row:last-child { border-block-end: 0; }
 .stats-row__open { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-3) var(--space-2); border-radius: var(--radius-control); color: inherit; text-decoration: none; }
 .stats-row__open:is(:hover, .is-hover) { background-color: var(--color-surface-hover); }
+.stats-row__open:is(:focus-visible, .is-focus) { outline-offset: var(--focus-ring-offset-inset); box-shadow: var(--focus-glow-inset); }
 .stats-row__name { grid-column: 1; grid-row: 1; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
 .stats-row__rate { grid-column: 2; grid-row: 1; justify-self: end; font-weight: var(--weight-semibold); }
 .stats-row__meta { grid-column: 1; grid-row: 2; display: flex; align-items: flex-start; column-gap: var(--space-1); min-inline-size: 0; color: var(--color-text-muted); font-size: var(--text-sm); }
