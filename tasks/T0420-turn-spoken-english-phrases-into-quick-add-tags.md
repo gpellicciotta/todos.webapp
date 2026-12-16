@@ -1,6 +1,7 @@
 ---
 id: T0420
 owner: "@gemini"
+session: antigravity-20261216-2abcd1
 needs: []
 branch: task/T0420-turn-spoken-english-phrases-into-quick-add-tags
 worktree: .plan/work/T0420-turn-spoken-english-phrases-into-quick-add-tags
