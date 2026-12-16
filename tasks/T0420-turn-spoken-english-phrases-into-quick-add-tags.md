@@ -28,7 +28,7 @@ The owner confirms the phrase rules in the technical spec before work starts.
 
 ## Task Execution Steps
 - [x] **[Preview]**   Obtain preview approval of the task definition before work starts.
-- [ ] **[Implement]** Write failing unit and Playwright tests from the technical spec.
+- [x] **[Implement]** Write failing unit and Playwright tests from the technical spec.
 - [ ] **[Verify]**    Run the new tests and confirm they fail.
 - [ ] **[Implement]** Add the pure converter and apply it to final voice results.
 - [ ] **[Verify]**    Run unit tests, Playwright tests, lint, and the service worker check.
