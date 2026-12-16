@@ -32,3 +32,9 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
 ## Execution Log
 - [2026-12-16] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-16] **[Verify]**
+  Added border-overlap geometry checks and confirmed red-phase failures across all four overhanging controls.
+  - Unit tests: 10/10 passed in geometry.test.js.
+  - Playwright caught mic, entry, reset, and quick-log overlaps.
+
