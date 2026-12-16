@@ -59,3 +59,6 @@ The owner confirms the phrase rules in the technical spec before work starts.
 - [2026-12-16] **[Implement]**
   Added pure voice-tags converter, wired final English voice results in add-bar, and updated preload and service worker.
 
+- [2026-12-16] **[Doc]**
+  Documented VOI-14 in requirements, updated Help FAQ voice section, and recorded the change in CHANGELOG.
+
