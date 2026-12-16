@@ -14,12 +14,18 @@ protocol: standard
 # T0460: Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally
 
 ## Goals
-Keep hover, active, pressed, and focus states of inset controls clear of container borders, and assert it globally.
+Keep every interactive control's painted hover, active, pressed, and focus chrome clear of surrounding same-layer borders.
+Keep the `44 px` touch target transparent and draw those states on an inset `::before` box where needed.
+Add a reusable border-overlap check to [geometry.js](../../tests/e2e/geometry.js) and run it across the gallery, wireframe, and voice browser specs.
+See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/technical-spec.md) for the four affected controls, CSS rules, and test coverage.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0460.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Implement]** Author failing unit and Playwright border-overlap tests in geometry, gallery, wireframe, and voice specs.
+- [ ] **[Verify]**    Run the new tests and confirm they catch the existing border overlaps.
+- [ ] **[Implement]** Move hover, active, pressed, and focus visuals onto inset pseudo-elements for overhanging controls.
+- [ ] **[Verify]**    Run unit tests, affected Playwright specs, ESLint, and the service-worker version check.
+- [ ] **[Visual]**    Save before and after screenshots at 390 and 1280 px in light and dark themes.
+- [ ] **[Doc]**       Document the inset control rule in the visual style guide and update [CHANGELOG.md](../../CHANGELOG.md).
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
