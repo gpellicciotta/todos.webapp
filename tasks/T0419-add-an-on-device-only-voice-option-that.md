@@ -1,11 +1,11 @@
 ---
 id: T0419
-owner: ~
-needs: [T0418]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0419-add-an-on-device-only-voice-option-that
+worktree: .plan/work/T0419-add-an-on-device-only-voice-option-that
+status: active
+started_at: "2026-12-16T08:01:13Z"
 ended_at: —
 review: agent
 preview: none
