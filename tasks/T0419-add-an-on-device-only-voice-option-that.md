@@ -13,6 +13,9 @@ preview: none
 protocol: standard
 usage:
   worker: {turns: 1, duration_s: 704.7, input: 285786, output: 54527, cache_read: 9902243}
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-16T08:13:08Z"
 ---
 # T0419: Add an on-device only voice option that downloads the language pack
 
@@ -68,4 +71,7 @@ Offer the language pack download where the browser supports it.
 
 - [2026-12-16] **[Doc]**
   Updated docs/requirements.md (VOI-15), docs/tutorial/faq.md, and CHANGELOG.md. Size note: option, availability checks, Settings pack UI, and tests form one indivisible unit.
+
+- [2026-12-16] **[Review]**
+  Round 1 requested (mode: agent).
 
