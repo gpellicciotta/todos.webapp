@@ -44,3 +44,10 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
   - Undeclared: src/demo/visual-style-gallery.css (restore top-bar height).
   - Size note: global helper and CSS rules stay one cohesive fix.
 
+- [2026-12-16] **[Visual]**
+  Captured before and after screenshots at 390 and 1280 px in light and dark themes.
+  - [before-390-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-390-light.png) and [after-390-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-390-light.png).
+  - [before-390-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-390-dark.png) and [after-390-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-390-dark.png).
+  - [before-1280-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-1280-light.png) and [after-1280-light.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-1280-light.png).
+  - [before-1280-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/before-1280-dark.png) and [after-1280-dark.png](T0460-keep-hover-active-pressed-and-focus-states-of/after-1280-dark.png).
+
