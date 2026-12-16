@@ -14,9 +14,11 @@ protocol: standard
 usage:
   worker: {turns: 2, duration_s: 1240.1, input: 508508, output: 69401, cache_read: 15551768}
 work_duration: 23.4
-review_status: pending
+review_status: rejected
 review_round: 1
 review_requested_at: "2026-12-16T07:31:40Z"
+reviewed_by: "@gemini"
+review_session: antigravity-20261216-e43735
 ---
 # T0418: Show a mic button in the add field when voice input is on and available
 
@@ -67,4 +69,8 @@ Voice never adds a task by itself.
 
 - [2026-12-16] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-16] **[Review]**
+  Round 1 rejected by @gemini: The microphone toggle, styling, gallery specimens, accessibility attributes, error handling, documentation, and automated tests are well structured and pass all.
+  - Findings: [review-findings-1.md](T0418-show-a-mic-button-in-the-add-field/review-findings-1.md).
 
