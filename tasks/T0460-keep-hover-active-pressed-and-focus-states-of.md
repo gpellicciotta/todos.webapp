@@ -38,3 +38,9 @@ See [technical-spec.md](T0460-keep-hover-active-pressed-and-focus-states-of/tech
   - Unit tests: 10/10 passed in geometry.test.js.
   - Playwright caught mic, entry, reset, and quick-log overlaps.
 
+- [2026-12-16] **[Implement]**
+  Moved overhanging control states onto inset pseudo-elements and added global border-overlap checks.
+  - Undeclared: src/css/views.css (inset focus glow on row controls).
+  - Undeclared: src/demo/visual-style-gallery.css (restore top-bar height).
+  - Size note: global helper and CSS rules stay one cohesive fix.
+
