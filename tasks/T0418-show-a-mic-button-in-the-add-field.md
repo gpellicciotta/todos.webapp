@@ -50,3 +50,6 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Visual]**
   Saved before and after screenshots at 390 and 1280 px in the companion screenshots folder.
 
+- [2026-12-16] **[Decided]**
+  Any microphone error other than not-allowed, service-not-allowed, network, no-speech, and aborted shows a general toast (VOI-13); typing while listening stops it.
+
