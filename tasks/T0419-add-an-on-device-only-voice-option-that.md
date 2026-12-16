@@ -52,3 +52,9 @@ Offer the language pack download where the browser supports it.
 - [2026-12-16] **[Implement]**
   Added todos.voice.on-device preference, on-device availability and install helpers, Settings switch and pack UI, and add-bar processLocally support.
 
+- [2026-12-16] **[Verify]**
+  All checks green after final edit: 2956 unit tests, 18 Playwright voice tests, ESLint, and service worker precache check.
+  - Files touched: 11.
+  - Lines touched: 761.
+  - Reopenings: 0.
+
