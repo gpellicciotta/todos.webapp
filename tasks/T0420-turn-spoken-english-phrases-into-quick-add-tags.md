@@ -1,11 +1,11 @@
 ---
 id: T0420
-owner: ~
-needs: [T0418]
-branch: —
-worktree: —
-status: ready
-started_at: —
+owner: "@gemini"
+needs: []
+branch: task/T0420-turn-spoken-english-phrases-into-quick-add-tags
+worktree: .plan/work/T0420-turn-spoken-english-phrases-into-quick-add-tags
+status: active
+started_at: "2026-12-16T07:49:18Z"
 ended_at: —
 review: agent
 preview: agent
