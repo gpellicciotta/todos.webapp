@@ -19,7 +19,7 @@ review_round: 1
 review_requested_at: "2026-12-16T08:13:08Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261216-dd5379
-work_duration: 704.7
+work_duration: 879.8
 completion-commit: 859170e5c9beeca8afbdc849298bc9364619475d
 ---
 # T0419: Add an on-device only voice option that downloads the language pack
