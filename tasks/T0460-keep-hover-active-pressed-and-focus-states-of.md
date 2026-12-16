@@ -1,6 +1,7 @@
 ---
 id: T0460
 owner: "@gemini"
+session: antigravity-20261216-b28c44
 needs: []
 branch: task/T0460-keep-hover-active-pressed-and-focus-states-of
 worktree: .plan/work/T0460-keep-hover-active-pressed-and-focus-states-of
