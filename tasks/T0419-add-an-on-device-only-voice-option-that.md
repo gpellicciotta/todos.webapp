@@ -5,9 +5,9 @@ session: antigravity-20261216-9d9bf2
 needs: []
 branch: task/T0419-add-an-on-device-only-voice-option-that
 worktree: .plan/work/T0419-add-an-on-device-only-voice-option-that
-status: active
+status: completed
 started_at: "2026-12-16T08:01:13Z"
-ended_at: —
+ended_at: "2026-12-16T08:15:54Z"
 review: agent
 preview: none
 protocol: standard
@@ -20,6 +20,7 @@ review_requested_at: "2026-12-16T08:13:08Z"
 reviewed_by: "@gemini"
 review_session: antigravity-20261216-dd5379
 work_duration: 879.8
+completion-commit: 859170e5c9beeca8afbdc849298bc9364619475d
 ---
 # T0419: Add an on-device only voice option that downloads the language pack
 
@@ -82,4 +83,7 @@ Offer the language pack download where the browser supports it.
 - [2026-12-16] **[Review]**
   Round 1 approved by @gemini: Approved.
   - Findings: [review-findings-1.md](T0419-add-an-on-device-only-voice-option-that/review-findings-1.md).
+
+- [2026-12-16] **[Complete]**
+  Task completed successfully.
 
