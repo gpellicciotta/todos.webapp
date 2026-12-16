@@ -44,3 +44,6 @@ Voice never adds a task by itself.
 - [2026-12-16] **[Preview]**
   Preview lowered from agent to none by @gpellicciotta: No preview needed.
 
+- [2026-12-16] **[Verify]**
+  Unit tests 2916 passed, all 668 Playwright tests passed, lint clean, service worker check OK; proof in validation-proof.md.
+
