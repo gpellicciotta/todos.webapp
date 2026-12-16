@@ -75,3 +75,6 @@ Voice never adds a task by itself.
   Round 1 rejected by @gemini: The microphone toggle, styling, gallery specimens, accessibility attributes, error handling, documentation, and automated tests are well structured and pass all.
   - Findings: [review-findings-1.md](T0418-show-a-mic-button-in-the-add-field/review-findings-1.md).
 
+- [2026-12-16] **[Implement]**
+  Review round 1: typing, Add, Enter, and setText with changed text now abort the listening session, so trailing speech results cannot overwrite typing or refill the field; fixed return formatting.
+
