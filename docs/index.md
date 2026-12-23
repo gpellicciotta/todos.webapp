@@ -8,6 +8,7 @@ Overview of all documentation for the `todos.webapp` project.
 - [CHANGELOG.md](../CHANGELOG.md): Versioned change history.
 - [PLAN.md](../PLAN.md): Task index for planned, active, and backlog work.
 - [LICENSE.md](../LICENSE.md): MIT License.
+- [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md): licenses of bundled components and dependencies.
 - [devops.md](devops.md): Prerequisites, plan store setup, and task workflow.
 - [requirements.md](requirements.md): Functional and technical requirements for local and connected modes.
 - [ui-design.md](specs/ui-design.md): Screens, navigation, and key flows of the web app.

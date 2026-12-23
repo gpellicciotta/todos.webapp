@@ -284,7 +284,7 @@ They are copies from support.webapp `src/img/app-icons/` at tag v0.2.0; never ed
 - `blue-dimensional`: [img/install/](../src/img/install/) holds the apple touch icon and the manifest's `any` and `maskable` PNGs.
 
 To update them, copy the same files from a newer support.webapp tag, bump the service worker VERSION, and run `node scripts/check-sw-version.mjs --update`.
-The checkbox glyph is Lucide's; [NOTICE.md](../NOTICE.md) keeps its ISC notice for the PNG and ICO copies.
+The checkbox glyph is Lucide's; [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) keeps its ISC notice for the PNG and ICO copies.
 
 ---
 

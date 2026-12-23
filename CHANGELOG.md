@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.5.1-pre
+- Docs: Adopted the shared MIT license text and replaced `NOTICE.md` with a full [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## v1.5.0 [released: 2026-12-16]
 - FrontEnd: Kept hover, active, pressed, and focus states of inset controls clear of surrounding borders, with global border-overlap checks.

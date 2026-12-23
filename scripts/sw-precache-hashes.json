@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.8",
+  "version": "2026-12-23.1",
   "files": {
     "index.html": "89432f15fa63b45f404a0f92a54ebe0ff48e91ac391f448d878813e3757d67ee",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -41,7 +41,7 @@
     "js/core/reminders.js": "6ee7f2adbdae41daae756b0502a57f2eb7ac08b02bad4715788832ed0d008cbb",
     "js/core/voice.js": "1d330e1270e964ec99973a3604e48d5686f277fe6903adaa511bc7706617c0b6",
     "js/core/voice-tags.js": "80b292580740834b77f66985d60a57fc85e8656f5c77745c64380d643067f60a",
-    "js/lib/fractional-index.js": "e39a5ed6180057968b422dd56afff61094024e7c70e1854accb5b381efb64cbe",
+    "js/lib/fractional-index.js": "53d8812cc82e0c483ac5fff25f78616ea01b2044e6a381f84f5370509d2640d1",
     "js/lib/uuid7.js": "322ecbe38746791eceef7c0803004be2affc47eb342efa33009fccfc0c40813c",
     "js/store/bin.js": "dc608a59dfb924f52d302d620147c18592d31607044052e3b1fc0e62bb5d234e",
     "js/store/bulk.js": "dfab0f2ca1df36b5d18f9b441d0843027a7ec1e360179025d907f3acbe0cfdfa",

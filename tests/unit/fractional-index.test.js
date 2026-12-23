@@ -12,7 +12,7 @@ function expectStrictlySorted(keys) {
 }
 
 describe('keyBetween', () => {
-  // Base-62 vectors from rocicorp/fractional-indexing src/test.js (MIT),
+  // Base-62 vectors from rocicorp/fractional-indexing src/test.js (CC0-1.0),
   // cross-checked against the service's FractionalIndex.java, which yields the same keys.
   it.each([
     [null, null, 'a0'],

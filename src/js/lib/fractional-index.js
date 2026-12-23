@@ -6,7 +6,7 @@
  * so a new key always fits strictly between two existing keys.
  *
  * This is the base-62 algorithm of rocicorp/fractional-indexing (https://github.com/rocicorp/fractional-indexing,
- * MIT license), reimplemented to produce the same keys as the
+ * CC0-1.0), reimplemented to produce the same keys as the
  * ToDo's service's FractionalIndex class. Like the service, it rejects bounds in the wrong order.
  */
 

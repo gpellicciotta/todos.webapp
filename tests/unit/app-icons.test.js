@@ -136,7 +136,7 @@ describe('old app icon', () => {
   });
 
   it('leaves the Lucide notice in the repository notices, since PNG copies cannot carry it', () => {
-    const notice = read('NOTICE.md');
+    const notice = read('THIRD-PARTY-NOTICES.md');
     expect(notice).toContain('Lucide');
     expect(notice).toContain('ISC License');
     expect(notice).toContain('Copyright (c) 2026 Lucide Icons and Contributors');
