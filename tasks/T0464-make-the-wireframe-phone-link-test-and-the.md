@@ -1,11 +1,11 @@
 ---
 id: T0464
-owner: ~
+owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-26T16:05:46Z"
 ended_at: —
 review: agent
 preview: none
@@ -14,12 +14,17 @@ protocol: standard
 # T0464: Make the wireframe phone link test and the microphone hover test pass reliably on the Linux CI machine
 
 ## Goals
-Make the wireframe phone link test and the microphone hover test pass reliably on the Linux CI machine.
+Two end-to-end tests fail on the Linux CI machine and block the Pages deployment.
+The wireframe phone link test expects half of the preview in view, which depends on the system font.
+The microphone test reads the resting fill while the hover fade still runs.
+Make both check the behavior itself, without retries or longer waits.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0464.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Verify]**    Reproduce both failures locally with a wider font and a slowed fade.
+- [ ] **[Implement]** Check the scroll position, and end running fades before reading fills.
+- [ ] **[Verify]**    Confirm both tests pass under the conditions that broke them.
+- [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
+- [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
