@@ -1,11 +1,11 @@
 ---
 id: T0461
-owner: ~
+owner: "@claude"
 needs: []
-branch: —
-worktree: —
-status: ready
-started_at: —
+branch: task/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
+worktree: .plan/work/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
+status: active
+started_at: "2026-12-26T15:28:14Z"
 ended_at: —
 review: agent
 preview: none
