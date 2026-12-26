@@ -31,3 +31,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 ## Execution Log
 - [2026-12-26] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-26] **[Visual]**
+  Captured the inbox [before](T0463-open-inbox-links-to-the-app-itself-in/before-390-light.png) and [after](T0463-open-inbox-links-to-the-app-itself-in/after-390-light.png); all captures are in [validation-proof.md](T0463-open-inbox-links-to-the-app-itself-in/validation-proof.md).
+
