@@ -55,3 +55,6 @@ Make both check the behavior itself, without retries or longer waits.
 - [2026-12-26] **[Doc]**
   Added the CHANGELOG entry; the earlier line count was wrong, the tests changed 9 lines.
 
+- [2026-12-26] **[Verify]**
+  Stressed the microphone test after two uncaptured failures in review: 33 finished runs passed, none failed.
+
