@@ -10,9 +10,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-26T13:54:43Z"
+reviewed_by: "@claude"
+review_session: claude-20261226-f758c3
 ---
 # T0463: Open inbox links to the app itself in the same tab and refresh the inbox after answering an invitation
 
@@ -29,7 +31,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [x] **[Visual]**    Capture the inbox before and after, at 390 and 1280 px.
 - [x] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-26] **[Doc]**
@@ -46,4 +48,11 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 
 - [2026-12-26] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-26] **[Review]**
+  Round 1 approved by @claude: The work meets every goal; approved.
+  - Findings: [review-findings-1.md](T0463-open-inbox-links-to-the-app-itself-in/review-findings-1.md).
+
+- [2026-12-26] **[Decided]**
+  Left one review remark open: an inbox load already underway when an invitation is answered can show its notification for up to 2 more minutes.
 
