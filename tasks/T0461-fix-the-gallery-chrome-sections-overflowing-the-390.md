@@ -1,6 +1,7 @@
 ---
 id: T0461
 owner: "@claude"
+session: claude-20261226-970295
 needs: []
 branch: task/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
 worktree: .plan/work/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
