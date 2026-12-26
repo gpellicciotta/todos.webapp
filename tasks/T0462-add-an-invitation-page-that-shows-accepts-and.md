@@ -42,3 +42,6 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 - [2026-12-26] **[Decided]**
   Added the invitation screen to the wireframes, as every other view has one.
 
+- [2026-12-26] **[Visual]**
+  Captured the page [before](T0462-add-an-invitation-page-that-shows-accepts-and/before-390-light.png) and [after](T0462-add-an-invitation-page-that-shows-accepts-and/after-390-light.png); all captures are in [validation-proof.md](T0462-add-an-invitation-page-that-shows-accepts-and/validation-proof.md).
+
