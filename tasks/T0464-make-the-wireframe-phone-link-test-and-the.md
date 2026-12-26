@@ -22,7 +22,7 @@ Make both check the behavior itself, without retries or longer waits.
 ## Task Execution Steps
 - [x] **[Verify]**    Reproduce both failures locally with a wider font and a slowed fade.
 - [x] **[Implement]** Check the scroll position, and end running fades before reading fills.
-- [ ] **[Verify]**    Confirm both tests pass under the conditions that broke them.
+- [x] **[Verify]**    Confirm both tests pass under the conditions that broke them.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
 - [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
@@ -30,3 +30,10 @@ Make both check the behavior itself, without retries or longer waits.
 ## Execution Log
 - [2026-12-26] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-26] **[Verify]**
+  Recorded task outcomes; both tests pass under the font and fade that broke them.
+  - Files touched: 2.
+  - Lines touched: 63.
+  - Reopenings: 0.
+
