@@ -10,9 +10,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-26T17:10:23Z"
+reviewed_by: "@claude"
+review_session: claude-20261226-f6029a
 ---
 # T0465: Stop menus and popovers stretching to the window height on iPhones up to iOS 18, and keep account menu icons visible.
 
@@ -30,7 +32,7 @@ Rows keep the 44 px minimum target.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
 - [x] **[Visual]**    Capture the menu in WebKit 18.2 before and after at iPhone 13 mini size.
 - [x] **[Doc]**       Update the style guide and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-26] **[Doc]**
@@ -50,4 +52,11 @@ Rows keep the 44 px minimum target.
 
 - [2026-12-26] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-26] **[Review]**
+  Round 1 approved by @claude: The work meets every goal.
+  - Findings: [review-findings-1.md](T0465-tighten-menu-rows-to-36-px-scroll-menus/review-findings-1.md).
+
+- [2026-12-26] **[Implement]**
+  Set the content height, released the end edge, capped the account menu, and kept unchanged nodes.
 
