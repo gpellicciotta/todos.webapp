@@ -32,3 +32,7 @@ Fix the gallery chrome sections overflowing the 390 px viewport in light and dar
   - Existing spec passed 30 of 30 repeats under load.
   - Evidence in validation-proof.md.
 
+- [2026-12-26] **[Decide]**
+  Suspended for clarification: the task records no failing output, page, browser, or section.
+  - Needed: failing log, screenshot, or the exact environment.
+
