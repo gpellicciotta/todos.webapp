@@ -52,3 +52,6 @@ Make both check the behavior itself, without retries or longer waits.
 - [2026-12-26] **[Implement]**
   Checked the scroll position instead of the preview share, and ended running fades before reading fills.
 
+- [2026-12-26] **[Doc]**
+  Added the CHANGELOG entry; the earlier line count was wrong, the tests changed 9 lines.
+
