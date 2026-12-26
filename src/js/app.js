@@ -42,6 +42,7 @@ import { mountAllTasks } from './views/all-tasks.js';
 import { createEditorPanel } from './views/editor-panel.js';
 import { mountFoodEditor, mountFoods } from './views/foods.js';
 import { mountHelp } from './views/help.js';
+import { mountInvitation } from './views/invitation.js';
 import { mountList } from './views/list.js';
 import { mountListEditor } from './views/list-editor.js';
 import { mountLists } from './views/lists.js';
@@ -64,7 +65,7 @@ const MESSAGES = Object.freeze({
 
 /** Screens that fill a view, by view name. */
 const SCREENS = {
-  tasks: mountAllTasks, lists: mountLists, list: mountList, bin: mountRecycleBin, foods: mountFoods, settings: mountSettings, help: mountHelp, 'sync-log': mountSyncLog, inbox: mountInbox, stats: mountStats,
+  tasks: mountAllTasks, lists: mountLists, list: mountList, bin: mountRecycleBin, foods: mountFoods, settings: mountSettings, help: mountHelp, 'sync-log': mountSyncLog, inbox: mountInbox, stats: mountStats, invitation: mountInvitation,
 };
 
 /** Editors of the editor panel, by the editor name of their routes. */
@@ -413,7 +414,7 @@ async function start() {
       event.preventDefault();
       router.navigate(formatRoute(route.view, route.params));
     }
-    else if (event.key === 'Escape' && ['settings', 'help', 'bin', 'inbox', 'sync-log', 'stats'].includes(route?.view)) {
+    else if (event.key === 'Escape' && ['settings', 'help', 'bin', 'inbox', 'sync-log', 'stats', 'invitation'].includes(route?.view)) {
       event.preventDefault();
       closeView();
     }

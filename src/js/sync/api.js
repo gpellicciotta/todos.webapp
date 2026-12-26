@@ -71,17 +71,20 @@ export function createApi({ session, fetch = (...args) => globalThis.fetch(...ar
      * Send one request.
      * @param {string} method the HTTP method
      * @param {string} path the path with its query, such as `/api/lists`
-     * @param {{body?: object, editTime?: string, headers?: Record<string, string>}} [options] the JSON body, the client time of the edit,
-     *   and more headers, such as `If-None-Match`
+     * @param {{body?: object, editTime?: string, headers?: Record<string, string>, anonymous?: boolean}} [options] the JSON body,
+     *   the client time of the edit, more headers, such as `If-None-Match`, and `anonymous` for a call that carries its own code, not the token
      * @returns {Promise<{status: number, ok: boolean, headers: object, body: any}>} the reply
      * @throws {SyncStop} without a token (`auth`) or a connection (`retry`)
      */
-    async send(method, path, { body, editTime, headers: extra = {} } = {}) {
-      const token = session.token();
-      if (!token) {
+    async send(method, path, { body, editTime, headers: extra = {}, anonymous = false } = {}) {
+      const token = anonymous ? null : session.token();
+      if (!anonymous && !token) {
         throw new SyncStop('auth');
       }
-      const headers = { ...extra, Accept: 'application/json', Authorization: `Bearer ${token}`, 'Client-Version': clientVersion };
+      const headers = { ...extra, Accept: 'application/json', 'Client-Version': clientVersion };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
       if (body !== undefined) {
         headers['Content-Type'] = 'application/json';
       }

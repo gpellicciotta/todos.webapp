@@ -10,7 +10,7 @@
 /** The skeleton shape of each held view; Help shows at once, so it has none. */
 const VIEW_SHAPES = Object.freeze({
   tasks: 'task-rows', list: 'task-rows', bin: 'task-rows', inbox: 'task-rows',
-  lists: 'plain-rows', foods: 'plain-rows', stats: 'stats-rows', settings: 'sections', 'sync-log': 'sections',
+  lists: 'plain-rows', foods: 'plain-rows', stats: 'stats-rows', settings: 'sections', 'sync-log': 'sections', invitation: 'section',
 });
 
 /**
@@ -124,6 +124,9 @@ export function viewSkeleton(doc, view, head) {
     const root = bone(doc, 'div', 'stats-view');
     root.append(bone(doc, 'span', 'skeleton__block'), rows(doc, 5, { more: ['skeleton__line skeleton__line--wide'] }));
     element.append(root);
+  }
+  else if (shape === 'section') {
+    element.append(fields(doc, 'invitation', [bone(doc, 'span', 'skeleton__line skeleton__line--title'), bone(doc, 'span', 'skeleton__line skeleton__line--wide'), bone(doc, 'span', 'skeleton__line')]));
   }
   else {
     const root = bone(doc, 'div', 'settings');

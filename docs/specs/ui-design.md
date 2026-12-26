@@ -309,6 +309,25 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
 
 Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](../design/ui-wireframes.html#broadcast-banners).
 
+### Invitation
+- [invitation.js](../../src/js/views/invitation.js) builds `#/invitations/{{request-id}}?otp={{code}}`, the page an invitation email opens (`SHR-10`).
+- One card titled "Join “{{list}}”" names who shares the list and the role with its one-line explanation.
+  It reads them from the service with the code alone, so it works before a sign-in and in local mode.
+- **[Decided]** Opening the page never answers, since mail scanners open links too; only Accept and Deny do.
+- Connected as the invited account, it offers Deny and Accept.
+- Without a live session, it offers Deny and Sign in to accept, and says that signing in connects the device.
+  Auth returns to `#/connect` as always; the session then shows the invitation instead of Settings (`SHR-11`).
+  The page shows Signing in… and any sign-in problem in place.
+- Connected as another account, it names both addresses and links to Settings, where Disconnect is.
+  It offers no direct switch, since a switch without Disconnect would mix the data of two accounts.
+- Accept syncs and opens the list. When the sync takes over 5 seconds, a link to Lists shows, and the list still opens once it arrives.
+- Deny reads "Invitation denied" and links to All tasks.
+- An answered, cancelled, expired, or unknown invitation reads "This invitation is no longer open".
+- An unreachable service offers Try again, and a failed answer keeps the invitation open.
+- The title takes the focus after an answer; problems show in a status region.
+
+Wireframes: [Invitation](../design/ui-wireframes.html#invitation).
+
 ### Routes
 - `#/tasks`: all tasks.
 - `#/tasks/{{task-id}}`: all tasks with the task editor open.
@@ -328,6 +347,7 @@ Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](
 - `#/settings`: settings.
 - `#/settings/sync-log`: sync log.
 - `#/inbox`: the inbox, while connected; otherwise All tasks.
+- `#/invitations/{{request-id}}?otp={{code}}`: an invitation to a shared list; see Invitation above.
 - `#/connect`: alias of the Auth return and of every link that connects.
   It renders Settings, scrolls the Connection section into view, focuses its heading, and replaces the address with `#/settings`.
   The shell captures the Auth code from `#/connect?...` before routing.
@@ -1728,7 +1748,7 @@ Wireframe: [Foods](../design/ui-wireframes.html#foods); picker: [Quick entry](..
 - Export and import use [foods-format.md](foods-format.md), with an import preview before changes.
 
 ### Utility view exit
-Settings, Help, Recycle bin, Inbox, Sync log, and Stats are utility views.
+Settings, Help, Recycle bin, Inbox, Sync log, Stats, and Invitation are utility views.
 Connect displays Settings and shares its exit control. Primary views have no view close button.
 - **[Decided]** A utility view closes from a borderless `close` `.icon-button` in the top bar's `.app__top-actions` (T0440).
   It sits right before the account button, after the sync indicator, the inbox bell, and any view actions button.
@@ -1736,7 +1756,7 @@ Connect displays Settings and shares its exit control. Primary views have no vie
   The view content starts at the top of the main column, without an in-view close row.
   While a view waits for its first data, the close button already shows, so the way out never waits.
   The title truncates before any top bar button moves or clips, from 360 px up.
-The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, `Close the sync log`, and `Close Stats`.
+The accessible names are `Close Settings`, `Close Help`, `Close the recycle bin`, `Close the inbox`, `Close the sync log`, `Close Stats`, and `Close the invitation`.
 One task's stats name it `Back to the task` or `Back to Stats`, for where it leads; see [One task](#one-task).
 Omit `title` so the shell tooltip uses the accessible name on hover and focus.
 Close returns to the last visited primary view: `#/tasks`, `#/lists`, `#/lists/{{list-id}}`, or `#/foods`.

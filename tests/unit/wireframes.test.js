@@ -11,7 +11,7 @@ const PAGE = 'docs/design/ui-wireframes.html';
 const SCREENS = [
   'first-launch', 'all-tasks', 'user-menu', 'inbox', 'broadcast-banners', 'list', 'view-options', 'lists', 'lists-many', 'lists-find', 'task-editor',
   'task-editor-notes', 'task-editor-configuration', 'task-editor-history', 'task-editor-header', 'row-clicks', 'quick-entry', 'foods', 'list-editor', 'recycle-bin', 'stats', 'settings',
-  'help', 'sync-log', 'connect', 'import', 'nav-rail', 'loading-skeletons',
+  'help', 'sync-log', 'connect', 'invitation', 'import', 'nav-rail', 'loading-skeletons',
 ];
 const SPEC_DOCS = ['docs/specs/ui-design.md', 'docs/devops.md', 'docs/index.md', 'docs/requirements.md'];
 
@@ -100,7 +100,7 @@ describe('the UI wireframe page', () => {
   });
 
   it('defines close controls only for the six utility view types', () => {
-    for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log', 'Close Stats']) {
+    for (const name of ['Close Settings', 'Close Help', 'Close the recycle bin', 'Close the inbox', 'Close the sync log', 'Close Stats', 'Close the invitation']) {
       expect(page()).toContain(name);
     }
     expect(page()).toContain('data-wf-go="all-tasks"');

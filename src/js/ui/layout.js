@@ -99,7 +99,7 @@ export const STRINGS = Object.freeze({
   }),
   titles: Object.freeze({
     tasks: 'All tasks', lists: 'Lists', list: 'List', bin: 'Recycle bin',
-    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log', inbox: 'Inbox', stats: 'Stats',
+    foods: 'Food catalogue', settings: 'Settings', help: 'Help', 'sync-log': 'Sync log', inbox: 'Inbox', stats: 'Stats', invitation: 'Invitation',
   }),
 });
 
@@ -114,7 +114,7 @@ const NAV_OF_VIEW = { tasks: 'tasks', lists: 'lists', list: 'lists', bin: 'bin',
 
 /** Accessible name of the top bar close button of each utility view; primary views have none. */
 const CLOSE_NAMES = Object.freeze({
-  settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats',
+  settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats', invitation: 'Close the invitation',
 });
 
 /**

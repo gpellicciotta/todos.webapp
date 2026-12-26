@@ -25,6 +25,7 @@ const ROUTES = [
   ['#/settings/sync-log', 'sync-log', {}, 'sync-log', null],
   ['#/inbox', 'inbox', {}, 'inbox', null],
   ['#/connect', 'connect', {}, 'settings', null],
+  ['#/invitations/318', 'invitation', { invitationId: '318' }, 'invitation', null],
 ];
 
 /**

@@ -1,6 +1,6 @@
 # Requirements
 
-Utility views Settings, Help, Recycle bin, Inbox, and Sync log provide a close button and an Escape exit.
+Utility views Settings, Help, Recycle bin, Inbox, Sync log, and an invitation provide a close button and an Escape exit.
 Either returns to the last visited primary view, or All tasks if none was visited.
 Functional and technical requirements for the ToDo's web app.
 Each requirement has a stable identifier, such as `TSK-3`, for tests, designs, and tasks to cite.
@@ -45,6 +45,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - LOC-1: A first visit opens the app in local mode without any account, login, or setup step.
 - LOC-2: Every feature except connecting, syncing, and sharing works in local mode.
 - LOC-3: Local mode sends no network request other than loading the app's own files.
+  An opened invitation is the one exception: reading and denying it asks the service (`SHR-10`).
 - LOC-4: Local data survives closing the browser, reloading, and restarting the device.
 - LOC-5: Each browser profile holds one independent local data set.
 
@@ -399,6 +400,9 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SHR-7: Edits to shared lists made offline queue and sync like other changes.
 - SHR-8: A user who loses access to a shared list no longer sees it after the next sync.
 - SHR-9: The owner sees each person with access in one compact row, edits their role with Save, and stops sharing after confirming.
+- SHR-10: An invitation email opens a page that shows who shares which list in which role; opening it answers nothing.
+- SHR-11: A signed-out recipient signs in from that page and returns to the same invitation.
+- SHR-12: Accepting opens the list, denying confirms, and a closed or wrong-account invitation says what to do next.
 
 ### Calendar feeds
 - CAL-1: Connected users manage private calendar links for all tasks and each accessible saved list.

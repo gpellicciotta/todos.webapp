@@ -73,7 +73,7 @@ describe('renderShell navigation', () => {
     expect(close.classList.contains('icon-button')).toBe(true);
     expect(close.nextElementSibling.classList.contains('account-menu')).toBe(true);
     expect(close.previousElementSibling.matches('[data-view-actions]')).toBe(true);
-    for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' })) {
+    for (const [view, label] of Object.entries({ settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats', invitation: 'Close the invitation' })) {
       const shown = shell.update({ view, viewKey: view, params: {}, editor: null }, view);
       expect(close.hidden).toBe(false);
       expect(close.getAttribute('aria-label')).toBe(label);
@@ -713,6 +713,7 @@ describe('renderShell view reveal', () => {
     ['lists', 'plain-rows', 5, 0],
     ['foods', 'plain-rows', 5, 0],
     ['stats', 'stats-rows', 5, 0],
+    ['invitation', 'section', 0, 0],
   ])('gives the %s view the %s shape with %i rows', (name, shape, rows, dots) => {
     vi.useFakeTimers();
     const { view } = hold(name);

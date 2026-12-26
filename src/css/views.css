@@ -11,7 +11,7 @@
   margin-inline: auto;
 }
 
-/* Reading views (Settings, the Sync log, Connect, banners) keep a centered column; row views fill the main area. */
+/* Reading views (Settings, the Sync log, Connect, an invitation, banners) keep a centered column; row views fill the main area. */
 .app__view:not([data-view="tasks"], [data-view="list"], [data-view="lists"], [data-view="bin"], [data-view="foods"]) {
   max-inline-size: var(--width-main);
 }
@@ -1298,6 +1298,53 @@
 }
 
 .settings [hidden] {
+  display: none;
+}
+
+/* An invitation: one card with the title, who shares what, a message, and the answers at the end edge. */
+.invitation {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-dialog);
+  background-color: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.invitation__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.invitation__body {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.invitation__body:empty {
+  display: none;
+}
+
+.invitation__text,
+.invitation__message {
+  margin: 0;
+}
+
+.invitation__message--error {
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}
+
+.invitation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.invitation [hidden] {
   display: none;
 }
 

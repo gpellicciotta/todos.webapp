@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.5.1-pre
+- FrontEnd: Added an invitation page that shows, accepts, and denies a list invitation from its email link, signing in on the way.
 - Docs: Adopted the shared MIT license text and replaced `NOTICE.md` with a full [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## v1.5.0 [released: 2026-12-16]

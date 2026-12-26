@@ -646,7 +646,7 @@ const inspect = (frame) => frame.evaluate(() => {
 test('utility views close from the top bar, right before the account button', async ({ page }) => {
   const problems = await open(page);
   for (const [screen, name] of [['settings', 'Close Settings'], ['connect', 'Close Settings'], ['help', 'Close Help'],
-    ['recycle-bin', 'Close the recycle bin'], ['inbox', 'Close the inbox'], ['sync-log', 'Close the sync log']]) {
+    ['recycle-bin', 'Close the recycle bin'], ['inbox', 'Close the inbox'], ['sync-log', 'Close the sync log'], ['invitation', 'Close the invitation']]) {
     const state = await page.evaluate((id) => window.wireframes.screens.find((entry) => entry.id === id).states[0].id, screen);
     await show(page, screen, state, 'light');
     for (const title of ['Phone preview', 'Desktop preview']) {

@@ -273,6 +273,28 @@ describe('the session', () => {
     await expect(session.finish()).resolves.toMatchObject({ email: 'jane@example.com' });
     expect(session.finish()).toBeNull();
   });
+
+  it.each([
+    ['#/invitations/318?otp=abc', '#/invitations/318?otp=abc'],
+    ['#/invitations/', '#/connect'],
+    ['#/settings', '#/connect'],
+    ['https://evil.example/#/invitations/318', '#/connect'],
+    [undefined, '#/connect'],
+  ])('returns from a sign-in started at %s to %s', async (next, expected) => {
+    const { session } = setup();
+    const url = new URL(session.start({ returnUrl: 'https://app.example/#/connect', next }));
+    const state = encodeURIComponent(url.searchParams.get('app-state'));
+    const win = { location: { hash: `#/connect?state=${state}&authorization-code=auth-code-1` }, history: { replaceState: (s, title, to) => (win.location.hash = to) } };
+    expect(session.capture(win)).toBe(true);
+    expect(win.location.hash).toBe(expected);
+    await expect(session.finish()).resolves.toMatchObject({ email: 'jane@example.com' });
+  });
+
+  it('sends an anonymous request without a token', async () => {
+    const { session, fetch } = setup();
+    await createApi({ session, fetch }).send('GET', '/api/sharing-requests/318?otp=abc', { anonymous: true });
+    expect(fetch.calls[0].init.headers).not.toHaveProperty('Authorization');
+  });
 });
 
 describe('the administrator role', () => {

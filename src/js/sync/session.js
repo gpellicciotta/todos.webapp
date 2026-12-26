@@ -8,6 +8,7 @@
  * Local mode sends nothing; only completing a sign-in and disconnecting reach the server (`LOC-3`).
  * A returned code counts only after a sign-in started on this device within 15 minutes,
  * so a crafted link cannot connect the device to another account.
+ * A sign-in started from an invitation returns to that invitation; every other one returns to `#/connect`.
  * The sign-in sends a random state that Auth returns; a return with another state is rejected (login CSRF).
  */
 
@@ -17,6 +18,8 @@ import { AuthError, endSession, exchangeCode, isAdminUser, randomState, readRetu
 const RECORD = 'session';
 const PENDING = 'sign-in';
 const START_WINDOW = 15 * 60 * 1000;
+/** The only routes a sign-in may return to, besides `#/connect`. */
+const RETURN_ROUTE = /^#\/invitations\/[^/?]+(\?|$)/;
 
 /**
  * Create the session of this device.
@@ -132,12 +135,12 @@ export function createSession({ getStorage = () => globalThis.localStorage, fetc
     /**
      * Start a sign-in: remember it on this device and return the Auth URL to open.
      * A connected account signs in again on its own server; otherwise the server URL setting applies.
-     * @param {{returnUrl: string, logoUrl?: string}} options the return URL and the logo
+     * @param {{returnUrl: string, logoUrl?: string, next?: string}} options the return URL, the logo, and the invitation route to show after the return
      * @returns {string} the Auth URL
      */
-    start({ returnUrl, logoUrl }) {
+    start({ returnUrl, logoUrl, next }) {
       const state = randomState();
-      writePreference(PENDING, { server: session.serverUrl(), started: now(), state }, getStorage);
+      writePreference(PENDING, { server: session.serverUrl(), started: now(), state, next }, getStorage);
       return signInUrl(returnUrl, { authUrl, logoUrl, state });
     },
 
@@ -170,7 +173,8 @@ export function createSession({ getStorage = () => globalThis.localStorage, fetc
     capture(win) {
       returned = readReturn(win.location.hash);
       if (returned) {
-        win.history.replaceState(null, '', '#/connect');
+        const next = readPreference(PENDING, null, getStorage)?.next;
+        win.history.replaceState(null, '', RETURN_ROUTE.test(next ?? '') ? next : '#/connect');
       }
       return returned !== null;
     },

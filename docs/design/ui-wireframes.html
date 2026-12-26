@@ -95,6 +95,7 @@ a { color: var(--wf-accent) }
       <li id="help"><a href="#help">Help</a></li>
       <li id="sync-log"><a href="#sync-log">Sync log</a></li>
       <li id="connect"><a href="#connect">Connect</a></li>
+      <li id="invitation"><a href="#invitation">Invitation</a></li>
       <li id="import"><a href="#import">Import</a></li>
       <li id="nav-rail"><a href="#nav-rail">Nav rail</a></li>
       <li id="loading-skeletons"><a href="#loading-skeletons">Loading skeletons</a></li>
@@ -514,7 +515,7 @@ function bell(o) {
     + `${o.unread ? `<span class="badge badge--count app__notifications-count" aria-hidden="true">${o.unread}</span>` : ''}</a>`;
 }
 
-const UTILITY_CLOSE_NAMES = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats' };
+const UTILITY_CLOSE_NAMES = { settings: 'Close Settings', help: 'Close Help', bin: 'Close the recycle bin', inbox: 'Close the inbox', 'sync-log': 'Close the sync log', stats: 'Close Stats', invitation: 'Close the invitation' };
 
 function topBar(o) {
   const nav = !o.wide ? ['Open navigation', 'icon-nav-menu', false]
@@ -1668,6 +1669,24 @@ function settings(o) {
 /** Settings scrolled to its Connection section, as the connect route opens it. */
 const connect = (o) => settings(o);
 
+/** The page an invitation email opens, with the answers this device can give. */
+function invitation(o) {
+  const lines = ['Alice (alice@example.com) shares this list with you.', 'Your role: Task editor. Can add, edit, and reorder tasks.'];
+  const deny = button('Deny', 'button--secondary', 'data-wf-go="invitation/denied"');
+  const card = (title, texts, controls, note = '') => `<section class="invitation" aria-labelledby="invitation-title"><h2 class="invitation__title" id="invitation-title">${title}</h2>`
+    + `<div class="invitation__body">${texts.map((line) => `<p class="invitation__text">${line}</p>`).join('')}</div>${note}<div class="invitation__actions">${controls}</div></section>`;
+  const view = {
+    connected: () => card('Join “Groceries”', lines, `${deny}${button('Accept', '', 'data-wf-go="list"')}`),
+    'signed-out': () => card('Join “Groceries”', [...lines, 'Sign in as jane@example.com to accept. This connects the device: its lists and tasks sync with that account.'],
+      `${deny}${button('Sign in to accept', '', 'data-wf-go="invitation/connected"')}`),
+    other: () => card('Join “Groceries”', [...lines, 'Disconnect in Settings, then open the link in the email again.'], '<a class="button button--secondary" href="#/settings">Open Settings</a>',
+      '<p class="invitation__message invitation__message--error" role="status">This invitation is for alex@example.com, but jane@example.com is connected on this device.</p>'),
+    denied: () => card('Invitation denied', ['You get no access to Groceries.'], '<a class="button button--secondary" href="#/tasks">Go to All tasks</a>'),
+    closed: () => card('This invitation is no longer open', ['It was answered or cancelled, or it expired. Ask the person who shared the list to invite you again.'], '<a class="button button--secondary" href="#/tasks">Go to All tasks</a>'),
+  }[o.state]();
+  return shell({ ...o, title: 'Invitation', dataView: 'invitation', connected: o.state !== 'signed-out', view });
+}
+
 function help(o) {
   const topic = (name, on) => `<button class="chip chip--filter" type="button" aria-pressed="${on}">${name}</button>`;
   const card = (id, title, body) => `<section class="card help-page__section" aria-labelledby="help-${id}"><h2 class="card__title" id="help-${id}">${title}</h2>${body}</section>`;
@@ -2398,6 +2417,7 @@ const SCREENS = [
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },
+  { id: 'invitation', caption: 'An invitation email opens this page. Opening it answers nothing; a signed-out recipient signs in and returns here.', states: [state('connected', 'Connected'), state('signed-out', 'Signed out'), state('other', 'Other account'), state('denied', 'Denied'), state('closed', 'No longer open')], render: invitation },
   { id: 'import', caption: 'Choosing a backup previews what each mode changes; an invalid file says why.', states: [state('preview', 'Preview'), state('invalid', 'Invalid file')], render: importDialog },
   {
     id: 'nav-rail', caption: 'On a desktop the nav toggle collapses the sidebar to a rail of glyphs, and the next press hides it. A phone keeps its bottom navigation.',
@@ -2438,7 +2458,7 @@ function screenOf(route) {
   const rules = [
     [/^#\/tasks\/view-options/, 'view-options'], [/^#\/tasks\/sport/, 'task-editor-configuration'], [/^#\/tasks\/./, 'task-editor'], [/^#\/tasks/, 'all-tasks'],
     [/^#\/lists\/new/, 'list-editor'], [/^#\/lists\/./, 'list'], [/^#\/lists/, 'lists'], [/^#\/bin/, 'recycle-bin'], [/^#\/stats/, 'stats'],
-    [/^#\/settings\/sync-log/, 'sync-log'], [/^#\/settings/, 'settings'], [/^#\/connect/, 'connect'], [/^#\/help/, 'help'], [/^#\/inbox/, 'inbox'],
+    [/^#\/settings\/sync-log/, 'sync-log'], [/^#\/settings/, 'settings'], [/^#\/connect/, 'connect'], [/^#\/invitations/, 'invitation'], [/^#\/help/, 'help'], [/^#\/inbox/, 'inbox'],
   ];
   return rules.find(([pattern]) => pattern.test(route))?.[1];
 }
