@@ -11,6 +11,8 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+usage:
+  worker: {turns: 1, duration_s: 360.1, input: 72, output: 13256, cache_read: 2810439, cache_write: 101414}
 ---
 # T0461: Fix the gallery chrome sections overflowing the 390 px viewport in light and dark themes
 
