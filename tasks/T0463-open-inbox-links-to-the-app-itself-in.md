@@ -4,9 +4,9 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-26T13:47:15Z"
-ended_at: —
+ended_at: "2026-12-26T13:58:52Z"
 review: agent
 preview: none
 protocol: standard
@@ -15,6 +15,7 @@ review_round: 1
 review_requested_at: "2026-12-26T13:54:43Z"
 reviewed_by: "@claude"
 review_session: claude-20261226-f758c3
+completion-commit: 08306c1d92118689292c91e9a4dece083774daff
 ---
 # T0463: Open inbox links to the app itself in the same tab and refresh the inbox after answering an invitation
 
@@ -55,4 +56,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 
 - [2026-12-26] **[Decided]**
   Left one review remark open: an inbox load already underway when an invitation is answered can show its notification for up to 2 more minutes.
+
+- [2026-12-26] **[Complete]**
+  Task completed successfully.
 
