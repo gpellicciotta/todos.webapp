@@ -9,7 +9,8 @@
  * each with its icon: the connection state, which opens Connect, then Stats, Recycle bin, Settings, and Help.
  * The items carry `data-nav`, so the shell marks the current route.
  * An expired session says Sign in needed; the Sign in button sits in the session banner (see views/sync-indicator.js).
- * The menu re-reads the session when it changes and each time it opens.
+ * The menu re-reads the session when it changes and each time it opens; what stays the same keeps its nodes,
+ * since a new or moved icon is blank until the browser has loaded its sprite again.
  */
 
 import { attachAccountMenu, initialsOf } from '../../vendor/design/js/account-menu.js';
@@ -136,6 +137,7 @@ export function attachUserMenu(slot, { session }) {
   slot.append(root);
 
   let face = null;
+  let shownStatus = null;
   let menu = null;
 
   /** Show the name, the face, and the connection state the session asks for. */
@@ -147,10 +149,15 @@ export function attachUserMenu(slot, { session }) {
       face = key;
       menu?.setAccount(view.account);
     }
-    status.replaceChildren(createIcon(doc, view.icon), doc.createTextNode(view.status));
+    if (view.status !== shownStatus) {
+      shownStatus = view.status;
+      status.replaceChildren(createIcon(doc, view.icon), doc.createTextNode(view.status));
+    }
     if (view.admin) {
       admin.href = view.admin;
-      help.before(admin);
+      if (admin.parentNode !== panel) {
+        help.before(admin);
+      }
     }
     else {
       admin.remove();

@@ -522,8 +522,11 @@
 /*
  * The menu keeps the content gutter to both window edges, also for a long name on a narrow screen.
  * Its end lines up with the button, which ends one gutter before the window's end edge.
+ * It starts under the top bar, so in a low window, such as a phone on its side, it scrolls in the room left below.
  */
 .user-menu .account-menu__panel {
+  max-block-size: calc(100dvh - env(safe-area-inset-top) - var(--target-min) - var(--space-3) - var(--space-2));
+  overflow-y: auto;
   max-inline-size: min(calc(100% - var(--gutter) - var(--gutter)), var(--width-side-panel));
 }
 

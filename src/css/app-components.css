@@ -29,6 +29,17 @@
 }
 
 /*
+ * Menus and popovers take the height of their content. The platform gives every popover `height: fit-content`,
+ * which WebKit up to iOS 18 resolves to the window height for a grid, stretching each row.
+ * It also pins both block edges, between which `auto` would stretch, so the end edge is released.
+ */
+.menu,
+.popover {
+  inset-block-end: auto;
+  block-size: auto;
+}
+
+/*
  * Checkbox and radio choices: a native input inside its label, in the signal accent color.
  * The label row is the touch target; groups use a fieldset with a legend.
  */

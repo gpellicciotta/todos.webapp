@@ -596,6 +596,46 @@ for (const [name, viewport] of [['compact', COMPACT], ['wide', WIDE]]) {
   });
 }
 
+// WebKit up to iOS 18 stretches a grid popover to the window height while its height is the platform's `fit-content`.
+// Chromium never does, so this checks the height the panels ask for beside the row heights that result.
+test('menus and popovers take the height of their content, not the platform default', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 629 });
+  await page.goto('/#/lists');
+  await ready(page);
+  await page.locator('.account-menu__button').click();
+  const panel = page.locator('.account-menu__panel');
+  await expect(panel).toBeVisible();
+  const heights = await panel.getByRole('menuitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().height));
+  expect(heights).toEqual(heights.map(() => 44));
+  const asked = await page.evaluate(() => ['menu', 'popover', 'popover sync-panel'].map((name) => {
+    const node = document.createElement('div');
+    node.className = name;
+    node.popover = 'manual';
+    document.body.append(node);
+    node.showPopover();
+    const height = node.computedStyleMap().get('height').toString();
+    // Not placed yet, as while a script measures it: the platform still pins both block edges to the window.
+    const fills = node.offsetHeight > innerHeight / 2;
+    node.remove();
+    return `${name}: ${height}${fills ? ', fills the window' : ''}`;
+  }));
+  expect(asked).toEqual(['menu: auto', 'popover: auto', 'popover sync-panel: auto']);
+});
+
+test('the account menu scrolls inside a low window, so its last item stays in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 734, height: 260 });
+  await page.goto('/#/lists');
+  await ready(page);
+  await page.locator('.account-menu__button').click();
+  const panel = page.locator('.account-menu__panel');
+  const box = await panel.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(260);
+  await page.keyboard.press('End');
+  const help = panel.getByRole('menuitem', { name: 'Help' });
+  await expect(help).toBeFocused();
+  await expect(help).toBeInViewport({ ratio: 1 });
+});
+
 test('the bottom bar spreads its two destinations over the full width', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/');

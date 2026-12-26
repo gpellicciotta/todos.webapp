@@ -169,6 +169,20 @@ describe('attachUserMenu face', () => {
     click(button);
     expect(button.firstElementChild).toBe(face);
   });
+
+  it('keeps every item and its icon in place across opens, so no icon goes blank while it reloads', () => {
+    const { slot } = mount({ ...ACCOUNT, admin: true });
+    const { button, panel, items } = parts(slot);
+    const icons = items.map((item) => item.querySelector('svg'));
+    const changes = new MutationObserver(() => {});
+    changes.observe(panel, { childList: true, subtree: true });
+    click(button);
+    click(button);
+    click(button);
+    expect(changes.takeRecords().filter((record) => record.target !== panel.querySelector('.account-menu__name'))).toEqual([]);
+    expect(parts(slot).items.map((item) => item.querySelector('svg'))).toEqual(icons);
+    changes.disconnect();
+  });
 });
 
 describe('attachUserMenu when connected', () => {

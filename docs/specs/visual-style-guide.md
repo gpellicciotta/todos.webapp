@@ -241,6 +241,7 @@ The app keeps its own rules only where the package has no counterpart, in [app-c
   The checked option adds a signal outline and semibold text, so it never relies on color alone.
 - [Menu](../../src/demo/visual-style-gallery.html#menu) and [popover](../../src/demo/visual-style-gallery.html#popover): anchored native `popover` panels at `--elevation-1`, in the top layer.
   They close on Escape, a light dismiss, and when focus leaves.
+  Both set `block-size: auto` and release the end edge: WebKit up to iOS 18 stretches a grid popover with the platform's `fit-content` height.
   Choice menus use `menuitemradio` items with a check icon on the current one; action menus use `menuitem` items.
   `attachMenu(trigger, menu, { onSelect })` in [menu.js](../../src/vendor/design/js/menu.js) makes a menu button.
   Enter, Space, or ArrowDown open it at the first item; arrows wrap and skip `aria-disabled` items.
@@ -376,6 +377,7 @@ App states use attributes the app sets, such as `data-status` and `aria-current`
   The `.account-menu__panel` is a `.menu` with the name line, then three `menu__item` links with icons.
   The links are the connection state, Recycle bin, and Settings.
   The current route's link takes the selected ground.
+  In a low window the panel scrolls in the room below the top bar.
   [user-menu.js](../../src/js/ui/user-menu.js) builds the skeleton and keeps it current with the session.
   Use it for the account and the destinations needed now and then; keep daily destinations in the navigation bars.
   The shell anchors the panel to the button, end edges aligned, so the component styles hold no fixed position.
