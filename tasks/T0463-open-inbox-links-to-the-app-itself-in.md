@@ -35,3 +35,9 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 - [2026-12-26] **[Visual]**
   Captured the inbox [before](T0463-open-inbox-links-to-the-app-itself-in/before-390-light.png) and [after](T0463-open-inbox-links-to-the-app-itself-in/after-390-light.png); all captures are in [validation-proof.md](T0463-open-inbox-links-to-the-app-itself-in/validation-proof.md).
 
+- [2026-12-26] **[Verify]**
+  Recorded task outcomes after green unit and affected end-to-end tests.
+  - Files touched: 8.
+  - Lines touched: 102.
+  - Reopenings: 0.
+
