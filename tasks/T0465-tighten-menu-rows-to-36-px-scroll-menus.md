@@ -60,3 +60,6 @@ Rows keep the 44 px minimum target.
 - [2026-12-26] **[Implement]**
   Set the content height, released the end edge, capped the account menu, and kept unchanged nodes.
 
+- [2026-12-26] **[Doc]**
+  Updated the style guide and CHANGELOG.md.
+
