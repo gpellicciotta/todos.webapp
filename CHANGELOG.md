@@ -5,6 +5,7 @@ All notable changes to this project are documented here.
 > for the versioning and changelog conventions used across projects.
 
 ## v1.6.1-pre
+- DevOps: Split the Calendar day grouping test of the wireframes per theme and state, so each part stays far from its time limit.
 
 ## v1.6.0 [released: 2026-12-26]
 - DevOps: Fixed two end-to-end tests that failed on the CI machine and blocked deployments.

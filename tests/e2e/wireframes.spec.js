@@ -1282,11 +1282,12 @@ const CALENDAR_STATES = {
 /** The group header of a day, by its name. */
 const dayHeader = (frame, name) => frame.locator('.group-header', { has: frame.locator('.group-header__name', { hasText: new RegExp(`^${name}$`) }) });
 
-test('the Calendar day grouping draws one card per day in date order, aligned and in proximity, at a phone and a desktop width (VO-17)', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const problems = await open(page);
-  for (const theme of ['light', 'dark']) {
-    for (const [state, names] of Object.entries(CALENDAR_STATES)) {
+// One test per theme and state: together they take about 25 s, close to the time limit of a single test.
+for (const theme of ['light', 'dark']) {
+  for (const [state, names] of Object.entries(CALENDAR_STATES)) {
+    test(`the Calendar day grouping draws one card per day in date order, aligned and in proximity, at a phone and a desktop width (VO-17, ${state}, ${theme})`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const problems = await open(page);
       await show(page, 'all-tasks', state, theme);
       for (const title of ['Phone preview', 'Desktop preview']) {
         const tag = `all-tasks/${state}/${theme} ${title}`;
@@ -1316,10 +1317,10 @@ test('the Calendar day grouping draws one card per day in date order, aligned an
           expect(Math.abs(edges.height - 32), `${label}: 32 px header`).toBeLessThanOrEqual(1);
         }
       }
-    }
+      expect(problems).toEqual([]);
+    });
   }
-  expect(problems).toEqual([]);
-});
+}
 
 test('the Calendar day groups show due times, put tasks without a time last, and keep a gap between cards (VO-17)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
