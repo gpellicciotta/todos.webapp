@@ -25,7 +25,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 - [x] **[Implement]** Open app links in place, and refresh the inbox from the invitation page.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [x] **[Visual]**    Capture the inbox before and after, at 390 and 1280 px.
-- [ ] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
+- [x] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
