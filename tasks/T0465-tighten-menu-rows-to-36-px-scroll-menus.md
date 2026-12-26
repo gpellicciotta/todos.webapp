@@ -36,3 +36,6 @@ Rows keep the 44 px minimum target.
 - [2026-12-26] **[Visual]**
   Captured the menu in WebKit 18.2 [before](T0465-tighten-menu-rows-to-36-px-scroll-menus/before-mini.png) and [after](T0465-tighten-menu-rows-to-36-px-scroll-menus/after-mini.png).
 
+- [2026-12-26] **[Decided]**
+  Kept 44 px rows: the loose look came from stretching, not from the row height.
+
