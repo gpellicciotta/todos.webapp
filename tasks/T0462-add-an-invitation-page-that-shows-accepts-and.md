@@ -39,3 +39,6 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 - [2026-12-26] **[Decided]**
   Sent a device connected to another account to Settings, since switching without Disconnect would mix two accounts' data.
 
+- [2026-12-26] **[Decided]**
+  Added the invitation screen to the wireframes, as every other view has one.
+
