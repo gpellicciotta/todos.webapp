@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26.8",
+  "version": "2026-12-26.9",
   "files": {
     "index.html": "309963e7100150f7fd7e8d5660907219af68543eb57d27927c2428edb51aeba9",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -188,6 +188,6 @@
     "vendor/design/looks/neutral/index.css": "5d03430b57b15dd9fc4f7d0ebe786764469756d755b8721be4f655bfc6b939aa",
     "vendor/design/looks/neutral/look.css": "1f1fa3ffda1e3d6ba3221df2c59bb7263e602c6700c3bca6289610b02bfaef5f",
     "vendor/design/looks/neutral/primitives.css": "88518efaa1d1982d7aa68556e6e0c5cbeac8a41da79631b6ce1b0c5a29df23c6",
-    "js/version.js": "8eb69ff0cfe9be59a450c59b91c668602f3ea86e3d676904521f34d3c68bd808"
+    "js/version.js": "cc973ea18aabe34a38d5137d4413472a4b9e9be7cd7238d374c289435f892324"
   }
 }
