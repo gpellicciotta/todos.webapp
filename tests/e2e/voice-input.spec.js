@@ -263,10 +263,15 @@ for (const width of [390, 1280]) {
       if (listening) {
         // Move the pointer off the button so base reflects aria-pressed alone, then verify hover and active fills on ::before.
         await page.mouse.move(0, 0);
+        await expect.poll(() => mic.evaluate((node) => node.matches(':hover')), `${tag}: the pointer left the button`).toBe(false);
         const fills = await mic.evaluate((node) => {
           const freeze = document.createElement('style');
           freeze.textContent = '.add-bar__mic::before { transition-duration: 0s !important; }';
           document.head.append(freeze);
+          // A fade that already runs keeps its own duration, so end it: otherwise base still reads as the hover fill.
+          for (const fade of node.getAnimations({ subtree: true })) {
+            fade.finish();
+          }
           try {
             const bg = () => getComputedStyle(node, '::before').backgroundColor;
             const base = bg();

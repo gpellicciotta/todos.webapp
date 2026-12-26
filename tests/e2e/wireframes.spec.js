@@ -899,8 +899,10 @@ test('a link to a screen shows the top of the page on a desktop, and the screen 
   await page.setViewportSize({ width: 390, height: 700 });
   await page.locator('.wf-nav a[href="#settings"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-wf-ready', /^settings\//);
+  // The screen starts at the top of the window. How much of the preview fits below depends on the system font.
+  await expect.poll(() => page.locator('.wf-main').evaluate((node) => Math.abs(node.getBoundingClientRect().top))).toBeLessThanOrEqual(1);
   await expect(page.locator('#wf-title')).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('iframe[title="Phone preview"]')).toBeInViewport({ ratio: 0.5 });
+  await expect(page.locator('iframe[title="Phone preview"]')).toBeInViewport({ ratio: 0.25 });
 });
 
 test('links and tabs inside a preview move between the screens, like the app', async ({ page }) => {
