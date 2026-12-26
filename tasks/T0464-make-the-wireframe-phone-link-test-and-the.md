@@ -10,9 +10,11 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-26T17:10:28Z"
+reviewed_by: "@claude"
+review_session: claude-20261226-2464c7
 ---
 # T0464: Make the wireframe phone link test and the microphone hover test pass reliably on the Linux CI machine
 
@@ -28,7 +30,7 @@ Make both check the behavior itself, without retries or longer waits.
 - [x] **[Verify]**    Confirm both tests pass under the conditions that broke them.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
 - [x] **[Doc]**       Update CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-26] **[Doc]**
@@ -42,4 +44,11 @@ Make both check the behavior itself, without retries or longer waits.
 
 - [2026-12-26] **[Review]**
   Round 1 requested (mode: agent).
+
+- [2026-12-26] **[Review]**
+  Round 1 approved by @claude: Approved.
+  - Findings: [review-findings-1.md](T0464-make-the-wireframe-phone-link-test-and-the/review-findings-1.md).
+
+- [2026-12-26] **[Implement]**
+  Checked the scroll position instead of the preview share, and ended running fades before reading fills.
 
