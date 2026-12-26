@@ -4,9 +4,9 @@ owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-26T16:02:11Z"
-ended_at: —
+ended_at: "2026-12-26T17:45:22Z"
 review: agent
 preview: none
 protocol: standard
@@ -15,6 +15,7 @@ review_round: 1
 review_requested_at: "2026-12-26T17:10:23Z"
 reviewed_by: "@claude"
 review_session: claude-20261226-f6029a
+completion-commit: ef0ff05b549d631382bb670f067e73aac0e23e03
 ---
 # T0465: Stop menus and popovers stretching to the window height on iPhones up to iOS 18, and keep account menu icons visible.
 
@@ -62,4 +63,7 @@ Rows keep the 44 px minimum target.
 
 - [2026-12-26] **[Doc]**
   Updated the style guide and CHANGELOG.md.
+
+- [2026-12-26] **[Complete]**
+  Task completed successfully.
 
