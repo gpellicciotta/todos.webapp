@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-26T13:54:43Z"
 ---
 # T0463: Open inbox links to the app itself in the same tab and refresh the inbox after answering an invitation
 
@@ -40,4 +43,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
   - Files touched: 8.
   - Lines touched: 102.
   - Reopenings: 0.
+
+- [2026-12-26] **[Review]**
+  Round 1 requested (mode: agent).
 
