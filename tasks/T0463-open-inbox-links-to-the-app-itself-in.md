@@ -1,11 +1,11 @@
 ---
 id: T0463
-owner: ~
+owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-26T13:47:15Z"
 ended_at: —
 review: agent
 preview: none
@@ -14,12 +14,18 @@ protocol: standard
 # T0463: Open inbox links to the app itself in the same tab and refresh the inbox after answering an invitation
 
 ## Goals
-Open inbox links to the app itself in the same tab and refresh the inbox after answering an invitation.
+Invitations now arrive in the inbox (todos.server T0353), but their Open link starts a second copy of the app.
+Open notification links to a view of this app in the same tab, in the inbox and in the broadcast banner.
+Keep opening every other link in a new tab.
+Refresh the inbox after an invitation is answered or found closed, so its notification and the unread count go away at once.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0463.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Implement]** Add unit and end-to-end tests for same-tab links and the inbox refresh.
+- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [ ] **[Implement]** Open app links in place, and refresh the inbox from the invitation page.
+- [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
+- [ ] **[Visual]**    Capture the inbox before and after, at 390 and 1280 px.
+- [ ] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
