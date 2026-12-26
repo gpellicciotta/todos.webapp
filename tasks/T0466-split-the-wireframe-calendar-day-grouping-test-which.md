@@ -21,7 +21,7 @@ Give each theme and state its own test, with every check kept.
 ## Task Execution Steps
 - [x] **[Implement]** Split the test per theme and state, keeping every assertion.
 - [x] **[Verify]**    Run the split tests and lint, and compare the durations.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
