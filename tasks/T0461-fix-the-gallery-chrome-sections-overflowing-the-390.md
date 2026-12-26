@@ -5,7 +5,7 @@ session: claude-20261226-970295
 needs: []
 branch: task/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
 worktree: .plan/work/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
-status: active
+status: suspended
 started_at: "2026-12-26T15:28:14Z"
 ended_at: —
 review: agent
