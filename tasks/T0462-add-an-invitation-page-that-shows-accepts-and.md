@@ -24,7 +24,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 - [x] **[Implement]** Add unit and end-to-end tests for the page, its states, and the sign-in return.
 - [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
 - [x] **[Implement]** Add the view, its route, and the sign-in return address.
-- [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
+- [x] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [ ] **[Visual]**    Capture the page before and after, at 390 and 1280 px, in both themes.
 - [ ] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
