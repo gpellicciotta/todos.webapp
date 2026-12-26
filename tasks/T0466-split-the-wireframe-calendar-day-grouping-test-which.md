@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-26T19:15:51Z"
 ---
 # T0466: Split the wireframe Calendar day grouping test, which runs close to its 30 s limit and blocked the v1.6.0 release
 
@@ -39,4 +42,7 @@ Give each theme and state its own test, with every check kept.
   - Files touched: 1.
   - Lines touched: 17.
   - Reopenings: 0.
+
+- [2026-12-26] **[Review]**
+  Round 1 requested (mode: agent).
 
