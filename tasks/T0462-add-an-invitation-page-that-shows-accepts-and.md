@@ -1,11 +1,11 @@
 ---
 id: T0462
-owner: ~
+owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-26T12:10:28Z"
 ended_at: —
 review: human
 preview: none
@@ -14,12 +14,19 @@ protocol: standard
 # T0462: Add an invitation page that shows, accepts, and denies a list invitation, signing in on the way
 
 ## Goals
-Add an invitation page that shows, accepts, and denies a list invitation, signing in on the way.
+An invitation email should lead into the app instead of to JSON.
+Add `#/invitations/:invitationId?otp=...`, which shows who shares which list in which role, with Accept and Deny.
+A signed-out recipient signs in and returns to the same invitation.
+Accepting syncs and opens the list; denying confirms.
+Expired, answered, and wrong-account invitations each explain what to do next.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0462.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Implement]** Add unit and end-to-end tests for the page, its states, and the sign-in return.
+- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [ ] **[Implement]** Add the view, its route, and the sign-in return address.
+- [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
+- [ ] **[Visual]**    Capture the page before and after, at 390 and 1280 px, in both themes.
+- [ ] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
