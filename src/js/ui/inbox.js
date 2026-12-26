@@ -87,11 +87,18 @@ function toPackage(item, server) {
 
 /**
  * Make the matching links open in a new tab, without access to this page.
+ * A link to a view of this app, such as an invitation, keeps only its route, so it opens in place without a reload.
  * @param {HTMLElement} root the element holding the links
  * @param {string} selector the links
  */
-function openInNewTab(root, selector) {
+function setLinkTargets(root, selector) {
+  const { origin, pathname } = root.ownerDocument.defaultView.location;
   for (const link of root.querySelectorAll(selector)) {
+    const url = new URL(link.href);
+    if (url.origin === origin && url.pathname === pathname && url.hash.startsWith('#/')) {
+      link.setAttribute('href', url.hash);
+      continue;
+    }
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
   }
@@ -191,7 +198,7 @@ export function attachInbox(slot, { inbox, session, banners, toaster, announce, 
   function renderBanners(server) {
     const items = connected() ? inbox.banners() : [];
     notices.setInboxNotifications(items.map((item) => toPackage(item, server)));
-    openInNewTab(banners, '[data-notices-action]');
+    setLinkTargets(banners, '[data-notices-action]');
     const shownId = banners.querySelector('[data-notices-source="inbox"]')?.dataset.noticesId;
     const shown = items.find((item) => String(item.id) === shownId);
     if (shown && !announced.has(shown.id)) {
@@ -320,7 +327,7 @@ export function mountInbox(view, { inbox, toaster, session }) {
       list.setNotifications(inbox.list().map((item) => toPackage(item, session?.account()?.server)));
     }
     dropRowActions();
-    openInNewTab(list.element, '[data-inbox-action="open"]');
+    setLinkTargets(list.element, '[data-inbox-action="open"]');
     note.hidden = inbox.status() !== 'offline';
     if (focused && (!focused.isConnected || focused.disabled || focused.closest('[hidden]'))) {
       restoreFocus(id, control);

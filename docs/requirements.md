@@ -389,6 +389,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - NTF-5: The inbox loads at start, on sign-in, when the tab becomes visible, and every 2 minutes while visible.
 - NTF-6: Offline, the inbox keeps its last notifications and says so; local mode and an expired session send no inbox request.
 - NTF-7: A notification's action link opens only when it is an http or https address.
+- NTF-8: A link to a view of the app opens in the same tab; any other link opens a new one.
 
 ### Sharing
 - SHR-1: A list owner shares a list with an email address and a role: `viewer`, `task-editor`, or `editor`.
@@ -403,6 +404,7 @@ Connected mode costs anonymity: it requires a login, and the service admits invi
 - SHR-10: An invitation email opens a page that shows who shares which list in which role; opening it answers nothing.
 - SHR-11: A signed-out recipient signs in from that page and returns to the same invitation.
 - SHR-12: Accepting opens the list, denying confirms, and a closed or wrong-account invitation says what to do next.
+- SHR-13: The inbox of an invited account shows the invitation, which leaves it once answered, cancelled, or expired.
 
 ### Calendar feeds
 - CAL-1: Connected users manage private calendar links for all tasks and each accessible saved list.

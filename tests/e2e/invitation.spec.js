@@ -12,17 +12,23 @@ const SHARED = {
   id: LIST, name: 'Groceries', description: '', role: 'task-editor', owner: { id: 9, name: 'Alice', email: 'alice@example.com' },
   'owner-id': 9, 'creation-time': '2026-12-01T08:00:00Z', 'last-update-time': '2026-12-01T08:00:00Z', 'deletion-time': null, revision: 1, sharing: [],
 };
+const NOTIFICATION = {
+  id: 41, title: 'Invitation to “Groceries”', message: 'Alice (alice@example.com) invites you to this list as task editor.', type: 'info', source: 'list-sharing',
+  banner: false, 'action-url': `${SERVER}/${HASH}`, 'creation-time': '2026-12-26T08:00:00Z', 'read-time': null, read: false,
+};
 
 /**
  * Answer Auth and the service; the shared list joins the change feed once the invitation is accepted.
  * @param {import('@playwright/test').Page} page the page
- * @param {{session?: object|null, open?: boolean}} [options] the stored session, and whether the invitation is open
+ * @param {{session?: object|null, open?: boolean, notify?: boolean}} [options] the stored session, whether the invitation is open,
+ *   and whether the inbox holds it until it is answered
  * @returns {Promise<{answers: string[], problems: string[]}>} the invitation calls, and console errors and exceptions
  */
-async function mock(page, { session = null, open = true } = {}) {
+async function mock(page, { session = null, open = true, notify = false } = {}) {
   const answers = [];
   const problems = [];
   let accepted = false;
+  let answered = false;
   page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
   page.on('pageerror', (error) => problems.push(error.message));
   await page.addInitScript(([server, record]) => {
@@ -44,6 +50,7 @@ async function mock(page, { session = null, open = true } = {}) {
       if (!open) {
         return json({ status: 'error' }, 404);
       }
+      answered ||= request.method() === 'PUT' || search.includes('accept=false');
       if (request.method() === 'PUT') {
         accepted = true;
         return json({ status: 'ok', 'list-id': LIST });
@@ -68,7 +75,7 @@ async function mock(page, { session = null, open = true } = {}) {
     if (pathname === '/api/status') {
       return json({ 'repository-version': '0.27.0' });
     }
-    return pathname === '/api/notifications' ? json([]) : route.fulfill({ status: 204 });
+    return pathname === '/api/notifications' ? json(notify && !answered ? [NOTIFICATION] : []) : route.fulfill({ status: 204 });
   });
   return { answers, problems };
 }
@@ -107,6 +114,24 @@ test('denying needs no sign-in and leaves the page through All tasks', async ({ 
   expect(answers.at(-1)).toBe('GET ?accept=false&otp=abc anonymous');
   await page.getByRole('link', { name: 'Go to All tasks' }).click();
   await expect(page).toHaveURL(/#\/tasks$/);
+  expect(problems).toEqual([]);
+});
+
+test('an invitation opens from the inbox in the same tab, and leaves the inbox once denied', async ({ page, context }) => {
+  const { answers, problems } = await mock(page, { session: SESSION, notify: true });
+  await page.goto('/#/inbox');
+  await expect(page.locator('html[data-shell="ready"]')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Inbox, 1 unread' })).toBeVisible();
+  await page.getByRole('link', { name: 'Open: Invitation to “Groceries”' }).click();
+  await expect(page.getByRole('heading', { name: 'Join “Groceries”' })).toBeVisible();
+  expect(page.url()).toBe(`${SERVER}/${HASH}`);
+  expect(context.pages()).toHaveLength(1);
+  await page.getByRole('button', { name: 'Deny' }).click();
+  await expect(page.getByRole('heading', { name: 'Invitation denied' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Inbox', exact: true })).toBeVisible();
+  expect(answers.at(-1)).toContain('accept=false');
+  await page.goBack();
+  await expect(page.locator('.app__main .inbox')).toContainText('No notifications');
   expect(problems).toEqual([]);
 });
 

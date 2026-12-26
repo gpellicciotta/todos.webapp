@@ -6,6 +6,7 @@
  * and the session brings the browser back to this page. Deny needs only the code.
  * A device connected to another account cannot answer; it links to Settings, since switching accounts goes through Disconnect.
  * After Accept the page syncs and opens the list once the store holds it; a slow sync shows a link to Lists meanwhile.
+ * An answered or closed invitation leaves the inbox at once, by loading the inbox again.
  * The details come from the service, so they render as text only.
  */
 
@@ -53,11 +54,12 @@ const sameEmail = (one, other) => String(one ?? '').trim().toLowerCase() === Str
  * @param {{send: Function}} options.api the API client
  * @param {{getList: Function, subscribe: Function}} options.store the store facade
  * @param {{syncNow: () => Promise<string>}} [options.sync] the sync engine
+ * @param {{refresh: () => Promise<void>}} [options.inbox] the inbox, which may hold a notification of the invitation
  * @param {(hash: string, settings?: {replace?: boolean}) => void} options.navigate opens a route
  * @param {(url: string) => void} [options.assign] opens the Auth URL, `location.assign` by default
  * @returns {{update: (route: object) => void, idle: () => Promise<void>, destroy: () => void}} the screen
  */
-export function mountInvitation(view, { session, api, store, sync, navigate, assign }) {
+export function mountInvitation(view, { session, api, store, sync, inbox, navigate, assign }) {
   const doc = view.ownerDocument;
   const root = make(doc, 'section', 'invitation');
   root.setAttribute('aria-labelledby', 'invitation-title');
@@ -226,6 +228,9 @@ export function mountInvitation(view, { session, api, store, sync, navigate, ass
     details = loaded;
     problem = trouble || (phase === 'open' ? problem : '');
     render();
+    if (phase === 'closed') {
+      inbox?.refresh();
+    }
   }
 
   /** Read the details again after a failure. */
@@ -315,6 +320,9 @@ export function mountInvitation(view, { session, api, store, sync, navigate, ass
     }
     busy = false;
     render();
+    if (phase !== 'open') {
+      inbox?.refresh();
+    }
     if (destroyed) {
       return;
     }

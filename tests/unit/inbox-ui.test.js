@@ -339,6 +339,18 @@ describe('inbox view', () => {
     expect(screen.querySelector('[data-inbox-item="1"] a')).toBeNull();
   });
 
+  it('opens a link to a view of this app in the same tab, and any other address in a new one', async () => {
+    const { origin, pathname } = window.location;
+    const { screen } = await mount({ notifications: [
+      raw(4, { 'action-url': `${origin}${pathname}#/invitations/318?otp=a%2Bb` }), raw(3, { 'action-url': `${origin}/admin/#/users` }),
+      raw(2, { 'action-url': `${origin}${pathname}#about` }), raw(1, { 'action-url': 'https://other.example.com/#/tasks' }),
+    ] });
+    const link = (id) => screen.querySelector(`[data-inbox-item="${id}"] [data-inbox-action="open"]`);
+    expect(link(4).getAttribute('href')).toBe('#/invitations/318?otp=a%2Bb');
+    expect(link(4).hasAttribute('target')).toBe(false);
+    expect([3, 2, 1].map((id) => link(id).target)).toEqual(['_blank', '_blank', '_blank']);
+  });
+
   it('renders service text as text, never as markup', async () => {
     const { screen } = await mount({ notifications: [raw(1, { title: '<img src=x onerror=alert(1)>', message: '<b>bold</b>' })] });
     expect(screen.querySelector('[data-inbox-item] img, [data-inbox-item] b')).toBeNull();
@@ -415,6 +427,14 @@ describe('broadcast banners', () => {
     expect(link.href).toBe(`${SERVER}/status`);
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener noreferrer');
+  });
+
+  it('opens a banner link to a view of this app in the same tab', async () => {
+    const { origin, pathname } = window.location;
+    const { banners } = await mount({ notifications: [raw(3, { banner: true, 'action-url': `${origin}${pathname}#/lists` })] });
+    const link = banners.querySelector('[data-notices-action]');
+    expect(link.getAttribute('href')).toBe('#/lists');
+    expect(link.hasAttribute('target')).toBe(false);
   });
 
   it('removes the banners when the session expires', async () => {

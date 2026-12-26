@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-26.3",
+  "version": "2026-12-26.4",
   "files": {
     "index.html": "309963e7100150f7fd7e8d5660907219af68543eb57d27927c2428edb51aeba9",
     "manifest.webmanifest": "5e3311877d56c6bf9443787abcb3452cee02a3d32cd66bfadadd923ee39208cb",
@@ -67,7 +67,7 @@
     "js/sync/sync-log.js": "09ccfb3ae3f8ec9183c9a93df71b8adc881cd5ae16a4723c305130c83a1852c9",
     "js/ui/dom.js": "de121e85f1e376c04cb68b323221615d8a22163fdc4135fed59a1e2c48f30785",
     "js/ui/field-restore.js": "9d133135b05d58dd689e69be963230b07babb8fd9fefce314e7638034578398c",
-    "js/ui/inbox.js": "e71c57254809b8a8ddfa55d62cce7f85379657f4a91d238f502421e2a0a238fa",
+    "js/ui/inbox.js": "d208b6fc47de14883db4e59e7bfe2c5368e0109e5ff18a3d06bab7c68a607a32",
     "js/ui/layout.js": "0171e3d06622f9efb5b787b57a1aee5a4427a214949e215358ff2ed575fe9e0b",
     "js/ui/markdown.js": "be11b69dd411f1b3f31ffbea493fd3839b7cc3271eb605cbfc8cc67f99f8c0bf",
     "js/ui/panel-resize.js": "dd3761b101e7a1edd52fe4e0c99b9ffb4a66598db21c0083b1388ec84aa01c0d",
@@ -83,7 +83,7 @@
     "js/views/editor-day.js": "803fa56c92504830c99efdfa50fdefc2f4199d9d2a23aa10bf7b088836b84f8e",
     "js/views/help.js": "48230f5662c48ae674c5b9c48a79aeb81cf2e5273bdd213959859e6d55c97322",
     "js/views/import-dialog.js": "50386b1c40f58ffd97c333e8602dfd2bf8504f3878d61126110a6545e6ffb78e",
-    "js/views/invitation.js": "c7907a795eab553649b97f5a08b98a73c4a7d814f57020e97bd4ebbb15624dd4",
+    "js/views/invitation.js": "de002f987994bf382a5e7771991bd517faed8e19e0a80ce54d65cf2e9a83116e",
     "js/views/list-actions.js": "dd69d186c8ecd3fe19345d611909ee452d41be578e252306114e794efe8e8b5d",
     "js/views/list-editor.js": "1aa635f7241b7e8dc598cbb0eaf8ed2063bdf517c5697e067489cb6c84c8134b",
     "js/views/foods.js": "fec46bf211ec6ca70a64b79f782a762d1cdb75468646088e3922cc932cf38008",

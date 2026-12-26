@@ -54,9 +54,10 @@ async function mount({ account = JANE, state = account ? 'connected' : 'local', 
     },
   };
   const sync = { syncNow: vi.fn(async () => 'synced') };
+  const inbox = { refresh: vi.fn(async () => {}) };
   const navigate = vi.fn();
   const assign = vi.fn();
-  const screen = mountInvitation(view, { session, api, store, sync, navigate, assign });
+  const screen = mountInvitation(view, { session, api, store, sync, inbox, navigate, assign });
   screen.update(ROUTE);
   if (idle) {
     await screen.idle();
@@ -66,7 +67,7 @@ async function mount({ account = JANE, state = account ? 'connected' : 'local', 
     held.add(id);
     listeners.forEach((listener) => listener());
   };
-  return { view, screen, session, current, api, calls, sync, navigate, assign, button, arrive };
+  return { view, screen, session, current, api, calls, sync, inbox, navigate, assign, button, arrive };
 }
 
 afterEach(() => {
@@ -98,6 +99,22 @@ describe('the invitation view', () => {
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith(`#/lists/${LIST}`, { replace: true }));
     expect(calls.filter(([method]) => method === 'PUT')).toEqual([['PUT', '/api/sharing-requests/318', { body: { accept: true } }]]);
     expect(sync.syncNow).toHaveBeenCalled();
+  });
+
+  it.each([['Accept', {}], ['Deny', {}], ['Accept', { accept: reply(404) }]])('refreshes the inbox after %s with the replies %o', async (name, answers) => {
+    const { button, inbox } = await mount({ answers });
+    expect(inbox.refresh).not.toHaveBeenCalled();
+    button(name).click();
+    await vi.waitFor(() => expect(inbox.refresh).toHaveBeenCalledTimes(1));
+  });
+
+  it('refreshes the inbox when the invitation is closed already, and not after a failed answer', async () => {
+    const closed = await mount({ answers: { details: reply(404) } });
+    expect(closed.inbox.refresh).toHaveBeenCalledTimes(1);
+    const failing = await mount({ answers: { accept: new SyncStop('offline') } });
+    failing.button('Accept').click();
+    await vi.waitFor(() => expect(failing.view.querySelector('.invitation__message--error')).toBeTruthy());
+    expect(failing.inbox.refresh).not.toHaveBeenCalled();
   });
 
   it('waits for a list that syncs later, and says so', async () => {

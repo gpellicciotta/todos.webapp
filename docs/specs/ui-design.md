@@ -289,7 +289,7 @@ Wireframe: [User menu](../design/ui-wireframes.html#user-menu).
   Wide, each notification is a card of its own; on a phone, the rows share one card.
   The chip's tooltip holds the full time in the device timezone.
 - A row offers only Open, for a safe action link (`NTF-7`); unread rows carry a signal edge.
-  Open opens a new tab without access to the app.
+  Open opens a new tab without access to the app; a link to a view of the app opens in place (`NTF-8`).
 - Row checkboxes and Select all choose rows for the toolbar's Mark read and Discard; rows have no buttons of their own.
   Mark read sends one request per checked unread notification, and Discard one per checked notification.
   Discard with every row checked clears the inbox in one request; the view has no Discard all or Clear selection.
@@ -322,6 +322,7 @@ Wireframes: [Inbox](../design/ui-wireframes.html#inbox) and [Broadcast banners](
   It offers no direct switch, since a switch without Disconnect would mix the data of two accounts.
 - Accept syncs and opens the list. When the sync takes over 5 seconds, a link to Lists shows, and the list still opens once it arrives.
 - Deny reads "Invitation denied" and links to All tasks.
+- Answering, or finding the invitation closed, loads the inbox again, so its notification goes away at once (`SHR-13`).
 - An answered, cancelled, expired, or unknown invitation reads "This invitation is no longer open".
 - An unreachable service offers Try again, and a failed answer keeps the invitation open.
 - The title takes the focus after an answer; problems show in a status region.
