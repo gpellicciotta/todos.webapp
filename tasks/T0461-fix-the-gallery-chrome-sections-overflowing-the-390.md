@@ -26,3 +26,9 @@ Fix the gallery chrome sections overflowing the 390 px viewport in light and dar
 ## Execution Log
 - [2026-12-20] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-26] **[Verify]**
+  Could not reproduce the 390 px overflow in Chromium, Chrome, or Edge, with or without the web font, nor in CI.
+  - Existing spec passed 30 of 30 repeats under load.
+  - Evidence in validation-proof.md.
+
