@@ -4,9 +4,9 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: completed
 started_at: "2026-12-26T12:10:28Z"
-ended_at: —
+ended_at: "2026-12-26T14:12:03Z"
 review: human
 preview: none
 protocol: standard
@@ -14,6 +14,7 @@ review_status: approved
 review_round: 1
 review_requested_at: "2026-12-26T12:52:21Z"
 reviewed_by: "@gpellicciotta"
+completion-commit: 89d098ed4fa14cf6a46feae8948616b192814a78
 ---
 # T0462: Add an invitation page that shows, accepts, and denies a list invitation, signing in on the way
 
@@ -60,4 +61,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 
 - [2026-12-26] **[Review]**
   Round 1 approved by @gpellicciotta: OK, with the inbox wireframe updated to show an invitation.
+
+- [2026-12-26] **[Complete]**
+  Task completed successfully.
 
