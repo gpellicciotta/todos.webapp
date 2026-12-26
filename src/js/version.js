@@ -5,7 +5,7 @@
  * VERSION must equal `version` in package.json; tests/unit/preferences.test.js checks it.
  */
 
-export const VERSION = '1.5.1-pre';
+export const VERSION = '1.6.0';
 
 /** The day the release was built, as an ISO date. */
-export const BUILD_DATE = '2026-12-16';
+export const BUILD_DATE = '2026-12-26';

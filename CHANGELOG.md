@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 > See [change management guidelines](https://github.com/gpellicciotta/dev-guidelines/blob/main/guidelines/change-management-guidelines.md)
 > for the versioning and changelog conventions used across projects.
 
-## v1.5.1-pre
+## v1.6.0 [released: 2026-12-26]
 - DevOps: Fixed two end-to-end tests that failed on the CI machine and blocked deployments.
 - FrontEnd: Fixed menus and popovers stretching to the full window height on iPhones up to iOS 18.
 - FrontEnd: Made the account menu scroll in a low window, and kept its icons from going blank when it opens.
