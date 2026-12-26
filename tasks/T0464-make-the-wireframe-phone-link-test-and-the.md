@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-26T17:10:28Z"
 ---
 # T0464: Make the wireframe phone link test and the microphone hover test pass reliably on the Linux CI machine
 
@@ -36,4 +39,7 @@ Make both check the behavior itself, without retries or longer waits.
   - Files touched: 2.
   - Lines touched: 63.
   - Reopenings: 0.
+
+- [2026-12-26] **[Review]**
+  Round 1 requested (mode: agent).
 
