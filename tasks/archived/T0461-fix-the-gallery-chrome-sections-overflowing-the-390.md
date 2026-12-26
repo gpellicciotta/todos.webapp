@@ -5,9 +5,9 @@ session: claude-20261226-970295
 needs: []
 branch: task/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
 worktree: .plan/work/T0461-fix-the-gallery-chrome-sections-overflowing-the-390
-status: suspended
+status: cancelled
 started_at: "2026-12-26T15:28:14Z"
-ended_at: —
+ended_at: "2026-12-26T16:00:19Z"
 review: agent
 preview: none
 protocol: standard
@@ -38,4 +38,7 @@ Fix the gallery chrome sections overflowing the 390 px viewport in light and dar
 - [2026-12-26] **[Decide]**
   Suspended for clarification: the task records no failing output, page, browser, or section.
   - Needed: failing log, screenshot, or the exact environment.
+
+- [2026-12-26] **[Cancelled]**
+  The overflow could not be reproduced in Chromium, Chrome, Edge, or WebKit, and its origin is unknown.
 
