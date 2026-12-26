@@ -39,3 +39,9 @@ Rows keep the 44 px minimum target.
 - [2026-12-26] **[Decided]**
   Kept 44 px rows: the loose look came from stretching, not from the row height.
 
+- [2026-12-26] **[Verify]**
+  Recorded task outcomes after green unit and end-to-end tests.
+  - Files touched: 7.
+  - Lines touched: 85.
+  - Reopenings: 0.
+
