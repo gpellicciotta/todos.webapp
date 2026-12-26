@@ -9,4 +9,4 @@ An overview of all tasks and their planning, possibly split by milestone.
 - [-] T0461 [reason: The overflow could not be reproduced in Chromium, Chrome, Edge, or WebKit, and its origin is unknown.] Fix the gallery chrome sections overflowing the 390 px viewport in light and dark themes.
 
 ## Backlog
-*(Currently no tasks)*
+- [ ] T0466 Split the wireframe Calendar day grouping test, which runs close to its 30 s limit and blocked the v1.6.0 release.
