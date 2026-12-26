@@ -1735,11 +1735,12 @@ function importDialog(o) {
 
 /* ---------- Inbox and broadcast banners ---------- */
 
-/** Example notifications of the service, most recent first: [type, title, message, time, full time, unread, action link]. */
+/** Example notifications of the service, most recent first: [type, title, message, time, full time, unread, action address]. */
 const NOTIFICATIONS = [
+  ['info', 'Invitation to “Groceries”', 'Alice (alice@example.com) invites you to this list as task editor.', '5 minutes ago', 'Today 09:55', true, '#/invitations/318'],
   ['error', 'Sync outage', 'Sync is paused. Your changes stay on this device until the service is back.', '10 minutes ago', 'Today 09:50', true, false],
-  ['warning', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', '2 hours ago', 'Today 08:00', true, true],
-  ['info', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', 'yesterday', 'Yesterday 17:30', false, true],
+  ['warning', 'Scheduled maintenance', 'The service is down on Sunday from 02:00 to 03:00 UTC.', '2 hours ago', 'Today 08:00', true, '#/help'],
+  ['info', "New in ToDo's 1.2", 'History now folds each occurrence with its changes, entries, and notes.', 'yesterday', 'Yesterday 17:30', false, '#/help'],
   ['success', 'Backup restored', 'Your lists and tasks from 14 November are back.', 'last week', '26 Nov 2026 10:15', false, false],
 ];
 const BADGES = { error: 'badge--danger', warning: 'badge--warning', success: 'badge--success' };
@@ -1751,7 +1752,7 @@ function inboxRow([type, title, message, time, full, unread, link], checked) {
     + `<span class="row__main inbox__main"><span class="inbox__heading"><span class="inbox__title">${esc(title)}</span>`
     + `<span class="badge${BADGES[type] ? ` ${BADGES[type]}` : ''}">${type[0].toUpperCase()}${type.slice(1)}</span>${unread ? '<span class="badge inbox__unread">Unread</span>' : ''}</span>`
     + `<p class="inbox__message">${esc(message)}</p><span class="inbox__meta"><span class="chip" title="${full}">${look('icon-clock')}<time>${time}</time></span></span></span>`
-    + `${link ? `<span class="row__actions inbox__actions"><a class="button button--secondary button--small" href="#/help" aria-label="Open: ${esc(title)}">Open</a></span>` : ''}</li>`;
+    + `${link ? `<span class="row__actions inbox__actions"><a class="button button--secondary button--small" href="${link}" aria-label="Open: ${esc(title)}">Open</a></span>` : ''}</li>`;
 }
 
 /** The inbox as a view of its own: the summary, then a sticky toolbar over the rows, without the panel's header. */
@@ -2345,7 +2346,7 @@ const SCREENS = [
     render: (o) => allTasks(o, { connected: o.state !== 'local', admin: o.state === 'admin', userOpen: o.state !== 'sync', syncOpen: o.state === 'sync' }),
   },
   {
-    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all and the selected count stays at the top; checked rows take its Mark read and Discard. Wide, each notification is a card.',
+    id: 'inbox', caption: 'The bell opens the inbox as a view of its own. A toolbar of Select all and the selected count stays at the top; checked rows take its Mark read and Discard. Wide, each notification is a card. An invitation to a list shows here too; Open leads to its page in the same tab.',
     states: [state('unread', 'Notifications'), state('selected', 'Rows selected'), state('empty', 'Empty'), state('offline', 'Offline')], render: inboxView,
   },
   {
@@ -2417,7 +2418,7 @@ const SCREENS = [
   { id: 'help', caption: 'A search field and topic chips above the help cards, with icons, screenshots, and tables.', states: [state('welcome', 'All topics')], render: help },
   { id: 'sync-log', caption: 'The sync state, the last sync time, and Sync now head the values that sync overwrote or undid, each with the lost and the kept value.', states: [state('entries', 'Entries'), state('empty', 'Empty'), state('syncing', 'Syncing')], render: syncLog },
   { id: 'connect', caption: 'The connect route opens Settings and scrolls to its Connection section.', states: [state('local', 'Not connected'), state('connected', 'Signed in')], render: connect, scrollTo: 'settings-connection' },
-  { id: 'invitation', caption: 'An invitation email opens this page. Opening it answers nothing; a signed-out recipient signs in and returns here.', states: [state('connected', 'Connected'), state('signed-out', 'Signed out'), state('other', 'Other account'), state('denied', 'Denied'), state('closed', 'No longer open')], render: invitation },
+  { id: 'invitation', caption: 'An invitation email, or its notification in the inbox, opens this page. Opening it answers nothing; a signed-out recipient signs in and returns here.', states: [state('connected', 'Connected'), state('signed-out', 'Signed out'), state('other', 'Other account'), state('denied', 'Denied'), state('closed', 'No longer open')], render: invitation },
   { id: 'import', caption: 'Choosing a backup previews what each mode changes; an invalid file says why.', states: [state('preview', 'Preview'), state('invalid', 'Invalid file')], render: importDialog },
   {
     id: 'nav-rail', caption: 'On a desktop the nav toggle collapses the sidebar to a rail of glyphs, and the next press hides it. A phone keeps its bottom navigation.',

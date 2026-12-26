@@ -999,8 +999,9 @@ test('the inbox fills the main column as a view of its own, which the bell opens
   }
   const desktop = page.frameLocator('iframe[title="Desktop preview"]');
   await show(page, 'inbox', 'unread', 'light');
-  await expect(desktop.locator('.inbox__item')).toHaveCount(4);
-  await expect(desktop.locator('.inbox__item--unread')).toHaveCount(2);
+  await expect(desktop.locator('.inbox__item')).toHaveCount(5);
+  await expect(desktop.locator('.inbox__item--unread')).toHaveCount(3);
+  await expect(desktop.locator('.inbox__item').first()).toContainText('invites you to this list as task editor.');
   await expect(desktop.locator('.inbox__item .badge--danger')).toHaveText('Error');
   await show(page, 'inbox', 'selected', 'light');
   await expect(desktop.locator('[data-selection-bar]')).toBeVisible();
@@ -1020,6 +1021,9 @@ test('the inbox fills the main column as a view of its own, which the bell opens
   await show(page, 'broadcast-banners', 'error', 'light');
   await desktop.locator('.app__notifications-button').click();
   await expect(page).toHaveURL(/#inbox$/);
+  await desktop.getByRole('link', { name: 'Open: Invitation to “Groceries”' }).click();
+  await expect(page).toHaveURL(/#invitation$/);
+  await expect(desktop.locator('.invitation__title')).toBeVisible();
   expect(problems).toEqual([]);
 });
 

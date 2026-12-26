@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ## v1.5.1-pre
 - FrontEnd: Opened inbox links to the app itself in the same tab, and refreshed the inbox once an invitation is answered.
+- Docs: Added a list invitation to the inbox wireframe, with an Open link to the invitation wireframe.
 - FrontEnd: Added an invitation page that shows, accepts, and denies a list invitation from its email link, signing in on the way.
 - Docs: Adopted the shared MIT license text and replaced `NOTICE.md` with a full [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
