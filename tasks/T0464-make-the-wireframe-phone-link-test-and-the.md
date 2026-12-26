@@ -24,7 +24,7 @@ Make both check the behavior itself, without retries or longer waits.
 - [x] **[Implement]** Check the scroll position, and end running fades before reading fills.
 - [x] **[Verify]**    Confirm both tests pass under the conditions that broke them.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
-- [ ] **[Doc]**       Update CHANGELOG.md.
+- [x] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
