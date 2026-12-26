@@ -25,7 +25,7 @@ Rows keep the 44 px minimum target.
 - [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
 - [x] **[Implement]** Set the content height, cap the account menu, and keep unchanged nodes.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
-- [ ] **[Visual]**    Capture the menu in WebKit 18.2 before and after at iPhone 13 mini size.
+- [x] **[Visual]**    Capture the menu in WebKit 18.2 before and after at iPhone 13 mini size.
 - [ ] **[Doc]**       Update the style guide and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
