@@ -31,3 +31,6 @@ Give each theme and state its own test, with every check kept.
 - [2026-12-26] **[Implement]**
   Moved the theme and state loops outside the test; every assertion stays.
 
+- [2026-12-26] **[Doc]**
+  Added the CHANGELOG entry.
+
