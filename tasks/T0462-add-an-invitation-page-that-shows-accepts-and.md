@@ -4,15 +4,16 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: suspended
+status: active
 started_at: "2026-12-26T12:10:28Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
-review_status: pending
+review_status: approved
 review_round: 1
 review_requested_at: "2026-12-26T12:52:21Z"
+reviewed_by: "@gpellicciotta"
 ---
 # T0462: Add an invitation page that shows, accepts, and denies a list invitation, signing in on the way
 
@@ -30,7 +31,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 - [x] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [x] **[Visual]**    Capture the page before and after, at 390 and 1280 px, in both themes.
 - [x] **[Doc]**       Update the requirements, the UI design, and CHANGELOG.md.
-- [ ] **[Review]**    Obtain review approval of the finished work before completion.
+- [x] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-26] **[Doc]**
@@ -56,4 +57,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 
 - [2026-12-26] **[Review]**
   Round 1 requested (mode: human).
+
+- [2026-12-26] **[Review]**
+  Round 1 approved by @gpellicciotta: OK, with the inbox wireframe updated to show an invitation.
 
