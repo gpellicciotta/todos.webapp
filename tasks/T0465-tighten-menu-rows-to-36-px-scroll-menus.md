@@ -10,6 +10,9 @@ ended_at: —
 review: agent
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-26T17:10:23Z"
 ---
 # T0465: Stop menus and popovers stretching to the window height on iPhones up to iOS 18, and keep account menu icons visible.
 
@@ -44,4 +47,7 @@ Rows keep the 44 px minimum target.
   - Files touched: 7.
   - Lines touched: 85.
   - Reopenings: 0.
+
+- [2026-12-26] **[Review]**
+  Round 1 requested (mode: agent).
 
