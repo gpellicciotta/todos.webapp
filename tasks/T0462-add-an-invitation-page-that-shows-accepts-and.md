@@ -4,12 +4,15 @@ owner: "@claude-code"
 needs: []
 branch: —
 worktree: —
-status: active
+status: suspended
 started_at: "2026-12-26T12:10:28Z"
 ended_at: —
 review: human
 preview: none
 protocol: standard
+review_status: pending
+review_round: 1
+review_requested_at: "2026-12-26T12:52:21Z"
 ---
 # T0462: Add an invitation page that shows, accepts, and denies a list invitation, signing in on the way
 
@@ -50,4 +53,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
   - Files touched: 17.
   - Lines touched: 182.
   - Reopenings: 0.
+
+- [2026-12-26] **[Review]**
+  Round 1 requested (mode: human).
 
