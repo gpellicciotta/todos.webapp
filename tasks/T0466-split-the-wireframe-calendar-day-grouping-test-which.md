@@ -1,11 +1,11 @@
 ---
 id: T0466
-owner: ~
+owner: "@claude"
 needs: []
 branch: —
 worktree: —
-status: ready
-started_at: —
+status: active
+started_at: "2026-12-26T19:14:54Z"
 ended_at: —
 review: agent
 preview: none
@@ -14,14 +14,20 @@ protocol: standard
 # T0466: Split the wireframe Calendar day grouping test, which runs close to its 30 s limit and blocked the v1.6.0 release
 
 ## Goals
-Split the wireframe Calendar day grouping test, which runs close to its 30 s limit and blocked the v1.6.0 release.
+The Calendar day grouping test of the wireframes takes about 25 s in one test and hits the 30 s limit under load.
+It stopped the local checks of the v1.6.0 release.
+Give each theme and state its own test, with every check kept.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0466.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [ ] **[Implement]** Split the test per theme and state, keeping every assertion.
+- [ ] **[Verify]**    Run the split tests and lint, and compare the durations.
+- [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
 - [2026-12-26] **[Doc]**
   Companion task file scaffolded at task creation.
+
+- [2026-12-26] **[Implement]**
+  Moved the theme and state loops outside the test; every assertion stays.
+
