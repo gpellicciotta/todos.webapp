@@ -22,7 +22,7 @@ Expired, answered, and wrong-account invitations each explain what to do next.
 
 ## Task Execution Steps
 - [x] **[Implement]** Add unit and end-to-end tests for the page, its states, and the sign-in return.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
 - [ ] **[Implement]** Add the view, its route, and the sign-in return address.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [ ] **[Visual]**    Capture the page before and after, at 390 and 1280 px, in both themes.
