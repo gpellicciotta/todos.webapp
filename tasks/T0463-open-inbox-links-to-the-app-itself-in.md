@@ -21,7 +21,7 @@ Refresh the inbox after an invitation is answered or found closed, so its notifi
 
 ## Task Execution Steps
 - [x] **[Implement]** Add unit and end-to-end tests for same-tab links and the inbox refresh.
-- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [x] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
 - [ ] **[Implement]** Open app links in place, and refresh the inbox from the invitation page.
 - [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the affected end-to-end tests.
 - [ ] **[Visual]**    Capture the inbox before and after, at 390 and 1280 px.
