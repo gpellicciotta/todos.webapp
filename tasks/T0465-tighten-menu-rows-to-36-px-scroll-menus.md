@@ -14,12 +14,19 @@ protocol: standard
 # T0465: Stop menus and popovers stretching to the window height on iPhones up to iOS 18, and keep account menu icons visible.
 
 ## Goals
-Tighten menu rows to 36 px, scroll menus taller than the window, and show account menu icons at once.
+On an iPhone 13 mini with iOS 18, the account menu fills the window and its rows grow to about twice their height.
+WebKit 18 resolves the platform's `height: fit-content` of a grid popover to the window height.
+Give menus and popovers the height of their content.
+Let the account menu scroll in a low window, and keep its icons from going blank when it opens.
+Rows keep the 44 px minimum target.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Implement required changes for T0465.
-- [ ] **[Verify]**    Verify implementation with automated test suites.
-- [ ] **[Doc]**       Update documentation and CHANGELOG.md.
+- [x] **[Implement]** Add tests for content height, a low window, and icons that stay in place.
+- [ ] **[Verify]**    Run the new tests and confirm they fail for the expected reason.
+- [ ] **[Implement]** Set the content height, cap the account menu, and keep unchanged nodes.
+- [ ] **[Verify]**    Run unit tests, lint, the service worker check, and the full end-to-end suite.
+- [ ] **[Visual]**    Capture the menu in WebKit 18.2 before and after at iPhone 13 mini size.
+- [ ] **[Doc]**       Update the style guide and CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
 
 ## Execution Log
