@@ -19,7 +19,7 @@ It stopped the local checks of the v1.6.0 release.
 Give each theme and state its own test, with every check kept.
 
 ## Task Execution Steps
-- [ ] **[Implement]** Split the test per theme and state, keeping every assertion.
+- [x] **[Implement]** Split the test per theme and state, keeping every assertion.
 - [ ] **[Verify]**    Run the split tests and lint, and compare the durations.
 - [ ] **[Doc]**       Update CHANGELOG.md.
 - [ ] **[Review]**    Obtain review approval of the finished work before completion.
